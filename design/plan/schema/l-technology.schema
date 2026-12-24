@@ -844,6 +844,7 @@ table TechGuideSteps | One step of a guide: do this, don't do that, or a yes or 
 @label OnlyWhen | Shown only when
 @label DoneWhen | Ticks itself when
 @label LookAgainMonths | Look again after (months)
+@label EndsHere | The guide ends here
 @label OpensScreen | Seymour page it opens
 @label SourceURL | Where this came from
 @label CheckedDate | Last checked
@@ -866,6 +867,7 @@ ITServiceID -> ITServices
 OrganizationID -> Organizations | A maker or carrier whose steps differ.
 IfYesStepKey TEXT | Only for a question.
 IfNoStepKey TEXT | Only for a question.
+EndsHere BOOLEAN! =false | After this step the rest doesn't apply, e.g. it was only an outage.
 OnlyWhen TEXT | A small test on the record the guide is about, written like a rule's condition, so a step that can't apply is hidden.
 DoneWhen TEXT | The same kind of test, e.g. the freeze is on file, so you never tick the same thing twice.
 LookAgainMonths INTEGER | For checkups: how long this step stays done.

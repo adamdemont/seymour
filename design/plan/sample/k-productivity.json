@@ -5759,7 +5759,7 @@
 ],
 "Templates": [
 {
-"Key": "k-jt-three",
+"Key": "k-jt-three", "Description": "Three things that went well today, and why.",
 "Name": "Three good things",
 "TemplateType": "Note",
 "ModuleCode": "K04",
@@ -5768,7 +5768,7 @@
 "LastUsedAt": "now-3d"
 },
 {
-"Key": "k-jt-dream",
+"Key": "k-jt-dream", "Description": "Write a dream down before it fades.",
 "Name": "Dream",
 "TemplateType": "Note",
 "ModuleCode": "K04",

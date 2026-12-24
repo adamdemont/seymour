@@ -17,9 +17,17 @@ export const monthList = (n, last = monthOf(today())) => Array.from({ length: n 
 
 export const PER_YEAR = { Daily: 365, Weekly: 52, 'Every two weeks': 26, 'Twice a month': 24, 'Every four weeks': 13, Monthly: 12, 'Every two months': 6, Quarterly: 4, 'Twice a year': 2, Yearly: 1, 'Every two years': 0.5, Free: 0, 'One-time': 0, Once: 0, Irregular: 0 };
 const STEP = { Daily: [1, 'day'], Weekly: [7, 'day'], 'Every two weeks': [14, 'day'], 'Every four weeks': [28, 'day'], Monthly: [1, 'month'], 'Every two months': [2, 'month'], Quarterly: [3, 'month'], 'Twice a year': [6, 'month'], Yearly: [1, 'year'], 'Every two years': [2, 'year'] };
-/** Dates of a schedule after its first, always counted from the first so the 31st doesn't drift to the 28th. */
-export function occurrences(first, freq, until, end = null) {
+const onDay = (m, d) => { const end = monthEnd(m); const x = `${m}-${String(d).padStart(2, '0')}`; return x > end ? end : x; };
+/** Twice a month: the two days, from the schedule's own second day. The next date may be either of them. */
+function twoDays(first, rule) {
+  const a = Number(first.slice(8)); const b = Number(rule?.SecondDayOfMonth); if (!b) return null; if (first !== onDay(first.slice(0, 7), b)) return [a, b];
+  const start = String(rule.StartDate ?? '').length === 10 ? Number(rule.StartDate.slice(8)) : 0; return [start && start !== b ? start : b > 15 ? b - 15 : b + 15, b];
+}
+/** Dates of a schedule after its first, always counted from the first so the 31st doesn't drift to the 28th. rule: the schedule, for its second day. */
+export function occurrences(first, freq, until, end = null, rule = null) {
   const out = []; if (!first || String(first).length < 10) return out;
+  const two = freq === 'Twice a month' ? twoDays(first, rule) : null;
+  if (two) { for (let i = 0; i < 400; i++) { const m = addTo(`${first.slice(0, 7)}-01`, i, 'month').slice(0, 7); for (const d of [...new Set(two.map((x) => onDay(m, x)))].sort()) { if (d < first) continue; if (d > until || (end && d > end)) return out; out.push(d); } } return out; }
   for (let i = 0; i < 800; i++) {
     let d; if (freq === 'Twice a month') { d = addTo(first, Math.floor(i / 2), 'month'); if (i % 2) d = addTo(d, 15, 'day'); } else { const s = STEP[freq]; if (!s && i) break; d = s ? addTo(first, i * s[0], s[1]) : first; }
     if (d > until || (end && d > end)) break; out.push(d);
@@ -36,7 +44,20 @@ export const stated = (store, a, on = today()) => store.where('AccountBalances',
 /** Transactions that count toward an account's balance, from its opening day. */
 export const linesOf = (store, a, on = today()) => store.where('Transactions', (t) => t.AccountID === a.ID && (!a.OpeningDate || t.TransactionDate >= a.OpeningDate) && t.TransactionDate <= on);
 export const running = (store, a, on = today()) => r2(Number(a.OpeningBalance ?? 0) + sum(linesOf(store, a, on), (t) => t.Amount));
+/** Where a figure comes from, and the day someone checked it. Nothing is called checked without a day. */
+/** For a person field: the people on the family list, or only some of them. Use as `where: F.family((m) => m.IsChild)`. */
+export const family = (keep = () => true) => ({ store }) => [['Key', 'in', store.where('FamilyMembers', (m) => m.IsActive !== 0 && keep(m)).sort((a, b) => (a.SortOrder ?? 99) - (b.SortOrder ?? 99)).map((m) => store.get('People', m.PersonID)?.Key).concat(store.me()?.Key ?? []).filter((k, i, l) => k && l.indexOf(k) === i && (k !== store.me()?.Key || keep({ FamilyRole: 'Me' })))]];
+export const checkedOn = (name, date) => `${name}${date ? `, checked ${day(date)}` : '. Not checked yet'}`;
+/** One saved fact, the newest first: its number, its words and where it comes from. */
+export function factOf(store, key) { const f = store.where('Facts', { FactKey: key }).sort((x, y) => ((x.AsOfDate ?? '') < (y.AsOfDate ?? '') ? 1 : -1))[0]; return f ? { n: f.ValueNumber === null ? null : Number(f.ValueNumber), text: f.ValueText, url: f.SourceURL, date: f.AsOfDate, from: checkedOn(f.SourceName, f.AsOfDate) } : null; }
+/** What one unit of another currency is worth in yours, with the day it was written down. */
+export const rateOf = (store, code) => { const f = store.where('Facts', { FactKey: `exchange-rate-${String(code).toLowerCase()}` }).sort((x, y) => (x.AsOfDate < y.AsOfDate ? 1 : -1))[0]; return f?.ValueNumber ? { v: Number(f.ValueNumber), date: f.AsOfDate, source: f.SourceName } : null; };
+export const isForeign = (store, a) => !!a?.CurrencyCode && a.CurrencyCode !== (store.one('Settings', { SettingKey: 'currency' })?.SettingValue ?? 'USD');
+/** What an account holds, always in your own money. own: the amount in the account's currency. noRate: it can't be turned into yours, so it counts as nothing. */
 export function balance(store, a, on = today()) {
+  const b = ownBalance(store, a, on); if (!isForeign(store, a)) return b; const rate = rateOf(store, a.CurrencyCode); return { ...b, own: b.value, currency: a.CurrencyCode, rate, noRate: !rate, value: rate ? r2(b.value * rate.v) : 0 };
+}
+function ownBalance(store, a, on) {
   const said = stated(store, a, on);
   if (a.BalanceFrom === 'Last stated balance') return { value: r2(said?.Balance ?? a.OpeningBalance ?? 0), said, how: 'stated' };
   if (a.BalanceFrom === 'Holdings') {
@@ -71,7 +92,7 @@ export function comingUp(store, until, { from = today() } = {}) {
     const left = leftOn(store, e); if (!left) continue;
     out.push({ date: due < from ? from : due, due, name: e.Name, amount: left, account: store.get('Accounts', e.AccountID ?? r?.AccountID), bill: e, rule: r, late: due < from, guess: !!e.IsEstimate });
   }
-  for (const r of store.where('RecurringTransactions', (x) => x.IsActive && x.Status === 'Confirmed' && x.NextDueDate)) for (const d of occurrences(r.NextDueDate, r.Frequency, until, r.EndDate)) {
+  for (const r of store.where('RecurringTransactions', (x) => x.IsActive && x.Status === 'Confirmed' && x.NextDueDate)) for (const d of occurrences(r.NextDueDate, r.Frequency, until, r.EndDate, r)) {
     if (d < from || seen.has(`${r.ID}|${d}`) || (last.get(r.ID) && d <= last.get(r.ID)) || (r.PausedUntilDate && d < r.PausedUntilDate)) continue;
     // A bill already on the list for about the same day is this one.
     if (out.some((x) => x.rule?.ID === r.ID && x.bill && Math.abs(daysBetween(x.due, d)) <= 4)) continue;
@@ -81,6 +102,9 @@ export function comingUp(store, until, { from = today() } = {}) {
 }
 /** What you call a bill: the name on its latest dated bill, else who is paid. */
 export function billName(store, r) { let e = null; for (const x of store.where('ExpectedPayments', { RecurringTransactionID: r.ID })) if (x.Name && (!e || x.DueDate > e.DueDate)) e = x; return e?.Name ?? r.PayeeName; }
+/** The account a payment goes into: a card, a loan, savings. Paying one of those is money moved, not spent. */
+export const goesTo = (x) => x.bill?.ToAccountID ?? x.rule?.ToAccountID ?? null;
+export const paysCard = (store, x) => CARD.includes(store.get('Accounts', goesTo(x))?.AccountType);
 /** Does it move everyday money? A bill with no account named is assumed to. */
 export const hitsCash = (x) => !x.account || !!x.account.IsSpendable;
 export const isPay = (x) => x.amount > 0 && ['Paycheck', 'Other income'].includes(x.rule?.RecurringType ?? 'Other income');
@@ -98,7 +122,7 @@ export function safeToSpend(store, { holdCards = true, now = today() } = {}) {
   const pay = nextPay(store, now); const until = pay?.due ?? addTo(now, 14, 'day'); const days = Math.max(1, daysBetween(now, until));
   const bills = comingUp(store, until).filter((x) => x.amount < 0 && hitsCash(x) && x.due < until);
   const checks = checksOut(store); const pots = store.where('SavingsGoals', (g) => g.Status === 'Active' && store.get('Accounts', g.AccountID)?.IsSpendable).map((g) => ({ g, v: saved(store, g) })); const aside = setAsideDue(store, now);
-  const counted = new Set(bills.map((b) => b.rule?.ToAccountID).filter(Boolean)); const cards = holdCards ? cardsOwed(store).filter((c) => c.owed > 0 && !counted.has(c.a.ID)) : [];
+  const counted = new Set(bills.map((b) => goesTo(b)).filter(Boolean)); const cards = holdCards ? cardsOwed(store).filter((c) => c.owed > 0 && !counted.has(c.a.ID)) : [];
   const parts = { bills: sum(bills, (b) => -b.amount), checks: sum(checks, (c) => c.Amount), pots: sum(pots, (p) => p.v), aside: sum(aside, (x) => x.left), cards: sum(cards, (c) => c.owed) };
   const left = r2(total - parts.bills - parts.checks - parts.pots - parts.aside - parts.cards);
   return { have, total, pay, until, days, bills, checks, pots, aside, cards, parts, left, perDay: Math.floor((left / days) * 100) / 100 };
@@ -118,11 +142,19 @@ export function moneyLines(store, { from = '0000', until = today(), hidden = tru
       out.push({ t, date: t.TransactionDate, amount: Number(p.Amount), cat, kind: pay ? 'income' : p.Amount > 0 && !orig && !cat ? 'other in' : 'spend', name: t.PayeeName ?? t.OriginalText ?? 'No name', once: !!t.IsOneTime || !!orig?.IsOneTime });
     }
   }
+  // Cash that never touched an account: a cost row with its own category and no bank payment. Only your part of it.
+  for (const c of store.where('RecordCosts', (x) => x.CategoryID && !x.TransactionID && !x.IsEstimate && x.CostDate >= from && x.CostDate <= until && String(x.CostDate).length === 10 && (!x.AccountID || store.get('Accounts', x.AccountID)?.AccountType === 'Cash'))) {
+    const v = sum((store.money.get(`RecordCosts|${c.Key}`) ?? []).filter((m) => m.MoneyKind === 'Spent'), (m) => m.Amount); if (!v) continue;
+    const name = c.Description ?? c.CostKind; const t = { ID: null, Key: c.Key, AccountID: c.AccountID, TransactionDate: c.CostDate, Amount: -v, PayeeName: name, CategoryID: c.CategoryID, IncomeSourceID: c.IncomeSourceID, ScheduleCLine: c.ScheduleCLine, IsTaxDeductible: c.IsTaxRelevant, cost: c };
+    out.push({ t, date: c.CostDate, amount: r2(-v), cat: c.CategoryID, kind: 'spend', name, once: false });
+  }
   return out;
 }
 export const catName = (store, id) => store.get('Categories', id)?.Name ?? 'Not sorted yet';
 /** Spent per category (refunds taken off), biggest first. */
 export function byCategory(store, lines) { const m = new Map(); for (const l of lines) if (l.kind === 'spend') m.set(l.cat, r2((m.get(l.cat) ?? 0) - l.amount)); return [...m].map(([id, v]) => ({ id, name: catName(store, id), v })).sort((a, b) => b.v - a.v); }
+/** What a category is, by its own setting and never by its name: a subcategory with nothing set follows its parent. */
+export const countsAs = (store, id) => { const c = store.get('Categories', id); return c ? c.CountsAs ?? store.get('Categories', c.ParentID)?.CountsAs ?? null : null; };
 /** Full months before this one that have transactions, newest last. */
 export function fullMonths(store, n = 3) { const first = store.all('Transactions').filter((t) => store.get('Accounts', t.AccountID)?.BalanceFrom === 'Transactions' && t.OriginalText).map((t) => t.TransactionDate).sort()[0]; if (!first) return []; const now = monthOf(today()); return monthList(n + 1).filter((m) => m < now && `${m}-01` >= first.slice(0, 8) + '01' && (m > monthOf(first) || first.endsWith('-01'))); }
 
@@ -170,7 +202,7 @@ const NO_COST = ['Paycheck', 'Other income', 'Transfer', 'Savings', 'Loan paymen
 export function billPaid(store, { bill, txn, amount, date, confirmation = null }) {
   const r = store.get('RecurringTransactions', bill.RecurringTransactionID); const left = r2(leftOn(store, bill) - amount); const part = Math.abs(left) > 0.009 && left * amount > 0;
   const out = [{ table: 'ExpectedPayments', id: bill.ID, set: { Status: part ? 'Partly paid' : 'Paid', ...(part ? {} : { PaidDate: date }), AmountPaid: r2(Number(bill.AmountDue ?? 0) - (part ? left : 0)), ...(txn ? { TransactionID: txn } : {}), ...(confirmation ? { ConfirmationNumber: confirmation } : {}) } }];
-  if (r && !part && r.NextDueDate && r.NextDueDate <= bill.DueDate) { const next = occurrences(bill.DueDate, r.Frequency, addTo(bill.DueDate, 800, 'day'))[1]; if (next) out.push({ table: 'RecurringTransactions', id: r.ID, set: { NextDueDate: next } }); }
+  if (r && !part && r.NextDueDate && r.NextDueDate <= bill.DueDate) { const next = occurrences(bill.DueDate, r.Frequency, addTo(bill.DueDate, 800, 'day'), null, r)[1]; if (next) out.push({ table: 'RecurringTransactions', id: r.ID, set: { NextDueDate: next } }); }
   const sub = store.get('ServiceSubscriptions', r?.ServiceSubscriptionID); const on = sub ? ['ServiceSubscriptions', sub.Key] : (r ?? bill).EntityType ? [(r ?? bill).EntityType, (r ?? bill).EntityKey] : null;
   if (on && amount < 0 && !NO_COST.includes(r?.RecurringType)) out.push({ table: 'RecordCosts', set: { EntityType: on[0], EntityKey: on[1], CostDate: date, Amount: r2(-amount), CostKind: on[0] === 'ServiceSubscriptions' ? 'Subscription' : r?.RecurringType === 'Insurance' ? 'Insurance' : 'Other', Description: bill.Name, ...(txn ? { TransactionID: txn } : {}) } });
   return out;

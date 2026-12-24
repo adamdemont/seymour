@@ -2882,7 +2882,8 @@
    "DeveloperOrganizationID": "l-org-knight",
    "LicenseModel": "Proprietary",
    "MyStatus": "Using",
-   "ForWhat": "Phones and the tablet"
+   "ForWhat": "Phones and the tablet",
+   "BasedOnProductID": "l-sw-android"
   },
   {
    "Key": "l-sw-mothos",
@@ -3567,6 +3568,34 @@
    "SoftwareVersionID": "l-ver-narc3",
    "UpdatedDate": "today-3m",
    "SupportEndsDate": "2030-01"
+  },
+  {
+   "Key": "l-ins-ziggy-os",
+   "HardwareItemID": "l-dev-ziggy",
+   "SoftwareProductID": "l-sw-knightos",
+   "SoftwareVersionID": "l-ver-kos18",
+   "IsAutoUpdate": true,
+   "SupportEndsDate": "2031-09",
+   "UpdatedDate": "today-18"
+  },
+  {
+   "Key": "l-ins-elphone-os",
+   "HardwareItemID": "l-dev-elphone",
+   "SoftwareProductID": "l-sw-knightos",
+   "SoftwareVersionID": "l-ver-kos18",
+   "IsAutoUpdate": true,
+   "SupportEndsDate": "2027-10",
+   "UpdatedDate": "today-31",
+   "UsedByPersonID": "p-elliott"
+  },
+  {
+   "Key": "l-ins-tars-os",
+   "HardwareItemID": "l-dev-tars",
+   "SoftwareProductID": "l-sw-knightos",
+   "SoftwareVersionID": "l-ver-kos18",
+   "IsAutoUpdate": true,
+   "SupportEndsDate": "2029-03",
+   "UpdatedDate": "today-25"
   }
  ],
  "AppPermissions": [
@@ -4253,6 +4282,150 @@
    "Explanation": "Looks for the number in one column and gives back the title beside it.",
    "UseCount": 6,
    "LastUsedAt": "now-3d"
+  },
+  {
+   "Key": "l-cmd-win-ip",
+   "Title": "See my address on the network",
+   "SnippetType": "Command",
+   "Body": "ipconfig /all",
+   "Explanation": "Look for IPv4 Address and Default Gateway. The gateway is your router.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-flush",
+   "Title": "Forget saved site addresses",
+   "SnippetType": "Command",
+   "Body": "ipconfig /flushdns",
+   "Explanation": "Helps when one site will not load but others do.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-ping",
+   "Title": "Test if a site or device answers",
+   "SnippetType": "Command",
+   "Body": "ping {address}",
+   "Explanation": "Shows how long an answer takes, four times.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-trace",
+   "Title": "See where the connection slows down",
+   "SnippetType": "Command",
+   "Body": "tracert {address}",
+   "Explanation": "Lists each stop on the way. The first stop is your router.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-sfc",
+   "Title": "Check Windows for damaged files",
+   "SnippetType": "Command",
+   "Body": "sfc /scannow",
+   "Explanation": "Run it in a terminal opened as administrator. It finds and repairs system files.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-dism",
+   "Title": "Repair what Windows repairs itself with",
+   "SnippetType": "Command",
+   "Body": "DISM /Online /Cleanup-Image /RestoreHealth",
+   "Explanation": "Run this first if the file check cannot fix something. It needs the internet.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-battery",
+   "Title": "Make a battery report",
+   "SnippetType": "Command",
+   "Body": "powercfg /batteryreport",
+   "Explanation": "Writes a page that shows how much the battery holds now and when new.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-upgrade",
+   "Title": "Update every app at once",
+   "SnippetType": "Command",
+   "Body": "winget upgrade --all",
+   "Explanation": "Shows what it updates as it goes. Close your apps first.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-win-copy",
+   "Title": "Copy a folder and pick up where it stopped",
+   "SnippetType": "Command",
+   "Body": "robocopy \"{from}\" \"{to}\" /E /Z /R:2 /W:5",
+   "Explanation": "Copies all folders inside, even empty ones. It does not delete anything.",
+   "PlatformProductID": "l-sw-win",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-mac-ip",
+   "Title": "See my address on the network",
+   "SnippetType": "Command",
+   "Body": "ipconfig getifaddr en0",
+   "Explanation": "Prints the Wi-Fi address on most Macs.",
+   "PlatformProductID": "l-sw-macos",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-mac-update",
+   "Title": "See which system updates are waiting",
+   "SnippetType": "Command",
+   "Body": "softwareupdate --list",
+   "Explanation": "Lists them. It does not install anything.",
+   "PlatformProductID": "l-sw-macos",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-mac-size",
+   "Title": "See how big a folder is",
+   "SnippetType": "Command",
+   "Body": "du -sh \"{folder}\"",
+   "Explanation": "Adds up everything inside.",
+   "PlatformProductID": "l-sw-macos",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-lin-space",
+   "Title": "See how full each drive is",
+   "SnippetType": "Command",
+   "Body": "df -h",
+   "Explanation": "The Use% column is the one to read.",
+   "PlatformProductID": "l-sw-mothos",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-lin-ports",
+   "Title": "See which programs are listening",
+   "SnippetType": "Command",
+   "Body": "sudo ss -tulpn",
+   "Explanation": "Shows each open port and the program behind it.",
+   "PlatformProductID": "l-sw-mothos",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-lin-log",
+   "Title": "Watch a service log as it happens",
+   "SnippetType": "Command",
+   "Body": "journalctl -u {service} -f",
+   "Explanation": "Press Ctrl and C to stop watching.",
+   "PlatformProductID": "l-sw-mothos",
+   "IsFromLibrary": true
+  },
+  {
+   "Key": "l-cmd-lin-copy",
+   "Title": "Copy a folder to another drive or machine",
+   "SnippetType": "Command",
+   "Body": "rsync -avh --progress \"{from}/\" \"{to}/\"",
+   "Explanation": "Copies only what changed. Add --dry-run first to see what it would do.",
+   "PlatformProductID": "l-sw-mothos",
+   "IsFromLibrary": true
   }
  ],
  "AITools": [
@@ -7065,24 +7238,43 @@
   {
    "Key": "l-gp-1",
    "GuideKey": "safety-checkup",
-   "StepKey": "protect-main-email",
+   "StepKey": "freeze",
    "Status": "Doing"
   },
   {
    "Key": "l-gp-2",
    "GuideKey": "safety-checkup",
-   "StepKey": "password-manager",
+   "StepKey": "manager",
    "Status": "Done",
    "DoneAt": "today-60 20:00"
   },
   {
    "Key": "l-gp-3",
-   "GuideKey": "remote-access-scam",
-   "StepKey": "disconnect",
+   "GuideKey": "clicked",
+   "StepKey": "unplug",
    "Status": "Done",
    "DoneAt": "today-6 14:35",
    "EntityType": "SecurityIncidents",
    "EntityKey": "l-inc-mom"
+  },
+  {
+   "Key": "l-gp-4",
+   "GuideKey": "clicked",
+   "StepKey": "access",
+   "Status": "Done",
+   "DoneAt": "today-6 14:30",
+   "Notes": "Yes",
+   "EntityType": "SecurityIncidents",
+   "EntityKey": "l-inc-mom"
+  },
+  {
+   "Key": "l-gp-5",
+   "GuideKey": "slow",
+   "StepKey": "restart",
+   "Status": "Done",
+   "DoneAt": "today-2 19:10",
+   "EntityType": "HardwareItems",
+   "EntityKey": "l-dev-hal"
   }
  ],
  "FreeOpportunities": [
@@ -7243,10 +7435,10 @@
   {
    "Key": "l-tg-safety-checkup",
    "GuideKey": "safety-checkup",
-   "Name": "Safety checkup",
+   "Name": "Safety checkup: ten steps",
    "GuideKind": "Safety checkup",
-   "FirstLine": "Fix the account that opens the others first.",
-   "MinutesNeeded": 30,
+   "FirstLine": "Fix the account that opens the others first. One step today is a good day.",
+   "MinutesNeeded": 60,
    "SearchWords": "security\npasswords\nsafe",
    "SortOrder": 120
   },
@@ -7333,6 +7525,282 @@
    "MinutesNeeded": 1,
    "SearchWords": "screenshot\nprint screen\ncapture",
    "SortOrder": 200
+  },
+  {
+   "Key": "l-tg-new-device",
+   "GuideKey": "new-device",
+   "Name": "Set up a new computer or phone",
+   "GuideKind": "Set up",
+   "FirstLine": "Do the safe things before the fun things. It takes ten minutes now, and hours later.",
+   "MinutesNeeded": 45,
+   "SearchWords": "new laptop\nnew phone\nfirst day\nsetup",
+   "SortOrder": 300,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-captions",
+   "GuideKey": "captions",
+   "Name": "See words for anything that is said",
+   "GuideKind": "Accessibility",
+   "FirstLine": "Your device can write down speech as it happens, even on calls and videos.",
+   "MinutesNeeded": 3,
+   "SearchWords": "captions\nsubtitles\ndeaf\nhard of hearing\ncan't hear",
+   "SortOrder": 305,
+   "AboutTable": "HardwareItems",
+   "HelpsWith": "Hearing"
+  },
+  {
+   "Key": "l-tg-voice",
+   "GuideKey": "voice",
+   "Name": "Use it by voice",
+   "GuideKind": "Accessibility",
+   "FirstLine": "You can open apps, press buttons and write without touching anything.",
+   "MinutesNeeded": 5,
+   "SearchWords": "voice control\nhands free\ndictation\ntalk",
+   "SortOrder": 310,
+   "AboutTable": "HardwareItems",
+   "HelpsWith": "Moving"
+  },
+  {
+   "Key": "l-tg-less-motion",
+   "GuideKey": "less-motion",
+   "Name": "Stop things from sliding around",
+   "GuideKind": "Accessibility",
+   "FirstLine": "Moving screens make some people dizzy, and take attention from everyone.",
+   "MinutesNeeded": 2,
+   "SearchWords": "motion\ndizzy\nanimation\ndistracting",
+   "SortOrder": 315,
+   "AboutTable": "HardwareItems",
+   "HelpsWith": "Focus and reading"
+  },
+  {
+   "Key": "l-tg-hearing-devices",
+   "GuideKey": "hearing-devices",
+   "Name": "Connect hearing aids",
+   "GuideKind": "Accessibility",
+   "FirstLine": "Calls and shows can go straight to them, with no speaker between.",
+   "MinutesNeeded": 5,
+   "SearchWords": "hearing aid\nbluetooth hearing\ncochlear",
+   "SortOrder": 320,
+   "AboutTable": "HardwareItems",
+   "HelpsWith": "Hearing"
+  },
+  {
+   "Key": "l-tg-read-aloud",
+   "GuideKey": "read-aloud",
+   "Name": "Have it read to you",
+   "GuideKind": "Accessibility",
+   "FirstLine": "Good for tired eyes, long articles and small print.",
+   "MinutesNeeded": 3,
+   "SearchWords": "read out loud\nspeak\nscreen reader\nblind\nnarrator",
+   "SortOrder": 325,
+   "AboutTable": "HardwareItems",
+   "HelpsWith": "Seeing"
+  },
+  {
+   "Key": "l-tg-pair",
+   "GuideKey": "pair",
+   "Name": "Connect something with Bluetooth",
+   "GuideKind": "How do I",
+   "FirstLine": "Most trouble is the other phone it is still holding on to.",
+   "MinutesNeeded": 4,
+   "SearchWords": "bluetooth\npair\nearbuds\nheadphones\nspeaker",
+   "SortOrder": 330,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-free-space",
+   "GuideKey": "free-space",
+   "Name": "Free up space",
+   "GuideKind": "How do I",
+   "FirstLine": "A few big things take most of the room. Start there, not with small files.",
+   "MinutesNeeded": 15,
+   "SearchWords": "storage full\nspace\nclean up\nphotos full",
+   "SortOrder": 335,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-storage-reading",
+   "GuideKey": "storage-reading",
+   "Name": "Find how much space is left",
+   "GuideKind": "Find a reading",
+   "FirstLine": "You want at least a tenth of it free, or it slows down.",
+   "MinutesNeeded": 2,
+   "SearchWords": "free space\ndisk space\ngb left",
+   "SortOrder": 340,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-forget-wifi",
+   "GuideKey": "forget-wifi",
+   "Name": "Forget a Wi-Fi network",
+   "GuideKind": "How do I",
+   "FirstLine": "Phones rejoin any network with a name they know, even a fake one.",
+   "MinutesNeeded": 2,
+   "SearchWords": "public wifi\nforget network\nauto join\nairport wifi",
+   "SortOrder": 345,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-hacked",
+   "GuideKey": "hacked",
+   "Name": "Someone got into my account",
+   "GuideKind": "Something went wrong",
+   "FirstLine": "Email first. It can reset the rest.",
+   "MinutesNeeded": 20,
+   "SearchWords": "hacked\naccount taken\nlocked out\nstrange posts",
+   "SortOrder": 350,
+   "AboutTable": "OnlineAccounts"
+  },
+  {
+   "Key": "l-tg-privacy-accounts",
+   "GuideKey": "privacy-accounts",
+   "Name": "A privacy tour of your big accounts",
+   "GuideKind": "Privacy tour",
+   "FirstLine": "Each has one page for this. The pages move, so these open the maker's own.",
+   "MinutesNeeded": 15,
+   "SearchWords": "google privacy\napple privacy\nmicrosoft privacy\nad settings\nlocation history",
+   "SortOrder": 355
+  },
+  {
+   "Key": "l-tg-privacy-computer",
+   "GuideKey": "privacy-computer",
+   "Name": "A privacy tour of your computer",
+   "GuideKind": "Privacy tour",
+   "FirstLine": "Three screens cover most of it: permissions, ads, and what starts by itself.",
+   "MinutesNeeded": 10,
+   "SearchWords": "windows privacy\nmac privacy\ndiagnostics\nads",
+   "SortOrder": 360,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-border",
+   "GuideKey": "border",
+   "Name": "Take devices across a border",
+   "GuideKind": "How do I",
+   "FirstLine": "The less you carry, the less there is to explain.",
+   "MinutesNeeded": 20,
+   "SearchWords": "travel\nborder\ncustoms\nairport\nsearch",
+   "SortOrder": 365,
+   "AboutTable": "TripDevices"
+  },
+  {
+   "Key": "l-tg-kids-device",
+   "GuideKey": "kids-device",
+   "Name": "Make a device safe for a child",
+   "GuideKind": "Set up",
+   "FirstLine": "Say out loud what you are turning on, and why. It works better than hiding it.",
+   "MinutesNeeded": 20,
+   "SearchWords": "parental controls\nkids\nscreen time\nfamily link",
+   "SortOrder": 370,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-before-update",
+   "GuideKey": "before-update",
+   "Name": "Before a big update",
+   "GuideKind": "How do I",
+   "FirstLine": "Most bad updates are a full drive or a low battery.",
+   "MinutesNeeded": 15,
+   "SearchWords": "upgrade\nnew version\nupdate",
+   "SortOrder": 375,
+   "AboutTable": "UpgradePlans"
+  },
+  {
+   "Key": "l-tg-internet-out",
+   "GuideKey": "internet-out",
+   "Name": "The internet is out",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "Check the power and the lights before you call. It saves the first ten minutes of the call.",
+   "MinutesNeeded": 10,
+   "SearchWords": "no internet\noutage\nwifi down\nmodem lights",
+   "SortOrder": 380,
+   "AboutTable": "Networks"
+  },
+  {
+   "Key": "l-tg-router-care",
+   "GuideKey": "router-care",
+   "Name": "Look after the router",
+   "GuideKind": "Five-minute check",
+   "FirstLine": "It is the one thing in the house that every device trusts.",
+   "MinutesNeeded": 10,
+   "SearchWords": "firmware\nrouter update\nrestart router",
+   "SortOrder": 385,
+   "AboutTable": "NetworkEquipment"
+  },
+  {
+   "Key": "l-tg-help-from-afar",
+   "GuideKey": "help-from-afar",
+   "Name": "Help someone from far away",
+   "GuideKind": "How do I",
+   "FirstLine": "They call you, on a number they know. Never the other way around.",
+   "MinutesNeeded": 15,
+   "SearchWords": "mom\ndad\nremote help\nfix from far\ngrandparents",
+   "SortOrder": 390,
+   "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-restore-test",
+   "GuideKey": "restore-test",
+   "Name": "Test a backup",
+   "GuideKind": "How do I",
+   "FirstLine": "A backup you never opened is a hope, not a copy.",
+   "MinutesNeeded": 10,
+   "SearchWords": "restore\ntest backup\nopen backup",
+   "SortOrder": 395,
+   "AboutTable": "BackupJobs"
+  },
+  {
+   "Key": "l-tg-permissions",
+   "GuideKey": "permissions",
+   "Name": "See what an app can use",
+   "GuideKind": "How do I",
+   "FirstLine": "Start with location, microphone and \"control your screen.\"",
+   "MinutesNeeded": 5,
+   "SearchWords": "app permissions\nlocation\nmicrophone\ncamera",
+   "SortOrder": 400,
+   "AboutTable": "SoftwareInstallations"
+  },
+  {
+   "Key": "l-tg-mobile-slow",
+   "GuideKey": "mobile-slow",
+   "Name": "Mobile data is slow",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "Turn airplane mode on and off first. It makes the phone look for a better tower.",
+   "MinutesNeeded": 5,
+   "SearchWords": "no bars\nslow data\n5g\nlte",
+   "SortOrder": 405,
+   "AboutTable": "PhoneLines"
+  },
+  {
+   "Key": "l-tg-unsafe-home",
+   "GuideKey": "unsafe-home",
+   "Name": "If someone at home watches your devices",
+   "GuideKind": "Safety checkup",
+   "FirstLine": "Trust your feeling. Do not change settings on a watched phone first. It can tell them.",
+   "MinutesNeeded": 10,
+   "SearchWords": "stalking\ncontrolling partner\nspy app\nwatching my phone\nabuse",
+   "SortOrder": 410
+  },
+  {
+   "Key": "l-tg-monthly",
+   "GuideKey": "monthly",
+   "Name": "Five small jobs this month",
+   "GuideKind": "Safety checkup",
+   "FirstLine": "Five one-minute jobs, a new set each month. That is all.",
+   "MinutesNeeded": 5,
+   "SearchWords": "monthly\nsmall job\none minute",
+   "SortOrder": 415
+  },
+  {
+   "Key": "l-tg-switch-computers",
+   "GuideKey": "switch-computers",
+   "Name": "Move to a different kind of computer",
+   "GuideKind": "Switch systems",
+   "FirstLine": "Make a list of the ten things you do each week. Check each one first.",
+   "MinutesNeeded": 90,
+   "SearchWords": "windows to mac\nmac to windows\nlinux\nchromebook",
+   "SortOrder": 420
   }
  ],
  "TechGuideSteps": [
@@ -7428,7 +7896,8 @@
    "StepKey": "stop",
    "StepText": "Turn it off, unplug it, and put it somewhere that can't burn. Don't charge it or press on it.",
    "StepKind": "Stop and get help",
-   "WarningText": "A swollen battery can catch fire."
+   "WarningText": "A swollen battery can catch fire.",
+   "EndsHere": true
   },
   {
    "Key": "l-ts-hot-vent",
@@ -7553,7 +8022,8 @@
    "SortOrder": 2,
    "StepKey": "logout",
    "StepText": "Log the outage, so you can ask for a credit.",
-   "OpensScreen": "outages"
+   "OpensScreen": "outages",
+   "EndsHere": true
   },
   {
    "Key": "l-ts-wifi-bad-restart",
@@ -7795,7 +8265,7 @@
    "SortOrder": 7,
    "StepKey": "accounts",
    "StepText": "Sign it out of your email and bank, then change those passwords.",
-   "DoneWhen": "[{\"missing\":{\"table\":\"AccountDevices\",\"where\":[[\"HardwareItemID\",\"is\",\"{HardwareItemID}\"],[\"IsSignedIn\",\"is\",true]]}}]"
+   "DoneWhen": "[{\"missing\":{\"table\":\"AccountDevices\",\"where\":[[\"HardwareItemID\",\"is\",\"{HardwareItemID}\"],[\"IsSignedIn\",\"is\",1]]}}]"
   },
   {
    "Key": "l-ts-lost-device-report",
@@ -7926,7 +8396,8 @@
    "SortOrder": 2,
    "StepKey": "wait",
    "StepText": "It's probably an outage. Log it.",
-   "OpensScreen": "outages"
+   "OpensScreen": "outages",
+   "EndsHere": true
   },
   {
    "Key": "l-ts-sim-swap-fraud",
@@ -7949,76 +8420,6 @@
    "StepKey": "lock",
    "StepText": "When it's back, turn on the transfer lock.",
    "DoneWhen": "[{\"missing\":{\"table\":\"PhoneLines\",\"where\":[[\"Status\",\"is\",\"Active\"],[\"TransferLock\",\"is\",\"Off\"]]}}]"
-  },
-  {
-   "Key": "l-ts-safety-checkup-two",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 1,
-   "StepKey": "two",
-   "StepText": "Turn on a second step for your main email.",
-   "LookAgainMonths": 12,
-   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"Importance\",\"is\",\"Unlocks others\"],[\"MFAEnabled\",\"is\",false],[\"Status\",\"isnt\",\"Closed\"]]}}]"
-  },
-  {
-   "Key": "l-ts-safety-checkup-back",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 2,
-   "StepKey": "back",
-   "StepText": "Make sure you could get back in to it: a current phone and email.",
-   "LookAgainMonths": 12,
-   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"Importance\",\"is\",\"Unlocks others\"],[\"IsRecoverySet\",\"isnt\",\"Yes\"]]}}]"
-  },
-  {
-   "Key": "l-ts-safety-checkup-reused",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 3,
-   "StepKey": "reused",
-   "StepText": "Change passwords you used in more than one place, money first.",
-   "LookAgainMonths": 6,
-   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"PasswordReuse\",\"is\",\"Used elsewhere too\"],[\"Status\",\"isnt\",\"Closed\"]]}}]"
-  },
-  {
-   "Key": "l-ts-safety-checkup-updates",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 4,
-   "StepKey": "updates",
-   "StepText": "Turn on updates on every device.",
-   "LookAgainMonths": 6,
-   "DoneWhen": "[{\"missing\":{\"table\":\"HardwareItems\",\"where\":[[\"Status\",\"is\",\"In use\"],[\"AutoUpdates\",\"is\",\"Off\"]]}}]"
-  },
-  {
-   "Key": "l-ts-safety-checkup-freeze",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 5,
-   "StepKey": "freeze",
-   "StepText": "Freeze your credit at all three bureaus.",
-   "LookAgainMonths": 12,
-   "PageURL": "https://www.usa.gov/credit-freeze"
-  },
-  {
-   "Key": "l-ts-safety-checkup-number",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 6,
-   "StepKey": "number",
-   "StepText": "Lock your phone number against transfer.",
-   "LookAgainMonths": 12
-  },
-  {
-   "Key": "l-ts-safety-checkup-share",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 7,
-   "StepKey": "share",
-   "StepText": "Look over who else can get in.",
-   "LookAgainMonths": 6,
-   "OpensScreen": "access"
-  },
-  {
-   "Key": "l-ts-safety-checkup-family",
-   "TechGuideID": "l-tg-safety-checkup",
-   "SortOrder": 8,
-   "StepKey": "family",
-   "StepText": "Agree on a code word with your family.",
-   "OpensScreen": "family-plan"
   },
   {
    "Key": "l-ts-five-minutes-restart",
@@ -8298,7 +8699,7 @@
    "SortOrder": 9,
    "StepKey": "paper",
    "StepKind": "Don't",
-   "StepText": "Pay a pop-up that says it can speed your computer up.",
+   "StepText": "Don't pay a pop-up that says it can speed your computer up.",
    "HardwareCategoryID": "l-cat-laptop",
    "DetailText": "Those are sales pages, or worse."
   },
@@ -8381,6 +8782,1677 @@
    "PageURL": "https://www.identitytheft.gov",
    "SourceURL": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
    "CheckedDate": "2026-12-17"
+  },
+  {
+   "Key": "l-ts-safety-checkup-two",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 1,
+   "StepKey": "two",
+   "StepText": "Turn on a second step for your main email.",
+   "LookAgainMonths": 12,
+   "Minutes": 5,
+   "OpensScreen": "accounts",
+   "DetailText": "An app or a passkey is stronger than a text. Whoever holds your email can reset nearly everything else.",
+   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"Importance\",\"is\",\"Unlocks others\"],[\"MFAEnabled\",\"is\",0],[\"Status\",\"notin\",[\"Closed\",\"Service shut down\"]]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-back",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 2,
+   "StepKey": "back",
+   "StepText": "Make sure you could get back in to it: a current phone number and email.",
+   "LookAgainMonths": 12,
+   "Minutes": 5,
+   "OpensScreen": "accounts",
+   "DetailText": "An old work number here is the most common way people lose an account for good.",
+   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"Importance\",\"is\",\"Unlocks others\"],[\"IsRecoverySet\",\"isnt\",\"Yes\"],[\"Status\",\"notin\",[\"Closed\",\"Service shut down\"]]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-manager",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 3,
+   "StepKey": "manager",
+   "StepText": "Pick one password manager and put your email and money sign-ins in it.",
+   "Minutes": 20,
+   "DetailText": "The one built into your phone or browser is fine. Seymour never holds a password, only the name of the entry.",
+   "DoneWhen": "[{\"exists\":{\"table\":\"OnlineAccounts\",\"where\":[[\"AccountKind\",\"is\",\"Password manager\"],[\"Status\",\"is\",\"Active\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-reused",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 4,
+   "StepKey": "reused",
+   "StepText": "Change passwords you used in more than one place, money first.",
+   "LookAgainMonths": 6,
+   "Minutes": 15,
+   "OpensScreen": "reused",
+   "DoneWhen": "[{\"missing\":{\"table\":\"OnlineAccounts\",\"where\":[[\"PasswordReuse\",\"is\",\"Used elsewhere too\"],[\"Status\",\"notin\",[\"Closed\",\"Service shut down\"]]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-updates",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 5,
+   "StepKey": "updates",
+   "StepText": "Turn on updates on every device.",
+   "LookAgainMonths": 6,
+   "Minutes": 10,
+   "OpensScreen": "devices",
+   "DoneWhen": "[{\"missing\":{\"table\":\"HardwareItems\",\"where\":[[\"Status\",\"is\",\"In use\"],[\"AutoUpdates\",\"is\",\"Off\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-number",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 6,
+   "StepKey": "number",
+   "StepText": "Lock your phone number so nobody can move it.",
+   "LookAgainMonths": 12,
+   "Minutes": 5,
+   "OpensScreen": "number",
+   "DetailText": "Ask the carrier for a number lock or port-out protection. It is free.",
+   "DoneWhen": "[{\"missing\":{\"table\":\"PhoneLines\",\"where\":[[\"Status\",\"is\",\"Active\"],[\"LineType\",\"is\",\"Mobile\"],[\"TransferLock\",\"in\",[\"Off\",\"Not checked\"]]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-backup",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 7,
+   "StepKey": "backup",
+   "StepText": "Have one copy of your photos and papers that is not plugged in.",
+   "LookAgainMonths": 6,
+   "Minutes": 30,
+   "OpensScreen": "backups",
+   "DetailText": "A copy that is always connected can be locked or erased along with the first.",
+   "DoneWhen": "[{\"exists\":{\"table\":\"BackupJobs\",\"where\":[[\"IsUsuallyUnplugged\",\"is\",1],[\"Status\",\"is\",\"OK\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-freeze",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 8,
+   "StepKey": "freeze",
+   "StepText": "Freeze your credit at all three bureaus.",
+   "LookAgainMonths": 12,
+   "Minutes": 20,
+   "OpensScreen": "locks",
+   "PageURL": "https://www.usa.gov/credit-freeze",
+   "DetailText": "It is free, and you can lift it for a day when you need a loan.",
+   "DoneWhen": "[{\"exists\":{\"table\":\"IdentityLocks\",\"where\":[[\"LockKind\",\"is\",\"Credit bureau\"],[\"Status\",\"is\",\"On\"],[\"PersonID\",\"me\"]],\"atLeast\":3}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-family",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 9,
+   "StepKey": "family",
+   "StepText": "Agree on a code word with your family.",
+   "Minutes": 5,
+   "OpensScreen": "family-plan",
+   "DetailText": "A voice on the phone can be faked now. A word only you know cannot.",
+   "DoneWhen": "[{\"exists\":{\"table\":\"FamilySafetyPlans\",\"where\":[[\"CodeWordSetDate\",\"filled\"]]}}]"
+  },
+  {
+   "Key": "l-ts-safety-checkup-share",
+   "TechGuideID": "l-tg-safety-checkup",
+   "SortOrder": 10,
+   "StepKey": "share",
+   "StepText": "Look over who else can get in.",
+   "LookAgainMonths": 6,
+   "Minutes": 10,
+   "OpensScreen": "access",
+   "DoneWhen": "[{\"missing\":{\"table\":\"AccessGrants\",\"where\":[[\"Decision\",\"is\",\"Remove\"]]}}]"
+  },
+  {
+   "Key": "l-ts-new-device-updates",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 1,
+   "StepKey": "updates",
+   "StepText": "Install every update it offers, then restart.",
+   "Minutes": 20
+  },
+  {
+   "Key": "l-ts-new-device-auto",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 2,
+   "StepKey": "auto",
+   "StepText": "Turn on automatic updates.",
+   "DoneWhen": "[[\"AutoUpdates\",\"is\",\"On\"]]"
+  },
+  {
+   "Key": "l-ts-new-device-lock",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 3,
+   "StepKey": "lock",
+   "StepText": "Set a screen lock: a face, a finger or a code of at least six digits.",
+   "DoneWhen": "[[\"ScreenLock\",\"in\",[\"Face or fingerprint\",\"Code only\",\"Not offered\"]]]"
+  },
+  {
+   "Key": "l-ts-new-device-find",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 4,
+   "StepKey": "find",
+   "StepText": "Turn on the setting that finds it when it is lost.",
+   "DoneWhen": "[[\"FindDevice\",\"in\",[\"On\",\"Not offered\"]]]"
+  },
+  {
+   "Key": "l-ts-new-device-encrypt",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 5,
+   "StepKey": "encrypt",
+   "StepText": "Make sure its storage is encrypted, and keep the recovery key somewhere that is not this device.",
+   "DoneWhen": "[[\"StorageEncrypted\",\"in\",[\"Yes\",\"Not offered\"]]]",
+   "DetailText": "Write down where the key is kept, never the key."
+  },
+  {
+   "Key": "l-ts-new-device-backup",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 6,
+   "StepKey": "backup",
+   "StepText": "Start a backup before you fill it up.",
+   "OpensScreen": "backups",
+   "DoneWhen": "[{\"exists\":{\"table\":\"BackupJobs\",\"where\":[[\"SourceItemID\",\"is\",\"{ID}\"],[\"Status\",\"is\",\"OK\"]]}}]"
+  },
+  {
+   "Key": "l-ts-new-device-codes",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 7,
+   "StepKey": "codes",
+   "StepText": "Move your sign-in codes and passkeys while the old one still works.",
+   "WarningText": "Do this before you erase or trade in the old one."
+  },
+  {
+   "Key": "l-ts-new-device-apps",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 8,
+   "StepKey": "apps",
+   "StepText": "Add your apps in order: password manager first, then the ones you use daily.",
+   "OpensScreen": "reinstall"
+  },
+  {
+   "Key": "l-ts-new-device-settings",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 9,
+   "StepKey": "settings",
+   "StepText": "Set again the settings you marked to repeat.",
+   "OpensScreen": "settings"
+  },
+  {
+   "Key": "l-ts-new-device-receipt",
+   "TechGuideID": "l-tg-new-device",
+   "SortOrder": 10,
+   "StepKey": "receipt",
+   "StepText": "Save the receipt and the serial number with the device.",
+   "DoneWhen": "[[\"BelongingID\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-captions-iphone",
+   "TechGuideID": "l-tg-captions",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Turn on Live Captions, or subtitles for shows.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Accessibility"
+  },
+  {
+   "Key": "l-ts-captions-android",
+   "TechGuideID": "l-tg-captions",
+   "SortOrder": 2,
+   "StepKey": "android",
+   "StepText": "Turn on Live Caption.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Accessibility > Live Caption",
+   "DetailText": "On many phones it is also under the volume button. The words differ a little by maker."
+  },
+  {
+   "Key": "l-ts-captions-windows",
+   "TechGuideID": "l-tg-captions",
+   "SortOrder": 3,
+   "StepKey": "windows",
+   "StepText": "Press the Windows key, Ctrl and L.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Accessibility > Captions"
+  },
+  {
+   "Key": "l-ts-captions-mac",
+   "TechGuideID": "l-tg-captions",
+   "SortOrder": 4,
+   "StepKey": "mac",
+   "StepText": "Turn on Live Captions.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Accessibility > Live Captions"
+  },
+  {
+   "Key": "l-ts-voice-iphone",
+   "TechGuideID": "l-tg-voice",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Turn on Voice Control. Say \"Show numbers\" to see what you can tap.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Accessibility > Voice Control"
+  },
+  {
+   "Key": "l-ts-voice-android",
+   "TechGuideID": "l-tg-voice",
+   "SortOrder": 2,
+   "StepKey": "android",
+   "StepText": "Get Voice Access and turn it on.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Accessibility > Voice Access",
+   "DetailText": "If it is not in the list, it is a free app from Google."
+  },
+  {
+   "Key": "l-ts-voice-windows",
+   "TechGuideID": "l-tg-voice",
+   "SortOrder": 3,
+   "StepKey": "windows",
+   "StepText": "Turn on Voice access.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Accessibility > Speech"
+  },
+  {
+   "Key": "l-ts-voice-mac",
+   "TechGuideID": "l-tg-voice",
+   "SortOrder": 4,
+   "StepKey": "mac",
+   "StepText": "Turn on Voice Control.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Accessibility > Voice Control"
+  },
+  {
+   "Key": "l-ts-less-motion-iphone",
+   "TechGuideID": "l-tg-less-motion",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Turn on Reduce Motion.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Accessibility > Motion"
+  },
+  {
+   "Key": "l-ts-less-motion-android",
+   "TechGuideID": "l-tg-less-motion",
+   "SortOrder": 2,
+   "StepKey": "android",
+   "StepText": "Turn on Remove animations.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Accessibility"
+  },
+  {
+   "Key": "l-ts-less-motion-windows",
+   "TechGuideID": "l-tg-less-motion",
+   "SortOrder": 3,
+   "StepKey": "windows",
+   "StepText": "Turn off Animation effects.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Accessibility > Visual effects"
+  },
+  {
+   "Key": "l-ts-less-motion-mac",
+   "TechGuideID": "l-tg-less-motion",
+   "SortOrder": 4,
+   "StepKey": "mac",
+   "StepText": "Turn on Reduce motion.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Accessibility"
+  },
+  {
+   "Key": "l-ts-hearing-devices-ready",
+   "TechGuideID": "l-tg-hearing-devices",
+   "SortOrder": 1,
+   "StepKey": "ready",
+   "StepText": "Put new batteries in, or charge them, and keep them close."
+  },
+  {
+   "Key": "l-ts-hearing-devices-iphone",
+   "TechGuideID": "l-tg-hearing-devices",
+   "SortOrder": 2,
+   "StepKey": "iphone",
+   "StepText": "Open the hearing list and pick them.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Accessibility > Hearing Devices"
+  },
+  {
+   "Key": "l-ts-hearing-devices-android",
+   "TechGuideID": "l-tg-hearing-devices",
+   "SortOrder": 3,
+   "StepKey": "android",
+   "StepText": "Open the hearing list and add them.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Accessibility > Hearing devices"
+  },
+  {
+   "Key": "l-ts-hearing-devices-windows",
+   "TechGuideID": "l-tg-hearing-devices",
+   "SortOrder": 4,
+   "StepKey": "windows",
+   "StepText": "Add them like any Bluetooth device.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Accessibility > Hearing devices",
+   "DetailText": "Only some computers and hearing aids can do this."
+  },
+  {
+   "Key": "l-ts-hearing-devices-test",
+   "TechGuideID": "l-tg-hearing-devices",
+   "SortOrder": 5,
+   "StepKey": "test",
+   "StepText": "Call someone you like and test it."
+  },
+  {
+   "Key": "l-ts-read-aloud-iphone",
+   "TechGuideID": "l-tg-read-aloud",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Turn on Speak Screen, then swipe down with two fingers from the top.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Accessibility",
+   "DetailText": "Look for Spoken Content, or Read and Speak on newer versions."
+  },
+  {
+   "Key": "l-ts-read-aloud-android",
+   "TechGuideID": "l-tg-read-aloud",
+   "SortOrder": 2,
+   "StepKey": "android",
+   "StepText": "Turn on Select to Speak, then tap what you want read.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Accessibility > Select to Speak"
+  },
+  {
+   "Key": "l-ts-read-aloud-windows",
+   "TechGuideID": "l-tg-read-aloud",
+   "SortOrder": 3,
+   "StepKey": "windows",
+   "StepText": "Press the Windows key, Ctrl and Enter to start Narrator. The same keys stop it.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Accessibility > Narrator"
+  },
+  {
+   "Key": "l-ts-read-aloud-mac",
+   "TechGuideID": "l-tg-read-aloud",
+   "SortOrder": 4,
+   "StepKey": "mac",
+   "StepText": "Turn on Speak selection.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Accessibility"
+  },
+  {
+   "Key": "l-ts-pair-near",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 1,
+   "StepKey": "near",
+   "StepText": "Charge both and put them side by side."
+  },
+  {
+   "Key": "l-ts-pair-off",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 2,
+   "StepKey": "off",
+   "StepText": "Turn off Bluetooth on the phone or computer it was paired with before.",
+   "DetailText": "Otherwise it connects there and never shows up here."
+  },
+  {
+   "Key": "l-ts-pair-mode",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 3,
+   "StepKey": "mode",
+   "StepText": "Put it in pairing mode. Usually you hold its button until a light blinks."
+  },
+  {
+   "Key": "l-ts-pair-iphone",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 4,
+   "StepKey": "iphone",
+   "StepText": "Pick it from the list.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Bluetooth"
+  },
+  {
+   "Key": "l-ts-pair-android",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 5,
+   "StepKey": "android",
+   "StepText": "Pick it from the list.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Connected devices"
+  },
+  {
+   "Key": "l-ts-pair-windows",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 6,
+   "StepKey": "windows",
+   "StepText": "Choose Add device, then pick it.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Bluetooth & devices"
+  },
+  {
+   "Key": "l-ts-pair-mac",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 7,
+   "StepKey": "mac",
+   "StepText": "Pick it from the list.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Bluetooth"
+  },
+  {
+   "Key": "l-ts-pair-forget",
+   "TechGuideID": "l-tg-pair",
+   "SortOrder": 8,
+   "StepKey": "forget",
+   "StepText": "Still no? Forget it on every device, turn it off and on, and start over."
+  },
+  {
+   "Key": "l-ts-free-space-copy",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 1,
+   "StepKey": "copy",
+   "StepText": "Check that your photos and papers have another copy.",
+   "OpensScreen": "backups",
+   "DoneWhen": "[{\"exists\":{\"table\":\"BackupJobs\",\"where\":[[\"SourceItemID\",\"is\",\"{ID}\"],[\"Status\",\"is\",\"OK\"],[\"CopyType\",\"isnt\",\"Sync only\"]]}}]"
+  },
+  {
+   "Key": "l-ts-free-space-iphone",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 2,
+   "StepKey": "iphone",
+   "StepText": "See what is biggest.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > General > iPhone Storage"
+  },
+  {
+   "Key": "l-ts-free-space-android",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 3,
+   "StepKey": "android",
+   "StepText": "See what is biggest.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Storage"
+  },
+  {
+   "Key": "l-ts-free-space-windows",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 4,
+   "StepKey": "windows",
+   "StepText": "See what is biggest, then turn on Storage Sense.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > System > Storage"
+  },
+  {
+   "Key": "l-ts-free-space-mac",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 5,
+   "StepKey": "mac",
+   "StepText": "See what is biggest.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > General > Storage"
+  },
+  {
+   "Key": "l-ts-free-space-videos",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 6,
+   "StepKey": "videos",
+   "StepText": "Move long videos to another drive, open one from there, then delete it here.",
+   "CanLoseData": true,
+   "WarningText": "If your photos sync, deleting here deletes them everywhere."
+  },
+  {
+   "Key": "l-ts-free-space-apps",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 7,
+   "StepKey": "apps",
+   "StepText": "Remove apps you have not opened in months.",
+   "OpensScreen": "unused"
+  },
+  {
+   "Key": "l-ts-free-space-trash",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 8,
+   "StepKey": "trash",
+   "StepText": "Look in the trash, then empty it.",
+   "CanLoseData": true,
+   "WarningText": "What you empty can't come back."
+  },
+  {
+   "Key": "l-ts-free-space-write",
+   "TechGuideID": "l-tg-free-space",
+   "SortOrder": 9,
+   "StepKey": "write",
+   "StepText": "Write down the new free space.",
+   "StepKind": "Check a number",
+   "OpensScreen": "readings"
+  },
+  {
+   "Key": "l-ts-storage-reading-iphone",
+   "TechGuideID": "l-tg-storage-reading",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Read the bar at the top.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > General > iPhone Storage",
+   "StepKind": "Check a number"
+  },
+  {
+   "Key": "l-ts-storage-reading-android",
+   "TechGuideID": "l-tg-storage-reading",
+   "SortOrder": 2,
+   "StepKey": "android",
+   "StepText": "Read the number at the top.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Storage",
+   "StepKind": "Check a number"
+  },
+  {
+   "Key": "l-ts-storage-reading-windows",
+   "TechGuideID": "l-tg-storage-reading",
+   "SortOrder": 3,
+   "StepKey": "windows",
+   "StepText": "Read the bar for drive C.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > System > Storage",
+   "StepKind": "Check a number"
+  },
+  {
+   "Key": "l-ts-storage-reading-mac",
+   "TechGuideID": "l-tg-storage-reading",
+   "SortOrder": 4,
+   "StepKey": "mac",
+   "StepText": "Read the bar at the top.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > General > Storage",
+   "StepKind": "Check a number"
+  },
+  {
+   "Key": "l-ts-storage-reading-save",
+   "TechGuideID": "l-tg-storage-reading",
+   "SortOrder": 5,
+   "StepKey": "save",
+   "StepText": "Save the number of GB as Free storage.",
+   "OpensScreen": "readings"
+  },
+  {
+   "Key": "l-ts-forget-wifi-iphone",
+   "TechGuideID": "l-tg-forget-wifi",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Tap Edit, pick the network and choose Forget.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Wi-Fi"
+  },
+  {
+   "Key": "l-ts-forget-wifi-android",
+   "TechGuideID": "l-tg-forget-wifi",
+   "SortOrder": 2,
+   "StepKey": "android",
+   "StepText": "Open saved networks, pick it and choose Forget.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Network & internet > Internet > Saved networks",
+   "DetailText": "The words differ a little by maker."
+  },
+  {
+   "Key": "l-ts-forget-wifi-windows",
+   "TechGuideID": "l-tg-forget-wifi",
+   "SortOrder": 3,
+   "StepKey": "windows",
+   "StepText": "Open Manage known networks and choose Forget.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Network & internet > Wi-Fi"
+  },
+  {
+   "Key": "l-ts-forget-wifi-mac",
+   "TechGuideID": "l-tg-forget-wifi",
+   "SortOrder": 4,
+   "StepKey": "mac",
+   "StepText": "Open Advanced, pick it and remove it from the list.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Wi-Fi"
+  },
+  {
+   "Key": "l-ts-forget-wifi-mark",
+   "TechGuideID": "l-tg-forget-wifi",
+   "SortOrder": 5,
+   "StepKey": "mark",
+   "StepText": "Mark it forgotten in Seymour, so the list stays right.",
+   "OpensScreen": "networks"
+  },
+  {
+   "Key": "l-ts-hacked-in",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 1,
+   "StepKey": "in",
+   "StepText": "Can you still sign in?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "password",
+   "IfNoStepKey": "recover"
+  },
+  {
+   "Key": "l-ts-hacked-recover",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 2,
+   "StepKey": "recover",
+   "StepText": "Use the company's own recovery page, from a device and place you have signed in from before.",
+   "DetailText": "Type the address yourself. A search or a phone number you find can lead to the same crooks."
+  },
+  {
+   "Key": "l-ts-hacked-password",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 3,
+   "StepKey": "password",
+   "StepText": "Change the password to a new one that you use nowhere else.",
+   "DoneWhen": "[[\"PasswordReuse\",\"is\",\"Only used here\"],[\"Status\",\"isnt\",\"Hacked\"]]"
+  },
+  {
+   "Key": "l-ts-hacked-signout",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 4,
+   "StepKey": "signout",
+   "StepText": "Sign out every other device.",
+   "OpensScreen": "accounts"
+  },
+  {
+   "Key": "l-ts-hacked-two",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 5,
+   "StepKey": "two",
+   "StepText": "Turn on a second step.",
+   "DoneWhen": "[[\"MFAEnabled\",\"is\",1]]"
+  },
+  {
+   "Key": "l-ts-hacked-ways",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 6,
+   "StepKey": "ways",
+   "StepText": "Look for a phone number, email or forwarding rule you did not add, and remove it.",
+   "DetailText": "In email, look under filters, forwarding and connected apps. This is how they get back in."
+  },
+  {
+   "Key": "l-ts-hacked-tell",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 7,
+   "StepKey": "tell",
+   "StepText": "Tell people who may have gotten a message that looked like you."
+  },
+  {
+   "Key": "l-ts-hacked-money",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 8,
+   "StepKey": "money",
+   "StepText": "Did it hold a card or bank details?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "bank",
+   "IfNoStepKey": "report"
+  },
+  {
+   "Key": "l-ts-hacked-bank",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 9,
+   "StepKey": "bank",
+   "StepText": "Call the bank on the number on your card and look at the last month."
+  },
+  {
+   "Key": "l-ts-hacked-report",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 10,
+   "StepKey": "report",
+   "StepText": "Report it if you lost money or someone used your name.",
+   "PageURL": "https://www.identitytheft.gov"
+  },
+  {
+   "Key": "l-ts-hacked-nopay",
+   "TechGuideID": "l-tg-hacked",
+   "SortOrder": 11,
+   "StepKey": "nopay",
+   "StepText": "Don't pay anyone who says they can get an account back.",
+   "StepKind": "Don't"
+  },
+  {
+   "Key": "l-ts-privacy-accounts-google",
+   "TechGuideID": "l-tg-privacy-accounts",
+   "SortOrder": 1,
+   "StepKey": "google",
+   "StepText": "Go through the Google privacy checkup.",
+   "PageURL": "https://myaccount.google.com/privacycheckup",
+   "DetailText": "Look at saved activity, location and ad settings.",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-accounts-apple",
+   "TechGuideID": "l-tg-privacy-accounts",
+   "SortOrder": 2,
+   "StepKey": "apple",
+   "StepText": "See what Apple holds and what is shared.",
+   "PageURL": "https://privacy.apple.com",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-accounts-microsoft",
+   "TechGuideID": "l-tg-privacy-accounts",
+   "SortOrder": 3,
+   "StepKey": "microsoft",
+   "StepText": "Look over the Microsoft privacy page.",
+   "PageURL": "https://account.microsoft.com/privacy",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-accounts-apps",
+   "TechGuideID": "l-tg-privacy-accounts",
+   "SortOrder": 4,
+   "StepKey": "apps",
+   "StepText": "Remove connected apps you no longer use.",
+   "OpensScreen": "access",
+   "DoneWhen": "[{\"missing\":{\"table\":\"AccessGrants\",\"where\":[[\"AccessType\",\"is\",\"Connected app\"],[\"Decision\",\"is\",\"Remove\"]]}}]"
+  },
+  {
+   "Key": "l-ts-privacy-accounts-old",
+   "TechGuideID": "l-tg-privacy-accounts",
+   "SortOrder": 5,
+   "StepKey": "old",
+   "StepText": "Close one account you never use.",
+   "OpensScreen": "close"
+  },
+  {
+   "Key": "l-ts-privacy-computer-windows",
+   "TechGuideID": "l-tg-privacy-computer",
+   "SortOrder": 1,
+   "StepKey": "windows",
+   "StepText": "Turn off the advertising ID and suggested content.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Privacy & security",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-computer-winperm",
+   "TechGuideID": "l-tg-privacy-computer",
+   "SortOrder": 2,
+   "StepKey": "winperm",
+   "StepText": "Look at which apps can use the camera, microphone and location.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Privacy & security > App permissions",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-computer-mac",
+   "TechGuideID": "l-tg-privacy-computer",
+   "SortOrder": 3,
+   "StepKey": "mac",
+   "StepText": "Look at which apps can use the camera, microphone, files and screen.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Privacy & Security",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-computer-browser",
+   "TechGuideID": "l-tg-privacy-computer",
+   "SortOrder": 4,
+   "StepKey": "browser",
+   "StepText": "Turn on tracking protection in your browser and block third-party cookies.",
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-privacy-computer-extensions",
+   "TechGuideID": "l-tg-privacy-computer",
+   "SortOrder": 5,
+   "StepKey": "extensions",
+   "StepText": "Remove browser extensions you do not use. Many can read every page.",
+   "LookAgainMonths": 6,
+   "OpensScreen": "unused"
+  },
+  {
+   "Key": "l-ts-border-need",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 1,
+   "StepKey": "need",
+   "StepText": "Do you need this one there?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "backup",
+   "IfNoStepKey": "home"
+  },
+  {
+   "Key": "l-ts-border-home",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 2,
+   "StepKey": "home",
+   "StepText": "Leave it home.",
+   "EndsHere": true,
+   "DoneWhen": "[[\"Decision\",\"is\",\"Leave it home\"]]"
+  },
+  {
+   "Key": "l-ts-border-backup",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 3,
+   "StepKey": "backup",
+   "StepText": "Back it up and check the copy opens.",
+   "DoneWhen": "[[\"BackedUpDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-border-update",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 4,
+   "StepKey": "update",
+   "StepText": "Update it before you go, on your own Wi-Fi.",
+   "DoneWhen": "[[\"UpdatedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-border-encrypt",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 5,
+   "StepKey": "encrypt",
+   "StepText": "Make sure its storage is encrypted.",
+   "DoneWhen": "[[\"IsEncryptionOn\",\"is\",1]]"
+  },
+  {
+   "Key": "l-ts-border-remove",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 6,
+   "StepKey": "remove",
+   "StepText": "Sign out of and remove what you do not need on the trip.",
+   "DetailText": "A copy at home can be put back later.",
+   "DoneWhen": "[[\"RemoveText\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-border-finger",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 7,
+   "StepKey": "finger",
+   "StepText": "Turn off face and finger unlock before the line, and use a long code.",
+   "DoneWhen": "[[\"IsFingerprintOff\",\"is\",1]]"
+  },
+  {
+   "Key": "l-ts-border-off",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 8,
+   "StepKey": "off",
+   "StepText": "Turn it all the way off before you reach the officer.",
+   "DoneWhen": "[[\"TurnOffAtBorder\",\"is\",1]]"
+  },
+  {
+   "Key": "l-ts-border-law",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 9,
+   "StepKey": "law",
+   "StepText": "Rules differ by country and by citizenship. Read the official page for each border you cross.",
+   "PageURL": "https://www.cbp.gov/travel/cbp-search-authority/border-search-electronic-devices"
+  },
+  {
+   "Key": "l-ts-border-after",
+   "TechGuideID": "l-tg-border",
+   "SortOrder": 10,
+   "StepKey": "after",
+   "StepText": "When you are home, update it and change the password for anything you signed in to there.",
+   "DoneWhen": "[[\"CheckedAfterDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-kids-device-talk",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 1,
+   "StepKey": "talk",
+   "StepText": "Tell them what will be on, and what you will not read."
+  },
+  {
+   "Key": "l-ts-kids-device-account",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 2,
+   "StepKey": "account",
+   "StepText": "Give the child their own account or profile, with their real birthday.",
+   "DetailText": "The right age turns on protections by itself."
+  },
+  {
+   "Key": "l-ts-kids-device-iphone",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 3,
+   "StepKey": "iphone",
+   "StepText": "Turn on Screen Time and set a code only you know.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Screen Time"
+  },
+  {
+   "Key": "l-ts-kids-device-android",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 4,
+   "StepKey": "android",
+   "StepText": "Set up Family Link from your own phone.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Digital Wellbeing & parental controls",
+   "PageURL": "https://families.google.com/familylink"
+  },
+  {
+   "Key": "l-ts-kids-device-windows",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 5,
+   "StepKey": "windows",
+   "StepText": "Add the child to your family group.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Accounts > Family",
+   "PageURL": "https://account.microsoft.com/family"
+  },
+  {
+   "Key": "l-ts-kids-device-filter",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 6,
+   "StepKey": "filter",
+   "StepText": "Turn on a content filter.",
+   "OpensScreen": "kids",
+   "DoneWhen": "[{\"exists\":{\"table\":\"ChildAccessRules\",\"where\":[[\"PersonID\",\"is\",\"{AssignedPersonID}\"],[\"RuleType\",\"is\",\"Content filter\"],[\"IsOn\",\"is\",1]]}}]"
+  },
+  {
+   "Key": "l-ts-kids-device-bed",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 7,
+   "StepKey": "bed",
+   "StepText": "Set a time it goes to bed, outside the bedroom.",
+   "OpensScreen": "kids",
+   "DoneWhen": "[{\"exists\":{\"table\":\"ChildAccessRules\",\"where\":[[\"PersonID\",\"is\",\"{AssignedPersonID}\"],[\"RuleType\",\"is\",\"Device bedtime\"],[\"IsOn\",\"is\",1]]}}]"
+  },
+  {
+   "Key": "l-ts-kids-device-buy",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 8,
+   "StepKey": "buy",
+   "StepText": "Require your OK to buy anything."
+  },
+  {
+   "Key": "l-ts-kids-device-review",
+   "TechGuideID": "l-tg-kids-device",
+   "SortOrder": 9,
+   "StepKey": "review",
+   "StepText": "Look at the rules again together in six months. Loosen what went well.",
+   "LookAgainMonths": 6
+  },
+  {
+   "Key": "l-ts-before-update-verdict",
+   "TechGuideID": "l-tg-before-update",
+   "SortOrder": 1,
+   "StepKey": "verdict",
+   "StepText": "See if this device can take it.",
+   "OpensScreen": "can-it",
+   "DoneWhen": "[[\"Verdict\",\"in\",[\"Ready\",\"Ready after a fix\"]]]"
+  },
+  {
+   "Key": "l-ts-before-update-backup",
+   "TechGuideID": "l-tg-before-update",
+   "SortOrder": 2,
+   "StepKey": "backup",
+   "StepText": "Back it up today, and open one file from the copy.",
+   "DoneWhen": "[[\"BackedUpAt\",\"filled\"]]",
+   "OpensScreen": "backups"
+  },
+  {
+   "Key": "l-ts-before-update-space",
+   "TechGuideID": "l-tg-before-update",
+   "SortOrder": 3,
+   "StepKey": "space",
+   "StepText": "Make room. It needs more than the download size.",
+   "StepKind": "Check a number",
+   "OpensScreen": "readings"
+  },
+  {
+   "Key": "l-ts-before-update-power",
+   "TechGuideID": "l-tg-before-update",
+   "SortOrder": 4,
+   "StepKey": "power",
+   "StepText": "Plug it in and pick a time when nobody needs it.",
+   "DoneWhen": "[[\"PlannedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-before-update-back",
+   "TechGuideID": "l-tg-before-update",
+   "SortOrder": 5,
+   "StepKey": "back",
+   "StepText": "Write down how to go back, and until when you can.",
+   "DoneWhen": "[[\"HowToGoBack\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-before-update-go",
+   "TechGuideID": "l-tg-before-update",
+   "SortOrder": 6,
+   "StepKey": "go",
+   "StepText": "Start the update and leave it alone.",
+   "WarningText": "Turning it off in the middle can leave it unable to start.",
+   "DoneWhen": "[[\"FinishedAt\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-before-update-check",
+   "TechGuideID": "l-tg-before-update",
+   "SortOrder": 7,
+   "StepKey": "check",
+   "StepText": "Check printing, sound and your main apps. Write down what changed.",
+   "DoneWhen": "[[\"Result\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-internet-out-power",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 1,
+   "StepKey": "power",
+   "StepText": "Is the power on, and are the modem lights on?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "cables",
+   "IfNoStepKey": "plug"
+  },
+  {
+   "Key": "l-ts-internet-out-plug",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 2,
+   "StepKey": "plug",
+   "StepText": "Check the plug, the power strip and the breaker."
+  },
+  {
+   "Key": "l-ts-internet-out-cables",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 3,
+   "StepKey": "cables",
+   "StepText": "Push in every cable on the modem, at both ends and at the wall.",
+   "Minutes": 2
+  },
+  {
+   "Key": "l-ts-internet-out-restart",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 4,
+   "StepKey": "restart",
+   "StepText": "Unplug the modem and router. Wait a minute. Modem first, then the router when its lights are steady.",
+   "Minutes": 7,
+   "WarningText": "Internet phones stop working while it is off. Keep a mobile phone near."
+  },
+  {
+   "Key": "l-ts-internet-out-hotspot",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 5,
+   "StepKey": "hotspot",
+   "StepText": "Use your phone as a hotspot, and look at the company's outage page.",
+   "DetailText": "Watch your hotspot limit."
+  },
+  {
+   "Key": "l-ts-internet-out-log",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 6,
+   "StepKey": "log",
+   "StepText": "Log when it started. You need the hours to ask for a credit.",
+   "OpensScreen": "outages",
+   "DoneWhen": "[{\"exists\":{\"table\":\"Outages\",\"where\":[[\"NetworkID\",\"is\",\"{ID}\"],[\"EndedAt\",\"empty\"]]}}]"
+  },
+  {
+   "Key": "l-ts-internet-out-call",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 7,
+   "StepKey": "call",
+   "StepText": "Call them. Say you restarted it already, and write down the ticket number.",
+   "OpensScreen": "tickets"
+  },
+  {
+   "Key": "l-ts-internet-out-credit",
+   "TechGuideID": "l-tg-internet-out",
+   "SortOrder": 8,
+   "StepKey": "credit",
+   "StepText": "When it is back, ask for a credit for the time.",
+   "OpensScreen": "credit"
+  },
+  {
+   "Key": "l-ts-router-care-update",
+   "TechGuideID": "l-tg-router-care",
+   "SortOrder": 1,
+   "StepKey": "update",
+   "StepText": "Check for an update and install it.",
+   "LookAgainMonths": 3,
+   "DetailText": "Its address is on your router's page here."
+  },
+  {
+   "Key": "l-ts-router-care-restart",
+   "TechGuideID": "l-tg-router-care",
+   "SortOrder": 2,
+   "StepKey": "restart",
+   "StepText": "Restart it.",
+   "LookAgainMonths": 3,
+   "Minutes": 5
+  },
+  {
+   "Key": "l-ts-router-care-signin",
+   "TechGuideID": "l-tg-router-care",
+   "SortOrder": 3,
+   "StepKey": "signin",
+   "StepText": "Make sure its sign-in is not the one on the sticker.",
+   "DoneWhen": "[[\"AdminSignInChanged\",\"is\",\"Yes\"]]"
+  },
+  {
+   "Key": "l-ts-router-care-remote",
+   "TechGuideID": "l-tg-router-care",
+   "SortOrder": 4,
+   "StepKey": "remote",
+   "StepText": "Make sure nobody can change it from outside.",
+   "DoneWhen": "[[\"RemoteAdmin\",\"is\",\"Off\"]]",
+   "SuggestedValue": "Off"
+  },
+  {
+   "Key": "l-ts-router-care-who",
+   "TechGuideID": "l-tg-router-care",
+   "SortOrder": 5,
+   "StepKey": "who",
+   "StepText": "Look at what is connected, and find anything you do not know.",
+   "LookAgainMonths": 3,
+   "OpensScreen": "who"
+  },
+  {
+   "Key": "l-ts-router-care-guest",
+   "TechGuideID": "l-tg-router-care",
+   "SortOrder": 6,
+   "StepKey": "guest",
+   "StepText": "Keep guests and smart things on their own network.",
+   "DoneWhen": "[[\"GuestNetwork\",\"is\",\"On\"]]"
+  },
+  {
+   "Key": "l-ts-help-from-afar-call",
+   "TechGuideID": "l-tg-help-from-afar",
+   "SortOrder": 1,
+   "StepKey": "call",
+   "StepText": "They call you, or you hang up and call them on the number you have.",
+   "DetailText": "Say it every time. It is how they will spot the caller who is not you."
+  },
+  {
+   "Key": "l-ts-help-from-afar-ask",
+   "TechGuideID": "l-tg-help-from-afar",
+   "SortOrder": 2,
+   "StepKey": "ask",
+   "StepText": "Ask what is on the screen, word for word. Ask for a photo of it."
+  },
+  {
+   "Key": "l-ts-help-from-afar-small",
+   "TechGuideID": "l-tg-help-from-afar",
+   "SortOrder": 3,
+   "StepKey": "small",
+   "StepText": "Try the smallest fix by phone first: close it, restart it, plug it in."
+  },
+  {
+   "Key": "l-ts-help-from-afar-session",
+   "TechGuideID": "l-tg-help-from-afar",
+   "SortOrder": 4,
+   "StepKey": "session",
+   "StepText": "Need to see the screen? Start your one agreed help app. They read you the code.",
+   "DoneWhen": "[[\"RemoteHelpAppID\",\"filled\"]]",
+   "DetailText": "Never install a new app during the call."
+  },
+  {
+   "Key": "l-ts-help-from-afar-watch",
+   "TechGuideID": "l-tg-help-from-afar",
+   "SortOrder": 5,
+   "StepKey": "watch",
+   "StepText": "Tell them what you are doing as you do it."
+  },
+  {
+   "Key": "l-ts-help-from-afar-end",
+   "TechGuideID": "l-tg-help-from-afar",
+   "SortOrder": 6,
+   "StepKey": "end",
+   "StepText": "End the session, and have them check that the app is closed."
+  },
+  {
+   "Key": "l-ts-help-from-afar-log",
+   "TechGuideID": "l-tg-help-from-afar",
+   "SortOrder": 7,
+   "StepKey": "log",
+   "StepText": "Write down what fixed it. It will happen again.",
+   "OpensScreen": "tickets"
+  },
+  {
+   "Key": "l-ts-restore-test-pick",
+   "TechGuideID": "l-tg-restore-test",
+   "SortOrder": 1,
+   "StepKey": "pick",
+   "StepText": "Pick one photo and one paper from last year."
+  },
+  {
+   "Key": "l-ts-restore-test-other",
+   "TechGuideID": "l-tg-restore-test",
+   "SortOrder": 2,
+   "StepKey": "other",
+   "StepText": "Bring them back into a new folder, not over the old ones.",
+   "WarningText": "Restoring over the top can replace a newer file with an older one."
+  },
+  {
+   "Key": "l-ts-restore-test-open",
+   "TechGuideID": "l-tg-restore-test",
+   "SortOrder": 3,
+   "StepKey": "open",
+   "StepText": "Open both. Look at the whole thing."
+  },
+  {
+   "Key": "l-ts-restore-test-write",
+   "TechGuideID": "l-tg-restore-test",
+   "SortOrder": 4,
+   "StepKey": "write",
+   "StepText": "Write down that it worked, and the steps you took.",
+   "DoneWhen": "[[\"LastRestoreTestDate\",\"filled\"],[\"RestoreTestResult\",\"is\",\"Worked\"],[\"RestoreSteps\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-restore-test-next",
+   "TechGuideID": "l-tg-restore-test",
+   "SortOrder": 5,
+   "StepKey": "next",
+   "StepText": "Set the next test for six months from now.",
+   "DoneWhen": "[[\"NextRestoreTestDate\",\"onOrAfter\",\"{today}\"]]"
+  },
+  {
+   "Key": "l-ts-permissions-iphone",
+   "TechGuideID": "l-tg-permissions",
+   "SortOrder": 1,
+   "StepKey": "iphone",
+   "StepText": "Open the app's page and look at the list.",
+   "SoftwareProductID": "l-sw-ios",
+   "SettingPath": "Settings > Apps > the app"
+  },
+  {
+   "Key": "l-ts-permissions-android",
+   "TechGuideID": "l-tg-permissions",
+   "SortOrder": 2,
+   "StepKey": "android",
+   "StepText": "Open the app's page, then Permissions.",
+   "SoftwareProductID": "l-sw-android",
+   "SettingPath": "Settings > Apps > the app > Permissions"
+  },
+  {
+   "Key": "l-ts-permissions-windows",
+   "TechGuideID": "l-tg-permissions",
+   "SortOrder": 3,
+   "StepKey": "windows",
+   "StepText": "Look under App permissions, one kind at a time.",
+   "SoftwareProductID": "l-sw-win",
+   "SoftwareVersionID": "l-ver-win11",
+   "SettingPath": "Settings > Privacy & security"
+  },
+  {
+   "Key": "l-ts-permissions-mac",
+   "TechGuideID": "l-tg-permissions",
+   "SortOrder": 4,
+   "StepKey": "mac",
+   "StepText": "Look one kind at a time.",
+   "SoftwareProductID": "l-sw-macos",
+   "SettingPath": "System Settings > Privacy & Security"
+  },
+  {
+   "Key": "l-ts-permissions-less",
+   "TechGuideID": "l-tg-permissions",
+   "SortOrder": 5,
+   "StepKey": "less",
+   "StepText": "Change \"Always\" to \"While using,\" and take back what it does not need.",
+   "SuggestedValue": "While using the app"
+  },
+  {
+   "Key": "l-ts-permissions-write",
+   "TechGuideID": "l-tg-permissions",
+   "SortOrder": 6,
+   "StepKey": "write",
+   "StepText": "Tick what it has in Seymour, so next time you see what changed.",
+   "OpensScreen": "permissions",
+   "DoneWhen": "[[\"PermissionsReviewedDate\",\"filled\"]]"
+  },
+  {
+   "Key": "l-ts-mobile-slow-air",
+   "TechGuideID": "l-tg-mobile-slow",
+   "SortOrder": 1,
+   "StepKey": "air",
+   "StepText": "Turn airplane mode on for ten seconds, then off.",
+   "Minutes": 1
+  },
+  {
+   "Key": "l-ts-mobile-slow-cap",
+   "TechGuideID": "l-tg-mobile-slow",
+   "SortOrder": 2,
+   "StepKey": "cap",
+   "StepText": "Did this line use up its fast data this month?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "wait",
+   "IfNoStepKey": "restart",
+   "OpensScreen": "data"
+  },
+  {
+   "Key": "l-ts-mobile-slow-wait",
+   "TechGuideID": "l-tg-mobile-slow",
+   "SortOrder": 3,
+   "StepKey": "wait",
+   "StepText": "It speeds up when the new month starts. Use Wi-Fi until then, or ask about a bigger plan.",
+   "EndsHere": true
+  },
+  {
+   "Key": "l-ts-mobile-slow-restart",
+   "TechGuideID": "l-tg-mobile-slow",
+   "SortOrder": 4,
+   "StepKey": "restart",
+   "StepText": "Restart the phone.",
+   "Minutes": 2
+  },
+  {
+   "Key": "l-ts-mobile-slow-vpn",
+   "TechGuideID": "l-tg-mobile-slow",
+   "SortOrder": 5,
+   "StepKey": "vpn",
+   "StepText": "Turn off any VPN and test again."
+  },
+  {
+   "Key": "l-ts-mobile-slow-test",
+   "TechGuideID": "l-tg-mobile-slow",
+   "SortOrder": 6,
+   "StepKey": "test",
+   "StepText": "Run a speed test here and one a few streets away. Save both.",
+   "StepKind": "Check a number",
+   "OpensScreen": "tests"
+  },
+  {
+   "Key": "l-ts-mobile-slow-call",
+   "TechGuideID": "l-tg-mobile-slow",
+   "SortOrder": 7,
+   "StepKey": "call",
+   "StepText": "Slow in both places? Call the carrier with the times and places.",
+   "OpensScreen": "tickets"
+  },
+  {
+   "Key": "l-ts-unsafe-home-danger",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 1,
+   "StepKey": "danger",
+   "StepText": "In danger now? Call 911.",
+   "StepKind": "Stop and get help"
+  },
+  {
+   "Key": "l-ts-unsafe-home-other",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 2,
+   "StepKey": "other",
+   "StepText": "Use a device they have never touched, such as a friend's phone or a library computer."
+  },
+  {
+   "Key": "l-ts-unsafe-home-advocate",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 3,
+   "StepKey": "advocate",
+   "StepText": "Call or text the National Domestic Violence Hotline before you change anything. They help you plan.",
+   "PageURL": "https://www.thehotline.org"
+  },
+  {
+   "Key": "l-ts-unsafe-home-leave",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 4,
+   "StepKey": "leave",
+   "StepText": "Don't delete an app you find or turn off a shared location yet. Losing sight of you can make some people dangerous.",
+   "StepKind": "Don't"
+  },
+  {
+   "Key": "l-ts-unsafe-home-email",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 5,
+   "StepKey": "email",
+   "StepText": "From the safe device, make a new email they do not know about, with a new password and a second step."
+  },
+  {
+   "Key": "l-ts-unsafe-home-list",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 6,
+   "StepKey": "list",
+   "StepText": "Write down which accounts, devices and cars they can get into. Keep that list off your phone."
+  },
+  {
+   "Key": "l-ts-unsafe-home-proof",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 7,
+   "StepKey": "proof",
+   "StepText": "Take photos of what you find with the safe device, not screenshots on the watched one."
+  },
+  {
+   "Key": "l-ts-unsafe-home-plan",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 8,
+   "StepKey": "plan",
+   "StepText": "Change things in the order you and the advocate agree on, often all on one day."
+  },
+  {
+   "Key": "l-ts-unsafe-home-more",
+   "TechGuideID": "l-tg-unsafe-home",
+   "SortOrder": 9,
+   "StepKey": "more",
+   "StepText": "Read more from people who do this work.",
+   "PageURL": "https://www.techsafety.org/resources-survivors"
+  },
+  {
+   "Key": "l-ts-monthly-bank-alerts",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 1,
+   "StepKey": "bank-alerts",
+   "StepText": "Turn on alerts for every charge on your main card.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-voicemail",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 2,
+   "StepKey": "voicemail",
+   "StepText": "Set a code on your voicemail.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-lockscreen",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 3,
+   "StepKey": "lockscreen",
+   "StepText": "Hide message previews on your lock screen, so codes don't show.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-browser",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 4,
+   "StepKey": "browser",
+   "StepText": "Restart your browser so its update goes in.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-router",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 5,
+   "StepKey": "router",
+   "StepText": "Look at the router's list of what is connected.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "who"
+  },
+  {
+   "Key": "l-ts-monthly-oldapp",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 6,
+   "StepKey": "oldapp",
+   "StepText": "Remove one app you no longer open.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "unused"
+  },
+  {
+   "Key": "l-ts-monthly-oldaccount",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 7,
+   "StepKey": "oldaccount",
+   "StepText": "Close one account you no longer use.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "close"
+  },
+  {
+   "Key": "l-ts-monthly-recovery",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 8,
+   "StepKey": "recovery",
+   "StepText": "Check that your main email has your current phone number.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "accounts"
+  },
+  {
+   "Key": "l-ts-monthly-codes",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 9,
+   "StepKey": "codes",
+   "StepText": "Make sure your paper backup codes are where you think.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "recovery"
+  },
+  {
+   "Key": "l-ts-monthly-photo",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 10,
+   "StepKey": "photo",
+   "StepText": "Open last year's backup and look at one photo.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "backups"
+  },
+  {
+   "Key": "l-ts-monthly-location",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 11,
+   "StepKey": "location",
+   "StepText": "Look at who can see your location.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "access"
+  },
+  {
+   "Key": "l-ts-monthly-card",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 12,
+   "StepKey": "card",
+   "StepText": "Remove a saved card from a store you rarely use.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-wifi",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 13,
+   "StepKey": "wifi",
+   "StepText": "Forget one public Wi-Fi network.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "guide:forget-wifi"
+  },
+  {
+   "Key": "l-ts-monthly-word",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 14,
+   "StepKey": "word",
+   "StepText": "Say the family code word out loud together.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "family-plan"
+  },
+  {
+   "Key": "l-ts-monthly-parent",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 15,
+   "StepKey": "parent",
+   "StepText": "Call a parent and ask what strange calls they have had.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-tape",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 16,
+   "StepKey": "tape",
+   "StepText": "Label one power brick.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "cables"
+  },
+  {
+   "Key": "l-ts-monthly-will",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 17,
+   "StepKey": "will",
+   "StepText": "Pick who gets your main account if something happens to you.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-camera",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 18,
+   "StepKey": "camera",
+   "StepText": "Check where your doorbell or camera keeps its video, and for how long.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-monthly-freeze",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 19,
+   "StepKey": "freeze",
+   "StepText": "Check that your credit freezes are still on.",
+   "Minutes": 1,
+   "LookAgainMonths": 12,
+   "OpensScreen": "locks"
+  },
+  {
+   "Key": "l-ts-monthly-kids",
+   "TechGuideID": "l-tg-monthly",
+   "SortOrder": 20,
+   "StepKey": "kids",
+   "StepText": "Ask a child to show you their favorite app.",
+   "Minutes": 1,
+   "LookAgainMonths": 12
+  },
+  {
+   "Key": "l-ts-switch-computers-list",
+   "TechGuideID": "l-tg-switch-computers",
+   "SortOrder": 1,
+   "StepKey": "list",
+   "StepText": "Look at each app and what stands in for it.",
+   "OpensScreen": "platforms"
+  },
+  {
+   "Key": "l-ts-switch-computers-files",
+   "TechGuideID": "l-tg-switch-computers",
+   "SortOrder": 2,
+   "StepKey": "files",
+   "StepText": "Save papers in a format both can open, such as PDF, DOCX or CSV."
+  },
+  {
+   "Key": "l-ts-switch-computers-licenses",
+   "TechGuideID": "l-tg-switch-computers",
+   "SortOrder": 3,
+   "StepKey": "licenses",
+   "StepText": "Check which paid apps move with you.",
+   "OpensScreen": "licenses"
+  },
+  {
+   "Key": "l-ts-switch-computers-photos",
+   "TechGuideID": "l-tg-switch-computers",
+   "SortOrder": 4,
+   "StepKey": "photos",
+   "StepText": "Copy photos as files, not only inside an app's library."
+  },
+  {
+   "Key": "l-ts-switch-computers-drive",
+   "TechGuideID": "l-tg-switch-computers",
+   "SortOrder": 5,
+   "StepKey": "drive",
+   "StepText": "Use a drive both can read. exFAT works on Windows and Mac."
+  },
+  {
+   "Key": "l-ts-switch-computers-codes",
+   "TechGuideID": "l-tg-switch-computers",
+   "SortOrder": 6,
+   "StepKey": "codes",
+   "StepText": "Move sign-in codes and passkeys while both computers work."
+  },
+  {
+   "Key": "l-ts-switch-computers-keep",
+   "TechGuideID": "l-tg-switch-computers",
+   "SortOrder": 7,
+   "StepKey": "keep",
+   "StepText": "Keep the old one for a month before you erase it."
   }
  ],
  "ReadingRanges": [

@@ -6,7 +6,7 @@
    "Name": "Ask a debt collector to prove it",
    "TemplateType": "Letter",
    "Purpose": "Dispute",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: {{#Reference}}Your reference ending in {{Reference}}{{/Reference}} for {{OriginalCreditor}}\n\nTo whom it may concern:\n\nYou contacted me about a debt of {{AmountClaimed}} that you say I owe to {{OriginalCreditor}}. I dispute this debt.\n\nPlease send me:\n\n- the name and address of the company the debt was first owed to\n- the amount, with interest and fees listed on their own lines\n- papers that show I am the person who owes it\n- papers that show you have the right to collect it\n- the date of the last payment\n\n{{#WhyNotMine}}{{WhyNotMine}}\n\n{{/WhyNotMine}}Please stop collecting this debt until you have sent me that proof in writing. If you report it to a credit bureau, report it as disputed. This letter does not say that I owe the debt.\n\nPlease answer by mail at the address above. I am keeping a copy of this letter.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Debt to {{OriginalCreditor}}{{#Reference}}, your reference ending in {{Reference}}{{/Reference}}\n\nTo whom it may concern:\n\nYou contacted me about a debt of {{AmountClaimed}} that you say I owe to {{OriginalCreditor}}. I dispute this debt.\n\nPlease send me:\n\n- the name and address of the company the debt was first owed to\n- the amount, with interest and fees listed on their own lines\n- papers that show I am the person who owes it\n- papers that show you have the right to collect it\n- the date of the last payment\n\n{{#WhyNotMine}}{{WhyNotMine}}\n\n{{/WhyNotMine}}Please stop collecting this debt until you have sent me that proof in writing. If you report it to a credit bureau, report it as disputed. This letter does not say that I owe the debt.\n\nPlease answer by mail at the address above. I am keeping a copy of this letter.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "D03",
    "AppliesToTable": "DebtCollections",
    "IsBuiltIn": true,
@@ -65,7 +65,7 @@
    "SendMethod": "Online form",
    "ReplyDays": 7,
    "ReplyRule": "A week is a fair wait for a message.",
-   "MatchWords": "overdraft, late fee, bank fee, waive"
+   "MatchWords": "overdraft, late fee, bank fee, waive, service fee, machine fee, maintenance, foreign"
   },
   {
    "Key": "tp-tpl-paydeposit",
@@ -104,7 +104,7 @@
    "ReplyDays": 14,
    "ReplyRule": "The date is your own choice.",
    "NextTemplateID": "x-tpl-second",
-   "MatchWords": "close account, switch banks",
+   "MatchWords": "close account, switch banks, store card",
    "SendMethod": "Certified mail",
    "PageSize": "Letter"
   },
@@ -113,7 +113,7 @@
    "Name": "Stop automatic payments: tell the company",
    "TemplateType": "Letter",
    "Purpose": "Cancel",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Stop automatic payments{{#AccountLastFour}} for my account ending in {{AccountLastFour}}{{/AccountLastFour}}\n\nTo whom it may concern:\n\nI no longer give you permission to take payments from my bank account{{#AmountText}}. The payment is {{AmountText}}{{/AmountText}}{{#NextDate}}, next due {{NextDate}}{{/NextDate}}. Please stop all automatic payments as of today.\n\n{{#HowIWillPay}}From now on I will pay this way: {{HowIWillPay}}.\n\n{{/HowIWillPay}}Please tell me in writing that they have stopped. I am also telling my bank.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Stop automatic payments{{#AccountLastFour}} for my account ending in {{AccountLastFour}}{{/AccountLastFour}}\n\nTo whom it may concern:\n\nI no longer give you permission to take payments from my bank account.{{#AmountText}} The payment is {{AmountText}}.{{/AmountText}}{{#NextDate}} The next one is due {{NextDate}}.{{/NextDate}} Please stop all automatic payments as of today.\n\n{{#HowIWillPay}}From now on I will pay this way: {{HowIWillPay}}.\n\n{{/HowIWillPay}}Please tell me in writing that they have stopped. I am also telling my bank.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "D02",
    "AppliesToTable": "RecurringTransactions",
    "IsBuiltIn": true,
@@ -136,7 +136,7 @@
    "Name": "Stop automatic payments: tell the bank",
    "TemplateType": "Letter",
    "Purpose": "Notice",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Do not pay {{CompanyName}} from my account{{#AccountLastFour}} ending in {{AccountLastFour}}{{/AccountLastFour}}\n\nTo whom it may concern:\n\nI have taken back my permission for {{CompanyName}} to take payments from my account. A copy of my letter to them is enclosed. Please do not allow any more payments to them{{#AmountText}}. The usual payment is {{AmountText}}{{/AmountText}}{{#NextDate}}, next due {{NextDate}}{{/NextDate}}.\n\nIf a payment goes through after today, I did not allow it and I will dispute it. Please tell me if you need a form or charge a fee for a stop payment order.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Do not pay {{CompanyName}} from my account{{#AccountLastFour}} ending in {{AccountLastFour}}{{/AccountLastFour}}\n\nTo whom it may concern:\n\nI have taken back my permission for {{CompanyName}} to take payments from my account. A copy of my letter to them is enclosed. Please do not allow any more payments to them.{{#AmountText}} The usual payment is {{AmountText}}.{{/AmountText}}{{#NextDate}} The next one is due {{NextDate}}.{{/NextDate}}\n\nIf a payment goes through after today, I did not allow it and I will dispute it. Please tell me if you need a form or charge a fee for a stop payment order.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "D02",
    "AppliesToTable": "RecurringTransactions",
    "IsBuiltIn": true,
@@ -160,7 +160,7 @@
    "Name": "Complain and ask for a refund, repair or exchange",
    "TemplateType": "Letter",
    "Purpose": "Complaint",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: {{ItemName}}{{#OrderNumber}}, order {{OrderNumber}}{{/OrderNumber}}\n\nDear customer service manager:\n\nOn {{BoughtDate}} I bought {{ItemName}} from you{{#AmountPaid}} for {{AmountPaid}}{{/AmountPaid}}.\n\n{{WhatHappened}}\n\n{{#WhatITried}}I have already tried to fix this: {{WhatITried}}\n\n{{/WhatITried}}To settle this, I would like: {{WhatIWant}}{{#AmountWanted}} ({{AmountWanted}}){{/AmountWanted}}. I have enclosed copies of {{EnclosedPapers}}.\n\nPlease answer by {{AnswerByDate}}. If I do not hear from you by then, my next step is a complaint to {{NextStep}}.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: {{ItemName}}{{#OrderNumber}}, order {{OrderNumber}}{{/OrderNumber}}\n\nDear customer service manager:\n\nOn {{BoughtDate}} I bought {{ItemName}} from you{{#AmountPaid}} for {{AmountPaid}}{{/AmountPaid}}.\n\n{{WhatHappened}}\n\n{{#WhatITried}}I have already tried to fix this: {{WhatITried}}\n\n{{/WhatITried}}To settle this, I would like: {{WhatIWant}}{{#AmountWanted}} ({{AmountWanted}}){{/AmountWanted}}. I have enclosed copies of {{EnclosedPapers}}.\n\nPlease answer by {{AnswerByDate}}. If I do not hear from you by then, I will take my complaint here next: {{NextStep}}.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "D08",
    "AppliesToTable": "PurchaseProblems",
    "IsBuiltIn": true,
@@ -245,7 +245,7 @@
    "ReplyDays": 14,
    "ReplyRule": "The date you gave them. Your state sets the real deadline.",
    "NextTemplateID": "h-tpl-demand",
-   "MatchWords": "deposit, landlord, move out, deductions",
+   "MatchWords": "deposit, landlord, move out, deductions, tenant",
    "SendMethod": "Certified mail",
    "PageSize": "Letter"
   },
@@ -363,7 +363,7 @@
    "Name": "My package never came",
    "TemplateType": "Email",
    "Purpose": "Complaint",
-   "Body": "Hello,\n\n{{#OrderNumber}}My order {{OrderNumber}}{{/OrderNumber}} {{#ItemText}}({{ItemText}}) {{/ItemText}}has not reached me. {{#TrackingNumber}}The tracking number is {{TrackingNumber}}. {{/TrackingNumber}}{{#CarrierName}}The carrier is {{CarrierName}}. {{/CarrierName}}{{#ExpectedDate}}It was due on {{ExpectedDate}}. {{/ExpectedDate}}{{#MarkedDelivered}}Tracking says it was delivered on {{MarkedDelivered}}, but it is not here. I have checked with my household and my neighbors. {{/MarkedDelivered}}\n\nPlease {{WhatIWant}} by {{AnswerByDate}}. If you need to open a claim with the carrier, please do that from your side, since you sent it.\n\nThank you,\n{{MyName}}",
+   "Body": "Hello,\n\nMy order{{#OrderNumber}} {{OrderNumber}}{{/OrderNumber}}{{#ItemText}} ({{ItemText}}){{/ItemText}} has not reached me. {{#TrackingNumber}}The tracking number is {{TrackingNumber}}. {{/TrackingNumber}}{{#CarrierName}}The carrier is {{CarrierName}}. {{/CarrierName}}{{#ExpectedDate}}It was due on {{ExpectedDate}}. {{/ExpectedDate}}{{#MarkedDelivered}}Tracking says it was delivered on {{MarkedDelivered}}, but it is not here. I have checked with my household and my neighbors. {{/MarkedDelivered}}\n\nPlease {{WhatIWant}} by {{AnswerByDate}}. If you need to open a claim with the carrier, please do that from your side, since you sent it.\n\nThank you,\n{{MyName}}",
    "ModuleCode": "D08",
    "AppliesToTable": "MailItems",
    "IsBuiltIn": true,
@@ -570,7 +570,7 @@
    "SendMethod": "In person",
    "ReplyDays": 3,
    "ReplyRule": "Ask again before your last week.",
-   "MatchWords": "quit, resign, notice, leaving",
+   "MatchWords": "quit, resign, notice, leaving, job",
    "PageSize": "Letter"
   },
   {
@@ -586,7 +586,7 @@
    "Tone": "Friendly",
    "Description": "One page for whoever takes over: open work, dates, where things are and who to ask. Good for leave too.",
    "AdviceText": "Do not take company files with you, and do not write passwords here.",
-   "MatchWords": "handover, leave, last day, cover",
+   "MatchWords": "handover, leave, last day, cover, job",
    "PageSize": "Letter"
   },
   {
@@ -756,7 +756,7 @@
    "SendMethod": "Mail",
    "ReplyDays": 21,
    "ReplyRule": "The date is your own choice. Check the next bill.",
-   "MatchWords": "change of address, moving, new name, married",
+   "MatchWords": "change of address, moving, new name, married, move to",
    "PageSize": "Letter"
   },
   {
@@ -871,7 +871,7 @@
    "Key": "tp-tpl-congrats",
    "Name": "Congratulate someone",
    "TemplateType": "Email",
-   "Purpose": "Other",
+   "Purpose": "Congratulations",
    "Body": "Hi {{TheirName}},\n\nI just heard about {{TheNews}}. Congratulations. {{WhyDeserved}}\n\nNo need to write back. I hope you get to celebrate.\n\n{{MyName}}",
    "ModuleCode": "A03",
    "AppliesToTable": "People",
@@ -927,7 +927,7 @@
    "Tone": "Neutral",
    "Description": "One page to bring to the talk: wins with numbers, pay history, local pay and your ask, with lines to practice.",
    "AdviceText": "Ask for a meeting about pay; do not surprise anyone. Pick a time after a win or before budgets are set. Never use a coworker's pay as your reason.",
-   "MatchWords": "raise, pay, review, promotion",
+   "MatchWords": "raise, pay, review, promotion, job",
    "PageSize": "Letter"
   },
   {
@@ -950,7 +950,7 @@
    "Key": "tp-tpl-billofsale",
    "Name": "Bill of sale",
    "TemplateType": "Form help",
-   "Purpose": "Other",
+   "Purpose": "Sale",
    "Body": "# Bill of sale\n\n**Date of sale:** {{SaleDate}}\n\n**Seller:** {{MyName}}\n{{MyAddress}}\n\n**Buyer:** {{BuyerName}}\n{{BuyerAddress}}\n\n**Sold:** {{ItemName}}\n{{#ModelYear}}Year: {{ModelYear}}\n{{/ModelYear}}{{#VIN}}Vehicle ID number: {{VIN}}\n{{/VIN}}{{#OdometerText}}Miles on the odometer: {{OdometerText}}\n{{/OdometerText}}{{#SerialNumber}}Serial number: {{SerialNumber}}\n{{/SerialNumber}}\n**Price:** {{SalePrice}}, paid in full{{#PaidHow}} by {{PaidHow}}{{/PaidHow}}\n\nThe seller owns this item, may sell it, and no one else has a claim on it. It is sold as it is, with no warranty. {{#KnownFaults}}The buyer was told about: {{KnownFaults}}.{{/KnownFaults}}\n\nSeller: ____________________________   Date: ____________\n\nBuyer: _____________________________   Date: ____________",
    "ModuleCode": "H01",
    "AppliesToTable": "ItemSales",
@@ -967,7 +967,7 @@
    "Key": "tp-tpl-roommates",
    "Name": "Roommate agreement",
    "TemplateType": "Form help",
-   "Purpose": "Other",
+   "Purpose": "Agreement",
    "Body": "# Roommate agreement\n\n**Home:** {{HomeAddress}}\n**Who lives here:** {{WhoText}}\n**From:** {{StartDate}}\n\n## Money\n\nRent: {{RentSplit}}\nBills: {{BillSplit}}\nDeposit: {{DepositSplit}}\n\n## Living here\n\n{{RulesList}}\n\n## Leaving\n\nTell the others {{LeaveNotice}} days ahead in writing. The person who leaves pays their share until {{LeavePays}}. Everyone gets their part of the deposit back when the landlord returns it.\n\nIf we disagree, we talk first. We look at this page again on {{ReviewDate}}.\n\nSigned:\n\n____________________________   ____________________________",
    "ModuleCode": "H01",
    "AppliesToTable": "HouseholdAgreements",
@@ -1390,7 +1390,7 @@
    "Key": "tp-tpl-listing",
    "Name": "Ad to sell something",
    "TemplateType": "Page",
-   "Purpose": "Other",
+   "Purpose": "Sale",
    "Body": "# {{TitleText}}{{#PriceText}}, {{PriceText}}{{/PriceText}}\n\n{{DescriptionText}}\n\n**Condition:** {{ConditionText}}\n{{#FlawsText}}**Wear and flaws:** {{FlawsText}}\n{{/FlawsText}}{{#MakerText}}**Maker:** {{MakerText}}\n{{/MakerText}}{{#ModelText}}**Model:** {{ModelText}}\n{{/ModelText}}{{#SizeText}}**Size:** {{SizeText}}\n{{/SizeText}}{{#IncludedText}}**Comes with:** {{IncludedText}}\n{{/IncludedText}}\n{{HandoverText}}\n\nPayment in person when you pick it up. No checks, no codes, no shipping agents. If the ad is up, it is still here.",
    "ModuleCode": "G03",
    "AppliesToTable": "Listings",
@@ -1437,13 +1437,13 @@
    "Description": "A kind way in, a few questions, and what to say if the answer is no.",
    "AdviceText": "Brothers and sisters should hear the same thing, so share what you wrote down if your parent agrees. If a parent seems confused or pressured by someone, talk with their doctor or a lawyer before anything is signed.",
    "SendMethod": "In person",
-   "MatchWords": "parents, will, wishes, aging, estate"
+   "MatchWords": "parents, will, wishes, aging, estate, helping"
   },
   {
    "Key": "tp-tpl-houseagreement",
    "Name": "Family agreement to sign",
    "TemplateType": "Page",
-   "Purpose": "Other",
+   "Purpose": "Agreement",
    "Body": "# {{AgreementName}}\n\n{{#StartDate}}Starts {{StartDate}}. {{/StartDate}}{{#ReviewDate}}We look at it again on {{ReviewDate}}.{{/ReviewDate}}\n\n## What we agreed\n\n{{RuleList}}\n\n{{#LeavingText}}## If someone leaves\n\n{{LeavingText}}\n\n{{/LeavingText}}## We all said yes\n\n{{SignerList}}\n\n____________________  Date ____________\n\n____________________  Date ____________\n\nAnyone can ask to change this. We talk first, then write a new one.",
    "ModuleCode": "G02",
    "AppliesToTable": "HouseholdAgreements",
@@ -5986,7 +5986,7 @@
    "SourceTable": "PlacesToTell",
    "SourceField": "MoveID.ToHomeID.AddressID.mailing",
    "FieldType": "Address",
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Ask me"
   },
   {
    "Key": "tp-tpl-address-movedate",
@@ -5998,7 +5998,7 @@
    "SourceTable": "PlacesToTell",
    "SourceField": "MoveID.MoveInDate",
    "FieldType": "Date",
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Ask me"
   },
   {
    "Key": "tp-tpl-address-oldname",
@@ -6022,7 +6022,7 @@
    "SourceTable": "PlacesToTell",
    "SourceField": "NameChangeID.NewName",
    "FieldType": "Text",
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Ask me"
   },
   {
    "Key": "tp-tpl-address-namedate",
@@ -6034,7 +6034,7 @@
    "SourceTable": "PlacesToTell",
    "SourceField": "NameChangeID.EffectiveDate",
    "FieldType": "Date",
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Ask me"
   },
   {
    "Key": "tp-tpl-speak-letterdate",
@@ -8360,7 +8360,7 @@
    "Label": "Who had it before",
    "FillFrom": "Rows about it",
    "SourceTable": "BelongingOwners",
-   "LineText": "- {PersonID.title}{PersonText}, from {FromDate}, until {UntilDate}. {Story}",
+   "LineText": "- {PersonID.title|PersonText}, from {FromDate}, until {UntilDate}. {Story}",
    "MatchesRecord": "BelongingID = BelongingID",
    "FieldType": "List",
    "WhenEmpty": "Leave it out"
@@ -11805,7 +11805,8 @@
    "SourceTable": "Vaccinations",
    "MatchesRecord": "PersonID = PersonID",
    "ColumnsText": "VaccineName, DateGiven, DoseNumber",
-   "HelpText": "The state registry or the doctor's portal prints the official one."
+   "HelpText": "The state registry or the doctor's portal prints the official one.",
+   "Filters": "{\"Status\": [\"Given\", \"Immune by blood test\", \"Had the illness\", \"Exempt\"]}"
   },
   {
    "Key": "tp-pkt-school-6",
@@ -12012,7 +12013,8 @@
    "SourceTable": "Vaccinations",
    "MatchesRecord": "PetID = ID",
    "ColumnsText": "VaccineName, DateGiven, NextDueDate",
-   "HelpText": "Ask the vet to email the certificate. Kennels want the vet's own copy for rabies."
+   "HelpText": "Ask the vet to email the certificate. Kennels want the vet's own copy for rabies.",
+   "Filters": "{\"Status\": [\"Given\", \"Immune by blood test\", \"Had the illness\", \"Exempt\"]}"
   },
   {
    "Key": "tp-pkt-boarding-3",

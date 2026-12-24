@@ -3055,6 +3055,8 @@ table Commissions | Something you were asked to make for pay: the request, depos
 @date DueDate | Due | 14 | Commission due
 @money DepositAmount | Earned | DepositPaidDate | DepositPaidDate | not InvoiceID
 @money BalancePaidAmount | Earned | BalancePaidDate | BalancePaidDate | not InvoiceID
+@paid DepositAmount | DepositTransactionID
+@paid BalancePaidAmount | BalanceTransactionID
 @money Price | Price
 @money RefundedAmount | Spent | RefundedDate
 @money ShippingCost | Spent | DeliveredDate

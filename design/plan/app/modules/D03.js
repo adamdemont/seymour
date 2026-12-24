@@ -1,11 +1,11 @@
 import { addTo, today } from '../core/dates.js';
+import { family } from '../core/finance.js';
 import { allDebts, payoffPlan, addExtra, avoided, cardUse, promos, rightCard, annualFee, buyOnCredit, loan, refinance, ready, scores, pairs, moves, pullReports, readReport, freezes, rebuild, dispute, answer, openLines, collections, theft, students, medical, lent, cosigned, paidOff } from '../core/credit.js';
 
 const key = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
 const DEBTS = ['Credit card', 'Store card', 'Line of credit', 'Loan', 'Mortgage'];
 const OPEN = [['AccountType', 'in', DEBTS], ['IsClosed', 'isnt', 1], ['IsInNetWorth', 'is', 1]];
-const FAMILY = [['Key', 'in', ['p-rowan', 'p-morgan', 'p-elliott', 'p-newt', 'p-agatha']]];
-const who = { key: 'who', label: 'Who', type: 'row', table: 'People', where: FAMILY, default: ({ store }) => store.me()?.ID ?? null };
+const who = { key: 'who', label: 'Who', type: 'row', table: 'People', where: family(), default: ({ store }) => store.me()?.ID ?? null };
 
 export default {
   code: 'D03', icon: 'credit-card',
@@ -25,7 +25,8 @@ export default {
     { id: 'disputes', name: 'Disputes', blocks: [{ tool: 'dispute' }, { name: 'Waiting and done', table: 'CreditDisputes', view: 'list', sort: 'ResponseDueDate down', show: ['Outcome', 'DisputeWith', 'SentDate', 'ResponseDueDate', 'NextStep'] }, { tool: 'collections' }, { name: 'Collections', table: 'DebtCollections', view: 'list', show: ['AmountClaimed', 'WhoseDebt', 'Status', 'DisputeByDate'] }] },
     { id: 'freezes', name: 'Freezes', blocks: [{ tool: 'freeze' }, { tool: 'theft' }] },
     { id: 'offers', name: 'Loan offers', blocks: [{ tool: 'loan' }, { tool: 'refinance' }, { name: 'Offers you kept', table: 'LoanQuotes', view: 'table', sort: 'QuotedDate down', show: ['APRPercent', 'TermMonths', 'MonthlyPayment', 'UpfrontCosts', 'Status'] }] },
-    { id: 'people', name: 'With other people', blocks: [{ tool: 'lent' }, { tool: 'cosigned' }, { name: 'Student loans', table: 'StudentLoanDetails', view: 'list', show: ['RepaymentPlan', 'PaymentsCounted', 'PaymentsRequired', 'RecertifyByDate'] }] },
+    { id: 'people', name: 'With other people', blocks: [{ tool: 'lent' }, { tool: 'cosigned' }] },
+    { id: 'student', name: 'Student loans', blocks: [{ tool: 'student' }, { name: 'Your student loans', table: 'StudentLoanDetails', view: 'list', show: ['RepaymentPlan', 'PaymentsCounted', 'PaymentsRequired', 'RecertifyByDate'] }, { name: 'Forms and recounts', table: 'ForgivenessFilings', view: 'list', sort: 'SentDate down', show: ['Result', 'AnswerExpectedDate', 'PaymentsAdded', 'PaymentsCounted', 'ProblemText'] }] },
   ],
   actions: {
     CreditReportItems: [{ label: 'Looks right', icon: 'check', if: [['Finding', 'is', 'To check']], do: [{ change: 'row', set: { Finding: 'Looks right' } }] }, { label: 'Not mine', icon: 'x', if: [['Finding', 'is', 'To check']], do: [{ change: 'row', set: { Finding: 'Not mine' } }] }],

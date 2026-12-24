@@ -1,6 +1,8 @@
 // Reads a bank download (CSV, OFX, QFX) on the device and works out what each line would do. No drawing, no saving.
 import { today, addTo, daysBetween } from './dates.js';
 import { r2, cleanName, ruleFor, leftOn, fits, usual } from './finance.js';
+/** The kind of line, as OFX and QFX files spell it. */
+const BANK_KIND = { CREDIT: 'Other credit', DEBIT: 'Other debit', INT: 'Interest', DIV: 'Dividend', FEE: 'Fee', SRVCHG: 'Service charge', DEP: 'Deposit', ATM: 'Cash machine', POS: 'Card purchase', XFER: 'Transfer', CHECK: 'Check', PAYMENT: 'Payment', CASH: 'Cash withdrawal', DIRECTDEP: 'Direct deposit', DIRECTDEBIT: 'Automatic payment', REPEATPMT: 'Automatic payment', HOLD: 'Hold', OTHER: 'Other' };
 
 export function csvRows(text) {
   const rows = []; let row = []; let cell = ''; let q = false; const head = text.split('\n', 6).join('\n'); const sep = (head.match(/\t/g)?.length ?? 0) > 2 ? '\t' : (head.match(/;/g)?.length ?? 0) > (head.match(/,/g)?.length ?? 0) ? ';' : ',';
@@ -23,7 +25,7 @@ export function readFile(store, text, { layout = null, sign = null } = {}) {
   const raw = String(text ?? '').replace(/^\uFEFF/, ''); const problems = []; const lines = [];
   if (/<STMTTRN>|OFXHEADER/i.test(raw)) {
     const tag = (b, t) => new RegExp(`<${t}>([^<\\r\\n]*)`, 'i').exec(b)?.[1]?.trim() ?? null; const l = store.where('BankFileLayouts', (x) => ['OFX', 'QFX'].includes(x.FileType))[0] ?? null;
-    raw.split(/<STMTTRN>/i).slice(1).forEach((b, i) => { const date = readDate(tag(b, 'DTPOSTED')); const amount = readAmount(tag(b, 'TRNAMT')); const name = [tag(b, 'NAME'), tag(b, 'MEMO')].filter(Boolean).join(' '); if (!date || amount === null || Number.isNaN(amount)) problems.push({ row: i + 1, raw: b.replace(/\s+/g, ' ').slice(0, 120), field: date ? 'Amount' : 'Date' }); else lines.push({ n: i + 1, date, posted: date, text: name, amount, bankId: tag(b, 'FITID'), check: tag(b, 'CHECKNUM') }); });
+    raw.split(/<STMTTRN>/i).slice(1).forEach((b, i) => { const date = readDate(tag(b, 'DTPOSTED')); const amount = readAmount(tag(b, 'TRNAMT')); const name = [tag(b, 'NAME'), tag(b, 'MEMO')].filter(Boolean).join(' '); if (!date || amount === null || Number.isNaN(amount)) problems.push({ row: i + 1, raw: b.replace(/\s+/g, ' ').slice(0, 120), field: date ? 'Amount' : 'Date' }); else lines.push({ n: i + 1, date, posted: date, text: name, amount, bankId: tag(b, 'FITID'), check: tag(b, 'CHECKNUM'), bank: BANK_KIND[(tag(b, 'TRNTYPE') ?? '').toUpperCase()] ?? null }); });
     const bal = readAmount(tag(raw, 'BALAMT')); return { kind: 'QFX', lines, problems, layout: layout ?? l, map: null, header: null, balance: Number.isFinite(bal) ? bal : null, balanceDate: readDate(tag(raw, 'DTASOF')), sure: true };
   }
   const rows = csvRows(raw).filter((r) => r.some((c) => c)); if (!rows.length) return { kind: 'CSV', lines, problems, layout, map: {}, header: [], balance: null, sure: false };

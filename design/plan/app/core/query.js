@@ -4,7 +4,21 @@ import { today, asDay } from './dates.js';
 import { yearlyCost } from './money.js';
 
 const ctxOf = (store) => ({ store, vars: { row: { table: null, row: null } }, old: null });
-export const rowsFor = (store, block) => pick(ctxOf(store), { table: block.table, where: block.where ?? [], sort: block.sort ?? null, limit: block.limit ?? 2000 });
+/** Does a row fit saved filters? {"Status": ["Sent", "No answer"], "PurchasePrice": {"over": 100}, "AnsweredAt": null}. A link is matched by the other record's Key. */
+export function fits(store, table, row, filters) {
+  const f = typeof filters === 'string' ? (() => { try { return JSON.parse(filters); } catch { return {}; } })() : filters ?? {};
+  return Object.entries(f).every(([path, want]) => {
+    let t = store.t(table); let v = row; const ps = path.split('.'); for (const [i, p] of ps.entries()) { const c = t?.byName.get(p); v = v?.[p] ?? null; if (c?.references && v !== null) { const r = store.get(c.references, v); if (i < ps.length - 1) { v = r; t = store.t(c.references); } else v = r?.Key ?? null; } }
+    const one = (w) => (w === null || w === 'empty' ? v === null || v === '' : w === 'filled' ? v !== null && v !== '' : typeof w === 'object' ? Object.entries(w).every(([k, x]) => (v === null ? false : k === 'over' ? Number(v) > x : k === 'under' ? Number(v) < x : k === 'atLeast' ? Number(v) >= x : k === 'atMost' ? Number(v) <= x : k === 'after' ? asDay(v) > x : k === 'before' ? asDay(v) < x : k === 'not' ? v !== x : true)) : typeof w === 'boolean' ? !!v === w : String(v) === String(w));
+    return Array.isArray(want) ? want.some(one) : one(want);
+  });
+}
+/** The rows of a saved view, in its order. */
+export function viewRows(store, view) {
+  const l = store.all(view.TableName).filter((r) => !store.secret(view.TableName, r) && (!view.CustomModuleID || r.CustomModuleID === view.CustomModuleID) && fits(store, view.TableName, r, view.Filters)); const m = /^(\w+)(?:\s+(asc|desc))?$/i.exec(view.Sort ?? ''); if (m && store.t(view.TableName).byName.has(m[1])) l.sort((a, b) => ((a[m[1]] ?? '') < (b[m[1]] ?? '') ? -1 : 1) * (/desc/i.test(m[2] ?? '') ? -1 : 1)); return l;
+}
+const open = (store, table, l) => (l.some((r) => store.secret(table, r)) ? l.filter((r) => !store.secret(table, r)) : l);
+export const rowsFor = (store, block) => open(store, block.table, pick(ctxOf(store), { table: block.table, where: (typeof block.where === 'function' ? block.where({ store }) : block.where) ?? [], sort: block.sort ?? null, limit: block.limit ?? 2000 }));
 /** One headline number: { label, kind, table, where, field, ... } gives { value, note, table, row }. */
 export function glance(store, g, tools = {}) {
   if (g.kind === 'tool') { const r = runTool(store, tools[g.tool]); return { value: r.headline ?? null, note: g.note ?? null }; }

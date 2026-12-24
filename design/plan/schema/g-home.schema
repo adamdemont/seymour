@@ -1015,7 +1015,7 @@ use MaintenanceRequests | A repair you asked a landlord for, or a tenant asked y
 @title Description
 @subtitle HomeID, Status, RequestedDate
 @date RequestedDate | Happened
-@date ReplyDueDate | Deadline | 1 | Landlord should answer
+@date ReplyDueDate | Expected | 0 | Landlord should answer
 @date ScheduledAt | Appointment | 1 | Repair visit
 @money Cost | Price | CompletedAt
 @basic Description HomeID RoomID Priority RequestedDate SentHow ReplyDueDate Status
@@ -2704,7 +2704,7 @@ table SharedChildCosts | A child's cost you asked the other parent to share: the
 @also D02 H02
 @title ChildPersonID, RecordCostID
 @subtitle Status, ReplyDueDate
-@date ReplyDueDate | Deadline | 3 | Shared cost answer due
+@date ReplyDueDate | Expected | 0 | Shared cost answer due
 @basic RecordCostID ChildPersonID CostType TheirSharePercent AskedDate ReplyDueDate Status
 @list CostType AskedDate ReplyDueDate Status
 @label RecordCostID | The cost

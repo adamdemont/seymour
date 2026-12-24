@@ -66,7 +66,7 @@
    "ReplyDays": 14,
    "ReplyRule": "The date you asked for. State law may set a different one.",
    "NextTemplateID": "x-tpl-second",
-   "MatchWords": "leak, mold, no heat, broken, landlord, sink, roach",
+   "MatchWords": "leak, mold, no heat, broken, landlord, sink, roach, tenant",
    "PageSize": "Letter"
   },
   {
@@ -91,7 +91,7 @@
    "ReplyDays": 60,
    "ReplyRule": "Plans usually have 60 days to decide on care you already had, and 30 days on care you have not had yet.",
    "NextTemplateID": "x-tpl-second",
-   "MatchWords": "denied, not covered, medically necessary, explanation of benefits",
+   "MatchWords": "denied, not covered, medically necessary, explanation of benefits, health, medical, dental",
    "PageSize": "Letter"
   },
   {
@@ -135,7 +135,7 @@
    "SendMethod": "Certified mail",
    "ReplyDays": 10,
    "ReplyRule": "A fair time to hear back about the walk-through. The deposit has its own state deadline.",
-   "MatchWords": "moving out, lease ending, deposit, forwarding address",
+   "MatchWords": "moving out, lease ending, deposit, forwarding address, tenant",
    "PageSize": "Letter"
   },
   {
@@ -184,7 +184,7 @@
    "Name": "Second request: no answer yet",
    "TemplateType": "Letter",
    "Purpose": "Request",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Second request: {{FirstSubject}}\n\nTo whom it may concern:\n\nI wrote to you on {{FirstDate}} about {{FirstSubject}}. {{#ReplyRule}}{{ReplyRule}} {{/ReplyRule}}I have not received an answer.\n\nA copy of my first letter is enclosed. {{#DeliveredDate}}It was delivered on {{DeliveredDate}}. {{/DeliveredDate}}Please answer in writing by {{AnswerByDate}}.\n\nIf I do not hear from you by then, my next step will be {{NextStep}}.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Second request: {{FirstSubject}}\n\nTo whom it may concern:\n\nI wrote to you on {{FirstDate}}. My letter was about this: {{FirstSubject}}. {{#ReplyRule}}{{ReplyRule}} {{/ReplyRule}}I have not received an answer.\n\nA copy of my first letter is enclosed. {{#DeliveredDate}}It was delivered on {{DeliveredDate}}. {{/DeliveredDate}}Please answer in writing by {{AnswerByDate}}.\n\nIf I do not hear from you by then, my next step will be {{NextStep}}.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "H01",
    "AppliesToTable": "SentDocuments",
    "Tone": "Firm",
@@ -217,7 +217,8 @@
    "ReplyDays": 30,
    "ReplyRule": "Ohio landlords have 30 days after you move out and return the keys to send the deposit or a list of deductions.",
    "LastUsedAt": "now-40d",
-   "Body": "{{MyName}}\n{{MyAddress}}\n\n{{LetterDate}}\n\n{{RecipientName}}\n\nI am moving out of {{HomeAddress}}. My last day will be {{MoveOutDate}}.\n\nPlease send my deposit of {{DepositAmount}} to {{NewAddress}} within 30 days after I return the keys, with a written list of any deductions, as Ohio Revised Code 5321.16 requires.\n\n{{MyName}}"
+   "Body": "{{MyName}}\n{{MyAddress}}\n\n{{LetterDate}}\n\n{{RecipientName}}\n\nI am moving out of {{HomeAddress}}. My last day will be {{MoveOutDate}}.\n\nPlease send my deposit of {{DepositAmount}} to {{NewAddress}} within 30 days after I return the keys, with a written list of any deductions, as Ohio Revised Code 5321.16 requires.\n\n{{MyName}}",
+   "MatchWords": "tenant, moving out, lease ending"
   },
   {
    "Key": "x-tpl-wallet",
@@ -238,7 +239,7 @@
    "Name": "Fridge sheet for the sitter",
    "TemplateType": "Page",
    "Purpose": "Handover",
-   "Body": "# {{HomeName}}\n\n**We are at:** {{WhereText}}, back by {{BackBy}}\n**Call us:** {{MyPhone}}\n**Neighbor with a key:** {{KeyHolder}}\n\n**Bedtimes:** {{Bedtimes}}\n**Food rules:** {{FoodRules}}\n**Pets:** {{PetText}}",
+   "Body": "# {{HomeName}}\n\n**We are at:** {{WhereText}}, back by {{BackBy}}\n**Call us:** {{MyPhone}}\n**Neighbor with a key:** {{KeyHolder}}\n\n**Bedtimes:** {{Bedtimes}}\n**Food rules:** {{FoodRules}}\n{{#PetText}}**Pets:**\n{{PetText}}{{/PetText}}",
    "ModuleCode": "G02",
    "AppliesToTable": "CalendarEvents",
    "IsBuiltIn": true,
@@ -251,7 +252,7 @@
    "Name": "Call script: ask for a lower bill",
    "TemplateType": "Call script",
    "Purpose": "Request",
-   "Body": "\"Hi, my name is {{MyName}}. I have been a customer since {{StartDate}}, and my {{ServiceName}} bill went up to {{Price}}. What can you do to lower it?\"\n\n*If they say no:* \"Which plan would cost less?\" Then: \"Please connect me with the team that handles cancellations.\"\n\n*Before you hang up:* write down the name, the new price, the end date and the reference number.",
+   "Body": "\"Hi, my name is {{MyName}}. {{#StartDate}}I have been a customer since {{StartDate}}. {{/StartDate}}My {{ServiceName}} bill is {{Price}} now{{#OldPrice}}, up from {{OldPrice}}{{/OldPrice}}. I would like to stay. What can you do to lower it?\"\n\n{{#AskPrice}}\"I need it closer to {{AskPrice}}.\"\n\n{{/AskPrice}}{{#QuestionList}}*Also ask:*\n{{QuestionList}}\n\n{{/QuestionList}}*If they say no:* \"Which plan would cost less?\" Then: \"Please connect me with the team that handles cancellations.\" Then wait. You do not have to fill the silence.\n\n*Before you hang up:* write down the name, the new price, the end date and the reference number.",
    "ModuleCode": "D02",
    "AppliesToTable": "ServiceSubscriptions",
    "Tone": "Friendly",
@@ -1579,7 +1580,7 @@
    "Question": "When was it: today, yesterday, on Tuesday?",
    "FillFrom": "Ask me",
    "FieldType": "Text",
-   "DefaultText": "today"
+   "DefaultText": "this week"
   },
   {
    "Key": "x-tpl-thanks-jobtitle",
@@ -2028,7 +2029,7 @@
    "SourceTable": "PersonPhones",
    "SourceField": "Phone",
    "FieldType": "Phone",
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Ask me"
   },
   {
    "Key": "x-tpl-sitter-keyholder",
@@ -2036,11 +2037,13 @@
    "FieldName": "KeyHolder",
    "SortOrder": 5,
    "Label": "Neighbor with a key",
-   "FillFrom": "Me",
+   "FillFrom": "Rows about it",
    "SourceTable": "Contacts",
-   "SourceField": "PersonID.title",
    "FieldType": "Person",
-   "HelpText": "Contacts marked as having a key."
+   "HelpText": "Contacts marked as having a key.",
+   "Filters": "{\"IsKeyHolder\": 1, \"IsNoContact\": 0}",
+   "LineText": "{PersonID.title}, {PersonID.phone}",
+   "HowMany": 2
   },
   {
    "Key": "x-tpl-sitter-bedtimes",
@@ -2069,9 +2072,13 @@
    "SortOrder": 8,
    "Label": "Pets",
    "Question": "Do the pets need anything tonight?",
-   "FillFrom": "Ask me",
+   "FillFrom": "Rows about it",
    "FieldType": "Text",
-   "WhenEmpty": "Leave it out"
+   "WhenEmpty": "Leave it out",
+   "SourceTable": "Pets",
+   "MatchesRecord": "HomeID = My home",
+   "Filters": "{\"Status\": [\"With us\", \"Fostering\"]}",
+   "LineText": "- {Name}: {DietText}. {QuirksText}"
   },
   {
    "Key": "x-tpl-callbill-myname",
@@ -2094,7 +2101,8 @@
    "SourceTable": "ServiceSubscriptions",
    "SourceField": "StartDate",
    "Question": "When did you sign up?",
-   "FieldType": "Date"
+   "FieldType": "Date",
+   "WhenEmpty": "Leave it out"
   },
   {
    "Key": "x-tpl-callbill-servicename",
@@ -2120,6 +2128,37 @@
    "SourceField": "Cost",
    "Question": "What do they charge now?",
    "FieldType": "Money"
+  },
+  {
+   "Key": "x-tpl-callbill-oldprice",
+   "TemplateID": "x-tpl-callbill",
+   "FieldName": "OldPrice",
+   "SortOrder": 5,
+   "Label": "Price before",
+   "FillFrom": "Ask me",
+   "Question": "What was it before it went up?",
+   "FieldType": "Money",
+   "WhenEmpty": "Leave it out"
+  },
+  {
+   "Key": "x-tpl-callbill-askprice",
+   "TemplateID": "x-tpl-callbill",
+   "FieldName": "AskPrice",
+   "SortOrder": 6,
+   "Label": "Price you want",
+   "FillFrom": "Ask me",
+   "FieldType": "Money",
+   "WhenEmpty": "Leave it out"
+  },
+  {
+   "Key": "x-tpl-callbill-questionlist",
+   "TemplateID": "x-tpl-callbill",
+   "FieldName": "QuestionList",
+   "SortOrder": 7,
+   "Label": "Questions to ask",
+   "FillFrom": "Ask me",
+   "FieldType": "List",
+   "WhenEmpty": "Leave it out"
   }
  ],
  "TemplateFieldSources": [
@@ -2829,7 +2868,8 @@
    "SourceTable": "Vaccinations",
    "MatchesRecord": "PersonID = ID",
    "ColumnsText": "VaccineName,DateGiven",
-   "IsRequired": false
+   "IsRequired": false,
+   "Filters": "{\"Status\": [\"Given\", \"Immune by blood test\", \"Had the illness\", \"Exempt\"]}"
   },
   {
    "Key": "x-pkt-doctor-5",
@@ -8488,7 +8528,7 @@
    "RowStart": 2,
    "SourceKind": "Nothing",
    "Width": "Wide",
-   "MaxItems": 5,
+   "MaxItems": 8,
    "SortOrder": 0
   },
   {

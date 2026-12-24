@@ -2573,6 +2573,11 @@ SortOrder INTEGER
 index EntityType, EntityKey
 UntilAt DATETIME | For a shift, when it's over.
 
+extend Facts
+@also I03
++MarginNumber DECIMAL(18,6) | Give or take this much. Census survey numbers come with one, and it is wide for small places.
+@label MarginNumber | Give or take
+
 extend Sources
 @also I03
 +SavedPlaceID -> SavedPlaces | The town it covers, for local news and town calendars.

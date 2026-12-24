@@ -2369,7 +2369,7 @@ unique CleanupID, ItemKind, ItemText
 
 # ============================================================ J02 Water
 table WaterPlaces | A natural or public water you visit, follow or want to: beach, spring, lake, river, waterfall, bay, launch or break.
-@home J02
+@home J01
 @also J01 J03 J06 I02
 @title Name
 @subtitle WaterType, OrganizationID
@@ -2492,7 +2492,7 @@ InfoURL TEXT
 Notes TEXT
 
 table WaterStations | An official gauge, tide station or buoy that reports for the waters you follow.
-@home J02
+@home J01
 @also I05
 @title Name
 @subtitle StationKind, StationCode
@@ -2529,7 +2529,7 @@ CheckedDate DATE
 @group Flood levels: ActionStageFeet FloodStageFeet ModerateFloodFeet MajorFloodFeet RecordHighFeet CheckedDate
 
 table WaterPlaceStations | Which station speaks for which water, and how far to trust it.
-@home J02
+@home J01
 @part WaterPlaces
 @title WaterStationID
 @basic WaterPlaceID WaterStationID IsMain MilesAway TimeOffsetMinutes
@@ -2546,7 +2546,7 @@ IsMain BOOLEAN! =true
 unique WaterPlaceID, WaterStationID
 
 table WaterReadings | Readings and predictions fetched from a station: flow, level, tide, waves, temperature. Kept on this device and cleared when old.
-@home J02
+@home J01
 @device
 @title Measure, ReadAt
 @part WaterStations
@@ -2570,7 +2570,7 @@ NormalValue DECIMAL(12,3) | The usual for this day of the year.
 unique WaterStationID, Measure, ReadAt, IsPrediction
 
 table WaterRanges | Your own "good for me" range for a water and an activity: river flow for kayaking, tide for clamming, waves for surfing.
-@home J02
+@home J01
 @also J01
 @title Name
 @subtitle ActivityType
@@ -2608,7 +2608,7 @@ check LowValue IS NULL OR HighValue IS NULL OR HighValue >= LowValue
 SwellFromText TEXT | Best wave direction, e.g. W or NW.
 
 table CatchDetails | The fishing side of a sighting: length, weight, bait, water and whether it went back.
-@home J02
+@home J01
 @also J03 F02
 @part Sightings
 @title SightingID, LengthInches
@@ -2664,7 +2664,7 @@ LineAndHookText TEXT | e.g. 6 lb line, size 8 hook.
 @label LineAndHookText | Line and hook
 
 table FishAdvisories | A state's published advice on how often to eat a fish from a water, by who is eating. No row means no advice was found, not that it is fine.
-@home J02
+@home J01
 @also F02 F05
 @title SpeciesID, WaterPlaceID, Audience
 @basic SpeciesID WaterPlaceID Audience DoNotEat MealsPerMonth Contaminant SourceName CheckedDate
@@ -2708,7 +2708,7 @@ AdviceText TEXT | The state's sentence, word for word.
 @label AdviceText | The advice, word for word
 
 table Dives | One dive or snorkel: depth, time, visibility, gas, gear and buddy. What you saw is in sightings.
-@home J02
+@home J01
 @also F03
 @title DiveNumber, WaterPlaceID, DiveDate
 @subtitle DiveKind
@@ -2787,7 +2787,7 @@ ImportID -> Imports | The file it came in with.
 
 table TestedWaters | Water you look after and test: a well, tap, pond, pool, hot tub, aquarium or rain barrel.
 @done Status = Gone, Closed for season
-@home J02
+@home J01
 @also G01 G05 J06 J03
 @title Name
 @subtitle WaterKind, HomeID, NextTestDate
@@ -2834,7 +2834,7 @@ Notes TEXT
 @also J01
 
 table WaterTests | One time you tested, treated or changed the water, by strip, kit or lab.
-@home J02
+@home J01
 @also G01 G05 J06
 @part TestedWaters
 @title TestedWaterID, TestDate
@@ -2869,7 +2869,7 @@ DoneByPersonID -> People | Empty means you.
 @label DoneByPersonID | Who did it
 @group Who and what: ProductID DoneByPersonID
 table WaterTestResults | Each number from a test, beside the range you aim for.
-@home J02
+@home J01
 @also G01 G05 J06
 @part WaterTests
 @title Measure, Value
@@ -2902,7 +2902,7 @@ WaterLimitID -> WaterLimits | For drinking water: the limit it was read against.
 atmostone WaterTargetID, WaterLimitID
 
 table WaterTargets | The range to aim for in a pool, hot tub, fish tank, pond or bird bath. Each test result is set beside its row. Drinking water limits are kept with your home, under Water limits.
-@home J02
+@home J01
 @also G05 J06
 @reference
 @title Measure, WaterKind, ForText

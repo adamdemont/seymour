@@ -193,6 +193,7 @@ table RecordPeople | Who was part of any record: who came along, who paid, who i
 @part People
 @money ShareAmount | Owed | SettledDate | Role = Owes | not EntityType = RecordCosts | not IsSettled | PersonID.IsMe
 @money ShareAmount | OwedToYou | SettledDate | Role = Owes | not EntityType = RecordCosts | not IsSettled | not PersonID.IsMe | not PersonID.SharesMyMoney
+@paid ShareAmount | SettledTransactionID
 EntityType TEXT!
 EntityKey TEXT!
 PersonID -> People!
@@ -252,7 +253,7 @@ use Interactions | Every call, visit, email or letter with a person or an office
 +RememberNextTime TEXT | e.g. Ask for Denise in billing. Her brother's surgery was in March.
 +IsImportant BOOLEAN! =false
 +check ContactPersonID IS NOT NULL OR OrganizationID IS NOT NULL
-@date PromisedByDate | Deadline | 0 | They promised by
+@date PromisedByDate | Expected | 0 | They promised by
 +PromiseKept TEXT [Not yet, Yes, Late, No] | Clears the date they promised by.
 +FollowedUpAt DATETIME | Set when you follow up. Clears the reminder.
 +ContactUsedText TEXT | The number, address or chat you used, so you can reach the same desk again.
@@ -2469,7 +2470,7 @@ table Templates | Letters, packets, pages and wallet cards you can copy, change 
 @subtitle TemplateType
 Name TEXT! | e.g. Dispute a charge.
 TemplateType TEXT! [Letter, Packet, Page, Wallet card, Email, Call script, Form help, Text message, Note] | Note is for a page you start over and over, e.g. meeting notes.
-Purpose TEXT [Dispute, Cancel, Refund, Appeal, Repair request, Records request, Notice, Resignation, Reference, Thank you, Complaint, Request, Handover, Emergency, Application, Itemized bill, Introduction, Permission, Condolence, Report, Estimate request, Other]
+Purpose TEXT [Dispute, Cancel, Refund, Appeal, Repair request, Records request, Notice, Resignation, Reference, Thank you, Complaint, Request, Handover, Emergency, Application, Itemized bill, Introduction, Permission, Condolence, Congratulations, Agreement, Sale, Report, Estimate request, Other]
 ModuleCode TEXT
 AppliesToTable TEXT | The kind of record it usually starts from. TemplateFieldSources adds others.
 Body TEXT | Markdown. A blank is {{FieldName}}. A part between {{#FieldName}} and {{/FieldName}} is left out when that blank is empty.
@@ -2545,7 +2546,7 @@ HelpText TEXT | Where to find it, e.g. top right of the bill.
 IsPrivate BOOLEAN! =false | Asks before it fills: a birth date, a diagnosis, the last four of an account.
 MatchesRecord TEXT | For Rows about it: a field of the list, then a field of the record, e.g. LeaseID = ID, or PersonID = PersonID. The left side can follow links. The right side can also be My home, Me or My family. An empty person means you, unless the row or the record names a pet. A person or pet left empty on both sides counts as a match.
 Filters TEXT | JSON, e.g. {"Status": "Active"}. A path through a link works too, e.g. {"AccountID.IsClosed": false}.
-LineText TEXT | How one row reads, e.g. "- {Description}: {AmountKept}. {MyAnswer}". Starting with a dash puts each row on its own line; otherwise commas join them. Commas, colons and periods split it into pieces, and a piece whose blanks are all empty is left out with the mark before it. Words before a colon go with the blank after it, e.g. "Missed: {MissedText}". Empty = the name of each row.
+LineText TEXT | How one row reads, e.g. "- {Description}: {AmountKept}. {MyAnswer}". Starting with a dash puts each row on its own line; otherwise commas join them. Commas, colons and periods split it into pieces, and a piece whose blanks are all empty is left out with the mark before it. Words before a colon go with the blank after it, e.g. "Missed: {MissedText}". {PersonID.title|PersonText} uses the second when the first is empty. Empty = the name of each row.
 HowMany INTEGER | Keeps the newest ones and prints them oldest first. A list with an order of its own keeps the first ones, in that order. Empty = all of them.
 WhenEmpty TEXT! =Ask me [Ask me, Leave a line to write on, Leave it out]
 @label TemplateID | Letter or packet
@@ -2639,7 +2640,7 @@ table SentDocuments | A letter or packet you made: the finished copy, who got it
 @also H01 H02 D03 D06 K06
 @title Name
 @subtitle Status, SentDate
-@date ReplyDueDate | Deadline | 3 | Answer due
+@date ReplyDueDate | Expected | 0 | Answer due
 @date SentDate | Happened
 Name TEXT!
 TemplateID -> Templates

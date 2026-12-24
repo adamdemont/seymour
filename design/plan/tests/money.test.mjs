@@ -1,6 +1,6 @@
 // Every dollar is counted once, on the sample family.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import { Store, loadSample } from '../app/core/store.js'; import { costLines, total, yearlyCost } from '../app/core/money.js'; import { today } from '../app/core/dates.js';
+import { Store, loadSample } from '../app/core/store.js'; import { costLines, costKeys, oddDates, sharedPayments, total, yearlyCost } from '../app/core/money.js'; import { addTo, today } from '../app/core/dates.js';
 const at = (p) => new URL(`../${p}`, import.meta.url); const s = new Store(JSON.parse(readFileSync(at('out/tables.json'))));
 loadSample(s, readdirSync(at('sample/')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(at(`sample/${f}`)))));
 const car = s.byKey('Vehicles', 'car-ecto'); const cost = () => yearlyCost(s, 'Vehicles', car).total;
@@ -91,3 +91,27 @@ test('a bill part paid is what is left, a fine is owed once you choose to pay, a
   const fine = (x) => now('FineTickets', { TicketType: 'Parking', FineAmount: 40, ...x }); assert.deepEqual([fine({}), fine({ MyChoice: 'Pay' }), fine({ Status: 'Guilty', MyChoice: 'Fight' }), fine({ Status: 'Dismissed' })], [['FineAmount Planned 40'], ['FineAmount Owed 40'], ['FineAmount Owed 40'], []]);
   assert.deepEqual([real('DentalTreatments', 'f-dt-crown19'), real('DentalTreatments', 'f-dt-onlay19')], [[], []]); assert.deepEqual(real('Outages', 'i-out-storm'), []); assert.deepEqual(real('Outages', 'l-out-net'), ['CreditAsked OwedToYou 5']);
 });
+// ---------------------------------------------------------------- one payment, several records
+const fresh = () => { const x = new Store(JSON.parse(readFileSync(at('out/tables.json')))); loadSample(x, readdirSync(at('sample/')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(at(`sample/${f}`))))); return x; };
+const paidOnce = (amount, parts) => { const q = fresh(); const v = q.byKey('Vehicles', 'car-ecto'); const x = q.save('Transactions', { AccountID: q.all('Accounts')[0].ID, TransactionDate: today(), Amount: -amount }); const b = yearlyCost(q, 'Vehicles', v).total; for (const p of parts) q.save('RecordCosts', { EntityType: 'Vehicles', EntityKey: v.Key, CostDate: today(), Amount: p, TransactionID: x.ID }); return Math.round((yearlyCost(q, 'Vehicles', v).total - b) * 100) / 100; };
+test('rows naming one payment never add up to more than it was', () => { assert.deepEqual([paidOnce(100, [100, 60]), paidOnce(80, [40, 40]), paidOnce(80, [80, 80]), paidOnce(100, [30, 30, 30]), paidOnce(100, [60, 60])], [100, 80, 80, 90, 100]); });
+test('a cost row about a record that names the same payment and amount is the same cost', () => {
+  const x = s.save('Transactions', { AccountID: s.all('Accounts')[0].ID, TransactionDate: today(), Amount: -500 });
+  const b = s.save('Belongings', { Name: 'Lamp', HeldAs: 'Owned', PurchasePrice: 40, PurchaseDate: today(), TransactionID: x.ID }); s.save('RecordCosts', { EntityType: 'Belongings', EntityKey: b.Key, CostDate: today(), Amount: 40, TransactionID: x.ID });
+  assert.equal(yearlyCost(s, 'Belongings', b).total, 40); assert.equal(sharedPayments(s).find((p) => p.t.ID === x.ID).counted, 40);
+});
+test('an amount names its own payment: the preparer, the refund, the deposit', () => {
+  const pays = s.all('Transactions').slice(0, 3); const r = s.save('TaxReturns', { TaxYear: 2024, Jurisdiction: 'Federal', PreparerFee: 90, PreparerPaidDate: today(), PreparerFeeTransactionID: pays[0].ID, AmountPaid: 40, PaidDate: today(), PaymentTransactionID: pays[1].ID });
+  const by = Object.fromEntries(s.money.get(`TaxReturns|${r.Key}`).map((m) => [m.MoneyField, m.TransactionKey])); assert.deepEqual([by.PreparerFee, by.AmountPaid], [pays[0].Key, pays[1].Key]); s.trash('TaxReturns', r.ID);
+});
+test('money friends chipped in comes off what the occasion cost', () => { const o = s.byKey('Occasions', 'd2-occ-swap'); const g = s.byKey('Gifts', 'd2-gift-scope').GiftDate; const l = costLines(s, costKeys(s, 'Occasions', o), { from: addTo(g, -30, 'days'), until: addTo(g, 30, 'days') }); assert.equal(total(l), 148.26); });
+test('a cost that covers a year is spread over the year it covers', () => {
+  const o = s.save('Organizations', { Name: 'Yearly Co' }); s.save('RecordCosts', { EntityType: 'Organizations', EntityKey: o.Key, CostDate: '2025-07-01', Amount: 365, CoversFromDate: '2025-07-01', CoversUntilDate: '2026-07-01' });
+  const span = (from, until) => total(costLines(s, costKeys(s, 'Organizations', o), { from, until })); assert.deepEqual([span('2025-07-01', '2025-12-31'), span('2026-01-01', '2026-12-31'), span('2025-07-10', '2025-07-10'), span('2027-01-01', '2027-12-31'), span(null, null)], [184, 181, 1, 0, 365]);
+});
+test('the same bill each year on the same day counts once in a year', () => { const o = s.save('Organizations', { Name: 'Club' }); for (const CostDate of ['2025-03-05', '2026-03-05']) s.save('RecordCosts', { EntityType: 'Organizations', EntityKey: o.Key, CostDate, Amount: 50 }); assert.equal(yearlyCost(s, 'Organizations', o, '2026-03-05').total, 50); });
+test('when a person starts sharing your money, what they paid is counted right away', () => {
+  const before = s.money.get('RecordCosts|h-cost-8').length; const c = s.save('RecordCosts', { EntityType: 'Vehicles', EntityKey: car.Key, CostDate: today(), Amount: 33, PaidByPersonID: friend }); assert.deepEqual(real('RecordCosts', c.Key), []);
+  s.save('People', { SharesMyMoney: 1 }, { id: friend }); assert.deepEqual(real('RecordCosts', c.Key), ['Amount Spent 33']); s.undo(); assert.deepEqual(real('RecordCosts', c.Key), []); assert.equal(s.money.get('RecordCosts|h-cost-8').length, before);
+});
+test('amounts with no date or a day still to come are found', () => { const q = fresh(); const c = q.save('RecordCosts', { EntityType: 'Vehicles', EntityKey: car.Key, CostDate: addTo(today(), 9, 'days'), Amount: 5 }); assert.ok(oddDates(q).later.some((m) => m.EntityKey === c.Key)); assert.ok(!oddDates(q, addTo(today(), 9, 'days')).later.some((m) => m.EntityKey === c.Key)); });

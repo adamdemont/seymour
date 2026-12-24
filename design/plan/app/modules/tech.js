@@ -1,0 +1,135 @@
+// The guide engine the four Technology modules share. Not a module.
+// A guide is a TechGuides row with TechGuideSteps. A step ticks itself when its DoneWhen test is true of the family's
+// records; a step you do by hand is ticked in GuideProgress. Records win over ticks when the two disagree.
+import { test, pick } from '../core/rules.js';
+import { addTo, asDay, clock, daysBetween, nice, toDay, today } from '../core/dates.js';
+import { list, meId, plural } from './health.js';
+
+export { list, plural };
+export const sh = (v) => nice(v, { short: true });
+export const low = (t) => (t ? t[0].toLowerCase() + t.slice(1) : t);
+export const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+/** "Kitchen table" goes in the middle of a sentence without its capital, but "HDMI" and "Slab" keep theirs. */
+export const n1 = (x, d = 0) => (Number(x) || 0).toLocaleString('en-US', { maximumFractionDigits: d });
+/** Joins notes into sentences, each with its own period. */
+export const say = (...p) => p.filter(Boolean).map((x) => String(x).trim()).map((x) => (/[.?!"]$/.test(x) ? x : `${x}.`)).join(' ') || null;
+export const checked = (row) => (row?.CheckedDate ? `Checked ${sh(row.CheckedDate)}` : 'Not checked yet');
+export const ago = (v, now = today()) => { const d = daysBetween(v, now); return d < 0 ? `in ${plural(-d, 'day')}` : d === 0 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? `${d} days ago` : d < 730 ? `${Math.round(d / 30.4)} months ago` : `${Math.floor(d / 365.25)} years ago`; };
+export const until = (v, now = today()) => { const d = daysBetween(now, v); return d < 0 ? ago(v, now) : d === 0 ? 'today' : d === 1 ? 'tomorrow' : d < 60 ? `in ${d} days` : d < 730 ? `in ${Math.round(d / 30.4)} months` : `in ${Math.floor(d / 365.25)} years`; };
+export const byKey = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
+export const kindOf = (s, item) => s.get('HardwareCategories', item?.HardwareCategoryID)?.KindGroup ?? null;
+export const nameOf = (s, id) => { const p = s.get('People', id); return p ? p.KnownBy ?? p.FirstName : null; };
+export const whose = (s, id) => (!id || id === meId(s) ? 'You' : nameOf(s, id) ?? 'You');
+/** Whose device it is, by the person who uses it. */
+export const user = (s, item) => item?.AssignedPersonID ?? item?.OwnerPersonID ?? null;
+export const live = (s) => s.all('HardwareItems').filter((h) => !['Gone', 'Lost', 'Stolen'].includes(h.Status));
+export const installs = (s, item) => (item ? s.where('SoftwareInstallations', { HardwareItemID: item.ID }).filter((i) => i.Status !== 'Removed') : []);
+export const osOf = (s, item) => installs(s, item).map((i) => ({ i, p: s.get('SoftwareProducts', i.SoftwareProductID), v: s.get('SoftwareVersions', i.SoftwareVersionID) })).find((x) => x.p?.SoftwareType === 'Operating system') ?? null;
+/** The systems whose menus a device follows: its own, and the one that is based on. */
+export function systems(s, item) { const out = new Set(); for (const i of installs(s, item)) { let p = s.get('SoftwareProducts', i.SoftwareProductID); if (p?.SoftwareType !== 'Operating system') continue; for (let n = 0; p && n < 4; n++) { out.add(p.ID); p = s.get('SoftwareProducts', p.BasedOnProductID); } } return out; }
+
+/** Where a step happens inside Seymour, in words a person can follow. */
+const OPENS = {
+  accounts: 'Security, Accounts', access: 'Security, Who can get in', locks: 'Security, Locks and freezes', reused: 'Security, Accounts', number: 'Security, Protect a phone number', recovery: 'Security, Ways back in', close: 'Security, Close an account', 'family-plan': 'Security, Family safety plan',
+  backups: 'Hardware, Backups', devices: 'Hardware, Devices', readings: 'Hardware, Health', fit: 'Hardware, Will it fit', cables: 'Hardware, Cables and parts',
+  unused: 'Software, Apps', platforms: 'Software, Move to a different system', reinstall: 'Software, Set up a new device in order', settings: 'Software, Settings I changed', licenses: 'Software, Licenses', permissions: 'Software, What each app can use', 'can-it': 'Software, Can it take the update', tickets: 'Software, Problems and bugs',
+  outages: 'Networks, Speed and outages', tests: 'Networks, Speed and outages', networks: 'Networks, Your networks', who: "Networks, Who is on my Wi-Fi", kids: 'Networks, Kids', data: 'Networks, Phones and data', credit: 'Networks, Getting what I pay for',
+};
+export const opens = (s, key) => { if (!key) return null; const m = /^guide:(.+)$/.exec(key); if (m) return `the guide "${s.one('TechGuides', { GuideKey: m[1] })?.Name ?? m[1]}"`; return OPENS[key] ?? null; };
+
+const parse = (t) => { try { return t ? JSON.parse(t) : null; } catch { return null; } };
+const holds = (ctx, conds) => { try { return test(ctx, conds); } catch { return false; } };
+export const guide = (s, key) => s.one('TechGuides', { GuideKey: key });
+const sameAbout = (r, about) => (about ? r.EntityType === about.table && r.EntityKey === about.row.Key : !r.EntityKey);
+export const progress = (s, key, about) => s.where('GuideProgress', (r) => r.GuideKey === key && sameAbout(r, about));
+
+/**
+ * Every step of a guide for one record, each with a state: done, now, next, later, never (a "don't") or stop.
+ * about = { table, row } the record the guide is for; item = the device whose menus to follow.
+ */
+export function walk(s, key, { about = null, item = null } = {}) {
+  const g = guide(s, key); if (!g) return { g: null, steps: [], left: 0, done: 0, total: 0, now: null, other: 0 };
+  const row = about?.row ?? null; const on = item ?? (about?.table === 'HardwareItems' ? row : row?.HardwareItemID ? s.get('HardwareItems', row.HardwareItemID) : null);
+  const sys = on ? systems(s, on) : new Set(); const ctx = { store: s, vars: { row: { table: about?.table ?? null, row } }, old: null };
+  const orgs = new Set([row?.OrganizationID, s.get('PhoneLines', row?.PhoneLineID)?.CarrierOrganizationID, on && s.where('PhoneLines', { HardwareItemID: on.ID })[0]?.CarrierOrganizationID].filter(Boolean));
+  const ticks = new Map(progress(s, key, about).map((r) => [r.StepKey, r])); const all = s.where('TechGuideSteps', { TechGuideID: g.ID }).sort((a, b) => a.SortOrder - b.SortOrder);
+  const targets = new Set(all.flatMap((x) => [x.IfYesStepKey, x.IfNoStepKey]).filter(Boolean)); const out = []; let other = 0; let skipTo = null; let open = false; let ended = false;
+  for (const t of all) {
+    if (ended) break; if (skipTo) { if (t.StepKey !== skipTo) continue; skipTo = null; }
+    if (t.HardwareCategoryID && on && t.HardwareCategoryID !== on.HardwareCategoryID) continue;
+    if (t.SoftwareProductID && on && sys.size && !sys.has(t.SoftwareProductID)) { other++; continue; }
+    if (t.SoftwareProductID && on && !sys.size && !['Computer', 'Phone or tablet'].includes(kindOf(s, on))) { other++; continue; }
+    if (t.ITServiceID && t.ITServiceID !== row?.ITServiceID) { other++; continue; }
+    if (t.OrganizationID && !orgs.has(t.OrganizationID)) continue;
+    const only = parse(t.OnlyWhen); if (only && (!row || !holds(ctx, only))) continue;
+    const x = { t, key: t.StepKey, state: 'later', proof: null, still: [] }; out.push(x);
+    if (t.StepKind === "Don't") { x.state = 'never'; continue; }
+    if (t.StepKind === 'Stop and get help' && !targets.has(t.StepKey)) { x.state = 'stop'; continue; }
+    const tick = ticks.get(t.StepKey); const when = parse(t.DoneWhen); const world = when?.some((c) => !Array.isArray(c)); const alone = world && !/\{(?!today)/.test(t.DoneWhen); const fresh = tick && ['Done', 'Skipped', 'Not for me'].includes(tick.Status) && !(t.LookAgainMonths && tick.DoneAt && daysBetween(asDay(addTo(tick.DoneAt, t.LookAgainMonths, 'month')), today()) > 0);
+    x.tick = tick ?? null; x.expired = !!(tick && ['Done'].includes(tick.Status) && !fresh);
+    if (when && (alone || row) && holds(ctx, when)) { x.state = 'done'; x.proof = 'Your records show it'; } else if (fresh && tick.Status !== 'Done') { x.state = 'done'; x.proof = tick.Status === 'Skipped' ? 'Skipped' : 'Not for me'; } else if (fresh && !world) { x.state = 'done'; x.proof = tick.DoneAt ? `You ticked it ${sh(tick.DoneAt)}` : 'You ticked it'; } else {
+      for (const c of when ?? []) if (c.missing && (alone || row)) try { x.still.push(...pick(ctx, c.missing).map((r) => s.title(c.missing.table, r))); } catch { /* a test on a record we don't have */ }
+      if (fresh) x.ticked = true; x.state = open ? 'later' : 'now'; open = true;
+    }
+    if (t.StepKind === 'Ask' && x.state === 'done') { const yes = tick?.Notes !== 'No'; x.proof = `You said ${yes ? 'yes' : 'no'}`; skipTo = yes ? t.IfYesStepKey : t.IfNoStepKey; if (skipTo && !all.some((q) => q.StepKey === skipTo && q.SortOrder > t.SortOrder)) skipTo = null; }
+    if (t.EndsHere && (x.state === 'now' || (x.state === 'done' && !open))) ended = true;
+  }
+  for (const [i, x] of out.entries()) if (x.t.StepKind === 'Ask' && x.state !== 'done') { const at = (k) => { const o = all.find((q) => q.StepKey === k)?.SortOrder ?? 999; const n = out.findIndex((q, j) => j > i && q.t.SortOrder >= o); return n < 0 ? out.length : n; }; const y = at(x.t.IfYesStepKey); const n = at(x.t.IfNoStepKey); for (let j = Math.min(y, n); j < Math.max(y, n); j++) if (out[j].state === 'later') out[j].branch ??= y < n ? 'If yes' : 'If no'; }
+  const count = out.filter((x) => ['done', 'now', 'later'].includes(x.state)); const done = count.filter((x) => x.state === 'done');
+  return { g, on, about, steps: out, now: out.find((x) => x.state === 'now') ?? null, done: done.length, total: count.length, left: count.length - done.length, minutes: count.filter((x) => x.state !== 'done').reduce((a, x) => a + (x.t.Minutes ?? 0), 0), other, noSystem: other > 0 && on && !out.some((x) => x.t.SoftwareProductID), ended };
+}
+const setIt = (t) => (t.SuggestedValue ? `Set it to: ${t.SuggestedValue}.` : null);
+/** One step in full: the clicks, the warning, what's still open. */
+export const detail = (s, x) => { const t = x.t; const ver = t.SoftwareVersionID ? verName(s, s.get('SoftwareVersions', t.SoftwareVersionID)) : t.SoftwareProductID ? s.get('SoftwareProducts', t.SoftwareProductID)?.Name : null; const o = opens(s, t.OpensScreen);
+  return [t.SettingPath ? `${ver ? `${ver}: ` : ''}${t.SettingPath}.` : null, t.DetailText, setIt(t), x.still.length ? `Still open: ${list(x.still.slice(0, 3))}${x.still.length > 3 ? ` and ${x.still.length - 3} more` : ''}.` : null, x.ticked ? 'You ticked this, but your records still show it open.' : null, o ? `In Seymour: ${o}.` : null].filter(Boolean).join(' ') || null; };
+export const verName = (s, v) => { if (!v) return null; const p = s.get('SoftwareProducts', v.SoftwareProductID)?.Name ?? ''; return v.CodeName?.startsWith(p) ? v.CodeName : `${p} ${v.VersionNumber}`; };
+const LABEL = { done: 'Done', now: 'Now', later: 'Then', never: 'Never', stop: 'Stop' };
+const ends = (t) => (/[.?]$/.test(t) ? t : `${t}.`);
+
+/** What ticking a step changes in the record itself, when the step's test is a simple one. */
+export function stamp(s, w, x) {
+  const { about, g } = w; const when = parse(x.t.DoneWhen); if (!about || !when || when.some((c) => !Array.isArray(c))) return null; const t = s.t(about.table); const set = {};
+  for (const [col, op, v] of when) { const c = t.byName.get(col); if (!c) return null; if (op === 'is' && (typeof v !== 'string' || !v.includes('{'))) set[col] = v; else if (op === 'filled' && c.type === 'DATE') set[col] = today(); else if (op === 'filled' && c.type === 'DATETIME') set[col] = clock.now(); else return null; }
+  if (g.GuideKey === 'erase-phone' || g.GuideKey === 'erase-computer') if (set.ErasedDate) set.EraseMethod = 'Factory reset';
+  return Object.keys(set).length ? { table: about.table, id: about.row.ID, set } : null;
+}
+export const ANSWERS = [{ value: 'yes', label: 'Yes, done' }, { value: 'no', label: 'No' }, { value: 'skip', label: 'Skip it' }, { value: 'over', label: 'Start over' }];
+export const answer = { key: 'did', label: 'The step marked Now', type: 'select', options: ANSWERS, default: 'yes', help: 'Press save after each one. The next step comes up by itself.' };
+
+/** The rows one press writes: the tick, and the date or setting on the record when the step says so. */
+export function tickRows(s, w, did, extra = () => []) {
+  const { g, about } = w; const place = about ? { EntityType: about.table, EntityKey: about.row.Key } : {};
+  if (did === 'over') { const l = progress(s, g.GuideKey, about).filter((r) => r.Status !== 'Doing'); return l.map((r) => ({ table: 'GuideProgress', id: r.ID, set: { Status: 'Doing', DoneAt: null, Notes: null } })); }
+  const x = w.now; if (!x || !did) return []; const ask = x.t.StepKind === 'Ask'; if (did === 'no' && !ask) return [];
+  const old = x.tick; const set = { GuideKey: g.GuideKey, StepKey: x.key, StepText: x.t.StepText, Status: did === 'skip' ? 'Skipped' : 'Done', DoneAt: clock.now(), Notes: ask ? (did === 'no' ? 'No' : 'Yes') : old?.Notes ?? null, ...place };
+  const st = did === 'yes' && !ask ? stamp(s, w, x) : null; return [{ table: 'GuideProgress', set, id: old?.ID }, ...(st ? [st] : []), ...(did === 'yes' ? extra(x) : [])];
+}
+/** A guide as a tool's answer: the step you're on in big letters, then all of them, ticked where the records prove it. */
+export function guideView(s, key, { about = null, item = null, did = null, extra, save = true, linkFirst = true } = {}) {
+  const w = walk(s, key, { about, item }); const { g } = w; if (!g) return { headline: 'That guide is not here.' }; const x = w.now; const ask = x?.t.StepKind === 'Ask';
+  const lines = w.steps.filter((q) => q.state !== 'stop').map((q) => ({ label: q.t.StepText, value: q.expired && q.state !== 'done' ? `${LABEL[q.state]}, again`  : q.branch ?? LABEL[q.state], note: [q.state === 'done' ? q.proof && `${q.proof}.` : detail(s, q), q.state !== 'done' && q !== x && q.t.WarningText, q === x && q.t.Minutes ? `About ${plural(q.t.Minutes, 'minute')}.` : null].filter(Boolean).join(' ') || null }));
+  const src = w.steps.find((q) => q.t.SourceURL)?.t; lines.push({ label: 'Where these steps come from', value: g.CheckedDate ? checked(g) : src?.CheckedDate ? checked(src) : 'Not checked yet', note: g.SourceName ? `${g.SourceName}.` : src ? 'Some steps name their source.' : 'Written for Seymour. Menus move, so the words on your screen may differ a little.' });
+  const sys = w.on ? osOf(s, w.on) : null;
+  if (w.noSystem) lines.unshift({ label: `The exact clicks on ${sys?.p.Name ?? 'this device'}`, value: 'Not here yet', note: `Seymour has the clicks for ${w.other === 1 ? 'one other system' : `${w.other} steps on other systems`}. Use the help page of its maker.` });
+  const stops = w.steps.filter((q) => q.state === 'stop').map((q) => q.t.StepText + (q.t.WarningText ? ` ${q.t.WarningText}` : ''));
+  const rows = save && did ? tickRows(s, w, did, extra) : []; const links = [];
+  const L = (label, url) => { if (url && !links.some((l) => l.url === url)) links.push({ label, url }); };
+  if (x?.t.PageURL && linkFirst) L(`Open the page for this step`, x.t.PageURL); for (const q of w.steps) if (q !== x && q.t.PageURL) L(ends(q.t.StepText).slice(0, -1), q.t.PageURL); if (g.SourceURL) L(g.SourceName ?? 'Source', g.SourceURL);
+  return {
+    w, headline: x ? `${ask ? '' : `Step ${w.steps.filter((q) => ['done', 'now', 'later'].includes(q.state)).indexOf(x) + 1}: `}${x.t.StepText}` : w.total ? 'All done. Nice work.' : g.FirstLine, warn: [x?.t.WarningText, x?.t.StepKind === 'Stop and get help' ? 'Stop here and get help.' : null, ...stops].filter(Boolean).join(' ') || null, lines, links,
+    ...(rows.length ? { save: { label: did === 'over' ? 'Start this guide over' : did === 'skip' ? 'Skip this step' : ask ? `Answer ${did === 'no' ? 'no' : 'yes'}` : 'Tick this step', rows } } : {}),
+  };
+}
+/** Guides that match a word, best first. */
+export function findGuides(s, q, kinds = null) {
+  const words = String(q ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? []; const SKIP = new Set(['my', 'the', 'is', 'it', 'a', 'an', 'to', 'i', 'on', 'in', 'of', 'how', 'do', 'and', 'or', 'me', 'can', 'not', 'wont', 'won', 't', 'for']);
+  const keep = words.filter((x) => !SKIP.has(x)); return s.all('TechGuides').filter((g) => !kinds || kinds.includes(g.GuideKind)).map((g) => { const name = g.Name.toLowerCase(); const more = `${g.SearchWords ?? ''} ${g.FirstLine}`.toLowerCase(); const n = keep.reduce((a, x) => a + (name.includes(x) ? 3 : 0) + (more.includes(x) ? 2 : 0), 0); return { g, n }; }).filter((x) => !keep.length || x.n > 0).sort((a, b) => b.n - a.n || a.g.SortOrder - b.g.SortOrder).map((x) => x.g);
+}
+/** Text that looks like a password, a key or a full card number. Never let it be saved. */
+export function secretIn(t) {
+  const x = String(t ?? ''); if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(x)) return 'a private key'; if (/\b(sk|pk|ghp|gho|xox[bp]|AKIA|AIza)[-_A-Za-z0-9]{14,}/.test(x)) return 'an access key';
+  if (/\b(pass(word|wd)?|pwd|secret|token|api[_ -]?key|pin)\b\s*(is\b|[:=])\s*(?![{<[(*])\S{4,}/i.test(x)) return 'a password or key';
+  for (const m of x.matchAll(/\b(?:\d[ -]?){13,19}\b/g)) { const d = m[0].replace(/\D/g, ''); let sum = 0; for (let i = 0; i < d.length; i++) { let n = Number(d[d.length - 1 - i]); if (i % 2) { n *= 2; if (n > 9) n -= 9; } sum += n; } if (sum % 10 === 0) return 'a full card number'; }
+  if (/\b\d{3}-\d{2}-\d{4}\b/.test(x)) return 'a Social Security number'; return null;
+}
+export { addTo, asDay, clock, daysBetween, nice, toDay, today, meId };

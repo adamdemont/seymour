@@ -131,6 +131,7 @@ export function loadPlan({ dir = path.join(HERE, 'schema'), lenient = false } = 
           else if (k === 'label') (t.meta.labels ??= {})[p[0]] = p[1];
           else if (k === 'done') { const m = /^([\w.]+)(?:\s*=\s*(.+?))?(?:\s+for\s+([A-Z]\w+(?:,\s*\w+)*))?$/.exec(v.trim()); if (!m) err(`can't read @done ${v}`); else (t.meta.done ??= []).push({ col: m[1], is: m[2] ? m[2].split(/\s*,\s*/) : null, dates: m[3] ? m[3].split(/\s*,\s*/) : null, at }); } // these dates stop needing you
           else if (k === 'money') t.meta.money.push({ col: p[0], kind: p[1], date: p[2] || null, if: p[3] ? p.slice(3).map(moneyIf) : null, at });
+          else if (k === 'paid') (t.meta.paid ??= {})[p[0]] = p[1]; // the column that names this amount's own bank payment, when it isn't TransactionID
           else if (k === 'blur') t.meta.blur.push(...v.split(/[\s,]+/).filter(Boolean));
           else if (k === 'many') (t.meta.many ??= {})[p[0]] = (p[1] ?? '').split(/\s*,\s*/).filter(Boolean); // several picks in one TEXT column, kept as "Mon, Wed"
           else if (k === 'part') t.meta.partOf = v.trim(); // a row that only makes sense inside its parent

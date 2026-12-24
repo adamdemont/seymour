@@ -954,6 +954,7 @@
    "NoticeUnit": "Days",
    "EndedDate": "today-3m",
    "EndReason": "I canceled",
+   "CheckBillingDate": "today+6",
    "Summary": "Month to month. Ten days notice in writing. They may sell what is inside after missed rent."
   }
  ],

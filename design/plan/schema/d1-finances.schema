@@ -1271,7 +1271,7 @@ use LoanDetails | What a debt costs and how it is paid, for a card, loan or mort
 @title AccountID, LoanType
 @subtitle InterestType
 @date PayoffDate | Ends | 30 | Paid off by
-@date ProofDueDate | Deadline | 0 | Payoff proof should have arrived
+@date ProofDueDate | Expected | 0 | Payoff proof should have arrived
 @date RateResetDate | Starts | 60 | Rate changes
 @date MortgageInsuranceEndsDate | FollowUp | 30 | Ask to drop mortgage insurance
 @date PayoffQuoteUntilDate | Expires | 3 | Payoff quote ends
@@ -1858,7 +1858,7 @@ use CreditDisputes | An error you're fighting with a bureau or a lender: the let
 @also H02
 @title Item, Bureau
 @subtitle PersonID, SentDate
-@date ResponseDueDate | Deadline | 0 | Answer due
+@date ResponseDueDate | Expected | 0 | Answer due
 @date SentDate | Happened
 @basic Item Bureau DisputeWith ErrorType SentDate ResponseDueDate
 @list Outcome SentDate ResponseDueDate NextStep
@@ -2879,6 +2879,9 @@ use TaxReturns | One return for one year and place: status, key numbers, refund 
 @money PreparerFee | Planned | DueDate | not PreparerPaidDate | PersonID.IsMe
 @money PreparerFee | Spent | PreparerPaidDate | PreparerPaidDate | PersonID.SharesMyMoney | not PersonID.IsMe
 @money PreparerFee | Planned | DueDate | not PreparerPaidDate | PersonID.SharesMyMoney | not PersonID.IsMe
+@paid PreparerFee | PreparerFeeTransactionID
+@paid AmountPaid | PaymentTransactionID
+@paid RefundOrAmountOwed | RefundTransactionID
 ~RefundOrAmountOwed DECIMAL(12,2) | A refund is a plain number. What you owe is a minus number. As it says on the return.
 +AcceptedDate DATE | When they said it went through. Refund time counts from here.
 +RefundExpectedDate DATE | About 21 days after it's accepted; longer on paper or with some credits.

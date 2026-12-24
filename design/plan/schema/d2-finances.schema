@@ -1322,6 +1322,7 @@ use Returns | A return or exchange: how it goes back, by when, and whether the r
 # A thing that went back whole stops counting where it was bought (Belongings, Gifts), so its refund is not taken off twice.
 @money RefundReceived | Refunded | RefundDate | Status = Kept it
 @money RefundReceived | Refunded | RefundDate | not Status = Kept it | RefundTo = Store credit | GiftID.Direction = Received
+@paid RefundReceived | RefundTransactionID
 @money ReturnCost | Spent | SentDate
 @basic OrderID OrganizationID Reason Status ReturnMethod SendByDate LabelAttachmentID RefundExpected
 @list OrganizationID Status SendByDate RefundExpected RefundExpectedDate

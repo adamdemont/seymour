@@ -1,13 +1,14 @@
 // Shared pieces: drawing (preact + htm), icons, wording, moving between screens, messages and small controls.
 import { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
-import { nice, niceTime, asDay, today, daysBetween } from '../core/dates.js';
+import { nice, niceTime, asDay, today, daysBetween, isDayOnly, utcDay } from '../core/dates.js';
 import { isPlaceKey, placeName } from '../core/places.js';
-import { fieldLabel } from '../core/registry.js';
+import { fieldLabel, moneyColumn } from '../core/registry.js';
 export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 
 /** Everything the screens share. main.js fills it in. */
 export const app = { store: null, engine: null, mods: {}, plan: null, icons: {}, ui: { privacy: false }, ver: 0 };
 const watchers = new Set();
+app.redraw = () => redraw();
 export const redraw = () => { app.ver++; for (const f of [...watchers]) f(app.ver); };
 export function useApp() { const [, set] = useState(0); useEffect(() => { watchers.add(set); return () => watchers.delete(set); }, []); return app; }
 
@@ -24,6 +25,10 @@ export const link = {
 export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []); return h; }
 export const A = ({ to, children, cls = '', ...r }) => html`<a href=${`#${to}`} class=${cls} ...${r}>${children}</a>`;
 
+/** Every date in the library, flat, once per change. */
+let flat = null; let flatRev = -1;
+export function allDates() { if (flatRev !== app.store.rev || !flat) { flat = []; for (const l of app.store.dates.values()) for (const d of l) flat.push(d); flatRev = app.store.rev; } return flat; }
+export const modName = (c) => app.plan.mods[c]?.name ?? 'Everywhere';
 export const groupOf = (code) => app.plan.mods[code]?.group;
 export const colorVar = (code) => `var(--g-${(groupOf(code) ?? 'Productivity').toLowerCase()})`;
 export const modIcon = (code) => app.mods[code]?.icon ?? 'circle';
@@ -33,12 +38,10 @@ export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${
 // Words for tables: "MaintenanceLogs" shows as "Maintenance logs"; one of them is a "maintenance log".
 const PLAIN = { PersonOrganizations: 'Jobs and roles', PersonEducation: 'Schooling', PersonPhones: 'Phone numbers', PersonEmails: 'Email addresses', PersonAddresses: 'Addresses of people', PersonEvents: 'Events you go to', PersonEstablishments: 'Your places', PersonWorks: 'Your shelf', Establishments: 'Places', RecordCosts: 'Costs', RecordLinks: 'Links', RecordReminders: 'Reminders', Attachments: 'Files', CreativeWorks: 'Works', PersonRelationships: 'Relationships', Interactions: 'Calls and messages', RecordPeople: 'People on it' };
 export const tableName = (n) => PLAIN[n] ?? n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(' ').map((w, i) => (i && !/^[A-Z]{2,}$/.test(w) ? w.toLowerCase() : w)).join(' ');
-export const oneOf = (n) => { const s = tableName(n); const w = s.split(' '); const l = w.pop(); const one = /ies$/.test(l) ? `${l.slice(0, -3)}y` : /(ss|sh|ch|x|zz)es$/.test(l) ? l.slice(0, -2) : /^(.*[^s])s$/.test(l) && !/(us|is|ss)$/.test(l) ? l.slice(0, -1) : l; const x = { People: 'Person', Movies: 'Movie', Places: 'Place' }[s] ?? [...w, one].join(' '); return /^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x; };
+export const oneOf = (n) => { const s = tableName(n); const w = s.split(' '); const l = w.pop(); const one = /ies$/.test(l) ? `${l.slice(0, -3)}y` : /(ss|sh|ch|x|zz)es$/.test(l) ? l.slice(0, -2) : /^(.*[^s])s$/.test(l) && !/(us|is|ss)$/.test(l) ? l.slice(0, -1) : l; const x = { 'Jobs and roles': 'Job', People: 'Person', Movies: 'Movie', Places: 'Place' }[s] ?? [...w, one].join(' '); return /^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x; };
 export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
 
-const MONEYISH = /(Amount|Cost|Costs|Price|Total|Balance|Fee|Fees|Value|Paid|Pay|Limit|Deposit|Rent|Premium|Deductible|Budget|Salary|Wage|Income|Tax|Owed|Payment|Refund|Tip|Spent|Earned|Estimate|Received|Worth|Proceeds|Interest|Principal|Monthly|Yearly)$/;
-const NOTMONEY = /(^Points.*|Percent|Percentage|Rate|Hours|Miles|Pounds|Gallons|Ounces|Score|Inches|Feet|Points|Quantity|Count|Days|Minutes|Number)$/;
-export const isMoney = (t, c) => /^DECIMAL\(\d+,2\)$/.test(c.type) && !NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name));
+export const isMoney = moneyColumn;
 export const money = (n, cents = null) => { const v = Number(n); const c = cents ?? (Math.abs(v) < 1000 && !Number.isInteger(v)); return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 })}`; };
 export const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
 export const when = (v) => { const s = asDay(v); if (!s || s.length < 10) return s ? nice(s) : ''; const n = daysBetween(today(), s); if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday'; if (n > 1 && n <= 14) return `In ${n} days`; if (n < -1 && n >= -14) return `${-n} days ago`; return nice(s, { short: true }); };
@@ -50,7 +53,8 @@ export function text(t, col, row) {
   if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
   if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
   if (c.type === 'DATE') return nice(v, { short: true });
-  if (c.type === 'DATETIME') return `${nice(v, { short: true })}, ${niceTime(v)}`;
+  if (c.type === 'DATETIME') return isDayOnly(t.name, col, row) ? nice(utcDay(v), { short: true }) : `${nice(v, { short: true })}, ${niceTime(v)}`;
+  if (/ModuleCodes$/.test(col)) return String(v).split(/\s*,\s*/).map((x) => app.plan.mods[x]?.name ?? x).join(', ');
   if (isMoney(t, c)) return money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
   if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /^Year|Year$/.test(col) ? String(v) : num(v);
   if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
@@ -116,7 +120,7 @@ export async function saveFile(name, data) { const d = await Promise.race([windo
 export const Seg = ({ value, options, onChange, name }) => html`<div class="seg" role="group" aria-label=${name}>${options.map((o) => { const v = o.value ?? o; return html`<button type="button" aria-pressed=${v === value} onClick=${() => onChange(v)}>${o.icon && html`<${Icon} name=${o.icon} size=${17} />`}<span>${o.label ?? o}</span></button>`; })}</div>`;
 export const Switch = ({ on, onChange, label: l, id }) => html`<button type="button" role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${l} id=${id} class="switch" onClick=${() => onChange(!on)}><i /></button>`;
 export const Empty = ({ icon = 'inbox', children }) => html`<div class="empty"><${Icon} name=${icon} size=${30} /><p>${children}</p></div>`;
-export const PageHead = ({ title, sub, code, icon, children, crumb }) => html`<header class="phead">${code ? html`<${Badge} code=${code} size=${48} />` : icon && html`<span class="mbadge neutral" style=${{ width: '48px', height: '48px' }}><${Icon} name=${icon} size=${26} /></span>`}<div class="ptitle">${crumb && html`<div class="crumb">${crumb}</div>`}<h1>${title}</h1>${sub && html`<p>${sub}</p>`}</div>${children && html`<div class="pact">${children}</div>`}</header>`;
+export const PageHead = ({ title, sub, code, icon, children, crumb, beside }) => html`<header class="phead">${code ? html`<${Badge} code=${code} size=${48} />` : icon && html`<span class="mbadge neutral" style=${{ width: '48px', height: '48px' }}><${Icon} name=${icon} size=${26} /></span>`}<div class="ptitle">${crumb && html`<div class="crumb">${crumb}</div>`}${beside ? html`<div class="titleline"><h1>${title}</h1>${beside}</div>` : html`<h1>${title}</h1>`}${sub && html`<p>${sub}</p>`}</div>${children && html`<div class="pact">${children}</div>`}</header>`;
 /** Bars that open the records behind them. */
 export function Bars({ items, money: m = false, onPick, unit = '' }) {
   const max = Math.max(1e-9, ...items.map((i) => Math.abs(i.value)));

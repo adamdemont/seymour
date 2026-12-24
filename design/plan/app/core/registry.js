@@ -1,4 +1,4 @@
-import { nice } from './dates.js';
+import { nice, isDayOnly, utcDay } from './dates.js';
 import { isPlaceKey, placeName } from './places.js';
 // What a saved row adds to the shared registry: its name, its dates, its amounts and its search words.
 // The app's one write function calls this for every row, in the same transaction, on every device. Pure: no database.
@@ -24,10 +24,15 @@ export function fieldLabel(t, col) {
   if (c?.type === 'DATE' && w.length > 2 && w.at(-1) === 'Date') w.pop();
   return w.map((x, i) => (SMALL.has(x) ? x : i ? x.toLowerCase() : x)).join(' ').replace(/ url$/i, ' link').replace(/^URL$/, 'Web link');
 }
+const MONEYISH = /(Amount|Cost|Costs|Price|Total|Balance|Fee|Fees|Value|Paid|Pay|Limit|Deposit|Rent|Premium|Deductible|Budget|Salary|Wage|Income|Tax|Owed|Payment|Refund|Tip|Spent|Earned|Estimate|Received|Worth|Proceeds|Interest|Principal|Monthly|Yearly)$/;
+const NOTMONEY = /(^Points.*|Percent|Percentage|Rate|Hours|Miles|Pounds|Gallons|Ounces|Score|Inches|Feet|Points|Quantity|Count|Days|Minutes|Number)$/;
+/** Is this column dollars? Hours, weights and scores have two decimals too. */
+export const moneyColumn = (t, c) => /^DECIMAL\(\d+,2\)$/.test(c.type) && !NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name));
 /** A day as stored text (1985, 1985-09, 1985-09-09) from a DATE or DATETIME value, in the person's own time zone. */
-export function day(v, type) {
+export function day(v, type, whole = false) {
   if (v === null || v === undefined || v === '') return null;
   if (type !== 'DATETIME') return String(v);
+  if (whole) return utcDay(Number(v));
   const d = new Date(Number(v)); const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
@@ -37,7 +42,7 @@ export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
     if (/^['"]/.test(n)) return { x: n.slice(1, -1), said: true };
     const c = t.columns.find((x) => x.name === n); const v = row[n];
     if (!c || v === null || v === undefined || v === '') return null;
-    if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `$${Number(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : String(v) };
+    if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type, isDayOnly(t.name, n, row)), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `$${Number(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : String(v) };
     const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null; const x = linked && titleOf(r, linked, tables, lookup, null, depth + 1);
     return x ? { x, apart: true } : null;
   }).filter((p) => p?.x);
@@ -57,6 +62,8 @@ const read = (t, row, path, tables, lookup) => {
 const meets = (d, t, row, tables, lookup) => { const v = read(t, row, d.col, tables, lookup); const yes = d.is ? d.is.includes(String(v)) : v !== null && v !== 0 && v !== ''; return d.not ? !yes : yes; };
 export const isDone = (t, row, col, tables, lookup) => (t.meta.done ?? []).some((d) => (!d.dates || d.dates.includes(col)) && meets(d, t, row, tables, lookup));
 const SETTLES = new Set(['Owed', 'OwedToYou', 'Planned']);
+/** The bank payment behind one amount: the link its @paid line names (a deposit, a refund, the preparer), else the row's TransactionID. */
+const payKey = (t, row, col, lookup) => { const id = t.meta.paid?.[col] ? row[t.meta.paid[col]] : row.TransactionID; return id ? lookup('Transactions', id)?.Key ?? null : null; };
 export function registryRows(t, row, tables, lookup) {
   const record = {
     EntityType: t.name, EntityKey: row.Key, Title: titleOf(t, row, tables, lookup),
@@ -66,10 +73,10 @@ export function registryRows(t, row, tables, lookup) {
   };
   const live = !row.TrashedAt; const type = (n) => t.columns.find((c) => c.name === n)?.type;
   const dates = !live ? [] : t.meta.dates.flatMap((d) => {
-    const v = day(row[d.col], type(d.col)); if (!v) return [];
+    const v = day(row[d.col], type(d.col), isDayOnly(t.name, d.col, row)); if (!v) return [];
     return [{ EntityType: t.name, EntityKey: row.Key, DateField: d.col, DateKind: d.kind, Label: d.label || fieldLabel(t, d.col), DateValue: v, MonthDay: YEARLY.has(d.kind) && v.length === 10 ? v.slice(5) : null, LeadDays: d.lead ?? null, IsDone: isDone(t, row, d.col, tables, lookup) ? 1 : 0, ModuleCode: t.meta.home ?? null }];
   });
-  const money = !live ? [] : t.meta.money.flatMap((m) => (row[m.col] === null || row[m.col] === undefined || (m.if ?? []).some((c) => !meets(c, t, row, tables, lookup)) || (SETTLES.has(m.kind) && isDone(t, row, m.date, tables, lookup)) ? [] : [{ EntityType: t.name, EntityKey: row.Key, MoneyField: m.col, MoneyKind: m.kind, Amount: Number(row[m.col]), MoneyDate: m.date ? day(row[m.date], type(m.date)) : null, TransactionKey: row.TransactionID ? lookup('Transactions', row.TransactionID)?.Key ?? null : null, ModuleCode: t.meta.home ?? null }]));
+  const money = !live ? [] : t.meta.money.flatMap((m) => (row[m.col] === null || row[m.col] === undefined || (m.if ?? []).some((c) => !meets(c, t, row, tables, lookup)) || (SETTLES.has(m.kind) && isDone(t, row, m.date, tables, lookup)) ? [] : [{ EntityType: t.name, EntityKey: row.Key, MoneyField: m.col, MoneyKind: m.kind, Amount: Number(row[m.col]), MoneyDate: m.date ? day(row[m.date], type(m.date)) : null, TransactionKey: payKey(t, row, m.col, lookup), ModuleCode: t.meta.home ?? null }]));
   const search = live && !t.meta.partOf ? { Title: record.Title, Body: t.columns.filter((c) => c.type === 'TEXT' && !c.options && TEXTY.test(c.name) && row[c.name]).map((c) => row[c.name]).join(' ') } : null;
   return { record, dates, money, search };
 }
