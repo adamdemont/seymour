@@ -59,7 +59,7 @@
   {
    "Key": "org-umbrella",
    "Name": "Umbrella Insurance Group",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "440-555-0160",
    "WebsiteURL": "https://umbrella.example.com",
    "MyStatus": "Using"
@@ -320,7 +320,19 @@
    "HasGasService": true,
    "FoundationType": "Basement",
    "AssetID": "d1-asset-home",
-   "MortgageAccountID": "acct-mortgage"
+   "MortgageAccountID": "acct-mortgage",
+   "OriginalValue": 178700,
+   "EscrowBalance": 1612.35,
+   "EscrowAsOfDate": "2026-11-30",
+   "DeedNamesText": "Rowan Castle and Morgan Castle",
+   "FraudAlertStatus": "To do",
+   "LeadPaintStatus": "Not checked",
+   "ServiceLineMaterial": "Not sure",
+   "RadonLevel": 4.4,
+   "RadonTestedDate": "today-22",
+   "ElectricServiceAmps": 200,
+   "GuestNetworkID": "l-net-guest",
+   "ThermostatNotes": "68 by day, 62 at night. The dial in the living room runs the whole house."
   },
   {
    "Key": "home-elm",
@@ -348,21 +360,30 @@
    "HomeID": "home-maple",
    "Name": "Kitchen",
    "RoomType": "Kitchen",
-   "Floor": "1"
+   "Floor": "1",
+   "WidthFeet": 12,
+   "LengthFeet": 14,
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "room-living",
    "HomeID": "home-maple",
    "Name": "Living room",
    "RoomType": "Living",
-   "Floor": "1"
+   "Floor": "1",
+   "WidthFeet": 14,
+   "LengthFeet": 18,
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "room-office",
    "HomeID": "home-maple",
    "Name": "Office",
    "RoomType": "Office",
-   "Floor": "2"
+   "Floor": "2",
+   "WidthFeet": 10,
+   "LengthFeet": 12,
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "room-elliott",
@@ -370,21 +391,30 @@
    "Name": "Elliott's room",
    "RoomType": "Bedroom",
    "Floor": "2",
-   "UsedByPersonID": "p-elliott"
+   "UsedByPersonID": "p-elliott",
+   "WidthFeet": 11,
+   "LengthFeet": 12,
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "room-basement",
    "HomeID": "home-maple",
    "Name": "Basement",
    "RoomType": "Basement",
-   "Floor": "B"
+   "Floor": "B",
+   "WidthFeet": 26,
+   "LengthFeet": 34,
+   "CeilingHeightFeet": 7
   },
   {
    "Key": "room-garage",
    "HomeID": "home-maple",
    "Name": "Garage",
    "RoomType": "Garage",
-   "Floor": "1"
+   "Floor": "1",
+   "WidthFeet": 14,
+   "LengthFeet": 22,
+   "CeilingHeightFeet": 9
   },
   {
    "Key": "room-yard",
@@ -588,7 +618,10 @@
    "SortOrder": 4,
    "ComfortText": "Her doll Casey and a night light",
    "FearsText": "The dark, and things under the floor",
-   "SwimLevel": "Learning"
+   "RulesText": "Nothing with peanuts, ever. One more chapter is allowed. The closet gets checked before lights out.",
+   "SwimLevel": "Learning",
+   "HasOwnPage": true,
+   "PageShowsText": "[\"Chores\",\"Points\",\"Today\",\"Reading\",\"Pets\"]"
   },
   {
    "Key": "fam-agatha",
@@ -785,7 +818,15 @@
    "HomeID": "home-maple",
    "VetEstablishmentID": "est-vet",
    "LivesWhere": "Indoors",
-   "QuirksText": "Hides when he hears hissing"
+   "QuirksText": "Hides when he hears hissing",
+   "EmergencyVetEstablishmentID": "g5-est-evet",
+   "ColorText": "Orange tabby, white chin",
+   "MarkingsText": "A nick in the right ear",
+   "GoalWeightPounds": 12,
+   "EscapeRiskText": "Slips out behind the trash. Look in the garage first.",
+   "ChipCheckDate": "today-15",
+   "DietText": "Dry food twice a day. Soft food starts this week for his teeth.",
+   "MicrochipID": "Ends in 1979"
   },
   {
    "Key": "pet-k9",
@@ -798,7 +839,21 @@
    "Status": "With us",
    "HomeID": "home-maple",
    "VetEstablishmentID": "est-vet",
-   "LivesWhere": "Both"
+   "LivesWhere": "Both",
+   "EmergencyVetEstablishmentID": "g5-est-evet",
+   "ColorText": "Gray, with a darker back",
+   "MarkingsText": "Bushy eyebrows, red tartan collar",
+   "GoalWeightPounds": 34,
+   "NeedsLicense": true,
+   "EscapeRiskText": "Bolts at an open front door",
+   "ChipAddressCheckedDate": "2021-05-02",
+   "ChipRegistryURL": "https://www.petmicrochiplookup.org",
+   "AcquiredDate": "2021-04-30",
+   "AcquiredFromOrganizationID": "g5-org-rescue",
+   "GoodWithText": "Good with cats and kids. Wary of men in hats.",
+   "QuirksText": "Tilts his head and waits for a full sentence.",
+   "DietText": "No chicken. It makes his ears red.",
+   "MicrochipID": "Ends in 0214"
   }
  ],
  "Vehicles": [
@@ -821,6 +876,11 @@
    "HomeID": "home-maple",
    "TankGallons": 18.5,
    "RatedMPG": 28,
+   "Transmission": "CVT",
+   "DriveType": "All",
+   "EngineText": "2.5 liter, 4 cylinder",
+   "HasSpareTire": true,
+   "KeyCount": 2,
    "Seats": 5,
    "AssetID": "d1-asset-ecto",
    "LoanAccountID": "acct-carloan"

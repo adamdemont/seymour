@@ -4,7 +4,7 @@
   {
    "Key": "d2-org-nostromo",
    "Name": "Nostromo Health Plan",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "800-555-0121",
    "WebsiteURL": "https://nostromo-health.example.com",
    "MyStatus": "Using",
@@ -13,14 +13,14 @@
   {
    "Key": "d2-org-littleshop",
    "Name": "Audrey Dental Plans",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "800-555-0122",
    "MyStatus": "Using"
   },
   {
    "Key": "d2-org-jameson",
    "Name": "Jameson Life",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "800-555-0123",
    "WebsiteURL": "https://jameson-life.example.com",
    "MyStatus": "Using"
@@ -28,7 +28,7 @@
   {
    "Key": "d2-org-petpod",
    "Name": "Pet Pod Insurance",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "800-555-0124",
    "WebsiteURL": "https://petpod.example.com",
    "MyStatus": "Using"
@@ -36,21 +36,21 @@
   {
    "Key": "d2-org-kickcan",
    "Name": "Kick the Can Senior Health",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "800-555-0125",
    "MyStatus": "Using"
   },
   {
    "Key": "d2-org-duel",
    "Name": "Duel Casualty",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "800-555-0127",
    "MyStatus": "Used before"
   },
   {
    "Key": "d2-org-outlands",
    "Name": "Outland Travel Cover",
-   "OrganizationType": "Company",
+   "OrganizationType": "Insurance company",
    "Phone": "800-555-0128",
    "MyStatus": "Used before"
   },
@@ -1419,7 +1419,7 @@
    "DiscountType": "Low miles",
    "Status": "Ask about it",
    "ProofNeeded": "A photo of the odometer",
-   "Notes": "We drove about 8,900 miles, not the 12,000 on file."
+   "Notes": "The odometer says about 11,000 miles a year, not the 12,000 on file."
   },
   {
    "Key": "d2-disc-student",
@@ -2358,8 +2358,8 @@
    "ServiceText": "Brand eye drops",
    "RequestType": "Step therapy exception",
    "Status": "Denied",
-   "RequestedDate": "today-3m",
-   "DecidedDate": "today-82",
+   "RequestedDate": "today-34",
+   "DecidedDate": "today-23",
    "DenialReason": "Try the generic for 30 days first."
   }
  ],
@@ -3328,6 +3328,7 @@
   },
   {
    "Key": "d2-item-doll",
+   "ProductID": "x-prod-doll",
    "OrderID": "d2-ord-doll",
    "Name": "Talking doll, limited edition",
    "UnitPrice": 34.99,
@@ -3774,6 +3775,30 @@
  ],
  "ProductPrices": [
   {
+   "Key": "d2-pp-coffee-1",
+   "ProductID": "d2-prod-coffee",
+   "EstablishmentID": "est-grocer",
+   "Price": 9.99,
+   "PriceDate": "today-55 18:00",
+   "PriceType": "Paid"
+  },
+  {
+   "Key": "d2-pp-coffee-2",
+   "ProductID": "d2-prod-coffee",
+   "EstablishmentID": "est-grocer",
+   "Price": 10.99,
+   "PriceDate": "today-38 18:00",
+   "PriceType": "Paid"
+  },
+  {
+   "Key": "d2-pp-coffee-3",
+   "ProductID": "d2-prod-coffee",
+   "EstablishmentID": "est-grocer",
+   "Price": 11.49,
+   "PriceDate": "today-20 18:00",
+   "PriceType": "Paid"
+  },
+  {
    "Key": "d2-pp-vac-1",
    "ProductID": "d2-prod-vacuum",
    "OrganizationID": "d2-org-outer",
@@ -3891,6 +3916,87 @@
    "Cost": 58,
    "ExpectedYears": 2,
    "UsesPerYear": 100
+  }
+ ],
+ "DecisionFactors": [
+  {
+   "Key": "d2-fac-suction",
+   "DecisionID": "d2-dec-vacuum",
+   "Name": "Picks up dog hair",
+   "Weight": 5,
+   "IsMust": true,
+   "SortOrder": 1
+  },
+  {
+   "Key": "d2-fac-light",
+   "DecisionID": "d2-dec-vacuum",
+   "Name": "Light on the stairs",
+   "Weight": 3,
+   "SortOrder": 2
+  },
+  {
+   "Key": "d2-fac-quiet",
+   "DecisionID": "d2-dec-vacuum",
+   "Name": "Quiet enough for K-9",
+   "Weight": 2,
+   "SortOrder": 3
+  }
+ ],
+ "DecisionScores": [
+  {
+   "Key": "d2-sco-new-suction",
+   "DecisionOptionID": "d2-opt-vac-new",
+   "DecisionFactorID": "d2-fac-suction",
+   "Score": 5,
+   "ValueText": "Even the couch"
+  },
+  {
+   "Key": "d2-sco-new-light",
+   "DecisionOptionID": "d2-opt-vac-new",
+   "DecisionFactorID": "d2-fac-light",
+   "Score": 4,
+   "ValueText": "6 lb"
+  },
+  {
+   "Key": "d2-sco-new-quiet",
+   "DecisionOptionID": "d2-opt-vac-new",
+   "DecisionFactorID": "d2-fac-quiet",
+   "Score": 3
+  },
+  {
+   "Key": "d2-sco-refurb-suction",
+   "DecisionOptionID": "d2-opt-vac-refurb",
+   "DecisionFactorID": "d2-fac-suction",
+   "Score": 5,
+   "ValueText": "Even the couch"
+  },
+  {
+   "Key": "d2-sco-refurb-light",
+   "DecisionOptionID": "d2-opt-vac-refurb",
+   "DecisionFactorID": "d2-fac-light",
+   "Score": 4,
+   "ValueText": "6 lb"
+  },
+  {
+   "Key": "d2-sco-fix-suction",
+   "DecisionOptionID": "d2-opt-vac-fix",
+   "DecisionFactorID": "d2-fac-suction",
+   "Score": 3,
+   "ValueText": "Slowly"
+  },
+  {
+   "Key": "d2-sco-fix-light",
+   "DecisionOptionID": "d2-opt-vac-fix",
+   "DecisionFactorID": "d2-fac-light",
+   "Score": 2,
+   "ValueText": "9 lb"
+  },
+  {
+   "Key": "d2-sco-fix-quiet",
+   "DecisionOptionID": "d2-opt-vac-fix",
+   "DecisionFactorID": "d2-fac-quiet",
+   "Score": 1,
+   "ValueText": "Sounds like a landing craft"
   }
  ],
  "PlannedPurchases": [
@@ -4575,6 +4681,23 @@
    "SortOrder": 4
   }
  ],
+ "RecordSkills": [
+  {
+   "Key": "d2-rs-teach",
+   "SkillID": "a-sk-teaching",
+   "EntityType": "VolunteerOpportunities",
+   "EntityKey": "d2-vol-teach",
+   "SkillRole": "Needed",
+   "IsMain": true
+  },
+  {
+   "Key": "d2-rs-treasurer",
+   "SkillID": "a-sk-budget",
+   "EntityType": "VolunteerOpportunities",
+   "EntityKey": "d2-vol-treasurer",
+   "SkillRole": "Needed"
+  }
+ ],
  "CharityProfiles": [
   {
    "Key": "d2-char-food",
@@ -5081,6 +5204,20 @@
    "ContactText": "Front desk, 440-555-0144"
   },
   {
+   "Key": "d2-vol-teach",
+   "Name": "Computer basics for beginners",
+   "OrganizationID": "org-serling",
+   "EstablishmentID": "est-library",
+   "CauseType": "Education",
+   "HelpType": "Computer help",
+   "Status": "Interested",
+   "RoleText": "Sit beside people while they learn email and forms",
+   "ScheduleText": "Tuesdays, 6:30 to 8",
+   "HoursEachTime": 1.5,
+   "MinimumAge": 16,
+   "ContactText": "Ask at the reference desk"
+  },
+  {
    "Key": "d2-vol-usher",
    "Name": "Usher at The Bronze",
    "EstablishmentID": "est-bronze",
@@ -5378,6 +5515,18 @@
    "CheckedDate": "today-2m"
   },
   {
+   "Key": "d2-mb-films",
+   "Name": "Films to stream at home",
+   "BenefitType": "Movies and shows",
+   "SourceType": "Library card",
+   "LibraryCardID": "c1-lc-rowan",
+   "HowToUse": "Sign in with the card in the film app",
+   "LimitText": "Six films a month",
+   "YearlyValue": 72,
+   "Status": "Have it",
+   "CheckedDate": "today-1m"
+  },
+  {
    "Key": "d2-mb-tools",
    "Name": "Tool lending",
    "BenefitType": "Tools and gear",
@@ -5669,6 +5818,19 @@
    "Status": "Missed"
   },
   {
+   "Key": "d2-reb-bulbs",
+   "Name": "Light bulb rebate",
+   "RebateType": "Energy or utility",
+   "OrganizationID": "d1-org-power",
+   "HomeID": "home-maple",
+   "AmountExpected": 12,
+   "WhatToSend": "Receipt and the box codes",
+   "KeptCopies": true,
+   "Status": "Sent",
+   "SubmittedDate": "today-70",
+   "ExpectedDate": "today-8"
+  },
+  {
    "Key": "d2-reb-filters",
    "Name": "Filter mail-in rebate",
    "RebateType": "Mail-in",
@@ -5718,7 +5880,43 @@
    "NextSearchDate": "today+20"
   }
  ],
+ "PeopleGroups": [
+  {
+   "Key": "d2-grp-swap",
+   "Name": "Willoughby Give and Take",
+   "GroupType": "Swap or gifting group",
+   "MyStatus": "Member",
+   "UsualDayText": "Second Saturday, 10 to noon",
+   "PlaceName": "Library meeting room",
+   "WhatToBring": "Clean things that still work",
+   "RulesText": "Give, don't sell. First to answer gets it. No cursed paws."
+  }
+ ],
+ "OpeningHours": [
+  {
+   "Key": "d2-oh-histfree",
+   "EstablishmentID": "i-est-histsoc",
+   "HoursKind": "Free entry",
+   "DayOfWeek": "Saturday",
+   "WeekOfMonth": "Second",
+   "StartTime": "10:00",
+   "EndTime": "14:00",
+   "Price": 0,
+   "Who": "Everyone. Maps come out of the vault.",
+   "SetBy": "The place",
+   "CheckedDate": "today-9"
+  }
+ ],
  "FreeWins": [
+  {
+   "Key": "d2-win-last-year",
+   "Prize": "Lighthouse open day for four",
+   "WinType": "Free admission",
+   "Value": 36,
+   "WonDate": "today-14m",
+   "ReceivedDate": "today-14m",
+   "Notes": "Free day in the fall. Nobody else climbed all the stairs."
+  },
   {
    "Key": "d2-win-rebate",
    "Prize": "Dishwasher rebate",

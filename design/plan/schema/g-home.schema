@@ -3600,8 +3600,8 @@ use PropertyListings | A place for rent or sale: one you're considering, or your
 @done MyStatus = Applied, Offer made, Chosen for ReplyByDate
 @home G04
 @also G01 D09
-@title AddressText, HomeID, ListingType, Price
-@subtitle Status, TourAt
+@title AddressText, HomeID
+@subtitle ListingType, Price, Status, TourAt
 @date TourAt | Appointment | 1 | Tour
 @date AvailableDate | Starts | 7 | Available
 @date ReplyByDate | Deadline | 1 | Decide on this place
@@ -5322,6 +5322,11 @@ SkillsText TEXT | e.g. Merging, parallel parking.
 WentWellText TEXT
 WorkOnNextText TEXT
 check DayMinutes >= 0 AND NightMinutes >= 0
+
+# ------------------------------------------------------------ papers that belong to a pet
+extend PersonDocuments
+@also G05
++PetID -> Pets | For a dog or cat license, a pedigree or a permit for a pet. Then the person stays empty.
 
 # ============================================================ outside sources
 source fema-flood | FEMA National Flood Hazard Layer | https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer | none | Public domain (checked Dec 24, 2026) | free | The one point you look up, only when you tap it

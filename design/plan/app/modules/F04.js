@@ -8,7 +8,7 @@ export default {
     { label: 'Up next', kind: 'tool', tool: 'todays-care' },
     { label: 'Time for a new one', kind: 'tool', tool: 'replace-soon' },
     { label: 'Next cut', kind: 'next', table: 'GroomingVisits', field: 'NextVisitDate', where: [['PersonID', 'me']] },
-    { label: 'Spots to look at', kind: 'count', table: 'BodySpots', where: [['Status', 'is', 'Watching'], ['NextCheckDate', 'onOrBefore', 'today']], note: 'monthly look is due' },
+    { label: 'Spots to look at', kind: 'count', table: 'BodySpots', where: [['Status', 'is', 'Watching'], ['NextCheckDate', 'onOrBefore', '{today}']], note: 'monthly look is due' },
   ],
   tabs: [
     { id: 'today', name: 'Today', blocks: [
@@ -79,7 +79,7 @@ export default {
       { label: 'Did it, next week', icon: 'calendar-plus', if: [['Schedule', 'is', 'Weekly']], do: [{ change: 'row', set: { NextDueDate: '{today + 7 days}' } }] },
     ],
     GroomingVisits: [
-      { label: 'Loved it', icon: 'heart', if: [['HowItWent', 'isnt', 'Loved it'], ['VisitDate', 'onOrBefore', 'today']], do: [{ change: 'row', set: { HowItWent: 'Loved it' } }] },
+      { label: 'Loved it', icon: 'heart', if: [['HowItWent', 'isnt', 'Loved it'], ['VisitDate', 'onOrBefore', '{today}']], do: [{ change: 'row', set: { HowItWent: 'Loved it' } }] },
       { label: 'Book the next one', icon: 'calendar-plus', if: [['NextVisitDate', 'filled'], ['IsNextSettled', 'isnt', 1]], do: [{ add: 'GroomingVisits', set: { PersonID: '{PersonID}', VisitType: '{VisitType}', VisitDate: '{NextVisitDate}', StylistPersonID: '{StylistPersonID}', StyleReferenceID: '{StyleReferenceID}' } }, { change: 'row', set: { IsNextSettled: 1 } }] },
     ],
     BodySpots: [

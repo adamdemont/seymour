@@ -47,6 +47,6 @@ export function doAction(store, table, row, a) {
 /** Saves what a tool offers: [{ table, set }]. A set value "@0" means the row saved by step 0. */
 export function saveFrom(store, tool, list) {
   const out = [];
-  store.group(tool.name, 'Edit', () => { for (const s of list) { const set = Object.fromEntries(Object.entries(s.set).map(([k, v]) => [k, typeof v === 'string' && /^@\d+$/.test(v) ? out[Number(v.slice(1))].row.ID : v])); out.push({ table: s.table, row: store.save(s.table, set, { id: s.id ?? null }) }); } });
+  store.group(tool.name, 'Edit', () => { for (const s of list) { const set = Object.fromEntries(Object.entries(s.set).map(([k, v]) => [k, typeof v === 'string' && /^@\d+(\.Key)?$/.test(v) ? out[Number.parseInt(v.slice(1), 10)].row[v.endsWith('.Key') ? 'Key' : 'ID'] : v])); out.push({ table: s.table, row: store.save(s.table, set, { id: s.id ?? null }) }); } });
   return out;
 }

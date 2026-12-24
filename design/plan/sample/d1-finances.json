@@ -257,6 +257,11 @@
     {"Key":"d1-txn-interest-1","AccountID":"acct-savings","TransactionDate":"today-124","Amount":37.4,"PayeeName":"Interest","PayeeOrganizationID":"org-bedford","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-interest"},
     {"Key":"d1-txn-groc-7","AccountID":"acct-card","TransactionDate":"today-122","Amount":-208.86,"EnteredBy":"Import","PayeeName":"Soylent Market","EstablishmentID":"est-grocer","CategoryID":"d1-cat-groceries","PaymentCardID":"d1-card-old","SpentByPersonID":"p-rowan","CategoryRuleID":"d1-rule-groc","OriginalText":"SOYLENT MKT 0182 WILLOUGHBY OH"},
     {"Key":"d1-txn-books-1","AccountID":"acct-checking","TransactionDate":"today-122","Amount":240,"PayeeName":"Henry Bemis","PayeePersonID":"p-bemis","CategoryID":"d1-cat-income","IncomeSourceID":"d1-inc-books","Hours":8,"Notes":"Rebound four sets. Paid by check."},
+    {"Key":"d1-txn-books-a","AccountID":"d1-acct-cash","TransactionDate":"2026-01-17","Amount":560,"PayeeName":"Miskatonic Library Sale","IncomeSourceID":"d1-inc-books","CategoryID":"d1-cat-income","Hours":17,"Notes":"Eleven cloth spines."},
+    {"Key":"d1-txn-books-b","AccountID":"d1-acct-cash","TransactionDate":"2026-02-14","Amount":480,"PayeeName":"Henry Bemis","IncomeSourceID":"d1-inc-books","CategoryID":"d1-cat-income","Hours":15},
+    {"Key":"d1-txn-books-c","AccountID":"d1-acct-cash","TransactionDate":"2026-03-07","Amount":395,"PayeeName":"Santa Mira Books","IncomeSourceID":"d1-inc-books","CategoryID":"d1-cat-income","Hours":12},
+    {"Key":"d1-txn-books-d","AccountID":"d1-acct-cash","TransactionDate":"2026-03-28","Amount":620,"PayeeName":"Henry Bemis","IncomeSourceID":"d1-inc-books","CategoryID":"d1-cat-income","Hours":19.5,"Notes":"The big atlas."},
+    {"Key":"d1-txn-books-glue","AccountID":"d1-acct-cash","TransactionDate":"2026-03-03","Amount":-118.4,"PayeeName":"Bookbinders of Avonlea","IncomeSourceID":"d1-inc-books","CategoryID":"d1-cat-side","IsTaxDeductible":true,"ScheduleCLine":"Supplies","Notes":"Cloth, board and glue for the spring."},
     {"Key":"d1-txn-phone-3","AccountID":"acct-checking","TransactionDate":"today-119","Amount":-92,"EnteredBy":"Import","PayeeName":"Tricorder Mobile","PayeeOrganizationID":"d1-org-mobile","CategoryID":"d1-cat-phone","RecurringTransactionID":"d1-rec-phone","OriginalText":"TRICORDER MOBILE AUTOPAY"},
     {"Key":"d1-txn-dining-1","AccountID":"acct-card","TransactionDate":"today-118","Amount":-54.85,"PayeeName":"The Busy Bee Cafe","EstablishmentID":"est-diner","CategoryID":"d1-cat-dining","PaymentCardID":"d1-card-old"},
     {"Key":"d1-txn-power-3","AccountID":"acct-checking","TransactionDate":"today-117","Amount":-149.35,"EnteredBy":"Import","PayeeName":"Frankenstein Light and Gas","PayeeOrganizationID":"d1-org-power","CategoryID":"d1-cat-utilities","RecurringTransactionID":"d1-rec-power","OriginalText":"FRANKENSTEIN L&G EPAY"},
@@ -434,6 +439,7 @@
     {"Key":"d1-bal-hsa-24","AccountID":"d1-acct-hsa","BalanceDate":"today-24","Balance":1391.15,"Source":"Statement"},
     {"Key":"d1-bal-morgan-4","AccountID":"d1-acct-morgan","BalanceDate":"today-4","Balance":7046.31,"Source":"Typed in"},
     {"Key":"d1-bal-403b-85","AccountID":"d1-acct-403b","BalanceDate":"today-85","Balance":39960.4,"Source":"Statement","HoldingsValue":39960.4},
+    {"Key":"d1-bal-403b-year","AccountID":"d1-acct-403b","BalanceDate":"today-358","Balance":32466.1,"Source":"Statement","HoldingsValue":32466.1},
     {"Key":"d1-bal-403b-9","AccountID":"d1-acct-403b","BalanceDate":"today-9","Balance":41712.88,"Source":"Statement","HoldingsValue":41712.88},
     {"Key":"d1-bal-pension-160","AccountID":"d1-acct-pension","BalanceDate":"today-160","Balance":24900,"Source":"Statement"},
     {"Key":"d1-bal-529-24","AccountID":"d1-acct-529","BalanceDate":"today-24","Balance":9571.95,"Source":"Statement","HoldingsValue":9571.95},
@@ -733,6 +739,9 @@
   ],
   "SecurityPrices": [
     {"Key":"d1-price-tzix-85","SecurityID":"d1-sec-tzix","PriceDate":"today-85","Price":59.8},
+    {"Key":"d1-price-tzix-360","SecurityID":"d1-sec-tzix","PriceDate":"today-358","Price":57.1},
+    {"Key":"d1-price-tzix-270","SecurityID":"d1-sec-tzix","PriceDate":"today-268","Price":56.3},
+    {"Key":"d1-price-tzix-180","SecurityID":"d1-sec-tzix","PriceDate":"today-177","Price":58.9},
     {"Key":"d1-price-tzix-54","SecurityID":"d1-sec-tzix","PriceDate":"today-54","Price":60.95},
     {"Key":"d1-price-tzix-24","SecurityID":"d1-sec-tzix","PriceDate":"today-24","Price":61.7},
     {"Key":"d1-price-tzix-1","SecurityID":"d1-sec-tzix","PriceDate":"today-1","Price":62.45},
@@ -816,6 +825,9 @@
   "RetirementIncomeEstimates": [
     {"Key":"d1-rie-r62","IncomeKind":"Pension","StartAge":62,"MonthlyAmount":1010,"AccountID":"d1-acct-pension","PersonID":"p-rowan","StatementDate":"today-160","SurvivorPercent":50,"IsFullAge":false},
     {"Key":"d1-rie-r67","IncomeKind":"Pension","StartAge":67,"MonthlyAmount":1480,"AccountID":"d1-acct-pension","PersonID":"p-rowan","StatementDate":"today-160","SurvivorPercent":50,"IsFullAge":true},
+    {"Key":"d1-rie-rs62","IncomeKind":"Social Security","StartAge":62,"MonthlyAmount":488,"PersonID":"p-rowan","StatementDate":"today-7m","IsFullAge":false,"HasYearlyIncreases":true,"Notes":"From the freight years. The library job does not pay in."},
+    {"Key":"d1-rie-rs67","IncomeKind":"Social Security","StartAge":67,"MonthlyAmount":697,"PersonID":"p-rowan","StatementDate":"today-7m","IsFullAge":true,"HasYearlyIncreases":true},
+    {"Key":"d1-rie-rs70","IncomeKind":"Social Security","StartAge":70,"MonthlyAmount":864,"PersonID":"p-rowan","StatementDate":"today-7m","IsFullAge":false,"HasYearlyIncreases":true},
     {"Key":"d1-rie-m62","IncomeKind":"Social Security","StartAge":62,"MonthlyAmount":1105,"PersonID":"p-morgan","StatementDate":"today-7m","IsFullAge":false,"HasYearlyIncreases":true},
     {"Key":"d1-rie-m67","IncomeKind":"Social Security","StartAge":67,"MonthlyAmount":1580,"PersonID":"p-morgan","StatementDate":"today-7m","IsFullAge":true,"HasYearlyIncreases":true},
     {"Key":"d1-rie-m70","IncomeKind":"Social Security","StartAge":70,"MonthlyAmount":1962,"PersonID":"p-morgan","StatementDate":"today-7m","IsFullAge":false,"HasYearlyIncreases":true}
@@ -832,11 +844,16 @@
     {"Key":"d1-lost-2","SiteName":"Ohio unclaimed funds","SearchType":"Unclaimed property","PersonID":"p-agatha","SearchedForText":"Agatha Castle, Mentor","SearchedDate":"today-35","Result":"Possible match","AmountText":"Over $100","FollowUpDate":"today+1","Notes":"An old utility deposit, maybe."}
   ],
   "StockGrants": [
-    {"Key":"d1-grant-wy","PersonOrganizationID":"job-weyland","SecurityID":"d1-sec-wyut","AccountID":"d1-acct-brokerage","GrantType":"Restricted stock units","GrantDate":"2019-02-24","Quantity":100,"Notes":"The second half would have vested five days after the layoff.","Status":"Forfeited"}
+    {"Key":"d1-grant-wy","PersonOrganizationID":"job-weyland","SecurityID":"d1-sec-wyut","AccountID":"d1-acct-brokerage","GrantType":"Restricted stock units","GrantDate":"2019-02-24","Quantity":100,"Notes":"The second half would have vested five days after the layoff.","Status":"Forfeited"},
+    {"Key":"d1-grant-cyb","SecurityID":"d1-sec-cyb","GrantType":"Restricted stock units","GrantDate":"today+62","Quantity":40,"Notes":"What the recruiter said on the phone. Nothing is signed."}
   ],
   "StockVests": [
     {"Key":"d1-vest-1","StockGrantID":"d1-grant-wy","VestDate":"2020-02-14","Quantity":50,"Status":"Vested","PriceAtVest":37,"SharesHeldForTax":12,"TaxHeld":444,"InvestmentLotID":"d1-lot-wyut-1"},
-    {"Key":"d1-vest-2","StockGrantID":"d1-grant-wy","VestDate":"2021-02-24","Quantity":50,"Status":"Forfeited"}
+    {"Key":"d1-vest-2","StockGrantID":"d1-grant-wy","VestDate":"2021-02-24","Quantity":50,"Status":"Forfeited"},
+    {"Key":"d1-vest-c1","StockGrantID":"d1-grant-cyb","VestDate":"today+427","Quantity":10},
+    {"Key":"d1-vest-c2","StockGrantID":"d1-grant-cyb","VestDate":"today+792","Quantity":10},
+    {"Key":"d1-vest-c3","StockGrantID":"d1-grant-cyb","VestDate":"today+1157","Quantity":10},
+    {"Key":"d1-vest-c4","StockGrantID":"d1-grant-cyb","VestDate":"today+1522","Quantity":10}
   ],
   "Assets": [
     {"Key":"d1-asset-home","Name":"22 Maple Street","AssetType":"Real estate","CurrencyCode":"USD","AddressID":"addr-maple","LoanAccountID":"acct-mortgage","PurchaseDate":"2019-06-15","PurchasePrice":178700,"HowAcquired":"Bought","CostBasis":185150,"RevalueEvery":"Year","NextValueDate":"today+3"},
@@ -866,6 +883,7 @@
     {"Key":"d1-ret-25-fed","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"Federal","Status":"Accepted","DueDate":"2026-04-15","FiledDate":"2026-04-02","FiledWith":"IRS Free File","RefundOrAmountOwed":4070,"AdjustedGrossIncome":113706,"DeductionType":"Standard","DeductionAmount":31500,"TaxableIncome":81853,"TotalTax":5214,"TotalPayments":9284,"RefundMethod":"Direct deposit","RefundReceivedDate":"2026-04-21","AmendByDate":"2029-04-15","KeepUntilDate":"2029-04-16","KeepReason":"Three years from the due date","ResidencyType":"Full year","AcceptedDate":"2026-04-03","RefundExpectedDate":"2026-04-24","RefundAccountID":"acct-checking"},
     {"Key":"d1-ret-25-ohio","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"State","Status":"Accepted","StateKey":"state:US-OH","PlaceName":"Ohio","DueDate":"2026-04-15","FiledDate":"2026-04-02","FiledWith":"State's own site","RefundOrAmountOwed":84,"RefundMethod":"Paper check","RefundTransactionID":"d1-txn-ohio-refund","RefundReceivedDate":"today-150","RefundStatusText":"The first check never came. They sent another.","ResidencyType":"Full year","AcceptedDate":"2026-04-04","RefundReceivedAmount":84},
     {"Key":"d1-ret-25-city","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2025,"Jurisdiction":"Local","Status":"Accepted","StateKey":"state:US-OH","PlaceName":"Willoughby","DueDate":"2026-04-15","FiledDate":"2026-04-10","FiledWith":"Paper","RefundOrAmountOwed":-31,"ResidencyType":"Full year","AmountPaid":31,"PaidDate":"2026-04-10"},
+    {"Key":"d1-ret-25-mom","PersonID":"p-agatha","FilingStatus":"Single","TaxYear":2025,"Jurisdiction":"State","Status":"Accepted","StateKey":"state:US-OH","PlaceName":"Ohio, Mom's","DueDate":"2026-04-15","FiledDate":"today-29","AcceptedDate":"today-27","FiledWith":"Volunteer help (VITA or TCE)","RefundOrAmountOwed":212,"RefundMethod":"Direct deposit","RefundStatusText":"Being processed","RefundCheckedDate":"today-8","Notes":"Late, because of her eyes. No penalty when a refund is due."},
     {"Key":"d1-ret-26-fed","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2026,"Jurisdiction":"Federal","Status":"Not started","DueDate":"2027-04-15","PreparerPersonID":"d1-p-preparer","FiledWith":"Paid preparer","Notes":"The side business got big enough to ask someone."},
     {"Key":"d1-ret-20-fed","PersonID":"p-rowan","SpousePersonID":"p-morgan","FilingStatus":"Married filing jointly","TaxYear":2020,"Jurisdiction":"Federal","Status":"Accepted","DueDate":"2021-05-17","FiledDate":"2021-05-03","KeepUntilDate":"2024-05-17","KeepReason":"Safe to shred now"}
   ],
@@ -876,6 +894,8 @@
     {"Key":"d1-doc-w2r-25","TaxYear":2025,"TaxReturnID":"d1-ret-25-fed","DocumentType":"W-2","Status":"Received","PersonID":"p-rowan","IssuerOrganizationID":"org-serling","IncomeSourceID":"d1-inc-rowan","HowItComes":"Mail","Amount":44050,"ReceivedDate":"2026-01-27"},
     {"Key":"d1-doc-w2m-25","TaxYear":2025,"TaxReturnID":"d1-ret-25-fed","DocumentType":"W-2","Status":"Received","PersonID":"p-morgan","IssuerOrganizationID":"a-org-arkham","IncomeSourceID":"a1-inc-arkham","HowItComes":"Online account","Amount":67828,"ReceivedDate":"2026-01-30"},
     {"Key":"d1-doc-1098-25","TaxYear":2025,"TaxReturnID":"d1-ret-25-fed","DocumentType":"1098","Status":"Received","IssuerOrganizationID":"org-bedford","AccountID":"acct-mortgage","Amount":5846.2,"ReceivedDate":"2026-01-29"},
+    {"Key":"d1-doc-int-25","TaxYear":2025,"TaxReturnID":"d1-ret-25-fed","DocumentType":"1099-INT","Status":"Received","PersonID":"p-rowan","IssuerOrganizationID":"org-bedford","AccountID":"acct-savings","HowItComes":"Online account","Amount":96.2,"ReceivedDate":"2026-01-31"},
+    {"Key":"d1-doc-loan-25","TaxYear":2025,"TaxReturnID":"d1-ret-25-fed","DocumentType":"1098-E","Status":"Received","PersonID":"p-morgan","IssuerOrganizationID":"d1-org-loans","AccountID":"d1-acct-student","HowItComes":"Online account","Amount":561.4,"ReceivedDate":"2026-01-29"},
     {"Key":"d1-doc-w2r-26","TaxYear":2026,"TaxReturnID":"d1-ret-26-fed","DocumentType":"W-2","Status":"Expected","PersonID":"p-rowan","IssuerOrganizationID":"org-serling","IncomeSourceID":"d1-inc-rowan","HowItComes":"Mail","ExpectedByDate":"2027-02-01","LastYearDocumentID":"d1-doc-w2r-25"},
     {"Key":"d1-doc-w2m-26","TaxYear":2026,"TaxReturnID":"d1-ret-26-fed","DocumentType":"W-2","Status":"Expected","PersonID":"p-morgan","IssuerOrganizationID":"a-org-arkham","IncomeSourceID":"a1-inc-arkham","HowItComes":"Online account","ExpectedByDate":"2027-02-01","LastYearDocumentID":"d1-doc-w2m-25"},
     {"Key":"d1-doc-1098-26","TaxYear":2026,"TaxReturnID":"d1-ret-26-fed","DocumentType":"1098","Status":"Expected","IssuerOrganizationID":"org-bedford","AccountID":"acct-mortgage","ExpectedByDate":"2027-02-01","LastYearDocumentID":"d1-doc-1098-25"},
@@ -922,12 +942,13 @@
     {"Key":"d1-dl-ret25","DeadlineKey":"us-2026-04-15-return","Name":"Federal return for 2025","TaxYear":2025,"JurisdictionPlaceKey":"country:US","DueDate":"2026-04-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"2026-01-15","Status":"Done","DoneDate":"2026-04-02"}
   ],
   "TaxEstimates": [
-    {"Key":"d1-te-std","Name":"Joint, standard deduction","TaxYear":2026,"FilingStatus":"Married filing jointly","EstimatedDate":"today-12","Wages":45147,"SpouseWages":74131,"SelfEmploymentProfit":1640,"InterestAndDividends":70,"Withheld":2892,"SpouseWithheld":7535,"EstimatedPayments":105,"Credits":4400,"FiguresYear":2026,"DeductionType":"Standard","EstimatedTax":5940,"RefundOrOwed":4592,"IsRunning":true},
-    {"Key":"d1-te-item","Name":"Joint, itemized","TaxYear":2026,"FilingStatus":"Married filing jointly","EstimatedDate":"today-12","Wages":45147,"SpouseWages":74131,"SelfEmploymentProfit":1640,"InterestAndDividends":70,"Withheld":2892,"SpouseWithheld":7535,"EstimatedPayments":105,"Credits":4400,"FiguresYear":2026,"DeductionType":"Itemized","ItemizedTotal":12400,"EstimatedTax":9053,"RefundOrOwed":1479,"Notes":"Worse. Stop saving receipts for this one."}
+    {"Key":"d1-te-std","Name":"Joint, standard deduction","TaxYear":2026,"FilingStatus":"Married filing jointly","EstimatedDate":"today-12","Wages":45147,"SpouseWages":73908,"SelfEmploymentProfit":1718,"InterestAndDividends":70,"Withheld":2892,"SpouseWithheld":7535,"EstimatedPayments":105,"Credits":5079,"FiguresYear":2026,"DeductionType":"Standard","EstimatedTax":4944,"RefundOrOwed":5588,"IsRunning":true},
+    {"Key":"d1-te-item","Name":"Joint, itemized","TaxYear":2026,"FilingStatus":"Married filing jointly","EstimatedDate":"today-12","Wages":45147,"SpouseWages":73908,"SelfEmploymentProfit":1718,"InterestAndDividends":70,"Withheld":2892,"SpouseWithheld":7535,"EstimatedPayments":105,"Credits":5079,"FiguresYear":2026,"DeductionType":"Itemized","ItemizedTotal":14685,"EstimatedTax":7462,"RefundOrOwed":3070,"Notes":"Worse. Stop saving receipts for this one."}
   ],
   "TaxNotices": [
     {"Key":"d1-notice-real","NoticeCode":"CP11","OrganizationID":"e-org-irs","TaxReturnID":"d1-ret-25-fed","TaxYear":2025,"PersonID":"p-rowan","NoticeDate":"today-17","ReceivedDate":"today-11","ReplyByDate":"today+4","WhatItSays":"They changed a number on the return and say we owe a little.","AmountTheySay":38.4,"Status":"Checking","RealOrFake":"Real","Notes":"Shows in the online account too."},
-    {"Key":"d1-notice-fake","OrganizationID":"e-org-irs","NoticeDate":"today-40","ReceivedDate":"today-36","WhatItSays":"Pay with gift cards within the hour or a robot comes.","DoYouAgree":"No","Status":"Settled","RealOrFake":"Fake","ResolvedDate":"today-36"}
+    {"Key":"d1-notice-fake","OrganizationID":"e-org-irs","NoticeDate":"today-40","ReceivedDate":"today-36","WhatItSays":"Pay with gift cards within the hour or a robot comes.","DoYouAgree":"No","Status":"Settled","RealOrFake":"Fake","ResolvedDate":"today-36"},
+    {"Key":"d1-notice-ohio","OrganizationID":"d1-org-ohiotax","Jurisdiction":"State","StateKey":"state:US-OH","TaxReturnID":"d1-ret-25-mom","TaxYear":2025,"PersonID":"p-agatha","NoticeDate":"today-6","ReceivedDate":"today-2","ReplyByDate":"today+24","WhatItSays":"Mom has to answer a few questions about herself before Ohio sends the refund.","Status":"New"}
   ],
   "HomeOffices": [
     {"Key":"d1-office-26","IncomeSourceID":"d1-inc-books","HomeID":"home-maple","RoomID":"room-basement","TaxYear":2026,"OfficeSquareFeet":90,"HomeSquareFeet":1840,"FromDate":"2026-01-01","Notes":"The bench and shelves only. The laundry does not count."}
@@ -938,6 +959,7 @@
   ],
   "PropertyTaxes": [
     {"Key":"d1-ptax-25","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2025,"AssessedDate":"2025-01-01","MarketValue":226000,"AssessedValue":79100,"TaxableValue":79100,"TaxAmount":3012.4,"IsPaidByEscrow":true},
+    {"Key":"d1-ptax-26","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2026,"AssessedDate":"2026-01-01","MarketValue":241500,"AssessedValue":84525,"TaxableValue":84525,"IsPaidByEscrow":true,"AppealByDate":"2027-03-31","Notes":"The new value came in the mail. The bill has not."},
     {"Key":"d1-ptax-24","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2024,"AssessedDate":"2024-01-01","MarketValue":198500,"AssessedValue":69475,"TaxableValue":69475,"TaxAmount":2874.6,"IsPaidByEscrow":true}
   ],
   "PropertyTaxPayments": [
@@ -1097,10 +1119,25 @@
     {"Key":"d1-fact-cpi-2024","FactKey":"cpi-u","Label":"National price index, 2024 average","ValueNumber":313.7,"Unit":"1982-84 = 100","AsOfDate":"2024","SourceName":"Bureau of Labor Statistics","SourceURL":"https://www.bls.gov/cpi/","FetchedAt":"now-1d"},
     {"Key":"d1-fact-cpi-2025","FactKey":"cpi-u","Label":"National price index, 2025 average","ValueNumber":321.9,"Unit":"1982-84 = 100","AsOfDate":"2025","SourceName":"Bureau of Labor Statistics","SourceURL":"https://www.bls.gov/cpi/","FetchedAt":"now-1d"},
     {"Key":"d1-fact-food","FactKey":"cpi-food-at-home-change","Label":"Food at home, change in the year to December","ValueNumber":2.4,"Unit":"percent","AsOfDate":"2025","SourceName":"Bureau of Labor Statistics","SourceURL":"https://www.bls.gov/cpi/","FetchedAt":"now-1d"},
-    {"Key":"d1-fact-insured","FactKey":"deposit-insurance-limit","Label":"Deposit insurance limit","ValueNumber":250000,"Unit":"dollars for each person, bank and ownership type","AsOfDate":"2026","SourceName":"FDIC","SourceURL":"https://www.fdic.gov/resources/deposit-insurance","FetchedAt":"now-1d"}
+    {"Key":"d1-fact-insured","FactKey":"deposit-insurance-limit","Label":"Deposit insurance limit","ValueNumber":250000,"Unit":"dollars for each person, bank and ownership type","AsOfDate":"2026","SourceName":"FDIC","SourceURL":"https://www.fdic.gov/resources/deposit-insurance","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2019-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2019","ValueNumber":155.62,"Unit":"1995 first quarter = 100","AsOfDate":"2019-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2020-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2020","ValueNumber":163.21,"Unit":"1995 first quarter = 100","AsOfDate":"2020-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2021-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2021","ValueNumber":182.89,"Unit":"1995 first quarter = 100","AsOfDate":"2021-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2022-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2022","ValueNumber":214.15,"Unit":"1995 first quarter = 100","AsOfDate":"2022-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2023-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2023","ValueNumber":225.26,"Unit":"1995 first quarter = 100","AsOfDate":"2023-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2024-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2024","ValueNumber":243.23,"Unit":"1995 first quarter = 100","AsOfDate":"2024-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2025-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2025","ValueNumber":258.82,"Unit":"1995 first quarter = 100","AsOfDate":"2025-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2025-4","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"4th quarter of 2025","ValueNumber":262.35,"Unit":"1995 first quarter = 100","AsOfDate":"2025-12-31","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2026-1","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"1st quarter of 2026","ValueNumber":264.61,"Unit":"1995 first quarter = 100","AsOfDate":"2026-03-31","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2026-2","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"2nd quarter of 2026","ValueNumber":270.69,"Unit":"1995 first quarter = 100","AsOfDate":"2026-06-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"},
+    {"Key":"d1-fact-hpi-2026-3","FactKey":"home-price-index","Label":"House prices in the Cleveland metro area","ValueText":"3rd quarter of 2026","ValueNumber":275.51,"Unit":"1995 first quarter = 100","AsOfDate":"2026-09-30","SourceName":"Federal Housing Finance Agency","SourceURL":"https://www.fhfa.gov/data/hpi/datasets","FetchedAt":"now-1d"}
   ],
   "PeopleGroupMembers": [
     {"Key":"d1-pgm-r","PeopleGroupID":"k-grp-couple","PersonID":"p-rowan","Role":"Member","MonthlyIncome":3377.96},
     {"Key":"d1-pgm-m","PeopleGroupID":"k-grp-couple","PersonID":"p-morgan","Role":"Member","MonthlyIncome":4810.55}
+  ],
+  "VehicleTrips": [
+    {"Key":"d1-vt-books-1","VehicleID":"car-ecto","PersonID":"p-rowan","TripDate":"2026-03-10","Miles":24,"Purpose":"Business","IncomeSourceID":"d1-inc-books","FromText":"Home","ToText":"Santa Mira Books, Mentor","IsRoundTrip":true,"ReasonText":"Dropped off six repaired books"},
+    {"Key":"d1-vt-books-2","VehicleID":"car-ecto","PersonID":"p-rowan","TripDate":"today-122","Miles":31,"Purpose":"Business","IncomeSourceID":"d1-inc-books","FromText":"Home","ToText":"Henry Bemis, Chardon","IsRoundTrip":true}
   ]
 }

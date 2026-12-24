@@ -33,7 +33,7 @@ export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${
 // Words for tables: "MaintenanceLogs" shows as "Maintenance logs"; one of them is a "maintenance log".
 const PLAIN = { PersonOrganizations: 'Jobs and roles', PersonEducation: 'Schooling', PersonPhones: 'Phone numbers', PersonEmails: 'Email addresses', PersonAddresses: 'Addresses of people', PersonEvents: 'Events you go to', PersonEstablishments: 'Your places', PersonWorks: 'Your shelf', Establishments: 'Places', RecordCosts: 'Costs', RecordLinks: 'Links', RecordReminders: 'Reminders', Attachments: 'Files', CreativeWorks: 'Works', PersonRelationships: 'Relationships', Interactions: 'Calls and messages', RecordPeople: 'People on it' };
 export const tableName = (n) => PLAIN[n] ?? n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(' ').map((w, i) => (i && !/^[A-Z]{2,}$/.test(w) ? w.toLowerCase() : w)).join(' ');
-export const oneOf = (n) => { const s = tableName(n); const w = s.split(' '); const l = w.pop(); const one = /ies$/.test(l) ? `${l.slice(0, -3)}y` : /(ss|sh|ch|x|z)es$/.test(l) ? l.slice(0, -2) : /^(.*[^s])s$/.test(l) && !/(us|is|ss)$/.test(l) ? l.slice(0, -1) : l; const x = { People: 'Person', Movies: 'Movie', Places: 'Place' }[s] ?? [...w, one].join(' '); return /^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x; };
+export const oneOf = (n) => { const s = tableName(n); const w = s.split(' '); const l = w.pop(); const one = /ies$/.test(l) ? `${l.slice(0, -3)}y` : /(ss|sh|ch|x|zz)es$/.test(l) ? l.slice(0, -2) : /^(.*[^s])s$/.test(l) && !/(us|is|ss)$/.test(l) ? l.slice(0, -1) : l; const x = { People: 'Person', Movies: 'Movie', Places: 'Place' }[s] ?? [...w, one].join(' '); return /^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x; };
 export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
 
 const MONEYISH = /(Amount|Cost|Costs|Price|Total|Balance|Fee|Fees|Value|Paid|Pay|Limit|Deposit|Rent|Premium|Deductible|Budget|Salary|Wage|Income|Tax|Owed|Payment|Refund|Tip|Spent|Earned|Estimate|Received|Worth|Proceeds|Interest|Principal|Monthly|Yearly)$/;
@@ -46,12 +46,13 @@ export const when = (v) => { const s = asDay(v); if (!s || s.length < 10) return
 export function text(t, col, row) {
   const c = t.byName.get(col); const v = row[col]; if (!c) return col === 'title' ? app.store.title(t.name, row) : String(v ?? '');
   if (v === null || v === undefined || v === '') return '';
+  if (t.name === 'LaterLetters' && c.type === 'TEXT' && /^(Content|Body|Text|LetterText)$/.test(col) && row.OpenOnDate > today()) return `Sealed until ${nice(row.OpenOnDate)}`;
   if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
   if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
   if (c.type === 'DATE') return nice(v, { short: true });
   if (c.type === 'DATETIME') return `${nice(v, { short: true })}, ${niceTime(v)}`;
-  if (isMoney(t, c)) return money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
-  if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /Year$/.test(col) ? String(v) : num(v);
+  if (isMoney(t, c)) return money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (/Percent/.test(col)) return `${num(v)}%`;
+  if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /^Year|Year$/.test(col) ? String(v) : num(v);
   if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
   if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }
   if (col === 'ModuleCode') return app.plan.mods[v]?.name ?? v;

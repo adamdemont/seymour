@@ -509,6 +509,12 @@
     {"Key":"f-hm-ag-bp3-d","MeasurementType":"Blood pressure diastolic","Value":77,"Unit":"mmHg","MeasuredAt":"today-3 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-3","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
     {"Key":"f-hm-ag-bp1-s","MeasurementType":"Blood pressure systolic","Value":137,"Unit":"mmHg","MeasuredAt":"today-1 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-1","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
     {"Key":"f-hm-ag-bp1-d","MeasurementType":"Blood pressure diastolic","Value":80,"Unit":"mmHg","MeasuredAt":"today-1 08:30","PersonID":"p-agatha","ReadingGroupKey":"ag-1","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
+    {"Key":"f-hm-ag-ev14-s","MeasurementType":"Blood pressure systolic","Value":141,"Unit":"mmHg","MeasuredAt":"today-14 19:30","PersonID":"p-agatha","ReadingGroupKey":"ag-ev14","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
+    {"Key":"f-hm-ag-ev14-d","MeasurementType":"Blood pressure diastolic","Value":82,"Unit":"mmHg","MeasuredAt":"today-14 19:30","PersonID":"p-agatha","ReadingGroupKey":"ag-ev14","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
+    {"Key":"f-hm-ag-ev9-s","MeasurementType":"Blood pressure systolic","Value":138,"Unit":"mmHg","MeasuredAt":"today-9 19:30","PersonID":"p-agatha","ReadingGroupKey":"ag-ev9","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
+    {"Key":"f-hm-ag-ev9-d","MeasurementType":"Blood pressure diastolic","Value":80,"Unit":"mmHg","MeasuredAt":"today-9 19:30","PersonID":"p-agatha","ReadingGroupKey":"ag-ev9","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
+    {"Key":"f-hm-ag-ev3-s","MeasurementType":"Blood pressure systolic","Value":140,"Unit":"mmHg","MeasuredAt":"today-3 19:30","PersonID":"p-agatha","ReadingGroupKey":"ag-ev3","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
+    {"Key":"f-hm-ag-ev3-d","MeasurementType":"Blood pressure diastolic","Value":81,"Unit":"mmHg","MeasuredAt":"today-3 19:30","PersonID":"p-agatha","ReadingGroupKey":"ag-ev3","Situation":"Resting","BodySide":"Right","HealthDeviceID":"f-hd-cuff","MedicalConditionID":"f-mc-agatha-bp"},
     {"Key":"f-hm-ag-bad-s","MeasurementType":"Blood pressure systolic","Value":189,"Unit":"mmHg","MeasuredAt":"today-7 08:20","PersonID":"p-agatha","ReadingGroupKey":"ag-bad","IsLeftOut":true,"Notes":"Over a sweater, while arguing with the radio. Took it again.","HealthDeviceID":"f-hd-cuff"},
     {"Key":"f-hm-ag-bad-d","MeasurementType":"Blood pressure diastolic","Value":111,"Unit":"mmHg","MeasuredAt":"today-7 08:20","PersonID":"p-agatha","ReadingGroupKey":"ag-bad","IsLeftOut":true,"Notes":"Over a sweater, while arguing with the radio. Took it again.","HealthDeviceID":"f-hd-cuff"},
     {"Key":"f-hm-wt-0","MeasurementType":"Weight","Value":178.4,"Unit":"lb","MeasuredAt":"today-150 07:00","Situation":"On waking"},
@@ -683,7 +689,8 @@
     {"Key":"f-mb-er-doc","ProviderName":"Willoughby Emergency Physicians","ServiceDate":"today-13m","OrganizationID":"f-org-emt","AppointmentID":"f-ap-er-rowan","BilledAmount":812,"InsurancePaid":280,"AmountOwed":532,"LeftToPay":0,"Status":"Written off","NetworkStatus":"Out of network","IsSurprise":true,"DisputeRuleText":"Emergency care at an in-network hospital: they can only ask for the in-network share.","PaidDate":"today-9m"},
     {"Key":"f-mb-newt-er","ProviderName":"Elsewhere General Hospital","PersonID":"p-newt","ServiceDate":"today-214","OrganizationID":"f-org-hospital","AppointmentID":"f-ap-newt-er","BillDate":"today-160","BilledAmount":2675,"InsurancePaid":1480,"DiscountAmount":615,"AmountOwed":580,"LeftToPay":290,"DueDate":"today+6","Status":"Payment plan","PlanMonthlyAmount":58,"PlanEndDate":"today+5m","NetworkStatus":"In network","AccountLastFour":"0214","PayURL":"https://pay.elsewhere.example.com"},
     {"Key":"f-mb-labs-ag","ProviderName":"Sickbay Family Medicine","PersonID":"p-agatha","OrganizationID":"org-medbay","ServiceDate":"today-185","BillDate":"today-15","BilledAmount":146,"AmountOwed":146,"LeftToPay":146,"DueDate":"today+15","Status":"Waiting on insurance","Notes":"Sent to her old plan. Gave them the new card by phone."},
-    {"Key":"f-mb-dent-rowan","ProviderName":"Little Shop Dental","ServiceDate":"today-48","EstablishmentID":"est-dentist","AppointmentID":"f-ap-rowan-dent","BilledAmount":214,"InsurancePaid":190,"AmountOwed":24,"LeftToPay":24,"DueDate":"today-2","Status":"New"}
+    {"Key":"f-mb-dent-rowan","ProviderName":"Little Shop Dental","ServiceDate":"today-48","EstablishmentID":"est-dentist","AppointmentID":"f-ap-rowan-dent","BilledAmount":214,"InsurancePaid":190,"AmountOwed":24,"LeftToPay":24,"DueDate":"today-2","Status":"New"},
+    {"Key":"f-mb-morgan-knee","PersonID":"p-morgan","ProviderName":"Bodega Bay Physical Therapy","ServiceDate":"today-40","BilledAmount":690,"AmountOwed":690,"LeftToPay":690,"EstimateAmount":240,"EstimateDate":"today-55","BillDate":"today-18","DueDate":"today+12","Status":"New","NetworkStatus":"Out of network","Notes":"Three visits. She paid for these herself, without the plan. They wrote 240 on the estimate."}
   ],
   "MedicalBillLines": [
     {"Key":"f-bl-er-1","MedicalBillID":"f-mb-er","SortOrder":1,"Code":"0450","ProcedureNameID":"f-pn-0450","Description":"Emergency room","BilledAmount":1610,"AllowedAmount":1200,"InsurancePaid":950,"YouOwe":250,"Problem":"Looks fine"},
@@ -692,7 +699,9 @@
     {"Key":"f-bl-er-4","MedicalBillID":"f-mb-er","SortOrder":4,"Description":"Observation, per hour","BilledAmount":910,"Quantity":14,"InsurancePaid":756,"YouOwe":194,"ReasonCode":"PR-1","ReasonText":"Went to the deductible","Problem":"Not sure","ProblemStatus":"Asked"},
     {"Key":"f-bl-dn-1","MedicalBillID":"f-mb-dent-rowan","SortOrder":1,"Code":"D0120","ProcedureNameID":"f-pn-d0120","Description":"Periodic oral evaluation","BilledAmount":52,"InsurancePaid":52,"YouOwe":0,"Problem":"Looks fine"},
     {"Key":"f-bl-dn-2","MedicalBillID":"f-mb-dent-rowan","SortOrder":2,"Code":"D1110","ProcedureNameID":"f-pn-d1110","Description":"Prophylaxis, adult","BilledAmount":98,"InsurancePaid":98,"YouOwe":0,"DentalTreatmentID":"f-dt-clean"},
-    {"Key":"f-bl-dn-3","MedicalBillID":"f-mb-dent-rowan","SortOrder":3,"Code":"D0274","ProcedureNameID":"f-pn-d0274","Description":"Bitewings, four","BilledAmount":64,"InsurancePaid":40,"YouOwe":24,"Problem":"Should be covered","ProblemStatus":"Found"}
+    {"Key":"f-bl-dn-3","MedicalBillID":"f-mb-dent-rowan","SortOrder":3,"Code":"D0274","ProcedureNameID":"f-pn-d0274","Description":"Bitewings, four","BilledAmount":64,"InsurancePaid":40,"YouOwe":24,"Problem":"Should be covered","ProblemStatus":"Found"},
+    {"Key":"f-bl-knee-1","MedicalBillID":"f-mb-morgan-knee","SortOrder":1,"Description":"First visit","BilledAmount":230,"YouOwe":230,"Problem":"More than the estimate","ProblemStatus":"Found"},
+    {"Key":"f-bl-knee-2","MedicalBillID":"f-mb-morgan-knee","SortOrder":2,"Description":"Follow-up visit","Quantity":2,"BilledAmount":460,"YouOwe":460}
   ],
   "InsuranceClaims": [
     {"Key":"f-ic-er","ClaimType":"Health","Status":"Closed","Description":"Overnight for asthma","IncidentDate":"today-13m","FiledHow":"The provider filed it","ClaimedAmount":3140,"ApprovedAmount":1890,"ProviderOrganizationID":"f-org-hospital","InsurancePolicyID":"d2-pol-health"}
@@ -746,7 +755,19 @@
     {"Key":"f-hp-l-1000","HearingTestID":"f-he-agatha","Ear":"Left","FrequencyHz":1000,"LoudnessDb":40},
     {"Key":"f-hp-l-2000","HearingTestID":"f-he-agatha","Ear":"Left","FrequencyHz":2000,"LoudnessDb":50},
     {"Key":"f-hp-l-4000","HearingTestID":"f-he-agatha","Ear":"Left","FrequencyHz":4000,"LoudnessDb":60},
-    {"Key":"f-hp-l-8000","HearingTestID":"f-he-agatha","Ear":"Left","FrequencyHz":8000,"LoudnessDb":70}
+    {"Key":"f-hp-l-8000","HearingTestID":"f-he-agatha","Ear":"Left","FrequencyHz":8000,"LoudnessDb":70},
+    {"Key":"f-hpo-r-250","HearingTestID":"f-he-agatha-old","Ear":"Right","FrequencyHz":250,"LoudnessDb":20},
+    {"Key":"f-hpo-r-500","HearingTestID":"f-he-agatha-old","Ear":"Right","FrequencyHz":500,"LoudnessDb":20},
+    {"Key":"f-hpo-r-1000","HearingTestID":"f-he-agatha-old","Ear":"Right","FrequencyHz":1000,"LoudnessDb":25},
+    {"Key":"f-hpo-r-2000","HearingTestID":"f-he-agatha-old","Ear":"Right","FrequencyHz":2000,"LoudnessDb":30},
+    {"Key":"f-hpo-r-4000","HearingTestID":"f-he-agatha-old","Ear":"Right","FrequencyHz":4000,"LoudnessDb":40},
+    {"Key":"f-hpo-r-8000","HearingTestID":"f-he-agatha-old","Ear":"Right","FrequencyHz":8000,"LoudnessDb":45},
+    {"Key":"f-hpo-l-250","HearingTestID":"f-he-agatha-old","Ear":"Left","FrequencyHz":250,"LoudnessDb":20},
+    {"Key":"f-hpo-l-500","HearingTestID":"f-he-agatha-old","Ear":"Left","FrequencyHz":500,"LoudnessDb":25},
+    {"Key":"f-hpo-l-1000","HearingTestID":"f-he-agatha-old","Ear":"Left","FrequencyHz":1000,"LoudnessDb":30},
+    {"Key":"f-hpo-l-2000","HearingTestID":"f-he-agatha-old","Ear":"Left","FrequencyHz":2000,"LoudnessDb":35},
+    {"Key":"f-hpo-l-4000","HearingTestID":"f-he-agatha-old","Ear":"Left","FrequencyHz":4000,"LoudnessDb":45},
+    {"Key":"f-hpo-l-8000","HearingTestID":"f-he-agatha-old","Ear":"Left","FrequencyHz":8000,"LoudnessDb":55}
   ],
   "HealthDevices": [
     {"Key":"f-hd-cuff","Name":"Mom's arm cuff","DeviceType":"Blood pressure cuff","PersonID":"p-agatha","PlacedDate":"today-15m","PurchasePrice":52.99,"WarrantyEndDate":"today+9m","CareText":"Bring it to visits once a year and compare.","BatteryText":"4 AA"},
@@ -788,21 +809,36 @@
     {"Key":"f-cy-2","PersonID":"p-morgan","LogDate":"today-19","Flow":"Light","IsPeriodStart":false,"Mood":"Irritable"},
     {"Key":"f-cy-3","PersonID":"p-morgan","LogDate":"today-18","Flow":"Light","IsPeriodStart":false,"Mood":"Okay"},
     {"Key":"f-cy-4","PersonID":"p-morgan","LogDate":"today-17","Flow":"Spotting","IsPeriodStart":false,"Mood":"Okay"},
-    {"Key":"f-cy-5","PersonID":"p-morgan","LogDate":"today-50","Flow":"Light","IsPeriodStart":true,"Mood":"Okay"}
+    {"Key":"f-cy-5","PersonID":"p-morgan","LogDate":"today-50","Flow":"Light","IsPeriodStart":true,"Mood":"Okay"},
+    {"Key":"f-cy-6","PersonID":"p-morgan","LogDate":"today-79","Flow":"Light","IsPeriodStart":true,"Mood":"Okay"},
+    {"Key":"f-cy-7","PersonID":"p-morgan","LogDate":"today-112","Flow":"Light","IsPeriodStart":true,"Mood":"Irritable"},
+    {"Key":"f-cy-8","PersonID":"p-morgan","LogDate":"today-140","Flow":"Spotting","IsPeriodStart":true,"Mood":"Okay"},
+    {"Key":"f-cy-9","PersonID":"p-morgan","LogDate":"today-171","Flow":"Light","IsPeriodStart":true,"Mood":"Good"}
   ],
   "BirthControl": [
     {"Key":"f-bc-iud","PersonID":"p-morgan","Method":"IUD (hormonal)","HealthDeviceID":"f-hd-iud","StartDate":"2020-03","ReplaceByDate":"2028-03"},
     {"Key":"f-bc-pill","PersonID":"p-morgan","Method":"Pill","StartDate":"2017-06","EndDate":"2020-03","StopReason":"Night shifts made it easy to miss"}
   ],
   "Pregnancies": [
-    {"Key":"f-pr-newt","PersonID":"p-morgan","DueDate":"2017-01-12","DueDateFrom":"Ultrasound","Status":"Born","EndDate":"2017-01-08","BirthPlaceEstablishmentID":"f-est-hospital","PartnerPersonID":"p-rowan","SupportPersonID":"p-rowan","PediatricianDoctorID":"f-dr-phlox","RhType":"Positive","SurgeryID":"f-su-newt-birth","KickGoalText":"10 kicks in 2 hours, same time each day","BirthPlan":"Dim lights. Rowan stays. No surprises."}
+    {"Key":"f-pr-newt","LaborPhone":"440-555-0125","CallWhenText":"Contractions 5 minutes apart, a minute long, for an hour. Or if her water breaks.","PersonID":"p-morgan","DueDate":"2017-01-12","DueDateFrom":"Ultrasound","Status":"Born","EndDate":"2017-01-08","BirthPlaceEstablishmentID":"f-est-hospital","PartnerPersonID":"p-rowan","SupportPersonID":"p-rowan","PediatricianDoctorID":"f-dr-phlox","RhType":"Positive","SurgeryID":"f-su-newt-birth","KickGoalText":"10 kicks in 2 hours, same time each day","BirthPlan":"Dim lights. Rowan stays. No surprises."}
+  ],
+  "Facts": [
+    {"Key":"f-fact-mccoy","FactKey":"npi-listing","Label":"Federal directory","EntityType":"Doctors","EntityKey":"f-dr-mccoy","ValueText":"Listed, family medicine","AsOfDate":"today-40","SourceName":"NPI Registry","SourceURL":"https://npiregistry.cms.hhs.gov","FetchedAt":"today-40 09:00"},
+    {"Key":"f-fact-hospital","FactKey":"care-compare-stars","Label":"Overall hospital rating","EntityType":"Establishments","EntityKey":"f-est-hospital","ValueText":"4 of 5 stars (made-up example)","AsOfDate":"today-3m","SourceName":"Medicare Care Compare","SourceURL":"https://www.medicare.gov/care-compare/","FetchedAt":"today-40 09:00"},
+    {"Key":"f-fact-pretorius","FactKey":"npi-listing","Label":"Federal directory","EntityType":"Doctors","EntityKey":"f-dr-pretorius","ValueText":"Listed, cardiovascular disease","AsOfDate":"today-40","SourceName":"NPI Registry","SourceURL":"https://npiregistry.cms.hhs.gov","FetchedAt":"today-40 09:00"}
   ],
   "PregnancyBabies": [
     {"Key":"f-pb-newt","PregnancyID":"f-pr-newt","BabyLabel":"The Tribble","PersonID":"p-newt","BornAt":"2017-01-08T04:12:00","WeightPounds":7,"WeightOunces":2.5,"LengthInches":19.5,"DeliveryType":"Vaginal with help","HeadInches":13.5}
   ],
   "PregnancyTimers": [
     {"Key":"f-pt-1","PregnancyID":"f-pr-newt","TimerType":"Kicks","StartedAt":"2016-12-20T21:00:00","EndedAt":"2016-12-20T21:35:00","KickCount":10},
-    {"Key":"f-pt-2","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:10:00","EndedAt":"2017-01-07T22:11:00","Intensity":"Strong"}
+    {"Key":"f-pt-2","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:10:00","EndedAt":"2017-01-07T22:11:00","Intensity":"Strong"},
+    {"Key":"f-pt-3","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:18:00","EndedAt":"2017-01-07T22:19:00","Intensity":"Strong"},
+    {"Key":"f-pt-4","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:25:00","EndedAt":"2017-01-07T22:26:00","Intensity":"Strong"},
+    {"Key":"f-pt-5","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:30:00","EndedAt":"2017-01-07T22:31:00","Intensity":"Strong"},
+    {"Key":"f-pt-6","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:35:00","EndedAt":"2017-01-07T22:36:00","Intensity":"Very strong"},
+    {"Key":"f-pt-7","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:40:00","EndedAt":"2017-01-07T22:41:00","Intensity":"Very strong"},
+    {"Key":"f-pt-8","PregnancyID":"f-pr-newt","TimerType":"Contraction","StartedAt":"2017-01-07T22:44:00","EndedAt":"2017-01-07T22:45:00","Intensity":"Very strong"}
   ],
   "BodySpots": [
     {"Key":"f-sp-shoulder","Name":"Left shoulder mole","SpotType":"Mole","AnatomyID":"f-an-shoulder","MapView":"Back","MapX":0.36,"MapY":0.24,"FirstSeenDate":"2019","Status":"Watching","CheckEveryDays":30,"NextCheckDate":"today-2"},
@@ -3676,12 +3712,20 @@
     {"Key":"f-du-3","UseDate":"today-2","ModuleCode":"K01","Minutes":24,"ItemsSeen":30,"StopsShown":1,"StopsKept":1},
     {"Key":"f-du-4","UseDate":"today-1","ModuleCode":"K01","Minutes":12,"ItemsSeen":15,"StopsShown":0,"StopsKept":0}
   ],
+  "Journals": [
+    {"Key":"f-jr-good","Name":"Good things","JournalType":"Gratitude","Description":"One line a day, only when there is one.","PromptKind":"Gratitude","StarterText":"One good thing:","SortOrder":7}
+  ],
   "JournalEntries": [
     {"Key":"f-je-1","JournalID":"k-jr-dreams","EntryDate":"today-8","EntryKind":"Dream","Content":"An elevator that stopped at the ninth floor of the library. We do not have a ninth floor. Everyone behind the desk was holding very still.","SleepLogID":"f-sg-8","DreamKind":"Recurring","MoodLogID":"f-mo-8"},
     {"Key":"f-je-2","JournalID":"k-jr-dreams","EntryDate":"today-16","EntryKind":"Dream","Content":"Late for a freight train that was also a boat.","SleepLogID":"f-sg-16","DreamKind":"Ordinary"},
     {"Key":"f-je-g1","JournalID":"k-jr-line","EntryDate":"today-11","EntryKind":"One line","Content":"Newt read a whole page aloud to the cat."},
     {"Key":"f-je-g2","JournalID":"k-jr-line","EntryDate":"today-6","EntryKind":"One line","Content":"Ran two point nine miles and nobody chased me."},
-    {"Key":"f-je-g3","JournalID":"k-jr-line","EntryDate":"today-2","EntryKind":"One line","Content":"Chili, and everyone at the table at once."}
+    {"Key":"f-je-g3","JournalID":"k-jr-line","EntryDate":"today-2","EntryKind":"One line","Content":"Chili, and everyone at the table at once."},
+    {"Key":"f-je-gd1","JournalID":"f-jr-good","EntryDate":"today-19","EntryKind":"One line","Content":"The library heat came back on and everyone clapped."},
+    {"Key":"f-je-gd2","JournalID":"f-jr-good","EntryDate":"today-38","EntryKind":"One line","Content":"Jonesy slept on my feet through the whole headache."},
+    {"Key":"f-je-gd3","JournalID":"f-jr-good","EntryDate":"today-52","EntryKind":"One line","Content":"Mom laughed at the harmonica record until she had to sit down."},
+    {"Key":"f-je-gd4","JournalID":"f-jr-good","EntryDate":"today-83","EntryKind":"One line","Content":"Elliott asked me to help with an essay, on purpose."},
+    {"Key":"f-je-gd5","JournalID":"f-jr-good","EntryDate":"today-118","EntryKind":"One line","Content":"First cold morning. K-9 thought the frost was for him."}
   ],
   "SleepSchedules": [
     {"Key":"f-ssc-me","Name":"Work nights","GoalHours":7.5,"BedTimeText":"22:30","WakeTimeText":"06:30","DaysText":"Sun, Mon, Tue, Wed, Thu","GetReadyMinutes":50,"WindDownRoutineID":"f-cr-wind","NightModeOn":true,"CaffeineCutoffText":"13:00","QuietFromText":"22:00","QuietUntilText":"06:30"},
@@ -3787,7 +3831,22 @@
     {"Key":"f-ix-bill-1","InteractionDate":"today-335","Topic":"Breathing treatment billed twice","OrganizationID":"f-org-hospital","EntityType":"MedicalBills","EntityKey":"f-mb-er","RepresentativeName":"Marion","ReferenceNumber":"EH-0912","PromisedText":"A corrected bill in 30 days","Outcome":"Waiting on them","DurationMinutes":34},
     {"Key":"f-ix-bill-2","InteractionDate":"today-300","Topic":"Corrected bill and refund","OrganizationID":"f-org-hospital","EntityType":"MedicalBills","EntityKey":"f-mb-er","RepresentativeName":"Marion again","Outcome":"Resolved","DurationMinutes":12},
     {"Key":"f-ix-labs","InteractionDate":"today-4","Topic":"Mom's lab bill went to her old plan","OrganizationID":"org-medbay","EntityType":"MedicalBills","EntityKey":"f-mb-labs-ag","PromisedText":"Rebill the new plan","PromisedByDate":"today+3","FollowUpDate":"today+3","Outcome":"Waiting on them"},
-    {"Key":"f-ix-marge","InteractionDate":"today-6","Topic":"Mom took two lisinopril","ContactPersonID":"f-p-crowley","EntityType":"MedicationDoses","EntityKey":"f-do-ag-lisi-6","Outcome":"Advice","Notes":"Water, sit down, check pressure tonight and tomorrow. Normal dose tomorrow."}
+    {"Key":"f-ix-marge","InteractionDate":"today-6","Topic":"Mom took two lisinopril","ContactPersonID":"f-p-crowley","EntityType":"MedicationDoses","EntityKey":"f-do-ag-lisi-6","Outcome":"Advice","Notes":"Water, sit down, check pressure tonight and tomorrow. Normal dose tomorrow."},
+    {"Key":"f-ix-felt-1","ContactPersonID":"p-tina","InteractionType":"Coffee","InteractionDate":"today-9","Topic":"Nothing much, for two hours","FeltAfter":"Lifted up"},
+    {"Key":"f-ix-felt-2","ContactPersonID":"p-tina","InteractionType":"Call","InteractionDate":"today-31","Topic":"Her trip","FeltAfter":"Lifted up"},
+    {"Key":"f-ix-felt-3","ContactPersonID":"p-tina","InteractionType":"Visit","InteractionDate":"today-58","Topic":"The budget meeting","FeltAfter":"Lifted up"},
+    {"Key":"f-ix-felt-4","ContactPersonID":"p-gart","InteractionType":"Call","InteractionDate":"today-17","Topic":"Freight, again","FeltAfter":"Drained"},
+    {"Key":"f-ix-felt-5","ContactPersonID":"p-gart","InteractionType":"Coffee","InteractionDate":"today-47","Topic":"Whether I would come back","FeltAfter":"Drained"},
+    {"Key":"f-ix-felt-6","ContactPersonID":"p-gart","InteractionType":"Text","InteractionDate":"today-80","Topic":"A photo of his boat","FeltAfter":"Same"},
+    {"Key":"f-ix-felt-7","ContactPersonID":"p-agatha","InteractionType":"Visit","InteractionDate":"today-5","Topic":"Pancakes","FeltAfter":"Lifted up"},
+    {"Key":"f-ix-felt-8","ContactPersonID":"p-agatha","InteractionType":"Call","InteractionDate":"today-26","Topic":"The license test","FeltAfter":"Drained"}
+  ],
+  "HelpLines": [
+    {"Key":"f-hl-text","NumberKind":"Crisis line","Label":"Crisis Text Line","TextNumber":"741741","TextWord":"HOME","WebsiteURL":"https://www.crisistextline.org","SourceURL":"https://www.crisistextline.org","IsAlwaysOpen":true,"IsFree":true,"Topic":"Mental health","WhatFor":"Any hard moment, by text. No phone call.","SortOrder":4,"CheckedDate":"today-30"},
+    {"Key":"f-hl-samhsa","NumberKind":"Substance use help","Label":"SAMHSA National Helpline","Phone":"1-800-662-4357","WebsiteURL":"https://findtreatment.gov","SourceURL":"https://www.samhsa.gov/find-help/helplines/national-helpline","IsAlwaysOpen":true,"IsFree":true,"Topic":"Mental health","WhatFor":"Where to get help with drinking, drugs or mental health.","SortOrder":5,"CheckedDate":"today-30"},
+    {"Key":"f-hl-abuse","NumberKind":"Abuse help","Label":"National Domestic Violence Hotline","Phone":"1-800-799-7233","TextNumber":"88788","TextWord":"START","WebsiteURL":"https://www.thehotline.org","SourceURL":"https://www.thehotline.org","IsAlwaysOpen":true,"IsFree":true,"Topic":"Mental health","WhatFor":"When someone at home scares or hurts you.","SortOrder":6,"CheckedDate":"today-30"},
+    {"Key":"f-hl-mother","NumberKind":"Parent help","Label":"National Maternal Mental Health Hotline","Phone":"1-833-852-6262","TextNumber":"1-833-852-6262","WebsiteURL":"https://mchb.hrsa.gov/national-maternal-mental-health-hotline","SourceURL":"https://mchb.hrsa.gov/national-maternal-mental-health-hotline","IsAlwaysOpen":true,"IsFree":true,"Topic":"Mental health","WhatFor":"Before, during and after a pregnancy.","SortOrder":7,"CheckedDate":"today-30"},
+    {"Key":"f-hl-nami","NumberKind":"Listening line","Label":"NAMI HelpLine","Phone":"1-800-950-6264","WebsiteURL":"https://www.nami.org/help","SourceURL":"https://www.nami.org/help","HoursText":"Weekdays, daytime. Check the page.","IsFree":true,"Topic":"Mental health","WhatFor":"Someone who has been there, and local groups. Not a crisis line.","SortOrder":8,"CheckedDate":"today-30"}
   ],
   "RecordPeople": [
     {"Key":"f-rpp-1","EntityType":"CalendarEvents","EntityKey":"f-ev-cataract","PersonID":"p-rowan","Role":"Driver"},

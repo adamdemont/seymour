@@ -1668,7 +1668,7 @@ use PersonDocuments | IDs, licenses, certificates and vital records: when each e
 @date ExpectedDate | Expected | 0 | Has it come?
 ~Category TEXT! =ID [ID, License or permit, Record] | An ID proves who you are, a license lets you do something, a record is proof that something happened.
 ~PersonID -> People | Whose it is; empty means you.
-~DocumentType TEXT! [Passport, Passport card, Driver's license, Learner's permit, State ID, REAL ID, Trusted traveler, Visa, Residence permit, Work permit, International driving permit, Amateur radio license, Hunting license, Fishing license, Boating license, Pilot license, Park pass, Professional license, Firearm permit, Disabled parking permit, Business license, Voter registration, Birth certificate, Social Security card, Medicare card, Marriage certificate, Divorce decree, Death certificate, Adoption record, Naturalization certificate, Certificate of citizenship, Name change order, Vehicle title, Property deed, Credential evaluation, Immunization record, Student ID, Work ID, Other]
+~DocumentType TEXT! [Passport, Passport card, Driver's license, Learner's permit, State ID, REAL ID, Trusted traveler, Visa, Residence permit, Work permit, International driving permit, Amateur radio license, Hunting license, Fishing license, Boating license, Pilot license, Park pass, Professional license, Firearm permit, Disabled parking permit, Business license, Voter registration, Birth certificate, Social Security card, Medicare card, Marriage certificate, Divorce decree, Death certificate, Adoption record, Naturalization certificate, Certificate of citizenship, Name change order, Vehicle title, Property deed, Credential evaluation, Immunization record, Student ID, Work ID, Pet license, Other]
 ~Status TEXT! =Active [Active, Expired, Renewing, Lost, Stolen, Replaced, Surrendered, Need to get, Requested, Not for me] | The papers most adults need start as Need to get.
 -IssuingCountryKey, IssuingStateKey, ReviewDate
 +StartRenewalDate DATE | Worked out: the expiration date less the days it takes to renew, so nothing lapses.
@@ -1817,6 +1817,7 @@ use Rights | A right or a duty in plain words: where it applies, who enforces it
 @basic Name Topic Summary Situation PlaceKey DeadlineText IsSaved
 @list Topic PlaceKey DeadlineText
 @group Who enforces it: EnforcedByGovernmentBodyID ComplaintServiceID WhereToComplainURL HelpText
+@group In the moment: DoText SayText AskForText AvoidText
 @group Acting on it: TemplateID LegalTimeLimitID LawID
 @group About this card: RightKind GeneralRightID IsQuickCard SourceURL CheckedDate
 @label Name | The right, in a few words
@@ -1836,6 +1837,10 @@ use Rights | A right or a duty in plain words: where it applies, who enforces it
 @label IsQuickCard | Quick card
 @label IsSaved | On my list
 @label HelpText | Free help
+@label DoText | What to do
+@label SayText | What to say
+@label AskForText | What to ask for
+@label AvoidText | What to avoid
 ~Topic TEXT! [Housing, Work, Consumer, Credit and debt, Voting, Disability, Privacy, Police, Health care, Education, Immigration, Speech and protest, Travel, Clearing a record, Family, Benefits, Civic duty, Other] | The part of life it covers.
 +RightKind TEXT! =Right [Right, Responsibility] | A responsibility is something you must do, such as jury duty.
 +Situation TEXT [Traffic stop, Police at the door, Questioned or arrested, Eviction notice, Repairs not made, Deposit not returned, Landlord entry, Debt collector, Billing error, Refund refused, Airport, Flight canceled, Hospital bill, Medical records, Protest, School meeting, Work pay problem, Unsafe work, Fired or punished, Accommodation, Turned away at the polls, Immigration agent, Jury summons, Data request, Old case, Other] | What is happening when you'd reach for this card.
@@ -1849,12 +1854,58 @@ use Rights | A right or a duty in plain words: where it applies, who enforces it
 +IsQuickCard BOOLEAN! =false | Fits one screen and is kept for offline use.
 +IsSaved BOOLEAN! =false | On your own short list.
 +HelpText TEXT | Free, accredited help and how to spot fake helpers.
++DoText TEXT | Steps to take, one per line.
++SayText TEXT | Words you can use as they are.
++AskForText TEXT | What to ask for, and in writing.
++AvoidText TEXT | What can hurt your side.
 +index Topic, PlaceKey
 +index Situation
 ~Name TEXT! | e.g. Your deposit back within 30 days.
 ~PlaceKey TEXT | Where it applies. Empty means the whole country.
 ~Summary TEXT | What it means for you, in plain words.
 ~CheckedDate DATE | When this was last compared with the source.
+
+table RightTranslations | The agency's own version of a rights card in another language. The link opens the official text, not a machine translation.
+@home E05
+@part Rights
+@reference
+@title PublisherText
+@basic RightID LanguageCode PublisherText URL
+@list LanguageCode PublisherText
+@label RightID | Rights card
+@label LanguageCode | Language
+@label PublisherText | Who published it
+@label URL | Link
+@label CheckedDate | Last checked
+RightID -> Rights!
+LanguageCode TEXT! | Two or three letters, e.g. es.
+PublisherText TEXT! | e.g. Consumer Financial Protection Bureau.
+URL TEXT!
+CheckedDate DATE
+
+table RightHistory | One step in how a right came to be or changed: an amendment, a law, a decision or an agency rule.
+@home E05
+@part Rights
+@reference
+@title Name
+@basic RightID EventDate ChangeType Name WhatChanged SourceURL
+@list EventDate ChangeType WhatChanged
+@label RightID | Right
+@label EventDate | When
+@label ChangeType | Kind of change
+@label Name | What it was
+@label WhatChanged | What it changed
+@label LawID | Law
+@label CourtCaseID | Court case
+@label SourceURL | Source link
+RightID -> Rights!
+EventDate DATE! | A year alone is fine.
+ChangeType TEXT! [Amendment, Law, Decision, Rule]
+Name TEXT! | e.g. Fourteenth Amendment.
+WhatChanged TEXT | Neutral, one or two sentences.
+LawID -> Laws
+CourtCaseID -> CourtCases
+SourceURL TEXT
 
 # content RightSteps | One line on a rights card: do, say, ask for, avoid, write down. Ships as a content file, not a table.
 #   RightID -> Rights!
@@ -2488,7 +2539,7 @@ use Laws | A bill, law, rule, ordinance, constitution, charter or ballot measure
 @basic Name LawType Citation Status Summary IsFollowing PlaceKey
 @list Status LawType LastActionDate IsFollowing
 @group Where it stands: LastActionText LastActionDate NextStepText IntroducedDate EnactedDate EffectiveDate ExpiresDate RepealedDate SessionText
-@group Who and where: JurisdictionLevel GovernmentBodyID IssueID WhyIFollow
+@group Who and where: JurisdictionLevel GovernmentBodyID WhoItAffects IssueID WhyIFollow
 @group Public comments: CommentsCloseDate CommentsURL DocketText
 @group Ballot measure: ElectionID YesMeans NoMeans FiscalText FiscalAmount PutOnBallotBy
 @group Related text: ParentID CompanionLawID SortOrder FullTextURL
@@ -2496,6 +2547,7 @@ use Laws | A bill, law, rule, ordinance, constitution, charter or ballot measure
 @label WikidataID | Wikidata code
 @label ParentID | Part of
 @label LawType | Kind of law
+@label WhoItAffects | Who it affects
 @label GovernmentBodyID | Who makes it
 @label Citation | Official number
 @label IntroducedDate | Introduced
@@ -2537,6 +2589,7 @@ use Laws | A bill, law, rule, ordinance, constitution, charter or ballot measure
 +CompanionLawID -> Laws | The matching bill in the other chamber.
 +PlaceKey TEXT | Where it applies, e.g. state:US-FL.
 +IssueID -> Issues | Its main issue; more through RecordTopics.
++WhoItAffects TEXT | e.g. Renters in buildings with four or more homes.
 +SessionText TEXT | e.g. 119th Congress, 2026 Regular Session.
 +SortOrder INTEGER | Order of sections within a law.
 +LastActionText TEXT | As the official record puts it.

@@ -210,6 +210,13 @@
    "LastName": "West",
    "PersonKind": "Private",
    "Description": "DNA match. Retired lab technician in Massachusetts."
+  },
+  {
+   "Key": "g2-p-oscar",
+   "FirstName": "Oscar",
+   "LastName": "Castle",
+   "Birthdate": "today-7m",
+   "Description": "Dana's baby. With us most Wednesdays."
   }
  ],
  "PersonRelationships": [
@@ -266,6 +273,24 @@
    "Key": "g2-rel-9",
    "PersonID": "g2-p-erich",
    "RelatedPersonID": "g2-p-christie",
+   "RelationshipType": "Child"
+  },
+  {
+   "Key": "g2-rel-oscar",
+   "PersonID": "h-p-dana",
+   "RelatedPersonID": "g2-p-oscar",
+   "RelationshipType": "Child"
+  },
+  {
+   "Key": "g2-rel-m1",
+   "PersonID": "p-morgan",
+   "RelatedPersonID": "p-elliott",
+   "RelationshipType": "Child"
+  },
+  {
+   "Key": "g2-rel-m2",
+   "PersonID": "p-morgan",
+   "RelatedPersonID": "p-newt",
    "RelationshipType": "Child"
   }
  ],
@@ -608,6 +633,16 @@
    "BrandID": "g6-brand-seat",
    "ModelNumber": "LB-300B",
    "ProductType": "Baby gear"
+  },
+  {
+   "Key": "g3-prod-drill",
+   "Name": "Ghostly Tools 18 volt drill",
+   "BrandID": "g3-brand-sonicdrive",
+   "ModelNumber": "GT-18V",
+   "PurchaseType": "One-time",
+   "Status": "Purchased",
+   "ProductType": "Tool",
+   "ExpectedLifeYears": 10
   }
  ],
  "Rooms": [
@@ -619,7 +654,8 @@
    "Floor": "2",
    "WidthFeet": 13,
    "LengthFeet": 14.5,
-   "LastPhotoDate": "today-4m"
+   "LastPhotoDate": "today-4m",
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "g1-room-newt",
@@ -629,14 +665,18 @@
    "Floor": "2",
    "WidthFeet": 10,
    "LengthFeet": 11,
-   "UsedByPersonID": "p-newt"
+   "UsedByPersonID": "p-newt",
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "g1-room-bathup",
    "HomeID": "home-maple",
    "Name": "Upstairs bathroom",
    "RoomType": "Bathroom",
-   "Floor": "2"
+   "Floor": "2",
+   "WidthFeet": 7,
+   "LengthFeet": 9,
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "g1-room-bathdown",
@@ -646,7 +686,8 @@
    "Floor": "1",
    "WidthFeet": 5,
    "LengthFeet": 8,
-   "Notes": "The one we are changing for Mom."
+   "Notes": "The one we are changing for Mom.",
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "g1-room-dining",
@@ -656,7 +697,8 @@
    "Floor": "1",
    "WidthFeet": 11,
    "LengthFeet": 12.5,
-   "Notes": "Becomes Mom's room in spring."
+   "Notes": "Becomes Mom's room in spring.",
+   "CeilingHeightFeet": 8
   },
   {
    "Key": "g1-room-laundry",
@@ -823,6 +865,43 @@
  ],
  "Belongings": [
   {
+   "Key": "g6-b-vests",
+   "Name": "Life jackets, set of four",
+   "Category": "Sports and outdoor",
+   "HomeID": "home-maple",
+   "VehicleID": "g6-v-boat",
+   "Status": "Stored",
+   "Quantity": 4,
+   "Condition": "Good",
+   "LastTestedDate": "today-8m",
+   "HeldAs": "Owned",
+   "Notes": "One is a child size. Newt has nearly outgrown it."
+  },
+  {
+   "Key": "g6-b-flares",
+   "Name": "Hand flares, pack of three",
+   "Category": "Sports and outdoor",
+   "HomeID": "home-maple",
+   "VehicleID": "g6-v-boat",
+   "Status": "Stored",
+   "Quantity": 3,
+   "ExpirationDate": "today-1m",
+   "HeldAs": "Owned"
+  },
+  {
+   "Key": "g6-b-exting",
+   "Name": "Boat fire extinguisher",
+   "Category": "Sports and outdoor",
+   "HomeID": "home-maple",
+   "VehicleID": "g6-v-boat",
+   "Status": "Stored",
+   "Quantity": 1,
+   "ManufacturedDate": "2023-02",
+   "ExpirationDate": "2035-02",
+   "LastTestedDate": "today-8m",
+   "HeldAs": "Owned"
+  },
+  {
    "Key": "g1-b-furnace",
    "Name": "Furnace",
    "Category": "Home system",
@@ -886,7 +965,8 @@
    "Condition": "Poor",
    "Status": "In use",
    "Notes": "Leaks at the door, but only when it feels like it.",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "ReplacementCost": 720
   },
   {
    "Key": "g1-b-washer",
@@ -934,7 +1014,8 @@
    "ExpirationDate": "2029-05",
    "LastTestedDate": "today-31",
    "StaysWithHome": true,
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "ReplacementCost": 30
   },
   {
    "Key": "g1-b-smoke2",
@@ -946,7 +1027,8 @@
    "LastTestedDate": "today-31",
    "StaysWithHome": true,
    "Notes": "Chirps at 3 a.m. Nobody knows why 3.",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "ReplacementCost": 45
   },
   {
    "Key": "g1-b-roof",
@@ -987,7 +1069,8 @@
    "LosesValueHow": "Evenly",
    "UsefulLifeYears": 10,
    "CareNotes": "Jonesy side: lint roller daily",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "PhotoAttachmentID": "g3-at-sofa"
   },
   {
    "Key": "g3-b-tv",
@@ -1003,7 +1086,9 @@
    "HowIGotIt": "Bought new",
    "EstimatedValue": 260,
    "ValueAsOfDate": "today-1m",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "PhotoAttachmentID": "g3-at-tv",
+   "ReplacementCost": 450
   },
   {
    "Key": "g3-b-desk",
@@ -1021,7 +1106,9 @@
    "WidthInches": 54,
    "DepthInches": 28,
    "HeightInches": 30,
-   "WeightPounds": 140
+   "WeightPounds": 140,
+   "PhotoAttachmentID": "g3-at-desk",
+   "AssetID": "g3-asset-desk"
   },
   {
    "Key": "g3-b-mombed",
@@ -1111,7 +1198,10 @@
    "GotAtEstablishmentID": "est-acme",
    "LabelText": "T-014",
    "HowIGotIt": "Bought new",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "PhotoAttachmentID": "g3-at-drill",
+   "ProductID": "g3-prod-drill",
+   "ReplacementCost": 149
   },
   {
    "Key": "g3-b-sander",
@@ -1170,9 +1260,11 @@
    "PurchaseDate": "2020-06-11",
    "PurchasePrice": 219,
    "Status": "Stolen",
-   "StatusDate": "today-6m",
-   "Notes": "Taken from the library rack. The lock was still there, locked.",
-   "HomeID": "home-maple"
+   "StatusDate": "today-5m",
+   "Notes": "Gone from the garage. The lock was still there, locked.",
+   "HomeID": "home-maple",
+   "PhotoAttachmentID": "g3-at-bike",
+   "ReplacementCost": 420
   },
   {
    "Key": "g3-b-band",
@@ -1244,7 +1336,9 @@
    "Material": "Wool",
    "RoomID": "g1-room-main",
    "BrandID": "g3-brand-holmes",
-   "HomeID": "home-maple"
+   "HomeID": "home-maple",
+   "LosesValueHow": "Fast at first",
+   "UsefulLifeYears": 8
   },
   {
    "Key": "g3-b-sweater",
@@ -1347,6 +1441,64 @@
    "LenderPersonID": "p-tina",
    "Condition": "Good",
    "HomeID": "home-maple"
+  },
+  {
+   "Key": "g3-b-suit",
+   "Name": "Gray suit",
+   "Category": "Clothing",
+   "OwnerPersonID": "p-morgan",
+   "PurchaseDate": "2019-04",
+   "PurchasePrice": 210,
+   "Color": "Gray",
+   "Size": "40R",
+   "Material": "Wool",
+   "RoomID": "g1-room-main",
+   "HomeID": "home-maple",
+   "HowIGotIt": "Bought new"
+  },
+  {
+   "Key": "g3-b-jeans",
+   "Name": "Dark jeans",
+   "Category": "Clothing",
+   "OwnerPersonID": "p-rowan",
+   "PurchaseDate": "today-20m",
+   "PurchasePrice": 48,
+   "Color": "Blue",
+   "Size": "10",
+   "Material": "Cotton",
+   "RoomID": "g1-room-main",
+   "HomeID": "home-maple",
+   "HowIGotIt": "Bought new"
+  },
+  {
+   "Key": "g3-b-thermal",
+   "Name": "Thermal shirt, long sleeve",
+   "Category": "Clothing",
+   "OwnerPersonID": "p-rowan",
+   "PurchaseDate": "today-14m",
+   "PurchasePrice": 22,
+   "Color": "Gray",
+   "Size": "M",
+   "Material": "Synthetic",
+   "RoomID": "g1-room-main",
+   "HomeID": "home-maple",
+   "Quantity": 2,
+   "HowIGotIt": "Bought new"
+  },
+  {
+   "Key": "g3-b-sweater2",
+   "Name": "Other green sweater",
+   "Category": "Clothing",
+   "OwnerPersonID": "p-rowan",
+   "PurchaseDate": "2018-12",
+   "PurchasePrice": 35,
+   "Color": "Green",
+   "Size": "M",
+   "Material": "Wool",
+   "Condition": "Fair",
+   "RoomID": "g1-room-main",
+   "HomeID": "home-maple",
+   "HowIGotIt": "Gift"
   }
  ],
  "ElectricalCircuits": [
@@ -1678,6 +1830,70 @@
  ],
  "MaintenanceSchedules": [
   {
+   "Key": "g6-ms-boatoil",
+   "Name": "Outboard oil and filter",
+   "VehicleID": "g6-v-boat",
+   "ServiceType": "Oil change",
+   "IntervalHours": 100,
+   "IntervalMonths": 12,
+   "LastDoneEngineHours": 150,
+   "LastDoneDate": "today-14m",
+   "NextDueDate": "today-2m",
+   "DoneBy": "Me",
+   "EstimatedCost": 46,
+   "EstimateMinutes": 45,
+   "SourceName": "My manual",
+   "PageText": "Page 58",
+   "IsActive": true
+  },
+  {
+   "Key": "g6-ms-impeller",
+   "Name": "Water pump impeller",
+   "VehicleID": "g6-v-boat",
+   "ServiceType": "Impeller",
+   "IntervalHours": 300,
+   "IntervalMonths": 36,
+   "LastDoneEngineHours": 0,
+   "NextDueDate": "today+5m",
+   "DoneBy": "A pro",
+   "EstimatedCost": 180,
+   "SourceName": "My manual",
+   "PageText": "Page 61",
+   "IsActive": true,
+   "WhyText": "It moves the cooling water. When it fails, the engine cooks."
+  },
+  {
+   "Key": "g6-ms-bearings",
+   "Name": "Grease the wheel bearings",
+   "VehicleID": "g6-v-trailer",
+   "ServiceType": "Trailer bearings",
+   "IntervalMonths": 12,
+   "LastDoneDate": "today-9m",
+   "NextDueDate": "today+3m",
+   "DoneBy": "Me",
+   "EstimatedCost": 12,
+   "EstimateMinutes": 60,
+   "SourceName": "General guide",
+   "IsActive": true
+  },
+  {
+   "Key": "g6-ms-chain",
+   "Name": "Clean and oil the chain",
+   "VehicleID": "g6-v-bike",
+   "ServiceType": "Chain",
+   "IntervalMiles": 200,
+   "IntervalMonths": 3,
+   "LastDoneOdometer": 1105,
+   "LastDoneDate": "today-3m",
+   "NextDueDate": "today+2",
+   "NextDueOdometer": 1305,
+   "DoneBy": "Me",
+   "EstimatedCost": 4,
+   "EstimateMinutes": 15,
+   "SourceName": "General guide",
+   "IsActive": true
+  },
+  {
    "Key": "g1-ms-filter",
    "Name": "Change the furnace filter",
    "HomeID": "home-maple",
@@ -1862,6 +2078,33 @@
   }
  ],
  "MaintenanceLogs": [
+  {
+   "Key": "g6-ml-boat1",
+   "Description": "Outboard oil, filter and lower unit",
+   "DoneDate": "today-14m",
+   "VehicleID": "g6-v-boat",
+   "ServiceType": "Oil change",
+   "EngineHours": 150,
+   "Cost": 41.2,
+   "WorkType": "Upkeep",
+   "DoneByPersonID": "p-morgan",
+   "MinutesTaken": 70,
+   "MaintenanceScheduleID": "g6-ms-boatoil",
+   "StepsText": "Warm the engine on the hose for five minutes. The filter needs the band wrench, not the cup.",
+   "ToolsText": "Band wrench, 13 mm socket, drain pan"
+  },
+  {
+   "Key": "g6-ml-chain",
+   "Description": "Cleaned and oiled the chain",
+   "DoneDate": "today-3m",
+   "VehicleID": "g6-v-bike",
+   "ServiceType": "Chain",
+   "Odometer": 1105,
+   "WorkType": "Upkeep",
+   "DoneByPersonID": "p-rowan",
+   "MinutesTaken": 15,
+   "MaintenanceScheduleID": "g6-ms-chain"
+  },
   {
    "Key": "g1-ml-furnace",
    "Description": "Furnace checkup and new flame sensor",
@@ -2169,6 +2412,37 @@
    "StartDate": "today-9m",
    "EndDate": "today+3m",
    "CoveredText": "Labor"
+  },
+  {
+   "Key": "g3-w-tv",
+   "Name": "Television, maker's year",
+   "WarrantyType": "Maker's warranty",
+   "BelongingID": "g3-b-tv",
+   "StartDate": "today-13m",
+   "EndDate": "today-1m",
+   "CoveredText": "Parts and labor",
+   "NotCoveredText": "Cracked screens"
+  },
+  {
+   "Key": "g3-w-tvcard",
+   "Name": "Television, the card's extra year",
+   "WarrantyType": "Card protection",
+   "BelongingID": "g3-b-tv",
+   "CardPerkID": "d1-perk-warranty",
+   "StartDate": "today-1m",
+   "EndDate": "today+11m",
+   "CoveredText": "The same faults the maker covered",
+   "KeepValidText": "Keep the receipt and the maker's warranty page",
+   "HowToClaim": "Call the number on the back of the card. Send the receipt and a repair estimate."
+  },
+  {
+   "Key": "g3-w-washer",
+   "Name": "Washing machine motor, 10 years",
+   "WarrantyType": "Maker's warranty",
+   "BelongingID": "g1-b-washer",
+   "StartDate": "2019-07-05",
+   "EndDate": "2029-07-05",
+   "CoveredText": "The motor only, not labor"
   }
  ],
  "Projects": [
@@ -2808,6 +3082,128 @@
    "Name": "K-9, porch step, age 5",
    "DocumentType": "Photo",
    "DocumentDate": "2026-02-14"
+  },
+  {
+   "Key": "g3-at-tv",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-tv",
+   "FileName": "living-room-tv.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "today-13m",
+   "Name": "Television on its stand"
+  },
+  {
+   "Key": "g3-at-tvrec",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-tv",
+   "FileName": "tv-receipt.pdf",
+   "MediaType": "application/pdf",
+   "DocumentType": "Receipt",
+   "DocumentDate": "today-13m",
+   "Name": "Television receipt",
+   "AmountShown": 429.99
+  },
+  {
+   "Key": "g3-at-tvplate",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-tv",
+   "FileName": "tv-serial-plate.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "today-13m",
+   "Name": "Television serial number plate"
+  },
+  {
+   "Key": "g3-at-sofa",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-sofa",
+   "FileName": "sofa-before-jonesy.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "2020-02-15",
+   "Name": "Gray sofa, before Jonesy"
+  },
+  {
+   "Key": "g3-at-fridge",
+   "EntityType": "Belongings",
+   "EntityKey": "g1-b-fridge",
+   "FileName": "fridge-receipt.pdf",
+   "MediaType": "application/pdf",
+   "DocumentType": "Receipt",
+   "DocumentDate": "2021-11-26",
+   "Name": "Refrigerator receipt",
+   "AmountShown": 1849
+  },
+  {
+   "Key": "g3-at-bike",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-bike",
+   "FileName": "elliott-first-ride.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "2020-06-11",
+   "Name": "Elliott's first ride on the bike"
+  },
+  {
+   "Key": "g3-at-bikeplate",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-bike",
+   "FileName": "bike-serial-plate.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "2020-06-11",
+   "Name": "Bike serial number, under the pedals"
+  },
+  {
+   "Key": "g3-at-drill",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-drill",
+   "FileName": "drill-day-it-left.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "today-52",
+   "Name": "Cordless drill, the day Gart took it"
+  },
+  {
+   "Key": "g3-at-desk",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-desk",
+   "FileName": "dads-desk.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "today-6m",
+   "Name": "Dad's desk, drawer open to show the buzzer"
+  },
+  {
+   "Key": "g3-at-bin4",
+   "EntityType": "StorageLocations",
+   "EntityKey": "g3-loc-bin4",
+   "FileName": "bin-4-open.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "today-1m",
+   "Name": "Bin 4 with the lid off"
+  },
+  {
+   "Key": "g3-at-lights1",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-lights",
+   "FileName": "lights-timer.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "today-1m",
+   "Name": "Light timer and the porch outlet"
+  },
+  {
+   "Key": "g3-at-lights2",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-lights",
+   "FileName": "lights-corner-clip.jpg",
+   "MediaType": "image/jpeg",
+   "DocumentType": "Photo",
+   "DocumentDate": "today-1m",
+   "Name": "How the corner clip sits"
   }
  ],
  "Problems": [
@@ -3353,6 +3749,24 @@
  ],
  "UtilityAccounts": [
   {
+   "Key": "g4-ua-mom-gas",
+   "HomeID": "home-agatha",
+   "UtilityType": "Gas",
+   "ProviderOrganizationID": "g1-org-gas",
+   "IsActive": true,
+   "PaidBy": "Family member",
+   "HolderPersonID": "p-agatha"
+  },
+  {
+   "Key": "g4-ua-mom-phone",
+   "HomeID": "home-agatha",
+   "UtilityType": "Phone",
+   "IsActive": true,
+   "PaidBy": "Family member",
+   "HolderPersonID": "p-agatha",
+   "Notes": "The landline. She wants to keep the number."
+  },
+  {
    "Key": "g1-ua-electric",
    "HomeID": "home-maple",
    "UtilityType": "Electric",
@@ -3860,7 +4274,7 @@
    "Title": "Sold to us",
    "EventDate": "2019-06-14",
    "PersonID": "p-rowan",
-   "SalePrice": 189000,
+   "SalePrice": 178700,
    "SourceName": "Closing papers",
    "HowSure": "Sure"
   },
@@ -3909,8 +4323,8 @@
    "Key": "g1-ri-2",
    "RoomPlanID": "g1-rp-dining",
    "Label": "Her blue chair",
-   "XFeet": 8,
-   "YFeet": 9,
+   "XFeet": 6.5,
+   "YFeet": 8.5,
    "BelongingID": "g3-b-bluechair",
    "RotationDegrees": 315
   },
@@ -3918,7 +4332,7 @@
    "Key": "g1-ri-3",
    "RoomPlanID": "g1-rp-dining",
    "Label": "Door to the hall",
-   "XFeet": 10,
+   "XFeet": 8,
    "YFeet": 0,
    "ItemType": "Door",
    "WidthInches": 32,
@@ -3953,6 +4367,39 @@
   }
  ],
  "CheckAnswers": [
+  {
+   "Key": "g4-ca-3",
+   "CheckText": "Can the rent go up during the first lease?",
+   "Weight": 3,
+   "Status": "Unclear",
+   "HomeTourID": "g4-ht-1",
+   "AskedDate": "today-6",
+   "AnswerText": "No, not for twelve months",
+   "AnsweredByText": "Leasing office, out loud",
+   "IsInWriting": false,
+   "SortOrder": 3
+  },
+  {
+   "Key": "g4-ca-4",
+   "CheckText": "What was the highest electric bill last winter?",
+   "Weight": 2,
+   "Status": "Good",
+   "HomeTourID": "g4-ht-1",
+   "AskedDate": "today-6",
+   "AnswerText": "62 dollars in January",
+   "AnsweredByText": "Leasing office, by email",
+   "IsInWriting": true,
+   "SortOrder": 4
+  },
+  {
+   "Key": "g4-ca-5",
+   "CheckText": "Who fixes the heat at night, and how fast?",
+   "Weight": 3,
+   "Status": "Not checked",
+   "HomeTourID": "g4-ht-1",
+   "IsInWriting": false,
+   "SortOrder": 5
+  },
   {
    "Key": "g1-ca-1",
    "CheckText": "Pipes on outside walls are wrapped",
@@ -4549,6 +4996,62 @@
    "DoneAt": "today-5 11:00",
    "Status": "Done",
    "MinutesSpent": 35
+  },
+  {
+   "Key": "g2-cc-bed2",
+   "ChoreID": "g2-ch-bed",
+   "PersonID": "p-newt",
+   "DoneAt": "today-2 07:32",
+   "PointsEarned": 5
+  },
+  {
+   "Key": "g2-cc-bed3",
+   "ChoreID": "g2-ch-bed",
+   "PersonID": "p-newt",
+   "DoneAt": "today-3 07:33",
+   "PointsEarned": 5
+  },
+  {
+   "Key": "g2-cc-bed4",
+   "ChoreID": "g2-ch-bed",
+   "PersonID": "p-newt",
+   "DoneAt": "today-4 07:34",
+   "PointsEarned": 5
+  },
+  {
+   "Key": "g2-cc-bed5",
+   "ChoreID": "g2-ch-bed",
+   "PersonID": "p-newt",
+   "DoneAt": "today-5 07:35",
+   "PointsEarned": 5
+  },
+  {
+   "Key": "g2-cc-bed6",
+   "ChoreID": "g2-ch-bed",
+   "PersonID": "p-newt",
+   "DoneAt": "today-6 07:36",
+   "PointsEarned": 5
+  },
+  {
+   "Key": "g2-cc-bed7",
+   "ChoreID": "g2-ch-bed",
+   "PersonID": "p-newt",
+   "DoneAt": "today-7 07:37",
+   "PointsEarned": 5
+  },
+  {
+   "Key": "g2-cc-lit4",
+   "ChoreID": "g2-ch-litter",
+   "PersonID": "p-elliott",
+   "DoneAt": "today-4 20:00",
+   "PointsEarned": 10
+  },
+  {
+   "Key": "g2-cc-lit6",
+   "ChoreID": "g2-ch-litter",
+   "PersonID": "p-elliott",
+   "DoneAt": "today-6 20:00",
+   "PointsEarned": 10
   }
  ],
  "AllowancePlans": [
@@ -4738,6 +5241,33 @@
    "Area": "First",
    "ReachedDate": "2011-06-11",
    "KeepsakeBelongingID": "g3-b-band"
+  },
+  {
+   "Key": "g2-cm-o1",
+   "PersonID": "g2-p-oscar",
+   "Milestone": "Rolls from tummy to back",
+   "Area": "Movement",
+   "ReachedDate": "today-2m",
+   "AgeMonths": 5,
+   "ExpectedByMonths": 6
+  },
+  {
+   "Key": "g2-cm-o2",
+   "PersonID": "g2-p-oscar",
+   "Milestone": "Laughs",
+   "Area": "Social",
+   "ReachedDate": "today-3m",
+   "AgeMonths": 4,
+   "ExpectedByMonths": 6,
+   "Notes": "At the vacuum."
+  },
+  {
+   "Key": "g2-cm-o3",
+   "PersonID": "g2-p-oscar",
+   "Milestone": "Blows raspberries",
+   "Area": "Language",
+   "IsNotYet": true,
+   "ExpectedByMonths": 6
   }
  ],
  "BabyLogs": [
@@ -4786,6 +5316,196 @@
    "LogType": "Temperature",
    "StartedAt": "2017-02-20T21:00:00",
    "TemperatureF": 98.9
+  },
+  {
+   "Key": "g2-bl-o1",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Nursing",
+   "StartedAt": "today-1 07:10",
+   "EndedAt": "today-1 07:32",
+   "MilkType": "Breast milk",
+   "Side": "Left",
+   "LeftMinutes": 22,
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o2",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Diaper",
+   "StartedAt": "today-1 08:05",
+   "DiaperType": "Wet",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o3",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Sleep",
+   "StartedAt": "today-1 09:15",
+   "EndedAt": "today-1 10:40",
+   "SleepPlace": "Crib",
+   "ByPersonID": "p-rowan"
+  },
+  {
+   "Key": "g2-bl-o4",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Bottle",
+   "StartedAt": "today-1 11:00",
+   "AmountOunces": 6,
+   "MilkType": "Breast milk",
+   "ByPersonID": "p-rowan"
+  },
+  {
+   "Key": "g2-bl-o5",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Solid food",
+   "StartedAt": "today-1 11:30",
+   "FoodText": "Two spoons of squash. Wore the rest.",
+   "ByPersonID": "p-newt"
+  },
+  {
+   "Key": "g2-bl-o6",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Diaper",
+   "StartedAt": "today-1 12:10",
+   "DiaperType": "Both",
+   "StoolText": "Normal, orange. See squash.",
+   "ByPersonID": "p-morgan"
+  },
+  {
+   "Key": "g2-bl-o7",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Sleep",
+   "StartedAt": "today-1 13:00",
+   "EndedAt": "today-1 14:50",
+   "SleepPlace": "Crib",
+   "ByPersonID": "p-rowan"
+  },
+  {
+   "Key": "g2-bl-o8",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Bottle",
+   "StartedAt": "today-1 15:05",
+   "AmountOunces": 5.5,
+   "MilkType": "Breast milk",
+   "ByPersonID": "p-rowan"
+  },
+  {
+   "Key": "g2-bl-o9",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Diaper",
+   "StartedAt": "today-1 16:00",
+   "DiaperType": "Wet",
+   "ByPersonID": "p-rowan"
+  },
+  {
+   "Key": "g2-bl-o10",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Temperature",
+   "StartedAt": "today-1 17:40",
+   "TemperatureF": 100.9,
+   "ByPersonID": "h-p-dana",
+   "Notes": "Fussy after his shots."
+  },
+  {
+   "Key": "g2-bl-o11",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Medicine",
+   "StartedAt": "today-1 17:50",
+   "Notes": "Acetaminophen, the amount his doctor wrote down",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o12",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Nursing",
+   "StartedAt": "today-1 18:30",
+   "EndedAt": "today-1 18:55",
+   "MilkType": "Breast milk",
+   "Side": "Right",
+   "RightMinutes": 25,
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o13",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Sleep",
+   "StartedAt": "today-1 19:20",
+   "EndedAt": "today 00:10",
+   "SleepPlace": "Crib",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o14",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Nursing",
+   "StartedAt": "today 00:15",
+   "EndedAt": "today 00:35",
+   "MilkType": "Breast milk",
+   "Side": "Left",
+   "LeftMinutes": 20,
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o15",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Diaper",
+   "StartedAt": "today 00:40",
+   "DiaperType": "Wet",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o16",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Nursing",
+   "StartedAt": "today-2 07:00",
+   "EndedAt": "today-2 07:25",
+   "MilkType": "Breast milk",
+   "Side": "Right",
+   "RightMinutes": 25,
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o17",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Bottle",
+   "StartedAt": "today-2 11:15",
+   "AmountOunces": 6,
+   "MilkType": "Breast milk",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o18",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Diaper",
+   "StartedAt": "today-2 12:00",
+   "DiaperType": "Both",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o19",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Sleep",
+   "StartedAt": "today-2 13:10",
+   "EndedAt": "today-2 15:00",
+   "SleepPlace": "Crib",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o20",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Bottle",
+   "StartedAt": "today-2 16:00",
+   "AmountOunces": 6.5,
+   "MilkType": "Formula",
+   "ByPersonID": "h-p-dana"
+  },
+  {
+   "Key": "g2-bl-o21",
+   "PersonID": "g2-p-oscar",
+   "LogType": "Diaper",
+   "StartedAt": "today-2 17:00",
+   "DiaperType": "Wet",
+   "ByPersonID": "h-p-dana"
   }
  ],
  "MilkStash": [
@@ -4808,6 +5528,22 @@
    "UseByDate": "2017-08-13",
    "Status": "Donated",
    "UsedAt": "2017-07-30T10:00:00"
+  },
+  {
+   "Key": "g2-mk-o1",
+   "PersonID": "g2-p-oscar",
+   "PumpedAt": "today-1 21:00",
+   "AmountOunces": 5,
+   "StoredIn": "Fridge",
+   "UseByDate": "today+3"
+  },
+  {
+   "Key": "g2-mk-o2",
+   "PersonID": "g2-p-oscar",
+   "PumpedAt": "today-20 21:00",
+   "AmountOunces": 4.5,
+   "StoredIn": "Freezer",
+   "UseByDate": "today+160"
   }
  ],
  "ChildCareProviders": [
@@ -5260,8 +5996,8 @@
    "CustodyScheduleID": "g2-cu-christie",
    "AskedByPersonID": "p-tina",
    "AskedDate": "today-20",
-   "GiveUpFromDate": "today+15",
-   "GiveUpUntilDate": "today+16",
+   "GiveUpFromDate": "today+22",
+   "GiveUpUntilDate": "today+23",
    "TakeFromDate": "today+8",
    "TakeUntilDate": "today+8",
    "ReasonText": "Sleepover at our house",
@@ -5551,6 +6287,12 @@
    "TraditionID": "g2-tr-dad",
    "ItemText": "Buzzers under the chairs",
    "PersonID": "p-rowan"
+  },
+  {
+   "Key": "g2-ti-5",
+   "TraditionID": "g2-tr-marathon",
+   "ItemText": "Peanut brittle from the shop by the depot",
+   "PersonID": "p-bemis"
   }
  ],
  "FamilyKeepsakes": [
@@ -5643,6 +6385,54 @@
    "OralHistoryID": "g2-oh-mom",
    "StartSeconds": 74,
    "SortOrder": 1
+  },
+  {
+   "Key": "g2-ia-90",
+   "FamilyKeepsakeID": "g2-fk-2",
+   "QuestionKey": "favorite-food",
+   "QuestionText": "What is your favorite food?",
+   "AnswerText": "Pancakes. Cold ones.",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g2-ia-80",
+   "FamilyKeepsakeID": "g2-fk-3",
+   "QuestionKey": "favorite-food",
+   "QuestionText": "What is your favorite food?",
+   "AnswerText": "Noodles.",
+   "SortOrder": 3
+  },
+  {
+   "Key": "g2-ia-91",
+   "FamilyKeepsakeID": "g2-fk-2",
+   "QuestionKey": "best-friend",
+   "QuestionText": "Who is your best friend?",
+   "AnswerText": "Christie and Casey. Casey is a doll but it counts.",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g2-ia-81",
+   "FamilyKeepsakeID": "g2-fk-3",
+   "QuestionKey": "best-friend",
+   "QuestionText": "Who is your best friend?",
+   "AnswerText": "Casey.",
+   "SortOrder": 4
+  },
+  {
+   "Key": "g2-ia-92",
+   "FamilyKeepsakeID": "g2-fk-2",
+   "QuestionKey": "grown-ups",
+   "QuestionText": "What do grown-ups do all day?",
+   "AnswerText": "Look for their glasses.",
+   "SortOrder": 5
+  },
+  {
+   "Key": "g2-ia-82",
+   "FamilyKeepsakeID": "g2-fk-3",
+   "QuestionKey": "grown-ups",
+   "QuestionText": "What do grown-ups do all day?",
+   "AnswerText": "Email.",
+   "SortOrder": 5
   }
  ],
  "OralHistories": [
@@ -6085,7 +6875,8 @@
    "ParentID": "g3-loc-shelf",
    "RoomID": "room-basement",
    "LabelText": "B-04",
-   "ContentsText": "Fog machine, rubber bats, one real-looking hand"
+   "ContentsText": "Fog machine, rubber bats, one real-looking hand",
+   "PhotoAttachmentID": "g3-at-bin4"
   },
   {
    "Key": "g3-loc-bin7",
@@ -6188,6 +6979,51 @@
    "DryHow": "Tumble high",
    "WashAfterWears": 1,
    "Warmth": 2
+  },
+  {
+   "Key": "g3-cd-suit",
+   "BelongingID": "g3-b-suit",
+   "ClothingType": "Formal",
+   "Warmth": 3,
+   "DressLevel": "Formal",
+   "FitsNow": "Too small",
+   "WashHow": "Dry clean only",
+   "IronHow": "Steam only"
+  },
+  {
+   "Key": "g3-cd-jeans",
+   "BelongingID": "g3-b-jeans",
+   "ClothingType": "Bottom",
+   "Warmth": 2,
+   "DressLevel": "Casual",
+   "FitsNow": "Yes",
+   "WashHow": "Machine cold",
+   "DryHow": "Tumble low",
+   "WashAfterWears": 5
+  },
+  {
+   "Key": "g3-cd-thermal",
+   "BelongingID": "g3-b-thermal",
+   "ClothingType": "Top",
+   "WearSummer": false,
+   "Warmth": 4,
+   "DressLevel": "Casual",
+   "FitsNow": "Yes",
+   "WashHow": "Machine warm",
+   "DryHow": "Tumble low",
+   "WashAfterWears": 1
+  },
+  {
+   "Key": "g3-cd-sweater2",
+   "BelongingID": "g3-b-sweater2",
+   "ClothingType": "Top",
+   "WearSummer": false,
+   "Warmth": 3,
+   "DressLevel": "Casual",
+   "FitsNow": "Yes",
+   "WashHow": "Hand wash",
+   "DryHow": "Lay flat",
+   "CareState": "Needs mending"
   }
  ],
  "Outfits": [
@@ -6209,6 +7045,15 @@
    "LowTemperatureF": 0,
    "HighTemperatureF": 40,
    "Rating": 5
+  },
+  {
+   "Key": "g3-of-cold",
+   "Name": "Cold weekend, nobody to impress",
+   "Occasion": "Casual",
+   "PersonID": "p-rowan",
+   "LowTemperatureF": 0,
+   "HighTemperatureF": 40,
+   "Rating": 4
   }
  ],
  "RecordLinks": [
@@ -6234,6 +7079,30 @@
    "FromEntityKey": "g3-b-coat",
    "ToEntityType": "Outfits",
    "ToEntityKey": "g3-of-party",
+   "RelationType": "Part of"
+  },
+  {
+   "Key": "g3-rl-4",
+   "FromEntityType": "Belongings",
+   "FromEntityKey": "g3-b-jeans",
+   "ToEntityType": "Outfits",
+   "ToEntityKey": "g3-of-cold",
+   "RelationType": "Part of"
+  },
+  {
+   "Key": "g3-rl-5",
+   "FromEntityType": "Belongings",
+   "FromEntityKey": "g3-b-thermal",
+   "ToEntityType": "Outfits",
+   "ToEntityKey": "g3-of-cold",
+   "RelationType": "Part of"
+  },
+  {
+   "Key": "g3-rl-6",
+   "FromEntityType": "Belongings",
+   "FromEntityKey": "g3-b-sweater",
+   "ToEntityType": "Outfits",
+   "ToEntityKey": "g3-of-cold",
    "RelationType": "Part of"
   }
  ],
@@ -6272,9 +7141,103 @@
    "Key": "g3-cw-6",
    "BelongingID": "g3-b-boots",
    "WornDate": "today-3"
+  },
+  {
+   "Key": "g3-cw-7",
+   "BelongingID": "g3-b-coat",
+   "WornDate": "today-15"
+  },
+  {
+   "Key": "g3-cw-8",
+   "BelongingID": "g3-b-coat",
+   "WornDate": "today-22"
+  },
+  {
+   "Key": "g3-cw-9",
+   "BelongingID": "g3-b-coat",
+   "WornDate": "today-29"
+  },
+  {
+   "Key": "g3-cw-10",
+   "BelongingID": "g3-b-coat",
+   "WornDate": "today-10m"
+  },
+  {
+   "Key": "g3-cw-11",
+   "BelongingID": "g3-b-sweater",
+   "WornDate": "today-3"
+  },
+  {
+   "Key": "g3-cw-12",
+   "BelongingID": "g3-b-scrubs",
+   "WornDate": "today-1"
+  },
+  {
+   "Key": "g3-cw-13",
+   "BelongingID": "g3-b-scrubs",
+   "WornDate": "today-2"
+  },
+  {
+   "Key": "g3-cw-14",
+   "BelongingID": "g3-b-scrubs",
+   "WornDate": "today-4"
+  },
+  {
+   "Key": "g3-cw-15",
+   "BelongingID": "g3-b-scrubs",
+   "WornDate": "today-8"
+  },
+  {
+   "Key": "g3-cw-16",
+   "BelongingID": "g3-b-jeans",
+   "WornDate": "today-2",
+   "OutfitID": "g3-of-cold"
+  },
+  {
+   "Key": "g3-cw-17",
+   "BelongingID": "g3-b-jeans",
+   "WornDate": "today-9"
+  },
+  {
+   "Key": "g3-cw-18",
+   "BelongingID": "g3-b-jeans",
+   "WornDate": "today-16"
+  },
+  {
+   "Key": "g3-cw-19",
+   "BelongingID": "g3-b-thermal",
+   "WornDate": "today-2",
+   "OutfitID": "g3-of-cold"
+  },
+  {
+   "Key": "g3-cw-20",
+   "BelongingID": "g3-b-suit",
+   "WornDate": "today-26m",
+   "Notes": "Dad's service."
+  },
+  {
+   "Key": "g3-cw-21",
+   "BelongingID": "g3-b-sweater2",
+   "WornDate": "today-15m"
+  },
+  {
+   "Key": "g3-cw-22",
+   "BelongingID": "g3-b-tee",
+   "WornDate": "today-13m"
   }
  ],
  "StorageUnits": [
+  {
+   "Key": "g4-su-deal",
+   "UnitLabel": "First month 1 dollar, on Route 20",
+   "SizeText": "10 x 10 feet",
+   "MonthlyCost": 149,
+   "InsuranceMonthly": 14,
+   "MoveID": "g4-move-mom",
+   "HasClimateControl": true,
+   "StartDate": "today+4m",
+   "Notes": "Admin fee 29 on day one."
+  },
   {
    "Key": "g3-su-area51",
    "OrganizationID": "g3-org-area51",
@@ -6282,13 +7245,15 @@
    "UnitLabel": "Unit 214",
    "SizeText": "5 x 10 feet",
    "HasClimateControl": true,
-   "MonthlyCost": 74,
+   "MonthlyCost": 62,
    "InsuranceMonthly": 11,
    "StartDate": "2024-07-01",
    "EndDate": "today-3m",
    "WhoHasKeyText": "Rowan, and a spare with Mom",
    "HowToLeaveText": "Ten days notice in writing, sweep it, take the lock",
-   "Notes": "Dad's movie posters. We paid 1,900 dollars to store 600 dollars of paper."
+   "Notes": "Dad's movie posters. We paid more than 2,000 dollars to store 600 dollars of paper.",
+   "PriceChangeDate": "2025-09-01",
+   "NewMonthlyCost": 74
   },
   {
    "Key": "g3-su-mom",
@@ -6395,7 +7360,8 @@
    "LentDate": "today-52",
    "DueBackDate": "today-10",
    "LastAskedDate": "today-6",
-   "ConditionOut": "Good, two batteries"
+   "ConditionOut": "Good, two batteries",
+   "OutAttachmentID": "g3-at-drill"
   },
   {
    "Key": "g3-lo-key",
@@ -6556,6 +7522,49 @@
    "Price": 1595,
    "PriceType": "Rent",
    "SeenDate": "today-16"
+  },
+  {
+   "Key": "g3-cp-4",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-fog",
+   "Description": "400 watt fog machine, works",
+   "Price": 30,
+   "PriceType": "Asking",
+   "SeenDate": "today-6",
+   "SourceName": "Neighborhood page",
+   "IsGoodMatch": true
+  },
+  {
+   "Key": "g3-cp-5",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-fog",
+   "Description": "Same model with a half bottle of fluid",
+   "Price": 25,
+   "PriceType": "Sold",
+   "SeenDate": "today-6",
+   "SourceName": "Neighborhood page",
+   "IsGoodMatch": true
+  },
+  {
+   "Key": "g3-cp-6",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-fog",
+   "Description": "Same size, no remote",
+   "Price": 18,
+   "PriceType": "Sold",
+   "SeenDate": "today-5",
+   "SourceName": "Auction site",
+   "IsGoodMatch": true
+  },
+  {
+   "Key": "g3-cp-7",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-fog",
+   "Description": "Stage fogger, 1,500 watts",
+   "Price": 160,
+   "PriceType": "Asking",
+   "SeenDate": "today-5",
+   "IsGoodMatch": false
   }
  ],
  "RepairDecisions": [
@@ -6608,6 +7617,33 @@
  ],
  "Moves": [
   {
+   "Key": "g4-move-owen",
+   "Name": "Uncle Owen's desk, from Arizona",
+   "MoveType": "Long distance",
+   "ToHomeID": "home-maple",
+   "HowMoving": "Movers",
+   "MoverShipmentNumber": "Ends in 1138",
+   "MoverCoverage": "Basic (60 cents a pound)",
+   "DeliveredDate": "today-40",
+   "MoveInDate": "today-40",
+   "ClaimByDate": "today+8m",
+   "ClaimStatus": "Gathering proof",
+   "Status": "Done",
+   "Notes": "The desk made it. Most of the desk."
+  },
+  {
+   "Key": "g4-move-abroad",
+   "Name": "A year in Montréal, someday",
+   "MoveType": "To another country",
+   "DestinationCountryKey": "country:CA",
+   "FromHomeID": "home-maple",
+   "ReasonText": "Morgan could work there for a year. Elliott has opinions.",
+   "MoveOutDate": "today+18m",
+   "HowMoving": "Shipping",
+   "EmployerPays": "Part",
+   "Status": "On hold"
+  },
+  {
    "Key": "g4-move-mom",
    "Name": "Mom's move to Maple Street",
    "FromHomeID": "home-agatha",
@@ -6657,6 +7693,29 @@
   }
  ],
  "PlannedCosts": [
+  {
+   "Key": "g4-pc-10",
+   "HomeOfferID": "g4-ho-4",
+   "CostType": "Agent commission",
+   "Description": "Our agent, 3 percent as agreed",
+   "PlannedAmount": 5580,
+   "PaidBy": "Seller"
+  },
+  {
+   "Key": "g4-pc-11",
+   "HomeOfferID": "g4-ho-5",
+   "CostType": "Agent commission",
+   "Description": "Our agent, 3 percent as agreed",
+   "PlannedAmount": 5400,
+   "PaidBy": "Seller"
+  },
+  {
+   "Key": "g4-pc-12",
+   "MoveID": "g4-move-owen",
+   "CostType": "Truck or movers",
+   "Description": "Desk and turntable, shipped",
+   "PlannedAmount": 640
+  },
   {
    "Key": "g4-pc-1",
    "MoveID": "g4-move-mom",
@@ -6797,6 +7856,39 @@
  ],
  "MovingBoxes": [
   {
+   "Key": "g4-mb-4",
+   "BoxNumber": 4,
+   "ToRoomName": "Dining room",
+   "RoomID": "g1-room-dining",
+   "Contents": "Dad's records. Do not bend, do not sort",
+   "IsFragile": true,
+   "WeightPounds": 44,
+   "PackedDate": "today-2",
+   "MoveID": "g4-move-mom",
+   "BoxSize": "Small",
+   "Status": "Packed",
+   "OwnerPersonID": "p-agatha"
+  },
+  {
+   "Key": "g4-mb-ow-1",
+   "BoxNumber": 1,
+   "Contents": "Desk, oak, wrapped",
+   "WeightPounds": 85,
+   "MoveID": "g4-move-owen",
+   "BoxSize": "Loose item",
+   "Status": "Arrived",
+   "ArrivedDamaged": true
+  },
+  {
+   "Key": "g4-mb-ow-2",
+   "BoxNumber": 2,
+   "Contents": "Turntable",
+   "WeightPounds": 14,
+   "MoveID": "g4-move-owen",
+   "BoxSize": "Medium",
+   "Status": "Missing"
+  },
+  {
    "Key": "g4-mb-1",
    "MoveID": "g4-move-mom",
    "BoxNumber": 1,
@@ -6917,7 +8009,8 @@
    "MinBedrooms": 1,
    "MoveByDate": "today+5m",
    "MoveID": "g4-move-mom",
-   "Notes": "Ground floor or an elevator. Within ten minutes of us."
+   "Notes": "Ground floor or an elevator. Within ten minutes of us.",
+   "DecisionID": "g4-de-mom"
   }
  ],
  "PlacesConsidered": [
@@ -6944,6 +8037,73 @@
   }
  ],
  "PropertyListings": [
+  {
+   "Key": "g4-pl-vine",
+   "ListingType": "For rent",
+   "Price": 1090,
+   "CurrencyCode": "USD",
+   "ListingURL": "https://vineduplex.example.com",
+   "Status": "Active",
+   "PetsAllowed": "Yes",
+   "AddressText": "Duplex on Vine Street, left side, Willoughby",
+   "Bedrooms": 2,
+   "Bathrooms": 1,
+   "SquareFeet": 840,
+   "TourAt": "today+9 10:00",
+   "MyRole": "Looking",
+   "HomeSearchID": "g4-hs-mom",
+   "PlacesConsideredID": "g4-co-1",
+   "MyStatus": "Tour set",
+   "PropertyType": "Townhouse",
+   "LaundryType": "Hookups",
+   "LeaseMonths": 12,
+   "SecurityDeposit": 1090,
+   "ApplicationFee": 40,
+   "UtilitiesMonthly": 215,
+   "ParkingMonthly": 0,
+   "CommuteMinutes": 6,
+   "SeenDate": "today-3",
+   "AgentName": "Sam Loomis",
+   "AgentPhone": "440-555-0137",
+   "AccessText": "One step"
+  },
+  {
+   "Key": "g4-pl-fairy",
+   "ListingType": "For rent",
+   "Price": 550,
+   "CurrencyCode": "USD",
+   "ListingURL": "https://dreamrentals.example.com/77",
+   "Status": "Active",
+   "AddressText": "Gingerbread Cottage, whole house, Willoughby",
+   "Bedrooms": 3,
+   "Bathrooms": 2,
+   "MyRole": "Looking",
+   "HomeSearchID": "g4-hs-mom",
+   "MyStatus": "Saved",
+   "PropertyType": "House",
+   "SecurityDeposit": 900,
+   "UtilitiesIncludedText": "Everything, dear",
+   "SeenDate": "today-2",
+   "ListedOnText": "A post in a neighborhood group",
+   "ScamCheckID": "g4-sk-fairy"
+  },
+  {
+   "Key": "g4-pl-moms",
+   "ListingType": "For sale",
+   "Price": 189000,
+   "CurrencyCode": "USD",
+   "Status": "Draft",
+   "AddressText": "Mom's house, if she decides to sell",
+   "Bedrooms": 3,
+   "Bathrooms": 1,
+   "MyRole": "Selling",
+   "HomeID": "home-agatha",
+   "MyStatus": "Saved",
+   "PropertyType": "House",
+   "YearBuilt": 1971,
+   "SeenDate": "today-20",
+   "Notes": "Two early offers from people she knows. Nothing is decided."
+  },
   {
    "Key": "g4-pl-senior",
    "ListingType": "For rent",
@@ -7040,6 +8200,37 @@
  ],
  "HomeTours": [
   {
+   "Key": "g4-ht-5",
+   "PropertyListingID": "g4-pl-senior",
+   "PlacesConsideredID": "g4-co-1",
+   "TourType": "Neighborhood visit",
+   "TouredAt": "today-4 17:20",
+   "TimeOfDay": "Evening rush",
+   "NoiseLevel": 4,
+   "NoiseText": "Traffic backs up at the light",
+   "LightLevel": 4,
+   "ParkingEase": 2,
+   "PhoneSignalBars": 4,
+   "FeltSafe": 4,
+   "Notes": "Nobody parks where they should."
+  },
+  {
+   "Key": "g4-ht-6",
+   "PropertyListingID": "g4-pl-moms",
+   "TourType": "Showing of my home",
+   "TouredAt": "today-8 14:00",
+   "FeedbackText": "Loves the kitchen. Asked if the den could be a nursery.",
+   "OverallRating": 4
+  },
+  {
+   "Key": "g4-ht-7",
+   "PropertyListingID": "g4-pl-moms",
+   "TourType": "Showing of my home",
+   "TouredAt": "today-5 11:30",
+   "FeedbackText": "Wants it as is, fast. Did not go down to the basement.",
+   "OverallRating": 3
+  },
+  {
    "Key": "g4-ht-1",
    "TouredAt": "today-6 11:00",
    "PropertyListingID": "g4-pl-senior",
@@ -7109,6 +8300,42 @@
   }
  ],
  "HomeOffers": [
+  {
+   "Key": "g4-ho-4",
+   "PropertyListingID": "g4-pl-moms",
+   "Direction": "They offered me",
+   "OtherSideName": "The young couple",
+   "OfferDate": "today-7",
+   "OfferPrice": 186000,
+   "EarnestMoney": 2000,
+   "FinancingType": "FHA",
+   "HasInspectionContingency": true,
+   "HasAppraisalContingency": true,
+   "HasFinancingContingency": true,
+   "HasSaleContingency": false,
+   "SellerCredit": 7500,
+   "ClosingDate": "today+5m",
+   "Status": "Countered",
+   "WireCheckedByPhone": false,
+   "Notes": "Want help with closing costs."
+  },
+  {
+   "Key": "g4-ho-5",
+   "PropertyListingID": "g4-pl-moms",
+   "Direction": "They offered me",
+   "OtherSideName": "A cash buyer",
+   "OfferDate": "today-4",
+   "OfferPrice": 180000,
+   "EarnestMoney": 5000,
+   "FinancingType": "Cash",
+   "HasInspectionContingency": false,
+   "HasAppraisalContingency": false,
+   "HasFinancingContingency": false,
+   "HasSaleContingency": false,
+   "ClosingDate": "today+4m",
+   "Status": "Countered",
+   "WireCheckedByPhone": false
+  },
   {
    "Key": "g4-ho-1",
    "PropertyListingID": "g4-pl-hill",
@@ -7303,6 +8530,24 @@
   }
  ],
  "Notes": [
+  {
+   "Key": "g5-nt-q1",
+   "EntityType": "Pets",
+   "EntityKey": "pet-jonesy",
+   "Name": "Ask the vet",
+   "Content": "Can the cleaning and the tooth be done on the same day?",
+   "NoteKind": "Question",
+   "NoteDate": "today-3"
+  },
+  {
+   "Key": "g5-nt-q2",
+   "EntityType": "Pets",
+   "EntityKey": "pet-jonesy",
+   "Name": "Ask the vet",
+   "Content": "He has lost over a pound this year. Is that the teeth, or something else?",
+   "NoteKind": "Question",
+   "NoteDate": "today-3"
+  },
   {
    "Key": "g4-no-q1",
    "EntityType": "PropertyListings",
@@ -7556,6 +8801,21 @@
  ],
  "PetCareSchedules": [
   {
+   "Key": "g5-ps-fish",
+   "PetID": "j-pet-tank",
+   "CareType": "Feed",
+   "Name": "Feed the fish",
+   "EveryDays": 1,
+   "TimesPerDay": 1,
+   "TimesText": "After breakfast",
+   "AmountText": "One small pinch",
+   "Instructions": "Only what they finish in two minutes. More food means more nitrate.",
+   "LastDoneAt": "today-1 08:10",
+   "NextDueDate": "today",
+   "ShowToSitters": true,
+   "IsActive": true
+  },
+  {
    "Key": "g5-ps-k9feed",
    "CareType": "Feed",
    "EveryDays": 1,
@@ -7640,6 +8900,16 @@
   }
  ],
  "PetCareLogs": [
+  {
+   "Key": "g5-pc-fish",
+   "PetCareScheduleID": "g5-ps-fish",
+   "PetID": "j-pet-tank",
+   "CareType": "Feed",
+   "DoneAt": "today-1 08:10",
+   "DoneByPersonID": "p-newt",
+   "Status": "Done",
+   "AmountText": "One small pinch"
+  },
   {
    "Key": "g5-pl-1",
    "PetCareScheduleID": "g5-ps-k9feed",
@@ -7761,6 +9031,43 @@
   }
  ],
  "PetWellbeingChecks": [
+  {
+   "Key": "g5-we-4",
+   "PetID": "pet-jonesy",
+   "CheckDate": "today-7",
+   "DayWas": "Good",
+   "Moving": 8,
+   "Appetite": 7,
+   "Drinking": 8,
+   "Comfort": 7,
+   "Cleanliness": 8,
+   "Happiness": 8
+  },
+  {
+   "Key": "g5-we-5",
+   "PetID": "pet-jonesy",
+   "CheckDate": "today-14",
+   "DayWas": "Bad",
+   "Moving": 7,
+   "Appetite": 3,
+   "Drinking": 6,
+   "Comfort": 3,
+   "Cleanliness": 7,
+   "Happiness": 4,
+   "Notes": "Day before the vet"
+  },
+  {
+   "Key": "g5-we-6",
+   "PetID": "pet-jonesy",
+   "CheckDate": "today-21",
+   "DayWas": "Good",
+   "Moving": 9,
+   "Appetite": 8,
+   "Drinking": 8,
+   "Comfort": 8,
+   "Cleanliness": 9,
+   "Happiness": 9
+  },
   {
    "Key": "g5-we-1",
    "PetID": "pet-jonesy",
@@ -8049,6 +9356,26 @@
  ],
  "PetAdoptions": [
   {
+   "Key": "g5-ad-binx",
+   "AnimalName": "Thackery",
+   "Species": "Cat",
+   "BreedText": "Black shorthair",
+   "AgeText": "Says 3, looks older",
+   "Sex": "Male",
+   "SizeText": "Medium",
+   "OrganizationID": "g5-org-rescue",
+   "FoundDate": "today-6",
+   "Fee": 90,
+   "GoodWithText": "Children, other cats, one very patient dog",
+   "HealthText": "Shots done, neutered",
+   "MeetAt": "today+6 11:00",
+   "YearlyCostEstimate": 900,
+   "IsEveryoneOkay": 0,
+   "HoursAlonePerDay": 5,
+   "Status": "Meeting",
+   "Notes": "Jonesy has not been told."
+  },
+  {
    "Key": "g5-ad-k9",
    "AnimalName": "K-9",
    "Species": "Dog",
@@ -8136,6 +9463,15 @@
  ],
  "HealthMeasurements": [
   {
+   "Key": "g6-hm-newt",
+   "PersonID": "p-newt",
+   "MeasurementType": "Height",
+   "Value": 53.5,
+   "Unit": "in",
+   "MeasuredAt": "today-2m",
+   "Situation": "At the clinic"
+  },
+  {
    "Key": "g5-hm-1",
    "PetID": "pet-k9",
    "MeasurementType": "Weight",
@@ -8166,6 +9502,114 @@
    "Value": 11.6,
    "Unit": "lb",
    "MeasuredAt": "today-15"
+  },
+  {
+   "Key": "g2-hm-1",
+   "PersonID": "p-newt",
+   "MeasurementType": "Height",
+   "Value": 46.6,
+   "Unit": "in",
+   "MeasuredAt": "today-1140 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-2",
+   "PersonID": "p-newt",
+   "MeasurementType": "Weight",
+   "Value": 45.2,
+   "Unit": "lb",
+   "MeasuredAt": "today-1140 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-3",
+   "PersonID": "p-newt",
+   "MeasurementType": "Height",
+   "Value": 49.1,
+   "Unit": "in",
+   "MeasuredAt": "today-780 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-4",
+   "PersonID": "p-newt",
+   "MeasurementType": "Weight",
+   "Value": 50.8,
+   "Unit": "lb",
+   "MeasuredAt": "today-780 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-5",
+   "PersonID": "p-newt",
+   "MeasurementType": "Height",
+   "Value": 51.4,
+   "Unit": "in",
+   "MeasuredAt": "today-420 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-6",
+   "PersonID": "p-newt",
+   "MeasurementType": "Weight",
+   "Value": 57.0,
+   "Unit": "lb",
+   "MeasuredAt": "today-420 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-8",
+   "PersonID": "p-elliott",
+   "MeasurementType": "Height",
+   "Value": 62.0,
+   "Unit": "in",
+   "MeasuredAt": "today-873 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-9",
+   "PersonID": "p-elliott",
+   "MeasurementType": "Weight",
+   "Value": 101,
+   "Unit": "lb",
+   "MeasuredAt": "today-873 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-10",
+   "PersonID": "p-elliott",
+   "MeasurementType": "Height",
+   "Value": 65.1,
+   "Unit": "in",
+   "MeasuredAt": "today-513 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-11",
+   "PersonID": "p-elliott",
+   "MeasurementType": "Weight",
+   "Value": 117,
+   "Unit": "lb",
+   "MeasuredAt": "today-513 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-12",
+   "PersonID": "p-elliott",
+   "MeasurementType": "Height",
+   "Value": 67.4,
+   "Unit": "in",
+   "MeasuredAt": "today-153 09:00",
+   "Situation": "At the clinic"
+  },
+  {
+   "Key": "g2-hm-13",
+   "PersonID": "p-elliott",
+   "MeasurementType": "Weight",
+   "Value": 130,
+   "Unit": "lb",
+   "MeasuredAt": "today-153 09:00",
+   "Situation": "At the clinic"
   }
  ],
  "VehicleMakes": [
@@ -8195,6 +9639,41 @@
   }
  ],
  "Vehicles": [
+  {
+   "Key": "g6-v-boat",
+   "Nickname": "The Orca II",
+   "ModelYear": 2008,
+   "MakeModelText": "16-foot aluminum fishing boat, 40 hp outboard",
+   "VehicleType": "Boat",
+   "FuelType": "Gasoline",
+   "Color": "Gray",
+   "PurchaseDate": "2023-05-20",
+   "PurchasePrice": 4800,
+   "HeldAs": "Own",
+   "Status": "Stored",
+   "OwnerPersonID": "p-morgan",
+   "HomeID": "home-maple",
+   "LengthFeet": 16,
+   "TankGallons": 6,
+   "SerialNumber": "Hull number ends 0708",
+   "TrailerVehicleID": "g6-v-trailer",
+   "PlateType": "None",
+   "Notes": "We did not need a bigger boat."
+  },
+  {
+   "Key": "g6-v-trailer",
+   "Nickname": "The Orca's trailer",
+   "ModelYear": 2008,
+   "MakeModelText": "Bunk trailer, one axle",
+   "VehicleType": "Trailer",
+   "FuelType": "None",
+   "PurchaseDate": "2023-05-20",
+   "HeldAs": "Own",
+   "Status": "Stored",
+   "OwnerPersonID": "p-morgan",
+   "HomeID": "home-maple",
+   "LengthFeet": 18
+  },
   {
    "Key": "g6-v-bike",
    "Nickname": "Rowan's bike",
@@ -8352,6 +9831,20 @@
  ],
  "OdometerReadings": [
   {
+   "Key": "g6-od-boat0",
+   "VehicleID": "g6-v-boat",
+   "ReadingDate": "today-8m",
+   "EngineHours": 208,
+   "Source": "You"
+  },
+  {
+   "Key": "g6-od-boat1",
+   "VehicleID": "g6-v-boat",
+   "ReadingDate": "today-70",
+   "EngineHours": 246.5,
+   "Source": "You"
+  },
+  {
    "Key": "g6-od-1",
    "VehicleID": "car-ecto",
    "ReadingDate": "2020-08-08",
@@ -8442,6 +9935,40 @@
   }
  ],
  "VehicleRegistrations": [
+  {
+   "Key": "g6-vr-boat",
+   "VehicleID": "g6-v-boat",
+   "RegistrationType": "Boat registration",
+   "StateKey": "state:US-OH",
+   "IssueDate": "2024-03-12",
+   "ExpirationDate": "today+67",
+   "Cost": 48,
+   "Status": "Current",
+   "RenewURL": "https://ohiodnr.gov",
+   "PapersKeptText": "Dry box under the seat"
+  },
+  {
+   "Key": "g6-vr-trailer",
+   "VehicleID": "g6-v-trailer",
+   "RegistrationType": "Trailer permit",
+   "StateKey": "state:US-OH",
+   "IssueDate": "today-11m",
+   "ExpirationDate": "today+21",
+   "Cost": 32,
+   "Status": "Current",
+   "IssuerOrganizationID": "g6-org-bmv",
+   "RenewURL": "https://www.bmv.ohio.gov"
+  },
+  {
+   "Key": "g6-vr-launch",
+   "VehicleID": "g6-v-boat",
+   "RegistrationType": "Launch or slip permit",
+   "IssueDate": "today-8m",
+   "ExpirationDate": "today-2m",
+   "Cost": 35,
+   "Status": "Expired",
+   "PapersKeptText": "Sticker on the trailer tongue"
+  },
   {
    "Key": "g6-vr-1",
    "VehicleID": "car-ecto",
@@ -8611,6 +10138,47 @@
  ],
  "TireChecks": [
   {
+   "Key": "g6-tc-5",
+   "TireSetID": "g6-ti-1",
+   "CheckedDate": "today-7m",
+   "Odometer": 66890,
+   "Position": "Front left",
+   "TreadThirtySeconds": 6,
+   "PressurePSI": 35,
+   "WearText": "Even"
+  },
+  {
+   "Key": "g6-tc-6",
+   "TireSetID": "g6-ti-1",
+   "CheckedDate": "today-7m",
+   "Odometer": 66890,
+   "Position": "Front right",
+   "TreadThirtySeconds": 6,
+   "PressurePSI": 35,
+   "WearText": "Even"
+  },
+  {
+   "Key": "g6-tc-7",
+   "TireSetID": "g6-ti-1",
+   "CheckedDate": "today-7m",
+   "Odometer": 66890,
+   "Position": "Rear left",
+   "TreadThirtySeconds": 6.5,
+   "PressurePSI": 33,
+   "WearText": "Even"
+  },
+  {
+   "Key": "g6-tc-8",
+   "TireSetID": "g6-ti-3",
+   "CheckedDate": "today-12",
+   "Odometer": 43198,
+   "Position": "All",
+   "TreadThirtySeconds": 9,
+   "PressurePSI": 30,
+   "WearText": "Even",
+   "Notes": "Plenty of tread. Small cracks in the sidewalls."
+  },
+  {
    "Key": "g6-tc-1",
    "TireSetID": "g6-ti-1",
    "Position": "Front left",
@@ -8709,6 +10277,17 @@
   }
  ],
  "VehicleStorageSeasons": [
+  {
+   "Key": "g6-ss-boat",
+   "VehicleID": "g6-v-boat",
+   "PutAwayDate": "today-70",
+   "WakeUpDate": "today+4m",
+   "Status": "Put away",
+   "WhereText": "Beside the garage, covered",
+   "HasFuelStabilizer": true,
+   "IsBatteryOnCharger": false,
+   "Notes": "Battery is on the shelf by the paint."
+  },
   {
    "Key": "g6-ss-1",
    "VehicleID": "car-christine",
@@ -8828,6 +10407,18 @@
  ],
  "Recalls": [
   {
+   "Key": "g6-re-gate",
+   "VehicleModelID": "g6-md-outback",
+   "RecallKind": "Vehicle",
+   "Source": "NHTSA",
+   "Component": "Rear gate supports",
+   "Summary": "Made-up notice: the rear gate supports on some 2018 to 2019 wagons may lose pressure and let the gate drop.",
+   "Hazard": "A falling gate can hurt someone.",
+   "IssuedDate": "today-9",
+   "FixText": "A dealer replaces both supports for free",
+   "URL": "https://www.nhtsa.gov/recalls"
+  },
+  {
    "Key": "g6-re-pump",
    "VehicleModelID": "g6-md-outback",
    "RecallKind": "Vehicle",
@@ -8847,9 +10438,46 @@
    "LotNumbers": "AR-0426-A",
    "IssuedDate": "today-4",
    "FixText": "Stop feeding, return for a refund"
+  },
+  {
+   "Key": "g3-re-drill",
+   "Component": "Battery pack",
+   "Summary": "Made-up notice: Ghostly Tools GT-18V battery packs can overheat while charging.",
+   "IssuedDate": "today-9",
+   "ProductID": "g3-prod-drill",
+   "Source": "Other",
+   "URL": "https://recalls.example.com/gt-18v",
+   "Hazard": "The battery can catch fire on the charger.",
+   "RecallKind": "Product",
+   "LotNumbers": "GT18-004000 to GT18-005500",
+   "SoldFromDate": "2020-01",
+   "SoldUntilDate": "2021-06",
+   "FixText": "Stop charging it. The maker sends a new battery for free.",
+   "ContactPhone": "800-555-0128"
+  },
+  {
+   "Key": "g3-re-fridge",
+   "Component": "Ice maker",
+   "Summary": "Made-up notice: some Frost Giant ice makers may leak onto the floor. Models FG-30 and FG-33 only.",
+   "IssuedDate": "today-4m",
+   "Source": "Other",
+   "URL": "https://recalls.example.com/fg-30",
+   "Hazard": "Slipping on a wet floor.",
+   "RecallKind": "Product",
+   "LotNumbers": "FG-30, FG-33",
+   "FixText": "The maker replaces the hose for free."
   }
  ],
  "RecallMatches": [
+  {
+   "Key": "g6-rm-gate",
+   "RecallID": "g6-re-gate",
+   "EntityType": "Vehicles",
+   "EntityKey": "car-ecto",
+   "MatchedOn": "Model",
+   "Confidence": "Possible",
+   "Status": "New"
+  },
   {
    "Key": "g6-rm-pump",
    "RecallID": "g6-re-pump",
@@ -8870,6 +10498,26 @@
    "Confidence": "Possible",
    "Status": "Checking",
    "CheckedDate": "today-2"
+  },
+  {
+   "Key": "g3-rm-drill",
+   "RecallID": "g3-re-drill",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-drill",
+   "MatchedOn": "Model",
+   "Confidence": "Likely",
+   "Status": "New"
+  },
+  {
+   "Key": "g3-rm-fridge",
+   "RecallID": "g3-re-fridge",
+   "EntityType": "Belongings",
+   "EntityKey": "g1-b-fridge",
+   "MatchedOn": "Brand and name",
+   "Confidence": "Possible",
+   "Status": "Not mine",
+   "CheckedDate": "today-4m",
+   "MyLotText": "FG-25FD"
   }
  ],
  "RecordTags": [
@@ -8961,6 +10609,969 @@
    "DayCount": 1,
    "TimesText": "Cake at both houses. Nobody mentions the other cake.",
    "SortOrder": 2
+  }
+ ],
+ "QuickFacts": [
+  {
+   "Key": "g6-qf-oil",
+   "Label": "Engine oil",
+   "ValueText": "0W-20 synthetic, about 5",
+   "Unit": "quarts",
+   "FactKind": "Fluid",
+   "EntityType": "Vehicles",
+   "EntityKey": "car-ecto",
+   "PageText": "455"
+  },
+  {
+   "Key": "g6-qf-jack",
+   "Label": "Jack points",
+   "ValueText": "The notch in the metal seam, just behind each front wheel and just ahead of each rear wheel",
+   "FactKind": "Car",
+   "EntityType": "Vehicles",
+   "EntityKey": "car-ecto",
+   "PageText": "408"
+  },
+  {
+   "Key": "g6-qf-spare",
+   "Label": "Spare tire",
+   "ValueText": "Small spare under the cargo floor, 50 mph at most",
+   "FactKind": "Car",
+   "EntityType": "Vehicles",
+   "EntityKey": "car-ecto",
+   "PageText": "402"
+  },
+  {
+   "Key": "g6-qf-prop",
+   "Label": "Propeller nut",
+   "ValueText": "40",
+   "Unit": "ft-lb",
+   "FactKind": "Torque",
+   "EntityType": "Vehicles",
+   "EntityKey": "g6-v-boat",
+   "PageText": "64"
+  }
+ ],
+ "LocalRules": [
+  {
+   "Key": "g5-rule-license",
+   "Name": "Dog license",
+   "Topic": "Pets",
+   "Level": "County",
+   "PlaceKey": "county:US-39085",
+   "Question": "Does my dog need a license?",
+   "Answer": "Permit needed",
+   "Summary": "Ohio dogs over three months old need a county license each year. Renewals run from December 1 to January 31, and it costs more after that.",
+   "ScheduleText": "December 1 to January 31",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-955.01",
+   "CheckedDate": "today-1m",
+   "CheckAgainDate": "today+11m",
+   "IsSaved": true
+  },
+  {
+   "Key": "g5-rule-leash",
+   "Name": "Leash and cleaning up",
+   "Topic": "Pets",
+   "Level": "City",
+   "PlaceKey": "postal:US-44094",
+   "Question": "Where can my dog be off the leash?",
+   "Answer": "Yes with limits",
+   "LimitsText": "Only in your own yard and the fenced dog park. Pick up after your dog everywhere.",
+   "SourceURL": "https://willoughby.example.org/code",
+   "CheckedDate": "today-2m",
+   "IsSaved": true
+  },
+  {
+   "Key": "g6-rule-reg",
+   "Name": "Ohio car registration",
+   "Topic": "Vehicle registration",
+   "Level": "State",
+   "PlaceKey": "state:US-OH",
+   "Question": "When do I renew my plates?",
+   "Answer": "Yes",
+   "Summary": "Plates run out on a set date each year, most often your birthday. You can renew early online, at a kiosk, by mail or at the counter.",
+   "SourceURL": "https://www.bmv.ohio.gov",
+   "CheckedDate": "today-1m",
+   "CheckAgainDate": "today+11m",
+   "IsSaved": true
+  },
+  {
+   "Key": "g6-rule-teen",
+   "Name": "The first year with a license",
+   "Topic": "Teen drivers",
+   "Level": "State",
+   "PlaceKey": "state:US-OH",
+   "Question": "What can a new driver not do yet?",
+   "Answer": "Yes with limits",
+   "Summary": "After the road test, a driver under 18 has limits for the first 12 months.",
+   "LimitsText": "For the first 12 months: no driving from midnight to 6 am without a parent, and one passenger who is not family.",
+   "SourceURL": "https://www.bmv.ohio.gov",
+   "CheckedDate": "today-1m",
+   "CheckAgainDate": "today+11m",
+   "IsSaved": true
+  }
+ ],
+ "HelpLines": [
+  {
+   "Key": "g5-hl-aspca",
+   "NumberKind": "Poison help",
+   "Label": "ASPCA Animal Poison Control Center",
+   "Phone": "888-426-4435",
+   "WhatFor": "A pet that ate, licked or stepped in something. Open day and night. A fee may apply.",
+   "WebsiteURL": "https://www.aspca.org/pet-care/aspca-poison-control",
+   "SourceURL": "https://www.aspca.org/pet-care/aspca-poison-control",
+   "Topic": "Animals",
+   "WhoAnswers": "Veterinary poison experts",
+   "IsEmergency": true,
+   "IsAlwaysOpen": true,
+   "IsFree": false,
+   "WhatToHaveReady": "What it was, how much, when, and your pet's weight",
+   "CheckedDate": "today-1m"
+  },
+  {
+   "Key": "g5-hl-pph",
+   "NumberKind": "Poison help",
+   "Label": "Pet Poison Helpline",
+   "Phone": "855-764-7661",
+   "WhatFor": "A second pet poison line, open day and night. There is a fee for each case.",
+   "WebsiteURL": "https://www.petpoisonhelpline.com",
+   "SourceURL": "https://www.petpoisonhelpline.com",
+   "Topic": "Animals",
+   "WhoAnswers": "Veterinary poison experts",
+   "IsEmergency": true,
+   "IsAlwaysOpen": true,
+   "IsFree": false,
+   "WhatToHaveReady": "What it was, how much, when, and your pet's weight",
+   "CheckedDate": "today-1m"
+  },
+  {
+   "Key": "g5-hl-loss",
+   "NumberKind": "Grief support",
+   "Label": "Cornell Pet Loss Support Hotline",
+   "Phone": "607-218-7457",
+   "WhatFor": "Someone kind to talk with after a pet dies, or before.",
+   "HoursText": "Set hours each week. Check the page first.",
+   "WebsiteURL": "https://www.vet.cornell.edu",
+   "SourceURL": "https://www.vet.cornell.edu",
+   "Topic": "Animals",
+   "WhoAnswers": "Trained veterinary students",
+   "IsFree": true,
+   "CheckedDate": "today-1m"
+  },
+  {
+   "Key": "g1-hl-gas",
+   "NumberKind": "Gas leak",
+   "Label": "Gas company, leaks only",
+   "Phone": "800-555-0149",
+   "OrganizationID": "g1-org-gas",
+   "SavedPlaceID": "place-home",
+   "WhatFor": "Smell of gas. Call from outside, after 911.",
+   "IsEmergency": true,
+   "IsAlwaysOpen": true,
+   "IsOnEmergencyCard": true,
+   "SortOrder": 2,
+   "CheckedDate": "today-30"
+  }
+ ],
+ "Medications": [
+  {
+   "Key": "g5-md-ear",
+   "Name": "Ear drops for dogs",
+   "MedicationType": "Prescription",
+   "Form": "Drops"
+  },
+  {
+   "Key": "g5-md-pain",
+   "Name": "Pain relief liquid for cats",
+   "MedicationType": "Prescription",
+   "Form": "Liquid"
+  },
+  {
+   "Key": "g5-md-chew",
+   "Name": "Flea and tick chew for dogs, 25 to 50 pounds",
+   "MedicationType": "Prescription",
+   "Form": "Chewable",
+   "Strength": "For 25 to 50 pounds"
+  }
+ ],
+ "MedicalConditions": [
+  {
+   "Key": "g5-mc-ear",
+   "PetID": "pet-k9",
+   "Name": "Ear infection",
+   "ConditionType": "Short-term",
+   "Status": "Active",
+   "Severity": "Mild",
+   "DiagnosedDate": "today-6"
+  },
+  {
+   "Key": "g5-mc-teeth",
+   "PetID": "pet-jonesy",
+   "Name": "Sore teeth, back left",
+   "ConditionType": "Dental",
+   "Status": "Checking",
+   "Severity": "Moderate",
+   "DiagnosedDate": "today-15",
+   "Notes": "The vet wants to take one out and clean the rest."
+  }
+ ],
+ "PersonMedications": [
+  {
+   "Key": "g5-pm-ear",
+   "PetID": "pet-k9",
+   "MedicationID": "g5-md-ear",
+   "Dosage": "4 drops in each ear",
+   "Frequency": "Twice daily",
+   "Route": "In the ear",
+   "StartDate": "today-6",
+   "EndDate": "today+4",
+   "Status": "Active",
+   "MedicalConditionID": "g5-mc-ear",
+   "ReasonText": "Ear infection"
+  },
+  {
+   "Key": "g5-pm-pain",
+   "PetID": "pet-jonesy",
+   "MedicationID": "g5-md-pain",
+   "Dosage": "The line for 12 pounds",
+   "Frequency": "Daily",
+   "Route": "By mouth",
+   "TakeWith": "With food",
+   "StartDate": "today-15",
+   "Status": "Active",
+   "MedicalConditionID": "g5-mc-teeth",
+   "ReasonText": "Sore teeth",
+   "LabelAvoidText": "Never with any other pain medicine. Stop and call if he quits eating.",
+   "QuantityOnHand": 9,
+   "DoseUnit": "ml",
+   "QuantityCheckedAt": "today-1"
+  },
+  {
+   "Key": "g5-pm-chew",
+   "PetID": "pet-k9",
+   "MedicationID": "g5-md-chew",
+   "Dosage": "1 chew",
+   "Frequency": "Monthly",
+   "Route": "By mouth",
+   "StartDate": "2021-06-01",
+   "Status": "Active",
+   "QuantityOnHand": 2,
+   "DoseUnit": "tablet",
+   "QuantityCheckedAt": "today-1m"
+  }
+ ],
+ "Allergies": [
+  {
+   "Key": "g5-al-chicken",
+   "PetID": "pet-k9",
+   "Name": "Chicken",
+   "AllergenType": "Food",
+   "AllergyKind": "Sensitivity",
+   "Severity": "Mild",
+   "Status": "Active",
+   "UsualReaction": "Itchy paws and red ears for a week",
+   "ContactLevel": "Only if eaten",
+   "ConfirmedBy": "Me",
+   "ShowToSitters": true
+  },
+  {
+   "Key": "g2-ag-frida",
+   "PersonID": "g2-p-frida",
+   "Name": "Tree nuts",
+   "AllergenType": "Food",
+   "AllergenID": "f-al-tree-nut",
+   "Severity": "Moderate",
+   "UsualReaction": "Lips swell",
+   "ContactLevel": "Only if eaten",
+   "MayContainRule": "Avoid",
+   "ShowToSitters": true
+  }
+ ],
+ "Symptoms": [
+  {
+   "Key": "g5-sy-drool",
+   "PetID": "pet-jonesy",
+   "Name": "Drooling and dropping food",
+   "SymptomType": "Tooth or mouth",
+   "UrgentSignsText": "Not eating for a day, or a swollen face",
+   "IsTracked": true
+  },
+  {
+   "Key": "g5-sy-shake",
+   "PetID": "pet-k9",
+   "Name": "Shaking his head",
+   "SymptomType": "Other",
+   "UrgentSignsText": "Head tilt, falling over, or a swollen ear flap",
+   "IsTracked": true
+  }
+ ],
+ "SymptomLog": [
+  {
+   "Key": "g5-sl-1",
+   "SymptomID": "g5-sy-drool",
+   "PetID": "pet-jonesy",
+   "StartedAt": "today-4 17:30",
+   "Severity": 6,
+   "Notes": "Walked away from dinner",
+   "IsForDoctor": true
+  },
+  {
+   "Key": "g5-sl-2",
+   "SymptomID": "g5-sy-drool",
+   "PetID": "pet-jonesy",
+   "StartedAt": "today-10 07:00",
+   "Severity": 4,
+   "Notes": "Chews on the right side only",
+   "IsForDoctor": true
+  },
+  {
+   "Key": "g5-sl-3",
+   "SymptomID": "g5-sy-shake",
+   "PetID": "pet-k9",
+   "StartedAt": "today-7 21:00",
+   "Severity": 5,
+   "Notes": "All evening. The left ear smelled.",
+   "WhatHelped": "Medicine",
+   "IsForDoctor": true
+  }
+ ],
+ "Appointments": [
+  {
+   "Key": "g5-ap-check",
+   "PetID": "pet-jonesy",
+   "AppointmentType": "Vet visit",
+   "Status": "Completed",
+   "Reason": "Exam for sore teeth",
+   "VisitDate": "today-15",
+   "WhatTheySaid": "One tooth has to come out. Blood work first, because he is eight."
+  },
+  {
+   "Key": "g5-ap-ear",
+   "PetID": "pet-k9",
+   "AppointmentType": "Vet visit",
+   "Status": "Completed",
+   "Reason": "Ear infection",
+   "VisitDate": "today-6",
+   "WhatTheySaid": "Drops for ten days. Come back if he still shakes his head."
+  },
+  {
+   "Key": "g5-ap-teeth",
+   "PetID": "pet-jonesy",
+   "AppointmentType": "Vet visit",
+   "Status": "Scheduled",
+   "Reason": "Blood work, rabies shot and a date for the teeth",
+   "VisitDate": "today+11",
+   "PrepText": "No food after 10 the night before",
+   "ExpectedCost": 160
+  }
+ ],
+ "TripRequirements": [
+  {
+   "Key": "g5-tr-rabies",
+   "TripID": "i-trip-montreal",
+   "PetID": "pet-k9",
+   "RequirementType": "Vaccine",
+   "Status": "Ready",
+   "Details": "Rabies certificate, signed by the vet, in English or French",
+   "VaccinationID": "g5-va-1",
+   "SourceURL": "https://inspection.canada.ca",
+   "CheckedDate": "today-1m",
+   "Notes": "For driving into Canada with a dog over three months old."
+  },
+  {
+   "Key": "g5-tr-cdc",
+   "TripID": "i-trip-montreal",
+   "PetID": "pet-k9",
+   "RequirementType": "Health form",
+   "Status": "Needed",
+   "Details": "CDC Dog Import Form for the ride home",
+   "ProcessingDays": 0,
+   "NeededByDate": "today+8m",
+   "StartByDate": "today+7m",
+   "SourceURL": "https://www.cdc.gov/importation/dogs",
+   "CheckedDate": "today-1m",
+   "Fee": 0,
+   "Notes": "Free and online. Dogs coming into the U.S. also need a microchip and to be six months old."
+  }
+ ],
+ "FreeOpportunities": [
+  {
+   "Key": "g4-fo-boxes",
+   "Name": "Free moving boxes at the library",
+   "OpportunityType": "Help program",
+   "HelpTopic": "Housing",
+   "EstablishmentID": "est-library",
+   "Status": "Received",
+   "Eligibility": "Anyone. Ask at the desk on Mondays.",
+   "Notes": "Moving help. Book boxes are small and strong."
+  },
+  {
+   "Key": "g4-fo-211",
+   "Name": "Help with deposits and moving costs through 211",
+   "OpportunityType": "Help program",
+   "HelpTopic": "Housing",
+   "URL": "https://www.211.org",
+   "Status": "Found",
+   "Eligibility": "Depends on income and why you are moving.",
+   "ProofNeeded": "Lease or notice, and pay proof",
+   "Notes": "Moving help. Dial 211 and ask for housing."
+  },
+  {
+   "Key": "g5-fo-shots",
+   "Name": "Low-cost shot day for pets",
+   "OpportunityType": "Clinic",
+   "OrganizationID": "g5-org-rescue",
+   "StartDate": "today+16",
+   "EndDate": "today+16",
+   "EstimatedValue": 40,
+   "Status": "Found",
+   "Eligibility": "Anyone in the county. Dogs on a leash, cats in a carrier.",
+   "ProofNeeded": "Last rabies certificate",
+   "HelpTopic": "Health care",
+   "PlaceKey": "county:US-39085",
+   "Notes": "Rabies 15 dollars, chip 20 dollars. Pets only."
+  },
+  {
+   "Key": "g5-fo-pantry",
+   "Name": "Pet food pantry",
+   "OpportunityType": "Help program",
+   "OrganizationID": "g5-org-rescue",
+   "Status": "Found",
+   "Eligibility": "Anyone who asks. No proof of income.",
+   "HelpTopic": "Food",
+   "PlaceKey": "county:US-39085",
+   "Notes": "First Saturday. Dog and cat food, and litter when they have it. Pets only."
+  }
+ ],
+ "PersonDocuments": [
+  {
+   "Key": "g5-pd-license",
+   "PetID": "pet-k9",
+   "Category": "License or permit",
+   "DocumentType": "Pet license",
+   "Name": "K-9's dog license",
+   "IssueDate": "today-11m",
+   "ExpirationDate": "2027-01-31",
+   "RenewalLeadDays": 45,
+   "Status": "Active",
+   "CarriedIn": "On his collar",
+   "DocumentLastFour": "0214"
+  }
+ ],
+ "RecordPeople": [
+  {
+   "Key": "g2-rp-dent1",
+   "EntityType": "CalendarEvents",
+   "EntityKey": "f-ev-dent-kids",
+   "PersonID": "p-elliott",
+   "Role": "With"
+  },
+  {
+   "Key": "g2-rp-dent2",
+   "EntityType": "CalendarEvents",
+   "EntityKey": "f-ev-dent-kids",
+   "PersonID": "p-newt",
+   "Role": "With"
+  }
+ ],
+ "ScamChecks": [
+  {
+   "Key": "g4-sk-fairy",
+   "ReceivedAt": "today-2 20:15",
+   "Channel": "Website",
+   "Summary": "Owner is \"out in the woods\" and will mail the keys after a deposit",
+   "WarningSigns": "No tour, wire the deposit first, price about half of the others",
+   "Verdict": "Likely scam",
+   "PaymentAsked": "Wire transfer",
+   "PriceSeemsTooLow": true,
+   "EntityType": "PropertyListings",
+   "EntityKey": "g4-pl-fairy",
+   "WhatHappened": "I answered",
+   "Amount": 900
+  }
+ ],
+ "Decisions": [
+  {
+   "Key": "g4-de-mom",
+   "Name": "Mom's place, if she wants her own",
+   "Method": "Scores",
+   "EntityType": "HomeSearches",
+   "EntityKey": "g4-hs-mom",
+   "DecideByDate": "today+4m",
+   "Status": "Thinking",
+   "CompareKind": "Places"
+  }
+ ],
+ "DecisionFactors": [
+  {
+   "Key": "g4-df-steps",
+   "DecisionID": "g4-de-mom",
+   "Name": "No more than one step",
+   "Weight": 5,
+   "IsMust": true,
+   "SortOrder": 1
+  },
+  {
+   "Key": "g4-df-cost",
+   "DecisionID": "g4-de-mom",
+   "Name": "Cost she can carry alone",
+   "Weight": 4,
+   "IsMust": false,
+   "SortOrder": 2
+  },
+  {
+   "Key": "g4-df-near",
+   "DecisionID": "g4-de-mom",
+   "Name": "Ten minutes from us",
+   "Weight": 4,
+   "IsMust": false,
+   "SortOrder": 3
+  },
+  {
+   "Key": "g4-df-quiet",
+   "DecisionID": "g4-de-mom",
+   "Name": "Quiet at night",
+   "Weight": 2,
+   "IsMust": false,
+   "SortOrder": 4
+  },
+  {
+   "Key": "g4-df-garden",
+   "DecisionID": "g4-de-mom",
+   "Name": "Somewhere to grow tomatoes",
+   "Weight": 2,
+   "IsMust": false,
+   "SortOrder": 5
+  }
+ ],
+ "DecisionOptions": [
+  {
+   "Key": "g4-do-court",
+   "DecisionID": "g4-de-mom",
+   "Name": "Harmony Court",
+   "EntityType": "PropertyListings",
+   "EntityKey": "g4-pl-senior",
+   "SortOrder": 1
+  },
+  {
+   "Key": "g4-do-vine",
+   "DecisionID": "g4-de-mom",
+   "Name": "Vine Street duplex",
+   "EntityType": "PropertyListings",
+   "EntityKey": "g4-pl-vine",
+   "SortOrder": 2
+  },
+  {
+   "Key": "g4-do-loft",
+   "DecisionID": "g4-de-mom",
+   "Name": "Euclid Avenue loft",
+   "EntityType": "PropertyListings",
+   "EntityKey": "g4-pl-loft",
+   "RuledOutText": "18 stairs, no rail",
+   "SortOrder": 3
+  }
+ ],
+ "DecisionScores": [
+  {
+   "Key": "g4-ds-court-steps",
+   "DecisionOptionID": "g4-do-court",
+   "DecisionFactorID": "g4-df-steps",
+   "Score": 2,
+   "Note": "Three steps from the car, no rail yet"
+  },
+  {
+   "Key": "g4-ds-court-cost",
+   "DecisionOptionID": "g4-do-court",
+   "DecisionFactorID": "g4-df-cost",
+   "Score": 3,
+   "Note": "Just under her limit with fees"
+  },
+  {
+   "Key": "g4-ds-court-near",
+   "DecisionOptionID": "g4-do-court",
+   "DecisionFactorID": "g4-df-near",
+   "Score": 5
+  },
+  {
+   "Key": "g4-ds-court-quiet",
+   "DecisionOptionID": "g4-do-court",
+   "DecisionFactorID": "g4-df-quiet",
+   "Score": 2,
+   "Note": "Freight train at 9:10"
+  },
+  {
+   "Key": "g4-ds-court-garden",
+   "DecisionOptionID": "g4-do-court",
+   "DecisionFactorID": "g4-df-garden",
+   "Score": 4,
+   "Note": "Shared beds, very well kept"
+  },
+  {
+   "Key": "g4-ds-vine-steps",
+   "DecisionOptionID": "g4-do-vine",
+   "DecisionFactorID": "g4-df-steps",
+   "Score": 4,
+   "Note": "One step at the door"
+  },
+  {
+   "Key": "g4-ds-vine-cost",
+   "DecisionOptionID": "g4-do-vine",
+   "DecisionFactorID": "g4-df-cost",
+   "Score": 3,
+   "Note": "She pays the gas and electric"
+  },
+  {
+   "Key": "g4-ds-vine-near",
+   "DecisionOptionID": "g4-do-vine",
+   "DecisionFactorID": "g4-df-near",
+   "Score": 5
+  },
+  {
+   "Key": "g4-ds-loft-steps",
+   "DecisionOptionID": "g4-do-loft",
+   "DecisionFactorID": "g4-df-steps",
+   "Score": 0,
+   "Note": "18 stairs"
+  },
+  {
+   "Key": "g4-ds-loft-cost",
+   "DecisionOptionID": "g4-do-loft",
+   "DecisionFactorID": "g4-df-cost",
+   "Score": 5
+  },
+  {
+   "Key": "g4-ds-loft-near",
+   "DecisionOptionID": "g4-do-loft",
+   "DecisionFactorID": "g4-df-near",
+   "Score": 5
+  }
+ ],
+ "ListingCopies": [
+  {
+   "Key": "g4-lc-1",
+   "PropertyListingID": "g4-pl-senior",
+   "SavedAt": "today-13 20:10",
+   "CopyType": "Private",
+   "ListingURL": "https://harmonycourt.example.com/104",
+   "Price": 1190,
+   "CopyText": "One bedroom, ground floor.\nRent 1,190 a month.\nAll utilities included.\nCats welcome.\nOne month free on a 12 month lease.\nGarden beds for residents."
+  },
+  {
+   "Key": "g4-lc-2",
+   "PropertyListingID": "g4-pl-senior",
+   "SavedAt": "today-4 08:30",
+   "CopyType": "Private",
+   "ListingURL": "https://harmonycourt.example.com/104",
+   "Price": 1240,
+   "CopyText": "One bedroom, ground floor.\nRent 1,240 a month.\nHeat, water and trash included.\nOne cat allowed.\nOne month free on a 12 month lease.\nGarden beds for residents.\nCommunity fee 45 a month.",
+   "WhatChanged": "Rent up 50, electric no longer included, new 45 fee"
+  }
+ ],
+ "DamageItems": [
+  {
+   "Key": "g4-dm-desk",
+   "MoveID": "g4-move-owen",
+   "MovingBoxID": "g4-mb-ow-1",
+   "Description": "Oak desk, one leg split",
+   "DamageKind": "Moving damage",
+   "FoundDate": "today-40",
+   "ValueBefore": 450,
+   "RepairEstimate": 180,
+   "Status": "Found",
+   "HasProof": true
+  },
+  {
+   "Key": "g4-dm-turn",
+   "MoveID": "g4-move-owen",
+   "MovingBoxID": "g4-mb-ow-2",
+   "Description": "Turntable, never arrived",
+   "DamageKind": "Lost",
+   "FoundDate": "today-40",
+   "ValueBefore": 220,
+   "Status": "Found",
+   "HasProof": false
+  },
+  {
+   "Key": "g3-dm-bike",
+   "BelongingID": "g3-b-bike",
+   "IncidentID": "d2-inc-bike",
+   "HomeID": "home-maple",
+   "RoomID": "room-garage",
+   "Description": "Bicycle, 24 inch",
+   "DamageKind": "Stolen",
+   "FoundDate": "today-5m",
+   "PurchaseDate": "2020-06-11",
+   "PurchasePrice": 219,
+   "ReplacementCost": 420,
+   "InsurerAnswer": "Not sent",
+   "HasProof": true,
+   "Status": "Not worth fixing",
+   "Notes": "Less than the deductible, so no claim. The police have the serial number."
+  }
+ ],
+ "Facts": [
+  {
+   "Key": "g4-f-acs-median-rent-44094",
+   "FactKey": "acs-median-rent-44094",
+   "Label": "Middle rent, with utilities",
+   "PlaceKey": "postal:US-44094",
+   "ValueNumber": 1070,
+   "Unit": "dollars a month",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-median-rent-44060",
+   "FactKey": "acs-median-rent-44060",
+   "Label": "Middle rent, with utilities",
+   "PlaceKey": "postal:US-44060",
+   "ValueNumber": 1130,
+   "Unit": "dollars a month",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-median-rent-co",
+   "FactKey": "acs-median-rent-co",
+   "Label": "Middle rent, with utilities",
+   "PlaceKey": "state:US-CO",
+   "ValueNumber": 1770,
+   "Unit": "dollars a month",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-home-value-44094",
+   "FactKey": "acs-home-value-44094",
+   "Label": "Middle home value",
+   "PlaceKey": "postal:US-44094",
+   "ValueNumber": 205000,
+   "Unit": "dollars",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-home-value-44060",
+   "FactKey": "acs-home-value-44060",
+   "Label": "Middle home value",
+   "PlaceKey": "postal:US-44060",
+   "ValueNumber": 235000,
+   "Unit": "dollars",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-home-value-co",
+   "FactKey": "acs-home-value-co",
+   "Label": "Middle home value",
+   "PlaceKey": "state:US-CO",
+   "ValueNumber": 550000,
+   "Unit": "dollars",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-income-44094",
+   "FactKey": "acs-income-44094",
+   "Label": "Middle household income",
+   "PlaceKey": "postal:US-44094",
+   "ValueNumber": 72000,
+   "Unit": "dollars a year",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-income-44060",
+   "FactKey": "acs-income-44060",
+   "Label": "Middle household income",
+   "PlaceKey": "postal:US-44060",
+   "ValueNumber": 82000,
+   "Unit": "dollars a year",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-income-co",
+   "FactKey": "acs-income-co",
+   "Label": "Middle household income",
+   "PlaceKey": "state:US-CO",
+   "ValueNumber": 92000,
+   "Unit": "dollars a year",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-commute-44094",
+   "FactKey": "acs-commute-44094",
+   "Label": "Usual trip to work",
+   "PlaceKey": "postal:US-44094",
+   "ValueNumber": 22,
+   "Unit": "minutes",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-commute-44060",
+   "FactKey": "acs-commute-44060",
+   "Label": "Usual trip to work",
+   "PlaceKey": "postal:US-44060",
+   "ValueNumber": 23,
+   "Unit": "minutes",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  },
+  {
+   "Key": "g4-f-acs-commute-co",
+   "FactKey": "acs-commute-co",
+   "Label": "Usual trip to work",
+   "PlaceKey": "state:US-CO",
+   "ValueNumber": 25,
+   "Unit": "minutes",
+   "AsOfDate": "2024",
+   "SourceName": "Rounded sample figure. Check the real one at data.census.gov",
+   "SourceURL": "https://data.census.gov/",
+   "FetchedAt": "today-2 09:00"
+  }
+ ],
+ "Articles": [
+  {
+   "Key": "g3-ar-lights",
+   "Title": "Outdoor lights, up and down",
+   "Summary": "Six strings along the porch and the two front windows.",
+   "EntityType": "Belongings",
+   "EntityKey": "g3-b-lights",
+   "HomeID": "home-maple",
+   "ReviewDueDate": "today+11m",
+   "MinutesNeeded": 90,
+   "Difficulty": "Easy",
+   "SafetyText": "Two people when the ladder is out. Dry day, no ice, no wind.",
+   "ToolsText": "6 foot ladder, plastic clips, outdoor timer",
+   "LastUsedDate": "today-29",
+   "DidItWork": "Yes"
+  }
+ ],
+ "ArticleSteps": [
+  {
+   "Key": "g3-as-1",
+   "ArticleID": "g3-ar-lights",
+   "SortOrder": 1,
+   "StepText": "Carry out the six strings and test each one before it goes up.",
+   "Phase": "Set up",
+   "Minutes": 15,
+   "PeopleNeeded": 1,
+   "PartsText": "Spare bulbs, in the small jar"
+  },
+  {
+   "Key": "g3-as-2",
+   "ArticleID": "g3-ar-lights",
+   "SortOrder": 2,
+   "StepText": "Clip strings 1 to 4 along the porch, starting at the outlet end.",
+   "Phase": "Set up",
+   "Minutes": 35,
+   "PeopleNeeded": 2,
+   "PartName": "Porch",
+   "PartsText": "40 clips",
+   "WarningText": "One person holds the ladder.",
+   "AttachmentID": "g3-at-lights2"
+  },
+  {
+   "Key": "g3-as-3",
+   "ArticleID": "g3-ar-lights",
+   "SortOrder": 3,
+   "StepText": "Hang strings 5 and 6 around the front windows.",
+   "Phase": "Set up",
+   "Minutes": 20,
+   "PeopleNeeded": 1,
+   "PartName": "Windows"
+  },
+  {
+   "Key": "g3-as-4",
+   "ArticleID": "g3-ar-lights",
+   "SortOrder": 4,
+   "StepText": "Plug everything into the timer. On at 5, off at 10.",
+   "Phase": "Set up",
+   "Minutes": 5,
+   "PeopleNeeded": 1,
+   "PartsText": "Outdoor timer",
+   "AttachmentID": "g3-at-lights1"
+  },
+  {
+   "Key": "g3-as-5",
+   "ArticleID": "g3-ar-lights",
+   "SortOrder": 5,
+   "StepText": "Wrap each string around a piece of cardboard and write its number on it.",
+   "Phase": "Store",
+   "Minutes": 10,
+   "PeopleNeeded": 1
+  }
+ ],
+ "Assets": [
+  {
+   "Key": "g3-asset-desk",
+   "Name": "Dad's writing desk",
+   "AssetType": "Furniture",
+   "IsInNetWorth": false,
+   "HowAcquired": "Inherited",
+   "Notes": "It is Mom's, so it is not counted in ours."
+  }
+ ],
+ "AssetValuations": [
+  {
+   "Key": "g3-av-desk1",
+   "AssetID": "g3-asset-desk",
+   "ValuationDate": "2024-09-18",
+   "Value": 480,
+   "Source": "Appraisal"
+  },
+  {
+   "Key": "g3-av-desk2",
+   "AssetID": "g3-asset-desk",
+   "ValuationDate": "today-6m",
+   "Value": 650,
+   "Source": "Appraisal",
+   "Notes": "The movie house papers in the drawer helped."
+  }
+ ],
+ "SuggestionMutes": [
+  {
+   "Key": "g3-sm-kitchen",
+   "SuggestionKind": "one-out:Kitchenware",
+   "Reason": "Nobody touches the skillets.",
+   "Label": "Something to let go when we buy kitchenware"
+  }
+ ],
+ "WarrantyClaims": [
+  {
+   "Key": "g3-wc-phones",
+   "WarrantyID": "d2-war-phones",
+   "ClaimDate": "today-8",
+   "ProblemText": "Left side crackles after midnight",
+   "Status": "In repair",
+   "SentInDate": "today-6",
+   "AnswerDueDate": "today+6",
+   "FixExpectedDate": "today+9",
+   "PaidByMe": 0
   }
  ]
 }
