@@ -131,3 +131,12 @@ test('net worth is what is owned less what is owed', async () => { const r = awa
 test('a coverage gap names the dollars the house is short', async () => { has(await tool('D06', 'gaps'), '$36,000'); });
 test('a name swap draws from this year\'s names only', async () => { const r = await tool('D08', 'swap', { again: 'Yes' }); assert.equal(r.warn, null); assert.equal(r.save.rows.length, 4); assert.equal(new Set(r.save.rows.map((x) => x.set.GivesToPersonID)).size, 4); });
 test('the bank statement is off by the swapped digits, then balances', async () => { assert.equal((await tool('D01', 'reconcile')).headline, 'Off by $27.00'); assert.equal((await tool('D01', 'reconcile', { ending: 8927.38 })).headline, 'It balances to the cent'); });
+test('the same number is the same on every money screen', async () => {
+  const mod = async (c) => (await import(`../app/modules/${c}.js`)).default; const run = (m, key) => runTool(s, m.tools.find((x) => x.key === key)); const val = (r, label) => r.lines.find((x) => x.label === label)?.value;
+  const [d1, d2, d3, d4, d6, d7] = await Promise.all(['D01', 'D02', 'D03', 'D04', 'D06', 'D07'].map(mod));
+  const spent = val(run(d2, 'month'), 'All spending this month'); assert.equal(val(run(d2, 'insights'), 'All spending this month'), spent); assert.ok(val(run(d2, 'meeting'), 'Came in, and all spending').endsWith(`and ${spent}`));
+  const cards = s.where('GiftCards', (g) => g.Status === 'Ready to spend' && !g.ForGiftID).reduce((a, g) => a + (g.Balance ?? 0), 0); assert.ok(run(d4, 'spend').headline.startsWith(`$${cards.toFixed(2)}`));
+  const owed = Number(run(d3, 'debts').headline.match(/\$([\d,.]+) owed/)[1].replace(/,/g, '')); const life = run(d6, 'life'); const n = (l) => Number(val(life, l).replace(/[$,]/g, '')); assert.ok(Math.abs(n('Debts') + n('Mortgage') - owed) < 1.01);
+  assert.match(val(run(d7, 'net-worth'), 'Everything you owe'), new RegExp(owed.toLocaleString('en-US').replace('.', '\\.')));
+  assert.match(run(d1, 'emergency').lines[0].note, /less what is saved for something else/); assert.match(run(d7, 'limits').warn, /not working with an HSA/);
+});

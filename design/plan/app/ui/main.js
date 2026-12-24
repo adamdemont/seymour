@@ -7,6 +7,7 @@ import { seedChecklists } from '../content/checklists.js';
 import { today } from '../core/dates.js';
 import { watchDates } from '../core/reminders.js';
 import * as vault from './vault.js';
+import { restWait } from './screens2.js';
 import { Gate, canLeave, LeaveButton } from './gate.js';
 import { applyTheme, THEMES, themeNow } from './theme.js';
 import { ModulePage, ToolPage, ToolsScreen, TablePage } from './module.js';
@@ -66,10 +67,10 @@ function Lock({ done }) {
 }
 function Welcome() { const [i, setI] = useState(0); const pages = [['Meet the Castles', 'Rowan runs a small library in Ohio. Morgan works nights. There are two kids, a cat named Jonesy, a dog named K-9, a mother across town and a 1958 Plymouth with opinions. Everything you see is theirs, and all of it is made up.', 'users'], ['Start anywhere', 'Home shows what needs them today. The menu has every module. Open any record and look at See more: that panel is how everything connects.', 'sparkles'], ['Tell Claude what you think', 'Testing tasks is at the bottom of the menu. Mark each thing Good or Needs work and leave a note. Undo is always at the top, so you can\'t break anything.', 'clipboard-check']]; const [t, b, ic] = pages[i]; return html`<${SheetHead} title=${t} /><div class="sbody welcome"><${Icon} name=${ic} size=${54} /><p>${b}</p></div><footer class="sfoot"><span class="grow">${i + 1} of ${pages.length}</span>${i ? html`<button onClick=${() => setI(i - 1)}>Back</button>` : null}${i < 2 ? html`<button class="primary" data-first onClick=${() => setI(i + 1)}>Next</button>` : html`<button onClick=${() => go('x-testing')}>Testing tasks</button><button class="primary" onClick=${() => { closeSheets(); }}>Look around</button>`}</footer>`; }
 
-/** Locks after nobody has touched the app for as long as you chose. Someone who did not ask to stay open gets 15 minutes. */
+/** Locks after nobody has touched the app for as long as you chose. Someone who did not ask to stay open gets 15 minutes, and so does everyone once their 8 hours are up. */
 function quietLock() {
   let at = Date.now(); const touch = () => { at = Date.now(); }; for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, touch, { passive: true, capture: true });
-  const look = async () => { const m = Number(setting('lock-after', app.ui.stay ? '0' : '15')); if (m > 0 && Date.now() - at > m * 6e4) await vault.lock(); }; setInterval(look, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+  const look = async () => { if (app.ui.stay && (await vault.stayUntil()) < Date.now()) { app.ui.stay = false; redraw(); } const m = Number(setting('lock-after', restWait())); if (m > 0 && Date.now() - at > m * 6e4) await vault.lock(); }; setInterval(look, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
 }
 async function start() {
   const root = document.getElementById('app'); const [plan, icons] = await Promise.all([load('plan'), load('icons')]); app.plan = plan; app.icons = Object.fromEntries(icons.map((x) => [x.n, x.d])); applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

@@ -12,7 +12,7 @@ export default {
   code: 'G05', icon: 'paw-print',
   blurb: 'Poison and emergencies first. Then who fed whom, what is due, and a good long life.',
   glance: [
-    { label: 'Needs you', kind: 'tool', tool: 'first', note: 'poison, recalls and late medicine come first' },
+    { label: 'Needs you', kind: 'tool', tool: 'first' },
     { label: 'Today', kind: 'tool', tool: 'today' },
     { label: 'Food', kind: 'tool', tool: 'food' },
     { label: 'Last year', kind: 'tool', tool: 'costs' },

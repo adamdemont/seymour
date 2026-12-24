@@ -2543,7 +2543,7 @@ table Teeth | One tooth of one person: is it there, when it came in or out. The 
 @home F01
 @blur WatchText Notes
 @also G02
-@title ToothCode, PersonID
+@title 'Tooth', ToothCode, PersonID
 @subtitle Status, CameInDate
 @date CameInDate | Happened
 @date CameOutDate | Happened

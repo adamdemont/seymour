@@ -2,7 +2,7 @@
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { key } from './food.js';
 import { checked, sourceLinks } from './facts.js';
-import { clock, counts, exName, findEx, fitsBody, FOOT, goalText, history, kit, load, mi, liftCap, missing, movesOf, muscles, daysOf, onNow, planned, programs, setsText, sheet, sore, STOP, stopped, strong, swapFor, weekAgo, weightsFor, work } from './fit.js';
+import { clock, counts, exName, findEx, fitsBody, FOOT, goalText, history, kit, load, long, mi, liftCap, missing, movesOf, muscles, daysOf, onNow, planned, programs, setsText, sheet, sore, STOP, stopped, strong, swapFor, weekAgo, weightsFor, work } from './fit.js';
 import { family, list, meId, mine, name, num, own, plural, range, sh, sum, who, years } from './health.js';
 
 const TYPES = ['Walking', 'Running', 'Hiking', 'Cycling', 'Swimming', 'Strength', 'Yoga', 'Stretching', 'Balance', 'Dance', 'Climbing', 'Skating', 'Water exercise', 'Wheelchair', 'Dog walk', 'Gardening', 'Chores', 'Sports', 'Other'];

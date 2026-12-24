@@ -1,7 +1,7 @@
 // Dental: visits, the tooth chart, treatment plans, braces, daily care and what the plan will pay.
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { checked, guides, guideSteps, sourceLine, sourceLinks } from './facts.js';
-import { family, list, meId, mine, name, num, plural, range, sh, usd, who, years } from './health.js';
+import { C911, callNow, family, list, meId, mine, name, num, plural, range, sh, tel, usd, who, years } from './health.js';
 
 const DENTAL_VISIT = ['Dental cleaning', 'Dental exam', 'Filling', 'Crown', 'Root canal', 'Extraction', 'Orthodontics'];
 const DENTAL_THING = ['Dental implant', 'Crown or bridge', 'Denture', 'Night guard', 'Retainer'];
@@ -261,8 +261,8 @@ export default {
       run(v, { store: s }) {
         const id = v.who ?? meId(s); const d = dentistOf(s, id); const hp = s.where('HealthProfiles', mine(s, id))[0]; const er = s.get('Establishments', hp?.PreferredHospitalID) ?? s.get('Establishments', s.where('MedicalFacilities', { HasEmergencyServices: 1 })[0]?.EstablishmentID); const e = mouthGuides(s).find((g) => g.Name === v.what);
         const lines = [{ label: 'Trouble breathing or swallowing, or heavy bleeding', value: 'Call 911' }]; if (d?.phone) lines.push({ label: d.place?.Name ?? d.name, value: d.phone, note: d.name }); if (d?.after) lines.push({ label: 'After hours', value: d.after }); if (er) lines.push({ label: `Emergency room: ${er.Name}`, value: er.Phone ?? 'No number saved' });
-        if (!e) return { headline: 'Pick what happened', lines };
-        return { warn: e.CallNowText ?? undefined, headline: e.FirstLine, lines: [...lines, sourceLine(e, 'These steps')], steps: guideSteps(s, e), links: [...sourceLinks(e), { label: 'Tooth injuries (MedlinePlus, National Library of Medicine)', url: 'https://medlineplus.gov/toothinjuries.html' }, { label: 'Dental emergencies (American Dental Association)', url: 'https://www.mouthhealthy.org' }] };
+        if (!e) return { headline: 'Pick what happened', lines }; const rest = lines.filter((x) => x.value === 'Call 911' || /^Emergency room/.test(x.label));
+        return { warn: e.CallNowText ?? undefined, headline: e.FirstLine, ...callNow([...(d?.phone ? [[`Call ${d.place?.Name ?? d.name}`, tel(d.phone), d.phone]] : []), ...(d?.after ? [['After hours', tel(d.after), d.after]] : []), C911]), lines: [...rest, sourceLine(e, 'These steps')], steps: guideSteps(s, e), links: [...sourceLinks(e), { label: 'Tooth injuries (MedlinePlus, National Library of Medicine)', url: 'https://medlineplus.gov/toothinjuries.html' }, { label: 'Dental emergencies (American Dental Association)', url: 'https://www.mouthhealthy.org' }] };
       } },
     { key: 'tooth-pain', icon: 'activity', name: 'Tooth pain check', about: 'Who to call and how fast, plus a log your dentist can read.', features: ['F01-05'],
       fields: [who(), { key: 'breath', label: 'Trouble breathing or swallowing', type: 'checkbox' }, { key: 'chest', label: 'Chest pressure, or pain spreading to the arm', type: 'checkbox' }, { key: 'swell', label: 'Swelling in the face, jaw or neck', type: 'checkbox' }, { key: 'fever', label: 'Fever or feeling ill', type: 'checkbox' }, { key: 'hit', label: 'It started after a hit or fall', type: 'checkbox' }, { key: 'tooth', label: 'Which tooth', type: 'text', default: '19', help: '1 to 32, or A to T.' }, { key: 'bad', label: 'How bad, 0 to 10', type: 'number', default: 5 }, { key: 'feel', label: 'It feels', type: 'select', options: ['Sharp', 'Dull', 'Throbbing', 'Burning', 'Pressure', 'Other'] }, { key: 'set', label: 'What sets it off', type: 'select', options: ({ store: s }) => [{ value: '', label: 'Nothing I noticed' }, ...s.where('HealthTriggers', (t) => /cold drink|biting|sweet|hot/i.test(t.Name)).map((t) => ({ value: t.ID, label: t.Name }))] }],
@@ -334,7 +334,7 @@ export default {
     'F01-03': { s: 'works', go: 'tool:use-it-or-lose-it', try: 'Pick Rowan and plan year 2026. It should show $1,098 left of $1,500, with the $190 paid in the fall counted once. Then pick Morgan, who used none of hers.' },
     'F01-04': { s: 'link', go: 'tool:find-affordable-care', try: 'Compare the health center and the dental school, then open the federal health center finder.', gap: 'Opens the official finders. Seymour doesn\'t search them for you.' },
     'F01-05': { s: 'works', go: 'tool:tooth-pain', try: 'Set swelling and fever to Yes: it should say to call right now. Set them back, then press "Add this to the pain log" and see the chart grow.' },
-    'F01-06': { s: 'works', go: 'tool:dental-emergency', try: 'Pick "Knocked-out adult tooth". The steps come with 911, Little Shop Dental, its after-hours number and the hospital above them.' },
+    'F01-06': { s: 'works', go: 'tool:dental-emergency', try: 'Pick "Knocked-out adult tooth". Buttons call Little Shop Dental, its after-hours number and 911. The steps are right under them.' },
     'F01-07': { s: 'works', go: 'tool:who-is-due', try: 'Morgan shows as overdue. Leave "Everyone due with nothing booked" and press the button: spots back to back land on the calendar with one task to call.' },
     'F01-08': { s: 'works', go: 'tool:kids-teeth', try: 'Pick Newt, choose tooth A and press the button. Her count of lost teeth goes up by one.' },
     'F01-09': { s: 'works', go: 'tab:gear', try: 'Open "Mom\'s tooth implant". It shows the lot number, warranty end, how to clean it and the next service date.' },

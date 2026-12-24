@@ -82,7 +82,7 @@ export const KITCHEN = [
         rows.push([nice(d, { weekday: true, short: true }), dish, busy, ev.length ? `${ev[0].Title}${ev.length > 1 ? ` and ${ev.length - 1} more` : ''}` : '']);
       }
       const tonight = planned(s, now, now).find((x) => x.MealType === 'Dinner');
-      return { headline: tonight ? mealName(s, tonight) : 'Nothing planned tonight', table: { cols: ['Night', 'Dinner', 'Evening', 'What is on'], rows }, steps: add.length ? ['Ideas skip anything a family member is allergic to, anything cooked in the last five days, and long recipes on busy nights.'] : [], ...(add.length ? { save: { label: `Fill ${plural(add.length, 'empty night')}`, rows: add } } : {}) };
+      return { headline: tonight ? `Tonight: ${mealName(s, tonight)}` : 'Nothing planned tonight', table: { cols: ['Night', 'Dinner', 'Evening', 'What is on'], rows }, steps: add.length ? ['Ideas skip anything a family member is allergic to, anything cooked in the last five days, and long recipes on busy nights.'] : [], ...(add.length ? { save: { label: `Fill ${plural(add.length, 'empty night')}`, rows: add } } : {}) };
     } },
   { key: 'check-a-dish', icon: 'shield-check', name: 'Can they eat this', about: 'Checks a recipe, a food or a label against everyone\'s allergies, diets and dislikes.', features: ['F02-01', 'F02-02', 'F02-28'],
     fields: [recipeField('recipe', 'k-rec-cake'), { key: 'food', label: 'Or a food', type: 'row', table: 'Foods', optional: true }, { key: 'text', label: 'Or type what the label says', type: 'textarea', help: 'The whole ingredient list works best.' }],

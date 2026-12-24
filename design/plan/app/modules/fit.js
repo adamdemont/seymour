@@ -6,6 +6,8 @@ import { meId, mine, num, sum } from './health.js';
 /** Someone's workouts, oldest first. */
 export const work = (s, id, from = '0', to = '9999') => s.where('Workouts', (w) => mine(s, id)(w) && asDay(w.StartedAt) >= from && asDay(w.StartedAt) <= to).sort((a, b) => a.StartedAt - b.StartedAt);
 export const clock = (sec) => { const x = Math.max(0, Math.round(sec)); const h = Math.floor(x / 3600); const m = Math.floor((x % 3600) / 60); const r = String(x % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`; };
+/** A time in words, for reading aloud: 8 min 41 sec, or 1 hr 52 min. */
+export const long = (sec) => { const x = Math.max(0, Math.round(num(sec))); const h = Math.floor(x / 3600); const m = Math.floor((x % 3600) / 60); const r = x % 60; return h ? `${h} hr${m ? ` ${m} min` : ''}` : m ? `${m} min${r ? ` ${r} sec` : ''}` : `${r} sec`; };
 export const mi = (n) => `${Math.round(num(n) * 10) / 10} mi`;
 export const exName = (s, id) => s.get('FitnessExercises', id)?.Name ?? 'An exercise';
 export const FOOT = ['Running', 'Walking', 'Hiking', 'Dog walk'];

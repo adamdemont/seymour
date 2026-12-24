@@ -97,10 +97,10 @@ export function CalendarScreen() {
     for (const d of allDates()) {
       if (!show.includes(d.DateKind) || d.EntityType === 'CalendarEvents' || !isOn(d.ModuleCode) || (d.IsDone && d.DateKind !== 'Starts') || hid.has(`${d.EntityType}|${d.EntityKey}`)) continue; const rule = rules.get(`${d.EntityType}|${d.DateField}`); if (rule && ['Neither', 'Reminders only'].includes(rule.ShowOn)) continue;
       const k = `${d.EntityType}|${d.EntityKey}|${d.DateField}`; if (twin.has(k)) continue; const day = at.get(k)?.date ?? d.DateValue; if (rule?.ShowAsOne) { const g = `${d.EntityType}|${day}`; many.set(g, (many.get(g) ?? 0) + 1); continue; }
-      const r = s().byKey(d.EntityType, d.EntityKey); if (!r) continue; const l = at.get(k); const base = { title: l ? titleFor(s(), l) : s().titleByKey(d.EntityType, d.EntityKey) ?? '', shy: covered({ table: d.EntityType, row: r }), note: `${l?.label ?? d.Label}, ${modName(d.ModuleCode)}`, color: KINDC[d.DateKind] ?? colorVar(d.ModuleCode), to: link.row(d.EntityType, r), t: 9e15 };
+      const r = s().byKey(d.EntityType, d.EntityKey); if (!r) continue; const l = at.get(k); const base = { title: l ? titleFor(s(), l) : s().titleByKey(d.EntityType, d.EntityKey) ?? '', shy: covered({ table: d.EntityType, row: r }), note: `${l?.label ?? d.Label}, ${modName(d.ModuleCode)}`, color: KINDC[d.DateKind] ?? colorVar(d.ModuleCode), to: link.row(d.EntityType, r), t: 9e15, soft: !['Appointment', 'Birthday', 'Anniversary'].includes(d.DateKind) };
       if (d.MonthDay) out.push({ ...base, days: [y - 1, y, y + 1].map((n) => `${n}-${d.MonthDay}`) }); else if (day.length === 10) out.push({ ...base, days: [day] });
     }
-    for (const [g, n] of many) { const [t, day] = g.split('|'); out.push({ days: [day], title: count(t, n), note: modName(homeOf(t)), color: colorVar(homeOf(t)), to: link.table(t), t: 9.1e15 }); }
+    for (const [g, n] of many) { const [t, day] = g.split('|'); out.push({ days: [day], title: count(t, n), note: modName(homeOf(t)), color: colorVar(homeOf(t)), to: link.table(t), t: 9.1e15, soft: true }); }
     for (let d = addTo(now, -60, 'day'), n = 0; n < 420; d = addTo(d, 1, 'day'), n++) { const w = closedOn(s(), d, 'Federal offices'); if (w && !/^a S/.test(w)) out.push({ days: [d], title: w, note: 'Legal holiday', color: 'var(--muted)', to: 'x-calendar', t: -1 }); }
     return out.sort((p, q) => p.t - q.t);
   }, [s().rev, show.join(), app.ui.privacy]);

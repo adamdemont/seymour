@@ -11,7 +11,7 @@ export default {
   code: 'G06', icon: 'car',
   blurb: 'What is unsafe, what is due, what it really costs, and what to do on the side of the road.',
   glance: [
-    { label: 'Do first', kind: 'tool', tool: 'first', note: 'recalls, tires and brakes come first' },
+    { label: 'Do first', kind: 'tool', tool: 'first' },
     { label: 'Next service', kind: 'tool', tool: 'next' },
     { label: 'Ends next', kind: 'next', table: 'VehicleRegistrations', field: 'ExpirationDate', where: [['Status', 'in', ['Current', 'Renewing']]] },
     { label: 'Real cost', kind: 'tool', tool: 'real-cost' },

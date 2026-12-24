@@ -1,4 +1,4 @@
-import { LETTERS, LEVELS, NEEDS, PROBLEMS, SAFETY, courtDay, dates, family, file, findHelp, hide, immigration, jury, lawyer, lookup, mediation, money, newName, order, packet, proof, safe, sealing, settle, smallClaims, ticket, work, write } from './court.js';
+import { LETTERS, OLD_CASES, NEEDS, PROBLEMS, SAFETY, courtDay, dates, family, file, findHelp, hide, immigration, jury, lawyer, lookup, mediation, money, newName, order, packet, proof, safe, sealing, settle, smallClaims, ticket, work, write } from './court.js';
 import { OPENLY, OPENLY_OF } from './legal.js';
 import { homeState, idOf, stateOptions } from './civic.js';
 
@@ -62,11 +62,11 @@ export default {
       { name: 'Every loss', table: 'MatterMoney', view: 'table', where: [['MoneyType', 'is', 'Loss']], sort: 'MoneyDate down', show: ['LegalMatterID', 'Category', 'Amount', 'HowSure'] },
     ] },
     { id: 'private', name: 'Private', blocks: [
-      { tool: 'order' },
+      { tool: 'safe' }, { tool: 'order' },
       { name: 'Private matters', table: 'LegalMatters', view: 'list', where: [HIDDEN], show: ['CoverName', 'Status'], add: false },
       { tool: 'hide' }, { tool: 'sealing' },
     ] },
-    { id: 'help', name: 'Get help', blocks: [{ tool: 'safe' }, { tool: 'find-help' }, { name: 'Places to call', table: 'LegalHelpSites', view: 'list', group: 'HelpType', show: ['WhoItServes', 'CostText', 'Phone', 'CheckedDate'] }] },
+    { id: 'help', name: 'Get help', blocks: [{ tool: 'find-help' }, { name: 'Places to call', table: 'LegalHelpSites', view: 'list', group: 'HelpType', show: ['WhoItServes', 'CostText', 'Phone', 'CheckedDate'] }] },
   ],
   actions: {
     LegalMatters: [
@@ -115,7 +115,7 @@ export default {
     { key: 'work', name: 'A problem at work', icon: 'briefcase', about: 'Which office takes it, the last day, and what to bring.', features: ['H02-20'], fields: [matter(null, [['MatterType', 'is', 'Workplace']], { optional: true }), { key: 'problem', label: 'What happened?', type: 'select', options: PROBLEMS, default: 'Punished for speaking up' }, { key: 'on', label: 'Last day it happened', type: 'date', default: 'today' }], run: work },
     { key: 'order', name: 'Protective order', icon: 'shield', about: 'What it says, when it ends, and a dated log if they break it.', features: ['H02-10'], fields: [row('o', 'Order', 'ProtectiveOrders', 'h2-po-2', [['MySide', 'in', ['Protects me', 'Protects my child']]], { sort: 'IssuedDate down' }), { key: 'what', label: 'They broke it. What happened?', type: 'textarea', optional: true }, { key: 'how', label: 'How', type: 'select', options: ['In person', 'Drove by or waited outside', 'Call', 'Text or message', 'Social media', 'Mail or gift', 'Through someone else', 'Tracked or watched', 'Damage', 'Other'] }, { key: 'on', label: 'Day', type: 'date', optional: true }, { key: 'saw', label: 'Who saw it', type: 'text', optional: true }, { key: 'report', label: 'Police report number', type: 'text', optional: true }], run: order },
     { key: 'hide', name: 'Keep a matter private', icon: 'eye-off', about: 'A cover name, off the first page, and covered until you tap.', features: ['H02-11'], fields: [{ key: 'm', label: 'Matter', type: 'row', table: 'LegalMatters', sort: 'OpenedDate down', default: ({ store }) => idOf(store, 'LegalMatters', 'h2-collect') }, { key: 'level', label: 'How private?', type: 'select', options: ['As it is', 'Quiet', 'Extra private', 'Not private'] }, { key: 'cover', label: 'Cover name', type: 'text', optional: true }], run: hide },
-    { key: 'sealing', name: 'Seal an old record', icon: 'file-lock', about: 'The waiting time by rule, with the source, and what to gather.', features: ['H02-16'], fields: [row('c', 'Case', 'RecordClearings', 'h2-rc-1', [], { optional: true }), { key: 'level', label: 'Kind of case', type: 'select', options: [{ value: '', label: 'As it says on the case' }, ...LEVELS.map((x) => ({ value: x, label: x === 'Infraction' ? 'Minor misdemeanor' : x }))], default: '' }, { key: 'ended', label: 'Day all of it ended', type: 'date', optional: true }], run: sealing },
+    { key: 'sealing', name: 'Could an old case be sealed?', icon: 'file-lock', about: 'The waiting time by rule, with the source, and what to gather.', features: ['H02-16'], fields: [row('c', 'Case', 'RecordClearings', 'h2-rc-1', [], { optional: true }), { key: 'level', label: 'How it ended', type: 'select', options: [{ value: '', label: 'As it says on the case' }, ...Object.keys(OLD_CASES)], default: '' }, { key: 'st', label: 'State, if no case is picked', type: 'select', options: stateOptions(['state:US-OH', 'state:US-CO', 'state:US-NY', 'state:US-PA', 'state:US-MI']), default: 'state:US-OH', optional: true }, { key: 'ended', label: 'Day the sentence, fines and probation were all done', type: 'date', optional: true }], run: sealing },
     { key: 'safe', name: 'Safety first', icon: 'shield-alert', about: 'Numbers to call now, and what helps. Nothing you pick here is saved.', features: ['H02-10'], fields: [{ key: 'what', label: 'What is happening?', type: 'select', buttons: true, options: SAFETY }], run: safe },
     { key: 'find-help', name: 'Free and low-cost help', icon: 'life-buoy', about: 'Legal aid, court help and hotlines for your state, and who you already asked.', features: ['H02-04'], fields: [{ key: 'need', label: 'What do you need?', type: 'select', buttons: true, options: NEEDS }, { key: 'state', label: 'State', type: 'select', options: () => stateOptions(), default: ({ store }) => homeState(store) }, matter(null, [], { optional: true, label: 'For this matter' })], run: findHelp },
   ],
@@ -135,7 +135,7 @@ export default {
     'H02-13': { s: 'works', go: 'tool:lawyer', try: 'One line on the estate bill looks 26 dollars too high, and the letter asking about it is written.' },
     'H02-14': { s: 'works', go: 'tool:new-name', try: 'Tina is taking her old name back. See how many copies to order and who comes first. Tick that court records could put her at risk.' },
     'H02-15': { s: 'link', go: 'tool:lookup', try: 'Dad\'s estate, court file names the court and the last four of the case, then opens the state\'s court page.', gap: 'Each county has its own search page and none share one feed, so this opens the page and you type the name.' },
-    'H02-16': { s: 'works', go: 'tool:sealing', try: 'Ash\'s 2009 case: the waiting time looks finished. Try Felony to see different waits, each with its source.' },
+    'H02-16': { s: 'works', go: 'tool:sealing', try: 'Ash\'s 2009 case: the waiting time looks finished. Try "Felony, 3rd degree" to see a different wait, with its source. With no case picked, choose any state.' },
     'H02-17': { s: 'works', go: 'tool:immigration', try: 'Lena\'s case asks for tax records by a date. Type what the status page says today and save it.' },
     'H02-18': { s: 'works', go: 'tool:family', try: 'Tina\'s divorce starts with safety. Type 1,500 received to see what is behind, or a 200 dollar bill to see his part.' },
     'H02-19': { s: 'works', go: 'tool:money', try: 'Pick Elliott and the dog bite. See the losses, the rule for talking to the insurer, and who may want money back.' },

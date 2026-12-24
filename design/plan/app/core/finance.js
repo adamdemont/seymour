@@ -79,7 +79,13 @@ export function usual(store, r, on = today()) {
   if (l.length) return r2(sum(l, (t) => t.Amount) / l.length);
   return r.LowAmount !== null && r.HighAmount !== null ? r2((r.LowAmount + r.HighAmount) / 2) : Number(r.Amount ?? 0);
 }
+/** Wraps a tool so a minus typed by mistake is caught before anything is worked out or saved. */
+export const noMinus = (run, ...keys) => (v, ctx) => (keys.some((k) => Number(v[k]) < 0) ? { headline: 'Type an amount above zero, with no minus sign' } : run(v, ctx));
 const OPEN = ['Upcoming', 'Scheduled', 'Late', 'Extended', 'Partly paid'];
+/** The next payment on a schedule: the real bill when it has come, else what it usually is. */
+export function nextAmount(store, r, on = today()) { const e = store.where('ExpectedPayments', (x) => x.RecurringTransactionID === r.ID && OPEN.includes(x.Status) && leftOn(store, x)).sort((a, b) => (a.DueDate < b.DueDate ? -1 : 1))[0]; return e ? leftOn(store, e) : usual(store, r, on); }
+/** Money moved between your own accounts that nobody has joined yet: one out, one in, the same amount within five days. */
+export function findPairs(store) { const free = store.where('Transactions', (x) => !x.TransferTransactionID && !x.RefundOfTransactionID && !x.PayStubID && x.Status !== 'Reconciled' && x.AccountID && !store.one('TransactionSplits', { TransactionID: x.ID }) && !x.InvestmentAction && !x.InvestmentID); const used = new Set(); const out = []; for (const o of free.filter((x) => x.Amount < 0)) { const gap = (x) => Math.abs(daysBetween(o.TransactionDate, x.TransactionDate)); const m = free.filter((i) => i.Amount > 0 && !used.has(i.ID) && r2(i.Amount + o.Amount) === 0 && i.AccountID !== o.AccountID && gap(i) <= 5).sort((a, b) => gap(a) - gap(b))[0]; if (m) { used.add(m.ID); out.push([o, m]); } } return out; }
 /** What is still unpaid on one bill, signed like the bill. */
 export function leftOn(store, e) { const paid = sum(store.where('Transactions', { ExpectedPaymentID: e.ID }), (t) => t.Amount) || Number(e.AmountPaid ?? 0); return r2(Number(e.AmountDue ?? 0) - paid); }
 /** Every payment and deposit due from now until a day: the real bills first, then the schedules carried forward. */

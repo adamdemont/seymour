@@ -32,6 +32,8 @@ export function allDates() { if (flatRev !== app.store.rev || !flat) { flat = []
 export const modName = (c) => app.plan.mods[c]?.name ?? 'Everywhere';
 export const groupOf = (code) => app.plan.mods[code]?.group;
 export const colorVar = (code) => `var(--g-${(groupOf(code) ?? 'Productivity').toLowerCase()})`;
+/** True while a module with its own lock is shut: nothing from it may show anywhere else. */
+export const modLocked = (code) => { const m = app.store.one('ModuleSettings', { ModuleCode: code }); return !!m?.LockLevel && m.LockLevel !== 'None' && !(app.ui.opened?.[code] > Date.now()); };
 export const modIcon = (code) => app.mods[code]?.icon ?? 'circle';
 export const homeOf = (table) => app.store.t(table).meta.home;
 export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${{ '--c': colorVar(code), width: `${size}px`, height: `${size}px` }}><${Icon} name=${modIcon(code)} size=${Math.round(size * 0.56)} /></span>`;

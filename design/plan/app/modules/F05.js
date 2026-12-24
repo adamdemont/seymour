@@ -3,6 +3,7 @@ import { MED } from './med.js';
 import { CLINIC } from './clinic.js';
 import { BODY } from './vitals.js';
 import { HELP } from './help.js';
+import { MORE } from './health-more.js';
 
 const ASK = { label: 'Ask about this', icon: 'message-circle-question', do: [{ add: 'Notes', set: { NoteKind: 'Question', Content: 'About {title}: what should I know?', NoteDate: '{today}' }, about: 'row' }] };
 export default {
@@ -24,6 +25,7 @@ export default {
       { name: 'What everyone takes', table: 'PersonMedications', view: 'list', group: 'PersonID', sort: 'Status', where: [['PetID', 'empty'], ['Status', 'in', ['Active', 'As needed', 'Paused', 'Not started']]], show: ['Dosage', 'Frequency', 'ReasonText', 'Status', 'QuantityOnHand'], addName: 'medicine', note: 'More under Tools: whose pill is this, the yearly check-up, paying less, and time zones.' },
       { tool: 'label-check' },
       { tool: 'add-a-medicine' },
+      { tool: 'old-medicine' },
       { name: 'Refills and pickups', table: 'MedicationFills', view: 'board', group: 'FillStatus', show: ['PersonMedicationID.PersonID', 'FilledDate', 'PickUpByDate', 'RefillsLeft', 'PricePaid'], addName: 'fill' },
       { name: 'What changed, and why', table: 'MedicationChanges', view: 'timeline', date: 'ChangeDate', show: ['ChangeType', 'FromText', 'ToText', 'Reason', 'FeltAfterText'], addName: 'change' },
     ] },
@@ -81,6 +83,7 @@ export default {
     ] },
     { id: 'paperwork', name: 'Bills and records', blocks: [
       { tool: 'bill-check' },
+      { tool: 'before-the-reset' },
       { name: 'Medical bills', table: 'MedicalBills', view: 'board', group: 'Status', show: ['PersonID', 'LeftToPay', 'DueDate', 'ServiceDate'], addName: 'bill', note: 'More under Tools: bring in a portal file, clinical trials, and what an AI would see.' },
       { tool: 'get-records' },
       { name: 'Requests we sent', table: 'RecordsRequests', view: 'list', sort: 'DueDate', where: [['RequestType', 'is', 'Medical records']], show: ['Status', 'SentDate', 'DueDate', 'StillMissingText'], add: { RequestType: 'Medical records' }, addName: 'request' },
@@ -142,7 +145,7 @@ export default {
     CycleLog: [{ label: 'An unusual cycle, leave it out', icon: 'eye-off', if: [['IsCycleLeftOut', 'isnt', 1]], do: [{ change: 'row', set: { IsCycleLeftOut: 1 } }] }],
     PatientDoctors: [ASK, { label: 'We stopped going', icon: 'log-out', if: [['Status', 'is', 'Current']], do: [{ change: 'row', set: { Status: 'Past', EndDate: '{today}' } }] }],
   },
-  tools: [...MED, ...CLINIC, ...BODY, ...HELP],
+  tools: [...MED, ...CLINIC, ...BODY, ...HELP, ...MORE],
   features: {
     'F05-01': { s: 'partly', go: 'tab:profile', try: 'Open Health profiles. See each person\'s conditions, allergies, surgeries and family history on one page, with "The worrying" kept off it because it is private.', gap: 'The official list that suggests condition names as you type comes with the real app.' },
     'F05-02': { s: 'partly', go: 'tool:add-a-medicine', try: 'It starts with aspirin for Agatha. See the warning that her doctor stopped it, and that ibuprofen is the same family. Then type "sert".', gap: 'The name list is a short sample. RxNorm strengths and forms are looked up in the real app.' },
@@ -158,16 +161,16 @@ export default {
     'F05-12': { s: 'net', go: 'tool:clinician-page', try: 'Open Dr. McCoy. See the visits, the medicines ordered, two open questions, and the federal directory listing with its date.', gap: 'Shows a sample copy. Searching the federal directory by name or ZIP needs the internet.' },
     'F05-13': { s: 'works', go: 'tool:readings', try: 'Agatha\'s 189 over 111 is left out. Type 170 and 90 as a new reading and see Dr. Pretorius\'s own plan quoted.' },
     'F05-14': { s: 'works', go: 'tool:eyes', try: 'Rowan\'s contacts show 3 pairs left and when they run out. The copy was never handed over, so there is a letter. Tick "I have my own copy" to clear it.' },
-    'F05-15': { s: 'net', go: 'tool:find-care', try: 'The 911 signs come first. Choose "Low or no cost" and see the community health center and the dental school with their numbers.', gap: 'Uses your saved places and sample hours. Federal hospital and clinic lists load in the real app.' },
-    'F05-16': { s: 'works', go: 'tool:first-aid', try: 'Pick Choking, then "Baby under 1". The steps change to back blows and chest thrusts. Try Severe allergic reaction to see Newt\'s plan and pens.' },
+    'F05-15': { s: 'net', go: 'tool:find-care', try: 'The 911 signs come first. Choose "Low or no cost" and see the community health center and the dental school, with buttons to call the first two.', gap: 'Uses your saved places and sample hours. Federal hospital and clinic lists load in the real app.' },
+    'F05-16': { s: 'works', go: 'tool:first-aid', try: 'Pick Choking, then "Baby under 1". The steps change to back blows and chest thrusts, with a button to call 911 above them. Try Severe allergic reaction to see Newt\'s plan and pens.' },
     'F05-17': { s: 'works', go: 'tool:hearing', try: 'Agatha\'s left ear is 13 decibels worse than in 2021, pitch by pitch. Switch to Rowan to see the loud concert with ringing the next day.' },
     'F05-18': { s: 'net', go: 'tool:label-check', try: 'Lisinopril and ibuprofen is marked Ask, with the label\'s own words. Save the question for Marge the pharmacist.', gap: 'The label quotes are saved sample copies. Reading new labels from DailyMed needs the internet.' },
     'F05-19': { s: 'works', go: 'tool:test-results', try: 'Agatha\'s potassium went from 4.3 to 5.2, marked High by the lab. Pick TSH and see it come back into range.' },
     'F05-20': { s: 'partly', go: 'tool:import-records', try: 'A sample portal file is already pasted in. It finds 5 new records, 3 you already have and 1 that needs you. Save it, then undo it in one step.', gap: 'It reads FHIR files pasted as text. C-CDA and PDF files come with the real app.' },
-    'F05-21': { s: 'works', go: 'tool:bill-check', try: 'Morgan\'s physical therapy bill is $450 over the estimate, so it can be disputed. Switch to the paid hospital bill to see the double charge that was fixed.' },
+    'F05-21': { s: 'works', go: 'tool:bill-check', try: 'Morgan\'s physical therapy bill is $450 over the estimate, so it can be disputed. Switch to the paid hospital bill to see the double charge that was fixed. Then open Before the plan year resets: Morgan\'s deductible is met, and Rowan still has dental money.' },
     'F05-22': { s: 'works', go: 'tool:condition-page', try: 'Asthma shows the Green zone and Dr. Crane\'s plan. Type 340 as today\'s reading and see it move to Yellow with the plan\'s words.' },
     'F05-23': { s: 'works', go: 'tool:cycle', try: 'See Morgan\'s next period as a range from the last five cycles, never one date. Under Privacy, choose "Erase everything" to see what the button would remove.' },
-    'F05-24': { s: 'works', go: 'tool:family-care', try: 'See one row for each person: doses given, next visit, refills to watch and checkups. Below are the signed papers that let Rowan help Agatha.' },
+    'F05-24': { s: 'works', go: 'tool:family-care', try: 'See one row for each person: doses given, next visit, refills to watch and checkups. Above are the last notes and the papers that let Rowan help Agatha.' },
     'F05-25': { s: 'works', go: 'tool:doctor-report', try: 'The report leads with migraine days. Two private items are left out until you tick "Include private ones". Save it to keep a record of what was shared.' },
     'F05-26': { s: 'works', go: 'tool:pregnancy', try: 'Change the due date and see the weeks move. Then pick Newt\'s pregnancy and choose Contractions to see the night they crossed 5 minutes apart.' },
     'F05-27': { s: 'works', go: 'tool:surgery-planner', try: 'Agatha\'s cataract surgery counts down with dated steps, and the codeine warning is at the top. Save to add the steps as tasks.' },
@@ -178,7 +181,7 @@ export default {
     'F05-32': { s: 'ai', go: 'tool:explain-result', try: 'See the names, dates and record number taken out of the sample report before anything could be sent. Paste your own text to test it.', gap: 'The preview works. The explanation itself needs your own AI account.' },
     'F05-33': { s: 'works', go: 'tool:questions-to-ask', try: 'Open questions are grouped by who answers them. Type "Can I take this pill with coffee?" and see it go to the pharmacist.' },
     'F05-34': { s: 'works', go: 'tool:after-visit', try: 'Read the sample: "six weeks" becomes a visit to book. "The pink pill" is matched to lisinopril, but nothing changes until you pick the name.' },
-    'F05-35': { s: 'works', go: 'tool:list-checkup', try: 'Agatha\'s ibuprofen has three things marked. Copy the list for the pharmacist, or choose "We went over it" to set next year\'s date.' },
+    'F05-35': { s: 'works', go: 'tool:list-checkup', try: 'Agatha\'s ibuprofen has three things marked. Copy the list for the pharmacist, or choose "We went over it" to set next year\'s date. Old medicine in the house shows her stopped aspirin, still in the upstairs bathroom.' },
     'F05-36': { s: 'works', go: 'tool:get-records', try: 'The skin test request is past its 30 days, so the second letter is written. Clear the first box to write a new request to Sickbay.' },
     'F05-37': { s: 'works', go: 'tool:allergy-history', try: 'See Newt\'s two peanut reactions, how fast each came, and the records it is marked in. Pick Sulfa antibiotics to see one nobody ever tested.' },
   },

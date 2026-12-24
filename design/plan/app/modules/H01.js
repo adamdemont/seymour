@@ -13,7 +13,7 @@ export default {
   blurb: 'Every agreement you signed, the date to speak up by, and the words to read first.',
   glance: [
     { label: 'Next date', kind: 'tool', tool: 'dates' },
-    { label: 'Next 12 months', kind: 'tool', tool: 'year-cost' },
+    { label: 'What they cost', kind: 'tool', tool: 'year-cost' },
     { label: 'Waiting to be signed', kind: 'count', table: 'Contracts', where: [['Status', 'in', EARLY]] },
     { label: 'Promises they broke', kind: 'count', table: 'ContractObligations', where: [['ResponsibleParty', 'is', 'Them'], ['Status', 'in', ['Late', 'Broken', 'Disputed']]] },
   ],

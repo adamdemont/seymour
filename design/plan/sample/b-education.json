@@ -1318,7 +1318,7 @@
     {"Key":"b-al-2","AIRequestID":"b-ai-ask","EntityType":"CalendarEvents","EntityKey":"b-ev-exam","Label":"Exam day","SortOrder":2}
   ],
   "CalendarEvents": [
-    {"Key":"b-ev-break1","CalendarID":"b-cal-school","Title":"No school: winter break starts","StartAt":"today+1 00:00","EndAt":"today+10 00:00","IsAllDay":true,"SchoolDayKind":"Break","EventKind":"Other"},
+    {"Key":"b-ev-break1","CalendarID":"b-cal-school","Title":"No school: winter break","StartAt":"today+1 00:00","EndAt":"today+10 00:00","IsAllDay":true,"SchoolDayKind":"Break","EventKind":"Other"},
     {"Key":"b-ev-delay","CalendarID":"b-cal-school","Title":"Two-hour delay, ice","StartAt":"today-10 08:40","SchoolDayKind":"Delay or closing","EventKind":"Other"},
     {"Key":"b-ev-exams","CalendarID":"b-cal-school","Title":"High school semester exams","StartAt":"today+21 07:35","EndAt":"today+25 11:30","SchoolDayKind":"Exams","EventKind":"Class"},
     {"Key":"b-ev-planet","CalendarID":"b-cal-school","Title":"4th grade planetarium trip","StartAt":"today+20 09:00","EndAt":"today+20 14:00","EventKind":"Class","SchoolDayKind":"School event","ForPersonID":"p-newt","BringText":"Bag lunch, a sweater"},

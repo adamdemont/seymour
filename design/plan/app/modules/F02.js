@@ -6,7 +6,7 @@ export default {
   code: 'F02', icon: 'utensils',
   blurb: 'What to cook, what to buy, what to use up, and who can eat it.',
   glance: [
-    { label: 'Tonight', kind: 'tool', tool: 'the-week' },
+    { label: 'Dinner', kind: 'tool', tool: 'the-week' },
     { label: 'Use soon', kind: 'tool', tool: 'use-soon' },
     { label: 'Easiest dinner', kind: 'tool', tool: 'cook-with-what-i-have' },
     { label: 'Recipes in the box', kind: 'count', table: 'Recipes' },

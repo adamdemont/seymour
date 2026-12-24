@@ -2458,7 +2458,7 @@
 {
 "Key": "k-ce-dentist",
 "CalendarID": "cal-me",
-"Title": "Dentist: cleaning",
+"Title": "Dentist: night guard check",
 "StartAt": "today+0 17:50",
 "EventKind": "Appointment",
 "EstablishmentID": "est-dentist",

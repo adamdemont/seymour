@@ -1,5 +1,5 @@
 import { lines as dueLines } from '../core/reminders.js';
-import { seenOn, stepsOf, wordFor, addTo, asDay, best, bodyName, by, cap, daysBetween, flat, hits, idOf, inDays, issueName, key, lawName, lines, link, list, low, many, nice, num, org, person, plain, real, same, sum, trim, uniqLinks, usd } from './civic.js';
+import { recordsHit, seenOn, stepsOf, wordFor, addTo, asDay, best, bodyName, by, cap, daysBetween, flat, hits, idOf, inDays, issueName, key, lawName, lines, link, list, low, many, nice, num, org, person, plain, real, same, sum, trim, uniqLinks, usd } from './civic.js';
 
 const ISSUE = (d = 'e3-iss-library') => ({ key: 'issue', label: 'Issue', type: 'row', table: 'Issues', sort: 'Name', default: ({ store }) => idOf(store, 'Issues', d) });
 const points = (store, id, type) => store.where('IssuePoints', { IssueID: id }).filter((p) => !type || p.PointType === type).sort(by((p) => num(p.SortOrder)));
@@ -25,7 +25,6 @@ const dirOf = (q) => (q.Direction === 'Toward the first end' ? 1 : -1);
 const AGREE = [{ value: '1', label: 'Agree' }, { value: '0', label: 'Not sure' }, { value: '-1', label: 'Disagree' }];
 const COMMON = new Set('about after all also among and are but for from goes had has have her his into its more not now one said say says she than that the their them they this this to was were will with would you'.split(' '));
 const wordsIn = (t) => plain(t).split(' ').filter((w) => w.length > 3 && !COMMON.has(w) && !/^\d+$/.test(w));
-const recordsHit = (store, p) => { let f = {}; try { f = JSON.parse(p.AffectsFilters ?? '{}'); } catch { f = {}; } if (!p.AffectsTable || !store.tables.has(p.AffectsTable)) return []; return store.all(p.AffectsTable).filter((r) => !r.EndDate && r.Status !== 'Ended' && Object.entries(f).every(([k, x]) => r[k] === x)); };
 /** What a break quiets: opinions, promises, terms and follow-ups. Anything with a last day, and any case of your own, still shows. */
 const HUSH = ['PublicStatements', 'Positions', 'OfficeHolders', 'Laws', 'LawActions', 'CourtCases', 'Interactions', 'OpinionPolls', 'CivicOpenings'];
 const isPolitics = (l) => HUSH.includes(l.table) && l.kind !== 'Deadline' && (l.table !== 'Interactions' || (l.row.OfficeHolderID && l.row.EntityType !== 'GovernmentCases')) && !(l.table === 'CivicOpenings' && ['Serving', 'Training', 'Applied'].includes(l.row.MyStatus)) && !(l.table === 'CourtCases' && l.row.LegalMatterID);

@@ -5393,8 +5393,9 @@
    "PlaceKey": "state:US-OH",
    "Answer": "Yes with limits",
    "LimitsText": "A permit at 15 years 6 months. Hold it 6 months, with 50 hours of practice, 10 at night.",
-   "SourceURL": "https://www.bmv.ohio.gov",
-   "Question": "When can a teen drive?"
+   "SourceURL": "https://www.bmv.ohio.gov/dl-gdl.aspx",
+   "Question": "When can a teen drive?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-on-bringing-medicines",
@@ -5749,7 +5750,8 @@
    "Question": "When can a teen drive?",
    "Answer": "Yes with limits",
    "LimitsText": "A permit from 15, held 12 months, with 50 hours of practice, 10 at night.",
-   "SourceURL": "https://dmv.colorado.gov"
+   "SourceURL": "https://dmv.colorado.gov/permits-first-time-driver-license",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-ny-teen",
@@ -8264,14 +8266,15 @@
    "Topic": "Police",
    "PlaceKey": "country:US",
    "Summary": "You may decline to answer questions. If you are in custody and ask for a lawyer, questioning should stop.",
-   "SourceURL": "https://www.uscourts.gov",
+   "SourceURL": "https://constitution.congress.gov/browse/essay/amdt5-4-7-5/ALDE_00013690/",
    "Situation": "Questioned or arrested",
    "IsQuickCard": true,
    "IsSaved": true,
    "DoText": "Stay calm and keep your hands where they can be seen.\nSay you want a lawyer, once, clearly.\nThen stop talking about what happened.",
    "SayText": "I am going to stay silent. I want a lawyer.",
    "AskForText": "A lawyer, and a phone call.",
-   "AvoidText": "Do not lie, run or resist, even if the arrest is wrong. Fight it later, in court."
+   "AvoidText": "Do not lie, run or resist, even if the arrest is wrong. Fight it later, in court.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-billing",
@@ -8279,7 +8282,7 @@
    "Topic": "Credit and debt",
    "PlaceKey": "country:US",
    "Summary": "Write to the card company. They must look into it.",
-   "SourceURL": "https://consumer.ftc.gov",
+   "SourceURL": "https://consumer.ftc.gov/articles/using-credit-cards-and-disputing-charges",
    "Situation": "Billing error",
    "DeadlineText": "60 days from the first bill that shows the error",
    "EnforcedByGovernmentBodyID": "e4-body-cfpb",
@@ -8289,15 +8292,16 @@
    "SayText": "I dispute this charge. Please correct it and send me your answer in writing.",
    "AskForText": "A written answer. They have 30 days to say they got it and two billing cycles, 90 days at most, to finish.",
    "AvoidText": "Do not rely on a phone call alone. The letter is what protects you.",
-   "TemplateID": "x-tpl-dispute"
+   "TemplateID": "x-tpl-dispute",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-collector",
    "Name": "Make a debt collector prove it",
    "Topic": "Credit and debt",
    "PlaceKey": "country:US",
-   "Summary": "Ask in writing for proof of the debt.",
-   "SourceURL": "https://www.consumerfinance.gov",
+   "Summary": "Write within 30 days of first hearing from them. They must stop collecting until they send proof of the debt.",
+   "SourceURL": "https://www.consumerfinance.gov/ask-cfpb/can-a-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/",
    "Situation": "Debt collector",
    "DeadlineText": "30 days from their first notice",
    "EnforcedByGovernmentBodyID": "e4-body-cfpb",
@@ -8305,7 +8309,8 @@
    "SayText": "I dispute this debt. Please send me proof of it in writing.",
    "AskForText": "The amount, the first lender and proof that it is yours.",
    "AvoidText": "Do not give a bank account number. A small payment can restart the clock on an old debt.",
-   "TemplateID": "tp-tpl-debt"
+   "TemplateID": "tp-tpl-debt",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-deposit",
@@ -8345,7 +8350,7 @@
    "Topic": "Voting",
    "PlaceKey": "country:US",
    "Summary": "If your name is missing from the list, ask for a provisional ballot.",
-   "SourceURL": "https://www.eac.gov",
+   "SourceURL": "https://www.eac.gov/voters/voter-faqs",
    "Situation": "Turned away at the polls",
    "IsQuickCard": true,
    "IsSaved": true,
@@ -8353,7 +8358,8 @@
    "SayText": "I believe I am registered. I would like a provisional ballot, please.",
    "AskForText": "The slip that tells you how to check if your ballot counted, and what you must bring by when.",
    "AvoidText": "Do not leave without voting or a slip.",
-   "DeadlineText": "Your state sets how many days you have to bring what was missing"
+   "DeadlineText": "Your state sets how many days you have to bring what was missing",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-records",
@@ -8376,13 +8382,14 @@
    "Topic": "Education",
    "PlaceKey": "country:US",
    "Summary": "Students keep speech rights unless it causes real disruption.",
-   "SourceURL": "https://www.uscourts.gov",
+   "SourceURL": "https://www.uscourts.gov/about-federal-courts/educational-resources/about-educational-outreach/activity-resources/what-does-free-speech-mean",
    "Situation": "School meeting",
    "LawID": "e7-law-am1",
    "DoText": "Read the student handbook.\nAsk what rule was broken and how it caused disruption.\nWrite to the principal, then the school board.",
    "SayText": "Which rule is this under, and what did it disrupt?",
    "AskForText": "The rule and the decision in writing.",
-   "AvoidText": "Do not skip class to protest without knowing the usual attendance penalty."
+   "AvoidText": "Do not skip class to protest without knowing the usual attendance penalty.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-jury",
@@ -8457,9 +8464,10 @@
    "SayText": "Am I free to go?",
    "AskForText": "The reason for any order to leave, and a clear way out.",
    "AvoidText": "Do not block doors or traffic without a permit.",
-   "SourceURL": "https://www.uscourts.gov",
+   "SourceURL": "https://constitution.congress.gov/browse/essay/amdt1-7-7-1/ALDE_00013542/",
    "IsQuickCard": true,
-   "LawID": "e7-law-am1"
+   "LawID": "e7-law-am1",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-evict",
@@ -8488,7 +8496,8 @@
    "AvoidText": "Do not move out just because of the notice.",
    "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-1923.04",
    "GeneralRightID": "e5-r-evict",
-   "DeadlineText": "At least 3 days after a written notice, then a court date"
+   "DeadlineText": "At least 3 days after a written notice, then a court date",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-repair",
@@ -8564,7 +8573,8 @@
    "AskForText": "Your money back within 10 business days.",
    "AvoidText": "Do not wait for a call back.",
    "SourceURL": "https://consumer.ftc.gov/articles/buyers-remorse-ftcs-cooling-rule-may-help",
-   "DeadlineText": "3 business days"
+   "DeadlineText": "3 business days",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-credit",
@@ -8572,16 +8582,17 @@
    "Name": "Fix a mistake on a credit report",
    "Topic": "Credit and debt",
    "PlaceKey": "country:US",
-   "Summary": "You can see your reports for free and dispute anything wrong.",
+   "Summary": "You can see your reports for free at AnnualCreditReport.com and dispute anything wrong. The credit bureau has 30 days to look into it.",
    "Situation": "Billing error",
    "DoText": "Get your reports at the one official site.\nDispute with the bureau and with the company that reported it.\nAttach proof.",
    "SayText": "This item is wrong. Please check it and correct it.",
    "AskForText": "The result in writing and a new copy of the report.",
    "AvoidText": "Do not pay a company to do this for you.",
-   "SourceURL": "https://www.annualcreditreport.com",
+   "SourceURL": "https://consumer.ftc.gov/articles/disputing-errors-your-credit-reports",
    "DeadlineText": "The bureau has about 30 days to answer",
    "EnforcedByGovernmentBodyID": "e4-body-cfpb",
-   "ComplaintServiceID": "e4-svc-cfpb"
+   "ComplaintServiceID": "e4-svc-cfpb",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-airport",
@@ -8603,45 +8614,48 @@
    "Name": "Your flight is canceled",
    "Topic": "Travel",
    "PlaceKey": "country:US",
-   "Summary": "If the airline cancels, or changes a flight in the United States by three hours or more, and you choose not to travel, you are owed your money back.",
+   "Summary": "If the airline cancels, or changes the time by three hours or more inside the United States or six hours or more abroad, and you choose not to travel, you are owed your money back.",
    "Situation": "Flight canceled",
    "DoText": "Decide first: a new flight or your money.\nDo not accept a voucher if you want money.\nKeep receipts for food and a room and ask the airline what it covers.",
    "SayText": "I am not taking the new flight. Please refund me to my card.",
    "AskForText": "A refund to the card within 7 business days, or 20 days for other ways you paid.",
    "AvoidText": "Do not click a rebooking link you did not ask for. It may be fake.",
-   "SourceURL": "https://www.transportation.gov/airconsumer",
+   "SourceURL": "https://www.transportation.gov/briefing-room/what-airline-passengers-need-know-about-dots-automatic-refund-rule",
    "IsQuickCard": true,
-   "DeadlineText": "7 business days for a card refund"
+   "DeadlineText": "7 business days for a card refund",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-hospital",
    "Name": "A hospital bill you cannot pay",
    "Topic": "Health care",
    "PlaceKey": "country:US",
-   "Summary": "Nonprofit hospitals must have a plan to help people who cannot pay. You can apply for at least 240 days after the first bill.",
+   "Summary": "Nonprofit hospitals must have a plan to help people who cannot pay. You can apply for at least 240 days after the first bill sent once you left the hospital.",
    "Situation": "Hospital bill",
    "DoText": "Ask for an itemized bill.\nAsk for the financial assistance form.\nIf you paid cash and the bill is $400 or more over your estimate, you may dispute it.",
    "SayText": "Please send me the financial assistance form and an itemized bill, and hold this account while I apply.",
    "AskForText": "A hold on collections while they decide.",
    "AvoidText": "Do not put it on a credit card before you apply.",
-   "SourceURL": "https://www.cms.gov/nosurprises",
+   "SourceURL": "https://www.irs.gov/charities-non-profits/billing-and-collections-section-501r6",
    "DeadlineText": "240 days from the first bill to ask for help, 120 days to dispute an estimate",
    "TemplateID": "x-tpl-itemized",
-   "IsQuickCard": true
+   "IsQuickCard": true,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-surprise",
    "Name": "A surprise bill from out of network",
    "Topic": "Health care",
    "PlaceKey": "country:US",
-   "Summary": "For emergencies, and for most care at an in-network hospital, you owe only your in-network share.",
+   "Summary": "For emergencies, and for most care at an in-network hospital, you owe only your in-network share. A ride in a ground ambulance is not covered by this law.",
    "Situation": "Hospital bill",
    "DoText": "Compare the bill with your insurer's statement.\nCall the insurer, then the provider.\nIf they disagree, call the federal help desk.",
    "SayText": "This looks like a bill the No Surprises Act does not allow.",
    "AskForText": "A corrected bill.",
    "AvoidText": "Do not sign a consent form you do not understand.",
-   "SourceURL": "https://www.cms.gov/nosurprises",
-   "HelpText": "No Surprises Help Desk: 800-985-3059."
+   "SourceURL": "https://www.cms.gov/medical-bill-rights/know-your-rights/using-insurance",
+   "HelpText": "No Surprises Help Desk: 800-985-3059.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-interpreter",
@@ -8668,22 +8682,24 @@
    "SayText": "I am asking for an evaluation for special education. This is my written request.",
    "AskForText": "The answer in writing, and an interpreter if you need one.",
    "AvoidText": "Do not rely on a talk in the hallway.",
-   "SourceURL": "https://sites.ed.gov/idea",
-   "DeadlineText": "60 days from your consent, or your state's limit"
+   "SourceURL": "https://sites.ed.gov/idea/regs/b/d/300.301",
+   "DeadlineText": "60 days from your consent, or your state's limit",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-school-records",
    "Name": "See school records",
    "Topic": "Education",
    "PlaceKey": "country:US",
-   "Summary": "A parent, or a student who is 18, may see school records.",
+   "Summary": "A parent may see school records. The right passes to the student at 18, or on starting college at any age.",
    "Situation": "Data request",
    "DoText": "Write to the principal or the college registrar.\nSay which records.\nAsk for a correction if something is wrong.",
    "SayText": "I would like to see my child's complete file.",
    "AskForText": "A time to look, or copies.",
    "AvoidText": "Do not wait until the day before a meeting.",
-   "SourceURL": "https://studentprivacy.ed.gov",
-   "DeadlineText": "45 days at most"
+   "SourceURL": "https://studentprivacy.ed.gov/frequently-asked-questions",
+   "DeadlineText": "45 days at most",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-pay",
@@ -8697,23 +8713,25 @@
    "SayText": "My records show these hours. Please correct my pay.",
    "AskForText": "The missing pay and the time records.",
    "AvoidText": "Do not sign away your claim without advice.",
-   "SourceURL": "https://www.dol.gov/agencies/whd",
+   "SourceURL": "https://www.dol.gov/agencies/whd/flsa",
    "DeadlineText": "2 years to sue in most cases, 3 if it was on purpose",
-   "HelpText": "Wage and Hour Division: 866-487-9243."
+   "HelpText": "Wage and Hour Division: 866-487-9243.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-leave",
    "Name": "Time off for family or your own health",
    "Topic": "Work",
    "PlaceKey": "country:US",
-   "Summary": "Many workers get up to 12 weeks of unpaid leave with their job held. It depends on the size of the employer and your hours.",
+   "Summary": "Up to 12 weeks of unpaid leave with your job held, if you have worked there 12 months and 1,250 hours and the employer has 50 or more workers within 75 miles. Public offices and schools are covered at any size.",
    "Situation": "Accommodation",
    "DoText": "Ask 30 days ahead if you can.\nReturn the medical form on time.\nKeep copies.",
    "SayText": "I need leave for a family medical reason. Please send me the forms.",
    "AskForText": "The notice of your rights and the form.",
    "AvoidText": "Do not quit before you ask.",
    "SourceURL": "https://www.dol.gov/agencies/whd/fmla",
-   "DeadlineText": "Your employer has 5 business days to answer"
+   "DeadlineText": "Your employer has 5 business days to answer",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-unsafe",
@@ -8729,21 +8747,23 @@
    "SourceURL": "https://www.osha.gov/workers",
    "DeadlineText": "30 days to report punishment to OSHA",
    "HelpText": "OSHA: 800-321-6742.",
-   "IsQuickCard": true
+   "IsQuickCard": true,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-discrim",
    "Name": "Treated unfairly at work",
    "Topic": "Work",
    "PlaceKey": "country:US",
-   "Summary": "An employer may not treat you worse because of race, color, sex, national origin, disability, or age if you are 40 or older, or because you complained.",
+   "Summary": "An employer may not treat you worse because of race, color, sex (pregnancy too), national origin, disability, family medical history, age if you are 40 or older, or another trait on the official list, or because you complained.",
    "Situation": "Fired or punished",
    "DoText": "Write down what was said, when and who was there.\nReport it the way your handbook says.\nFile a charge. It is free.",
    "SayText": "I am reporting this in writing and I would like a written answer.",
    "AskForText": "Your file, and the reason for the decision.",
    "AvoidText": "Do not wait for an inside review to finish before you file.",
-   "SourceURL": "https://www.eeoc.gov",
-   "DeadlineText": "180 days, or 300 days in most states, including Ohio"
+   "SourceURL": "https://www.eeoc.gov/employers/small-business/3-who-protected-employment-discrimination",
+   "DeadlineText": "180 days, or 300 days in most states, including Ohio",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-organize",
@@ -8756,8 +8776,9 @@
    "SayText": "We are allowed to talk about our pay.",
    "AskForText": "The rule they say you broke.",
    "AvoidText": "Do not use work email if the rules limit it for everyone.",
-   "SourceURL": "https://www.nlrb.gov",
-   "DeadlineText": "6 months to file a charge"
+   "SourceURL": "https://www.nlrb.gov/about-nlrb/rights-we-protect/your-rights/your-rights-to-discuss-wages",
+   "DeadlineText": "6 months to file a charge",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-accommodate",
@@ -8793,14 +8814,15 @@
    "Name": "Turned down for a home",
    "Topic": "Housing",
    "PlaceKey": "country:US",
-   "Summary": "A landlord or lender may not turn you away for race, color, national origin, sex, disability or having children.",
+   "Summary": "A landlord or lender may not turn you away for race, color, national origin, sex, disability, having children, or another trait on the official list.",
    "Situation": "Accommodation",
    "DoText": "Write down the ad, the date and the words used.\nAsk for the reason in writing.\nFile with HUD. It is free.",
    "SayText": "Can you tell me in writing why?",
    "AskForText": "The written reason, and a change you need for a disability.",
    "AvoidText": "Do not wait past a year.",
-   "SourceURL": "https://www.hud.gov/fairhousing",
-   "DeadlineText": "1 year to file with HUD"
+   "SourceURL": "https://www.hud.gov/helping-americans/fair-housing-act-overview",
+   "DeadlineText": "1 year to file with HUD",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-data",
@@ -8873,8 +8895,9 @@
    "SayText": "I need help to vote.",
    "AskForText": "Help from a person you choose, or a machine you can use on your own.",
    "AvoidText": "Do not wear campaign shirts or buttons inside.",
-   "SourceURL": "https://vote.gov",
-   "IsQuickCard": true
+   "SourceURL": "https://www.eac.gov/voters/voter-faqs",
+   "IsQuickCard": true,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-duty-tax",
@@ -8887,12 +8910,13 @@
    "SayText": "I would like to set up a payment plan.",
    "AskForText": "A payment plan.",
    "AvoidText": "Do not skip filing because you owe.",
-   "SourceURL": "https://www.irs.gov",
+   "SourceURL": "https://www.irs.gov/filing/get-an-extension-to-file-your-tax-return",
    "RightKind": "Responsibility",
    "DeadlineText": "April 15",
    "EnforcedByGovernmentBodyID": "e4-body-irs",
    "DueFrom": "Same day each year",
-   "DueMonthDay": "04-15"
+   "DueMonthDay": "04-15",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-duty-tags",
@@ -8933,17 +8957,18 @@
    "Name": "License your dog",
    "Topic": "Civic duty",
    "PlaceKey": "state:US-OH",
-   "Summary": "Ohio dogs need a county tag each year.",
+   "Summary": "Ohio dogs over 3 months old need a county tag. Renew between December 1 and January 31. A late one costs double.",
    "Situation": "Other",
    "DoText": "Buy the tag from the county auditor.\nPut it on the collar.",
    "SayText": "",
    "AskForText": "",
    "AvoidText": "",
-   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-955.01",
+   "SourceURL": "https://www.lakecountyohio.gov/auditor/dog-license-faq/",
    "RightKind": "Responsibility",
    "DeadlineText": "January 31",
    "DueFrom": "Same day each year",
-   "DueMonthDay": "01-31"
+   "DueMonthDay": "01-31",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-duty-school",
@@ -9152,7 +9177,8 @@
    "FastAnswerDays": 7,
    "FastAnswerWho": "Homes with under $150 in monthly income and under $100 on hand, or whose rent and power cost more than they have.",
    "OpensOtherHelp": "Free school meals, WIC, Head Start and Lifeline, with no other income papers.",
-   "UpToPovertyPercent": 130
+   "UpToPovertyPercent": 130,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-heat",
@@ -14070,6 +14096,25 @@
    "CheckedDate": "2026-12-24"
   },
   {
+   "Key": "e6-of-ssi-one-2026",
+   "FigureKey": "ssi-most-payment",
+   "Name": "Most SSI pays",
+   "FigureGroup": "Help programs",
+   "FigureYear": 2026,
+   "PlaceKey": "country:US",
+   "FilingStatus": "Any",
+   "AppliesTo": "One person",
+   "LimitPeriod": "Month",
+   "Value": 994,
+   "Unit": "Dollars",
+   "FromDate": "2026-01-01",
+   "UntilDate": "2026-12-31",
+   "SourceName": "Social Security: 2027 changes fact sheet",
+   "SourceURL": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+   "CheckedDate": "2026-12-24",
+   "BenefitProgramID": "e6-prog-ssi"
+  },
+  {
    "Key": "e6-of-ssi-one-2027",
    "FigureKey": "ssi-most-payment",
    "Name": "Most SSI pays",
@@ -14083,6 +14128,25 @@
    "Unit": "Dollars",
    "FromDate": "2027-01-01",
    "UntilDate": "2027-12-31",
+   "SourceName": "Social Security: 2027 changes fact sheet",
+   "SourceURL": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+   "CheckedDate": "2026-12-24",
+   "BenefitProgramID": "e6-prog-ssi"
+  },
+  {
+   "Key": "e6-of-ssi-couple-2026",
+   "FigureKey": "ssi-most-payment",
+   "Name": "Most SSI pays",
+   "FigureGroup": "Help programs",
+   "FigureYear": 2026,
+   "PlaceKey": "country:US",
+   "FilingStatus": "Any",
+   "AppliesTo": "Couple",
+   "LimitPeriod": "Month",
+   "Value": 1491,
+   "Unit": "Dollars",
+   "FromDate": "2026-01-01",
+   "UntilDate": "2026-12-31",
    "SourceName": "Social Security: 2027 changes fact sheet",
    "SourceURL": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
    "CheckedDate": "2026-12-24",
@@ -14146,6 +14210,25 @@
    "BenefitProgramID": "e6-prog-ssi"
   },
   {
+   "Key": "e6-of-ssdi-pay-2026",
+   "FigureKey": "disability-pay-limit",
+   "Name": "Pay that usually stops a disability payment",
+   "FigureGroup": "Help programs",
+   "FigureYear": 2026,
+   "PlaceKey": "country:US",
+   "FilingStatus": "Any",
+   "AppliesTo": "Not blind",
+   "LimitPeriod": "Month",
+   "Value": 1690,
+   "Unit": "Dollars",
+   "FromDate": "2026-01-01",
+   "UntilDate": "2026-12-31",
+   "SourceName": "Social Security: 2027 changes fact sheet",
+   "SourceURL": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+   "CheckedDate": "2026-12-24",
+   "BenefitProgramID": "e6-prog-ssdi"
+  },
+  {
    "Key": "e6-of-ssdi-pay-2027",
    "FigureKey": "disability-pay-limit",
    "Name": "Pay that usually stops a disability payment",
@@ -14165,6 +14248,25 @@
    "BenefitProgramID": "e6-prog-ssdi"
   },
   {
+   "Key": "e6-of-ssdi-pay-blind-2026",
+   "FigureKey": "disability-pay-limit",
+   "Name": "Pay that usually stops a disability payment",
+   "FigureGroup": "Help programs",
+   "FigureYear": 2026,
+   "PlaceKey": "country:US",
+   "FilingStatus": "Any",
+   "AppliesTo": "Blind",
+   "LimitPeriod": "Month",
+   "Value": 2830,
+   "Unit": "Dollars",
+   "FromDate": "2026-01-01",
+   "UntilDate": "2026-12-31",
+   "SourceName": "Social Security: 2027 changes fact sheet",
+   "SourceURL": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+   "CheckedDate": "2026-12-24",
+   "BenefitProgramID": "e6-prog-ssdi"
+  },
+  {
    "Key": "e6-of-ssdi-pay-blind-2027",
    "FigureKey": "disability-pay-limit",
    "Name": "Pay that usually stops a disability payment",
@@ -14178,6 +14280,24 @@
    "Unit": "Dollars",
    "FromDate": "2027-01-01",
    "UntilDate": "2027-12-31",
+   "SourceName": "Social Security: 2027 changes fact sheet",
+   "SourceURL": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+   "CheckedDate": "2026-12-24",
+   "BenefitProgramID": "e6-prog-ssdi"
+  },
+  {
+   "Key": "e6-of-ssdi-trial-2026",
+   "FigureKey": "disability-trial-month",
+   "Name": "Pay that counts as a trial work month",
+   "FigureGroup": "Help programs",
+   "FigureYear": 2026,
+   "PlaceKey": "country:US",
+   "FilingStatus": "Any",
+   "LimitPeriod": "Month",
+   "Value": 1210,
+   "Unit": "Dollars",
+   "FromDate": "2026-01-01",
+   "UntilDate": "2026-12-31",
    "SourceName": "Social Security: 2027 changes fact sheet",
    "SourceURL": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
    "CheckedDate": "2026-12-24",
@@ -14805,12 +14925,13 @@
    "LessonHours": 8,
    "AppliesUnderAge": 18,
    "LocalRuleID": "e7-rs-oh-teen-drivers",
-   "SourceURL": "https://www.bmv.ohio.gov",
+   "SourceURL": "https://www.bmv.ohio.gov/dl-gdl.aspx",
    "FullLicenseAgeMonths": 216,
    "PhoneRuleText": "No phone at all under 18, except an emergency, a hands-free map, or parked out of the lane.",
    "NightLimitText": "In the first year, no driving late at night without a parent, except for work, school and emergencies.",
    "PassengerLimitText": "In the first year, one passenger who is not family.",
-   "LawCited": "Ohio Rev. Code 4507.071 and 4511.205"
+   "LawCited": "Ohio Rev. Code 4507.071 and 4511.205",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-ldr-co",
@@ -14820,10 +14941,11 @@
    "HoldMonths": 12,
    "PracticeHours": 50,
    "NightHours": 10,
-   "ClassText": "A class, depending on age.",
+   "ClassText": "At 15, a 30-hour class. From 15 and a half, that or a 4-hour awareness program. From 16, no class. Under 16 and a half, also 6 hours in the car with a school.",
    "AppliesUnderAge": 18,
    "LocalRuleID": "e7-rs-co-teen",
-   "SourceURL": "https://dmv.colorado.gov"
+   "SourceURL": "https://dmv.colorado.gov/permits-first-time-driver-license",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-ldr-ny",
@@ -15309,14 +15431,15 @@
    "CauseRule": "Any reason",
    "TemplateID": "tp-tpl-travel",
    "SourceName": "U.S. Department of Transportation",
-   "SourceURL": "https://www.transportation.gov/airconsumer",
+   "SourceURL": "https://www.transportation.gov/briefing-room/what-airline-passengers-need-know-about-dots-automatic-refund-rule",
    "DisruptionType": "Cancellation",
    "RouteKind": "Any",
    "RemedyType": "Refund",
    "PercentOfFare": 100,
    "PaidWithinText": "Seven business days to a card, 20 days otherwise.",
    "ExceptText": "Even on a ticket that says no refunds. Only if you turn down the new flight and any credit.",
-   "RightID": "e5-r-flight"
+   "RightID": "e5-r-flight",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-prt-delay-abroad",
@@ -15326,7 +15449,7 @@
    "CauseRule": "Any reason",
    "TemplateID": "tp-tpl-travel",
    "SourceName": "U.S. Department of Transportation",
-   "SourceURL": "https://www.transportation.gov/airconsumer",
+   "SourceURL": "https://www.transportation.gov/briefing-room/what-airline-passengers-need-know-about-dots-automatic-refund-rule",
    "DisruptionType": "Delay",
    "RouteKind": "Between countries",
    "DelayFromMinutes": 360,
@@ -15334,7 +15457,8 @@
    "PercentOfFare": 100,
    "PaidWithinText": "Seven business days to a card, 20 days otherwise.",
    "ExceptText": "Only if you turn down the new flight and any credit.",
-   "RightID": "e5-r-flight"
+   "RightID": "e5-r-flight",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-prt-bag-treaty",

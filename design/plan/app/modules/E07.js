@@ -1,5 +1,5 @@
 import { letterFor } from '../core/letters.js';
-import { find, addTo, asDay, best, by, calOf, cap, cityHall, countFrom, daysBetween, flat, hits, holderOf, homePlace, homeState, idOf, inDays, issueName, lawName, letter, lines, link, list, low, many, nice, num, org, person, plain, real, same, seenOn, site, stateName, stateOf, stateOptions, trim, uniqLinks, usd, when, who, words } from './civic.js';
+import { lawsThatTouch, find, addTo, asDay, best, by, calOf, cap, cityHall, countFrom, daysBetween, flat, hits, holderOf, homePlace, homeState, idOf, inDays, issueName, lawName, letter, lines, link, list, low, many, nice, num, org, person, plain, real, same, seenOn, site, stateName, stateOf, stateOptions, trim, uniqLinks, usd, when, who, words } from './civic.js';
 
 /** Everyday words for the topics rules are filed under. */
 const CAN = { hen: 'chicken', rooster: 'chicken', rain: 'rainwater', barrel: 'rainwater', record: 'recording', tape: 'recording', weed: 'cannabis', marijuana: 'cannabis', smoke: 'cannabis', airbnb: 'rental rent night', vrbo: 'rental rent night', grill: 'fire', bonfire: 'fire burn', campfire: 'fire burn', leaf: 'leaves', firepit: 'fire pit', loud: 'quiet noise', music: 'quiet noise', mower: 'quiet noise', mow: 'quiet noise', shovel: 'snow sidewalk', beer: 'alcohol', wine: 'alcohol', garbage: 'trash', permit: 'permit', ebike: 'bike', text: 'phone' };
@@ -76,7 +76,7 @@ export default {
     { label: 'Answer by', kind: 'next', table: 'AssociationNotices', field: 'RespondByDate', where: [['Status', 'is', 'Open']] },
   ],
   tabs: [
-    { id: 'bills', name: 'Bills', blocks: [{ tool: 'bill' }, { name: 'Following', table: 'Laws', view: 'cards', where: [['IsFollowing', 'is', 1]], sort: 'LastActionDate down', show: ['Citation', 'Status', 'LastActionText', 'WhyIFollow'] }, { tool: 'topic' }, { tool: 'versions' }, { tool: 'process' }] },
+    { id: 'bills', name: 'Bills', blocks: [{ tool: 'touches' }, { name: 'Following', table: 'Laws', view: 'cards', where: [['IsFollowing', 'is', 1]], sort: 'LastActionDate down', show: ['Citation', 'Status', 'LastActionText', 'WhyIFollow'] }, { tool: 'bill' }, { tool: 'topic' }, { tool: 'versions' }, { tool: 'process' }] },
     { id: 'can', name: 'Can I?', blocks: [{ tool: 'can' }, { tool: 'place' }, { name: 'Answers you keep', table: 'LocalRules', view: 'list', where: [['IsSaved', 'is', 1]], sort: 'Topic', show: ['Answer', 'LimitsText', 'Level', 'CheckedDate'] }] },
     { id: 'read', name: 'Read a law', blocks: [{ tool: 'lookup' }, { tool: 'line' }, { tool: 'word' }] },
     { id: 'starting', name: 'Starting soon', blocks: [{ tool: 'starting' }, { name: 'By start date', table: 'Laws', view: 'timeline', date: 'EffectiveDate', where: [['EffectiveDate', 'filled']], show: ['Summary'] }] },
@@ -109,6 +109,12 @@ export default {
     LegalTextCoverage: [{ label: 'I asked the clerk', icon: 'mail', if: [['Coverage', 'in', ['Not found', 'Not checked']], ['IRequestedDate', 'empty']], do: [{ change: 'row', set: { IRequestedDate: '{today}' } }] }],
   },
   tools: [
+    { key: 'touches', name: 'What would change for us?', icon: 'house', about: 'Open bills, new rules and ballot questions that touch your own records. Worked out on this device. It takes no side.', features: ['E07-01', 'E07-05'],
+      fields: [{ key: 'show', label: 'Show', type: 'select', options: ['Everything', 'Only what I can still speak up on'], buttons: true }],
+      run(v, { store, today }) {
+        const all = lawsThatTouch(store, today); const l = v.show === 'Only what I can still speak up on' ? all.filter((x) => !['Enacted', 'Final'].includes(x.law.Status)) : all; const next = l.find((x) => x.on); const fresh = l.filter((x) => !x.law.IsFollowing);
+        return { headline: l.length ? `${many(l.length, 'thing')} on file could touch your family${next ? `. Next: ${low(next.what)} ${nice(next.on, { short: true })}` : ''}` : 'Nothing on file touches your records yet', lines: l.map((x) => ({ label: lawName(x.law), value: x.hits[0], note: [...x.hits.slice(1, 4), x.law.Summary ?? (x.law.YesMeans && `Yes means: ${x.law.YesMeans} No means: ${x.law.NoMeans ?? 'not on file.'}`)].filter(Boolean).map((t) => (/[.!?]$/.test(t) ? t : `${t}.`)).join(' ') })), table: l.length ? { cols: ['What', 'Where it stands', 'Next', 'Day'], rows: l.map((x) => [x.law.Name, x.law.Status, x.on ? x.what : x.what.replace(/[.]$/, ''), x.on ? nice(x.on, { short: true }) : 'Not set']) } : undefined, steps: l.length ? ['This lists matches with your records. It does not say if a bill is good or bad for you.', 'Open "Where is this bill?" for the sponsors, the text and who to write to.'] : ['Add your home, your work and your family, then add a bill you heard about.'], save: fresh.length ? { label: fresh.length === 1 ? `Follow ${lawName(fresh[0].law)}` : `Follow the ${fresh.length} I don't follow yet`, rows: fresh.map((x) => ({ table: 'Laws', id: x.law.ID, set: { IsFollowing: true } })) } : undefined };
+      } },
     { key: 'bill', name: 'Where is this bill?', icon: 'file-text', about: 'How far it got, who backs it, what must happen next, and what changed.', features: ['E07-01', 'E07-18'],
       fields: [LAW('Bill', isBill, 'e7-law-hb1961'), { key: 'step', label: 'A new step I heard about', type: 'text', optional: true }, { key: 'why', label: 'Why I follow it', type: 'text', optional: true }],
       run(v, { store, today }) {
@@ -236,7 +242,7 @@ export default {
     'E07-02': { s: 'link', go: 'tool:lookup', try: 'It starts with "records request". Type "deposit" for Ohio\'s 30 days and the exact section, and a search link with the legal name filled in.', gap: 'Saved laws are searched here. The rest of the code opens on the official search page.' },
     'E07-03': { s: 'works', go: 'tool:can', try: 'Chickens: no today, with the ordinance that may change it. Then try "collect rainwater", "record a call" and "build a shed".' },
     'E07-04': { s: 'net', go: 'tool:topic', try: '"Housing, rent" finds the rental safety bill and the city ordinance. Type "nurse" and follow it.', gap: 'It searches what is on file. New bills arrive from public feeds once Seymour is online.' },
-    'E07-05': { s: 'works', go: 'tool:starting', try: 'See which laws start next, who each one touches and which is not law yet. Put them all on the calendar.' },
+    'E07-05': { s: 'works', go: 'tool:starting', try: 'On Bills, What would change for us? matches new laws to your own home, jobs and children. Then see which laws start next, who each one touches and which is not law yet. Put them all on the calendar.' },
     'E07-06': { s: 'works', go: 'tool:driving', try: 'Elliott\'s permit and license dates come from his birthday. Switch the state to Pennsylvania and they move.' },
     'E07-07': { s: 'works', go: 'tool:word', try: 'Pick "shall" or "easement". Then paste any letter or contract and get every legal word in it at once.' },
     'E07-08': { s: 'works', go: 'tool:process', try: 'The seven steps in Ohio, your own two lawmakers, and where the bills you follow are now. Switch to City.' },

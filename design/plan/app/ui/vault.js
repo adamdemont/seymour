@@ -18,6 +18,8 @@ let key = null;
 export const hasLock = async () => !!(await get('lock'));
 export async function setup(password, code) { const lib = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); await put('lock', { v: 1, pass: await wrap(lib, password), code: await wrap(lib, code), at: Date.now() }); await put('data', null); key = await crypto.subtle.importKey('raw', await crypto.subtle.exportKey('raw', lib), 'AES-GCM', false, ['encrypt', 'decrypt']); }
 export async function unlock(secret, stay = false) { const l = await get('lock'); for (const [w, s] of [[l.pass, secret], [l.code, tidy(secret)]]) { try { key = await unwrap(w, s); if (stay) await put('stay', { key, until: Date.now() + 8 * 36e5 }); return true; } catch { /* not this one */ } } return false; }
+/** When "stay open for 8 hours" runs out, or 0 when it wasn't asked for. */
+export const stayUntil = async () => (await get('stay'))?.until ?? 0;
 export async function stayed() { const s = await get('stay'); if (s?.key && s.until > Date.now()) { key = s.key; return true; } return false; }
 export async function changePassword(old, next) { const l = await get('lock'); let lib; try { lib = await unwrap(l.pass, old, true); } catch { return false; } await put('lock', { ...l, pass: await wrap(lib, next) }); return true; }
 /** Locks without reloading: saves what's waiting, then forgets the key. */

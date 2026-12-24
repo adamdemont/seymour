@@ -5,7 +5,7 @@ import { closeTest, openTests, RESULTS, startTest, testLine } from './changes.js
 import { finder, kindsFor } from './patterns.js';
 import { habitDays } from './tasks.js';
 import { at } from './food-kitchen.js';
-import { list, meId, mine, name, num, plural, sh, sum, usd } from './health.js';
+import { C911, C988, callNow, list, meId, mine, name, num, plural, sh, sum, T988, usd } from './health.js';
 import { phoneOf } from './help.js';
 import { doctor, lower, medName, q, taskFor } from './med.js';
 import { SOS, SOS_LINKS, daily, danger, first, helps, mean, one, pathDays } from './mind.js';
@@ -147,7 +147,7 @@ const LOVED = {
     const l = row(s, 'LovedOneSupport', v.l); if (!l) return { warn: 'Worried they may hurt themselves? You can call 988 about someone else. In danger now: 911.', headline: 'Add someone', links: SOS_LINKS }; const nm = name(s, l.PersonID); const seen = s.where('Interactions', { ContactPersonID: l.PersonID }).sort((a, b) => (a.InteractionDate < b.InteractionDate ? 1 : -1))[0]; const ph = phoneOf(s, l.PersonID); const next = addTo(day, num(l.CheckInEveryDays, 7), 'days'); const bad = danger(v.note);
     return { warn: bad ? `Ask ${nm} straight out about suicide, stay with them, and call 988 together. In danger now: 911.` : 'Talk of dying, saying goodbye or giving things away needs help now. You can call 988 about someone else. In danger: 911.', headline: bad ? `Stay with ${nm}. Call 988 together` : l.NextCheckInDate && l.NextCheckInDate <= day ? `Check in with ${nm} today` : `Next check-in with ${nm}: ${sh(l.NextCheckInDate) || 'not set'}`,
       lines: [['What is going on', l.SituationText], ['Helps', l.HelpsText], ['Better to skip', l.AvoidText], ['Their warning signs', l.WarningSignsText], ['Who else is helping', l.TheirCareText], ['Your limit', l.MyLimitsText], ['For you', l.MyOwnCareText]].filter(([, x]) => x).map(([label, value]) => ({ label, value })).concat(seen ? [{ label: 'Last in touch', value: sh(seen.InteractionDate), note: seen.Topic }] : []),
-      steps: ['Say: "I noticed you seem worn out. I\'m here." Then wait.', 'Skip: "Others have it worse" and "Cheer up."', 'Offer one real thing: a ride, a meal, a walk. Not "let me know."', 'And you: did you sleep, eat and talk to someone this week?'], links: [...(ph ? [{ label: `Call ${nm}`, url: `tel:${ph}` }] : []), ...SOS_LINKS.slice(0, 2)],
+      steps: ['Say: "I noticed you seem worn out. I\'m here." Then wait.', 'Skip: "Others have it worse" and "Cheer up."', 'Offer one real thing: a ride, a meal, a walk. Not "let me know."', 'And you: did you sleep, eat and talk to someone this week?'], ...callNow(bad ? [C988, T988, C911] : [...(ph ? [[`Call ${nm}`, `tel:${ph}`, ph]] : []), C988, T988]),
       save: { label: 'I checked in', rows: [{ table: 'LovedOneSupport', id: l.ID, set: { NextCheckInDate: next } }, { table: 'Interactions', set: { ContactPersonID: l.PersonID, InteractionType: 'Call', InteractionDate: day, Topic: 'Checked in', Notes: v.note?.trim() || null } }] } };
   },
 };
