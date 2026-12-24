@@ -18,3 +18,5 @@ export function fold(m, specs) {
   for (const g of m.glance ?? []) if (moved[g.tool]) g.tool = moved[g.tool].key;
   return m;
 }
+/** Marks what shows when a person picks Simple: the few tabs and tools used most weeks. */
+export function basics(m, tabs, tools) { const T = new Set(tabs.split(' ')); const K = new Set(tools.split(' ')); for (const t of m.tabs) if (T.has(t.id)) t.basic = true; for (const t of m.tools) if (K.has(t.key)) t.basic = true; return m; }

@@ -1,6 +1,7 @@
 import * as AtHome from '../core/household.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, tally, first, isMine, same, name, age, plain, readCsv, toCsv, clockAt, inYear, agoText, creditOf, genresOf, stars, saidNo, notNow, shelfOf, GONE, OWNED, owned, rating, checked, childIds, familyIds, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
+import { addFilms } from './fun-tools.js';
 import { steady, example } from './live-fun.js';
 
 const FILMS = ['Movie', 'Short film']; const WATCH = [...FILMS, 'TV Series', 'Stand-up special']; const work = (s, id) => s.get('Works', id); const isFilm = (s, id) => FILMS.includes(work(s, id)?.WorkType);
@@ -37,6 +38,7 @@ const mod = steady({
   tabs: [
     { id: 'list', name: 'Watchlist', blocks: [
       { tool: 'tonight' },
+      { tool: 'add-films', fold: true },
       { name: 'Films to see', table: 'PersonWorks', addName: 'a film to see', view: 'cards', sort: 'SortOrder', group: 'Status', where: [['Status', 'in', ['In progress', 'Want to', 'On hold']], ['WorkID.WorkType', 'in', FILMS]], show: ['Priority', 'WhyAdded', 'RecommendedByPersonID', 'EnergyNeeded', 'PeopleGroupID'], add: { Status: 'Want to' }, empty: 'Add the film a friend keeps bringing up.' },
       { name: 'Length and rating', fold: true, table: 'MovieDetails', addName: 'a film’s length and rating', view: 'table', sort: 'RuntimeMinutes', show: ['RuntimeMinutes', 'ContentRating', 'PublicDomainUS'] }] },
     { id: 'diary', name: 'Diary', blocks: [
@@ -106,6 +108,7 @@ const mod = steady({
     Marathons: [{ label: 'Try it next week', icon: 'calendar-plus', if: [['StartAt', 'empty']], do: [{ change: 'row', set: { StartAt: '{now + 7 days}' } }], done: 'Penciled in for a week from now. Fix the day and time on its page.', open: true }],
   },
   tools: [
+    addFilms,
     { key: 'tonight', resultFirst: true, name: 'What can I watch tonight?', icon: 'popcorn', about: 'Films from your list that fit your time, your energy and what you already pay for. For your shows, see Tonight under Television.', features: ['C04-01', 'C04-11', 'C04-06'],
       fields: [{ key: 'min', label: 'Minutes you have', type: 'number', default: 130 }, { key: 'how', label: 'Show', type: 'select', options: ['What I can see right now', 'Only free', 'Everything on the list'] }, { key: 'energy', label: 'Energy', type: 'select', options: ['Any', 'Light', 'Medium', 'Deep'] }, { key: 'kid', label: 'The children are watching too', type: 'checkbox' }],
       run(v, { store: s }) {
@@ -230,7 +233,7 @@ const mod = steady({
       } },
   ],
   features: {
-    'C04-01': { s: 'partly', gap: 'The list, lengths and ratings work. Typing a title doesn\'t fill in the facts yet; that lookup comes with the real app.', go: 'tab:list', try: 'Open The Thing: Ash suggested it, and it is next up. Press Start it, then Undo. Open Length and rating for films by length.' },
+    'C04-01': { s: 'partly', gap: 'The list, lengths and ratings work. Add films to see takes a few titles at once and links to each film\'s facts. Filling them in by itself comes with the real app.', go: 'tab:list', try: 'Open The Thing: Ash suggested it, and it is next up. Press Start it, then Undo. Open Length and rating for films by length.' },
     'C04-02': { s: 'works', go: 'tab:diary', try: 'Alien shows a 1996 viewing on TV, a disc and a 35mm print. In I watched a film, pick Alien: it counts the times you saw it before Seymour too.' },
     'C04-03': { s: 'works', go: 'tool:vote', try: 'Labyrinth lost to a veto and The Thing to its rating. Set Who is voting to Newt, choose a film and a vote, and see the order change.' },
     'C04-04': { s: 'partly', gap: 'Matching titles online to fill in facts comes with the real app.', go: 'tool:import', try: 'Three diary lines are filled in. The Thing would come off your watchlist, and Moon is new. Your own diary is in the box to copy back out.' },
@@ -253,7 +256,7 @@ const mod = steady({
     'C04-22': { s: 'works', go: 'tool:heard', try: 'See who suggests well, by your stars. Pick Ash for a text about The Thing. Finishing a film in I watched a film writes the thank-you too.' },
   },
 });
-export default byTab(fold(mod, [
+export default basics(byTab(fold(mod, [
   { key: 'services', resultFirst: true, name: 'Where can I watch it?', about: 'Which of your streaming services has it, what is free, and which service to rest this month.', parts: [['services', 'Who has it'], ['free', 'Free films'], ['rotate', 'Rest a service']] },
   { key: 'ready', name: 'Is it right for us?', about: 'OK for the children, and which version has captions that work.', parts: [['ready', 'OK for the children'], ['captions', 'Captions and versions']] },
-]));
+])), 'list diary where', 'tonight log services add-films tickets');

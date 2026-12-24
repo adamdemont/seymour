@@ -1,4 +1,6 @@
 import { tidyModule } from './short.js';
+import { clientsDue } from './by-hand.js';
+import { networks } from './career.js';
 import { addTo, daysBetween, nice, toDay } from '../core/dates.js';
 import { asPages, fileButton } from './paper.js';
 import { letterFor } from '../core/letters.js';
@@ -274,5 +276,8 @@ export default tidyModule(asPages(mod, { draft: 'Message', reference: 'Reference
     profiles: ['Cards to share', 'Associations and unions'],
   },
   words: { reach: 'network stay in touch coworkers', thanks: 'thank you note work', scan: 'business card' },
-  groups: { 'Who to write to': 'reach who thanks give news', 'Write it': 'draft intro reference', 'After you talk': 'log event scan mentor recruiter', 'Keep it in order': 'circles map profiles card members events chat linkedin' },
+  groups: { 'Who to write to': 'reach who thanks give news clients-due', 'Write it': 'draft intro reference', 'After you talk': 'log event scan mentor recruiter', 'Keep it in order': 'circles map profiles card members events chat linkedin' },
+  add: [[clientsDue(['A03-02']), 'people']],
+  basic: 'people thanks / reach who thanks reference draft',
+  suits: { talks: [networks, 'This one is for grown-ups who work'], mentors: [networks, 'This one is for grown-ups who work'], profiles: [networks, 'This one is for grown-ups who work'] },
 });

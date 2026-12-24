@@ -1,4 +1,5 @@
 import { tidyModule } from './short.js';
+import { paperPhoto, twoWays } from './by-hand.js';
 import { usd, r1, pl, and, cap, sum, by, tally, name, plain, addTo, asDay, daysBetween, nice, sh, low, lines, json, uniq, meId, full, short, byKey, size, wordsOf, tidy, quiet, cut, age, covered } from './own.js';
 import { fitsYou, packetParts, packetNeeds, startTables, bestRow, coverPage } from '../core/letters.js';
 
@@ -172,7 +173,7 @@ const mod = {
       run(v, { store: s }) { const has = (b) => s.where('Attachments', (a) => a.EntityType === 'Belongings' && a.EntityKey === b.Key).length; const val = (b) => b.ReplacementCost ?? b.PurchasePrice ?? b.EstimatedValue ?? b.Price ?? 0; const all = s.all('Belongings').filter((b) => !b.DisposedDate); const l = all.filter((b) => val(b) >= (Number(v.over) || 0) && !has(b)).sort(by((b) => -val(b))); const pics = s.where('Attachments', (a) => ['Belongings', 'Rooms', 'Vehicles', 'Homes'].includes(a.EntityType) && a.DocumentType === 'Photo').length; return { headline: l.length ? `${pl(l.length, 'thing')} with no photo` : 'Everything worth that much has a photo', table: { cols: ['Thing', 'About worth'], rows: l.slice(0, 25).map((b) => [s.title('Belongings', b), val(b) ? usd(val(b)) : 'Not known']) }, lines: [{ label: 'Photos of things so far', value: String(pics), note: 'Kept here, apart from your camera roll' }], steps: ['Take one of the whole thing and one of the label with the model number.'], save: l.length ? { label: 'Make a task to photograph them', rows: [{ table: 'Tasks', set: { Name: `Photograph ${and(l.slice(0, 3).map((b) => low(b.Name ?? s.title('Belongings', b))))}`, EstimateMinutes: 15 } }] } : undefined }; } },
   ],
   features: {
-    'K06-01': { s: 'phone', go: 'tab:inbox', try: 'See where a new scan lands: the Waiting list, with a suggested home already worked out.', gap: 'The camera, straightening and PDF making come with the phone app.' },
+    'K06-01': { s: 'partly', go: 'tool:snap', try: 'Take a photo of a paper, or pick one, and name it. It is kept and waits in To file.', gap: 'Straightening the page, reading its words and making a PDF come with the phone app.' },
     'K06-02': { s: 'partly', go: 'tool:find', try: 'It opens on "jukebox" and finds Dad\'s shop notebook by a word inside, even though the reader misspelled it.', gap: 'It searches words already read. Reading new scans on your device comes with the real app.' },
     'K06-03': { s: 'works', go: 'tool:ids', try: 'My passport shows the last four, how long it is good for and the official renewal page. Pick Newt\'s birth certificate next.' },
     'K06-04': { s: 'works', go: 'tool:expiring', try: 'See IDs, policies, permits and warranties in one list. Choose Two years, or pick only Mom\'s.' },
@@ -205,7 +206,7 @@ export default tidyModule(mod, {
   open: {
     files: ['tool:find', 'Folders'],
     ids: ['tool:expiring', 'IDs, licenses and records'],
-    inbox: ['Waiting', 'tool:pile'],
+    inbox: ['tool:snap', 'Waiting', 'tool:pile'],
     paper: ['tool:shred', 'Drawers'],
     send: ['tool:packet', 'Forms'],
   },
@@ -213,5 +214,7 @@ export default tidyModule(mod, {
     { key: 'same', name: 'Repeats and versions', about: 'Files that are the same inside, and the newest of several versions.', parts: [['same', 'Repeats and big files'], ['versions', 'Versions of one file']], label: 'Look at' },
   ],
   words: { find: 'document paper lost scan search', ids: 'passport license birth certificate where is', expiring: 'renew runs out expire', missing: 'birth certificate social security card replace', shred: 'throw away old papers keep taxes', packet: 'apartment rental application documents', 'black-out': 'redact', emergency: 'fire flood evacuate go bag papers' },
-  groups: { 'Find it': 'find given used-in things', 'IDs and end dates': 'expiring ids missing proof', 'File it': 'file-it pile', 'Send it safely': 'packet black-out fill', 'Less paper': 'shred drawers same', 'Be ready': 'emergency take-all' },
+  groups: { 'Find it': 'find given used-in things', 'IDs and end dates': 'expiring ids missing proof', 'File it': 'snap file-it pile', 'Send it safely': 'packet two-languages black-out fill', 'Less paper': 'shred drawers same', 'Be ready': 'emergency take-all' },
+  add: [[paperPhoto(['K06-01']), 'inbox'], [twoWays('office', { key: 'two-languages', name: 'Ask an office in English and Spanish', about: 'Ask for an interpreter, a copy or an explanation, in both languages side by side.', features: ['K06-15'], sample: ['a birth certificate', 'un acta de nacimiento'] }), 'send']],
+  basic: 'files ids inbox / find snap expiring ids emergency',
 });

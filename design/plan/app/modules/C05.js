@@ -1,6 +1,8 @@
-import { fold } from './fold.js';
+import * as AtHome from '../core/household.js';
+import { basics, fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, tally, isMine, name, plain, readCsv, toCsv, clockAt, atTime, agoText, creditOf, OWNED, owned, same, first, familyIds, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { html } from '../ui/base.js';
+import { playMusic } from './fun-tools.js';
 import { steady, example, Metronome, Tuner } from './live-fun.js';
 
 const MUSIC = ['Album', 'Song', 'Classical work']; const SHOWS = ['Concert', 'Festival', 'Open mic', 'Recital']; const ROLES = ['Artist', 'Musician', 'Band', 'Composer', 'Songwriter', 'Music producer', 'Record label'];
@@ -95,19 +97,20 @@ const mod = steady({
       { name: 'On the shelf', table: 'WorkCopies', addName: 'a record you own', view: 'cards', where: [['WorkID.WorkType', 'in', MUSIC], ['Form', 'is', 'Physical'], ['Status', 'in', [...OWNED, 'Ordered']]], show: ['Format', 'MusicReleaseID', 'MediaCondition', 'SleeveCondition', 'BelongingID.RoomID', 'Status'], add: { Form: 'Physical', Format: 'Vinyl LP', Status: 'Have it' } },
       { name: 'Pressings', fold: true, table: 'MusicReleases', addName: 'a pressing', view: 'list', group: 'Format', sort: 'ReleaseDate', show: ['CatalogNumber', 'ReleaseDate', 'LabelOrganizationID', 'VinylColor', 'VinylGrams', 'NumberMade', 'IsReissue', 'IsLimited'] }] },
     { id: 'lists', name: 'Playlists and songs', blocks: [
+      { tool: 'play' },
       { name: 'Playlists', table: 'Playlists', view: 'cards', where: [['ProjectID', 'empty'], ['PlaylistKind', 'isnt', 'Queue'], ['IsSmart', 'is', 0]], show: ['PlaylistKind', 'Description', 'EventID', 'ForPersonID', 'IsCleanOnly'], add: { PlaylistKind: 'Playlist' } },
       { tool: 'playlist', fold: true },
       { name: 'Every line', fold: true, table: 'PlaylistItems', addName: 'a song to a playlist', view: 'list', group: 'PlaylistID', sort: 'SortOrder', where: [['PlaylistID.PlaylistKind', 'isnt', 'Queue'], ['PlaylistID.IsSmart', 'is', 0]], show: ['SortOrder', 'ArtistText', 'AlbumText', 'KeyText', 'Note'] },
       { tool: 'words', fold: true },
       { tool: 'heard' },
       { name: 'Song notebook', table: 'SongsHeard', addName: 'a song you heard', view: 'board', group: 'Status', show: ['HeardAt', 'SourceKind', 'LyricText', 'ClueText', 'PlayedByPersonID'], add: { Status: 'To find' } }] },
-    { id: 'practice', name: 'Practice', blocks: [
+    { id: 'practice', name: 'Practice', for: AtHome.any('PracticePieces', 'SheetMusic', 'InstrumentDetails'), why: 'no piece or instrument is saved here yet.', blocks: [
       { tool: 'practice' },
       { name: 'Pieces', table: 'PracticePieces', addName: 'a piece', view: 'cards', sort: 'Status', show: ['Status', 'PersonID', 'KeyText', 'TargetTempoBPM', 'ReadyByDate'], add: { Status: 'Want to learn' } },
       { name: 'Bars that trip you', fold: true, table: 'PracticeSpots', addName: 'a hard spot', view: 'list', group: 'Status', show: ['PracticePieceID', 'ProblemText', 'FixText', 'TempoReachedBPM'], empty: 'Nothing tripping you right now.' },
       { name: 'Sheet music and tabs', fold: true, table: 'SheetMusic', addName: 'sheet music', view: 'cards', sort: 'InstrumentText', show: ['InstrumentText', 'KeyText', 'Difficulty', 'RightsStatus', 'BelongingID.RoomID'], add: { ScoreType: 'Sheet music' } },
       { tool: 'scores', fold: true }] },
-    { id: 'instruments', name: 'Instruments', blocks: [
+    { id: 'instruments', name: 'Instruments', for: AtHome.any('InstrumentDetails', 'InstrumentTunings'), why: 'no instrument is saved here yet.', blocks: [
       { tool: 'chords' },
       { name: 'Instruments', table: 'InstrumentDetails', addName: 'an instrument', view: 'cards', show: ['InstrumentType', 'StringSetText', 'InstrumentTuningID', 'SetupText', 'IsRented'] },
       { tool: 'care' },
@@ -141,6 +144,7 @@ const mod = steady({
     Listens: [{ label: 'Leave this out', icon: 'eye-off', if: [['IsLeftOut', 'is', 0]], do: [{ change: 'row', set: { IsLeftOut: 1 } }], done: 'It no longer counts in your year.' }, { label: 'Never count this artist', icon: 'ban', if: [['ArtistText', 'filled'], ['IsLeftOut', 'is', 0]], do: [{ add: 'ListenRules', set: { ArtistText: '{row.ArtistText}', Reason: 'Background', LeaveOutOf: 'Both', PersonID: '{row.PersonID}', IsOn: 1 } }], done: 'Saved as a rule. Turn it off any time under What never counts.' }, { label: 'Count it', icon: 'eye', if: [['IsLeftOut', 'is', 1]], do: [{ change: 'row', set: { IsLeftOut: 0 } }] }],
   },
   tools: [
+    playMusic,
     { key: 'friday', resultFirst: true, name: 'New release Friday', icon: 'disc-3', about: 'Only what your artists put out, newest first. Nothing promoted.', features: ['C05-01', 'C05-02'],
       fields: [{ key: 'since', label: 'Since', type: 'date', default: () => addTo(today(), -28) }, { key: 'studio', label: 'Hide compilations and live sets', type: 'checkbox' }, { key: 'hear', label: 'Put on my shelf', type: 'select', options: ({ store: s }) => ['', ...s.where('Works', (w) => w.WorkType === 'Album' && !pwOf(s, w.ID) && follows(s).some((f) => creditsOf(s, f).some((c) => c.WorkID === w.ID))).map((w) => w.Name)] }],
       run(v, { store: s }) {
@@ -304,6 +308,6 @@ const mod = steady({
     'C05-23': { s: 'works', go: 'tool:practice', try: 'Elliott’s Starman climbs toward 100 beats, with the chorus jump first, and the minutes are saved to that spot. Type 88 as today’s clean speed and save it.' },
   },
 });
-export default byTab(fold(mod, [
+export default basics(byTab(fold(mod, [
   { key: 'connect', name: 'Who made it, and what to hear next', about: 'Follow one album to the next, or see who wrote and played on it.', parts: [['connect', 'What to hear next'], ['who', 'Who wrote and played']] },
-]));
+])), 'new shows lists', 'friday shows play playlist heard');

@@ -494,4 +494,5 @@ export default tidyModule(asPages(mod, { 'works-cited': 'Works cited', timeline:
   ],
   words: { 'look-up': 'convert ounces cups define dictionary calculator', cite: 'citation bibliography mla apa website', 'fact-check': 'true false hoax rumor', 'free-copy': 'free book ebook library', 'card-finder': 'museum pass library card', 'how-to': 'fix repair broken' },
   groups: { 'Look it up': 'look-up name-card how-to ask-who answer', 'Is it true?': 'fact-check source-check compare', 'For a paper': 'papers cite data timeline', 'Learn a little': 'daily weekly-quiz save-word levels', 'Get it free': 'free-copy card-finder', 'Keep it': 'subject shelf' },
+  basic: 'look-up questions how-to / look-up answer how-to card-finder fact-check',
 });

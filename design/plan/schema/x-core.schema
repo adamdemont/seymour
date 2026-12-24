@@ -1551,7 +1551,8 @@ use ListItems
 @label AssignedToPersonID | Who gets it
 @label EstablishmentID | Only at this store
 @label SubstituteText | If they're out, get
-@label EstimatedPrice | About how much
+@label EstimatedPrice | Costs about
+@label Quantity | Amount
 @label Price | Price paid
 @label PriceLevel | How pricey
 @label StoreAisleID | Aisle in this store

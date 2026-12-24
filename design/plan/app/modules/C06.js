@@ -1,5 +1,8 @@
+import { basics } from './fold.js';
 import { asDay, daysBetween, nice, today } from '../core/dates.js';
 import { steady, example, span } from './live-fun.js';
+import { html } from '../ui/base.js';
+import { SoundPlayer } from './live-more.js';
 import { byTab, childIds } from './entertainment.js';
 
 // Small helpers for sound: seconds in, words out.
@@ -34,7 +37,7 @@ function leftIn(store, ep) {
 }
 const plainTitle = (s) => String(s ?? '').toLowerCase().replace(/^(from the archive|holiday rerun|rerun|encore|best of)[:,]?\s*/, '').replace(/^\d+[.:]\s*/, '').replace(/,? again$/, '').replace(/[^a-z0-9 ]/g, '').trim();
 
-export default byTab(steady({
+export default basics(byTab(steady({
   code: 'C06', icon: 'mic',
   blurb: 'Every show you follow, what is next in your ears, and what you said you would do about it.',
   glance: [
@@ -46,6 +49,7 @@ export default byTab(steady({
   tabs: [
     { id: 'next', name: 'Up next', blocks: [
       { tool: 'queue' },
+      { tool: 'resume' },
       { name: 'New this week', table: 'PodcastEpisodeDetails', view: 'list', sort: 'PublishedAt down', where: [['PublishedAt', 'within', [-7, 0]], ['DuplicateOfWorkID', 'empty']], show: ['SeriesWorkID', 'PublishedAt', 'EpisodeType'], add: false, note: 'Reruns you already heard are left out.' },
       { name: 'Change the list', fold: true, table: 'PlaylistItems', view: 'list', sort: 'SortOrder', where: [['PlaylistID.PlaylistKind', 'is', 'Queue']], show: ['LengthSeconds', 'Note'], addName: 'a thing to hear', note: 'Articles and videos you saved to hear can sit in the same line.' },
     ] },
@@ -106,7 +110,7 @@ export default byTab(steady({
         const newOrder = items.map((x, n) => ({ table: 'PlaylistItems', id: x.i.ID, set: { SortOrder: n + 1 } }));
         return { headline: `${len(run)} left`, lines: [{ label: 'At normal speed', value: len(real), note: 'Before skipped intros and ad breaks' }, { label: 'You save', value: len(Math.max(0, real - run)), note: 'From speed and skipped parts' }, ...(v.minutes ? [{ label: `Fit in ${v.minutes} minutes`, value: `${fit} ${fit === 1 ? 'episode' : 'episodes'}` }] : [])], table: { cols: ['Episode', 'Show', 'Time left', 'Speed', 'Fits'], rows }, ...(by && items.length ? { save: { label: 'Keep this order', rows: newOrder } } : {}) };
       } },
-    { key: 'resume', name: 'Pick up where I left off', icon: 'circle-play', about: 'Your exact place in an episode, the chapter you are in, and the words being said there.', features: ['C06-02', 'C06-11', 'C06-12', 'C06-08'],
+    { key: 'resume', resultFirst: true, name: 'Play from where I left off', icon: 'circle-play', about: 'Open an episode you downloaded and it starts at your place, at your speed, with chapters and a sleep timer.', words: 'play podcast listen sound resume', features: ['C06-02', 'C06-11', 'C06-12', 'C06-08'],
       fields: [
         { key: 'ep', label: 'Episode', type: 'row', table: 'PodcastEpisodeDetails', sort: 'PublishedAt down', default: ({ store }) => { const p = store.where('PersonWorks', (r) => r.Status === 'In progress' && r.ProgressSeconds > 0 && mine(store)(r)).map((r) => store.one('PodcastEpisodeDetails', { WorkID: r.WorkID })).filter(Boolean)[0]; return p?.ID ?? null; } },
         { key: 'at', label: 'I am at (leave empty for your saved place)', type: 'text', help: 'Minutes and seconds, such as 23:10.' },
@@ -120,13 +124,13 @@ export default byTab(steady({
         const tr = store.one('WorkTranscripts', { WorkID: ep.WorkID }); const said = timed(tr).filter((l) => l.at <= at).slice(-3); const back = set?.SkipBackSeconds ?? usual(store, 'podcast-skip-back', 15); const ahead = set?.SkipAheadSeconds ?? usual(store, 'podcast-skip-ahead', 30);
         const cut = after.filter((c) => skips(c, set)).reduce((s, c) => s + Math.max(0, (c.EndSeconds ?? c.StartSeconds) - c.StartSeconds), 0); const left = Math.max(0, (ep.DurationSeconds ?? 0) - at - cut) / sp; const done = ep.DurationSeconds && at / ep.DurationSeconds >= 0.95;
         const rows = v.note ? [{ table: 'Highlights', set: { EntityType: 'Works', EntityKey: store.get('Works', ep.WorkID).Key, HighlightKind: 'Bookmark', AtSeconds: at, Note: v.note } }] : typed !== null ? [{ table: 'PersonWorks', id: p?.ID ?? null, set: { WorkID: ep.WorkID, Status: done ? 'Completed' : 'In progress', ProgressSeconds: at, ProgressAt: Date.now() } }] : null;
-        return { headline: done ? `Finished: ${name(store, ep.WorkID)}` : `Resume at ${clockAt(at)}`, lines: [
+        return { headline: done ? `Finished: ${name(store, ep.WorkID)}` : `Resume at ${clockAt(at)}`, pictureName: 'Player for an episode file', picture: html`<${SoundPlayer} key=${ep.ID} label="Play the episode file" speed=${sp} from=${at} back=${back} ahead=${ahead} marks=${ch.filter((c) => !skips(c, set)).map((c) => ({ at: c.StartSeconds, label: c.Title }))} keep=${(sec) => [{ table: 'PersonWorks', id: p?.ID ?? null, set: { WorkID: ep.WorkID, Status: 'In progress', ProgressSeconds: sec, ProgressAt: Date.now() } }]} />`, lines: [
           { label: name(store, show) || 'Show', value: name(store, ep.WorkID) }, { label: 'Left to hear', value: len(left), note: `At ${sp}x${cut ? `, skipping ${len(cut)} of chapters you skip` : ''}` },
           ...(now ? [{ label: 'Chapter', value: now.Title, note: skips(now, set) ? 'You skip this one' : undefined }] : []), ...(after[0] ? [{ label: 'Then', value: after.find((c) => !skips(c, set))?.Title ?? 'The end' }] : []),
           { label: 'Back button', value: clockAt(Math.max(0, at - back)), note: `${back} seconds` }, { label: 'Ahead button', value: clockAt(Math.min(ep.DurationSeconds ?? 1e9, at + ahead)), note: `${ahead} seconds` },
           ...(v.sleep ? [{ label: 'Sleep timer stops at', value: clockAt(at + v.sleep * 60 * sp), note: 'The sound fades in the last minute' }] : [])],
         ...(ch.length ? { table: { cols: ['Chapter', 'Starts', 'Length', 'Plays'], rows: ch.map((c) => [c.Title, clockAt(c.StartSeconds), c.EndSeconds ? len(c.EndSeconds - c.StartSeconds) : 'To the end', skips(c, set) ? (c.IsSkipped ? 'Skipped' : 'Skipped, it is an ad') : 'Yes']) } } : {}),
-        ...(said.length ? { text: said.map((l) => `${clockAt(l.at)}  ${l.who ? `${l.who}: ` : ''}${l.text}`).join('\n') } : {}), ...(!tr ? { steps: ['This episode has no transcript saved. If the show publishes one, Seymour reads it from the show’s feed.'] } : {}),
+        ...(said.length ? { text: said.map((l) => `${clockAt(l.at)}  ${l.who ? `${l.who}: ` : ''}${l.text}`).join('\n') } : {}), steps: ['Streaming a show comes with the real app. For now, download the episode from its page and open the file here.', ...(!tr ? ['This episode has no transcript saved. If the show publishes one, Seymour reads it from the show’s feed.'] : [])],
         ...(store.one('Posts', { WorkID: ep.WorkID })?.PostURL ? { links: [{ label: `The episode’s public page, near ${clockAt(at)}`, url: `${store.one('Posts', { WorkID: ep.WorkID }).PostURL}#t=${at}` }] } : {}), ...(rows ? { save: { label: v.note ? 'Save this bookmark' : 'Save my place', rows } } : {}) };
       } },
     { key: 'bring-in', file: { field: 'text', accept: '.opml,.xml,.txt' }, name: 'Follow or bring in shows', icon: 'import', about: 'Paste one show’s link, or the whole OPML file your old player exported. You see what is new before anything is saved.', features: ['C06-01', 'C06-05'],
@@ -267,7 +271,7 @@ export default byTab(steady({
   ],
   features: {
     'C06-01': { s: 'net', go: 'tool:bring-in', try: 'Clear the box and paste https://attic.example.com/feed.xml. It shows as one new show; press Follow it, then find it under Shows.', gap: 'Searching the open directory by name and loading the new show’s episodes need the internet. Here you paste the link, and the search opens Podcast Index.' },
-    'C06-02': { s: 'partly', go: 'tool:resume', try: 'Episode 112 opens at 23:22 in the chapter The library steps. Type 45:30 and the chapter changes to Was it fair; type 60 as the sleep timer to see where it stops.', gap: 'The places, chapters, speeds, skips and sleep timer all work out, but no sound plays here, because the sample shows are made up.' },
+    'C06-02': { s: 'partly', go: 'tool:resume', try: 'Episode 112 opens at 23:22 in the chapter The library steps. Type 45:30 and the chapter changes to Was it fair; type 60 as the sleep timer to see where it stops.', gap: 'The places, chapters, speeds, skips and sleep timer all work out, but the sample shows are made up, so there is no sound to stream. An episode file you downloaded plays in the tool.' },
     'C06-03': { s: 'works', go: 'tab:next', try: 'Read the time left at the top. Change the order to Shortest first, press Keep this order, then open Change the list to see the new order.' },
     'C06-04': { s: 'partly', go: 'tool:downloads', try: 'See which finished episode goes now. Type 0.05 as the limit and a warning says not everything fits.', gap: 'The plan and the cleanup work on the records. Real sound files are not saved, because the sample shows are made up.' },
     'C06-05': { s: 'works', go: 'tool:bring-in', try: 'The sample OPML has three shows: one you follow, one new and one with a broken address. Then open Take my shows and history out and copy both files.' },
@@ -288,4 +292,4 @@ export default byTab(steady({
     'C06-21': { s: 'works', go: 'tool:car-ride', try: 'For Newt and 40 minutes it picks Goodnight, Robot and says why the others stay home. Type 90 and The Signpost Up Ahead joins; say no grown-up listens and it drops out again.' },
     'C06-22': { s: 'works', go: 'tool:heard-it', try: 'Two shows had Ginny Grimdark as a guest. The table groups them, longest first, with what you already heard.' },
   },
-}));
+})), 'next shows episodes', 'queue resume bring-in search-shows car-ride');

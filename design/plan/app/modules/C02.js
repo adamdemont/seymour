@@ -1,6 +1,8 @@
-import { fold } from './fold.js';
+import * as AtHome from '../core/household.js';
+import { basics, fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, first, name, plain, toCsv, checked, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { html } from '../ui/base.js';
+import { photosAndSales } from './fun-tools.js';
 import { steady, example, BigCounter, ColorFromPhoto } from './live-fun.js';
 
 const craftName = (s, c) => name(s, 'Projects', c.ProjectID); const LIVE = ['Idea', 'Planned', 'Ready', 'In progress', 'Finishing touches'];
@@ -64,7 +66,8 @@ const mod = steady({
       { name: 'Patterns and plans', table: 'Patterns', view: 'gallery', sort: 'Name', show: ['Craft', 'Difficulty', 'Status'], empty: 'Save a pattern with its link, file or page number.' },
       { tool: 'can-make' }] },
     { id: 'collections', name: 'Collections', blocks: [
-      { name: 'Your collections', table: 'Collections', view: 'cards', show: ['CollectionType', 'PersonID', 'StorageText', 'InsuredLimit'], empty: 'Cards, coins, stamps, comics, records, robots.' },
+      { tool: 'photos' },
+      { name: 'Your collections', fold: true, table: 'Collections', view: 'cards', show: ['CollectionType', 'PersonID', 'StorageText', 'InsuredLimit'], empty: 'Cards, coins, stamps, comics, records, robots.' },
       { name: 'Want list', table: 'CollectibleItems', addName: 'an item you want', view: 'list', where: [{ any: [[['Status', 'is', 'Wanted']], [['IsReplacementWanted', 'is', 1]]] }], show: ['MaxPrice', 'MinCondition', 'WantPriority', 'CollectionID'], add: { Status: 'Wanted' }, note: 'Take this to the shop. Set the most you would pay before you go.' },
       { tool: 'insurer' },
       { name: 'Every item', fold: true, table: 'CollectibleItems', addName: 'an item', view: 'list', group: 'CollectionID', sort: 'Name', where: [['Status', 'notin', ['Wanted', 'Sold', 'Traded', 'Gifted', 'Lost']]], show: ['Condition', 'Grade', 'BelongingID.PurchasePrice', 'BelongingID.RoomID', 'Quantity'], add: { Status: 'Keeping' } },
@@ -85,7 +88,7 @@ const mod = steady({
       { name: 'Sent out', table: 'CreativeSubmissions', addName: 'a submission', view: 'list', sort: 'SubmittedDate down', show: ['OrganizationID', 'Status', 'SubmittedDate', 'ExpectedReplyDate', 'Fee', 'PaymentAmount', 'RightsReturnDate'] },
       { name: 'Drafts', fold: true, table: 'CreativeDrafts', addName: 'a draft', view: 'timeline', date: 'DraftDate', show: ['ChangedText', 'FeedbackText'] },
       { tool: 'send-check', fold: true }] },
-    { id: 'sales', name: 'Sales', blocks: [
+    { id: 'sales', name: 'Sales', for: AtHome.any('Commissions', 'ItemSales', 'Listings'), why: 'you haven’t sold anything you made yet.', blocks: [
       { name: 'Requests', table: 'Commissions', addName: 'a request', view: 'list', sort: 'RequestedDate down', group: 'Status', show: ['CustomerPersonID', 'CustomerName', 'Price', 'DepositAmount', 'DueDate'], empty: 'Write down what someone asked you to make.' },
       { name: 'For sale', table: 'Listings', addName: 'an item to sell', view: 'list', where: [['Status', 'in', ['Draft', 'Active']]], show: ['ListPrice', 'LowestOffer', 'Views', 'Watchers', 'EndsAt'] },
       { name: 'Who asked', fold: true, table: 'ListingOffers', addName: 'an offer', view: 'list', sort: 'AskedAt down', group: 'Status', show: ['ListingID', 'BuyerPersonID', 'BuyerName', 'OfferAmount', 'YourAnswerAmount', 'HoldUntilDate'], empty: 'Note each person who asks, what they offered and how long you said you would hold it.' },
@@ -124,6 +127,7 @@ const mod = steady({
     Hobbies: [{ label: 'Practiced today', icon: 'timer', if: [['UsesPractice', 'is', 1], ['Status', 'in', ['Active', 'Trying']]], do: [{ add: 'PracticeSessions', set: { HobbyID: '{row.ID}', Skill: '{row.Name}', PersonID: '{row.PersonID}', PracticeDate: '{today}' } }], open: true, done: 'Logged. Add the minutes.' }, { label: 'Try it for 30 days', icon: 'sparkles', if: [['Status', 'is', 'Want to try']], do: [{ change: 'row', set: { Status: 'Trying', StartedDate: '{today}' } }, { add: 'Tasks', set: { Name: 'Keep going with {row.Name}, or let it go?', DueDate: '{now + 30 days}', ModuleCode: 'C02' } }], done: 'Started. Seymour asks you in 30 days.' }, { label: 'Wind it down', icon: 'archive', if: [['Status', 'in', ['Active', 'Trying', 'Resting']]], do: [{ change: 'row', set: { Status: 'Winding down' } }], done: 'No guilt. The wind-down tool helps with what is left.' }, { label: 'Pick it back up', icon: 'play', if: [['Status', 'in', ['Resting', 'Done', 'Winding down']]], do: [{ change: 'row', set: { Status: 'Active', EndedDate: null } }] }],
   },
   tools: [
+    photosAndSales,
     { key: 'counter', name: 'Row and step counter', icon: 'plus', about: 'One big button. It counts, warns you before the special row, and moves the repeat on by itself.', features: ['C02-07'], resultFirst: true,
       fields: [{ key: 'c', label: 'Counter', type: 'row', table: 'ProjectCounters', default: ({ store: s }) => s.where('ProjectCounters', (c) => c.ResetsAt)[0]?.ID ?? null }],
       run(v, { store: s }) {
@@ -308,6 +312,6 @@ const mod = steady({
     'C02-25': { s: 'works', go: 'tool:wind-down', try: 'Quilting is winding down. The commission comes first, then one supply at a time. Choose Sell it and press the button to make a draft listing, then Undo.' },
   },
 });
-export default byTab(fold(mod, [
+export default basics(byTab(fold(mod, [
   { key: 'worth', name: 'What is my collection worth?', about: 'Records, comics, cards or coins: the total, the gaps in your cover, and a list for your insurer.', parts: [['worth', 'What it is worth'], ['insurer', 'A list for my insurer']] },
-]));
+])), 'projects stash collections', 'counter have-it photos worth in-time');

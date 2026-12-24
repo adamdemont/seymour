@@ -1,5 +1,5 @@
 import * as AtHome from '../core/household.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, tally, first, isMine, same, name, plain, readCsv, toCsv, clockAt, inYear, agoText, creditOf, genresOf, stars, saidNo, notNow, shelfOf, OWNED, owned, checked, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { steady, example } from './live-fun.js';
 import { fits } from '../core/query.js';
@@ -86,7 +86,7 @@ const mod = steady({
       { tool: 'authors', fold: true },
       { name: 'Readings and festivals', fold: true, table: 'Events', addName: 'a reading or festival', view: 'list', sort: 'StartTime', where: [['EventType', 'in', ['Reading', 'Book signing', 'Talk']], ['StartTime', 'onOrAfter', '{today}']], show: ['EventType', 'EstablishmentID', 'IsFree'], add: { EventType: 'Reading' } },
       { name: 'Bookshops', fold: true, table: 'Establishments', addName: 'a bookshop', view: 'cards', where: [['SpecialtyType', 'in', ['Bookstore', 'Used bookstore', 'Comic shop']]], show: ['SpecialtyType', 'Phone', 'HoursText'], add: { SpecialtyType: 'Bookstore' } }] },
-    { id: 'comics', name: 'Comics', blocks: [
+    { id: 'comics', name: 'Comics', for: AtHome.any('PullListSeries', 'ComicDetails'), why: 'no comics are saved here yet.', blocks: [
       { tool: 'pull' },
       { name: 'Pull list', table: 'PullListSeries', addName: 'a series to pull', view: 'cards', show: ['EstablishmentID', 'StartsAtIssue', 'UsualPrice', 'DiscountPercent', 'Status'], empty: 'Tell Seymour what the shop holds for you.' },
       { name: 'Issues and volumes', fold: true, table: 'ComicDetails', addName: 'an issue', view: 'list', show: ['IssueNumber', 'VolumeFormat', 'CollectsText', 'CoverDate', 'CoverPrice'] }] },
@@ -296,6 +296,6 @@ const mod = steady({
     'C03-27': { s: 'works', go: 'tool:sheet', try: 'Newt\'s sheet lists each bedtime reading, who read it and who signed. Press Sign, then copy the page for her teacher. Below it, Reading for school shows how much Elliott must read a day to finish Fahrenheit 451.' },
   },
 });
-export default byTab(fold(mod, [
+export default basics(byTab(fold(mod, [
   { key: 'topics', name: 'Before I start this book', about: 'Hard subjects to know about first, and which edition to get.', parts: [['topics', 'What to know'], ['editions', 'Which edition']] },
-]));
+])), 'shelf library log', 'next loans sit free finish');

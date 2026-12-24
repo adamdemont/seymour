@@ -1,4 +1,6 @@
 import { tidyModule } from './short.js';
+import { twoWays } from './by-hand.js';
+import { notRetired } from './career.js';
 import { html } from '../vendor/preact.js';
 import { addTo, daysBetween, nice, niceTime, toDay } from '../core/dates.js';
 import { running } from '../core/finance.js';
@@ -189,7 +191,7 @@ const mod = {
       { tool: 'followups' },
       { name: 'Closed', table: 'JobApplications', view: 'list', sort: 'ClosedDate down', where: [['Status', 'in', ['Accepted', 'Declined', 'Rejected', 'Withdrawn', 'No answer']]], show: ['Status', 'ClosedDate', 'ClosedReason', 'TryAgainDate'], add: false },
     ] },
-    { id: 'postings', name: 'Find jobs', basic: true, blocks: [
+    { id: 'postings', name: 'Find jobs', note: 'Seymour cannot see live openings yet. Check my saved postings, under Tools, opens the big job sites with your words filled in. Paste a posting here to keep it.', basic: true, blocks: [
       { name: 'Saved searches', table: 'JobSearches', view: 'cards', show: ['Keywords', 'WorkArrangement', 'SalaryMin', 'RadiusMiles', 'CheckFrequency', 'IsActive'] },
       { name: 'Places you look', table: 'JobSources', view: 'list', sort: 'IsFollowed down', show: ['SourceType', 'IsFollowed', 'LastCheckedAt', 'LastError'] },
       { name: 'Open now', table: 'JobListings', view: 'list', sort: 'PostedDate down', where: [SHOWN, ['IsGone', 'isnt', 1]], show: ['PayMin', 'PayMax', 'PayPeriod', 'WorkArrangement'] },
@@ -550,5 +552,7 @@ export default tidyModule(asPages(mod, { letter: 'Cover letter', kit: 'Applicati
     { key: 'practice', name: 'Practice interview', about: 'One question at a time, the one you need most first. Alone, or with your own AI.', parts: [['practice', 'On my own'], ['ai', 'With my own AI']], label: 'Practice' },
   ],
   words: { search: 'job openings jobs near me hiring', scam: 'fake job real', letter: 'cover letter write', practice: 'interview questions', prep: 'interview ready tomorrow', offers: 'job offer salary compare', negotiate: 'salary counter more money', fair: 'criminal record disability felony background', explore: 'career change what job', runway: 'savings last out of work', kit: 'apply for a job application' },
-  groups: { 'Find one': 'search reader scam fit follow', 'Apply': 'kit letter sent followups archive', 'Interview': 'prep practice debrief', 'Decide': 'offers negotiate decoder before', 'Out of work': 'runway worklog layoffs stats', 'What next?': 'explore jobfacts gaps training fair' },
+  groups: { 'Find one': 'search reader scam fit follow', 'Apply': 'kit letter two-languages sent followups archive', 'Interview': 'prep practice debrief', 'Decide': 'offers negotiate decoder before', 'Out of work': 'runway worklog layoffs stats', 'What next?': 'explore jobfacts gaps training fair' },
+  add: [[twoWays('job', { key: 'two-languages', name: 'Say it in English and Spanish', about: 'A message to an employer in English, with the same words in Spanish beside it.', features: ['A04-08'], sample: ['night cleaner', 'limpieza nocturna'] }), 'postings']],
+  suits: { interviews: [notRetired, 'You are retired and have no job here'], offers: [notRetired, 'You are retired and have no job here'], paths: [notRetired, 'You are retired and have no job here'] },
 });

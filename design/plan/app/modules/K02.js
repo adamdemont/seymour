@@ -201,7 +201,7 @@ const mod = {
       { tool: 'quick' },
       { name: 'Coming up', table: 'CalendarEvents', view: 'list', sort: 'StartAt', where: [...ahead, ['StartAt', 'within', [0, 45]]], show: EVENT_LIST },
     ] },
-    { id: 'month', name: 'Calendars and shifts', note: "Events only. The shared calendar, in the menu, adds bills, renewals and every other date.", blocks: [
+    { id: 'month', name: 'Calendars and shifts', note: "A live link to Google, Apple or Outlook comes with the finished app. Until then, Calendar files moves dates both ways. Events only. The shared calendar, in the menu, adds bills, renewals and every other date.", blocks: [
       { name: 'Your events by month', table: 'CalendarEvents', view: 'calendar', date: 'StartAt', where: [['Status', 'isnt', 'Canceled']], show: EVENT_LIST },
       { name: 'Things that repeat', table: 'CalendarEvents', view: 'list', where: [['RecurrenceRule', 'filled']], show: ['StartAt', 'SkipHolidays', 'RepeatUntilDate', 'ForPersonID'] },
       { name: 'One-time changes', table: 'CalendarEventChanges', view: 'list', sort: 'OriginalStartAt down', show: ['ChangeType', 'OriginalStartAt', 'NewStartAt', 'CoveredByPersonID', 'Reason'] },
@@ -304,4 +304,5 @@ export default tidyModule(mod, {
   ],
   words: { birthdays: 'whose birthday is next anniversary', days: 'schedule this week plans', leave: 'when should i leave late', host: 'party invite friends dinner guests', find: 'meet lunch schedule time', countdown: 'how many days until', shifts: 'rotation work schedule nights', bring: 'ics google calendar import sports team school', holidays: 'three day weekend closed' },
   groups: { 'Every day': 'days quick leave prep clashes', 'Things that repeat': 'repeat once shifts', 'Days to remember': 'birthdays holidays countdown', 'With other people': 'find host day-of seats big', 'Make room': 'blocks buffers backward time', 'Other calendars': 'bring' },
+  basic: 'ahead month days / days quick birthdays find bring',
 });

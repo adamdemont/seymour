@@ -228,4 +228,5 @@ export default tidyModule(mod, {
   },
   words: { add: 'grocery groceries shopping list buy', left: 'grocery store shopping list', decide: 'choose cannot decide pros cons', facts: 'size filter plate number remember', ready: 'packing checklist' },
   groups: { 'Every day': 'add left facts see tally', 'Use it again': 'again ready print', 'Make up my mind': 'pick decide rank', 'Do more with a list': 'columns smart know send-on' },
+  basic: 'mine facts again / add left facts again print',
 });

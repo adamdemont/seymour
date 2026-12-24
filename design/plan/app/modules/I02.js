@@ -1,6 +1,6 @@
 import { tidy } from './tidy.js';
 import { WHO, access, checkOptions } from './access.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { today } from '../core/dates.js';
 import { DAYS, FOOD, GREEN, KINDS, KINDS_OF_DAY, LONGS, MON, SEE, START, TABLES, beforePay, challenge, cheap, eat, forOptions, guestStay, guests, logVisit, near, newHere, outings, paidOff, parks, safeOut, season, skipOptions, spot, stay, tables, three, ticket, together, weekend, whoField, whoOptions, works } from './leisure.js';
 
@@ -104,6 +104,6 @@ const mod = {
     'I02-26': { s: 'works', go: 'tool:spot', try: 'Pick Mogwai Noodle House. Its one line verdict is the headline. Type a new line and keep it.' },
   },
 };
-export default tidy(fold(mod, [
+export default basics(tidy(fold(mod, [
   { key: 'pay', name: 'Pay less at the door', about: 'Your cards, partner museums, passes and free days, and whether a membership has paid off.', parts: [['pay', 'Before we go'], ['paidoff', 'Has the card paid off?']] },
-]), { now: ['weekend'], places: ['Want to go', 'spot'] }, ['weekend', 'guests', 'near', 'cheap', 'works', 'season', 'eat', 'together', 'ticket', 'outings', 'parks', 'tables']);
+]), { now: ['weekend'], places: ['Want to go', 'spot'] }, ['weekend', 'guests', 'near', 'cheap', 'works', 'season', 'eat', 'together', 'ticket', 'outings', 'parks', 'tables']), 'now places food', 'weekend eat cheap works near');

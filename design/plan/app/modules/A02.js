@@ -192,7 +192,7 @@ const mod = {
   features: {
     'A02-01': { s: 'works', go: 'tab:work', try: 'Open Dispatch coordinator to see dates, supervisor and pay in one place. "Fill in an application" lists what is still blank.' },
     'A02-02': { s: 'works', go: 'tab:wins', try: '"Story night drew a full room" waits at the top for a number. Open it, add one, then press "It is ready to use".' },
-    'A02-03': { s: 'partly', go: 'tool:resume', try: 'Aim it at the Cyberdyne posting and read why each bullet was picked. Press Save for Word and open the file. Then pick Morgan or Elliott as the person.', gap: 'The Word file is a page that Word opens, and Print can save a PDF. A true .docx and a one-press PDF come in the real app.' },
+    'A02-03': { s: 'works', go: 'tool:resume', try: 'Aim it at the Cyberdyne posting and read why each bullet was picked. Press Save for Word, then Save a PDF, and open both. Then pick Morgan or Elliott as the person.' },
     'A02-04': { s: 'works', go: 'tab:skills', try: 'Basic Life Support is Renewing. In Renew a license, start the new entry and it is linked to the old one. Pick the nursing license to see how many credits are left first.' },
     'A02-05': { s: 'works', go: 'tool:import', try: 'The sample LinkedIn file has three jobs. Two are already here, so only Night cook at Twilight Diner would be added.' },
     'A02-06': { s: 'works', go: 'tab:work', try: 'Read the gaps found at the top, then follow jobs and schools down the page from newest to oldest.' },
@@ -226,4 +226,5 @@ export default tidyModule(asPages(mod, { resume: 'Resume', 'first-resume': 'Resu
   },
   words: { resume: 'resume cv write make', 'first-resume': 'resume teen teenager no experience', check: 'resume review scan', federal: 'resume government usajobs', 'ten-years': 'background check work history', references: 'reference list' },
   groups: { 'Write a résumé': 'resume first-resume federal check truth', 'Fill in a form': 'copy ten-years references', 'Prove it': 'done stories skills gaps portfolio cite', 'Look back': 'year pay-history employer', 'Set up': 'import renew' },
+  basic: 'work resumes references / resume first-resume copy references check',
 });

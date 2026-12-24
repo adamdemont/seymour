@@ -1,5 +1,5 @@
 import * as AtHome from '../core/household.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { html } from '../ui/base.js';
 import { steady, example, CueReader, CueCaller } from './live-fun.js';
@@ -387,6 +387,6 @@ function audRank(a) { const when = a.AuditionAt && a.AuditionAt > clock.now(); r
 function credits(store, id) { return store.where('ProductionPeople', { PersonID: id }).map((x) => ({ x, pr: prod(store, x.TheaterProductionID) })).filter((x) => x.pr).map((x) => ({ ...x, co: store.get('Organizations', x.pr.CompanyOrganizationID)?.Name ?? x.pr.ProductionName ?? '' })).sort((a, b) => String(b.pr.OpeningDate ?? '').localeCompare(String(a.pr.OpeningDate ?? ''))); }
 /** Calls for shows you work on: the next one first, then the ones after, then the past. */
 function callsOf(store) { const now = clock.now(); return store.all('ProductionCalls').map((c) => ({ c, ev: store.get('CalendarEvents', c.CalendarEventID) })).filter((x) => x.ev).sort((a, b) => (a.ev.StartAt < now) - (b.ev.StartAt < now) || (a.ev.StartAt < now ? b.ev.StartAt - a.ev.StartAt : a.ev.StartAt - b.ev.StartAt)); }
-export default byTab(fold(mod, [
+export default basics(byTab(fold(mod, [
   { key: 'diary', name: 'That night', about: 'What you thought of the show, and who was in it, from the program.', parts: [['diary', 'What we thought'], ['program', 'Read the program']] },
-]));
+])), 'see tickets diary', 'to-see before-go cheap today near');

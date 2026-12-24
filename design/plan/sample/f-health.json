@@ -414,6 +414,7 @@
     {"Key":"f-su-jonesy-teeth","PetID":"pet-jonesy","Name":"Jonesy: two teeth out","SurgeryType":"Dental surgery","Status":"Deciding","EstimatedCost":780}
   ],
   "Symptoms": [
+    {"Key":"f4-sy-denture","Name":"Denture sore spot","SymptomType":"Tooth or mouth","PersonID":"p-agatha","AskDoctorID":"f-dr-mushnik"},
     {"Key":"f-sy-migraine","Name":"Migraine","SymptomType":"Headache","MedicalConditionID":"f-mc-migraine","AnatomyID":"f-an-head","AskDoctorID":"f-dr-bennell","UrgentSignsText":"The worst headache of your life, sudden, or with weakness, fever, confusion or trouble speaking: call 911.","UrgentSourceURL":"https://medlineplus.gov"},
     {"Key":"f-sy-wheeze","Name":"Wheezing or tight chest","SymptomType":"Breathing","MedicalConditionID":"f-mc-asthma","AnatomyID":"f-an-lungs","AskDoctorID":"f-dr-crane"},
     {"Key":"f-sy-knee","Name":"Knee pain","SymptomType":"Joints or muscles","MedicalConditionID":"f-mc-knee","AnatomyID":"f-an-knee","AskDoctorID":"f-dr-harding"},
@@ -429,6 +430,8 @@
     {"Key":"f2-sy-drowsy","Name":"Sleepy at the wheel","SymptomType":"Sleep","PersonID":"p-morgan","UrgentSignsText":"Pull over. Don't drive again until you have slept.","IsTracked":true}
   ],
   "SymptomLog": [
+    {"Key":"f4-sl-dent-1","SymptomID":"f4-sy-denture","PersonID":"p-agatha","StartedAt":"today-61 18:30","EndedAt":"today-54 09:00","Severity":5,"WhatHelped":"Care visit","Notes":"Upper left. Corn on the cob."},
+    {"Key":"f4-sl-dent-2","SymptomID":"f4-sy-denture","PersonID":"p-agatha","StartedAt":"today-6 12:15","Severity":3,"IsStillGoing":true,"IsForDoctor":true,"Notes":"Upper left, the same place"},
     {"Key":"f-sl-ag-1","SymptomID":"f-sy-ag-dizzy","StartedAt":"today-118 08:40","Severity":4,"PersonID":"p-agatha","ImpactLevel":"Slowed down","WhatHelped":"Rest","ReliefMinutes":10,"SuspectPersonMedicationID":"f-pm-ag-amlodipine","IsForDoctor":true},
     {"Key":"f-sl-ag-2","SymptomID":"f-sy-ag-dizzy","StartedAt":"today-5 09:05","Severity":3,"PersonID":"p-agatha","ImpactLevel":"Kept going","IsForDoctor":true,"Notes":"After the pill mix-up the day before.","TimesCount":2},
     {"Key":"f-sl-newt-1","SymptomID":"f-sy-newt-hives","StartedAt":"today-214 15:50","Severity":8,"PersonID":"p-newt","ImpactLevel":"Had to stop","WhatHelped":"Medicine","AppointmentID":"f-ap-newt-er","NotedByPersonID":"p-tina"},
@@ -993,6 +996,7 @@
     {"Key":"f-gc-18-a","ToothID":"f-th-18","CheckedDate":"today-48","AppointmentID":"f-ap-rowan-dent","DeepestPocketMm":4,"GumLossMm":1}
   ],
   "DentalTreatments": [
+    {"Key":"f4-dt-ag-denture","Procedure":"Dentures","PersonID":"p-agatha","Status":"Done","DoneDate":"today-54","DoctorID":"f-dr-mushnik","Notes":"Adjusted where it rubbed"},
     {"Key":"f-dt-clean","Procedure":"Cleaning","Status":"Done","DoctorID":"f-dr-mushnik","AppointmentID":"f-ap-rowan-dent","DoneDate":"today-48","Cost":98,"InsurancePays":98,"PatientPays":0,"ProcedureNameID":"f-pn-d1110","CodeText":"D1110","ServiceClass":"Preventive","InsurancePaid":98,"PlanFee":98},
     {"Key":"f-dt-crown19","Procedure":"Crown","Status":"Recommended","DoctorID":"f-dr-mushnik","Tooth":"Lower left first molar","TreatmentPlanID":"f-tp-mushnik","RecommendedDate":"today-48","PlannedDate":"today+9","Urgency":"Soon","WhyText":"The crack could split the tooth.","OtherChoiceText":"A large filling, which may not last","Cost":1285,"InsurancePays":642.5,"PatientPays":642.5,"ProcedureNameID":"f-pn-d2740","CodeText":"D2740","ServiceClass":"Major","MaterialText":"Ceramic","PreapprovalStatus":"Asked","ShadeText":"A3","ShouldLastYears":12,"MouthArea":"Lower left"},
     {"Key":"f-dt-onlay19","Procedure":"Onlay","Status":"Recommended","DoctorID":"f-dr-levy","Tooth":"Lower left first molar","TreatmentPlanID":"f-tp-levy","RecommendedDate":"today-20","Urgency":"Within a year","Cost":960,"InsurancePays":480,"PatientPays":480,"ServiceClass":"Major","Notes":"Covers part of the tooth.","ShadeText":"A3","ShouldLastYears":10},
@@ -2399,6 +2403,8 @@
     {"Key":"f-be-2","BodyLimitID":"f-bl2-knee","FitnessExerciseID":"f-fx-goblet","Choice":"Lighter","MaxWeightPounds":20}
   ],
   "SleepLog": [
+    {"Key":"f4-sg-dana-1","PersonID":"h-p-dana","SleepKind":"Night","SleepDate":"today","SleepStart":"today-1 21:40","SleepEnd":"today 06:25","HoursSlept":7.4,"Rested":3},
+    {"Key":"f4-sg-dana-2","PersonID":"h-p-dana","SleepKind":"Night","SleepDate":"today-1","SleepStart":"today-2 22:30","SleepEnd":"today-1 06:50","HoursSlept":5.6,"Rested":2},
     {"Key":"f-sg-45","SleepDate":"today-45","InBedAt":"today-46 22:55","LightsOutAt":"today-46 23:05","SleepStart":"today-46 23:15","SleepEnd":"today-45 07:02","OutOfBedAt":"today-45 07:12","MinutesToFallAsleep":10,"AwakeMinutes":15,"HoursSlept":7.55,"Quality":4,"Rested":3,"SleptWhere":"Own bed","SleepAid":"Sound","LastScreenAt":"today-46 22:20","RoomTemperatureF":66,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n45","IsLeftOut":false,"WokeBy":"Alarm"},
     {"Key":"f-sg-44","SleepDate":"today-44","InBedAt":"today-45 22:45","LightsOutAt":"today-45 22:55","SleepStart":"today-45 23:50","SleepEnd":"today-44 05:42","OutOfBedAt":"today-44 05:52","MinutesToFallAsleep":55,"AwakeMinutes":10,"HoursSlept":5.7,"Quality":2,"Rested":2,"SleptWhere":"Own bed","SleepAid":"None","LastScreenAt":"today-45 22:50","RoomTemperatureF":67,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n44","IsLeftOut":false,"WokeBy":"Someone"},
     {"Key":"f-sg-43","SleepDate":"today-43","InBedAt":"today-44 22:45","LightsOutAt":"today-44 22:55","SleepStart":"today-44 23:10","SleepEnd":"today-43 07:06","OutOfBedAt":"today-43 07:16","MinutesToFallAsleep":15,"AwakeMinutes":15,"HoursSlept":7.69,"Quality":5,"Rested":4,"SleptWhere":"Own bed","SleepAid":"None","LastScreenAt":"today-44 22:10","RoomTemperatureF":67,"HealthDataSourceID":"f-ds-watch","ExternalKey":"n43","IsLeftOut":false},

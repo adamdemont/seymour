@@ -1,6 +1,8 @@
+import { basics } from './fold.js';
 import * as AtHome from '../core/household.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { html } from '../ui/base.js';
+import { tourDates } from './fun-tools.js';
 import { steady, span, StageClock } from './live-fun.js';
 import { byTab, age, atTime, familyIds, findPerson, pl, same, setting } from './entertainment.js';
 
@@ -44,7 +46,7 @@ const MISSED = { Bumped: 'you were bumped', 'I canceled': 'you canceled', 'They 
 const tallyOf = (l) => [...new Set(l)].map((x) => `${pl(l.filter((y) => y === x).length, 'night')} ${x}`).join(', ').replace(/^./, (c) => c.toUpperCase());
 const mySpots = (store) => store.where('StagePerformances', (p) => isMe(store, p.PersonID)).sort((a, b) => ((b.PerformedAt ?? fromDay(b.PerformedDate ?? '1900')) - (a.PerformedAt ?? fromDay(a.PerformedDate ?? '1900'))));
 
-export default byTab(steady({
+export default basics(byTab(steady({
   code: 'C09', icon: 'mic-vocal',
   blurb: 'Comics worth following, a night out that comes together, and a notebook for the jokes you write yourself.',
   glance: [
@@ -61,6 +63,7 @@ export default byTab(steady({
     ] },
     { id: 'shows', name: 'Shows', blocks: [
       { tool: 'tour' },
+      { tool: 'dates', fold: true },
       { tool: 'night-out', fold: true },
       { name: 'Nights out', table: 'NightOutPlans', view: 'board', group: 'Status', show: ['LeaveHomeAt', 'HomeByAt', 'PeopleCount', 'BudgetAmount', 'RideHome'], addName: 'a night out' },
       { name: 'Shows I saw', fold: true, table: 'PersonEvents', view: 'list', sort: 'EventID down', where: [['PersonID', 'me'], ['Status', 'is', 'Went'], ['EventID.EventType', 'in', ['Stand-up show', 'Open mic']]], show: ['EventID.StartTime', 'Seats', 'TotalPaid', 'HighlightText'], add: { Status: 'Went' }, addName: 'an evening I saw' },
@@ -118,6 +121,7 @@ export default byTab(steady({
     ComedySets: [{ label: 'Copy this set', icon: 'copy', do: [{ add: 'ComedySets', as: 'n', set: { Name: '{row.Name}, copy', TargetMinutes: '{row.TargetMinutes}', CleanLevel: '{row.CleanLevel}', LightAtMinutes: '{row.LightAtMinutes}' } }, { each: 'j', table: 'ComedySetJokes', where: [['ComedySetID', 'is', '{row}']], do: [{ add: 'ComedySetJokes', set: { ComedySetID: '{n}', JokeID: '{j.JokeID}', SortOrder: '{j.SortOrder}', PlannedSeconds: '{j.PlannedSeconds}', IsOptional: '{j.IsOptional}' } }] }] }],
   },
   tools: [
+    tourDates,
     { key: 'comic', resultFirst: true, name: 'All about one comic', icon: 'user-round', about: 'Specials, coming shows, podcast spots, books, and every time you’ve seen them.', features: ['C09-01', 'C09-11', 'C09-04'],
       fields: [{ key: 'who', label: 'Comic', type: 'select', options: comicOptions }],
       run(v, { store }) {
@@ -129,7 +133,7 @@ export default byTab(steady({
       fields: [{ key: 'miles', label: 'Within, miles', type: 'number', default: 75 }, { key: 'from', label: 'From', type: 'row', table: 'SavedPlaces', where: [['Latitude', 'filled']], default: ({ store }) => store.one('SavedPlaces', { IsDefault: 1 })?.ID ?? null }],
       run(v, { store }) {
         const here = store.get('SavedPlaces', v.from); const max = Number(v.miles) || 75; const ids = new Set(followed(store).filter((f) => f.IsFollowing).map((f) => f.CreatorPersonID)); const l = comingShows(store).filter((x) => ids.has(x.id)).map((x) => { const d = miles(here, store.get('Establishments', x.e.EstablishmentID)); const t = store.where('TicketTypes', { EventID: x.e.ID }).sort((a, b) => a.Price - b.Price)[0]; const b = busy(store, x.e.StartTime - 36e5, x.e.EndTime ?? x.e.StartTime + 2 * 36e5, x.e.ID); const pe = store.where('PersonEvents', (p) => p.EventID === x.e.ID && isMe(store, p.PersonID))[0]; return { ...x, d, t, b, pe }; }); if (!ids.size) return { headline: 'Follow a comic to see their dates' }; const near = l.filter((x) => x.d === null || x.d <= max); const far = l.length - near.length; const soon = near.filter((x) => x.t?.SalesStartAt > clock.now()); const add = near.filter((x) => !x.pe); const top = near[0];
-        return { headline: top ? `${person(store, top.id)}, ${nice(top.e.StartTime, { short: true, weekday: true })}` : `Nobody you follow within ${max} miles`, ...(near.length ? { table: { cols: ['Comic', 'When', 'Where', 'Miles', 'Tickets', 'Your calendar'], rows: near.map((x) => [person(store, x.id), whenText(x.e.StartTime), place(store, x.e.EstablishmentID), x.d === null ? 'Not known' : Math.round(x.d), x.t?.SalesStartAt > clock.now() ? `On sale ${nice(x.t.SalesStartAt, { short: true })}, ${niceTime(x.t.SalesStartAt)}` : x.t ? `From ${usd(x.t.Price)} plus ${usd(x.t.EstimatedFees ?? 0)} in fees` : 'See the club', x.b ? `Busy: ${x.b.Title}` : 'Free']) } } : {}), steps: [...(far ? [`${far} more ${far === 1 ? 'show is' : 'shows are'} farther than ${max} miles.`] : []), 'Dates are sample copies. The real app looks for new ones when you ask, and merges doubles.'], ...(soon.length || add.length ? { save: { label: [add.length ? `Save ${add.length} ${add.length === 1 ? 'show' : 'shows'}` : '', soon.length ? 'remind me when tickets go on sale' : ''].filter(Boolean).join(' and ').replace(/^r/, 'R'), rows: [...add.map((x) => ({ table: 'PersonEvents', set: { EventID: x.e.ID, Status: 'Interested', Priority: 'Want to' } })), ...soon.filter((x) => !store.one('RecordReminders', { EntityType: 'TicketTypes', EntityKey: x.t.Key })).map((x) => ({ table: 'RecordReminders', set: { EntityType: 'TicketTypes', EntityKey: x.t.Key, DateField: 'SalesStartAt', Label: `${x.e.Name}: tickets on sale`, RemindAt: x.t.SalesStartAt - 6e5, MinutesBefore: 10 } }))] } } : {}) };
+        return { headline: top ? `${person(store, top.id)}, ${nice(top.e.StartTime, { short: true, weekday: true })}` : `Nobody you follow within ${max} miles`, ...(near.length ? { table: { cols: ['Comic', 'When', 'Where', 'Miles', 'Tickets', 'Your calendar'], rows: near.map((x) => [person(store, x.id), whenText(x.e.StartTime), place(store, x.e.EstablishmentID) || x.e.PlaceName || 'Not known', x.d === null ? 'Not known' : Math.round(x.d), x.t?.SalesStartAt > clock.now() ? `On sale ${nice(x.t.SalesStartAt, { short: true })}, ${niceTime(x.t.SalesStartAt)}` : x.t ? `From ${usd(x.t.Price)} plus ${usd(x.t.EstimatedFees ?? 0)} in fees` : 'See the club', x.b ? `Busy: ${x.b.Title}` : 'Free']) } } : {}), steps: [...(far ? [`${far} more ${far === 1 ? 'show is' : 'shows are'} farther than ${max} miles.`] : []), 'Dates here are samples and the ones you add. Bring in tour dates takes a paste from a comic’s page. The real app looks for them itself.'], ...(soon.length || add.length ? { save: { label: [add.length ? `Save ${add.length} ${add.length === 1 ? 'show' : 'shows'}` : '', soon.length ? 'remind me when tickets go on sale' : ''].filter(Boolean).join(' and ').replace(/^r/, 'R'), rows: [...add.map((x) => ({ table: 'PersonEvents', set: { EventID: x.e.ID, Status: 'Interested', Priority: 'Want to' } })), ...soon.filter((x) => !store.one('RecordReminders', { EntityType: 'TicketTypes', EntityKey: x.t.Key })).map((x) => ({ table: 'RecordReminders', set: { EntityType: 'TicketTypes', EntityKey: x.t.Key, DateField: 'SalesStartAt', Label: `${x.e.Name}: tickets on sale`, RemindAt: x.t.SalesStartAt - 6e5, MinutesBefore: 10 } }))] } } : {}) };
       } },
     { key: 'bring', resultFirst: true, name: 'Is it right for them?', icon: 'users-round', about: 'Checks your notes on a comic against what each person would rather avoid.', features: ['C09-13', 'C09-06'],
       fields: [{ key: 'who', label: 'Comic', type: 'select', options: comicOptions }, { key: 'with', label: 'I’m bringing', type: 'select', options: ({ store }) => { const l = [...new Set([...store.where('AvoidedTopics', (a) => a.PersonID).map((a) => a.PersonID), ...familyIds(store)])].filter((id) => id && id !== store.me()?.ID); return l.map((id) => ({ value: id, label: person(store, id) })); } }],
@@ -211,4 +215,4 @@ export default byTab(steady({
     'C09-12': { s: 'partly', go: 'tool:set-builder', try: 'Pick Library five and press Start the clock. Each joke shows its start time and what it last got. Tick Put it in the best order, then save it.', gap: 'It can’t record your set here. You type what each joke got in I just got off stage.' },
     'C09-13': { s: 'works', go: 'tool:bring', try: 'Pick Ginny Grimdark and Rebecca Castle. It says it’s not a good match, because Ginny talks about dolls that talk, and suggests Pip Nightingale.' },
   },
-}));
+})), 'comics shows specials', 'tour comic night-out watch-next laugh');

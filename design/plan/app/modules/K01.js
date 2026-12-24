@@ -247,7 +247,7 @@ const mod = {
     { label: 'Feeds to look at', kind: 'count', table: 'FeedHealth', where: [['Health', 'notin', ['Fine', 'Not checked']]], note: 'on the Sources tab' },
   ],
   tabs: [
-    { id: 'new', name: 'Read', blocks: [
+    { id: 'new', name: 'Read', note: 'Seymour cannot load live posts yet. Follow the sites you want now, and they fill in with the finished app. Any post shown here is a sample.', blocks: [
       { tool: 'read' },
     ] },
     { id: 'today', name: "Today's page", note: "A page with an end. When you reach it, you are done.", blocks: [
@@ -369,4 +369,5 @@ export default tidyModule(mod, {
   ],
   words: { follow: 'subscribe rss podcast channel', bring: 'opml import feedly inoreader', mute: 'block hide', read: 'news' },
   groups: { 'Read': 'read page queue search for-us', 'Follow and keep': 'follow keep packs page-watch', 'Less noise': 'mute rule why stories', 'Do something with it': 'make around share marks', 'Look after it': 'fix report settings stats bring' },
+  basic: 'new saved sources / read follow packs keep search',
 });

@@ -1,6 +1,7 @@
-// Clean pages from plain text: a look on the screen, a file for Word and a page to print. Used for résumés, letters, records and lists.
+// Clean pages from plain text: a look on the screen, a true Word file and a PDF to save, print or send. Used for résumés, letters, records and lists.
 import { html, copy, saveFile, toast, Icon, Blur, veiled } from '../ui/base.js';
 import { plainText } from '../core/registry.js';
+import { docx, pdf, canPdf } from '../core/docfile.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const isHead = (s) => s.length > 2 && s.length < 60 && s === s.toUpperCase() && /[A-Z]{3}/.test(s) && !/[|@]/.test(s);
@@ -20,10 +21,23 @@ export function pageFile(text, title = 'Page') {
 /** Gives the person a file. Inside Claude the page asks first; anywhere else the browser saves it. */
 export async function give(name, data, type = 'text/plain') {
   if (window.claude?.use) return saveFile(name, data);
-  try { const u = URL.createObjectURL(new Blob([data], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); toast(`Saved ${name}.`); return true; } catch { return copy(data); }
+  try { const u = URL.createObjectURL(new Blob([data], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); toast(`Saved ${name}.`); return true; } catch { if (typeof data === 'string') return copy(data); toast('This browser would not save the file. Copy the words instead.'); return false; }
 }
 const file = (name, ext) => `${String(name).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 60)}.${ext}`;
-const Buttons = ({ name, text, more }) => html`<div class="sugb"><button type="button" onClick=${() => give(file(name, 'doc'), pageFile(text, name), 'application/msword')}><${Icon} name="file-text" size=${16} />Save for Word</button><button type="button" onClick=${() => give(file(name, 'html'), pageFile(text, name), 'text/html')}><${Icon} name="printer" size=${16} />Save a page to print</button>${more}</div>`;
+const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+/** The parts with the first line of each entry in bold, as the page on screen shows it. */
+export function fileParts(text) { const l = parts(text); const heads = l.some((p) => p.k === 'h2'); while (l.at(-1)?.k === 'gap') l.pop(); return l.map((p, i) => (p.k === 'p' ? { ...p, bold: heads && !!p.first && !!l[i + 1] && l[i + 1].k !== 'gap' } : p)); }
+export const wordFile = (text, title) => docx(fileParts(text), title);
+export const pdfFile = (text, title) => pdf(fileParts(text), title);
+const canSend = () => !window.claude?.use && !!navigator.canShare && navigator.maxTouchPoints > 0;
+/** Hands a finished file to the phone's own Share sheet: email, a message, a job site's app. A PDF where the phone takes one. */
+async function send(name, text) {
+  const make = (ext, bytes, type) => new File([bytes], file(name, ext), { type }); const l = [canPdf(fileParts(text)) && make('pdf', pdfFile(text, name), 'application/pdf'), make('docx', wordFile(text, name), WORD)].filter(Boolean); const f = l.find((x) => navigator.canShare({ files: [x] }));
+  if (!f) { toast('This phone will not take the file from here. Save it, then attach it.'); return; } try { await navigator.share({ files: [f], title: name }); } catch (e) { if (e.name !== 'AbortError') toast('It was not sent. Save the file, then attach it.'); }
+}
+/** The file buttons alone, for a row that has its own. */
+export const FileButtons = ({ name, text }) => html`${canSend() && html`<button type="button" class="primary" onClick=${() => send(name, text)}><${Icon} name="share-2" size=${16} />Send the file</button>`}<button type="button" onClick=${() => give(file(name, 'docx'), wordFile(text, name), WORD)}><${Icon} name="file-text" size=${16} />Save for Word</button>${canPdf(fileParts(text)) ? html`<button type="button" onClick=${() => give(file(name, 'pdf'), pdfFile(text, name), 'application/pdf')}><${Icon} name="download" size=${16} />Save a PDF</button>` : html`<button type="button" onClick=${() => give(file(name, 'html'), pageFile(text, name), 'text/html')}><${Icon} name="printer" size=${16} />Save a page to print</button>`}`;
+const Buttons = ({ name, text, more }) => html`<div class="sugb"><${FileButtons} name=${name} text=${text} />${more}</div>`;
 /** Under a result that already shows its text: the two file buttons. */
 export const pageButtons = (name, text) => html`<${Buttons} name=${name} text=${text} />`;
 /** The finished page as it will look on paper, with copy and file buttons. */

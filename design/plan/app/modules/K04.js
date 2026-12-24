@@ -1,4 +1,5 @@
 import { tidyModule } from './short.js';
+import { photoDay, meetingNote } from './by-hand.js';
 import { finishedIn } from './tasks.js';
 import { r1, pl, and, cap, sum, by, tally, name, plain, addTo, asDay, daysBetween, nice, today, sh, wd, cut, low, lines, json, uniq, meId, mine, full, short, byKey, wordsOf, tidy, covered, quiet, markFor, findPerson } from './own.js';
 
@@ -340,7 +341,7 @@ const mod = {
       }) },
   ],
   features: {
-    'K04-01': { s: 'partly', go: 'tool:write', try: 'Type a sentence, pick 4 Good and type "Newt, Sam" for who was there. Both are recognized and the day fills in. Keep it and it tops the list below.', gap: 'Photos and sound are added as files on the entry\'s page. Taking them inside Seymour comes with the real app.' },
+    'K04-01': { s: 'partly', go: 'tool:write', try: 'Use Start with a photo to add one with a few words. Or type a sentence, pick 4 Good and type "Newt, Sam" for who was there. Both are recognized and the day fills in. Keep it and it tops the list below.', gap: 'A photo makes its own entry. Recording sound comes with the real app.' },
     'K04-02': { s: 'works', go: 'tool:start-me', try: 'Yesterday\'s plans, calls and photos are already written as short lines. Move the date back to see other days, then keep one as a draft.' },
     'K04-03': { s: 'works', go: 'tool:on-this-day', try: 'You see earlier years\' lines from this day or week. One memory with Arch Hammer is kept out because he is muted, and it says so.' },
     'K04-04': { s: 'works', go: 'tool:note', try: 'The sample note links to Ecto and Sam. Turn the checkboxes into tasks, save it, then open the note to see both links.' },
@@ -372,7 +373,7 @@ function sleepHours(x) { return x.HoursSlept ?? (x.SleepStart && x.SleepEnd ? (x
 
 export default tidyModule(mod, {
   open: {
-    today: ['tool:write', 'Latest entries'],
+    today: ['tool:write', 'tool:photo', 'Latest entries'],
     entries: ['tool:find', 'Every entry'],
     notes: ['Pinned', 'tool:note', 'Everything else'],
     story: ['tool:story', 'Chapters'],
@@ -384,5 +385,7 @@ export default tidyModule(mod, {
     { key: 'bring-in', name: 'Move my journal', about: 'Bring in entries from another journal, or take yours with you.', parts: [['bring-in', 'Bring one in'], ['take-out', 'Take mine out']], label: 'Do this' },
   ],
   words: { write: 'diary journal today feelings', decided: 'decision choice', story: 'memoir life story parent grandparent', seal: 'letter future self', 'bring-in': 'day one import export journal' },
-  groups: { 'Write': 'write start-me prompt note paper', 'Look back': 'find on-this-day five-years habit trends best-of where-was-i', 'Life story': 'story book photos', 'To your later self': 'ask answer seal', 'Decisions': 'decided look-back', 'Private, and yours to take': 'lock bring-in' },
+  groups: { 'Write': 'write photo start-me prompt note paper', 'Look back': 'find on-this-day five-years habit trends best-of where-was-i', 'Life story': 'story book photos', 'To your later self': 'ask answer seal', 'Decisions': 'meeting decided look-back', 'Private, and yours to take': 'lock bring-in' },
+  add: [[photoDay(['K04-01']), 'today'], [meetingNote(['K04-04']), 'notes']],
+  basic: 'today entries notes / write photo find note on-this-day',
 });

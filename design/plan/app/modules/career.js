@@ -48,3 +48,9 @@ export const leaveSteps = (store, t, day = now()) => { const l = store.where('Ti
 /** Hours earned between two days, moving up a step on the day it starts. */
 export const earnedBetween = (store, t, from, to, flat) => { const { all } = leaveSteps(store, t, to); if (to <= from) return 0; let sum = 0; let at = from; const cuts = [...all.filter((s) => s.StartDate > from && s.StartDate < to).map((s) => s.StartDate), to]; for (const c of cuts) { const s = all.filter((x) => x.StartDate <= at).at(-1); sum += ((n0(s?.HoursPerYear) || flat) * daysBetween(at, c)) / 365; at = c; } return sum; };
 export { placeName };
+const ages = (me, day) => (me?.Birthdate ? daysBetween(String(me.Birthdate).padEnd(10, '-01').slice(0, 10), day) / 365.25 : null); const WORK = ['Job', 'Gig or side work', 'Self-employment', 'Internship'];
+const atWork = (store) => store.where('PersonOrganizations', (j) => WORK.includes(j.RoleKind) && (!j.EndDate || j.EndDate >= now())).length > 0;
+/** False only for someone 62 or older when nobody in the library has a job now. */
+export const notRetired = (store, me) => atWork(store) || (ages(me, now()) ?? 0) < 62;
+/** Work contacts, talks and cards: not for a teen, and not once you are retired. */
+export const networks = (store, me) => { const a = ages(me, now()); return a === null || (a >= 18 && notRetired(store, me)); };

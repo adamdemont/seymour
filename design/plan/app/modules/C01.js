@@ -1,6 +1,8 @@
-import { fold } from './fold.js';
+import * as AtHome from '../core/household.js';
+import { basics, fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, first, isMine, same, name, age, plain, findPerson, readCsv, agoText, saidNo, notNow, OWNED, GONE, owned, rating, checked, kidField, childIds, returnRule, addTo, asDay, daysBetween, today } from './entertainment.js';
 import { html } from '../ui/base.js';
+import { quickPlay } from './fun-tools.js';
 import { steady, example, Roller, TurnTimer } from './live-fun.js';
 
 const GAMES = ['Video game', 'Tabletop game']; const isGame = ['WorkID.WorkType', 'in', GAMES];
@@ -51,7 +53,7 @@ const mod = steady({
     { label: 'Next out', kind: 'next', table: 'WorkReleases', field: 'ReleaseDate', where: [isGame, ['IsCanceled', 'is', 0]] },
   ],
   tabs: [
-    { id: 'shelf', name: 'Your shelf', blocks: [{ tool: 'tonight' }, { name: 'Your games', table: 'PersonWorks', view: 'board', group: 'Status', sort: 'SortOrder', where: [isGame, ['PersonID', 'me']], show: ['Status', 'Priority', 'GamingPlatformID'], add: { Status: 'Want to' }, empty: 'Add a game you want to play, or one you are playing.', note: 'Drag a card to move a game. Want to play, playing, on hold, finished, replaying and dropped are all here.' }] },
+    { id: 'shelf', name: 'Your shelf', blocks: [{ tool: 'tonight' }, { name: 'Your games', table: 'PersonWorks', view: 'list', group: 'Status', sort: 'SortOrder', where: [isGame, ['PersonID', 'me']], show: ['Status', 'Priority', 'GamingPlatformID'], add: { Status: 'Want to' }, empty: 'Add a game you want to play, or one you are playing.', note: 'Playing, want to play, finished and dropped are all here.' }] },
     { id: 'library', name: 'Library', blocks: [
       { name: 'On the shelf', table: 'WorkCopies', addName: 'a game you own', view: 'list', sort: 'GotDate down', where: [isGame, ['Form', 'is', 'Physical'], ['Status', 'in', [...OWNED, 'Ordered']]], show: ['Format', 'BelongingID.RoomID', 'MissingText'], add: { Status: 'Have it', Form: 'Physical', Format: 'Board or card game' }, empty: 'Add your first boxed game.' },
       { name: 'Downloads', table: 'WorkCopies', addName: 'a download', view: 'list', sort: 'GotDate down', where: [isGame, ['Form', 'isnt', 'Physical'], ['Status', 'in', [...OWNED, 'Ordered']]], show: ['GamingPlatformID', 'StoreOrganizationID'], add: { Status: 'Have it', Form: 'Digital', Format: 'Digital game' }, okEmpty: true, empty: 'No downloads yet. Bring in a game library adds them all at once.' },
@@ -59,6 +61,7 @@ const mod = steady({
       { tool: 'refund', fold: true },
       { name: 'Sold, traded, returned or gone', fold: true, table: 'WorkCopies', view: 'list', sort: 'StatusDate down', where: [isGame, ['Status', 'in', GONE]], show: ['Status', 'StatusDate', 'Format', 'GamingPlatformID', 'RefundedAmount'], add: false }] },
     { id: 'plays', name: 'Play log', blocks: [
+      { tool: 'quick' },
       { name: 'On the table now', table: 'GamePlays', addName: 'a game in progress', view: 'cards', where: [['IsRunning', 'is', 1]], show: ['PlaceText', 'RoundCount', 'StartedAt'], add: { IsRunning: 1 }, okEmpty: true, empty: 'No game is running. Start one here, or log a finished one below.' },
       { name: 'Every play', table: 'GamePlays', addName: 'a play', view: 'timeline', date: 'PlayedDate', where: [['IsRunning', 'is', 0]], show: ['Minutes', 'PlaceText', 'RecapText'], empty: 'Log a game after you play it.' },
       { tool: 'win-rates', fold: true }] },
@@ -67,7 +70,7 @@ const mod = steady({
       { tool: 'night-planner' },
       { name: 'Votes on what to play', fold: true, table: 'GroupPolls', addName: 'a vote', view: 'list', where: [['PickKind', 'is', 'Play']], show: ['Status', 'PeopleCount', 'MaxMinutes'], add: { PickKind: 'Play', PollType: 'Choice' } },
       { name: 'Past and skipped nights', fold: true, table: 'GroupMeetings', view: 'list', sort: 'MeetingAt down', where: [['PeopleGroupID.GroupType', 'is', 'Game group'], ['MeetingAt', 'before', '{today}']], show: ['Status', 'HostPersonID', 'OutcomeText'], add: false }] },
-    { id: 'campaigns', name: 'Campaigns', blocks: [
+    { id: 'campaigns', name: 'Campaigns', for: AtHome.any('GameCampaigns', 'CampaignEntries'), why: 'no campaign is saved here yet.', blocks: [
       { name: 'Your campaigns', table: 'GameCampaigns', addName: 'a campaign', view: 'cards', sort: 'StartedDate down', show: ['Status', 'MyRole', 'LeaderPersonID', 'WhereWeAre'], empty: 'Start a notebook for a long-running game.' },
       { name: 'Sessions', table: 'GamePlays', addName: 'a session', view: 'timeline', date: 'PlayedDate', where: [['GameCampaignID', 'filled']], show: ['RecapText'] },
       { name: 'Characters, quests, places and clues', table: 'CampaignEntries', addName: 'a campaign note', view: 'tree', parent: 'ParentEntryID', where: [['IsSecret', 'is', 0]], show: ['EntryType', 'Status', 'Body'], note: 'Secret entries stay out of this list, so it is safe to show at the table.' }] },
@@ -79,7 +82,7 @@ const mod = steady({
       { name: 'Your puzzles', table: 'Puzzles', view: 'cards', sort: 'Name', show: ['PuzzleType', 'Status', 'PieceCount', 'MissingPieces', 'MissingText'], empty: 'Add a jigsaw, or the crossword you do every morning.' },
       { tool: 'puzzle-streaks' },
       { name: 'Solved', fold: true, table: 'PuzzleSolves', addName: 'a solve', view: 'list', sort: 'SolvedDate down', show: ['PersonID', 'Minutes', 'Result', 'GuessCount'] }] },
-    { id: 'leagues', name: 'Leagues', blocks: [
+    { id: 'leagues', name: 'Leagues', for: AtHome.any('Tournaments', 'TournamentMatches'), why: 'no league or tournament is saved here yet.', blocks: [
       { name: 'Tournaments and leagues', table: 'Tournaments', addName: 'a tournament or league', view: 'cards', sort: 'StartDate down', show: ['Status', 'FormatType', 'PrizeText', 'StartDate'], empty: 'Start a bracket for the family, the club or the office.' },
       { tool: 'league' },
       { name: 'Matches to play', table: 'TournamentMatches', addName: 'a match', view: 'list', sort: 'ScheduledAt', where: [['Status', 'in', ['Waiting', 'Scheduled', 'Postponed']]], show: ['EntrantAID', 'EntrantBID', 'ScheduledAt', 'Status'] }] },
@@ -108,6 +111,7 @@ const mod = steady({
     TournamentMatches: ['A', 'B'].map((x) => ({ label: x === 'A' ? 'First side won' : 'Second side won', icon: 'trophy', if: [['EntrantAID', 'filled'], ['EntrantBID', 'filled'], ['WinnerEntrantID', 'empty']], do: [{ change: 'row', set: { WinnerEntrantID: `{Entrant${x}ID}`, Status: 'Played' } }, { find: 'next', table: 'TournamentMatches', where: [['ID', 'is', '{row.WinnerToMatchID}']] }, { if: [['row.MatchNumber', 'is', 1]], change: 'next', set: { EntrantAID: `{row.Entrant${x}ID}` } }, { if: [['row.MatchNumber', 'isnt', 1]], change: 'next', set: { EntrantBID: `{row.Entrant${x}ID}` } }], done: 'Saved. The winner moves to the next match.' })),
   },
   tools: [
+    quickPlay,
     { key: 'tonight', resultFirst: true, name: 'What should we play tonight?', icon: 'dices', about: 'Board, card and video games you have that fit the people, the time and the mood.', features: ['C01-03'],
       fields: [{ key: 'n', label: 'How many players', type: 'number', default: 2 }, { key: 'time', label: 'Minutes you have, with set-up', type: 'number', default: 90 }, { key: 'kind', label: 'Kind', type: 'select', options: ['Any', 'Tabletop', 'Video'] }, { key: 'mood', label: 'Mood', type: 'select', options: ['Any', 'Relaxing', 'Cozy', 'Funny', 'Tense', 'Scary', 'Adventurous'] }, { key: 'energy', label: 'Energy', type: 'select', options: ['Any', 'Light', 'Medium', 'Deep'], help: 'Light leaves out games with a lot of rules or reading.' }, { key: 'kid', label: 'Youngest player', ...kidField({ optional: true }), help: 'Leave empty when it is all grown-ups.' }, { key: 'teach', label: 'Someone is new to it', type: 'checkbox', help: 'Adds the time it takes to teach.' }],
       run(v, { store: s }) {
@@ -269,7 +273,7 @@ const mod = steady({
   ],
   features: {
     'C01-01': { s: 'works', go: 'tab:library', try: 'Look at Games you have. Carcassonne shows Lent out and one red follower missing; Outer Wilds shows Steam on PC. The traded copy of Stardew Valley is at the bottom, not in the list.' },
-    'C01-02': { s: 'works', go: 'tab:shelf', try: 'Drag Last Stop: Willoughby from Want to into In progress, then press Undo. Tags are on each game\'s own page under More choices.' },
+    'C01-02': { s: 'works', go: 'tab:shelf', try: 'Your games are grouped by where you are with them. Set the view to Board, drag Last Stop: Willoughby from Want to into In progress, then press Undo. Tags are on each game\'s own page under More choices.' },
     'C01-03': { s: 'works', go: 'tool:tonight', try: 'Start with 2 players and 90 minutes, then change to 4 players. Each game left out says why, such as Sam has it for Carcassonne.' },
     'C01-04': { s: 'works', go: 'tool:win-rates', try: 'See everyone\'s win rate, then change Show by to Game. The learning game and Mom\'s three quick cribbage games are not counted as wins or losses.' },
     'C01-05': { s: 'works', go: 'tool:score-keeper', try: 'Open Turn timer and press the big button to pass the turn. Dice rolls when you press Roll. In Score keeper, the cribbage game is Rowan 31, Agatha 38. Press the Add 5 button and watch the total change. Then change What now to End the game.' },
@@ -291,6 +295,6 @@ const mod = steady({
     'C01-21': { s: 'works', go: 'tab:library', try: 'Under Lent and borrowed, Sam still has Carcassonne and it is overdue. Pandemic came back with two yellow cubes missing, noted on the loan.' },
   },
 });
-export default byTab(fold(mod, [
+export default basics(byTab(fold(mod, [
   { key: 'dice', name: 'Dice, coin and turn timer', about: 'Roll, flip, pick who goes first, or give everyone the same time.', parts: [['dice', 'Dice and coin'], ['turns', 'Turn timer']] },
-]));
+])), 'shelf plays nights', 'tonight quick score-keeper dice night-planner');

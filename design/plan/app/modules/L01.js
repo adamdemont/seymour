@@ -1,4 +1,5 @@
 import { tidyModule } from './short.js';
+import { callMe } from './by-hand.js';
 import { today } from '../core/dates.js';
 import { byKey } from './tech.js';
 import { dark, EASIER, FIXES, HOWTO, PLUGS, RELATIVES, backups, batteries, bench, build, cable, easier, familyHelp, first, fit, fix, guideSearch, health, howTo, letGo, loaned, lost, manual, newDevice, parts, power, repairGuide, repairOr, safetyNet, server, sheet, vintage } from './hardware.js';
@@ -18,13 +19,6 @@ const mod = {
     { label: 'Next battery', kind: 'next', table: 'SmartDevices', field: 'NextBatteryDate' },
   ],
   tabs: [
-    { id: 'devices', name: 'Devices', blocks: [
-      { tool: 'first' },
-      { name: 'Every device', table: 'HardwareItems', view: 'cards', where: [HAVE, ['ParentItemID', 'empty'], ['HardwareCategoryID.KindGroup', 'notin', ['Smart home']]], show: ['HardwareCategoryID', 'AssignedPersonID', 'HardwareModelID', 'SupportEndsDate', 'WorkingCondition'], sort: 'Name', addName: 'a device' },
-      { tool: 'device' },
-      { tool: 'protection' },
-      { name: 'Gone, lost or stolen', table: 'HardwareItems', view: 'list', where: [['Status', 'in', ['Gone', 'Stolen', 'Lost']]], show: ['Status', 'HardwareCategoryID', 'Notes'], add: false },
-    ] },
     { id: 'fix', name: 'Fix it and how to', blocks: [
       { tool: 'fix' },
       { name: 'Problems, now and before', table: 'SupportTickets', view: 'list', where: [['HardwareItemID', 'filled'], ['SoftwareProductID', 'empty']], sort: 'OpenedAt down', show: ['HardwareItemID', 'Status', 'TriedText', 'Resolution'], addName: 'a problem', add: { TicketType: 'Problem', Status: 'Open' } },
@@ -35,6 +29,13 @@ const mod = {
       { tool: 'manual' },
       { name: 'Manuals and your own steps', table: 'UserGuides', view: 'list', show: ['GuideType', 'HardwareModelID', 'LinkStatus', 'PaperCopyLocationID', 'Notes'], addName: 'a guide' },
       { name: 'Pages you marked', table: 'Highlights', view: 'list', where: [['EntityType', 'is', 'UserGuides']], show: ['Quote', 'Note', 'LocationText'], add: false },
+    ] },
+    { id: 'devices', name: 'Devices', blocks: [
+      { tool: 'first' },
+      { name: 'Every device', table: 'HardwareItems', view: 'cards', where: [HAVE, ['ParentItemID', 'empty'], ['HardwareCategoryID.KindGroup', 'notin', ['Smart home']]], show: ['HardwareCategoryID', 'AssignedPersonID', 'HardwareModelID', 'SupportEndsDate', 'WorkingCondition'], sort: 'Name', addName: 'a device' },
+      { tool: 'device' },
+      { tool: 'protection' },
+      { name: 'Gone, lost or stolen', table: 'HardwareItems', view: 'list', where: [['Status', 'in', ['Gone', 'Stolen', 'Lost']]], show: ['Status', 'HardwareCategoryID', 'Notes'], add: false },
     ] },
     { id: 'backups', name: 'Backups and health', blocks: [
       { tool: 'backups' },
@@ -152,7 +153,7 @@ const mod = {
 export default tidyModule(mod, {
   open: {
     devices: ['tool:first', 'Every device'],
-    fix: ['tool:fix', 'tool:how-to'],
+    fix: ['tool:fix', 'tool:call-me'],
     backups: ['tool:backups', 'tool:health'],
     parts: ['tool:batteries', 'tool:parts'],
     'coming-going': ['tool:new-device', 'tool:let-go'],
@@ -162,5 +163,7 @@ export default tidyModule(mod, {
     { key: 'manual', name: 'Manuals', about: 'The guide for one device and its reset steps, or a search through every guide you keep.', parts: [['manual', 'For one device'], ['guide-search', 'Search them all']], label: 'Look' },
   ],
   words: { fix: 'printer computer laptop frozen slow broken will not turn on', lost: 'phone stolen missing', backups: 'back up photos copy', batteries: 'dead battery smoke alarm', cables: 'charger cord usb', 'family-help': 'mom dad grandma computer help', easier: 'text bigger large print hearing vision', 'let-go': 'sell recycle old phone', dark: 'power outage blackout' },
-  groups: { 'Something is wrong': 'fix lost first repair-or repair-guide', 'How do I?': 'how-to easier manual family-help', 'Keep it safe': 'backups protection health bench', 'Parts and power': 'batteries parts cables fit power dark', 'Coming and going': 'new-device let-go loaned device', 'For the enthusiast': 'server build vintage' },
+  groups: { 'Something is wrong': 'fix call-me lost first repair-or repair-guide', 'How do I?': 'how-to easier manual family-help', 'Keep it safe': 'backups protection health bench', 'Parts and power': 'batteries parts cables fit power dark', 'Coming and going': 'new-device let-go loaned device', 'For the enthusiast': 'server build vintage' },
+  add: [[callMe(['L01-18']), 'fix']],
+  basic: 'fix devices backups / fix call-me lost easier backups',
 });

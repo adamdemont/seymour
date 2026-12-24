@@ -1,7 +1,8 @@
 import * as AtHome from '../core/household.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { steady } from './live-fun.js';
+import { season } from './fun-tools.js';
 import { byTab, age, and, checked, familyIds, findPerson, pl } from './entertainment.js';
 
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })}`;
@@ -90,6 +91,7 @@ const mod = steady({
     ] },
     { id: 'games', name: 'Games and scores', blocks: [
       { tool: 'mark-games' },
+      { tool: 'season', fold: true },
       { name: 'Every game', table: 'Events', view: 'calendar', date: 'StartTime', where: [['EventType', 'in', ['Sports match', 'Race', 'Tournament']]], show: ['EstablishmentID', 'Status'], add: { EventType: 'Sports match' }, addName: 'an upcoming game' },
       { tool: 'scores', fold: true },
       { name: 'Leagues', fold: true, table: 'SportsLeagues', view: 'list', sort: 'SortOrder', show: ['SportID', 'Level', 'IsFollowing', 'ScheduleText', 'StandingsRule'], addName: 'a league' },
@@ -165,6 +167,7 @@ const mod = steady({
     SportsInjuries: [{ label: 'Told the coach', icon: 'message-circle', if: [['CoachToldAt', 'empty']], do: [{ change: 'row', set: { CoachToldAt: '{now}' } }] }, { label: 'Back to playing', icon: 'circle-check', if: [['ReturnedDate', 'empty'], ['IsHeadInjury', 'is', 0]], do: [{ change: 'row', set: { ReturnedDate: '{today}' } }] }],
   },
   tools: [
+    season,
     { key: 'my-teams', resultFirst: true, name: 'My teams', icon: 'trophy', about: 'Next game, last result, standing and news for each team, with no ads.', features: ['C08-01', 'C08-03'],
       fields: [{ key: 'whose', label: 'Whose teams', type: 'select', options: ({ store }) => familyIds(store).filter((id) => followed(store, id).length).map((id) => ({ value: id, label: first(store, id) })) }, { key: 'team', label: 'Team', type: 'select', options: (c) => [{ value: '', label: 'All my teams' }, ...teamOptions(c)] }],
       run(v, { store }) {
@@ -333,7 +336,7 @@ const mod = steady({
   ],
   features: {
     'C08-01': { s: 'net', go: 'tool:my-teams', try: 'Open My teams. The table shows the next game, last result and rank for the Gargoyles, the Krakens and three family teams. Two Gargoyles stories are linked below.', gap: 'Games, tables and news are sample copies. The real app updates them from the internet.' },
-    'C08-02': { s: 'net', go: 'tab:games', try: 'Open Games and scores. The calendar shows every game for your teams. The table above it puts them in date order, with times not yet set marked “time to come”.', gap: 'It can’t subscribe to a team’s schedule here. The games are a sample copy.' },
+    'C08-02': { s: 'net', go: 'tab:games', try: 'Open Games and scores. The calendar shows every game for your teams. The table above it puts them in date order, with times not yet set marked “time to come”.', gap: 'The games are a sample copy. Bring in a team’s schedule reads a calendar file or a paste; keeping up by itself comes with the real app.' },
     'C08-03': { s: 'partly', go: 'tool:scores', try: 'Pick North Shore Hockey League. The latest Krakens game says Result hidden and the table stops before it. Tick Show me the hidden ones to see the score.', gap: 'Scores are hidden on this module’s pages. A game’s own record page, search and the news feed can still show them.' },
     'C08-04': { s: 'net', go: 'tool:scores', try: 'Pick Great Lakes Baseball League. You see four results, and a table with the Gargoyles first in the Lake group at 72-54.', gap: 'Results and tables are sample copies.' },
     'C08-05': { s: 'works', go: 'tool:log-game', try: 'Pick Running, type 5K as the distance and 31:00 as our score. It says a new personal best and shows 31:42 as the best before. Save it, then open Records and personal bests.' },
@@ -354,6 +357,6 @@ const mod = steady({
     'C08-23': { s: 'works', go: 'tool:rules', try: 'Pick Soccer and type offside. You see what happened, why it’s a foul and what comes next. Pick your league, type how it differs and save it. Clear the box to see every call.' },
   },
 });
-export default byTab(fold(mod, [
+export default basics(byTab(fold(mod, [
   { key: 'rules', name: 'How does this sport work?', about: 'The game in a few lines for a new fan, or what that call meant.', parts: [['new-fan', 'New to this sport'], ['rules', 'What was that call?']] },
-]));
+])), 'teams games kids', 'my-teams mark-games season watch kid-team');

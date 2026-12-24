@@ -11360,7 +11360,10 @@
    "LookFor": "unpaid toll\ntoll balance\ntoll violation\noutstanding toll\ntoll invoice\nlate fees\nunpaid ticket\ndmv notice",
    "WhyText": "These go out to everyone, even people who never drove there.",
    "WhatToDo": "Type the toll agency's own address yourself, or call the number on your transponder statement.",
-   "SortOrder": 11
+   "SortOrder": 11,
+   "SourceName": "FTC, Unpaid toll texts",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/01/got-text-about-unpaid-tolls-its-probably-scam",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-newnumber",
@@ -11402,7 +11405,10 @@
    "LookFor": "used in a crime\nlinked to a crime\ncriminal activity\ndrug trafficking\nmoney laundering\nunder investigation\nyour social has been\nyour ssn",
    "WhyText": "It scares you into staying on the line.",
    "WhatToDo": "Hang up. Nobody fixes a crime by phone for money.",
-   "SortOrder": 14
+   "SortOrder": 14,
+   "SourceName": "FTC, Social Security number calls",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2024/05/no-one-using-your-social-security-number-commit-crimes-its-scam",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-replyyes",
@@ -11429,7 +11435,10 @@
    "LookFor": "is this the right number\nwrong number\nsorry to bother you\nwe met at\nremember me\nsaved your number",
    "WhyText": "Some scams start as a friendly mistake and ask for money weeks later.",
    "WhatToDo": "Do not answer. Someone who knows you will use your name.",
-   "SortOrder": 16
+   "SortOrder": 16,
+   "SourceName": "FTC, Hi how are you texts",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2024/05/why-its-not-rude-ignore-hi-how-are-you-text-messages-strangers",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-payment",
@@ -11455,7 +11464,10 @@
    "AskText": "Did they call you and ask you to install something?",
    "LookFor": "anydesk\nteamviewer\nremote\ninstall this app\nyour computer is sending",
    "WhyText": "No company calls because of an error on your computer.",
-   "WhatToDo": "Hang up. If they got in, follow \"I clicked a bad link\"."
+   "WhatToDo": "Hang up. If they got in, follow \"I clicked a bad link\".",
+   "SourceName": "FTC, Tech support scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-jobfee",
@@ -11465,7 +11477,10 @@
    "SignText": "You pay to get the job",
    "AskText": "Do they want money for training, a kit or a background check?",
    "LookFor": "application fee\ntraining fee\nstarter kit",
-   "WhyText": "A real employer pays you."
+   "WhyText": "A real employer pays you.",
+   "SourceName": "FTC, Job scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/job-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-jobchat",
@@ -11475,7 +11490,10 @@
    "SignText": "Interview only by chat",
    "AskText": "Was the whole interview by text or chat?",
    "LookFor": "telegram\nwhatsapp\ntext interview\ninterview by chat",
-   "WhyText": "No voice and no face. Call the company's main number."
+   "WhyText": "No voice and no face. Call the company's main number.",
+   "SourceName": "FTC, Job offers by chat",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2023/07/job-offer-through-telegram-messenger-not-so-fast",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-unseen",
@@ -11485,7 +11503,10 @@
    "SignText": "Won't let you see it first",
    "AskText": "Do they want a deposit before you've been inside?",
    "LookFor": "out of the country\nmail the keys\ndeposit to hold",
-   "WhyText": "People rent out homes they don't own."
+   "WhyText": "People rent out homes they don't own.",
+   "SourceName": "FTC, Rental listing scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/rental-listing-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-title",
@@ -11494,7 +11515,10 @@
    "Weight": "Stop now",
    "SignText": "The title isn't in the seller's name",
    "AskText": "Is a different name on the title?",
-   "WhyText": "You could pay for a car you can't own."
+   "WhyText": "You could pay for a car you can't own.",
+   "SourceName": "Utah DMV, Buying from a private party",
+   "SourceURL": "https://dmv.utah.gov/buying-selling/private-party",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-collect",
@@ -11504,7 +11528,10 @@
    "SignText": "A buyer pays too much",
    "AskText": "Did a buyer offer more than you asked, or send a mover?",
    "LookFor": "my cousin will pick up\nextra for shipping\noverpay",
-   "WhyText": "The extra comes out of your pocket when the check bounces."
+   "WhyText": "The extra comes out of your pocket when the check bounces.",
+   "SourceName": "FTC, Fake check scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-fake-check-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-fee",
@@ -11527,7 +11554,10 @@
    "Weight": "Warning sign",
    "SignText": "You never entered",
    "AskText": "Did you win something you never entered?",
-   "WhyText": "You can't win a drawing you weren't in."
+   "WhyText": "You can't win a drawing you weren't in.",
+   "SourceName": "FTC, Prize scams",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2023/04/are-you-really-lucky-winner-spot-prize-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-benefitfee",
@@ -11561,7 +11591,10 @@
    "SignText": "You've never met and they need money",
    "AskText": "Have you never met in person, and now they need money?",
    "LookFor": "stuck overseas\noil rig\ncustoms fee",
-   "WhyText": "It's a story told to many people at once."
+   "WhyText": "It's a story told to many people at once.",
+   "SourceName": "FTC, Online love interests",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2022/02/love-not-money",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-sure",
@@ -11571,7 +11604,10 @@
    "SignText": "Promises you can't lose",
    "AskText": "Do they promise big gains with no risk?",
    "LookFor": "guaranteed returns\nrisk free\ndouble your",
-   "WhyText": "Nobody can promise that."
+   "WhyText": "Nobody can promise that.",
+   "SourceName": "FTC, Investment scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/investment-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-grant",
@@ -11581,7 +11617,10 @@
    "SignText": "Pay to apply for a scholarship",
    "AskText": "Is there a fee, or is the money \"guaranteed\"?",
    "LookFor": "holding fee\nguaranteed scholarship\nprocessing fee",
-   "WhyText": "Real ones are free to apply for and never sure."
+   "WhyText": "Real ones are free to apply for and never sure.",
+   "SourceName": "FTC, Scholarship scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-scholarship-and-financial-aid-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-charity",
@@ -11590,7 +11629,10 @@
    "Weight": "Warning sign",
    "SignText": "A charity you can't look up",
    "AskText": "Do they dodge questions about where the money goes?",
-   "WhyText": "Look up the exact name. Copies use nearly the same one."
+   "WhyText": "Look up the exact name. Copies use nearly the same one.",
+   "SourceName": "FTC, Donating safely",
+   "SourceURL": "https://consumer.ftc.gov/features/donating-safely-and-avoiding-scams",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-sign-cashdown",
@@ -11600,7 +11642,10 @@
    "SignText": "Wants most of the money before starting",
    "AskText": "Did they knock on your door, or want more than a third up front?",
    "LookFor": "in the neighborhood\nleftover materials\ncash today",
-   "WhyText": "They leave with the money."
+   "WhyText": "They leave with the money.",
+   "SourceName": "FTC, Home improvement scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/how-avoid-home-improvement-scam",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "PlannedPurchases": [

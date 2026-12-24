@@ -990,6 +990,7 @@
   "TaxDeadlines": [
     {"Key":"d1-dl-q4","DeadlineKey":"us-2027-01-15-estimated-q4","Name":"Estimated tax, 4th payment for 2026","TaxYear":2026,"JurisdictionPlaceKey":"country:US","DueDate":"2027-01-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"today-20","Reason":"Side work has nothing withheld","TaskID":"d1-task-q4"},
     {"Key":"d1-dl-ret26","DeadlineKey":"us-2027-04-15-return","Name":"Federal return for 2026","TaxYear":2026,"JurisdictionPlaceKey":"country:US","DueDate":"2027-04-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"today-20","Reason":"Everyone who files"},
+    {"Key":"d1-dl-ohio26","DeadlineKey":"us-oh-2027-04-15-return","Name":"Ohio return for 2026","TaxYear":2026,"JurisdictionPlaceKey":"state:US-OH","DueDate":"2027-04-15","SourceURL":"https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/DRAFTS/2026/it1040-booklet-draft.pdf","SourceCheckedDate":"today-20","Reason":"Everyone who files"},
     {"Key":"d1-dl-ret25","DeadlineKey":"us-2026-04-15-return","Name":"Federal return for 2025","TaxYear":2025,"JurisdictionPlaceKey":"country:US","DueDate":"2026-04-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"2026-01-15","Status":"Done","DoneDate":"2026-04-02"}
   ],
   "TaxEstimates": [

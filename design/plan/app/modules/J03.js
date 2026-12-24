@@ -1,3 +1,4 @@
+import { basics } from './fold.js';
 // Animals (J03): what you saw, what it was, birds, the yard, cameras, bugs, and what to do when something bites or is hurt.
 import * as AtHome from '../core/household.js';
 import { tidy } from './tidy.js';
@@ -81,4 +82,4 @@ const mod = {
     'J03-28': { s: 'works', go: 'tool:regular', try: 'Countess the fox: usual hours, camera visits and her kit Igor. The six o\'clock hummingbird shows as not seen lately.' },
   },
 };
-export default tidy(mod, { seen: ['log', 'Sightings'] }, ['back', 'life', 'targets', 'near', 'yard', 'yard-year', 'danger', 'counts', 'protected', 'nest']);
+export default basics(tidy(mod, { seen: ['log', 'Sightings'] }, ['back', 'life', 'targets', 'near', 'yard', 'yard-year', 'danger', 'counts', 'protected', 'nest']), 'seen what help', 'log animal signs bite rescue');

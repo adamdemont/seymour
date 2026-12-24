@@ -5,6 +5,7 @@ import { CLINIC } from './clinic.js';
 import { BODY } from './vitals.js';
 import { HELP } from './help.js';
 import { MORE } from './health-more.js';
+import { SENSOR } from './sensor.js';
 
 const ASK = { label: 'Ask about this', icon: 'message-circle-question', do: [{ add: 'Notes', set: { NoteKind: 'Question', Content: 'About {title}: what should I know?', NoteDate: '{today}' }, about: 'row' }] };
 export default startWith({
@@ -146,7 +147,7 @@ export default startWith({
     CycleLog: [{ label: 'An unusual cycle, leave it out', icon: 'eye-off', if: [['IsCycleLeftOut', 'isnt', 1]], do: [{ change: 'row', set: { IsCycleLeftOut: 1 } }] }],
     PatientDoctors: [ASK, { label: 'We stopped going', icon: 'log-out', if: [['Status', 'is', 'Current']], do: [{ change: 'row', set: { Status: 'Past', EndDate: '{today}' } }] }],
   },
-  tools: [...MED, ...CLINIC, ...BODY, ...HELP, ...MORE],
+  tools: [...MED, ...CLINIC, ...BODY, ...HELP, ...MORE, SENSOR],
   features: {
     'F05-01': { s: 'partly', go: 'tab:profile', try: 'Open Health profiles. See each person\'s conditions, allergies, surgeries and family history on one page, with "The worrying" kept off it because it is private.', gap: 'The official list that suggests condition names as you type comes with the real app.' },
     'F05-02': { s: 'partly', go: 'tool:add-a-medicine', try: 'It starts with aspirin for Agatha. See the warning that her doctor stopped it, and that ibuprofen is the same family. Then type "sert".', gap: 'The name list is a short sample. RxNorm strengths and forms are looked up in the real app.' },

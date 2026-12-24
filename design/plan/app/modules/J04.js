@@ -1,7 +1,7 @@
 // Plants (J04): house plants, the garden, the lawn and trees, and the wild ones you meet.
 import * as AtHome from '../core/household.js';
 import { tidy } from './tidy.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { today, key, MONTHS, choices } from './nature.js';
 import * as P from './nature-plants.js';
 import { askAI, watchers } from './nature-animals.js';
@@ -110,8 +110,8 @@ const mod = {
     'J04-29': { s: 'works', go: 'tool:away', try: 'The Overlook trip makes a day by day list for the sitter, with where each plant is and what is toxic.' },
   },
 };
-export default tidy(fold(mod, [
+export default basics(tidy(fold(mod, [
   { key: 'care', name: 'What needs doing', about: 'Water, feed and turn: what is due today, and how every plant is doing. Damp soil means wait.', parts: [['care', 'Due now'], ['mine', 'Every plant']] },
   { key: 'frost', name: 'Frost, heat and your zone', about: 'What to cover tonight, and when frost ends and starts here.', parts: [['frost', 'What to cover'], ['zone', 'Zone and frost dates']] },
   { key: 'money', name: 'The garden year', about: 'Did the garden pay, and how this year went beside last.', parts: [['money', 'Did it pay?'], ['year', 'Year beside year']] },
-]), { plants: ['care', 'Growing now'], help: ['toxic', 'What happened here'] }, ['care', 'now', 'frost', 'lawn', 'bloom', 'pollen', 'life', 'harvest', 'money', 'away', 'tree']);
+]), { plants: ['care', 'Growing now'], help: ['toxic', 'What happened here'] }, ['care', 'now', 'frost', 'lawn', 'bloom', 'pollen', 'life', 'harvest', 'money', 'away', 'tree']), 'plants garden wrong', 'care now wrong toxic frost');

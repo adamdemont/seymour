@@ -1,5 +1,6 @@
 // Dental: visits, the tooth chart, treatment plans, braces, daily care and what the plan will pay.
 import { startWith } from './start.js';
+import { DENTURE } from './denture.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { checked, guides, guideSteps, sourceLine, sourceLinks } from './facts.js';
 import { C911, callNow, family, list, meId, mine, name, num, plural, range, sh, tel, usd, who, years } from './health.js';
@@ -88,7 +89,8 @@ export default startWith({
       { tool: 'this-week' },
       { name: 'Tooth pain and sore spots', table: 'SymptomLog', view: 'timeline', date: 'StartedAt', where: [['SymptomID.SymptomType', 'is', 'Tooth or mouth'], ['PetID', 'empty']], show: ['ToothID', 'FeelsLike', 'Notes'], note: 'Swelling with fever, or trouble breathing or swallowing, is an emergency. Call 911.' },
     ] },
-    { id: 'gear', name: 'Implants and guards', blocks: [
+    { id: 'gear', name: 'Dentures and implants', blocks: [
+      { tool: 'denture' },
       { name: 'Implants, crowns, dentures and guards', table: 'HealthDevices', view: 'cards', where: [['DeviceType', 'in', DENTAL_THING]], show: ['PersonID', 'PlacedDate', 'WarrantyEndDate', 'CareText', 'ReplaceByDate'], add: { DeviceType: 'Night guard' } },
       { name: 'X-rays', table: 'MedicalRecords', view: 'list', sort: 'RecordDate down', where: [['RecordType', 'is', 'Dental X-ray']], show: ['XrayType', 'RecordDate', 'ImagesOn', 'NextAllowedDate'], add: { RecordType: 'Dental X-ray' }, addName: 'set of X-rays' },
       { tool: 'move-my-x-rays' },
@@ -275,6 +277,7 @@ export default startWith({
         const bad = num(v.bad); const now = v.swell && v.fever; const soon = v.swell || v.fever || v.hit || bad >= 8; const sym = s.where('Symptoms', (x) => x.SymptomType === 'Tooth or mouth' && mine(s, id)(x))[0] ?? s.where('Symptoms', { SymptomType: 'Tooth or mouth' })[0];
         return { warn: now ? 'Swelling with fever can be a spreading infection. Go to the emergency room now if you can\'t reach a dentist within the hour.' : 'Trouble breathing or swallowing, or swelling that spreads to the eye or neck: call 911.', headline: now ? 'Call the dentist right now' : soon ? 'Call the dentist today' : bad >= 4 || l.length >= 3 ? 'Book a visit this week' : 'Keep an eye on it, and mention it at the next visit', lines: [{ label: 'Who to call', value: d?.phone ?? 'No number saved', note: call }, ...lines], chart, steps: ['Rinse with warm water and floss gently. Something may be stuck.', 'Never put aspirin or heat on the gum.', 'If pain lasts more than a day or two, it needs a dentist even if it fades.'], links: [{ label: 'Toothaches (MedlinePlus)', url: 'https://medlineplus.gov/ency/article/003067.htm' }], save: sym && v.bad !== null && v.bad !== '' ? { label: 'Add this to the pain log', rows: [{ table: 'SymptomLog', set: { SymptomID: sym.ID, PersonID: id === meId(s) ? null : id, StartedAt: Date.now(), Severity: Math.max(0, Math.min(10, Math.round(bad))), ToothID: t?.ID ?? null, FeelsLike: v.feel, IsForDoctor: true, Notes: !t && code ? `Tooth ${code}` : null } }, ...(v.set ? [{ table: 'LogTriggers', set: { EntityType: 'SymptomLog', EntityKey: '@0.Key', HealthTriggerID: v.set } }] : [])] } : undefined };
       } },
+    DENTURE,
     { key: 'kids-teeth', icon: 'baby', name: 'Kids\' teeth', about: 'Which baby teeth are gone, which come next and when sealants and fluoride are due.', features: ['F01-08'],
       fields: [{ key: 'who', label: 'Child', type: 'select', options: ({ store: s }) => { const k = family(s).filter((id) => { const a = years(s, id); return a !== null && a < 19; }); return k.sort((a, b) => years(s, a) - years(s, b)).map((id) => ({ value: id, label: name(s, id) })); } }, { key: 'code', label: 'Baby tooth that fell out', type: 'select', options: ({ store: s }) => [{ value: '', label: 'None today' }, ...'ABCDEFGHIJKLMNOPQRST'.split('').map((c) => ({ value: c, label: `${c}, ${placeOf(s, c)}` }))] }, { key: 'left', label: 'What the tooth fairy left', type: 'text' }],
       run(v, { store: s, today: now }) {

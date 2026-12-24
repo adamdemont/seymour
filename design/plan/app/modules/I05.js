@@ -1,5 +1,5 @@
 import { tidy } from './tidy.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { today } from '../core/dates.js';
 import { homeField, residents } from './house.js';
 import { air, hourly, limits, nightSky, now, placeField, planKit, sunMoon, tenDay, warnings, wear } from './weather.js';
@@ -127,7 +127,7 @@ const mod = {
     'I05-27': { s: 'works', go: 'tool:alert-rules', try: 'Try a winter storm watch in the middle of the night, then a warning. One waits for morning and the other wakes you.' },
   },
 };
-export default tidy(fold(mod, [
+export default basics(tidy(fold(mod, [
   { key: 'forecast', name: 'The forecast', about: 'Hour by hour, ten days, and two forecasts side by side.', parts: [['ten-day', 'Ten days'], ['hourly', 'Hour by hour'], ['compare', 'Compare two forecasts']] },
   { key: 'sky', name: 'Sun, moon and stars', about: 'Sunrise, sunset, the moon, and what to look for tonight.', parts: [['sun-moon', 'Sun and moon'], ['night-sky', 'Stars tonight']] },
-]), { today: ['now', 'wear'], week: ['forecast'], sky: ['sky', 'Worth staying up for'] }, ['now', 'forecast', 'warnings', 'wear', 'air', 'sky', 'limits', 'plan-kit', 'outage', 'storm', 'move-plans', 'best-hour', 'hazards', 'climate', 'score', 'nearby']);
+]), { today: ['now', 'wear'], week: ['forecast'], sky: ['sky', 'Worth staying up for'] }, ['now', 'forecast', 'warnings', 'wear', 'air', 'sky', 'limits', 'plan-kit', 'outage', 'storm', 'move-plans', 'best-hour', 'hazards', 'climate', 'score', 'nearby']), 'today week warnings', 'now forecast wear warnings outage');

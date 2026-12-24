@@ -1,5 +1,7 @@
+import { basics } from './fold.js';
 import * as AtHome from '../core/household.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
+import { newEpisodes } from './fun-tools.js';
 import { steady, example, dotMap } from './live-fun.js';
 import { byTab, owned, and, by, cap, familyIds, mins, pl, plain, r1, readCsv, setting, sum, tally } from './entertainment.js';
 
@@ -93,7 +95,7 @@ function readTitle(row, cols) {
 }
 const SAMPLE = 'Title,Date\n"Pale Harbor: Season 3: Low Tide",12/20/2026\n"The Last Depot: Season 1: Return Fare",3/2/2025\n"The Last Depot: Season 2: Departures",12/19/2026\n"Holiday Special",12/18/2026';
 
-export default byTab(steady({
+export default basics(byTab(steady({
   code: 'C10', icon: 'tv',
   blurb: 'Where you are in every show, who you promised to wait for, and whether the next one ends on a cliffhanger.',
   glance: [
@@ -111,6 +113,7 @@ export default byTab(steady({
     { id: 'tonight', name: 'Tonight and coming', blocks: [
       { tool: 'tonight' },
       { tool: 'coming' },
+      { tool: 'episodes', fold: true },
       { name: 'Episodes on the way', fold: true, table: 'TVEpisodeDetails', view: 'timeline', date: 'AirsAt', where: [['AirsAt', 'within', [0, 60]]], show: ['EpisodeKind'], add: false },
     ] },
     { id: 'together', name: 'Watching together', for: AtHome.others, why: 'you are the only person here.', blocks: [
@@ -143,7 +146,7 @@ export default byTab(steady({
       { name: 'What each child may watch', table: 'ChildApprovals', view: 'cards', group: 'Decision', where: [['WorkID.WorkType', 'in', TV]], show: ['Reason', 'LimitText', 'AskAgainDate'], addName: 'a TV answer' },
       { name: 'Episode limits', table: 'HouseholdAgreementRules', view: 'list', where: [['LimitUnit', 'is', 'episodes a day']], show: ['AppliesToPersonID', 'LimitNumber', 'DayKind'], add: { Topic: 'Screens', LimitUnit: 'episodes a day', ScreenKind: 'TV and film' }, addName: 'a daily limit' },
     ] },
-    { id: 'antenna', name: 'Antenna', blocks: [
+    { id: 'antenna', name: 'Antenna', for: AtHome.any('AntennaScans', 'TVLineups'), why: 'no antenna channels are saved here yet.', blocks: [
       { tool: 'antenna' },
       { name: 'Channels', fold: true, table: 'TVChannels', view: 'list', group: 'TVLineupID', sort: 'ChannelNumber', show: ['ReceivedSignal', 'BroadcastBand', 'DistanceMiles', 'IsWanted'], addName: 'a channel' },
       { name: 'Every scan', fold: true, table: 'AntennaScans', view: 'list', sort: 'ScannedAt down', show: ['PlacedText', 'ChannelsFound', 'HeightFeet', 'HasAmplifier', 'ReasonText', 'IsKept'], addName: 'a scan' },
@@ -185,6 +188,7 @@ export default byTab(steady({
     ],
   },
   tools: [
+    newEpisodes,
     { key: 'next', resultFirst: true, name: 'What’s next', icon: 'circle-play', about: 'Your exact place, the next episode, and one step to mark an episode, a season or the whole show.', features: ['C10-01'],
       fields: [{ key: 'show', label: 'Show', type: 'select', options: rowOptions((p, s) => ACTIVE.includes(p.Status) && (inMine(s, p) || p.ProgressWorkID)) }, { key: 'mark', label: 'Mark as watched', type: 'select', options: ['Nothing yet', 'The next one', 'The rest of the season', 'Everything that is out'], default: 'Nothing yet' }, { key: 'when', label: 'When', type: 'select', options: ['Today', 'Yesterday', 'I don’t know'], default: 'Today', when: (v) => v.mark && v.mark !== 'Nothing yet' }],
       run(v, { store }) {
@@ -368,7 +372,7 @@ export default byTab(steady({
   features: {
     'C10-01': { s: 'net', go: 'tool:next', try: 'Pick Pale Harbor, Rowan and Morgan. You stopped at The Ninth Lighthouse, and Low Tide is next. Set Mark as watched to The next one and press save.', gap: 'Episode names and dates are sample copies. The real app looks them up when you add a show.' },
     'C10-02': { s: 'net', go: 'tool:tonight', try: 'Pie Week is on WZAZ and The Tribble Club is on public television. Nine Moons Down is held back, since you’re waiting for the end. Pick Pie Week to put it on your calendar.', gap: 'Air times are sample copies. The real app refreshes them each day.' },
-    'C10-03': { s: 'net', go: 'tool:coming', try: 'Pale Harbor’s finale, The Last Depot’s return and Nine Moons Down’s last episode are listed. Pick Planet Ten Bakes and choose Wait until the season is finished.', gap: 'Dates are sample copies. The real app refreshes them each day.' },
+    'C10-03': { s: 'net', go: 'tool:coming', try: 'Pale Harbor’s finale, The Last Depot’s return and Nine Moons Down’s last episode are listed. Pick Planet Ten Bakes and choose Wait until the season is finished.', gap: 'Dates are sample copies. Add the new season puts in a whole season at once; the real app refreshes dates each day.' },
     'C10-04': { s: 'works', go: 'tool:import', try: 'The sample file has four rows: two to add and two to look at. Press save, and the same file shows two already here.' },
     'C10-05': { s: 'works', go: 'tool:rate', try: 'The Ninth Lighthouse shows its 8 on a chart beside the 6 for Fog, With Names in It. Pick The Lift Stops Here to see Starship Upkeep’s third season dip and recover.' },
     'C10-06': { s: 'net', go: 'tool:before', try: 'Level Thirteen warns you: canceled, and it ends on a cliffhanger. Pick The Last Depot to see it was renewed, with the date it’s back.', gap: 'Status is a sample copy. The real app checks your shows each week and links to the source.' },
@@ -387,7 +391,7 @@ export default byTab(steady({
     'C10-20': { s: 'works', go: 'tool:pause', try: 'Nostromo Video has three places to save, and says Haunted, Utilities Included fits before the last day. Under Pauses and returns, open Second Sight Plus and press I’m back.' },
     'C10-21': { s: 'works', go: 'tool:stop', try: 'Pick a show and a reason, and it moves to the Quit list with your place kept. The Krell Machine is already there. Pick it to give it another chance.' },
   },
-}));
+})), 'watching tonight services', 'next tonight coming episodes services');
 
 /** Shows with a warning come first when deciding what to start. */
 function rank(store, id) { const p = myShows(store).find((x) => x.WorkID === Number(id)); return p?.Status === 'Want to' ? (info(store, Number(id)).EndsOnCliffhanger === 'Yes' ? 0 : 1) : 2; }

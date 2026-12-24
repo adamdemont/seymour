@@ -1,3 +1,4 @@
+import { basics } from './fold.js';
 import { tidy } from './tidy.js';
 import { flyerText, eventChoices, groupsTool, helpNear, NEEDS, newsTool, placeField, readFlyer, STREET_WHEN, streetTool, townTool, tradeOptions, volunteer, whatsOn, whereGoes, whoToCall } from './community.js';
 import { bestSaleDay, blockGroup, blockTool, borrowTool, helpers, kits, lostTool, measureOptions, newHere, newNeighbor, numbersTool, openReport, riders, ridesTool, roadsTool, saleDays, saleRoute, shopOptions, shopsTool, sirenTool, slotOptions, SOUNDS, startTool, visitOptions, welcomeTool } from './community-do.js';
@@ -121,4 +122,4 @@ const mod = {
     'I03-23': { s: 'works', go: 'tool:shops', try: 'Fix the hours for Pho Fighters: Every day, 11 to 8, and save. The list now says it closes at 8.' },
   },
 };
-export default tidy(mod, { town: ['town', 'where-goes'] }, ['town', 'news', 'groups', 'whats-on', 'numbers', 'sales', 'shops', 'street', 'roads', 'help-near']);
+export default basics(tidy(mod, { town: ['town', 'where-goes'] }, ['town', 'news', 'groups', 'whats-on', 'numbers', 'sales', 'shops', 'street', 'roads', 'help-near']), 'town help on', 'help-near where-goes whats-on who-to-call numbers');

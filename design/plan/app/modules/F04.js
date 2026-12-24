@@ -18,7 +18,7 @@ export default startWith({
       { tool: 'replace-soon' },
       { tool: 'sunscreen' },
       { name: 'Everyone\'s routines', table: 'CareRoutines', view: 'cards', sort: 'TimeText', where: [['IsActive', 'is', 1], ['IsPrivate', 'isnt', 1]], show: ['PersonID', 'Schedule', 'TimeText', 'DaysText', 'NextDueDate'], addName: 'routine', note: 'Private routines stay off this page.' },
-      { name: 'Every step, in order', table: 'CareRoutineSteps', view: 'list', group: 'CareRoutineID', sort: 'SortOrder', where: [['CareRoutineID.IsPrivate', 'isnt', 1]], show: ['CareProductID', 'MaxMinutes', 'IsShortVersion', 'DaysText', 'HelpNeeded'], addName: 'step' },
+      { name: 'Every step, in order', table: 'CareRoutineSteps', view: 'list', group: 'CareRoutineID', sort: 'SortOrder', where: [['CareRoutineID.IsPrivate', 'isnt', 1]], show: ['CareProductID', 'DaysText', 'HelpNeeded'], addName: 'step' },
     ] },
     { id: 'shelf', name: 'The shelf', blocks: [
       { tool: 'open-or-finish' },

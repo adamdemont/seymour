@@ -1,6 +1,7 @@
 // Learning: courses, grades, study cards, quizzes, study plans, languages, practice and a child's corner.
 import * as AtHome from '../core/household.js';
 import { tidyModule } from './short.js';
+import { listen, gedPractice } from './by-hand.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { html } from '../vendor/preact.js';
 import { readIcs } from './events.js';
@@ -380,7 +381,7 @@ const mod = {
         return { headline: v.q || hide(front), warn: dup.length ? `You already made ${many(dup.length, 'card')} from this line.` : undefined, lines: list({ label: 'Answer', value: v.q ? h.Quote : real }, { label: 'From', value: from, note: h.LocationText ?? undefined }, h.Note && { label: 'Your note', value: h.Note }), save: { label: `Add to ${deck.Name}`, rows: [{ table: 'Flashcards', set: { FlashcardDeckID: deck.ID, Front: front, ...(v.q ? { Back: h.Quote, CardType: 'Basic' } : { CardType: 'Fill in the blank' }), State: 'New', MadeBy: 'Highlight', HighlightID: h.ID, SourceEntityType: h.EntityType, SourceEntityKey: h.EntityKey, ...(h.LocationText ? { Hint: h.LocationText } : {}) } }] } };
       } },
     { key: 'note-cards', name: 'Turn class notes into an outline and cards', icon: 'notebook-pen', about: 'Headings become an outline. Lines written as "word: meaning" become cards that link back.', features: ['B02-04'],
-      fields: [{ key: 'note', label: 'Saved note', type: 'row', table: 'Notes', where: [['EntityType', 'in', ['Lessons', 'Courses', 'PersonCourses', 'Classes']]] }, { key: 'text', label: 'Or type new notes', type: 'textarea', optional: true, help: 'Start a heading with # and write key words as "word: meaning".' }, { key: 'lesson', label: 'For this lesson', type: 'row', table: 'Lessons', optional: true, help: 'Empty puts new notes on your newest class.' }, { key: 'deck', label: 'Deck for the cards', type: 'row', table: 'FlashcardDecks', default: ({ store }) => idOf(store, 'FlashcardDecks', 'b-dk-daa') }],
+      fields: [{ key: 'note', label: 'Saved note', type: 'row', table: 'Notes', where: [['EntityType', 'in', ['Lessons', 'Courses', 'PersonCourses', 'Classes']]] }, { key: 'text', label: 'Or type new notes', type: 'textarea', optional: true, help: 'Notes on paper? Take a photo, press and hold the words in your phone\'s photos, copy, and paste here. Write key words as "word: meaning". A # starts a heading.' }, { key: 'lesson', label: 'For this lesson', type: 'row', table: 'Lessons', optional: true, help: 'Empty puts new notes on your newest class.' }, { key: 'deck', label: 'Deck for the cards', type: 'row', table: 'FlashcardDecks', default: ({ store }) => idOf(store, 'FlashcardDecks', 'b-dk-daa') }],
       run(v, { store, today }) {
         const n = store.get('Notes', v.note); const text = v.text || n?.Content; const deck = store.get('FlashcardDecks', v.deck); if (!text) return { headline: 'Pick a note or type one.' }; const lines = text.split('\n').map((s) => s.trim()).filter(Boolean); const heads = lines.filter((s) => /^#+\s/.test(s)); const cards = lines.map((s) => /^[-*]?\s*([^:#]{2,60}):\s+(.{2,})$/.exec(s)).filter(Boolean).map((m) => ({ front: m[1].trim(), back: m[2].trim() })).filter((c) => !store.all('Flashcards').some((x) => x.FlashcardDeckID === deck?.ID && x.Front === c.front)); const ask = lines.filter((s) => /\?$/.test(s)); const les = store.get('Lessons', v.lesson); const title = heads[0]?.replace(/^#+\s*/, '') ?? lines[0].slice(0, 60); const into = nowClass(store); const newNote = !!v.text && !!(les || into);
         const rows = [...(newNote ? [{ table: 'Notes', set: { EntityType: les ? 'Lessons' : 'PersonCourses', EntityKey: les?.Key ?? into.Key, Name: title, Content: text, Format: 'Markdown', NoteKind: 'Note', NoteDate: today } }] : []), ...(deck ? cards.map((c) => ({ table: 'Flashcards', set: { FlashcardDeckID: deck.ID, Front: c.front, Back: c.back, CardType: 'Basic', State: 'New', MadeBy: 'You', NoteID: newNote ? '@0' : n?.ID ?? null, ...(les ? { LessonID: les.ID } : {}) } })) : [])];
@@ -436,7 +437,7 @@ const mod = {
     'B02-12': { s: 'works', go: 'tool:cert-ready', try: 'See the archives exam outline with weights, the date it can still be moved, and a saved job that asks for it. Test days and scores lists the SAT days with the last day to sign up.' },
     'B02-13': { s: 'works', go: 'tool:highlight-card', try: 'The line about the reflector hides the word Saturn. Type rings instead and the blank moves.' },
     'B02-14': { s: 'works', go: 'tool:quiz', try: 'Answer five questions, one press each. A miss shows the right answer at once, the score is saved, and missed ones come back first.' },
-    'B02-15': { s: 'partly', go: 'tab:cards', try: 'See how many Spanish words have stuck and a phrase for today. Add a word and it joins the deck.', gap: 'Hearing a word and comparing your own voice need the real app.' },
+    'B02-15': { s: 'partly', go: 'tab:cards', try: 'See how many Spanish words have stuck and a phrase for today. Add a word and it joins the deck.', gap: 'Study by ear says each word out loud. Comparing your own voice needs the real app.' },
     'B02-16': { s: 'works', go: 'tool:ce-credits', try: 'Morgan\'s nursing license shows hours earned, planned and still needed by kind. Add a 3 hour class and save it.' },
     'B02-17': { s: 'works', go: 'tool:ready-paths', try: 'GED diploma is picked. Set 6 hours a week, and press Start this path. The steps show under Plans and exams.' },
     'B02-18': { s: 'works', go: 'tab:courses', try: 'Hand "Explain chapter 7, momentum" to Priya. The message shows her name and who had it before.' },
@@ -454,8 +455,8 @@ export default tidyModule(asPages(mod, { 'reading-sheet': 'Reading sheet', 'stud
   open: {
     courses: ['Everything you are learning'],
     grades: ['tool:running-grade', 'Turned in and graded'],
-    cards: ['Decks', 'Languages on the go'],
-    plan: ['Study plans', 'Exams'],
+    cards: ['Decks', 'tool:listen', 'Languages on the go'],
+    plan: ['Study plans', 'Exams', 'tool:ged'],
     kids: ['tool:math-facts', 'tool:reading-sheet'],
   },
   join: [
@@ -464,5 +465,7 @@ export default tidyModule(asPages(mod, { 'reading-sheet': 'Reading sheet', 'stud
     { key: 'find-course', name: 'Find a course, class or tutor', about: 'Free courses online, and the official finders for classes and homework help near you.', parts: [['find-course', 'Free online'], ['find-class', 'Near me']], label: 'Look' },
   ],
   words: { study: 'flashcards flash cards homework', quiz: 'test me', 'running-grade': 'what grade do i need passing', 'study-plan': 'exam test finals', 'find-course': 'homework help tutor ged free class learn', 'math-facts': 'times tables multiplication kids', 'reading-sheet': 'reading log minutes', 'ce-credits': 'continuing education license hours', 'note-cards': 'flashcards' },
-  groups: { 'Study now': 'study quiz focus practice teach-back words', 'Grades and plans': 'running-grade study-plan cert-ready test-days ce-credits', 'Find something to learn': 'find-course ready-paths worth-it course-from-list', 'Make and share cards': 'note-cards cards-in-out study-group', 'For children and readers': 'math-facts reading-sheet reading-comfort', 'Look back': 'what-helped certificate' },
+  groups: { 'Study now': 'study listen quiz focus practice teach-back words', 'Grades and plans': 'running-grade study-plan ged cert-ready test-days ce-credits', 'Find something to learn': 'find-course ready-paths worth-it course-from-list', 'Make and share cards': 'note-cards cards-in-out study-group', 'For children and readers': 'math-facts reading-sheet reading-comfort', 'Look back': 'what-helped certificate' },
+  add: [[listen(['B02-10']), 'cards'], [gedPractice(['B02-14']), 'plan']],
+  basic: 'today courses cards / study listen quiz running-grade ged note-cards',
 });

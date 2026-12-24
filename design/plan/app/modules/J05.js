@@ -1,6 +1,7 @@
+import * as AtHome from '../core/household.js';
 // Fungus (J05): mushrooms, molds, yeasts and lichens. It names, warns and records. It never says a wild one is safe.
 import { tidy } from './tidy.js';
-import { fold } from './fold.js';
+import { basics, fold } from './fold.js';
 import { today, key, choices } from './nature.js';
 import * as F from './nature-fungus.js';
 import { answers } from './nature-plants.js';
@@ -30,8 +31,8 @@ const mod = {
     { id: 'woods', name: 'When and where', blocks: [{ tool: 'season' }, { tool: 'pick' }, { name: 'Seasons', table: 'NatureSeasons', view: 'list', where: [['SeasonKind', 'is', 'Fruiting']], sort: 'PeakMonthDay', show: ['StartMonthDay', 'PeakMonthDay', 'EndMonthDay', 'TriggerText', 'IsFollowed'], addName: 'a season', add: { SeasonKind: 'Fruiting' } }, { name: 'Spots', table: 'ForagingSpots', view: 'cards', where: [['SpeciesID.Kingdom', 'is', 'Fungi']], show: ['SpeciesID', 'NextLookDate', 'SprayOrPollutionText', 'IsGone'], addName: 'a spot' }] },
     { id: 'mold', name: 'Mold and plant fungus', blocks: [{ tool: 'mold' }, { name: 'Mold at home', table: 'Problems', view: 'cards', where: [['ProblemType', 'is', 'Mold']], show: ['Status', 'HomeID', 'LikelyCause', 'CheckAgainDate'], addName: 'a mold problem', add: { ProblemType: 'Mold', Status: 'Open', FirstNoticedDate: today() } }, { tool: 'plants' }, { name: 'On plants and grass', table: 'Problems', view: 'list', where: PLANT, sort: 'FirstNoticedDate down', show: ['Status', 'SymptomText', 'WhatWorked'], addName: 'a plant fungus', add: { ProblemType: 'Fungus or disease', Status: 'Open', FirstNoticedDate: today() } }] },
     { id: 'bread', name: 'Bread', blocks: [{ tool: 'starter' }, { tool: 'bread' }, { name: 'Bakes', table: 'BreadBakes', view: 'gallery', sort: 'BakeDate down', show: ['BakeDate', 'Rating', 'CrumbText', 'ChangeNextTime'], addName: 'a bake', add: { BakeDate: today(), LoafCount: 1 } }] },
-    { id: 'brew', name: 'Ferments', blocks: [{ tool: 'brew' }, { name: 'Batches', table: 'FermentationBatches', view: 'board', group: 'Status', sort: 'StartedAt down', show: ['FermentType', 'KeptWhere', 'ReadyDate'], addName: 'a batch', add: { FermentType: 'Kombucha', Status: 'Fermenting', KeptWhere: 'Counter' } }] },
-    { id: 'grow', name: 'Growing', blocks: [{ tool: 'grow' }, { name: 'Kits and logs', table: 'MushroomGrows', view: 'cards', show: ['Stage', 'GrowKind', 'StartedDate', 'NextCareDate'], addName: 'a kit or log', add: { GrowKind: 'Kit', Stage: 'Spreading', StartedDate: today() } }, { name: 'Picked', table: 'Harvests', view: 'table', where: [['MushroomGrowID', 'filled']], sort: 'HarvestDate down', show: ['HarvestDate', 'MushroomGrowID', 'FlushNumber', 'Pounds', 'WentTo'], addName: 'a harvest', add: { HarvestDate: today(), Unit: 'lb' } }] },
+    { id: 'brew', name: 'Ferments', for: AtHome.any('FermentationBatches'), why: 'nothing is fermenting here yet.', blocks: [{ tool: 'brew' }, { name: 'Batches', table: 'FermentationBatches', view: 'board', group: 'Status', sort: 'StartedAt down', show: ['FermentType', 'KeptWhere', 'ReadyDate'], addName: 'a batch', add: { FermentType: 'Kombucha', Status: 'Fermenting', KeptWhere: 'Counter' } }] },
+    { id: 'grow', name: 'Growing', for: AtHome.any('MushroomGrows'), why: 'no mushroom kit is growing here yet.', blocks: [{ tool: 'grow' }, { name: 'Kits and logs', table: 'MushroomGrows', view: 'cards', show: ['Stage', 'GrowKind', 'StartedDate', 'NextCareDate'], addName: 'a kit or log', add: { GrowKind: 'Kit', Stage: 'Spreading', StartedDate: today() } }, { name: 'Picked', table: 'Harvests', view: 'table', where: [['MushroomGrowID', 'filled']], sort: 'HarvestDate down', show: ['HarvestDate', 'MushroomGrowID', 'FlushNumber', 'Pounds', 'WentTo'], addName: 'a harvest', add: { HarvestDate: today(), Unit: 'lb' } }] },
     { id: 'lichens', name: 'Lichens and reading', blocks: [{ tool: 'lichen' }, { name: 'Lichens found', table: 'FungusFindDetails', view: 'cards', where: [['LichenForm', 'in', ['Crusty', 'Leafy', 'Shrubby or beard']]], show: ['SightingID', 'LichenForm', 'NearTreeSpeciesID', 'CapColorText'], add: false }, { tool: 'read' }] },
   ],
   actions: {
@@ -81,6 +82,6 @@ const mod = {
     'J05-17': { s: 'works', go: 'tool:brew', try: 'The orchard cider works out to 6% alcohol. Pick the kombucha to see if it is time to taste.' },
   },
 };
-export default tidy(fold(mod, [
+export default basics(tidy(fold(mod, [
   { key: 'never', name: 'Never eat it from an app', about: 'Why no app can say a mushroom is safe, and the people near you who can look at it.', parts: [['never', 'Why not'], ['club', 'People who know']] },
-]), { help: ['ate'], finds: ['Found so far'] }, ['life', 'season', 'lichen', 'starter', 'bread', 'grow', 'plants']);
+]), { help: ['ate'], finds: ['Found so far'] }, ['life', 'season', 'lichen', 'starter', 'bread', 'grow', 'plants']), 'finds name help', 'ate never mold log starter');

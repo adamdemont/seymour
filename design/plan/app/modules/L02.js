@@ -151,6 +151,8 @@ const mod = {
   },
 };
 
+/** Every device here is a phone or a tablet. */
+const onlyPhones = (s) => { const l = s.where('HardwareItems', (h) => h.Status === 'In use'); return l.length > 0 && l.every((h) => /phone|tablet|watch/i.test(s.get('HardwareCategories', h.HardwareCategoryID)?.Name ?? '')); };
 export default tidyModule(mod, {
   open: {
     apps: ['tool:updates', 'Every app and system'],
@@ -166,4 +168,6 @@ export default tidyModule(mod, {
   ],
   words: { trials: 'cancel subscription free trial', updates: 'update software', status: 'app website not working down', 'get-data': 'download my photos google takeout', 'kids-app': 'app for kids safe game', bug: 'crash', overlap: 'cheaper save money apps' },
   groups: { 'Help': 'status app-help shortcuts bug which-app', 'Updates': 'updates systems can-it before-update', 'What it costs': 'trials tech-bill licenses overlap', 'My data and new devices': 'get-data permissions reinstall switch settings convert', 'Kids and AI': 'kids-app ai-tools', 'Websites and code': 'site self-hosted command project' },
+  suits: { code: [(s) => !onlyPhones(s), 'You have only phones and tablets here'] },
+  basic: 'help apps paid / status app-help updates trials kids-app',
 });

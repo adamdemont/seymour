@@ -94,7 +94,7 @@ const SPACING = {
 export const kinOf = (s, pm) => s.where('MedicationIngredients', (i) => i.MedicationID === pm.MedicationID && i.IngredientKind !== 'Inactive').map((i) => i.Name.toLowerCase());
 
 const REFILLS = {
-  key: 'refills', basic: true, icon: 'package-check', name: 'Refill countdown', about: 'Days left of everything, what a refill is stuck on, and who to call.', features: ['F05-04', 'F05-24'],
+  key: 'refills', icon: 'package-check', name: 'Refill countdown', about: 'Days left of everything, what a refill is stuck on, and who to call.', features: ['F05-04', 'F05-24'],
   fields: [{ key: 'med', label: 'Work on', type: 'row', table: 'PersonMedications', where: [['Status', 'in', ['Active', 'As needed']], ['PetID', 'empty']], default: ({ store }) => urgent(store)[0]?.pm.ID ?? null }, { key: 'did', label: 'What happened', type: 'select', options: ['Remind me', 'I picked it up', 'I called'], default: 'Remind me' }, { key: 'qty', label: 'How many you got', type: 'number', optional: true, help: 'Leave empty to use the amount on the fill.' }],
   run(v, { store: s, today: day }) {
     const all = urgent(s); const pm = s.get('PersonMedications', v.med); if (!pm) return { headline: 'Pick a medicine to work on', table: table(s, all) };

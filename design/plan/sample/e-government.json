@@ -5036,9 +5036,10 @@
    "Level": "State",
    "PlaceKey": "state:US-CO",
    "Answer": "No",
-   "LimitsText": "No holding a phone while driving. Hands-free is allowed for adults.",
+   "LimitsText": "No holding a phone while driving. Hands-free is allowed.",
    "SourceURL": "https://www.codot.gov/news/2024/october/new-2025-law-bans-holding-phones-while-driving",
-   "Question": "Can I hold my phone while driving?"
+   "Question": "Can I hold my phone while driving?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-ny-phones-while-driving",
@@ -5047,9 +5048,10 @@
    "Level": "State",
    "PlaceKey": "state:US-NY",
    "Answer": "No",
-   "LimitsText": "No holding a phone while driving. Hands-free is allowed.",
-   "SourceURL": "https://dmv.ny.gov",
-   "Question": "Can I hold my phone while driving?"
+   "LimitsText": "No holding a phone while driving, to talk, text or look. A call to 911 is allowed.",
+   "SourceURL": "https://dmv.ny.gov/points-and-penalties/cell-phone-use-and-texting",
+   "Question": "Can I hold my phone while driving?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-phones-while-driving",
@@ -5058,9 +5060,10 @@
    "Level": "State",
    "PlaceKey": "state:US-PA",
    "Answer": "No",
-   "LimitsText": "No holding a phone while driving, even at a red light. Hands-free is allowed.",
-   "SourceURL": "https://www.pa.gov/agencies/dmv",
-   "Question": "Can I hold my phone while driving?"
+   "LimitsText": "No holding a phone while driving, even stopped at a red light. Hands-free is allowed. Tickets began June 6, 2026.",
+   "SourceURL": "https://www.pa.gov/agencies/insurance/newsroom/shapiro-administration-reminds-drivers-to-put-down-the-phone",
+   "Question": "Can I hold my phone while driving?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-mi-phones-while-driving",
@@ -5069,9 +5072,10 @@
    "Level": "State",
    "PlaceKey": "state:US-MI",
    "Answer": "No",
-   "LimitsText": "No holding a phone while driving. Hands-free is allowed for adults.",
+   "LimitsText": "No holding a phone while driving. Hands-free is allowed, with no more than a single touch.",
    "SourceURL": "https://www.michigan.gov/msp/divisions/ohsp/ohsp-traffic-safety-programs/distracted-driving",
-   "Question": "Can I hold my phone while driving?"
+   "Question": "Can I hold my phone while driving?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-on-phones-while-driving",
@@ -5116,9 +5120,10 @@
    "Level": "State",
    "PlaceKey": "state:US-NY",
    "Answer": "Yes with limits",
-   "LimitsText": "$25,000 for one person hurt, $50,000 for everyone hurt, $10,000 for property, and no-fault coverage. If someone dies, $50,000 for one person and $100,000 for everyone.",
+   "LimitsText": "$25,000 for one person hurt, $50,000 for everyone hurt, $10,000 for property. If someone dies, $50,000 for one person and $100,000 for everyone. Ask your insurer what else New York asks for.",
    "SourceURL": "https://dmv.ny.gov/insurance/insurance-requirements",
-   "Question": "How much car insurance do I need?"
+   "Question": "How much car insurance do I need?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-car-insurance-minimums",
@@ -5232,9 +5237,10 @@
    "Level": "State",
    "PlaceKey": "state:US-NY",
    "Answer": "Yes with limits",
-   "LimitsText": "Adults 21 and over, within a limit. Not in a car, and it may not leave the state.",
-   "SourceURL": "https://cannabis.ny.gov",
-   "Question": "Can I have cannabis?"
+   "LimitsText": "Adults 21 and over, up to 3 ounces, or 24 grams of concentrate. Not in a car, and it may not cross a state line.",
+   "SourceURL": "https://cannabis.ny.gov/adult-use-information",
+   "Question": "Can I have cannabis?",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-pa-cannabis",
@@ -5595,10 +5601,11 @@
    "PlaceKey": "country:US",
    "Question": "Can I fly a drone for fun?",
    "Answer": "Yes with limits",
-   "LimitsText": "Pass a free test, register it over 0.55 pounds, stay under 400 feet and keep it in sight.",
-   "SourceURL": "https://www.faa.gov/uas",
+   "LimitsText": "For fun: pass a free test, register it at 0.55 pounds or more, stay at 400 feet or lower and keep it in sight.",
+   "SourceURL": "https://www.faa.gov/uas/recreational_flyers",
    "LimitNumber": 400,
-   "LimitUnit": "feet"
+   "LimitUnit": "feet",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e7-rs-us-medicines",
@@ -8507,12 +8514,12 @@
    "Name": "Answer a jury summons",
    "Topic": "Civic duty",
    "PlaceKey": "state:US-OH",
-   "Summary": "Reply even if you cannot serve; ask to move the date.",
-   "SourceURL": "https://www.supremecourt.ohio.gov",
+   "Summary": "A summons is a court order. Reply even if you cannot serve, and ask to move the date.",
+   "SourceURL": "https://www.ohiobar.org/globalassets/law-facts/pamphlet-pdfs/lf_jury_service_pdf.pdf",
    "RightKind": "Responsibility",
    "Situation": "Jury summons",
    "HelpText": "No court asks for a fine by phone.",
-   "DoText": "Read the summons and answer by the date on it.\nAsk to move the date if you need to.\nCall the court with the number on its own site.",
+   "DoText": "Read the summons and answer by the date on it.\nTo be excused or move the date, contact the court at least two business days before.\nCall the court with the number on its own site.",
    "SayText": "I got a summons and I need a different date.",
    "AskForText": "A new date, or the form to be excused.",
    "AvoidText": "Do not ignore it, and do not pay anyone who calls about a missed jury day.",
@@ -8525,15 +8532,16 @@
    "Name": "Stopped while driving",
    "Topic": "Police",
    "PlaceKey": "country:US",
-   "Summary": "You must stop and show your license, registration and insurance. You may decline a search.",
+   "Summary": "Stop as soon as it is safe, and show your license, registration and insurance when asked. You may decline a search.",
    "Situation": "Traffic stop",
-   "DoText": "Pull over where it is safe, turn off the engine and turn on the inside light.\nKeep your hands on the wheel. Say before you reach for anything.\nGive your license, registration and proof of insurance.\nSign a ticket if asked. Signing is not saying you did it.",
+   "DoText": "Pull over in a safe place. Turn off the engine, turn on the inside light and open the window partway.\nKeep your hands on the wheel.\nGive your license, registration and proof of insurance when asked.\nIf they say you may go, leave calmly.\nAfterward, write down the badge and patrol car numbers.",
    "SayText": "I do not consent to a search. Am I free to go?",
-   "AskForText": "The officer's name and badge number, if it is safe to ask.",
-   "AvoidText": "Do not argue at the roadside, and do not drive away until you are told.",
-   "SourceURL": "https://www.usa.gov",
+   "AskForText": "If you are free to go.",
+   "AvoidText": "Do not resist or get in the way, even if you think the stop is unfair.",
+   "SourceURL": "https://www.aclu-mn.org/en/node/1207",
    "IsQuickCard": true,
-   "IsSaved": true
+   "IsSaved": true,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-door",
@@ -8546,7 +8554,7 @@
    "SayText": "Do you have a warrant signed by a judge? I do not consent to a search.",
    "AskForText": "To see the warrant, through a window or under the door.",
    "AvoidText": "Do not lie, and do not get in the way.",
-   "SourceURL": "https://www.uscourts.gov",
+   "SourceURL": "https://www.aclu-mn.org/en/node/1207",
    "IsQuickCard": true
   },
   {
@@ -8556,7 +8564,7 @@
    "PlaceKey": "country:US",
    "Summary": "Anyone in the country may stay silent and may ask for a lawyer. A paper signed only by an agency is not a judge's warrant.",
    "Situation": "Immigration agent",
-   "DoText": "Ask if you are free to go. If yes, leave calmly.\nAt home, ask them to hold the warrant to a window. Look for a judge's signature.\nDo not sign anything you do not understand.",
+   "DoText": "Ask if you are free to go. If yes, leave calmly.\nAt home, ask them to hold the warrant to a window or slip it under the door. Look for a judge's signature.\nDo not sign anything you do not understand.",
    "SayText": "I want to stay silent. I want to speak with a lawyer.",
    "AskForText": "A lawyer and an interpreter. The government does not pay for one in immigration court.",
    "AvoidText": "Do not lie, run, or show false papers.",
@@ -8773,13 +8781,13 @@
    "Name": "An interpreter at the doctor or an office",
    "Topic": "Health care",
    "PlaceKey": "country:US",
-   "Summary": "Most hospitals and public offices must give you a free interpreter.",
+   "Summary": "Hospitals, clinics and health offices that take federal health money must give you a free interpreter.",
    "Situation": "Medical records",
    "DoText": "Ask when you book.\nSay which language or that you use sign language.\nAsk again at the desk.",
    "SayText": "I need an interpreter, please.",
    "AskForText": "A trained interpreter, in person, by phone or by video.",
-   "AvoidText": "Do not use a child to interpret.",
-   "SourceURL": "https://www.hhs.gov/ocr"
+   "AvoidText": "Do not use a child to interpret, except in an emergency until the interpreter comes.",
+   "SourceURL": "https://www.hhs.gov/sites/default/files/ocr-dcl-section-1557-language-access.pdf"
   },
   {
    "Key": "e5-r-school-iep",
@@ -8899,26 +8907,27 @@
    "PlaceKey": "country:US",
    "Summary": "An employer with 15 or more workers must make reasonable changes unless it is a serious burden.",
    "Situation": "Accommodation",
-   "DoText": "Ask in writing. Say what you need, not your diagnosis.\nOffer two ways it could work.\nSend medical proof only if they ask, and only what is needed.",
+   "DoText": "Ask in writing, so you have a record. You do not have to name the law.\nSay what is hard at work, that it is for a medical reason, and what would help.\nIf they ask for medical papers, send them. They can say no without them.",
    "SayText": "I need a change at work because of a health condition. Here is what would help.",
-   "AskForText": "A meeting and an answer in writing.",
-   "AvoidText": "Do not wait until you are written up.",
-   "SourceURL": "https://askjan.org",
-   "HelpText": "The Job Accommodation Network is free: 800-526-7234.",
-   "IsSaved": true
+   "AskForText": "A talk about what would work. If they say no, offer another way.",
+   "AvoidText": "Do not wait until your work suffers. They do not have to take back a write-up from before they knew.",
+   "SourceURL": "https://askjan.org/publications/guide-downloads.cfm?pubid=694541&action=download&pubtype=pdf&loc=individuals",
+   "HelpText": "The Job Accommodation Network answers questions for free at askjan.org.",
+   "IsSaved": true,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-access",
    "Name": "Places open to the public",
    "Topic": "Disability",
    "PlaceKey": "country:US",
-   "Summary": "Stores, restaurants, hotels and public offices must be reachable, and must let you bring a service animal.",
+   "Summary": "Stores, restaurants and hotels must remove barriers when that is easy to do without much cost, and must let you bring a service animal.",
    "Situation": "Accommodation",
-   "DoText": "Ask for the manager.\nSay what you need today.\nFile a complaint if it is not fixed.",
+   "DoText": "Look for a sign to the accessible entrance. It must be open when the other public doors are.\nAsk for the manager and say what you need today.\nFile a complaint if it is not fixed.",
    "SayText": "I need a way in that works for my wheelchair.",
    "AskForText": "The fix, and when.",
-   "AvoidText": "Staff may ask only if the animal is needed for a disability and what it is trained to do.",
-   "SourceURL": "https://www.ada.gov"
+   "AvoidText": "You do not need papers for a service animal. Staff may ask only if it is needed for a disability and what it is trained to do.",
+   "SourceURL": "https://www.ada.gov/resources/title-iii-primer/"
   },
   {
    "Key": "e5-r-housing-fair",
@@ -8941,7 +8950,7 @@
    "Name": "See or delete what a company knows about you",
    "Topic": "Privacy",
    "PlaceKey": "country:US",
-   "Summary": "There is no single national law. About half the states give their residents the right to ask.",
+   "Summary": "There is no single national law. About 20 states give their residents the right to ask.",
    "Situation": "Data request",
    "DoText": "Find the privacy page on the company's site.\nAsk to see, correct or delete your data.\nAsk even if your state has no law. Many companies agree.",
    "SayText": "Please tell me what you hold about me, and delete what you do not need.",
@@ -8985,15 +8994,16 @@
    "Name": "Appeal when a benefit is denied or cut",
    "Topic": "Benefits",
    "PlaceKey": "country:US",
-   "Summary": "You can ask for a hearing. If you ask fast enough, many programs keep paying while you wait.",
+   "Summary": "You can ask for a hearing. With SNAP, asking before the date on the notice keeps your benefits going while you wait. Other programs set their own days.",
    "Situation": "Other",
-   "DoText": "Find the last day on the letter.\nSend one line today: I want a hearing.\nCollect papers after that.",
+   "DoText": "Find the last day on the letter.\nSay or write today: I want a hearing.\nCollect papers after that.",
    "SayText": "I want a fair hearing.",
-   "AskForText": "To keep your benefits while you wait, and to see your case file.",
+   "AskForText": "To keep your benefits while you wait, and to see the papers they will use at the hearing.",
    "AvoidText": "Do not wait until you have every paper.",
-   "SourceURL": "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help",
-   "DeadlineText": "The date on the letter. 60 days for Social Security, 90 days for SNAP",
-   "HelpText": "Legal aid is free if you qualify."
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/7/273.15",
+   "DeadlineText": "The date on the letter. 90 days for SNAP",
+   "HelpText": "Ask the office about free legal help. If there is any near you, they must tell you.",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-vote",
@@ -9036,15 +9046,16 @@
    "PlaceKey": "state:US-OH",
    "Summary": "Drivers and vehicles need current papers.",
    "Situation": "Other",
-   "DoText": "Check the date on the sticker and on the card.\nRenew online if you can.",
+   "DoText": "Check the date on the sticker and on the card.\nRenew online if you can. Drivers 65 and older cannot renew a license online.",
    "SayText": "",
    "AskForText": "A temporary tag if the new one is late.",
    "AvoidText": "Do not drive on expired tags while you wait.",
-   "SourceURL": "https://www.bmv.ohio.gov",
+   "SourceURL": "https://www.bmv.ohio.gov/dl-renewal-current.aspx",
    "RightKind": "Responsibility",
    "DeadlineText": "The date on the card or sticker",
    "DueFrom": "The date on the paper",
-   "DueRecordType": "PersonDocuments"
+   "DueRecordType": "PersonDocuments",
+   "HelpText": "A license that ran out more than six months ago means a new permit and all the tests."
   },
   {
    "Key": "e5-r-duty-move",
@@ -9056,12 +9067,13 @@
    "DoText": "Tell the post office first.\nThen the license office, elections office and tax office.",
    "SayText": "",
    "AskForText": "",
-   "AvoidText": "Do not pay a site that charges a high fee to forward mail.",
+   "AvoidText": "Do not pay a company to change your address. The post office charges $1.10 online.",
    "SourceURL": "https://www.usa.gov/change-address",
    "RightKind": "Responsibility",
-   "DeadlineText": "Within days in most states. Check yours",
+   "DeadlineText": "Before you move, starting with the post office",
    "DueFrom": "After something happens",
-   "DueRecordType": "LifeChanges"
+   "DueRecordType": "LifeChanges",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-duty-dog",
@@ -9086,16 +9098,17 @@
    "Name": "Send children to school",
    "Topic": "Civic duty",
    "PlaceKey": "state:US-OH",
-   "Summary": "Children of school age must be enrolled or taught at home under state rules.",
+   "Summary": "Children from 6 to 18 must be enrolled or taught at home under state rules. A younger child in kindergarten counts too.",
    "Situation": "Other",
    "DoText": "Call in absences.\nAsk for help early if missing school is becoming a habit.",
    "SayText": "",
    "AskForText": "",
    "AvoidText": "",
-   "SourceURL": "https://education.ohio.gov",
+   "SourceURL": "https://education.ohio.gov/Topics/Student-Supports/Attendance-Support/Ohio-Attendance-Laws-FAQs",
    "RightKind": "Responsibility",
    "DeadlineText": "Every school day",
-   "DueFrom": "No set day"
+   "DueFrom": "No set day",
+   "HelpText": "Ohio counts a child as often absent without excuse at 30 hours in a row, 42 in a school month or 72 in a school year."
   },
   {
    "Key": "e5-r-duty-report",
@@ -9382,7 +9395,7 @@
    "Name": "Help paying for child care",
    "ProgramType": "Child care",
    "WhatItGives": "Pays part of the cost so a parent can work or study.",
-   "WhoQualifies": "Working parents under a state income limit, with children under 13.",
+   "WhoQualifies": "Working parents under a state income limit, with children under 13, or up to 18 with a disability.",
    "SourceURL": "https://childcare.gov",
    "StateKey": "state:US-OH",
    "GovernmentBodyID": "e4-body-jfs",
@@ -9488,13 +9501,14 @@
    "Key": "e6-prog-headstart",
    "Name": "Head Start",
    "ProgramType": "Early learning",
-   "WhatItGives": "Free early learning, meals and health checks.",
-   "WhoQualifies": "Children under 5 in families under the poverty line, or on SNAP, or in foster care.",
-   "SourceURL": "https://headstart.gov/center-locator",
+   "WhatItGives": "Free learning and development services.",
+   "WhoQualifies": "Children under 5 in families at or below the poverty line, on SNAP, TANF or SSI, or who are homeless or in foster care.",
+   "SourceURL": "https://headstart.gov/how-apply",
    "HasWaitlist": true,
    "CaseProgram": "Head Start",
    "AgeUnder": 5,
-   "UpToPovertyPercent": 100
+   "UpToPovertyPercent": 100,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-ssdi",
@@ -9526,22 +9540,24 @@
    "Key": "e6-prog-repair",
    "Name": "Rural home repair loans and grants",
    "ProgramType": "Housing",
-   "WhatItGives": "Low-cost loans to fix a home, and grants for owners 62 and older to remove dangers.",
-   "WhoQualifies": "Owners with very low income in areas the program counts as rural.",
+   "WhatItGives": "Loans at 1 percent up to $40,000 to fix a home. Grants up to $10,000 for owners 62 and older, to remove dangers or make the home work for someone with a disability.",
+   "WhoQualifies": "Loans: owners with low or very low income in areas the program counts as rural. Grants: owners 62 and older with very low income.",
    "SourceURL": "https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-repair-loans-grants",
    "CaseProgram": "Home repair help",
-   "HousingFit": "Owners"
+   "HousingFit": "Owners",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-buyer",
    "Name": "Help buying a first home",
    "ProgramType": "Housing",
    "StateKey": "state:US-OH",
-   "WhatItGives": "Down payment help and lower-rate loans through the state housing agency.",
-   "WhoQualifies": "Buyers under an income and price limit, often after a short class.",
-   "SourceURL": "https://myohiohome.org",
+   "WhatItGives": "Down payment help and home loans through the state housing agency.",
+   "WhoQualifies": "Buyers under an income and purchase price limit.",
+   "SourceURL": "https://myohiohome.org/",
    "CaseProgram": "Home buyer help",
-   "HousingFit": "Home buyers"
+   "HousingFit": "Home buyers",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "BenefitMatches": [
@@ -11728,16 +11744,16 @@
    "PollingPlaceURL": "https://mvic.sos.state.mi.us",
    "MailTrackingURL": "https://mvic.sos.state.mi.us",
    "RegisterURL": "https://vote.gov",
-   "RegisterText": "Register any time at your clerk's office, even on election day.",
-   "PrimaryText": "You choose one party's side of the ballot in private. You do not join a party.",
+   "RegisterText": "Register any time at your clerk's office, until 8 PM on election day.",
+   "PrimaryText": "You vote in one party's column only. You do not register by party.",
    "VotingMethodText": "The most votes wins.",
-   "MailVotingText": "Any voter may ask, and may ask to get one for every election.",
+   "MailVotingText": "Any registered voter may ask, for every election, with no reason.",
    "IDRuleText": "You are asked for photo ID. Without it, you sign a short form and vote.",
    "WithoutIDText": "Sign the short form at the table and vote as usual.",
-   "TimeOffText": "There is no state law on time off. Ask early.",
+   "TimeOffText": "Not checked for this state. Ask your employer early.",
    "PollWorkerURL": "https://www.eac.gov/help-america-vote",
    "AccessText": "Every polling place in a federal election must have a machine you can use on your own. You may bring a helper, but not your boss or your union.",
-   "SourceURL": "https://mvic.sos.state.mi.us",
+   "SourceURL": "https://www.michigan.gov/sos/faqs/elections-and-campaign-finance/elections-and-voting",
    "SameDayRegistration": "Yes",
    "PrimaryType": "Open",
    "IDRuleType": "Photo ID asked for",
@@ -11746,7 +11762,8 @@
    "LanguageHelpText": "Some counties must offer ballots and helpers in other languages. Ask your county office.",
    "StudentText": "A student may register at home or at school, in one place only.",
    "PreregisterAge": 16,
-   "MailRequestURL": "https://mvic.sos.state.mi.us/AVApplication/Index"
+   "MailRequestURL": "https://mvic.sos.state.mi.us/AVApplication/Index",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "VotingIDOptions": [

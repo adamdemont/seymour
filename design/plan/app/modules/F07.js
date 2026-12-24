@@ -3,6 +3,7 @@ import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
 import { SLEEP } from './sleep.js';
 import { SLEEPING } from './sleeping.js';
+import { NIGHT_FEEDS } from './night-feeds.js';
 
 const ME = [['PersonID', 'me'], ['IsLeftOut', 'isnt', 1]];
 export default startWith({
@@ -88,7 +89,7 @@ export default startWith({
       { label: 'Missed it', icon: 'x', if: [['WasFollowed', 'empty']], do: [{ change: 'row', set: { WasFollowed: 'No' } }] },
     ],
   },
-  tools: [...SLEEP, ...SLEEPING],
+  tools: [...SLEEP, ...SLEEPING, NIGHT_FEEDS],
   features: {
     'F07-01': { s: 'works', go: 'tool:diary', try: 'Your usual times are filled in. Nudge the time you woke, tap how rested you feel, and save. The night changes on the Diary page.' },
     'F07-02': { s: 'works', go: 'tool:trend', try: 'Compare 2 weeks with 4 weeks. See how far short of your goal you are, how much bedtime wanders, and that no night gets a score.' },
