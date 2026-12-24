@@ -4,12 +4,14 @@ import { phases, first, rounds } from '../content/action-plan.js';
 
 export const STATUS = { works: ['Works', 'good', 'Does what the plan says, on the sample family.'], partly: ['Partly', 'wait', 'The main job works. The note says what is missing.'], net: ['Sample copy', 'wait', 'Shows a saved copy. Live data comes in the real app.'], link: ['Opens a site', 'plain', 'Sends you to the official or trusted site.'], phone: ['Phone app', 'plain', 'Needs the future phone app.'], premium: ['Later', 'plain', 'Approved as Premium, for later.'], ai: ['Your own AI', 'plain', 'Needs your own AI account.'] };
 let db = null; let tests = {}; let mode = 'This browser only';
+// Nothing is written to the page until what is already saved there has been read, so another device's marks are never lost.
+let heard; const read = new Promise((ok) => { heard = ok; });
 export async function startTests() {
   try { tests = JSON.parse(localStorage.getItem('seymour-tests') ?? '{}'); } catch { /* fine without it */ }
-  try { db = await window.claude?.use?.('db'); if (!db) return; mode = 'Saved with this page'; db.collection('tests').onSnapshot((snap) => { for (const d of snap.docs) tests[d.id] = { ...tests[d.id], ...d.data() }; redraw(); }, () => { mode = 'This browser only'; }); } catch { mode = 'This browser only'; }
+  try { db = await window.claude?.use?.('db'); if (!db) return; mode = 'Saved with this page'; db.collection('tests').onSnapshot((snap) => { for (const d of snap.docs) { const theirs = d.data(); const mine = tests[d.id] ?? {}; tests[d.id] = { ...mine, ...Object.fromEntries(Object.entries(theirs).filter(([k, r]) => !((mine[k]?.at ?? 0) > (r?.at ?? 0)))) }; } if (!snap.metadata?.fromCache) heard(); redraw(); }, () => { mode = 'This browser only'; }); } catch { mode = 'This browser only'; }
 }
 const keep = {}; 
-function put(mod, id, set) { const cur = { ...(tests[mod]?.[id] ?? {}), ...set, at: Date.now() }; tests = { ...tests, [mod]: { ...tests[mod], [id]: cur } }; try { localStorage.setItem('seymour-tests', JSON.stringify(tests)); } catch { /* the page's own copy still works */ } redraw(); clearTimeout(keep[mod]); keep[mod] = setTimeout(async () => { try { await db?.doc(`tests/${mod}`).set(JSON.parse(JSON.stringify(tests[mod]))); } catch { mode = 'This browser only'; redraw(); } }, 700); }
+function put(mod, id, set) { const cur = { ...(tests[mod]?.[id] ?? {}), ...set, at: Date.now() }; tests = { ...tests, [mod]: { ...tests[mod], [id]: cur } }; try { localStorage.setItem('seymour-tests', JSON.stringify(tests)); } catch { /* the page's own copy still works */ } redraw(); clearTimeout(keep[mod]); keep[mod] = setTimeout(async () => { if (!db) return; await read; try { await db?.doc(`tests/${mod}`).set(JSON.parse(JSON.stringify(tests[mod]))); } catch { mode = 'This browser only'; redraw(); } }, 700); }
 const modOf = (id) => id.replace(/-\d+$/, '');
 export const resultOf = (id) => tests[modOf(id)]?.[id] ?? {};
 export function target(code, goTo) {

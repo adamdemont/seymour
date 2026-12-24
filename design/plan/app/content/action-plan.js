@@ -1,1 +1,53 @@
-export const phases = []; export const rounds = []; export const first = [];
+// The action plan and the short testing list. phases: what happens next, in order. rounds and first: the "Start here" list.
+export const phases = [
+  { name: 'Try the prototype', goal: 'Find what is confusing, wrong or missing while it is still quick to change. Everything here is a made-up family, so press anything.',
+    claude: ['Reads your marks and notes from this page and fixes them in rounds, one group at a time.', 'Keeps the "Not in this prototype" notes true as things change.', 'Repeats the check of every tab, tool and form after each round.'],
+    you: [{ text: 'Do the short list first', to: 'x-testing', after: 'It has 16 tasks and takes about 40 minutes.' }, { text: 'Then test one module you know well', to: 'm-L04--test', after: 'Security is a good first one. Every module has the same "Test this module" tab.' }, 'Open the same link on your phone and try five tasks there.', 'Mark each task Good or Needs work. A few words in the note box are enough.'],
+    done: 'You have marked the short list and at least one module from each group, and nothing is left on "Needs work" that you want fixed before building.' },
+  { name: 'Settle the choices only you can make', goal: 'Seven answers that shape the real app. Each has a suggestion, so "yes to all" is a fine answer.',
+    claude: ['Writes each answer into the plan and the tables.', 'Lists every law, health, pet, nature and tax fact that still says "not checked yet", with the official page to compare it to.'],
+    you: ['Final web address before passkeys, because a passkey only works at the address it was made for. Suggestion: keep seymourfeeds.com until then.', 'What stays on one device only. Suggestion: matters about protective orders, crime victims, custody safety and immigration. Everything else may sync, encrypted.', 'Private lists in automatic cloud backups. Suggestion: leave them out unless the person turns that on.', 'Calendar feeds and shared lists, which other apps can read. Suggestion: off until someone turns them on, with a plain warning.', 'Phone IMEI and police report numbers are kept in full, because carriers and insurers ask for them. Suggestion: keep them, always blurred.', 'Who checks the sensitive facts before release. Suggestion: a lawyer, a nurse or doctor, and a vet each check only their own list.', 'Which group is built first. Suggestion: Home, then Finances, because their dates and money feed every other group.'],
+    done: 'All seven have an answer.' },
+  { name: 'Prove the locked library on real phones', goal: 'The whole app depends on one thing that is not proven yet: a large encrypted library that opens fast in a phone browser.',
+    claude: ['Builds a small test with this same sample family: create, lock, unlock, save, back up and restore.', 'Measures it on this computer and in the phone-size browser, then writes a one-page result.', 'Checks that sync joins changes from two devices without losing any, and that removing a device really shuts it out with a new key.'],
+    you: ['Open the test link on your own phone and computer, and press one button on each.', 'Nothing to buy. This runs on what you already have.'],
+    done: 'The library opens in under two seconds on your phone and a backup restores on a second device.' },
+  { name: 'Build the first release', goal: 'The 475 features marked First, one group at a time, all free.',
+    claude: ['Moves the 1,553 tables into the real app and sends the shared ones to the commons repository.', 'Builds the shared parts first: Home, reminders, calendar, letters, search, rules, backup.', 'Then one group at a time, with tests and a check on phone and computer before you see it.', 'Keeps the live site as it is until you say to switch.'],
+    you: ['Test each group when its preview link arrives, the same way as here.', 'Say when the new version should replace the live site.'],
+    done: 'Every feature marked First works with your own data on your phone and computer.' },
+  { name: 'Connect the free sources', goal: 'Replace the sample copies with real recalls, weather, prices, places and rules.',
+    claude: ['Connects sources that need no key first.', 'Leaves out sources whose terms do not allow an app like Seymour, and links to them instead.', 'Shows in Settings what each source receives, with a switch for each.', 'Tells you the cost before anything that could cost money. None of this step does.'],
+    you: [{ text: 'Get a free Data.gov key', url: 'https://api.data.gov/signup/', after: 'Later, when Claude asks. One key covers several government sources.' }, { text: 'Get a free OpenAlex key', url: 'https://openalex.org/settings/api', after: 'Later, for research papers.' }, 'Add each key in Cloudflare the same way as your earlier ones. Claude will send the exact steps then.'],
+    done: 'Each feature marked "Sample copy" shows live facts with a source and a date, or a clear link.' },
+  { name: 'Second release and later', goal: 'The 586 features marked Next, then the 696 marked Later.',
+    claude: ['Builds them in the order your testing notes suggest.', 'Prices every Premium feature that has a running cost before building it.'],
+    you: ['Decide on Premium only once the free app is finished and tested, as you asked.', 'Decide on phone apps when the website feels right.'],
+    done: 'You stop finding things you wish it did.' },
+];
+
+export const rounds = [
+  { key: 'look', name: '1. First look, 10 minutes', about: 'Does it make sense without anyone explaining it?' },
+  { key: 'ties', name: '2. Does it connect?, 12 minutes', about: 'One thing you enter should show up everywhere it matters.' },
+  { key: 'help', name: '3. Does it help?, 12 minutes', about: 'Tools that work something out for you from what the family keeps.' },
+  { key: 'safe', name: '4. Is it safe and yours?, 6 minutes', about: 'Privacy, undo and leaving with your data.' },
+];
+
+export const first = [
+  { id: 'f01', round: 'look', name: 'Read Home like a normal morning', do: 'Read "What needs you" from the top. Mark one thing Done, then press the clock on another to hear about it later.', see: 'At most eight things, the most important first. The one you finished goes away, and an Undo appears.', go: 'x:home' },
+  { id: 'f02', round: 'look', name: 'Find something without knowing where it lives', do: 'Type Ecto in the search box at the top.', see: 'The family car and records about it from several modules in one list.', go: 'x:search' },
+  { id: 'f03', round: 'look', name: 'Add anything by typing it', do: 'Look at the four sample lines, change one, and read the table beside them.', see: 'Days, times, repeats and people are read out of plain words. "Buy lemons" goes to the grocery list.', go: 'tool:K03/capture' },
+  { id: 'f04', round: 'look', name: 'Change how it looks', do: 'Try three themes, then a bigger text size.', see: 'The change shows right away on every page, and everything stays easy to read.', go: 'x:themes' },
+  { id: 'f05', round: 'ties', name: 'Open the family car', do: 'Read the page, then the "See more" side: dates, costs and tools. Press one linked name.', see: 'Loan, insurance, recalls, service, tickets and trips all hang off one car, each a press away.', go: 'record:Vehicles:car-ecto' },
+  { id: 'f06', round: 'ties', name: 'See what a thing costs in a year', do: 'Press a bar, then choose Pets.', see: 'The payments behind the number, from every module, with refunds taken off.', go: 'x:money' },
+  { id: 'f07', round: 'ties', name: 'Start a life change', do: 'Pick "Moving: the plan", read the steps, and start it.', see: 'Dated steps that land in Tasks and on the calendar.', go: 'x:life' },
+  { id: 'f08', round: 'ties', name: 'Let one thing cause another', do: 'Read three rules. Turn one off, then press Check now.', see: 'Each rule says when, then and why. Most ask before they do anything.', go: 'x:rules' },
+  { id: 'f09', round: 'ties', name: 'Write a letter in one minute', do: 'Search refund, open one, and pick the record it is about.', see: 'Names, dates and amounts fill themselves in, and what is still blank is marked.', go: 'x:letters' },
+  { id: 'f10', round: 'help', name: 'Is it safe to spend?', do: 'Type 300 under "What if I spend".', see: 'One number with every part shown, and what 300 dollars does to it.', go: 'tool:D02/safe' },
+  { id: 'f11', round: 'help', name: 'Open a whole trip', do: 'Read the page for the winter week at the Overlook.', see: 'It warns that the rental car is due back too late for the flight. Weather, pets and papers are there too.', go: 'tool:I01/trip' },
+  { id: 'f12', round: 'help', name: 'Switch off part of the network', do: 'Under "What if this stops?" choose Corridor switch.', see: 'The map shows everything that goes dark with it.', go: 'tool:L03/map' },
+  { id: 'f13', round: 'help', name: 'Which account opens the rest?', do: 'Read the first two answers.', see: 'An old work phone number can still reset the main email, which opens ten more accounts.', go: 'tool:L04/unlocks' },
+  { id: 'f14', round: 'safe', name: 'Cover private things', do: 'Press the eye at the top of any page, then open Medical and press one covered line.', see: 'Amounts and health details are blurred. The line you press shows for a few seconds.', go: 'x:privacy' },
+  { id: 'f15', round: 'safe', name: 'Undo something', do: 'Change a record, or finish a task, then find it here and undo it.', see: 'Each change, with the old and new value, and one button to take it back.', go: 'x:history' },
+  { id: 'f16', round: 'safe', name: 'Take a copy with you', do: 'Read the page, then make a copy with a password you choose.', see: 'It will not save an unlocked file. The copy only opens with that password.', go: 'x:backup' },
+];

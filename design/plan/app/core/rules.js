@@ -129,7 +129,7 @@ export class RuleEngine {
     const rule = this.rowOf(r); if (rule.RestDays && this.store.where('RuleRuns', (x) => x.RuleID === rule.ID && x.EntityKey === row.Key && x.Status !== 'Undone' && daysBetween(toDay(x.CreatedAt), today()) < rule.RestDays).length) return null;
     for (const s of r.look ?? []) if (steps(ctx, [s], { rows: [], counts: {} }) === false) return null;
     if (r.trigger.then && !test(ctx, r.trigger.then)) return null;
-    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: value(ctx, r.say), DedupeKey: dedupe, ...(r.wait ? { SnoozedUntil: addTo(clock.now(), r.wait, 'day') } : {}) });
+    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: value(ctx, r.say)?.replace(/\$(\d{4,})(?=\D|$)/g, (_, n) => `$${Number(n).toLocaleString('en-US')}`), DedupeKey: dedupe, ...(r.wait ? { SnoozedUntil: addTo(clock.now(), r.wait, 'day') } : {}) });
     if (rule.Mode === 'By itself') this.act(run.ID, old);
     return run;
   }

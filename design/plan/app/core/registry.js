@@ -42,7 +42,7 @@ export const moneyColumn = (t, c, row = null) => {
   return DOLLARS.has(c.name) || (!NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name)));
 };
 /** Words kept apart in a private passage never show: {{private:1}} reads as [private]. */
-export const plainText = (x) => (typeof x === 'string' && x.includes('{{private:') ? x.replace(/\{\{private:[^}]*\}\}/g, '[private]') : x);
+export const plainText = (x) => (typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x) ? `${Number(x.slice(0, 2)) % 12 || 12}${x.slice(2)} ${x < '12' ? 'AM' : 'PM'}` : typeof x === 'string' && x.includes('{{private:') ? x.replace(/\{\{private:[^}]*\}\}/g, '[private]') : typeof x === 'string' && /[^{]\{\{\p{Ll}[^{}:]*\}\}/u.test(x) ? x.replace(/\{\{\p{Ll}[^{}:]*\}\}/gu, '____') : x);
 /** A day as stored text (1985, 1985-09, 1985-09-09) from a DATE or DATETIME value, in the person's own time zone. */
 export function day(v, type, whole = false) {
   if (v === null || v === undefined || v === '') return null;
@@ -57,7 +57,7 @@ export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
     if (/^['"]/.test(n)) return { x: n.slice(1, -1), said: true };
     const c = t.columns.find((x) => x.name === n); const v = row[n];
     if (!c || v === null || v === undefined || v === '') return null;
-    if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type, isDayOnly(t.name, n, row)), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `$${Number(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : plainText(String(v)) };
+    if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type, isDayOnly(t.name, n, row)), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `${Number(v) < 0 ? '-' : ''}$${Math.abs(Number(v)).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : plainText(String(v)) };
     const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null; const x = linked && titleOf(r, linked, tables, lookup, null, depth + 1);
     return x ? { x, apart: true } : null;
   }).filter((p) => p?.x);

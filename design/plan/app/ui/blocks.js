@@ -4,6 +4,7 @@ import { html, useState, useMemo, useEffect, app, Icon, A, Val, Blur, Badge, Emp
 import { rowsFor, canDo, doAction } from '../core/query.js';
 import { asDay, today, nice, addTo, fromDay, toDay, dayOf } from '../core/dates.js';
 import { finishTask, reopenTask } from '../core/reminders.js';
+import { titleOf } from '../core/registry.js';
 import { openForm, Field } from './record.js';
 
 export const VIEW = { list: ['List', 'list'], table: ['Table', 'table-2'], cards: ['Cards', 'layout-grid'], gallery: ['Tiles', 'images'], board: ['Board', 'square-kanban'], calendar: ['Calendar', 'calendar-days'], timeline: ['Timeline', 'milestone'], checklist: ['Checklist', 'list-checks'], chart: ['Chart', 'chart-column'], tree: ['Tree', 'list-tree'] };
@@ -15,16 +16,21 @@ const labelAt = (t, path) => { const p = path.split('.'); if (p.length === 1) re
 /** The next date on a record that still needs someone, for the badge at the right of a row. */
 export function nextDate(table, row) { if (app.store.isShut(table, row)) return null; const l = (app.store.dates.get(`${table}|${row.Key}`) ?? []).filter((d) => !d.IsDone && !['Happened', 'Birthday', 'Anniversary'].includes(d.DateKind) && d.DateValue.length === 10 && d.DateValue >= (d.DateKind === 'Starts' ? today() : addTo(today(), -400, 'days'))); return l.sort((a, b) => (a.DateValue < b.DateValue ? -1 : 1))[0] ?? null; }
 export function DateBadge({ d }) { if (!d) return null; const late = d.DateValue < today(); const soon = !late && d.DateValue <= addTo(today(), d.LeadDays ?? 7, 'days'); return html`<span class=${`dbadge ${late ? 'late' : soon ? 'soon' : ''}`} title=${`${d.Label}: ${nice(d.DateValue)}`}><small>${d.Label}</small>${when(d.DateValue)}</span>`; }
-export const Title = ({ table, row }) => { const t = app.store.t(table); return html`<${Blur} on=${markOf(table, row.Key)?.BlurChoice === 'Always' || (app.ui.privacy && (t.meta.title ?? []).some((c) => isBlurred(t, c, row)))}>${app.store.title(table, row)}<//>`; };
+/** A row listed on another record's page: name what it points to, not the page you are on. */
+const besides = (t, row, under) => {
+  const s = app.store; if (!under || s.isShut(t.name, row)) return null; const far = t.byName.has('EntityKey') && row.EntityKey ? s.titleByKey(row.EntityType, row.EntityKey) : null; const parts = t.meta.title ?? []; const left = parts.filter((c) => c !== under && !/^['"]/.test(c) && !/^Entity(Type|Key)$/.test(c)); const own = left.length && (far || left.length < parts.length) ? titleOf(t, row, s.tables, (a, b) => s.get(a, b), left) : null;
+  return far ? [far, own].filter(Boolean).join(', ') : own;
+};
+export const Title = ({ table, row, under }) => { const t = app.store.t(table); return html`<${Blur} on=${markOf(table, row.Key)?.BlurChoice === 'Always' || (app.ui.privacy && (t.meta.title ?? []).some((c) => isBlurred(t, c, row)))}>${besides(t, row, under) || app.store.title(table, row)}<//>`; };
 const facts = (t, cols, row) => cols.map((c) => ({ c, s: textAt(t, c, row) })).filter((x) => x.s !== '' && !(x.s === 'No' && t.byName.get(x.c)?.type === 'BOOLEAN') && !/^#[0-9a-f]{6}$/i.test(x.s));
 const Mark = ({ table, row }) => { const m = markOf(table, row.Key); return html`${app.store.isShut(table, row) ? html`<${Icon} name="lock" size=${14} cls="mk" />` : null}${m?.IsPinned ? html`<${Icon} name="pin" size=${14} cls="mk" />` : null}${m?.IsStarred ? html`<${Icon} name="star" size=${14} cls="mk fill" />` : null}`; };
 
-export function RowLine({ table, row, show, picked, onPick, extra, code }) {
+export function RowLine({ table, row, show, picked, onPick, extra, code, under }) {
   const t = app.store.t(table); const cols = (show ?? t.meta.list ?? []).slice(0, 5); const locked = app.store.isShut(table, row); const sub = locked ? 'Asks for your password' : app.store.records.get(`${table}|${row.Key}`)?.Subtitle;
   const f = facts(t, cols, row); const d = nextDate(table, row);
   return html`<li class=${`row ${picked ? 'picked' : ''}`}>${onPick && html`<input type="checkbox" checked=${picked} aria-label=${`Pick ${app.store.title(table, row)}`} onChange=${onPick} />`}
     ${code && html`<${Badge} code=${code} size=${32} />`}
-    <a class="rmain" href=${`#${link.row(table, row)}`}><span class="rt"><${Title} table=${table} row=${row} /><${Mark} table=${table} row=${row} /></span>
+    <a class="rmain" href=${`#${link.row(table, row)}`}><span class="rt"><${Title} table=${table} row=${row} under=${under} /><${Mark} table=${table} row=${row} /></span>
       <span class="rs">${f.length ? f.map((x) => html`<span><small>${labelAt(t, x.c)}</small> <${ValAt} t=${t} path=${x.c} row=${row} plain=${true} /></span>`) : sub && html`<span>${sub}</span>`}</span></a>
     ${extra}${d && html`<${DateBadge} d=${d} />`}</li>`;
 }

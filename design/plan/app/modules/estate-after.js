@@ -2,6 +2,7 @@
 import { addTo, age, by, cap, flat, key, lines, link, list, low, many, nice, num, org, person, same, sum, trim, uniqLinks, usd } from './civic.js';
 import { checked, first, full, helpSites, made, sentence, siteLinks, stillBlank } from './legal.js';
 import { balance, PER_YEAR, usual } from '../core/finance.js';
+import { daysBetween } from '../core/dates.js';
 import { copyName, docName, docsOf, his, meId, mine, minors, namedFor, nameOf, named, originalOf, petsOf, phone, placed, placeOf, planOf, questions, signed, whose } from './estate.js';
 
 const withPhone = (store, id) => `${person(store, id)}${phone(store, id) ? `, ${phone(store, id)}` : ''}`;

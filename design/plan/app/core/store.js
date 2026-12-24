@@ -228,7 +228,7 @@ export function* sampleSteps(store, files, onError = (m) => { throw new Error(m)
     if (typeof v !== 'string') return v; let m;
     if ((m = /^today(?:([+-]\d+)([dmy])?)?$/.exec(v))) { if (!m[1]) return today(); const d = new Date(fromDay(today(), 12)); const n = Number(m[1]); if (m[2] === 'm') { const k = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(k, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); } else if (m[2] === 'y') d.setFullYear(d.getFullYear() + n); else d.setDate(d.getDate() + n); return toDay(d.getTime()); }
     if ((m = /^today([+-]\d+)?[dD]? (\d\d):(\d\d)$/.exec(v))) { const d = new Date(clock.now()); d.setDate(d.getDate() + Number(m[1] ?? 0)); d.setHours(Number(m[2]), Number(m[3]), 0, 0); return d.getTime(); }
-    if ((m = /^now(?:([+-]\d+)([mhd]))?$/.exec(v))) return clock.now() + (m[1] ? Number(m[1]) * { m: 6e4, h: 36e5, d: 864e5 }[m[2]] : 0);
+    if ((m = /^now(?:([+-]\d+)([mhd]))?$/.exec(v))) { const off = m[1] ? Number(m[1]) * { m: 6e4, h: 36e5, d: 864e5 }[m[2]] : 0; if (Math.abs(off) < 1728e5) return clock.now() + off; return new Date(clock.now()).setHours(10, 0, 0, 0) + off; } // days away from now: count from 10 in the morning, so nothing lands at 3 AM because the app was opened at night
     if ((m = /^year([+-]\d+)?$/.exec(v))) return new Date(clock.now()).getFullYear() + Number(m[1] ?? 0);
     return v;
   };
