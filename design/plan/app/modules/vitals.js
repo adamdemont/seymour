@@ -95,7 +95,7 @@ const COND = {
 };
 
 const DUE = {
-  key: 'whats-due', icon: 'calendar-check', name: 'What checkups are due?', about: 'Matches age and history to published schedules. Each one names its source.', features: ['F05-09', 'F05-10', 'F05-01'],
+  key: 'whats-due', basic: true, icon: 'calendar-check', name: 'What checkups are due?', about: 'Matches age and history to published schedules. Each one names its source.', features: ['F05-09', 'F05-10', 'F05-01'],
   fields: [who('Who'), { key: 'not', label: 'Not for me', type: 'row', table: 'PreventiveCare', optional: true, where: [['Status', 'in', ['Due', 'Ask my doctor']], ['PetID', 'empty']] }, { key: 'why', label: 'Because', type: 'text', optional: true }],
   run(v, { store: s, today: day }) {
     const id = v.who ?? meId(s); const b = birth(s, id); if (!b) return { headline: `Add ${name(s, id)}'s birthday first` }; const months = Math.floor(daysBetween(b, day) / 30.4375); const hp = s.where('HealthProfiles', mine(s, id))[0]; const have = s.where('PreventiveCare', (p) => mine(s, id)(p) && !p.PetID); const kin = s.where('FamilyHealthHistory', (f) => mine(s, id)(f)); const out = [];

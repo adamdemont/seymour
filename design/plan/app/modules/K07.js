@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { tidyModule } from './short.js';
 import { usd, pl, and, cap, by, plain, addTo, asDay, daysBetween, nice, sh, wd, cut, low, lines, uniq, meId, full, short, byKey, tidy, quiet, covered, PHONE, readCsv, age, agoText, clockAt, atTime } from './own.js';
 import { mailing } from '../core/letters.js';
@@ -108,7 +109,7 @@ const mod = {
       { tool: 'let-go' },
       { tool: 'connected' },
     ] },
-    { id: 'dates', name: 'Dating', note: "Never on your home page, never in memories.", blocks: [
+    { id: 'dates', name: 'Dating', for: (s, me) => !AtHome.partner(s, me), why: 'you have a partner here.', note: "Never on your home page, never in memories.", blocks: [
       { tool: 'date' },
       { name: 'Dates', table: 'Dates', view: 'timeline', date: 'StartAt', show: ['PlaceName', 'Status', 'Rating', 'SeeAgain'], add: { Status: 'Planned' } },
     ] },

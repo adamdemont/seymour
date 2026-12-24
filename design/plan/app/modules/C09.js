@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { html } from '../ui/base.js';
 import { steady, span, StageClock } from './live-fun.js';
@@ -79,19 +80,19 @@ export default byTab(steady({
       { name: 'Every week or month', table: 'RegularEvents', view: 'list', where: [['RegularKind', 'in', ['Open mic', 'Comedy showcase']]], show: ['DayOfWeek', 'SignUpTime', 'SignUpMethod', 'SetMinutes', 'GuestsRequired', 'LastConfirmedDate'], add: { RegularKind: 'Open mic' }, addName: 'an open mic' },
       { name: 'Clubs', table: 'VenueDetails', view: 'cards', where: [['VenueKind', 'in', ['Comedy club', 'Bar or restaurant']]], show: ['MinimumAge', 'AgeLimitText', 'DrinkMinimum', 'ParkingCost', 'FoodText'], add: { VenueKind: 'Comedy club' }, addName: 'a club' },
     ] },
-    { id: 'jokes', name: 'Joke notebook', blocks: [
+    { id: 'jokes', name: 'Joke notebook', for: AtHome.performs, why: 'it is for people who get on stage.', blocks: [
       { name: 'Jokes', table: 'Jokes', view: 'board', group: 'Status', where: [['PersonID', 'me']], show: ['Premise', 'TopicText', 'LengthSeconds'], addName: 'a joke', note: 'Start with one line. The rest can come later.' },
       { tool: 'rewrite' },
       { name: 'Every version', fold: true, table: 'JokeVersions', view: 'list', group: 'JokeID', sort: 'VersionNumber down', where: [['JokeID.PersonID', 'me']], show: ['SetupText', 'PunchlineText', 'IsCurrent', 'WrittenDate'], addName: 'a version' },
       { name: 'Extra punchlines', fold: true, table: 'JokeTags', view: 'list', group: 'JokeID', sort: 'SortOrder', where: [['JokeID.PersonID', 'me']], show: ['IsKeeper'], addName: 'an extra punchline' },
       { name: 'The family’s jokes', fold: true, table: 'Jokes', view: 'list', group: 'PersonID', where: [['PersonID', 'filled'], ['PersonID', 'isnt', 'me']], show: ['Premise', 'Status', 'LengthSeconds'], addName: 'a joke for someone' },
     ] },
-    { id: 'sets', name: 'Sets', blocks: [
+    { id: 'sets', name: 'Sets', for: AtHome.performs, why: 'it is for people who get on stage.', blocks: [
       { tool: 'set-builder' },
       { name: 'Running order', table: 'ComedySetJokes', view: 'list', group: 'ComedySetID', sort: 'SortOrder', show: ['PlannedSeconds', 'SegueText', 'IsOptional'], addName: 'a joke to a set' },
       { name: 'Sets', fold: true, table: 'ComedySets', view: 'cards', show: ['PersonID', 'TargetMinutes', 'LightAtMinutes', 'CleanLevel', 'AudienceText'], addName: 'a set' },
     ] },
-    { id: 'stage', name: 'On stage', blocks: [
+    { id: 'stage', name: 'On stage', for: AtHome.performs, why: 'it is for people who get on stage.', blocks: [
       { tool: 'after-mic' }, { tool: 'stage-time', fold: true },
       { name: 'Every time on stage', table: 'StagePerformances', view: 'timeline', date: 'PerformedAt', where: [['PersonID', 'me']], show: ['SpotStatus', 'HowItWent', 'MinutesUsed', 'WhatWorked', 'WhatToChange', 'GuestsBrought'], addName: 'a performance' },
       { name: 'How each joke landed', fold: true, table: 'PerformanceJokes', view: 'table', group: 'JokeID', show: ['StagePerformanceID', 'Reaction', 'ActualSeconds', 'AtSeconds'], add: false },

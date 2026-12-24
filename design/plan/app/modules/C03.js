@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, tally, first, isMine, same, name, plain, readCsv, toCsv, clockAt, inYear, agoText, creditOf, genresOf, stars, saidNo, notNow, shelfOf, OWNED, owned, checked, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { steady, example } from './live-fun.js';
@@ -97,7 +98,7 @@ const mod = steady({
       { tool: 'club' },
       { name: 'Meetings', table: 'GroupMeetings', addName: 'a meeting', view: 'timeline', date: 'MeetingAt', where: [['PeopleGroupID.GroupType', 'is', 'Book club']], show: ['WorkID', 'HostPersonID', 'DueThroughText', 'OutcomeText'] },
       { name: 'Votes', table: 'GroupPolls', addName: 'a vote', view: 'list', where: [['PickKind', 'is', 'Read']], show: ['Status', 'ClosesAt', 'PeopleGroupID'], add: { PickKind: 'Read' } }] },
-    { id: 'kids', name: 'For the kids', blocks: [
+    { id: 'kids', name: 'For the kids', for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { name: 'Their shelves', table: 'PersonWorks', addName: 'a book for a child', view: 'cards', group: 'Status', where: [['PersonID.IsMe', 'is', 0], ['WorkID.WorkType', 'in', SHELF]], show: ['PersonID', 'ProgressValue', 'ProgressUnit', 'WhyAdded', 'Rating'], note: 'Want to is what they asked for next.' },
       { tool: 'sheet' },
       { tool: 'assigned', fold: true },

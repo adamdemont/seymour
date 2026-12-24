@@ -27,7 +27,7 @@ export function since(s, id, from, { privateToo = false, doc = null } = {}) {
 }
 
 const BEFORE = {
-  key: 'before-visit', icon: 'clipboard-list', name: 'Ready for the visit', about: 'Your top questions, what changed since last time, and how to get there on time.', features: ['F05-06', 'F05-07', 'F05-33'],
+  key: 'before-visit', basic: true, icon: 'clipboard-list', name: 'Ready for the visit', about: 'Your top questions, what changed since last time, and how to get there on time.', features: ['F05-06', 'F05-07', 'F05-33'],
   fields: [{ key: 'visit', label: 'Visit', type: 'row', table: 'Appointments', where: [['Status', 'in', ['Scheduled', 'To book']], ['PetID', 'empty']], default: ({ store }) => store.byKey('Appointments', 'f-ap-neuro-next')?.ID ?? null }, { key: 'add', label: 'Add a question', type: 'text', optional: true }, { key: 'pin', label: 'Put it at the top', type: 'checkbox' }],
   run(v, { store: s, today: day }) {
     const a = s.get('Appointments', v.visit); if (!a) return { headline: 'Pick a visit' }; const id = a.PersonID ?? meId(s); const e = eventOf(s, a); const d = s.get('Doctors', a.DoctorID); const doc = doctor(s, a.DoctorID); const est = s.get('Establishments', e?.EstablishmentID ?? d?.EstablishmentID); const on = visitDay(s, a);

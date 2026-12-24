@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { tidyModule } from './short.js';
 import { byKey } from './tech.js';
 import { KIDS } from './software.js';
@@ -18,11 +19,11 @@ const mod = {
     { label: 'Router care', kind: 'next', table: 'NetworkEquipment', field: 'NextCareDate' },
   ],
   tabs: [
-    { id: 'wrong', name: 'What is wrong?', blocks: [
+    { id: 'wrong', name: 'What is wrong?', basic: true, blocks: [
       { tool: 'wrong' },
       { name: 'Every outage', table: 'Outages', view: 'timeline', date: 'StartedAt', where: [['OutageKind', 'in', ['Internet', 'Mobile', 'Phone']]], show: ['Problem', 'WhoseProblem', 'CauseText', 'CreditAsked', 'CreditStatus'], addName: 'an outage', add: { OutageKind: 'Internet', Problem: 'Down' } },
     ] },
-    { id: 'networks', name: 'Your Wi-Fi', blocks: [
+    { id: 'networks', name: 'Your Wi-Fi', basic: true, blocks: [
       { tool: 'guest-card' },
       { name: 'Every network you use', table: 'Networks', view: 'cards', group: 'NetworkType', where: [['Status', 'isnt', 'Forgotten']], show: ['SSID', 'Security', 'ServiceSubscriptionID', 'EstablishmentID', 'LastUsedDate'], addName: 'a network' },
       { tool: 'network' },
@@ -30,7 +31,7 @@ const mod = {
       { tool: 'kit' },
       { name: 'Your boxes', table: 'NetworkEquipment', view: 'cards', show: ['EquipmentRole', 'FirmwareVersion', 'UpdatesItself', 'NextCareDate', 'LightsText'], addName: 'a box' },
     ] },
-    { id: 'devices', name: 'Devices', blocks: [
+    { id: 'devices', name: 'Devices', basic: true, blocks: [
       { tool: 'who' },
       { name: 'Every device seen', table: 'NetworkDevices', view: 'list', group: 'Trust', sort: 'LastSeenAt down', show: ['NetworkID', 'ConnectsBy', 'IPAddress', 'LastSeenAt', 'WhatIFound'], addName: 'a device', add: { AddedFrom: 'You' } },
     ] },
@@ -44,7 +45,7 @@ const mod = {
       { name: 'Connections for trips', table: 'TripConnections', view: 'cards', show: ['TripID', 'HardwareItemID', 'DataGB', 'Price', 'Status', 'InstallByDate'], addName: 'a travel plan' },
       { tool: 'moving' },
     ] },
-    { id: 'kids', name: 'Kids', blocks: [
+    { id: 'kids', name: 'Kids', for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { tool: 'kids' },
       { name: 'Rules that are set', table: 'ChildAccessRules', view: 'cards', group: 'PersonID', show: ['RuleType', 'HardwareItemID', 'IsOn', 'DaysText', 'Details', 'ReviewDate'], addName: 'a rule' },
       { name: 'Screen time by week', table: 'ScreenTime', view: 'table', sort: 'WeekStartDate down', show: ['PersonID', 'WeekStartDate', 'Hours', 'TargetHours', 'TopSoftwareProductID'], addName: 'a week' },
@@ -80,17 +81,17 @@ const mod = {
     ServicePlanOptions: [{ label: 'Best so far', icon: 'star', if: [['Verdict', 'is', 'Looking']], do: [{ change: 'row', set: { Verdict: 'Best so far' } }] }, { label: 'Rule it out', icon: 'x', if: [['Verdict', 'in', ['Looking', 'Best so far']]], do: [{ change: 'row', set: { Verdict: 'Ruled out' } }] }],
   },
   tools: [
-    { key: 'wrong', name: 'What is wrong?', icon: 'circle-help', about: 'Pick what you see: no internet, slow, one room, one device, no signal or a stranger on the Wi-Fi. You get the steps. For when the internet is down or not working.', features: ['L03-02', 'L03-06'], fields: [{ key: 'what', label: 'What do you see?', type: 'select', buttons: true, options: TROUBLE, default: ({ store }) => TROUBLE[store.where('Outages', (o) => !o.EndedAt && o.OutageKind === 'Internet').length ? 0 : 1] }, room('room-garage', { help: 'Only for "Bad in one room".' })], run: wrong },
-    { key: 'slow', resultFirst: true, name: 'Why is it slow?', icon: 'gauge', about: 'From the street to the room: finds which part is slow, then the steps for it.', features: ['L03-02'], fields: [{ key: 'where', label: 'Where', type: 'select', options: ['At home, on Wi-Fi', 'By cable', 'Away, on my phone'] }, homeNet, room('room-garage'), line({ help: 'Only for "Away, on my phone".' })], run: slow },
-    { key: 'outage', name: 'The internet is out', icon: 'cloud-off', about: 'What to check, who to call and how to use your phone instead. Works with no internet.', features: ['L03-06'], fields: [homeNet, { key: 'what', label: 'Right now', type: 'select', options: ['Working through it', 'It just went down', 'It is back'] }], run: outage },
+    { key: 'wrong', basic: true, name: 'What is wrong?', icon: 'circle-help', about: 'Pick what you see: no internet, slow, one room, one device, no signal or a stranger on the Wi-Fi. You get the steps. For when the internet is down or not working.', features: ['L03-02', 'L03-06'], fields: [{ key: 'what', label: 'What do you see?', type: 'select', buttons: true, options: TROUBLE, default: ({ store }) => TROUBLE[store.where('Outages', (o) => !o.EndedAt && o.OutageKind === 'Internet').length ? 0 : 1] }, room('room-garage', { help: 'Only for "Bad in one room".' })], run: wrong },
+    { key: 'slow', basic: true, resultFirst: true, name: 'Why is it slow?', icon: 'gauge', about: 'From the street to the room: finds which part is slow, then the steps for it.', features: ['L03-02'], fields: [{ key: 'where', label: 'Where', type: 'select', options: ['At home, on Wi-Fi', 'By cable', 'Away, on my phone'] }, homeNet, room('room-garage'), line({ help: 'Only for "Away, on my phone".' })], run: slow },
+    { key: 'outage', basic: true, name: 'The internet is out', icon: 'cloud-off', about: 'What to check, who to call and how to use your phone instead. Works with no internet.', features: ['L03-06'], fields: [homeNet, { key: 'what', label: 'Right now', type: 'select', options: ['Working through it', 'It just went down', 'It is back'] }], run: outage },
     { key: 'speed', resultFirst: true, name: 'Speed log', icon: 'chart-column', about: 'Every test by room, beside the plan you pay for.', features: ['L03-03'], fields: [room('room-office'), how, { key: 'down', label: 'Download (Mbps)', type: 'number' }, { key: 'up', label: 'Upload (Mbps)', type: 'number' }, { key: 'ping', label: 'Ping (ms)', type: 'number' }, { key: 'busy', label: 'Was the house busy?', type: 'checkbox' }, change], run: speed },
     { key: 'dead-spots', resultFirst: true, name: 'Dead spots', icon: 'signal-low', about: 'Signal by room, what moving the router did, and where an extender would go.', features: ['L03-13'], fields: [room('room-garage'), { ...how, options: HOW.slice(1) }, { key: 'signal', label: 'Signal, such as -67', type: 'number', help: 'Your phone\'s Wi-Fi details show it, or a Wi-Fi meter app.' }, { key: 'down', label: 'Download (Mbps)', type: 'number' }, change], run: deadSpots },
     { key: 'enough', resultFirst: true, name: 'Is it fast enough for us?', icon: 'users', about: 'Add up what runs at the same time, beside the speed you really get.', features: ['L03-03', 'L03-09'], fields: [{ key: 'tv', label: 'TVs in 4K', type: 'number', default: 2 }, { key: 'hd', label: 'Tablets or phones with video', type: 'number', default: 2 }, { key: 'calls', label: 'Video calls', type: 'number', default: 1 }, { key: 'games', label: 'Online games', type: 'number', default: 1 }, { key: 'cams', label: 'Cameras sending video', type: 'number', default: 1 }], run: enough },
     { key: 'credit', resultFirst: true, name: 'Getting what I pay for', icon: 'receipt', about: 'Your hours down and your real speed, turned into a fair amount and the words to say.', features: ['L03-11'], fields: [{ key: 'want', label: 'Ask for', type: 'select', options: ['A credit', 'A lower price', 'A visit to fix it'] }, { key: 'days', label: 'Look back (days)', type: 'number', default: 90 }], run: credit },
     { key: 'map', name: 'Network map', resultFirst: true, icon: 'waypoints', about: 'From the street to the last sensor. Switch a box off and see what goes dark.', features: ['L03-15'], fields: [{ key: 'off', label: 'What if this stops?', type: 'select', options: ({ store }) => ONMAP(store), default: '' }], run: map },
     { key: 'wired', resultFirst: true, name: 'What plugs in where', icon: 'ethernet-port', about: 'Jack to port to device, and the one old cable that holds a fast line back.', features: ['L03-20'], run: wired },
-    { key: 'who', resultFirst: true, name: 'Who is on my Wi-Fi?', icon: 'scan-search', about: 'Strangers first. Paste the list from your router to check everyone at once.', features: ['L03-12'], fields: [{ key: 'paste', label: 'Paste your router\'s list', type: 'textarea', help: 'One device a line: a name, its address, or both.' }], run: who },
-    { key: 'guest-card', name: 'Guest Wi-Fi card', icon: 'qr-code', about: 'A code guests scan to join. Drawn on this device, and the password is never kept.', features: ['L03-08'], fields: [{ key: 'net', label: 'Network', type: 'row', table: 'Networks', where: [['SSID', 'filled'], ['NetworkType', 'in', ['Guest', 'Home']]], default: byKey('Networks', 'l-net-guest') }, { key: 'pass', label: 'Guest password', type: 'secret', help: 'Typed each time. It is gone when you leave this page.' }], run: guestCard },
+    { key: 'who', basic: true, resultFirst: true, name: 'Who is on my Wi-Fi?', icon: 'scan-search', about: 'Strangers first. Paste the list from your router to check everyone at once.', features: ['L03-12'], fields: [{ key: 'paste', label: 'Paste your router\'s list', type: 'textarea', help: 'One device a line: a name, its address, or both.' }], run: who },
+    { key: 'guest-card', basic: true, name: 'Guest Wi-Fi card', icon: 'qr-code', about: 'A code guests scan to join. Drawn on this device, and the password is never kept.', features: ['L03-08'], fields: [{ key: 'net', label: 'Network', type: 'row', table: 'Networks', where: [['SSID', 'filled'], ['NetworkType', 'in', ['Guest', 'Home']]], default: byKey('Networks', 'l-net-guest') }, { key: 'pass', label: 'Guest password', type: 'secret', help: 'Typed each time. It is gone when you leave this page.' }], run: guestCard },
     { key: 'router-care', resultFirst: true, name: 'Look after the router', icon: 'router', about: 'Five settings that matter, then a five-minute round every three months.', features: ['L03-04'], fields: [{ key: 'box', label: 'Router', type: 'row', table: 'NetworkEquipment', where: [['EquipmentRole', 'has', 'router']], default: byKey('NetworkEquipment', 'l-eq-nar') }], run: routerCare },
     { key: 'kit', resultFirst: true, name: 'Rent the box, or buy one?', icon: 'package', about: 'Every modem, router and switch with its age, and when your own would pay for itself.', features: ['L03-24'], fields: [{ key: 'fee', label: 'Rent each month', type: 'money', help: 'Empty = the fee on your plan.' }, { key: 'price', label: 'Price of your own', type: 'money', default: 100, help: 'A guess to start with. Type a real one.' }], run: kit },
     { key: 'network', resultFirst: true, name: 'One network, everything about it', icon: 'wifi', about: 'Provider, plan, boxes, lock and who is on it.', features: ['L03-01', 'L03-19'], fields: [{ key: 'net', label: 'Network', type: 'row', table: 'Networks', default: byKey('Networks', 'l-net-home') }], run: network },

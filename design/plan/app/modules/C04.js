@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, tally, first, isMine, same, name, age, plain, readCsv, toCsv, clockAt, inYear, agoText, creditOf, genresOf, stars, saidNo, notNow, shelfOf, GONE, OWNED, owned, rating, checked, childIds, familyIds, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { steady, example } from './live-fun.js';
@@ -52,7 +53,7 @@ const mod = steady({
       { name: 'Release dates', fold: true, table: 'WorkReleases', addName: 'a release date', view: 'list', sort: 'ReleaseDate', where: [['WorkID.WorkType', 'in', FILMS], { any: [[['ReleaseDate', 'onOrAfter', '{today}']], [['ReleaseType', 'is', 'Announced']]] }], show: ['ReleaseType', 'Place', 'OrganizationID', 'WasDate', 'Note'], empty: 'No dates saved.' },
       { name: 'People you follow', fold: true, table: 'FollowedCreators', addName: 'a person to follow', view: 'cards', where: [['Role', 'in', ['Director', 'Actor', 'Writer', 'Composer', 'Studio']]], show: ['Role', 'IsFollowing', 'TellAboutNewWork'], add: { Role: 'Director' } },
       { tool: 'people', fold: true }] },
-    { id: 'together', name: 'Together', blocks: [
+    { id: 'together', name: 'Together', for: AtHome.others, why: 'you are the only person here.', blocks: [
       { tool: 'vote' },
       { name: 'Votes', fold: true, table: 'GroupPolls', addName: 'a vote', view: 'list', where: [['PickKind', 'is', 'Watch']], show: ['Status', 'PeopleCount', 'MaxMinutes', 'MaxAgeRating'], add: { PickKind: 'Watch' } },
       { name: 'For each child', fold: true, table: 'ChildApprovals', addName: 'an answer for a child', view: 'list', group: 'PersonID', where: [['WorkID.WorkType', 'in', WATCH]], show: ['WorkID', 'Decision', 'Reason', 'AskAgainDate'] },

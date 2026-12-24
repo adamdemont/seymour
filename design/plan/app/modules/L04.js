@@ -1,5 +1,6 @@
 import { tidyModule } from './short.js';
-import { ALERTS, BREACHES, FIXED, GRANTS, HOLDERS, INCIDENTS, JOBS, MATCHES, NEEDFIX, PEOPLE, PLACES, PRACTICE, SITUATIONS, WHAT, access, aliases, border, breach, brokers, byKey, checkup, clicked, close, current, family, freeze, hacked, importList, leaked, link, monthly, number, privacy, recovery, scam, seymour, twoStep, unlocks, unsafe, urgent, weakest } from './security.js';
+import { SCAM_FIELDS, scam as oneScam } from './everywhere.js';
+import { ALERTS, BREACHES, FIXED, GRANTS, HOLDERS, INCIDENTS, JOBS, MATCHES, NEEDFIX, PEOPLE, PLACES, PRACTICE, SITUATIONS, WHAT, access, aliases, border, breach, brokers, byKey, checkup, clicked, close, current, family, freeze, hacked, importList, leaked, link, monthly, number, privacy, recovery, seymour, twoStep, unlocks, unsafe, urgent, weakest } from './security.js';
 
 const LIVE = ['Status', 'notin', ['Closed', 'Service shut down']];
 const account = (k, o = {}) => ({ key: 'acc', label: 'Account', type: 'row', table: 'OnlineAccounts', where: [LIVE], sort: 'Name', ...(k ? { default: byKey('OnlineAccounts', k) } : { optional: true }), ...o });
@@ -15,7 +16,7 @@ const mod = {
     { label: 'Biggest key', kind: 'tool', tool: 'unlocks' },
   ],
   tabs: [
-    { id: 'help', name: 'Scams and trouble', blocks: [
+    { id: 'help', name: 'Scams and trouble', basic: true, blocks: [
       { tool: 'scam' },
       { tool: 'clicked' },
       { tool: 'hacked' },
@@ -23,7 +24,7 @@ const mod = {
       { name: 'Signs to know', table: 'ScamSigns', view: 'list', group: 'Situation', show: ['Weight', 'WhyText', 'WhatToDo', 'SourceName', 'CheckedDate'], add: false },
       { name: 'What happened before', table: 'SecurityIncidents', view: 'timeline', date: 'NoticedAt', show: ['IncidentType', 'PersonID', 'Status', 'FollowUpDate', 'Lesson'], addName: 'an incident', add: { Status: 'Acting now' } },
     ] },
-    { id: 'checkup', name: 'Checkup', blocks: [
+    { id: 'checkup', name: 'Checkup', basic: true, blocks: [
       { tool: 'checkup' },
       { tool: 'monthly' },
       { tool: 'urgent' },
@@ -32,7 +33,7 @@ const mod = {
       { name: 'What to do', table: 'BreachMatches', view: 'board', group: 'Status', where: [['DataBreachID.IsSensitive', 'isnt', 1]], show: ['OnlineAccountID', 'PersonID', 'MatchedOn', 'ActByDate', 'SignUpByDate'], add: false },
       { name: 'Breaches on file', note: 'Ones about a private matter are left out here.', table: 'DataBreaches', view: 'list', sort: 'ListedDate down', where: [['IsSensitive', 'isnt', 1]], show: ['BreachDate', 'TakenText', 'PeopleAffected', 'SourceName'], addName: 'a breach' },
     ] },
-    { id: 'accounts', name: 'Accounts', note: "Names, emails and how you sign in. Passwords belong in your password manager.", blocks: [
+    { id: 'accounts', name: 'Accounts', basic: true, note: "Names, emails and how you sign in. Passwords belong in your password manager.", blocks: [
       { tool: 'weakest' },
       { tool: 'unlocks' },
       { name: 'Every account', table: 'OnlineAccounts', view: 'list', group: 'Importance', where: [LIVE], show: ['AccountKind', 'OwnerPersonID', 'PersonEmailID', 'MFAEnabled', 'IsRecoverySet', 'PasswordReuse'], addName: 'an account', add: { Status: 'Active' } },
@@ -79,11 +80,11 @@ const mod = {
     EmailAliases: [{ label: 'Switch it off', icon: 'power', if: [['Status', 'isnt', 'Off']], done: 'Switch it off at your mail service too.', do: [{ change: 'row', set: { Status: 'Off' } }] }],
   },
   tools: [
-    { key: 'clicked', name: 'I clicked it', icon: 'siren', about: 'What to do in the next ten minutes, who to call, and reminders for later.', features: ['L04-05'], fields: [pick('inc', 'Which time', INCIDENTS, { default: 'new' }), { key: 'what', label: 'What happened', type: 'select', options: WHAT, buttons: true, default: 'Clicked a link' }, account(null, { label: 'Which account, if any' })], run: clicked },
-    { key: 'scam', name: 'Is this a scam?', icon: 'message-circle-warning', about: 'Paste a text, an email or what the caller said. It is read on this device only.', features: ['L04-04'], fields: [{ key: 't', label: 'What it says', type: 'textarea', default: "This is your bank's fraud department. Your account will be suspended. Buy gift cards right now and read me the numbers. Don't tell your family." }, { key: 'who', label: 'Who they say they are', type: 'row', table: 'Organizations', optional: true, default: byKey('Organizations', 'org-bedford') }, pick('about', 'It is about', SITUATIONS, { default: 'Any' }), { key: 'how', label: 'It came by', type: 'select', options: ['Text', 'Call', 'Email', 'Social media', 'Letter'] }], run: scam },
+    { key: 'clicked', basic: true, name: 'I clicked it', icon: 'siren', about: 'What to do in the next ten minutes, who to call, and reminders for later.', features: ['L04-05'], fields: [pick('inc', 'Which time', INCIDENTS, { default: 'new' }), { key: 'what', label: 'What happened', type: 'select', options: WHAT, buttons: true, default: 'Clicked a link' }, account(null, { label: 'Which account, if any' })], run: clicked },
+    { key: 'scam', basic: true, name: 'Is this a scam?', icon: 'message-circle-warning', about: 'For any call, text, email, offer, job or letter that wants money or details. It is read on this device only.', features: ['L04-04'], fields: SCAM_FIELDS(byKey('Organizations', 'org-bedford')), run: oneScam },
     { key: 'link', name: 'Is this link safe?', icon: 'link', about: 'Reads the address without opening it: where it really goes, and who it is copying.', features: ['L04-18'], fields: [{ key: 't', label: 'Link or email address', type: 'text', default: 'https://memex.example.com@rnemex-login.example.net/verify' }], run: link },
-    { key: 'hacked', name: 'Someone got into my account', icon: 'user-x', about: 'The order that works: email first, then sign everyone out, then the rest.', features: ['L04-09'], fields: [account('l-acc-memex')], run: hacked },
-    { key: 'checkup', resultFirst: true, name: 'Safety checkup', icon: 'list-checks', about: 'Ten steps, biggest payoff first. Your records tick the ones you have done.', features: ['L04-01'], fields: [], run: checkup },
+    { key: 'hacked', basic: true, name: 'Someone got into my account', icon: 'user-x', about: 'The order that works: email first, then sign everyone out, then the rest.', features: ['L04-09'], fields: [account('l-acc-memex')], run: hacked },
+    { key: 'checkup', basic: true, resultFirst: true, name: 'Safety checkup', icon: 'list-checks', about: 'Ten steps, biggest payoff first. Your records tick the ones you have done.', features: ['L04-01'], fields: [], run: checkup },
     { key: 'monthly', resultFirst: true, name: 'Monthly five-minute check', icon: 'calendar-check', about: 'Five one-minute jobs. Things that are due come first, and the rest change each month.', features: ['L04-27'], fields: [pick('n', 'I did', JOBS, { default: 1 })], run: monthly },
     { key: 'urgent', resultFirst: true, name: 'Update these first', icon: 'triangle-alert', about: 'Your things with a known flaw, the ones under attack on top.', features: ['L04-20'], fields: [pick('m', 'I updated', NEEDFIX, { default: '' })], run: urgent },
     { key: 'weakest', resultFirst: true, name: 'Which account do I fix first?', icon: 'shield-alert', about: 'Weak spots weighed by how much each account matters.', features: ['L04-02'], fields: [pick('who', 'Whose', (s) => [{ value: '', label: 'Everyone' }, ...PEOPLE(s)], { default: '' }), account(null, { key: 'pick', label: 'I fixed' }), { key: 'fixed', label: 'What is better now', type: 'select', options: FIXED }], run: weakest },
@@ -92,7 +93,7 @@ const mod = {
     { key: 'two-step', resultFirst: true, name: 'Add a second step or passkey', icon: 'fingerprint', about: 'The best kind each account offers, and how to set it up.', features: ['L04-07'], fields: [account('l-acc-mommail'), { key: 'did', label: 'I turned it on', type: 'checkbox' }], run: twoStep },
     { key: 'leaked', name: 'Has this password leaked?', icon: 'scan-eye', about: 'Scrambled on this device. Never saved, never sent.', features: ['L04-08'], fields: [{ key: 'pw', label: 'Password to test', type: 'secret', help: 'Hidden as you type. Press the eye to see it.' }, account(null, { label: 'Where you use it' })], run: leaked },
     { key: 'breach', resultFirst: true, name: 'What a breach means for us', icon: 'database', about: 'What was taken, who is on it, what to change and what is free.', features: ['L04-03'], fields: [pick('b', 'Breach', BREACHES, { default: byKey('DataBreaches', 'l-breach-rekall') }), pick('done', 'I handled', MATCHES, { default: '' })], run: breach },
-    { key: 'freeze', resultFirst: true, name: 'Freeze my identity', icon: 'snowflake', about: 'Credit, bank, phone, tax and deed locks, one checklist a person. Children too.', features: ['L04-06'], fields: [pick('who', 'Who', PEOPLE), pick('p', 'Update', PLACES, { default: '' }), { key: 'st', label: 'It is now', type: 'select', options: ['On', 'Asked', 'Lifted', 'Not for me'] }, { key: 'till', label: 'Lifted until', type: 'date' }], run: freeze },
+    { key: 'freeze', basic: true, resultFirst: true, name: 'Freeze my identity', icon: 'snowflake', about: 'Credit, bank, phone, tax and deed locks, one checklist a person. Children too.', features: ['L04-06'], fields: [pick('who', 'Who', PEOPLE), pick('p', 'Update', PLACES, { default: '' }), { key: 'st', label: 'It is now', type: 'select', options: ['On', 'Asked', 'Lifted', 'Not for me'] }, { key: 'till', label: 'Lifted until', type: 'date' }], run: freeze },
     { key: 'number', resultFirst: true, name: 'Lock my phone number', icon: 'smartphone', about: 'Stops someone from moving your number and getting your codes.', features: ['L04-11'], fields: [{ key: 'line', label: 'Phone line', type: 'row', table: 'PhoneLines', where: [['Status', 'is', 'Active']], default: byKey('PhoneLines', 'l-line-morgan') }, { key: 'now', label: 'Right now', type: 'select', options: ['It works', 'It has no service'] }], run: number },
     { key: 'recovery', resultFirst: true, name: 'Keys and codes: where are they?', icon: 'map-pin', about: 'Where each one is and what it opens. Never what it says.', features: ['L04-17'], fields: [{ key: 'item', label: 'I looked at', type: 'row', table: 'RecoveryItems', optional: true }, { key: 'left', label: 'Codes left', type: 'number' }], run: recovery },
     { key: 'access', resultFirst: true, name: 'Who can get in?', icon: 'users', about: 'People and apps, by what they reach, and the right order when someone leaves.', features: ['L04-21'], fields: [pick('who', 'Who', HOLDERS, { default: '' }), { key: 'leaving', label: 'They are leaving', type: 'checkbox' }, pick('g', 'Update', GRANTS, { default: '' }), { key: 'keep', label: 'Keep it instead', type: 'checkbox' }], run: access },

@@ -17,7 +17,7 @@ export default startWith({
     { label: 'Overdue checkups', kind: 'count', table: 'PreventiveCare', where: [['PetID', 'empty'], ['Status', 'is', 'Due'], ['NextDueDate', 'onOrBefore', '{today}']], note: 'for the whole family' },
   ],
   tabs: [
-    { id: 'medicines', name: 'Medicines', blocks: [
+    { id: 'medicines', name: 'Medicines', basic: true, blocks: [
       { tool: 'todays-doses' },
       { tool: 'refills' },
       { tool: 'can-i-take-another' },
@@ -30,7 +30,7 @@ export default startWith({
       { name: 'Refills and pickups', table: 'MedicationFills', view: 'board', group: 'FillStatus', show: ['PersonMedicationID.PersonID', 'FilledDate', 'PickUpByDate', 'RefillsLeft', 'PricePaid'], addName: 'fill' },
       { name: 'What changed, and why', table: 'MedicationChanges', view: 'timeline', date: 'ChangeDate', show: ['ChangeType', 'FromText', 'ToText', 'Reason', 'FeltAfterText'], addName: 'change' },
     ] },
-    { id: 'visits', name: 'Visits', blocks: [
+    { id: 'visits', name: 'Visits', basic: true, blocks: [
       { tool: 'before-visit' },
       { tool: 'questions-to-ask' },
       { tool: 'after-visit' },
@@ -40,7 +40,7 @@ export default startWith({
       { name: 'Care team', table: 'PatientDoctors', view: 'cards', sort: 'PersonID', where: [['PetID', 'empty'], ['Status', 'in', ['Current', 'Considering', 'Waiting list']]], show: ['PersonID', 'CareRole', 'Status', 'TreatsText', 'CostPerSession'], addName: 'clinician' },
       { name: 'Past visits', table: 'Appointments', view: 'list', sort: 'CreatedAt down', where: [['PetID', 'empty'], ['Status', 'is', 'Completed']], show: ['PersonID', 'CalendarEventID', 'WhatTheySaid'], add: false },
     ] },
-    { id: 'help', name: 'Get help now', blocks: [
+    { id: 'help', name: 'Get help now', basic: true, blocks: [
       { tool: 'first-aid' },
       { tool: 'find-care' },
       { tool: 'emergency-card' },
@@ -58,7 +58,7 @@ export default startWith({
       { name: 'Test results', table: 'HealthMeasurements', view: 'table', sort: 'MeasuredAt down', where: [['MeasurementType', 'is', 'Lab value'], ['PetID', 'empty']], show: ['PersonID', 'LabTestID', 'Value', 'Unit', 'ReferenceLow', 'ReferenceHigh', 'LabFlag', 'MeasuredAt'], add: { MeasurementType: 'Lab value' }, addName: 'result' },
       { name: 'Symptoms, newest first', table: 'SymptomLog', view: 'timeline', date: 'StartedAt', where: [['PetID', 'empty']], show: ['PersonID', 'Severity', 'ImpactLevel', 'WhatHelped', 'Notes'], addName: 'symptom' },
     ] },
-    { id: 'prevention', name: 'Checkups and shots', blocks: [
+    { id: 'prevention', name: 'Checkups and shots', basic: true, blocks: [
       { tool: 'whats-due' },
       { name: 'On the list', table: 'PreventiveCare', view: 'list', group: 'PersonID', sort: 'NextDueDate', where: [['PetID', 'empty']], show: ['Status', 'LastDoneDate', 'NextDueDate', 'DecisionText'], addName: 'checkup' },
       { tool: 'shot-record' },

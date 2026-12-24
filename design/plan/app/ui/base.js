@@ -5,6 +5,8 @@ import { isPlaceKey, placeName } from '../core/places.js';
 import { fieldLabel, moneyColumn, abroad, plainText } from '../core/registry.js';
 import { tableName, oneOf, aOne } from '../core/names.js';
 import { scoreCover } from '../core/spoilers.js';
+import { tabsKey } from '../core/tabs.js';
+import { together, unitLabel } from '../core/units.js';
 export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 
 /** Everything the screens share. main.js fills it in. */
@@ -53,13 +55,15 @@ const unitOf = (t, c) => {
   if (col && /^(DECIMAL|REAL|INTEGER)/.test(col.type) && !col.references && !/^Is|Year/.test(c)) for (const [re, u, word] of UNITS) if (re.test(c)) { const cut = word ? l.replace(new RegExp(`(?:,? ?\\((?:in )?${word}\\)|,? (?:in )?${word})$`, 'i'), '') : l; if (!word || cut === l ? !(u === 'miles' && /\bmiles?\b/i.test(l)) && !(word && new RegExp(`\\b${word}\\b`, 'i').test(l)) : cut.length > 2 && !/\b(how many|max|min|most|least|over|above|left|right|top|rain|snow|ice|hail|the|of|in|per)$/i.test(cut)) { unit = u; l = cut; } else if (cut !== l && /\b(max|min|most|least|over|above|left|right|top)$/i.test(cut)) unit = null; break; }
   const out = { unit, label: l }; unitMemo.set(k, out); return out;
 };
-export const shown = (t, c) => unitOf(t, c).label;
+export const shown = (t, c) => unitLabel(t, c, unitOf(t, c).label);
+/** A field's value with everything that belongs to it: "3 lb", "page 188", "$20 to $22 an hour". */
+export const fact = (t, col, row) => { const s = text(t, col, row); if (s === '' || scoreCover(app.store, t.name, col, row)) return s; return together(t, col, row, (c) => (c === col ? s : text(t, c, row))) ?? s; };
 /** Is this a phone-sized window? Lower blocks fold and lists start shorter there. */
 export const isPhone = () => innerWidth < 700;
 /** One line that opens to more. body is a function, so nothing inside is drawn until it is opened; it stays as you left it while Seymour is open. */
-export function Fold({ k, name, count = null, hint = null, open = false, icon = null, body }) {
+export function Fold({ k, name, count = null, hint = null, open = false, icon = null, side = null, body }) {
   const [on, set] = useState(app.ui.folds?.[k] ?? open);
-  return html`<section class=${`fold ${on ? 'on' : ''}`}><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button>${on && html`<div class="foldin">${body()}</div>`}</section>`;
+  return html`<section class=${`fold ${on ? 'on' : ''}`}><div class="foldh"><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button>${!on && side}</div>${on && html`<div class="foldin">${body()}</div>`}</section>`;
 }
 
 export const isMoney = moneyColumn;
@@ -116,7 +120,7 @@ export const veiled = (x, code = null) => { if (!app.ui.privacy || x === null ||
 export const Veil = ({ x, code }) => html`<${Blur} on=${veiled(x, code)}>${typeof x === 'string' ? plainText(x) : x}<//>`;
 /** A field's value on screen: links go to the record, web addresses open, private ones are covered. */
 export function Val({ t, col, row, plain = false }) {
-  const c = t.byName.get(col); const s = text(t, col, row); if (s === '') return html`<span class="none">Not set</span>`;
+  const c = t.byName.get(col); const s = fact(t, col, row); if (s === '') return html`<span class="none">Not set</span>`;
   let inner = s;
   if (!plain) {
     if (c?.references) inner = html`<${A} to=${link.row(c.references, { ID: row[col] })}>${s}<//>`;
@@ -183,4 +187,9 @@ export function saveSetting(k, v, l = k) { const s = app.store; const r = s.one(
 /** Saves a row without a line in the history: opens, switches, layout. */
 export function quietSave(table, find, set) { const s = app.store; const rec = s.recording; s.recording = false; try { const r = s.one(table, find); return s.save(table, r ? set : { ...find, ...set }, { id: r?.ID ?? null }); } finally { s.recording = rec; redraw(); } }
 export const modSet = (code, set) => quietSave('ModuleSettings', { ModuleCode: code }, set);
+/** Your own choice of pages for one module. It stays on this device with the other settings. */
+export const saveTabs = (code, x) => saveSetting(tabsKey(code), JSON.stringify(x), `Pages of ${modName(code)}`);
+/** Simple or Everything: one switch, the same wherever it shows. */
+export const setSimple = (on) => { saveSetting('simple', on ? '1' : '0', 'Simple or Everything'); app.restyle?.(); toast(on ? 'Simple: the few most useful pages and tools in each module.' : 'Everything is showing.'); };
+export const SimplePick = () => html`<${Seg} name="How much to show" value=${setting('simple', '0')} onChange=${(v) => setSimple(v === '1')} options=${[{ value: '1', label: 'Simple', icon: 'feather' }, { value: '0', label: 'Everything', icon: 'layout-grid' }]} />`;
 export const mark = (table, key, set) => quietSave('RecordMarks', { EntityType: table, EntityKey: key }, set);

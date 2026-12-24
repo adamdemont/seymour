@@ -1,4 +1,5 @@
 // Sleep: the diary, tonight, what helps, children, breathing and the machine, the bedroom, new hours and the clinic page.
+import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
 import { SLEEP } from './sleep.js';
 import { SLEEPING } from './sleeping.js';
@@ -41,7 +42,7 @@ export default startWith({
       { tool: 'sleep-window' },
       { name: 'Sleep window, week by week', table: 'SleepProgramWeeks', view: 'table', sort: 'StartDate', show: ['StartDate', 'WindowBedText', 'WindowWakeText', 'AverageHoursSlept', 'SleepPercent'], addName: 'week', note: 'The program from last summer. More under Tools: bring in nights from a device.' },
     ] },
-    { id: 'house', name: 'Kids and house', blocks: [
+    { id: 'house', name: 'Kids and house', for: AtHome.others, why: 'you are the only person here.', blocks: [
       { tool: 'household' },
       { tool: 'child-sleep' },
       { name: 'Everyone\'s hours', table: 'SleepSchedules', view: 'list', sort: 'PersonID', where: [['IsActive', 'isnt', 0]], show: ['PersonID', 'BedTimeText', 'WakeTimeText', 'DaysText', 'GoalHours', 'NightModeOn'], addName: 'schedule' },

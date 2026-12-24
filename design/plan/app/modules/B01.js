@@ -1,4 +1,5 @@
 // Schools: children's school days, forms and fees, applying, paying for it, degree progress and support plans.
+import * as AtHome from '../core/household.js';
 import { tidyModule } from './short.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { letterFor } from '../core/letters.js';
@@ -201,7 +202,7 @@ const mod = {
     { label: 'School bills to pay', kind: 'tool', tool: 'school-bills', note: 'what is left, after anything paid so far' },
   ],
   tabs: [
-    { id: 'kids', name: 'Children', blocks: [
+    { id: 'kids', name: 'Children', basic: true, for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { tool: 'school-day' },
       { name: 'Report cards', table: 'ReportCardGrades', view: 'table', group: 'PersonEducationID', sort: 'PostedDate down', show: ['GradeText', 'Percent', 'CommentText'] },
       { name: 'Days missed', table: 'Attendance', view: 'timeline', date: 'SessionDate', where: [['Status', 'isnt', 'Present']], show: ['Status', 'Reason', 'ExcusedAs', 'WorkToMakeUp'], note: 'Late days, half days and why.' },
@@ -211,7 +212,7 @@ const mod = {
       { tool: 'new-year' },
       { name: 'Written down when it happened', table: 'IncidentReports', view: 'timeline', date: 'HappenedAt', where: [['PersonEducationID', 'filled']], show: ['LocationText', 'ReportedToText', 'ResponseText'], add: { IncidentType: 'School' } },
     ] },
-    { id: 'student', name: 'For a student', blocks: [
+    { id: 'student', name: 'For a student', basic: true, blocks: [
       { tool: 'my-school' },
       { tool: 'degree-progress' },
       { name: 'Grades and standing, term by term', table: 'TermRecords', view: 'table', group: 'PersonEducationID', sort: 'AsOfDate down', show: ['TermGPA', 'GPA', 'AllCreditsEarned', 'Standing', 'AidStanding'] },
@@ -219,7 +220,7 @@ const mod = {
       { name: 'Credit from elsewhere', table: 'CreditTransfers', view: 'list', group: 'Status', show: ['PersonEducationID', 'CreditsHoped', 'CreditsGranted', 'ProofNeeded', 'SavedAmount'] },
       { name: 'Same class, other school', table: 'CourseMatches', view: 'table', show: ['MatchingCourseID', 'CreditsCounted', 'SureHow', 'MinimumGrade'] },
     ] },
-    { id: 'forms', name: 'Forms, dates and contacts', blocks: [
+    { id: 'forms', name: 'Forms, dates and contacts', basic: true, blocks: [
       { name: 'Papers the school wants', table: 'SchoolForms', view: 'list', sort: 'DueDate', where: [['Status', 'in', OPEN_FORM]], show: ['PersonEducationID', 'Status', 'NeedsSignatureFrom', 'FormType'], empty: 'Nothing to sign.' },
       { name: 'To pay', table: 'SchoolFees', view: 'list', sort: 'DueDate', where: [['Status', 'in', ['Due', 'Partly paid', 'Disputed']]], show: ['PersonEducationID', 'Amount', 'AmountPaid', 'Status'] },
       { name: 'Supply list', table: 'ListItems', view: 'checklist', done: 'IsChecked', where: [['ListID.EntityType', 'in', ['PersonEducation', 'SchoolYears']]], show: ['Quantity', 'ListID'], add: false, note: 'This is an ordinary shopping list, so it also shows in Shopping.' },
@@ -246,7 +247,7 @@ const mod = {
       { name: 'Student loans', table: 'StudentLoanDetails', view: 'cards', show: ['SchoolOrganizationID', 'RepaymentPlan', 'ForgivenessProgram', 'PaymentsCounted', 'RecertifyByDate'], add: false, note: 'The loan itself lives in Credit, so nothing is typed twice.' },
       { name: 'Aid limits, rates and dates', table: 'StudentAidRules', view: 'table', group: 'RuleKind', sort: 'AidYear down', show: ['AidYear', 'StudentLevel', 'StudentStatus', 'Amount', 'Percent', 'RuleDate', 'CheckedDate'], add: false },
     ] },
-    { id: 'support', name: 'Support plans', blocks: [
+    { id: 'support', name: 'Support plans', for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { name: 'Plans', table: 'SupportPlans', view: 'cards', show: ['PersonEducationID', 'Status', 'CaseManagerPersonID', 'AnnualReviewDate', 'EligibilityText'] },
       { name: 'What was promised', table: 'SupportPlanServices', view: 'list', sort: 'SortOrder', show: ['ServiceKind', 'MinutesPromised', 'TimesPromised', 'PromisedPer', 'HappeningAsPlanned'] },
       { tool: 'service-gap' },
@@ -308,9 +309,9 @@ const mod = {
     ],
   },
   tools: [
-    { key: 'my-school', name: 'My classes and what is due', resultFirst: true, icon: 'graduation-cap', about: 'For a student: what is missing, what is due, every grade now, and a note to the teacher.', features: ['B01-17', 'B01-15'], fields: mySchoolFields, run: mySchool },
+    { key: 'my-school', basic: true, name: 'My classes and what is due', resultFirst: true, icon: 'graduation-cap', about: 'For a student: what is missing, what is due, every grade now, and a note to the teacher.', features: ['B01-17', 'B01-15'], fields: mySchoolFields, run: mySchool },
     { key: 'homeschool', name: 'Homeschool days and hours', icon: 'house', about: 'Log what you taught, count days and hours by subject, see your state\'s rule and print the record.', features: ['B01-17'], fields: homeschoolFields, run: homeschool },
-    { key: 'school-day', name: 'One child, one page', resultFirst: true, icon: 'backpack', about: 'Teacher, classes, bus, lunch money, papers, homework and missed days for one child.', features: ['B01-17', 'B01-05'],
+    { key: 'school-day', basic: true, name: 'One child, one page', resultFirst: true, icon: 'backpack', about: 'Teacher, classes, bus, lunch money, papers, homework and missed days for one child.', features: ['B01-17', 'B01-05'],
       fields: [childPick(), { key: 'day', label: 'Day', type: 'date', default: ({ today }) => today }],
       run(v, { store, today }) {
         const e = store.get('PersonEducation', v.child); if (!e) return { headline: store.all('PersonEducation').length ? 'Pick a child to see the school day.' : 'Start a school year for your child', steps: store.all('PersonEducation').length ? undefined : ['Press "Start a school year" under Tools: the child, the school and the grade.', 'Teaching at home? Open Schools and homeschool and log the first day.', 'Are you the student? Open For a student.'] };
@@ -337,7 +338,7 @@ const mod = {
           steps: [...forms.map((f) => `${f.Status === 'Sent back' ? 'Fix' : f.Status === 'Signed' ? 'Send back' : 'Sign'} "${f.Name}"${f.DueDate ? `, ${dueOn(f.DueDate, today)}` : ''}`), ...fees.map((f) => `Pay ${usd(left0(f), true)} for ${f.Name}${f.DueDate ? `, ${dueOn(f.DueDate, today)}` : ''}`), ...work.slice(0, 4).map((a) => `Homework: ${a.Title}${a.DueAt ? `, ${dueOn(asDay(a.DueAt), today)}` : ''}`), ...ask.map((n) => `Ask the school: ${n.Content}`)],
           links: list(low && y.LunchPayURL && { label: 'Add lunch money', url: y.LunchPayURL }, d?.ClosingsURL && { label: 'School closings page', url: d.ClosingsURL }) };
       } },
-    { key: 'days-off', name: 'Days off and who is home', icon: 'calendar-off', about: 'Reads the school calendar and finds the days off when a grown-up is working.', features: ['B01-05'],
+    { key: 'days-off', basic: true, name: 'Days off and who is home', icon: 'calendar-off', about: 'Reads the school calendar and finds the days off when a grown-up is working.', features: ['B01-05'],
       fields: [{ key: 'school', label: 'School', type: 'row', table: 'SchoolDetails', where: [['CalendarID', 'filled']] }, { key: 'text', label: 'Paste the school calendar', type: 'textarea', optional: true, help: 'Open the calendar file (.ics) and paste it here, or type one day a line, such as 2027-02-15 No school. Leave it empty to look at what is already saved.' }],
       run(v, { store, today }) {
         const d = store.get('SchoolDetails', v.school); if (!d?.CalendarID) return { headline: 'Pick the school whose calendar you want.' };
@@ -384,7 +385,7 @@ const mod = {
         return { headline: `${usd(sum(lines, (l) => l.Signed), true)} since ${nice(from, { short: true })}`, lines: list(group((l) => { const e = owner.get(`${l.EntityType}|${l.EntityKey}`); return e ? `${first(store, e.PersonID)}, ${org(store, e.OrganizationID)}` : 'Other'; }).map(([label, n]) => ({ label, value: usd(n, true) })), back && { label: 'Came back as refunds', value: usd(back, true), note: 'Already taken off the total.' }, due.length && { label: 'Still to pay', value: usd(sum(due, left0), true), note: due.map((f) => f.Name).join(', ') }, aided.length && { label: 'Aid paid the school first', value: usd(sum(aided, (f) => f.AidAmount), true), note: `${aided.map((f) => f.Name).join(', ')}. You never paid this part, so it is not in the total.` }, shares.map((r) => ({ label: `${first(store, r.PersonID)}'s share`, value: usd(r.ShareAmount, true), note: store.titleByKey('SchoolFees', r.EntityKey) ?? undefined }))),
           chart: lines.length ? { kind: 'bar', money: true, items: group(kind).filter((x) => x[1] > 0).map(([label, value]) => ({ label, value: Math.round(value * 100) / 100 })) } : undefined, steps: due.some((f) => !f.IsWaiverAsked) ? ['Ask about a waiver before you pay. Many schools drop fees for families who ask.'] : undefined, links: [{ label: 'IRS: education credits', url: 'https://www.irs.gov/credits-deductions/individuals/education-credits-aotc-llc' }] };
       } },
-    { key: 'form-packet', name: 'Fill in a school form', icon: 'clipboard-pen', about: 'Shots, allergies, medicines and contacts, pulled together to copy onto any school form.', features: ['B01-25'],
+    { key: 'form-packet', basic: true, name: 'Fill in a school form', icon: 'clipboard-pen', about: 'Shots, allergies, medicines and contacts, pulled together to copy onto any school form.', features: ['B01-25'],
       fields: [{ key: 'form', label: 'Form', type: 'row', table: 'SchoolForms', where: [['Status', 'in', OPEN_FORM]], sort: 'DueDate' }],
       run(v, { store, today }) {
         const f = store.get('SchoolForms', v.form); if (!f) return { headline: 'Pick the form the school sent home.' };
@@ -395,7 +396,7 @@ const mod = {
         return { headline: `${f.Name}${f.DueDate ? `, ${dueOn(f.DueDate, today)}` : ''}`, warn: grave.length ? `${first(store, p.ID)} has a life-threatening allergy: ${grave.map((a) => a.Name).join(', ')}. The school needs the emergency plan too.` : undefined, lines: list({ label: 'Who signs', value: f.NeedsSignatureFrom ?? 'Not said' }, { label: 'Where it stands', value: f.Status, note: f.Notes ?? undefined }, med && { label: 'Medicine this form is for', value: T('PersonMedications', med), note: med.ReasonText ?? undefined }, { label: 'Filled in from your records', value: names(true).join(', ') || 'Nothing yet' }, names(false).length && { label: 'Still blank', value: names(false).join(', '), note: 'Add these in Medical or Family and they fill in here.' }, old.map((x) => ({ label: `${x.Name} runs out`, value: nice(x.ExpirationDate) }))), text,
           save: { label: 'Keep this filled-in copy', rows: [{ table: 'SentDocuments', set: { Name: `${f.Name}, filled in`, EntityType: 'SchoolForms', EntityKey: f.Key, FinalText: text, Status: 'Ready' } }, ...(['Signed', 'Filled in'].includes(f.Status) ? [] : [{ table: 'SchoolForms', id: f.ID, set: { Status: 'Filled in' } }])] } };
       } },
-    { key: 'contact-sheet', name: 'School contact sheet', icon: 'contact', about: 'One page for the refrigerator: who to call, for what, and how they like to be reached.', features: ['B01-24'],
+    { key: 'contact-sheet', basic: true, name: 'School contact sheet', icon: 'contact', about: 'One page for the refrigerator: who to call, for what, and how they like to be reached.', features: ['B01-24'],
       fields: [{ key: 'school', label: 'School', type: 'row', table: 'SchoolDetails', where: [['AbsencePhone', 'filled']] }],
       run(v, { store }) {
         const d = store.get('SchoolDetails', v.school); if (!d) return { headline: 'Pick a school.' }; const o = store.get('Organizations', d.OrganizationID); const nm = (c) => (c.PersonID ? store.title('People', store.get('People', c.PersonID)) : c.NameText ?? ''); const reach = (c) => [c.Phone && `${c.Phone}${c.Extension ? ` ext. ${c.Extension}` : ''}`, c.Email, c.AppName].filter(Boolean).join(', ');

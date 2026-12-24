@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { steady, example, dotMap } from './live-fun.js';
 import { byTab, owned, and, by, cap, familyIds, mins, pl, plain, r1, readCsv, setting, sum, tally } from './entertainment.js';
@@ -112,7 +113,7 @@ export default byTab(steady({
       { tool: 'coming' },
       { name: 'Episodes on the way', fold: true, table: 'TVEpisodeDetails', view: 'timeline', date: 'AirsAt', where: [['AirsAt', 'within', [0, 60]]], show: ['EpisodeKind'], add: false },
     ] },
-    { id: 'together', name: 'Watching together', blocks: [
+    { id: 'together', name: 'Watching together', for: AtHome.others, why: 'you are the only person here.', blocks: [
       { tool: 'together' },
       { name: 'Shows we share', table: 'PersonWorks', view: 'cards', where: [['PeopleGroupID', 'filled'], ['WorkID.WorkType', 'is', 'TV Series']], show: ['PeopleGroupID', 'ProgressWorkID', 'PromiseText', 'NextWatchDate'], add: { Status: 'In progress' }, addName: 'a show we share' },
       { tool: 'party', fold: true },
@@ -137,7 +138,7 @@ export default byTab(steady({
       { name: 'Pauses and returns', fold: true, table: 'ServicePauses', view: 'list', group: 'Status', sort: 'ActOnDate down', show: ['Decision', 'ActOnDate', 'ReturnDate', 'CameBackDate', 'MonthlyCost', 'ReturnForWorkID'], addName: 'a service change' },
       { name: 'My place in each show', fold: true, table: 'ServicePauseWorks', view: 'list', group: 'ServicePauseID', show: ['ProgressWorkID', 'EpisodesLeft', 'MinutesLeft', 'PeopleGroupID', 'ReturnedAt'], addName: 'a saved place' },
     ] },
-    { id: 'kids', name: 'Kids', blocks: [
+    { id: 'kids', name: 'Kids', for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { tool: 'kids' },
       { name: 'What each child may watch', table: 'ChildApprovals', view: 'cards', group: 'Decision', where: [['WorkID.WorkType', 'in', TV]], show: ['Reason', 'LimitText', 'AskAgainDate'], addName: 'a TV answer' },
       { name: 'Episode limits', table: 'HouseholdAgreementRules', view: 'list', where: [['LimitUnit', 'is', 'episodes a day']], show: ['AppliesToPersonID', 'LimitNumber', 'DayKind'], add: { Topic: 'Screens', LimitUnit: 'episodes a day', ScreenKind: 'TV and film' }, addName: 'a daily limit' },

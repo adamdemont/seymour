@@ -249,6 +249,19 @@ export function snooze(store, l, days) {
   const until = new Date(`${addTo(today(), days, 'day')}T07:00:00`).getTime(); const r = l.table === 'RecordReminders' ? store.byKey('RecordReminders', l.key) : l.reminders[0] && store.get('RecordReminders', l.reminders[0].ID);
   return store.group(`Later: ${titleFor(store, l)}`, 'Edit', () => (r ? store.save('RecordReminders', { SnoozedUntil: until, SnoozeCount: (r.SnoozeCount ?? 0) + 1 }, { id: r.ID }) : store.save('RecordReminders', { EntityType: l.table, EntityKey: l.key, DateField: l.field, Label: l.label, MinutesBefore: Math.max(l.lead, 1) * 1440, SnoozedUntil: until, SnoozeCount: 1 })));
 }
+/** Settles many lines as one step, so one Undo takes it all back. how: 'done' (finished, the usual way for each), 'clear' (off the list; the records stay as they are),
+ *  'later' (ask again on that day), 'move' (your own tasks and reminders get the new day; a date someone else set stays, and Seymour asks again that day).
+ *  date: the day for later and move. actionsFor(l): the module's buttons for that record. Gives { n, moved }. */
+export function settleMany(store, list, how, { date = null, actionsFor = () => [] } = {}) {
+  const days = date ? daysBetween(today(), date) : 0; let moved = 0; if (!list.length || (['later', 'move'].includes(how) && !(days > 0))) return { n: 0, moved };
+  store.wide(() => store.group(`${{ done: 'Done', clear: 'Cleared', later: 'Later', move: 'Moved' }[how]}: ${list.length} ${list.length === 1 ? 'reminder' : 'reminders'}`, 'Edit', () => {
+    for (const l of list) {
+      if (!store.byKey(l.table, l.key)) continue;
+      if (how === 'done') { const f = finisher(store, l, actionsFor(l)); if (f) f.run(); else settle(store, l); } else if (how === 'clear') { if (l.table === 'RecordReminders') finishReminder(store, store.byKey(l.table, l.key)); else settle(store, l); for (const m of l.also) if (!['RecordReminders', 'CalendarEvents'].includes(m.table) && !(m.table === l.table && m.key === l.key)) settle(store, m); } else if (how === 'move' && l.table === 'Tasks' && l.field === 'DueDate') { const r = store.byKey('Tasks', l.key); store.save('Tasks', { DueDate: r.DueDate + daysBetween(dayOf('Tasks', r, 'DueDate'), date) * 864e5, PostponedCount: (r.PostponedCount ?? 0) + 1 }, { id: r.ID }); moved++; } else if (how === 'move' && l.table === 'RecordReminders' && l.row.RemindAt) { const r = store.byKey('RecordReminders', l.key); store.save('RecordReminders', { RemindAt: r.RemindAt + daysBetween(toDay(r.RemindAt), date) * 864e5, SnoozedUntil: null }, { id: r.ID }); moved++; } else snooze(store, l, days);
+    }
+  }));
+  return { n: list.length, moved };
+}
 /** The name to show: the record's own, or a better sentence when the table has one. */
 export const titleFor = (store, l) => (l.hush ? 'Reminder' : l.title ?? (l.table === 'RecordReminders' ? l.row.Label : l.table === 'CalendarEvents' && l.row.CoverTitle ? l.row.CoverTitle : store.titleByKey(l.table, l.key) ?? ''));
 

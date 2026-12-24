@@ -1,4 +1,5 @@
 // Learning: courses, grades, study cards, quizzes, study plans, languages, practice and a child's corner.
+import * as AtHome from '../core/household.js';
 import { tidyModule } from './short.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { html } from '../vendor/preact.js';
@@ -153,7 +154,7 @@ const mod = {
       { name: 'Practice sessions', table: 'PracticeSessions', view: 'timeline', date: 'PracticeDate', show: ['PersonID', 'Minutes', 'FocusText', 'TempoReachedBPM', 'NextTimeText'], note: 'The same log Hobbies uses.' },
       { name: 'Class notes', table: 'Notes', view: 'cards', where: [['EntityType', 'in', ['Lessons', 'Courses', 'PersonCourses', 'Classes']]], show: ['NoteDate', 'NoteKind', 'Content'], add: { EntityType: 'PersonCourses' } },
     ] },
-    { id: 'kids', name: "Children's corner", blocks: [
+    { id: 'kids', name: "Children's corner", for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { tool: 'math-facts' },
       { tool: 'reading-sheet' },
       { name: 'Reading for school', table: 'WorkSittings', view: 'timeline', date: 'SatAt', where: [['CountsForSchool', 'is', 1]], show: ['WorkRunID', 'Minutes', 'Feeling', 'RecapText'], add: { CountsForSchool: 1 } },

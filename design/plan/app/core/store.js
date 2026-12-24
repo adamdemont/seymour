@@ -130,9 +130,11 @@ export class Store {
   }
   track(n, old, row) {
     if (!this.recording || QUIET.has(n)) return;
-    const change = { table: n, id: row.ID, old, row: { ...row } };
+    const change = { table: n, id: row.ID, old, row: { ...row }, n: this.seq = (this.seq ?? 0) + 1 };
     if (this.batch) this.batch.changes.push(change); else this.keep({ Label: `${old ? (row.TrashedAt && !old.TrashedAt ? 'Moved to the Trash' : 'Changed') : 'Added'}: ${this.title(n, row)}`, BatchKind: old ? (row.TrashedAt && !old.TrashedAt ? 'Delete' : 'Edit') : 'Edit', changes: [change] });
   }
+  /** Runs one big step. What rules did because of it goes back with the same Undo. */
+  wide(f) { const outer = this.kept; const kept = this.kept = []; let out; try { out = f(); } finally { this.kept = outer; } const id = this.lastBatch; const rest = kept.filter((x) => x !== id); if (kept.includes(id) && rest.length) (this.along ??= new Map()).set(id, rest); return out; }
   /** Runs f as part of the step that was just kept, so one Undo takes back both. */
   more(f) { if (this.batch || !this.recording) return f(); const into = this.lastBatch; const b = this.batch = { changes: [] }; try { return f(); } finally { this.batch = null; if (into && b.changes.length) this.keep(b, into); } }
   keep(b, into = null) {
@@ -144,7 +146,7 @@ export class Store {
       if (!c.old) { this.save('RecordChanges', { ...base, ChangeType: 'Added' }); continue; }
       for (const k of Object.keys(c.row)) if (!['UpdatedAt', 'ID', 'Key'].includes(k) && c.old[k] !== c.row[k]) this.save('RecordChanges', { ...base, ChangeType: k === 'TrashedAt' ? (c.row.TrashedAt ? 'Trashed' : 'Restored') : 'Changed', FieldName: k, OldValue: c.old[k] === null ? null : String(c.old[k]), NewValue: c.row[k] === null ? null : String(c.row[k]) });
     }
-    this.undoable ??= new Map(); if (was) this.undoable.get(into)?.push(...b.changes); else this.undoable.set(batch.ID, b.changes); b.id = batch.ID; this.lastBatch = batch.ID; this.recording = rec;
+    this.undoable ??= new Map(); if (was) this.undoable.get(into)?.push(...b.changes); else this.undoable.set(batch.ID, b.changes); b.id = batch.ID; this.lastBatch = batch.ID; if (this.kept && !was) this.kept.push(batch.ID); this.recording = rec;
   }
   restore(changes) {
     for (const c of [...changes].reverse()) {
@@ -154,7 +156,7 @@ export class Store {
   }
   undo(batchId = this.lastBatch) {
     const b = this.get('ChangeBatches', batchId); const ch = this.undoable?.get(batchId); if (!b || !ch || b.UndoneAt) return false;
-    this.restore(ch); const rec = this.recording; this.recording = false; this.save('ChangeBatches', { UndoneAt: clock.now() }, { id: batchId });
+    const also = (this.along?.get(batchId) ?? []).filter((x) => this.undoable.has(x) && !this.get('ChangeBatches', x)?.UndoneAt); this.restore(also.length ? [ch, ...also.map((x) => this.undoable.get(x))].flat().sort((x, y) => x.n - y.n) : ch); const rec = this.recording; this.recording = false; for (const x of [...also, batchId]) { this.save('ChangeBatches', { UndoneAt: clock.now() }, { id: x }); if (x !== batchId) for (const r of this.where('RuleRuns', { ChangeBatchID: x })) this.save('RuleRuns', { Status: 'Undone' }, { id: r.ID }); }
     for (const r of this.where('Imports', { ChangeBatchID: batchId })) this.save('Imports', { Status: 'Undone' }, { id: r.ID }); for (const r of this.where('RuleRuns', { ChangeBatchID: batchId })) this.save('RuleRuns', { Status: 'Undone' }, { id: r.ID });
     this.recording = rec; this.changed(null); return true;
   }

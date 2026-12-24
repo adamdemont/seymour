@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { fold } from './fold.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { html } from '../ui/base.js';
@@ -132,18 +133,18 @@ const mod = steady({
       { name: 'My scripts', table: 'PersonWorks', view: 'cards', where: [['WorkID.WorkType', 'in', ['Play', 'Musical', 'Script']], ['PersonID', 'me']], show: ['ReadOrSeen', 'Status', 'Rating', 'Review'], add: { Status: 'Want to' }, addName: 'a play' },
       { name: 'Monologues and scenes', fold: true, table: 'Monologues', view: 'list', group: 'Status', show: ['CharacterText', 'PieceKind', 'Tone', 'LengthSeconds', 'LocationText', 'IsOverdone'], addName: 'a piece' },
     ] },
-    { id: 'auditions', name: 'Auditions', blocks: [
+    { id: 'auditions', name: 'Auditions', for: AtHome.performs, why: 'it is for people who make shows.', blocks: [
       { tool: 'audition' },
       { name: 'Every audition', table: 'Auditions', view: 'list', group: 'Status', show: ['PersonID', 'AuditionAt', 'SubmitByDate', 'HearByDate', 'FeedbackText'], addName: 'an audition' },
       { name: 'What I performed', fold: true, table: 'AuditionPieces', view: 'list', group: 'AuditionID', show: ['HowItWent', 'KeyText'], addName: 'an item I did' },
       { tool: 'resume', fold: true },
     ] },
-    { id: 'lines', name: 'Lines', blocks: [
+    { id: 'lines', name: 'Lines', for: AtHome.performs, why: 'it is for people who make shows.', blocks: [
       { tool: 'lines' },
       { name: 'Lines to learn', fold: true, table: 'ScriptLines', view: 'list', group: 'SceneText', sort: 'SortOrder', where: [['IsMine', 'is', 1]], show: ['PersonID', 'Confidence', 'TimesMissed', 'TimesRun', 'BlockingText'], add: { IsMine: 1 }, addName: 'a line to learn' },
       { tool: 'script', fold: true },
     ] },
-    { id: 'rehearsals', name: 'Rehearsals', blocks: [
+    { id: 'rehearsals', name: 'Rehearsals', for: AtHome.performs, why: 'it is for people who make shows.', blocks: [
       { tool: 'rehearse' },
       { name: 'Scenes', fold: true, table: 'ProductionScenes', view: 'list', group: 'TheaterProductionID', sort: 'SortOrder', show: ['Readiness', 'PagesText', 'MinutesLong', 'SettingText'], addName: 'a scene' },
       { name: 'Company', fold: true, table: 'ProductionPeople', view: 'list', group: 'Department', where: [['TheaterProductionID.MyRole', 'filled']], show: ['RoleText', 'CoversRoleText', 'MeasurementsText'], addName: 'a person' },
@@ -151,7 +152,7 @@ const mod = steady({
       { name: 'Answers for each call', fold: true, table: 'ProductionCallPeople', view: 'list', group: 'ProductionCallID', show: ['Reply', 'CallAt', 'ArrivedAt', 'Notes'], addName: 'a call for one person' },
       { tool: 'ran', fold: true },
     ] },
-    { id: 'backstage', name: 'Backstage', blocks: [
+    { id: 'backstage', name: 'Backstage', for: AtHome.performs, why: 'it is for people who make shows.', blocks: [
       { tool: 'cues' },
       { name: 'Cue list', fold: true, table: 'ProductionCues', view: 'table', sort: 'SortOrder', show: ['PageText', 'CueLineText', 'WhatHappens', 'Status'], addName: 'a cue' },
       { tool: 'props' },

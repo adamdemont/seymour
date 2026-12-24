@@ -49,7 +49,7 @@ const stuck = (s, f) => ({ 'Waiting on the prescriber': 'Waiting on the doctor\'
 const DOSE = { Taken: 'Taken', Late: 'Taken late', Skipped: 'Skipped', Missed: 'Missed', Refused: 'Said no', Vomited: 'Threw up after', 'Not sure': 'Not sure if taken', 'Wrong medicine': 'Wrong medicine' };
 
 const TODAY = {
-  key: 'todays-doses', icon: 'pill', resultFirst: true, name: 'Today\'s doses', about: 'What is due, in order, and one tap to log it.', features: ['F05-03', 'F05-24', 'F05-02'],
+  key: 'todays-doses', basic: true, icon: 'pill', resultFirst: true, name: 'Today\'s doses', about: 'What is due, in order, and one tap to log it.', features: ['F05-03', 'F05-24', 'F05-02'],
   fields: [who('Whose', 'p-agatha'),
     { key: 'which', label: 'Log', type: 'select', options: ({ store }) => [{ value: 'next', label: 'The next one' }, { value: 'due', label: 'All due by now' }, ...[...new Map(family(store).flatMap((id) => medsOf(store, id).filter((m) => dailyAmount(store, m))).map((m) => [m.ID, { value: `m${m.ID}`, label: `${medName(store, m)}${m.PersonID ? ` (${name(store, m.PersonID)})` : ''}` }])).values()]] },
     { key: 'how', label: 'How it went', type: 'select', options: ['Taken now', 'Taken on time', 'Skipped', 'Threw up after', 'Not sure'], default: 'Taken now', buttons: true },
@@ -94,7 +94,7 @@ const SPACING = {
 export const kinOf = (s, pm) => s.where('MedicationIngredients', (i) => i.MedicationID === pm.MedicationID && i.IngredientKind !== 'Inactive').map((i) => i.Name.toLowerCase());
 
 const REFILLS = {
-  key: 'refills', icon: 'package-check', name: 'Refill countdown', about: 'Days left of everything, what a refill is stuck on, and who to call.', features: ['F05-04', 'F05-24'],
+  key: 'refills', basic: true, icon: 'package-check', name: 'Refill countdown', about: 'Days left of everything, what a refill is stuck on, and who to call.', features: ['F05-04', 'F05-24'],
   fields: [{ key: 'med', label: 'Work on', type: 'row', table: 'PersonMedications', where: [['Status', 'in', ['Active', 'As needed']], ['PetID', 'empty']], default: ({ store }) => urgent(store)[0]?.pm.ID ?? null }, { key: 'did', label: 'What happened', type: 'select', options: ['Remind me', 'I picked it up', 'I called'], default: 'Remind me' }, { key: 'qty', label: 'How many you got', type: 'number', optional: true, help: 'Leave empty to use the amount on the fill.' }],
   run(v, { store: s, today: day }) {
     const all = urgent(s); const pm = s.get('PersonMedications', v.med); if (!pm) return { headline: 'Pick a medicine to work on', table: table(s, all) };

@@ -1,7 +1,7 @@
 // The shell's core: days that never shift, dates that are one thing, reminders that make sense, and undo that takes it all back.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Store } from '../app/core/store.js'; import { today, addTo, dayOf, fromDay, asDay, noonUTC } from '../app/core/dates.js';
-import { lines, current, forHome, finisher, snooze, sayWhen, titleFor, watchDates, alerts } from '../app/core/reminders.js';
+import { lines, current, forHome, finisher, snooze, settleMany, sayWhen, titleFor, watchDates, alerts } from '../app/core/reminders.js';
 import { repeatDays, eventsBetween } from '../app/core/repeat.js'; import { openDay, closedOn, weekday } from '../app/core/closed.js'; import { fits } from '../app/core/query.js';
 const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url)));
 const day = (n, u = 'day') => addTo(today(), n, u);
@@ -87,4 +87,13 @@ test('what next: only after a 5, from your own lists, and a no is remembered', (
 test('adding someone you already have says so, and two different people stay apart', () => {
   const { s, add } = world(); const p = add('People', { FirstName: 'Robert', LastName: 'Neville', Birthdate: '1970-01-02' }); assert.deepEqual(lookAlikes(s, 'People', { FirstName: 'robert', LastName: 'NEVILLE' }).map((x) => x.ID), [p.ID]); assert.equal(lookAlikes(s, 'People', { FirstName: 'Robert', LastName: 'Neville', Birthdate: '2001-01-02' }).length, 0); assert.equal(lookAlikes(s, 'People', { FirstName: 'Ruth', LastName: 'Neville' }).length, 0); const o = add('Organizations', { Name: 'Acme, Inc.' }); assert.equal(lookAlikes(s, 'Organizations', { Name: 'The Acme Company' })[0].ID, o.ID);
   const q = add('People', { FirstName: 'Robert', LastName: 'Neville' }); notTheSame(s, 'People', q, [p]); notTheSame(s, 'People', p, [q]); assert.equal(s.all('SuggestionMutes').length, 1); assert.equal(s.all('SuggestionMutes')[0].OtherEntityKey, p.Key);
+});
+test('many old reminders are done, cleared, put off or moved together, and one undo brings them all back', () => {
+  const { s, add } = world(); const a = add('Tasks', { Name: 'Call the roofer', DueDate: day(-9) }); const b = add('Tasks', { Name: 'Post the parcel', DueDate: day(-4) }); const c = add('MatterDeadlines', { DueDate: day(-3) });
+  const old = () => lines(s).filter((l) => l.n < 0 && !(l.asleep > Date.now())).map((l) => l.key).sort(); const all = [a, b, c].map((r) => r.Key).sort(); const pick = () => lines(s).filter((l) => l.n < 0); assert.deepEqual(old(), all);
+  settleMany(s, pick(), 'done'); assert.deepEqual(old(), []); assert.equal(s.get('Tasks', a.ID).Status, 'Completed'); s.undo(); assert.deepEqual(old(), all); assert.equal(s.get('Tasks', a.ID).Status, 'Not started');
+  settleMany(s, pick(), 'clear'); assert.deepEqual(old(), []); assert.equal(s.get('Tasks', a.ID).Status, 'Not started'); s.undo(); assert.deepEqual(old(), all);
+  settleMany(s, pick(), 'later', { date: day(7) }); assert.deepEqual(old(), []); assert.equal(dayOf('Tasks', s.get('Tasks', a.ID), 'DueDate'), day(-9)); s.undo(); assert.deepEqual(old(), all);
+  assert.equal(settleMany(s, pick(), 'move', { date: day(5) }).moved, 2); assert.equal(dayOf('Tasks', s.get('Tasks', a.ID), 'DueDate'), day(5)); assert.equal(s.get('MatterDeadlines', c.ID).DueDate, day(-3)); assert.deepEqual(old(), []); s.undo(); assert.deepEqual(old(), all);
+  assert.equal(settleMany(s, pick(), 'move', { date: day(-1) }).n, 0);
 });

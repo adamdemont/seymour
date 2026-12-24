@@ -9214,7 +9214,7 @@
    "SettingKey": "simple",
    "SettingValue": "0",
    "DataType": "Text",
-   "Description": "Bigger text, only your favorite modules in the menu, and fewer buttons.",
+   "Description": "The few most useful pages and tools in each module, and a short menu.",
    "DefaultValue": "0",
    "ChoicesText": "0 = Off\n1 = On"
   },

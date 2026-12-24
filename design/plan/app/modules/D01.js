@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { foldAfter, inGroups } from './groups.js';
 import { addTo, daysBetween, nice, today, asDay } from '../core/dates.js';
 import * as F from '../core/finance.js';
@@ -288,7 +289,7 @@ export default {
     { id: 'rules', name: 'Sorting rules', table: 'CategoryRules', view: 'table', sort: 'SortOrder', show: ['MatchType', 'CategoryID', 'RenameTo', 'AmountMin', 'AmountMax', 'IsActive', 'TimesUsed', 'LearnedFrom'], note: 'Tried in order, top to bottom. The first one that fits wins, and its name shows on the transaction.' },
     { id: 'checks', name: 'Checks', table: 'ChecksAndMoneyOrders', view: 'list', sort: 'IssuedDate down', group: 'Status', show: ['Amount', 'Direction', 'MemoText', 'IssuedDate', 'AccountID'], add: { Direction: 'Written', IssuedDate: today() }, empty: 'Write down a check here before you hand it over.' },
     { id: 'problems', name: 'Problems', blocks: [{ name: 'Open cases', table: 'MoneyDisputes', view: 'list', where: [['Status', 'notin', ['Won', 'Lost', 'Closed', 'Partly won']]], sort: 'ReportByDate', show: ['DisputeType', 'Status', 'AmountLost', 'MostYouOwe', 'ReportByDate', 'ProofDueDate'] }, { tool: 'first-aid' }, { name: 'Settled', table: 'MoneyDisputes', view: 'list', where: [['Status', 'in', ['Won', 'Lost', 'Closed', 'Partly won']]], show: ['Status', 'AmountLost', 'AmountReturned', 'ResolvedDate'], add: false }] },
-    { id: 'family', name: 'Kids and family', blocks: [{ tool: 'kids' }, { name: 'Accounts for the family', table: 'Accounts', view: 'list', where: [['OwnershipType', 'in', ['Custodial', "Someone else's", 'Joint']], ['IsClosed', 'is', 0]], show: ['OwnershipType', 'OrganizationID', 'LastFour', 'Notes'], add: false }, { name: 'Whose name is on what', table: 'AccountHolders', view: 'table', group: 'PersonID', show: ['AccountID', 'Role', 'IsResponsible', 'IsPaying', 'EndDate'] }] },
+    { id: 'family', name: 'Kids and family', for: AtHome.kids, why: 'there are no children here yet.', blocks: [{ tool: 'kids' }, { name: 'Accounts for the family', table: 'Accounts', view: 'list', where: [['OwnershipType', 'in', ['Custodial', "Someone else's", 'Joint']], ['IsClosed', 'is', 0]], show: ['OwnershipType', 'OrganizationID', 'LastFour', 'Notes'], add: false }, { name: 'Whose name is on what', table: 'AccountHolders', view: 'table', group: 'PersonID', show: ['AccountID', 'Role', 'IsResponsible', 'IsPaying', 'EndDate'] }] },
   ]),
   actions: {
     Transactions: [

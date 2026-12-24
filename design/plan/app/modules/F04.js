@@ -1,4 +1,5 @@
 // Hygiene: routines, the shelf, labels, hair, skin, laundry, travel and hands-on care.
+import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
 import { CARE } from './care.js';
 
@@ -49,7 +50,7 @@ export default startWith({
       { tool: 'skin-diary' },
       { name: 'Sunscreen log', table: 'SunscreenLog', view: 'timeline', date: 'AppliedAt', show: ['PersonID', 'UVIndex', 'IsInWater', 'ReapplyAt'], addName: 'time' },
     ] },
-    { id: 'kids', name: 'Kids and teens', blocks: [
+    { id: 'kids', name: 'Kids and teens', for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { tool: 'for-kids' },
       { tool: 'teen-guide' },
       { name: 'Ticked lately', table: 'CareStepLogs', view: 'timeline', date: 'DoneAt', where: [['CareRoutineStepID.CareRoutineID.RoutineKind', 'is', 'Child']], show: ['CareRoutineStepID', 'Status'], add: false },

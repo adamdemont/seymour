@@ -1,3 +1,4 @@
+import * as AtHome from '../core/household.js';
 import { fold } from './fold.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { steady } from './live-fun.js';
@@ -95,7 +96,7 @@ const mod = steady({
       { name: 'Hidden results', fold: true, table: 'SpoilerShields', view: 'cards', where: [{ any: [[['SportsTeamID', 'filled']], [['LeagueID', 'filled']], [['EventID', 'filled']]] }], show: ['PersonID', 'HideWhat', 'EndsWhen', 'HideUntilDate', 'IsOn'], addName: 'a no-spoiler switch' },
       { name: 'Game details', fold: true, table: 'MatchDetails', view: 'list', sort: 'ID down', group: 'SportID', show: ['EventID.StartTime', 'MatchType', 'Round', 'FieldText', 'WearText'], addName: 'a game’s details', note: 'Scores aren’t shown here, on purpose.' },
     ] },
-    { id: 'kids', name: 'Kids', blocks: [
+    { id: 'kids', name: 'Kids', for: AtHome.kids, why: 'there are no children here yet.', blocks: [
       { tool: 'kid-team' },
       { name: 'Seasons and sign-ups', fold: true, table: 'ActivitySignups', view: 'board', group: 'Status', where: [['PersonID', 'filled'], ['SportID', 'filled']], show: ['PersonID', 'Fee', 'StartDate'], add: { ActivityKind: 'Team sport' }, addName: 'a season' },
       { name: 'Turns', table: 'SignUpSlots', view: 'list', sort: 'NeededAt', where: [['EntityType', 'is', 'ActivitySignups']], show: ['SlotKind', 'NeededAt', 'PersonID', 'PersonNameText', 'TurnStatus'], add: false },
