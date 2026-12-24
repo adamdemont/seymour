@@ -5,17 +5,20 @@
 # ============================================================ roles: jobs, gigs, volunteering, memberships
 use PersonOrganizations | One role at one organization: a job, gig, volunteer role, board seat, union or association membership. Your jobs and your contacts' jobs live here; the person says whose it is.
 @home A02
-@blur MemberNumberLastFour
+@blur MemberNumberLastFour EndType ReasonForLeaving Notes
 @also A01 A03 A04 K07 K04 D01 D02 D09 E01 E06 C05 H02
-@title JobTitle, OrganizationID
+@title JobTitle, OrganizationID, EmployerPersonID
 @subtitle PersonID, Location
 @date StartDate | Starts | 14 | Start date
 @date EndDate | Ends | 30 | Last day
 @date RenewalDate | Renews | 30 | Membership renews
-@date ContractEndDate | Ends | 45 | Contract ends
+@date ContractEndDate | Ends | 45 | Contract or term ends
 @money DuesAmount | Price | RenewalDate
 -EndingPay, PayPeriod, MemberBenefits
 ~PersonID -> People! | Whose role it is. Pick yourself for your own jobs.
+~OrganizationID -> Organizations | Leave empty when you work for yourself, or for a person or family.
++EmployerPersonID -> People | When a person or family hired you: private care, a nanny job, odd jobs.
++check OrganizationID IS NOT NULL OR EmployerPersonID IS NOT NULL OR JobTitle IS NOT NULL
 ~EmploymentType TEXT [Full-time, Part-time, Contract, Temporary, Per diem, Seasonal, Internship, Apprenticeship, Freelance, Gig, Volunteer]
 ~Location TEXT | The place as written on a résumé, e.g. Tampa, FL or Remote.
 ~WorkArrangement TEXT [On-site, Hybrid, Remote, On the road]
@@ -30,7 +33,7 @@ use PersonOrganizations | One role at one organization: a job, gig, volunteer ro
 +PriorRoleID -> PersonOrganizations | The role you held just before at the same employer. Links a promotion or transfer, so the résumé groups them.
 +SupervisorText TEXT | Name, title and phone, when they aren't in your contacts.
 +EndType TEXT [I quit, Laid off, Fired, Contract ended, Season ended, Retired, Business closed, Moved to another role there, Mutual agreement, Other] | Private. "Laid off", "Fired" and "Business closed" open the Laid off today steps.
-+ContractEndDate DATE | When the contract, season or grant runs out.
++ContractEndDate DATE | When the contract, season, grant or board term runs out.
 +PeopleSupervised INTEGER | At most, at one time.
 +BudgetManaged DECIMAL(14,2) | Yearly budget you were responsible for.
 +FederalStep TEXT | e.g. Step 4.
@@ -71,12 +74,12 @@ use Employees | The working details of a job you hold or held: status, badge, pa
 +PayrollPortalURL TEXT | Where pay stubs and W-2s are. Never the password.
 +HRPortalURL TEXT
 +FirstDayText TEXT | Where to go, who to ask for, what to bring.
-
++HoursPerDay DECIMAL(4,2) | A full day for you, e.g. 8, 7.5 or 12. Shows leave in days as well as hours.
 use Departments
 @home A02
 @also A01 E04
 @title Name, OrganizationID
-~Function TEXT [Executive, Finance, Human resources, Legal, Marketing, Sales, Engineering, IT, Operations, Customer support, Research, Other]
+~Function TEXT [Executive, Finance, Human resources, Legal, Marketing, Sales, Engineering, IT, Operations, Customer support, Research, Patient care, Teaching, Public services, Shipping and warehouse, Facilities, Other]
 use Industries
 @home A04
 @also A03
@@ -104,6 +107,7 @@ SourceURL TEXT
 CheckedDate DATE
 Notes TEXT
 index OrganizationID
+RecordsOrganizationID -> Organizations | The company that answers for it, e.g. a payroll verification service or plan keeper.
 table EmployerPolicies | A public hiring policy or program of an employer: fair chance, disability hiring, return to work, remote, sponsorship.
 @home A04
 @also A03
@@ -145,6 +149,7 @@ use PayRates | What a job paid and when: each raise, promotion or cut is a new r
 +index PersonOrganizationID, StartDate
 +check Amount >= 0
 +check EndDate IS NULL OR EndDate >= StartDate
++IsEstimate BOOLEAN! =false | You don't remember exactly. Applications show it as about.
 table PayPremiums | Extra pay on top of the base rate: nights, weekends, holidays, on call, overtime, lead or second language pay.
 @home A01
 @part PersonOrganizations
@@ -156,7 +161,12 @@ RateType TEXT! [Times base pay, Percent added, Dollars added per hour, Flat per 
 Amount DECIMAL(10,3)! | e.g. 1.5 for time and a half, or 2.00 for two dollars an hour more.
 FromTime TEXT | HH:MM the extra starts, e.g. 19:00.
 UntilTime TEXT
-DaysText TEXT | Which days, e.g. Sat, Sun.
+FromWeekday TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday] | For weekend pay: the day it starts, at the time above.
+UntilWeekday TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+AfterHours DECIMAL(5,2) | For overtime: it starts after this many hours, e.g. 40 or 8.
+AfterHoursPer TEXT [Day, Shift, Week, Two weeks]
+StacksWithOthers BOOLEAN! =true | Paid on top of the other extras. Off when only the best one counts.
+DaysText TEXT | Anything the boxes don't say, e.g. six listed holidays.
 MinimumHours DECIMAL(4,1) | e.g. call back pays at least 3 hours.
 StartDate DATE
 EndDate DATE
@@ -179,6 +189,7 @@ Rate DECIMAL(10,4)
 Amount DECIMAL(12,2)!
 YearToDateAmount DECIMAL(12,2)
 WorkBenefitID -> WorkBenefits | The benefit this line pays for.
+DuesRoleID -> PersonOrganizations | The union or association a dues line pays, so the year adds up.
 SortOrder INTEGER
 table LocalWages | What an occupation pays in an area, from the federal wage survey: low, middle and high. Filled only for the job titles and places you use.
 @home A04
@@ -211,7 +222,7 @@ use Shifts | One shift on one day, from a pattern or typed in, with swaps and on
 @date StartAt | Starts | 1 | Shift starts
 ~EndAt DATETIME | Empty when the end isn't set, e.g. "until close".
 -EmployeeID
-~Status TEXT! =Scheduled [Offered, Scheduled, Completed, Called out, Missed, Canceled]
+~Status TEXT! =Scheduled [Offered, Scheduled, Completed, Called out, Called off by work, Sent home early, Missed, Canceled] | "Called off by work" and "Sent home early" may still owe you pay under some rules.
 +PersonOrganizationID -> PersonOrganizations!
 +ShiftPatternID -> ShiftPatterns | Empty when it was typed in.
 +ShiftType TEXT! =Regular [Regular, On call, Called in, Training, Overtime, Holiday]
@@ -221,6 +232,7 @@ use Shifts | One shift on one day, from a pattern or typed in, with swaps and on
 +SwapStatus TEXT [Looking for cover, Asked, Agreed, Approved, Denied]
 +SwapWithPersonID -> People
 +SwapForShiftID -> Shifts | The shift you took or gave in return.
++PayRateID -> PayRates | Only when the job has more than one rate.
 +CalendarEventID -> CalendarEvents | Its block on your calendar.
 +index PersonOrganizationID, StartAt
 use TimeEntries | Your own record of hours worked: clocked or typed, breaks missed, tips and gig pay. Yours to keep if a wage dispute comes up.
@@ -252,6 +264,8 @@ use TimeEntries | Your own record of hours worked: clocked or typed, breaks miss
 +index PersonOrganizationID, WorkDate
 +check ClockInAt IS NOT NULL OR HoursTyped IS NOT NULL OR EarnedAmount IS NOT NULL
 +check ClockOutAt IS NULL OR ClockInAt IS NOT NULL
++EmployerHours DECIMAL(5,2) | What their time sheet or stub says, when it differs from yours. The gap is what to ask payroll about.
++PlatformFee DECIMAL(10,2) | What an app or platform kept, when the earned amount is before its cut.
 use TimeOffTypes | A kind of leave at one job and its rules: how fast it builds, the cap, what carries over and what you lose.
 @home A01
 @title Name, PersonOrganizationID
@@ -260,7 +274,7 @@ use TimeOffTypes | A kind of leave at one job and its rules: how fast it builds,
 @date UsableFromDate | Starts | 0 | Time off can be used
 ~Name TEXT! | e.g. Vacation, Sick, Personal, Comp time.
 +PersonOrganizationID -> PersonOrganizations!
-+LeaveKind TEXT! =Vacation [Vacation, Sick, Personal, One bank for everything, Floating holiday, Comp time, Parental, Bereavement, Jury duty, Volunteer, Other]
++LeaveKind TEXT! =Vacation [Vacation, Sick, Personal, One bank for everything, Floating holiday, Comp time, Parental, Family or medical leave, Bereavement, Jury duty, Voting, Volunteer, Other]
 +EarnMethod TEXT! =Every paycheck [All at once, Every paycheck, Every month, By hours worked, Unlimited, Not sure]
 +EarnHours DECIMAL(6,3) | Hours you get each time.
 +HoursWorkedToEarn DECIMAL(6,2) | For "by hours worked", e.g. 30 hours worked earns 1.
@@ -272,6 +286,7 @@ use TimeOffTypes | A kind of leave at one job and its rules: how fast it builds,
 +SmallestHours DECIMAL(4,2) | The least you can take at a time.
 +IsActive BOOLEAN! =true
 +unique PersonOrganizationID, Name
++Notes TEXT | e.g. goes up at five years, no requests in December.
 use TimeOffBalances | A balance as your stub or HR page showed it on a day. Seymour counts forward from the newest one.
 @home A01
 @part TimeOffTypes
@@ -291,6 +306,7 @@ use WorkTimeOff | Time off planned, asked for or taken.
 -BalanceAfterHours
 ~TimeOffType TEXT! =Vacation [Vacation, Sick, Personal, Holiday, Comp time, Parental, Family or medical leave, Bereavement, Jury duty, Voting, Volunteer, Unpaid, Other]
 ~PersonOrganizationID -> PersonOrganizations!
+~Status TEXT! =Planned [Planned, Requested, Approved, Taken, Denied, Canceled] | Canceled time goes back to your balance.
 +TimeOffTypeID -> TimeOffTypes | The balance it comes out of. Empty for unpaid.
 +AskByDate DATE | The last day to request it.
 +RequestedDate DATE
@@ -348,6 +364,7 @@ use InvoicePayments
 @title PaymentDate, Amount
 @date PaymentDate | Happened
 @money Amount | Earned | PaymentDate
+~Amount DECIMAL(12,2)! | A refund or a bounced check is its own line with a minus sign.
 ~Method TEXT [Bank transfer, Check, Card, Payment app, Cash, Through a platform, Other]
 +TransactionID -> Transactions | The deposit; the amount is counted once.
 
@@ -357,6 +374,7 @@ use WorkBenefits | A benefit from a job, union or association: what it's worth, 
 @also A03 D06 D07 B02 F06 D04
 @title Name, PersonOrganizationID
 @subtitle Status, EnrollByDate
+@date EnrollOpensDate | Starts | 7 | Benefit sign-up opens
 @date EnrollByDate | Deadline | 14 | Enroll in benefits
 @date UseByDate | Expires | 60 | Use this benefit
 @date EligibleFromDate | Starts | 7 | Benefit opens to you
@@ -365,10 +383,12 @@ use WorkBenefits | A benefit from a job, union or association: what it's worth, 
 @money EmployerValuePerYear | Saved
 -CurrencyCode
 ~PersonOrganizationID -> PersonOrganizations! | The job, union or association it comes from.
-~BenefitType TEXT! =Other [Health, Dental, Vision, Retirement, HSA, FSA, Dependent care FSA, Life, Disability, Accident or illness, Tuition, Student loan help, Counseling (EAP), Commuter, Wellness, Childcare, Stock plan, Legal plan, Phone or internet, Equipment, Discount, Job board, Training, Meals, Other]
+~BenefitType TEXT! =Other [Health, Dental, Vision, Retirement, HSA, FSA, Dependent care FSA, Pension, Life, Disability, Accident or illness, Tuition, Student loan help, Counseling (EAP), Commuter, Wellness, Childcare, Family building, Pet insurance, Stock plan, Legal plan, Phone or internet, Equipment, Discount, Job board, Training, Meals, Other]
 ~CoverageLevel TEXT [Just me, Me and spouse, Me and children, Family]
 ~CostPeriod TEXT [Per paycheck, Monthly, Yearly] | How you typed the cost; the yearly cost is worked out.
 +Status TEXT! =Not looked at [Not looked at, Using, Available, Waived, Not eligible, Used up, Ended]
++ProviderOrganizationID -> Organizations | The company that runs it: the insurer, plan keeper or counseling line.
++EnrollOpensDate DATE | First day you can sign up or change it.
 +EligibleFromDate DATE | After a waiting period.
 +StartDate DATE
 +EndDate DATE
@@ -393,9 +413,9 @@ table WorkExpenses | Money or miles you spent for work: what you're owed, whethe
 @money Amount | Owed | ExpenseDate
 PersonOrganizationID -> PersonOrganizations!
 ExpenseDate DATE! =today
-ExpenseType TEXT! =Other [Miles, Travel, Lodging, Meals, Supplies, Equipment, Phone or internet, Training, License or dues, Uniform, Parking or tolls, Client gift, Other]
+ExpenseType TEXT! =Other [Miles, Travel, Per diem, Lodging, Meals, Supplies, Equipment, Phone or internet, Training, License or dues, Uniform, Parking or tolls, Client gift, Other]
 Description TEXT!
-Amount DECIMAL(10,2)! | For miles, worked out from the miles and rate.
+Amount DECIMAL(10,2)! | For miles, worked out from the miles and rate. Money a hotel or store gave back is its own line with a minus sign.
 VehicleTripID -> VehicleTrips
 Miles DECIMAL(8,1)
 RatePerMile DECIMAL(6,3) | Your employer's rate; the IRS rate fills in when it's empty.
@@ -408,6 +428,7 @@ SubmitByDate DATE
 PaidBackAmount DECIMAL(10,2) | If they paid less, the rest still shows as owed.
 PaidBackDate DATE
 IsDenied BOOLEAN! =false
+DenialReason TEXT | What they said, so the next one goes through.
 IsTaxRelevant BOOLEAN! =false | Unpaid costs that may count at tax time, mostly for self-employment.
 Notes TEXT
 index PersonOrganizationID, PaidBackDate
@@ -417,12 +438,14 @@ table ExpenseReports | A batch of expenses you sent in together, and the payment
 @title Name
 @subtitle Status, SubmittedDate
 @date SubmittedDate | Happened
+@money AdvanceAmount | Owed | SubmittedDate
 @date ExpectedDate | FollowUp | 0 | Expense report should be paid
 PersonOrganizationID -> PersonOrganizations!
 Name TEXT! | e.g. June travel.
 Status TEXT! =Building [Building, Submitted, Approved, Sent back, Paid]
 SubmittedDate DATE
 ApproverPersonID -> People
+AdvanceAmount DECIMAL(10,2) | Money they gave you up front; what you spent comes out of it first.
 ExpectedDate DATE
 PaidDate DATE
 TransactionID -> Transactions | The repayment.
@@ -442,7 +465,7 @@ use WorkReviews | A performance review: the period, your self-review, what they 
 ~PersonOrganizationID -> PersonOrganizations!
 ~ReviewDate DATE | Empty until it's scheduled.
 +ReviewType TEXT! =Yearly [30-day, 60-day, 90-day, Midyear, Quarterly, Yearly, Project, Improvement plan, Other]
-+Status TEXT! =Coming up [Coming up, Writing, Sent in, Done]
++Status TEXT! =Coming up [Coming up, Writing, Sent in, Done, Never happened]
 +PeriodStartDate DATE
 +PeriodEndDate DATE
 +SelfReviewDueDate DATE
@@ -455,10 +478,14 @@ table WorkReviewAnswers | Each question on the self-review form, the proof behin
 @home A01
 @part WorkReviews
 @title Question
+@blur AnswerText ManagerComment ManagerRating SelfRating
 WorkReviewID -> WorkReviews!
 Question TEXT! | As the form asks it, e.g. Your biggest contribution.
 AnswerText TEXT
 SelfRating TEXT | In the form's own scale.
+ManagerRating TEXT | Theirs, on the same scale.
+ManagerComment TEXT
+CharacterLimit INTEGER | The most the form will take.
 SortOrder INTEGER
 table WorkReviewProof | A win, goal or piece of feedback that backs up a self-review answer.
 @home A01
@@ -507,14 +534,16 @@ table AccommodationRequests | A change you asked for because of a disability, pr
 @home A01
 @also A04 E05 F05 B01
 @title RequestText
-@subtitle Status, ReplyDueDate
+@subtitle PersonID, Status, ReplyDueDate
 @date ReplyDueDate | FollowUp | 0 | Accommodation answer due
 @date ReviewDate | Due | 14 | Accommodation review
 @blur ReasonText RequestText OutcomeText
+PersonID -> People | Who needs it: your child, a parent. Empty = you.
 SettingType TEXT! =Work [Work, Hiring, School, Housing, Service or venue]
 PersonOrganizationID -> PersonOrganizations
 JobApplicationID -> JobApplications
 OrganizationID -> Organizations | Who you asked, when it isn't one of your jobs.
+EstablishmentID -> Establishments | The building or venue, when that matters.
 AccessNeedID -> AccessNeeds
 RequestText TEXT! | What you need, e.g. a stool, captions, extra breaks.
 ReasonText TEXT | Only as much as you chose to share.
@@ -527,7 +556,7 @@ ReviewDate DATE
 Notes TEXT
 table JobSeparations | Leaving a job, by choice or not: notice, last pay, unused leave, health coverage choice, equipment, unemployment.
 @home A01
-@blur ReasonGiven
+@blur ReasonGiven ExitTalkNotes AgreedReferenceText Notes
 @also A02 D06 D07 E06 H02
 @title 'Leaving', PersonOrganizationID
 @subtitle FinalPayDueDate
@@ -601,7 +630,7 @@ table PublicationDetails | The citation details of a publication, patent or talk
 @title PublicationType, AchievementID
 AchievementID -> Achievements! unique
 PublicationType TEXT! [Journal article, Book, Book chapter, Conference paper, Preprint, Report, Thesis, Magazine or news article, Dataset, Software, Poster, Invited talk, Panel, Workshop, Patent, Other]
-PublishStatus TEXT! =Published [Writing, Submitted, Under review, Revising, Accepted, Published]
+PublishStatus TEXT! =Published [Writing, Submitted, Under review, Revising, Accepted, Published, Not accepted, Withdrawn]
 ContainerTitle TEXT | The journal, book or conference it is in.
 Volume TEXT
 Issue TEXT
@@ -648,15 +677,17 @@ use Certifications
 @also A01 A04 B02
 @reference
 @title Name, IssuingOrganizationID
+~IssuingOrganizationID -> Organizations | Who gives it. Leave empty until you know.
 +CreditsPerCycle DECIMAL(6,1) | Continuing education the issuer asks for each time.
 +CycleMonths INTEGER | How often it renews, when that differs from how long it lasts.
 use PersonCertifications | A certification or professional license you hold or are working toward, with renewal, credits and proof. A renewal is a new row.
 @home A02
-@blur CredentialLastFour
+@blur CredentialLastFour HasRestriction
 @also A01 A04 B02 K06
 @title CertificationID, JurisdictionPlaceKey
 @subtitle PersonID, Status, IssueDate
 @date ExpirationDate | Expires | 90 | License or certification expires
+@date TargetDate | Due | 30 | Finish this certification
 @date RenewalOpensDate | Starts | 0 | Renewal opens
 @date IssueDate | Happened
 @date RenewalSubmittedDate | Happened
@@ -677,7 +708,9 @@ use PersonCertifications | A certification or professional license you hold or a
 +RenewalURL TEXT
 +PersonOrganizationID -> PersonOrganizations | The job that requires it.
 +EmployerPays TEXT [Yes, Part, No, Ask]
-+HasRestriction BOOLEAN! =false
++HasRestriction BOOLEAN! =false | The board put a limit on it. Private.
++TargetDate DATE | While you're working on it: the day you, or a job, want it done.
++IsMultistate BOOLEAN! =false | Good in other member states too, like a compact nursing license.
 +index ExpirationDate
 table CreditRequirements | What kinds of credits a license wants, e.g. 2 hours of ethics out of 24.
 @home A01
@@ -702,7 +735,7 @@ CreditRequirementID -> CreditRequirements | Empty = general hours.
 PersonCourseID -> PersonCourses | Filled by itself when a course is finished.
 PersonEventID -> PersonEvents | A conference or workshop.
 ActivityName TEXT!
-CompletedDate DATE! =today
+CompletedDate DATE =today | Empty while it is only planned.
 Hours DECIMAL(5,1)!
 ProviderOrganizationID -> Organizations
 ApprovalText TEXT | The provider's approval code, if the board asks.
@@ -784,7 +817,7 @@ table CareerGaps | Months with no job or school, why, and honest words for them.
 @blur PrivateNote Reason
 StartDate DATE!
 EndDate DATE | Empty while it goes on.
-Reason TEXT! [Caregiving, School or training, Health, Travel, Laid off, Looking for work, Raising children, Moved, Family matter, Personal project, Time off by choice, Released, Other]
+Reason TEXT! [Caregiving, School or training, Health, Travel, Laid off, Looking for work, Raising children, Moved, Family matter, Personal project, Time off by choice, Released, Rather not say, Other]
 Wording TEXT | What the résumé or you will say.
 InterviewWording TEXT | One or two sentences for when they ask.
 ShowOnResume BOOLEAN! =false
@@ -799,7 +832,7 @@ table WorkProfiles | The facts applications ask everyone: work authorization, cl
 @date AvailableFromDate | Starts | 0 | Free to start work
 @date WorkPermitEndDate | Expires | 180 | Work permit expires
 @date ClearanceEndDate | Expires | 90 | Clearance expires
-@blur LowestPay RecordAnswerText WorkAuthorization ClearanceLevel WorkPermitEndDate
+@blur SearchStatus LowestPay TargetPay ShiftsAccepted RecordAnswerText WorkAuthorization ClearanceLevel WorkPermitEndDate
 PersonID -> People! unique
 WorkAuthorization TEXT [US citizen, Permanent resident, Authorized to work, Need sponsorship]
 WorkPermitEndDate DATE
@@ -807,13 +840,15 @@ ClearanceLevel TEXT [None, Public Trust, Confidential, Secret, Top Secret, TS/SC
 ClearanceStatus TEXT [Active, Current (inactive), Expired]
 ClearanceEndDate DATE
 FederalStatus TEXT [Never worked for the federal government, Current federal employee, Former federal employee, Can be reinstated] | Decides which federal openings you can apply for.
+SearchStatus TEXT! =Not looking [Not looking, Open to the right job, Looking quietly, Looking openly] | Looking quietly: interviews go on the calendar as private with a plain name, and no page, card or profile hints at it.
+CurrentEmployerRule TEXT [Fine to contact, Ask me first, Not until an offer] | What applications and recruiters are told about calling the job you have.
 WillRelocate TEXT [Yes, For the right job, No]
 RelocateToText TEXT | Places you'd move to.
 TravelPercent INTEGER | The most travel you'd accept.
 AvailableFromDate DATE
 LowestPay DECIMAL(12,2) | Private. Searches and scripts use it; it never goes on a résumé.
 TargetPay DECIMAL(12,2)
-PayPeriod TEXT [Hourly, Annual]
+PayPeriod TEXT [Hourly, Yearly]
 HasDriversLicense BOOLEAN
 HasReliableTransport BOOLEAN
 ShiftsAccepted TEXT | Comma-separated, e.g. Days, Weekends.
@@ -857,7 +892,7 @@ unique ResumeID, Heading
 use ResumeItems | One entry picked for one résumé, with its own wording if you want. Exactly one kind of entry a row.
 @home A02
 @part Resumes
-@title PersonOrganizationID, AchievementID, PersonEducationID, PersonSkillID, PersonCertificationID, PersonLanguageID, CareerGapID
+@title PersonOrganizationID, AchievementID, PersonEducationID, PersonSkillID, PersonCertificationID, PersonLanguageID, CareerGapID, WorkSampleID, PersonCourseID
 ~SortOrder INTEGER! =0
 -oneof PersonOrganizationID, PersonEducationID, PersonCertificationID, PersonSkillID, PersonLanguageID, AchievementID
 +ResumeSectionID -> ResumeSections
@@ -873,7 +908,7 @@ use WorkReferences | Someone who will speak for you: how they know you, what the
 @subtitle PersonID, Status
 @date AskAgainDate | FollowUp | 0 | Ask if they're still willing
 ~PersonID -> People | Empty = you.
-~Relationship TEXT [Manager, Coworker, Direct report, Client, Professor, Mentor, Landlord, Friend, Other]
+~Relationship TEXT [Manager, Coworker, Direct report, Client, Professor, Mentor, Volunteer or board lead, Landlord, Neighbor, Friend, Other]
 ~PermissionDate DATE | The day they said yes.
 +Status TEXT! =Not asked yet [Not asked yet, Asked, Agreed, Only if I ask first, Declined, Can't reach]
 +ReferenceType TEXT! =Professional [Professional, Personal, Academic]
@@ -947,13 +982,14 @@ extend Events
 +HostOrganizationID -> Organizations | Who runs it: a chapter, a company, a library.
 table Introductions | Who introduced whom, and whether it went anywhere.
 @home A03
-@title IntroducerPersonID, IntroducedPersonID
+@title IntroducerPersonID, IntroducedPersonID, IntroducedText
 @subtitle Status, IntroducedDate
 @date IntroducedDate | Happened
 @date CheckBackDate | FollowUp | 0 | Ask how the introduction went
 Direction TEXT! =Someone introduced me [Someone introduced me, I introduced two people, I asked for one]
-IntroducerPersonID -> People | Who made it. Empty = you.
-IntroducedPersonID -> People! | Who you met, or the first of the two.
+IntroducerPersonID -> People | Who made it, or who you asked. Empty = you.
+IntroducedPersonID -> People | Who you met or want to meet, or the first of the two.
+IntroducedText TEXT | When you don't have a name yet, e.g. whoever runs the archive.
 OtherPersonID -> People | The second person, when you introduced two others.
 IntroducedDate DATE
 Reason TEXT
@@ -963,11 +999,12 @@ LedToEntityKey TEXT
 CheckBackDate DATE
 FavorID -> Favors | The thank-you is kept there.
 Notes TEXT
-check IntroducerPersonID IS NULL OR IntroducerPersonID <> IntroducedPersonID
+check IntroducedPersonID IS NOT NULL OR IntroducedText IS NOT NULL
+check IntroducerPersonID IS NULL OR IntroducedPersonID IS NULL OR IntroducerPersonID <> IntroducedPersonID
 table Favors | Help given, received, offered, asked for or promised between you and someone: a ride, a referral, a reference, money, a thing to return. Did it happen, did you thank them, and how did it turn out?
 @home K07
 @also K07 A04 A02
-@title HelpType, PersonID
+@title HelpType, PersonID, PersonText
 @subtitle HelpDate
 @date HelpDate | Happened
 @date ThankByDate | Due | 0 | Say thank you
@@ -992,7 +1029,7 @@ index PersonID, HelpDate
 Status TEXT! =Done [Offered, Asked for, Promised, Planned, Done, Let go]
 PeopleGroupID -> PeopleGroups | When it went through a group.
 ShareOfferID -> ShareOffers | The offer it came from.
-PersonText TEXT
+PersonText TEXT | A name, when they aren't in your contacts.
 DueDate DATE
 Hours DECIMAL(6,2)
 Miles DECIMAL(7,1)
@@ -1039,6 +1076,7 @@ table RecruiterSubmissions | Each time a recruiter put you forward for a role, s
 @title RecruiterPersonID, OrganizationID, JobTitleText
 @subtitle Status, SubmittedDate
 @date SubmittedDate | Happened
+@money PayQuoted | Price | SubmittedDate
 @date RightsEndDate | Ends | 14 | Recruiter's claim ends
 RecruiterPersonID -> People!
 AgencyOrganizationID -> Organizations
@@ -1066,8 +1104,8 @@ use SocialAccounts | Your public professional profiles: LinkedIn, a portfolio, a
 ~Platform TEXT! [LinkedIn, Personal website, GitHub, Portfolio site, Indeed, Handshake, Google Scholar, ORCID, ResearchGate, Behance, Facebook, Instagram, X, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Other]
 ~Handle TEXT
 +Headline TEXT | As it reads today.
-+Purpose TEXT! =Professional [Professional, Personal, Old, to close]
-+Status TEXT! =Up to date [Up to date, Needs an update, Not used, Closed]
++Purpose TEXT! =Professional [Professional, Personal, Old one to close]
++Status TEXT! =Not checked [Not checked, Up to date, Needs an update, Not used, Closed]
 +PhotoMatches BOOLEAN
 +HeadlineMatches BOOLEAN
 +DatesMatchResume BOOLEAN
@@ -1099,13 +1137,14 @@ use JobSearches | A saved search: titles, pay floor, distance, schedule. Runs wh
 @home A04
 @title Name
 @subtitle Keywords
+@blur Name Keywords SalaryMin
 ~CurrencyCode TEXT | Three letters, e.g. USD.
 ~PersonID -> People | Empty = you.
 ~WorkArrangement TEXT [On-site, Hybrid, Remote, Any]
 ~EmploymentType TEXT | One or more, comma-separated: Full-time, Part-time, Contract, Temporary, Internship, Apprenticeship.
 ~HiringPaths TEXT | Federal jobs: comma-separated, e.g. Public, Federal employees, Students, People with disabilities.
 ~CheckFrequency TEXT! =Daily [Daily, Weekly, Only when I ask]
-+SalaryPeriod TEXT! =Annual [Hourly, Annual]
++SalaryPeriod TEXT! =Yearly [Hourly, Yearly]
 +HideWithoutPay BOOLEAN! =false
 +PostedWithinDays INTEGER
 +MaxCommuteMinutes INTEGER
@@ -1126,8 +1165,8 @@ unique JobSearchID, JobSourceID
 use JobListings | One opening, once, however many boards show it: pay, place, closing date and your private copy of the text. Saving or applying adds an application.
 @home A04
 @also A01 A03 K01
-@title JobTitle, OrganizationID, EmployerText
-@subtitle PlaceKey, WorkArrangement
+@title JobTitle, OrganizationID
+@subtitle EmployerText, LocationText, WorkArrangement
 @date ClosesDate | Deadline | 5 | Applications close
 @money PayMin | Price | PostedDate
 @money PayMax | Price | PostedDate
@@ -1140,6 +1179,9 @@ use JobListings | One opening, once, however many boards show it: pay, place, cl
 ~PostedDate DATE | The earliest date any board shows.
 ~Description TEXT | Your private copy of the text.
 ~CurrencyCode TEXT =USD | Three letters, e.g. USD.
+~WorkArrangement TEXT [On-site, Hybrid, Remote, On the road]
++ClosingRule TEXT [By a date, Until filled, First review date, When enough people apply, Not stated] | With "First review date", the closing date is the day they start reading.
++ClosesTimeText TEXT | e.g. 4:30 PM Eastern. Government postings are strict about it.
 +EmployerText TEXT | As the posting writes it.
 +AgencyOrganizationID -> Organizations | The staffing agency that posted it.
 +ApplyURL TEXT
@@ -1184,7 +1226,7 @@ index JobListingID
 table ListingCopies | A job or home listing exactly as it read on a day, kept in case the pay, price or terms change, and the public Internet Archive copy if you asked for one.
 @home A04
 @also K06
-@title JobListingID, SavedAt
+@title JobListingID, PropertyListingID, SavedAt
 @date SavedAt | Happened
 JobListingID -> JobListings
 SavedAt DATETIME! =now
@@ -1255,7 +1297,7 @@ index StateKey, NoticeDate
 # ============================================================ applying, interviewing, deciding
 use JobApplications | Your side of one opening: where it stands, what you sent, who helped and what's next.
 @home A04
-@blur ConfirmationNumber
+@blur ConfirmationNumber PayAsked RejectionNotes
 @also A02 A03 E06 K03
 @title JobListingID
 @subtitle Status, AppliedDate
@@ -1268,6 +1310,7 @@ use JobApplications | Your side of one opening: where it stands, what you sent, 
 ~SourceOrganizationID -> Organizations | The board or agency, when it isn't the employer.
 ~Source TEXT [Job board, Company website, Referral, Recruiter, Networking, Job fair, School, Job center, Walk-in, Other] | How you found it. The search report compares these.
 ~ResumeID -> Resumes | The version you used. The exact file sent is under Papers.
+~Status TEXT! =Saved [Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn, No answer] | Declined: you said no. Rejected: they did. "No answer" closes one that went silent; a late reply can open it again.
 ~ClosedReason TEXT [Accepted, Declined, Rejected, Position filled, No response, Withdrew, Posting was fake]
 +JobListingID -> JobListings!
 +ReferredByPersonID -> People
@@ -1276,7 +1319,7 @@ use JobApplications | Your side of one opening: where it stands, what you sent, 
 +ConfirmationNumber TEXT
 +LastHeardDate DATE | Worked out from messages, interviews and status changes.
 +PayAsked DECIMAL(12,2) | What you told them, so the next call matches.
-+PayAskedPeriod TEXT [Hourly, Annual]
++PayAskedPeriod TEXT [Hourly, Yearly]
 +WhyInterested TEXT
 +RejectionNotes TEXT
 +TryAgainDate DATE
@@ -1290,6 +1333,7 @@ use ApplicationStatusHistory
 @part JobApplications
 @title Status
 @date ChangedAt | Happened
+~Status TEXT! [Saved, Applied, Interviewing, Offer, Accepted, Declined, Rejected, Withdrawn, No answer]
 +Notes TEXT
 use ApplicationContacts
 @home A04
@@ -1315,7 +1359,7 @@ table ApplicationDocuments | Every paper an application needs or got: résumé, 
 @part JobApplications
 @title DocumentType, Name
 JobApplicationID -> JobApplications!
-DocumentType TEXT! [Résumé, Cover letter, Transcript, License or certificate, Reference list, Writing sample, Portfolio, Work permit, Proof of status, Online form copy, Other]
+DocumentType TEXT! [Résumé, Cover letter, Transcript, License or certificate, Reference list, Writing sample, Portfolio, Test scores, Work permit, Proof of status, Online form copy, Other]
 Name TEXT
 IsRequired BOOLEAN! =false
 Status TEXT! =Needed [Needed, Ready, Sent, Not needed]
@@ -1345,11 +1389,12 @@ use Interviews | One round of an interview. The time, place, video link and trav
 @also K02 A03
 @title InterviewType, JobApplicationID
 @subtitle Status, HearBackDate
+@blur PayDiscussed BadSigns GoodSigns
 @date HearBackDate | FollowUp | 0 | They said you'd hear by now
 @date ThankYouDueDate | Due | 0 | Send thank-you notes
-~Status TEXT! =Scheduled [Scheduled, Completed, Canceled, Rescheduled]
+~Status TEXT! =Scheduled [Scheduled, Completed, Canceled, Rescheduled, They didn't show, I missed it] | A new time for the same round changes this row; its calendar event keeps the old one.
 -MeetingURL, AddressID, DurationMinutes
-~InterviewType TEXT [Phone screen, Video, Recorded video, On-site, Technical, Skills test, Panel, Group, Final, Informal chat]
+~InterviewType TEXT [Phone screen, Video, Recorded video, On-site, Technical, Skills test, Panel, Group, Presentation, Working interview, Final, Informal chat]
 ~ScheduledAt DATETIME | Empty until a time is set. Saving it adds the calendar event, travel time and the prep page.
 +CalendarEventID -> CalendarEvents
 +RoundNumber INTEGER
@@ -1429,7 +1474,7 @@ check Rating IS NULL OR Rating BETWEEN 1 AND 5
 use JobOffers | An offer or counteroffer with everything needed to compare: pay, bonus, benefits, time off, place. Also a counter from the job you have.
 @home A04
 @also A01 D02 D06 D09
-@title OrganizationID, JobApplicationID, OfferDate
+@title JobTitleText, OrganizationID, OfferDate
 @subtitle Status, DecisionDeadline
 @date DecisionDeadline | Deadline | 3 | Answer the offer
 @date StartDate | Starts | 14 | New job starts
@@ -1444,7 +1489,7 @@ use JobOffers | An offer or counteroffer with everything needed to compare: pay,
 ~Status TEXT! =Pending [Pending, Countered, Accepted, Declined, Rescinded, Expired]
 ~HealthPremiumMonthly DECIMAL(10,2) | Your share.
 ~Benefits TEXT | Anything the boxes don't cover.
-+OrganizationID -> Organizations
++OrganizationID -> Organizations! | Who is offering: the employer, or the agency when it won't name one. Filled from the application.
 +PersonOrganizationID -> PersonOrganizations | The job it became, or the job you hold that made a counteroffer.
 +PriorOfferID -> JobOffers | The offer this one answers.
 +MadeBy TEXT! =Them [Them, Me]
@@ -1455,6 +1500,7 @@ use JobOffers | An offer or counteroffer with everything needed to compare: pay,
 +OvertimePaid TEXT [Yes, No, Not sure]
 +ExpectedCommission DECIMAL(12,2) | A year, from what people there really make.
 +ExpectedTips DECIMAL(12,2) | A year.
++ExpectedPremiumPay DECIMAL(12,2) | A year, from the nights, weekends and overtime you'd really work.
 +EquityValuePerYear DECIMAL(12,2)
 +SignOnTerms TEXT | e.g. pay it back if you leave within a year.
 +RelocationAmount DECIMAL(12,2)
@@ -1474,7 +1520,6 @@ use JobOffers | An offer or counteroffer with everything needed to compare: pay,
 +LongestCommuteMinutes INTEGER | Until you add the route itself.
 +IsInWriting BOOLEAN! =false | Don't resign until it is.
 +DecisionNotes TEXT
-+check JobApplicationID IS NOT NULL OR OrganizationID IS NOT NULL
 table OfferAsks | What you asked for in a negotiation, pay or not, and what you got.
 @home A04
 @part JobOffers

@@ -163,15 +163,23 @@ export function loadSample(store, files, onError = (m) => { throw new Error(m); 
     if ((m = /^year([+-]\d+)?$/.exec(v))) return new Date(clock.now()).getFullYear() + Number(m[1] ?? 0);
     return v;
   };
-  for (const { n, r } of rows) {
-    const t = store.tables.get(n); if (!t) { onError(`no table ${n}`); continue; }
-    try {
-      const { Key, ...rest } = r; const out = {}; const wait = {};
-      for (const [k, v0] of Object.entries(rest)) { const c = t.byName.get(k); if (!c) { onError(`${n} ${Key}: no field ${k}`); continue; } const v = rel(v0); if (c.references) { const kk = String(v).replace(/^@/, ''); const hit = store.byKey(c.references, kk); if (hit) out[k] = hit.ID; else if (c.required) throw new Error(`${k}: ${kk} not found yet in ${c.references}`); else wait[k] = kk; } else out[k] = v; }
-      const row = store.save(n, out, { key: Key }); if (Object.keys(wait).length) later.push({ n, row, wait });
-    } catch (e) { onError(`${n} ${r.Key}: ${e.message}`, { n, r }); }
+  // Rows whose required links aren't loaded yet wait for the next pass.
+  let queue = rows;
+  while (queue.length) {
+    const next = [];
+    for (const { n, r } of queue) {
+      const t = store.tables.get(n); if (!t) { onError(`no table ${n}`, { n, r }); continue; }
+      try {
+        const { Key, ...rest } = r; const out = {}; const wait = {}; let missing = null;
+        for (const [k, v0] of Object.entries(rest)) { const c = t.byName.get(k); if (!c) { onError(`${n} ${Key}: no field ${k}`, { n, r }); continue; } const v = rel(v0); if (c.references && v !== null) { const kk = String(v).replace(/^@/, ''); const hit = store.byKey(c.references, kk); if (hit) out[k] = hit.ID; else if (c.required || t.oneOf.concat(t.atMostOne).some((o) => o.includes(k)) || t.checks.some((x) => x.includes(`${k} IS NOT NULL`))) missing = `${k}: no row "${kk}" in ${c.references}`; else wait[k] = kk; } else out[k] = v; }
+        if (missing) { next.push({ n, r, missing }); continue; }
+        const row = store.save(n, out, { key: Key }); if (Object.keys(wait).length) later.push({ n, row, wait });
+      } catch (e) { onError(`${n} ${r.Key}: ${e.field ? `${e.field}: ` : ''}${e.message}`, { n, r }); }
+    }
+    if (next.length === queue.length) { for (const q of next) onError(`${q.n} ${q.r.Key}.${q.missing}`, q); break; }
+    queue = next;
   }
-  for (const { n, row, wait } of later) for (const [k, kk] of Object.entries(wait)) { const hit = store.byKey(store.t(n).byName.get(k).references, kk); if (!hit) onError(`${n} ${row.Key}.${k}: no row "${kk}" in ${store.t(n).byName.get(k).references}`); else store.save(n, { [k]: hit.ID }, { id: row.ID }); }
+  for (const { n, row, wait } of later) for (const [k, kk] of Object.entries(wait)) { const hit = store.byKey(store.t(n).byName.get(k).references, kk); if (!hit) onError(`${n} ${row.Key}.${k}: no row "${kk}" in ${store.t(n).byName.get(k).references}`, { n, r: row }); else store.save(n, { [k]: hit.ID }, { id: row.ID }); }
   for (const [n, d] of store.data) for (const r of d.rows.values()) store.index(store.t(n), r);
   store.recording = true; store.quiet = false;
 }

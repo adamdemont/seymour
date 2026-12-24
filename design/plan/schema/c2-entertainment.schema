@@ -30,10 +30,11 @@ use Events | Concerts, games, plays, comedy, fairs, readings, public meetings an
 @title Name
 @subtitle EstablishmentID, PlaceName
 @date StartTime | Starts | 1 | Starts
+@date EventDate | Happened
 @date RegistrationDeadlineDate | Deadline | 3 | Sign up by
 ~Status TEXT! =Scheduled [Scheduled, Completed, Postponed, Canceled]
 -Budget, GuestCount, Theme, ParticipantNames
-~EventType TEXT! [Concert, Festival, Stand-up show, Open mic, Theater performance, Play, Musical, Opera, Dance, Film screening, Premiere, Convention, Book signing, Reading, Sports match, Race, Tournament, Multi-day sports event, Award ceremony, Exhibit, Fair, Market, Parade, Seasonal event, Community meeting, Public hearing, Town hall, Debate, Class, Workshop, Volunteering, Job fair, Hiring event, Meetup, Networking, Conference, Webinar, Game night, Gathering, Watch party, Other] | A gathering is one you host; its plan is on its own page
+~EventType TEXT! [Concert, Festival, Stand-up show, Open mic, Theater performance, Play, Musical, Opera, Dance, Recital, Film screening, Premiere, Convention, Book signing, Reading, Talk, Sports match, Race, Tournament, Multi-day sports event, Award ceremony, Exhibit, Fair, Market, Parade, Seasonal event, Community meeting, Public hearing, Town hall, Debate, Class, Workshop, Volunteering, Job fair, Hiring event, Meetup, Networking, Conference, Webinar, Game night, Gathering, Watch party, Other] | A gathering is one you host; its plan is on its own page
 ~ParentEventID -> Events | The festival, tournament, series or conference it is part of.
 ~PlaceName TEXT | Where it is as written, when the venue has no page yet.
 ~PerformerName TEXT | Who is on the bill as written, until each one is added.
@@ -43,6 +44,7 @@ use Events | Concerts, games, plays, comedy, fairs, readings, public meetings an
 +TheaterProductionID -> TheaterProductions | For one performance of a play or musical.
 +RegularEventID -> RegularEvents | The weekly or monthly night this was one of.
 +TimeZone TEXT | IANA, for the place it happens. Shown in your own time.
++EventDate DATE | For an old one when you know only the day, month or year. Leave the start time empty then.
 +IsTimeSet BOOLEAN! =true | Off = the date is known but the time isn't yet, so no reminder gives a made-up hour.
 +DoorsAt DATETIME
 +OriginalStartTime DATETIME | The first date, if it was moved.
@@ -83,15 +85,16 @@ use PersonEvents | Your side of an event, or a family member's: interested, goin
 @title EventID
 @subtitle Status
 @date BuyByDate | Deadline | 2 | Buy tickets by
+@date RefundDueDate | FollowUp | 0 | Refund should be here
 @money TotalPaid | Spent | PurchaseDate
 @money RefundAmount | Earned | RefundDate
 -CurrencyCode, PresaleDate, HasTwoDrinkMinimum
 ~PersonID -> People | Empty means you.
-~Status TEXT! =Interested [Interested, Going, Went, Will watch, Watched, Skipped, Could not go]
+~Status TEXT! =Interested [Interested, Waitlisted, Going, Went, Will watch, Watched, Skipped, Could not go]
 ~TicketPrice DECIMAL(8,2) | Face value of one ticket.
 ~TicketCount INTEGER | How many you bought. Add each ticket below only if they differ.
 ~Seats TEXT | As printed, e.g. Section 112, Row F, seats 11-12.
-~TicketDeal TEXT [Full price, Rush, Same-day drawing, Standing room, Pay what you can, Preview, Student or teacher, Senior, Group, Season ticket, Resale, Free, Volunteer usher, Other]
+~TicketDeal TEXT [Full price, Rush, Same-day drawing, Standing room, Pay what you can, Preview, Student or teacher, Senior, Group, Season ticket, Resale, Free, Gift, Complimentary, Volunteer usher, Other]
 +Priority TEXT [Must see, Want to, Maybe]
 +FeesTotal DECIMAL(8,2) | Service, order and delivery fees for the whole order.
 +TotalPaid DECIMAL(10,2) | The whole order, fees included. Leave empty when each ticket below has its own price, so nothing counts twice.
@@ -104,10 +107,13 @@ use PersonEvents | Your side of an event, or a family member's: interested, goin
 +TicketPackageID -> TicketPackages | The season ticket or subscription it came with.
 +RefundAmount DECIMAL(10,2) | For a canceled or returned order.
 +RefundDate DATE
++RefundStatus TEXT [Not asked yet, Asked, Promised, Received, Credit instead, Refused] | For a canceled, moved or returned order.
++RefundDueDate DATE | When they said it would arrive.
 +TripID -> Trips | If you traveled for it.
 +VisitID -> Visits | Where you were, with miles and crowd.
 +ScoreShownAt DATETIME | When you chose to see the result. Until then a hidden score stays hidden.
 +DidArriveLate BOOLEAN
++DidLeaveEarly BOOLEAN | At the break, or before the end.
 +HighlightText TEXT | The moment you want to remember.
 
 +index Status, EventID
@@ -131,12 +137,14 @@ use Tickets | Each ticket or pass you hold: whose it is, the seat, and whether i
 @home I02
 @blur SeatText AttendeeName
 @also C05 C08 C09 C11 C04
-@title 'Ticket', PersonEventID, EstablishmentID, SeatText
+@title 'Ticket', PersonEventID, EstablishmentID, SectionText, RowText, SeatText
 @subtitle Status
 @date TransferByAt | Deadline | 1 | Transfer or return by
 @date ExpirationDate | Expires | 14 | Ticket expires
 @money PricePaid | Spent | BoughtDate
 @money SoldForAmount | Earned | SoldDate
+@money PaidBackAmount | Earned | PaidBackDate
+@money RefundAmount | Earned | RefundDate
 -EventRegistrationID, TicketTypeID, Code, SeatID
 ~Status TEXT! =Held [On order, Held, Used, Transferred, Gave away, For sale, Sold, Refunded, Lost, Expired]
 ~AttendeePersonID -> People | Who uses it. Empty means you.
@@ -150,10 +158,14 @@ use Tickets | Each ticket or pass you hold: whose it is, the seat, and whether i
 +PricePaid DECIMAL(8,2) | With its share of the fees. Leave empty when the whole order's total is on your event plan.
 +BoughtDate DATE
 +PaidBackAmount DECIMAL(8,2) | What a friend paid you back for it.
++PaidBackDate DATE
 +CanTransfer BOOLEAN
 +TransferByAt DATETIME
 +SoldForAmount DECIMAL(8,2) | What you got, after the seller's cut.
 +SoldDate DATE
++AskingPrice DECIMAL(8,2) | While it is for sale.
++RefundAmount DECIMAL(8,2) | When only this ticket was refunded. A refund for the whole order goes on your event plan.
++RefundDate DATE
 +ExpirationDate DATE | For a ticket you can use any day.
 +TicketPackageID -> TicketPackages | The season ticket it came from.
 +AttachmentID -> Attachments | A picture or PDF of the ticket, for when there is no signal.
@@ -170,6 +182,7 @@ ServiceType TEXT! [Open captions, Caption device, Signed (ASL), Audio descriptio
 Notes TEXT
 RequestByDate DATE | Some services need notice.
 RequestContactText TEXT | Who to ask.
+RequestStatus TEXT [Not needed, To ask, Asked, Confirmed, Not available]
 SourceURL TEXT
 CheckedDate DATE
 unique EventID, ServiceType
@@ -198,16 +211,18 @@ table RegularEvents | Something that happens on the same day every week or month
 @also C09 C08 C05 C01 C11 I03 D04
 @title Name
 @subtitle DayOfWeek, StartTime
+@date NextDate | Starts | 1 | Next one
 @date LastConfirmedDate | Happened
 Name TEXT!
-RegularKind TEXT! [Open mic, Comedy showcase, Open play, Pickup game, Trivia night, Music jam, Class, Game night, Market, Meetup, Other]
+RegularKind TEXT! [Open mic, Comedy showcase, Open play, Pickup game, Trivia night, Music jam, Dance, Film night, Story time, Class, Game night, Market, Free day, Meetup, Other]
 EstablishmentID -> Establishments
 OrganizationID -> Organizations
 PeopleGroupID -> PeopleGroups
 SportID -> Sports
 PlaceName TEXT | When the place has no page yet.
-DayOfWeek TEXT! [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Weekdays, Every day]
+DayOfWeek TEXT! [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Weekdays, Weekends, Every day, Varies]
 WeekOfMonth TEXT! =Every week [Every week, Every two weeks, First, Second, Third, Fourth, Last]
+NextDate DATE | The next one. Every two weeks counts from this date.
 StartTime TEXT | Local time, HH:MM.
 EndTime TEXT
 SignUpTime TEXT | Local time, HH:MM.
@@ -233,7 +248,7 @@ table VenueDetails | What to know about a venue before you go: bags, parking, tr
 @title EstablishmentID
 @date CheckedDate | Happened
 EstablishmentID -> Establishments! unique
-VenueKind TEXT [Stadium, Arena, Ballpark, Rink, Track, Gym, Field, Court, Course, Pool, Theater, Black box, Concert hall, Comedy club, Bar or restaurant, Amphitheater, School auditorium, Other]
+VenueKind TEXT [Stadium, Arena, Ballpark, Rink, Track, Gym, Field, Court, Course, Pool, Theater, Black box, Concert hall, Comedy club, Bar or restaurant, Amphitheater, School auditorium, Community hall, Convention center, Park, Other]
 TheaterKind TEXT [Professional, College, Community, Youth, Touring house]
 Capacity INTEGER
 RoofType TEXT [Open, Covered seats, Retractable, Indoor]
@@ -291,6 +306,8 @@ table NightOutPlans | Everything around one night out: dinner, sitter, ride and 
 @title PersonEventID, CalendarEventID, Name
 @subtitle Status
 @money BudgetAmount | Planned
+@date LeaveHomeAt | Starts | 0 | Leave home
+@blur LeaveHomeAt
 Name TEXT
 PersonEventID -> PersonEvents | The show or game.
 CalendarEventID -> CalendarEvents | Or any evening on your calendar.
@@ -316,6 +333,7 @@ table WatchParties | Watching or listening together, in one room or in several c
 @title Name, WatchedEventID, WorkID
 @subtitle Status, PressPlayAt
 @date PressPlayAt | Starts | 1 | Press play
+@blur MeetingURL HouseNotes
 Name TEXT
 PartyEventID -> Events | The gathering you host, with its guests, replies and menu.
 WatchedEventID -> Events | The game or live show,
@@ -332,7 +350,6 @@ SeatingText TEXT
 HouseNotes TEXT | Parking, pets, shoes, kids' room.
 Status TEXT! =Planning [Planning, Invited, Done, Canceled]
 PeopleGroupID -> PeopleGroups | The people you usually watch with.
-check PartyEventID IS NOT NULL OR PressPlayAt IS NOT NULL
 check WatchedEventID IS NOT NULL OR WorkID IS NOT NULL OR Name IS NOT NULL
 
 table SpoilerShields | What to hide until you have seen it: a show, a team's results or one game. Covers scores, posts, alerts and recaps.
@@ -360,6 +377,7 @@ use PodcastSeriesDetails | What makes a podcast different from other works: its 
 @title WorkID
 @date NextEpisodeDate | Starts | 0 | Podcast returns
 -RSSFeedURL
+~ReleaseFrequency TEXT [Daily, Weekdays, Several a week, Weekly, Every two weeks, Monthly, In seasons, Now and then]
 +IsSerial BOOLEAN! =false | Meant to be heard from the first episode.
 +AgeGroup TEXT [Little kids, Kids, Preteens, Teens, Adults] | For the car queue.
 +RadioShowWorkID -> Works | The radio show it repeats.
@@ -460,6 +478,7 @@ PerksText TEXT | What you get: no ads, bonus episodes, a mug, tickets.
 IsTaxDeductible BOOLEAN
 MyStatus TEXT! =Known [Known, Considering, Supporting, Stopped]
 StartedDate DATE
+StoppedDate DATE
 RenewalDate DATE | Only when no subscription below has it.
 ServiceSubscriptionID -> ServiceSubscriptions | The monthly or yearly charge.
 PledgeID -> Pledges
@@ -477,7 +496,7 @@ extend Playlists
 
 extend PlaylistItems
 @also C06 C07 K01
-+PostID -> Posts | A video or article in Up next that has no page of its own.
++PostID -> Posts | A video or article in Up next that has no page of its own. Its title is copied to the title above.
 +AddedBy TEXT! =You [You, Show setting, Smart rule, Suggestion]
 
 extend WorkSittings
@@ -506,6 +525,8 @@ use RadioStations | A station or frequency: FM, AM, internet, NOAA weather radio
 ~Band TEXT! =FM [FM, AM, HD Radio, Online, Satellite, NOAA Weather Radio, Shortwave, Ham repeater, Scanner channel, CB or GMRS]
 ~Genre TEXT [News and talk, Public radio, Weather, Classical, Jazz, Rock, Pop, Country, Hip-hop and R&B, Spanish-language, Oldies, Dance, Folk and bluegrass, World, Sports, College, Community, Kids, Variety, Public safety, Aviation, Rail, Marine, Amateur, Other] | What it plays, or who uses the channel.
 +OrganizationID -> Organizations | Who runs it.
++Status TEXT! =On the air [On the air, Online only now, Off the air, Not sure]
++FormerText TEXT | What it used to be called or play.
 +FrequencyMHz DECIMAL(10,5) | The number to sort by: 89.7, 162.55, or 0.97 for 970 AM.
 +LanguageCode TEXT | e.g. en, es.
 +CountryKey TEXT
@@ -514,6 +535,7 @@ use RadioStations | A station or frequency: FM, AM, internet, NOAA weather radio
 +Latitude DECIMAL(9,6) | The transmitter.
 +Longitude DECIMAL(9,6)
 +PowerWatts INTEGER
++NightPowerWatts INTEGER | Many AM stations turn down at sunset, so they reach less far at night.
 +StationClass TEXT | From the FCC, e.g. C1.
 +PlaylistURL TEXT | The page listing songs just played.
 +ScheduleURL TEXT
@@ -542,10 +564,11 @@ table RadioReception | Which stations reach a place or a stretch of road, from w
 @home C07
 @also I01 I05 C10
 @part RadioStations
-@title RadioStationID, SavedPlaceID, TripID
+@title RadioStationID, SavedPlaceID, TripID, SavedRouteID
 RadioStationID -> RadioStations!
 SavedPlaceID -> SavedPlaces
 TripID -> Trips
+SavedRouteID -> SavedRoutes | A drive you do often, such as the commute.
 RouteOrder INTEGER | The order you reach it on the trip.
 FromMile DECIMAL(7,1) | Miles from the start where it should come in,
 ToMile DECIMAL(7,1) | and where it fades.
@@ -557,7 +580,7 @@ HeardAt DATETIME
 AntennaText TEXT | e.g. Car, or long wire by the window.
 IsPrimary BOOLEAN! =false | The one to use in an emergency here.
 Notes TEXT
-oneof SavedPlaceID, TripID
+oneof SavedPlaceID, TripID, SavedRouteID
 check DirectionDegrees IS NULL OR DirectionDegrees BETWEEN 0 AND 359
 index TripID, RouteOrder
 
@@ -579,6 +602,8 @@ RadioStationID -> RadioStations!
 WorkID -> Works | The show, when it has a page.
 ShowText TEXT
 DayOfWeek TEXT! [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Weekdays, Weekends, Every day]
+WeekOfMonth TEXT! =Every week [Every week, Every two weeks, First, Second, Third, Fourth, Last]
+NextDate DATE | The next one. Every two weeks counts from this date.
 StartTime TEXT! | Station time, HH:MM.
 EndTime TEXT
 TimeZone TEXT | IANA, for the station.
@@ -615,6 +640,8 @@ SnoozeMinutes INTEGER! =9
 HasBackupSound BOOLEAN! =true | A plain tone if the stream fails.
 IsOn BOOLEAN! =true
 LastRangAt DATETIME
+check AlarmKind <> 'Wake' OR WakeTime IS NOT NULL
+check AlarmKind <> 'Fade out' OR AfterMinutes IS NOT NULL
 
 table RadioContacts | A radio hobbyist's log: who or what you heard, on which frequency and mode, with signal reports and confirmation cards.
 @home C07
@@ -628,6 +655,7 @@ CallSignHeard TEXT
 StationText TEXT | The broadcaster, agency or repeater.
 RadioStationID -> RadioStations
 PersonID -> People | If you know them.
+OperatorText TEXT | Their name as they gave it, when they have no page.
 FrequencyMHz DECIMAL(10,5)
 BandText TEXT | e.g. 20 meters.
 Mode TEXT [Upper sideband, Lower sideband, FM, AM, Morse, FT8, Digital voice, Other]
@@ -693,8 +721,10 @@ use Sports | Each sport once, with how it is scored and where its rules are expl
 
 use SportsLeagues
 @home C08
-@title OrganizationID
-@subtitle Abbreviation
+@title Name
+@subtitle Level, SportID
+~OrganizationID -> Organizations | Who runs it. A city or school often runs several.
++Name TEXT! | Filled in from the organization; change it for one of several, e.g. Youth soccer, under 10.
 ~Level TEXT! =Professional [Professional, College, High school, Amateur, Recreation, Youth, International]
 +IsFollowing BOOLEAN! =false | Its scores and table show on your Sports page.
 +SortOrder INTEGER
@@ -706,16 +736,22 @@ use SportsSeasons
 @part SportsLeagues
 @title Name
 @date StartDate | Starts | 7 | Season starts
+@date PlayoffsStartDate | Starts | 3 | Playoffs start
 @date EndDate | Ends
 +PlayoffsStartDate DATE
 +IsCurrent BOOLEAN! =false
 
 use SportsTeams
 @home C08
-@title OrganizationID
+@title Name
 @subtitle LeagueID
+~OrganizationID -> Organizations | The club, school or city it belongs to. A kids' team or a pickup side can do without.
++Name TEXT! | Filled in from the organization; change it for one of several, e.g. Girls' junior varsity soccer.
 +TeamKind TEXT! =Pro [Pro, College, School, Recreation, Youth, National, Family or friends]
 +Nickname TEXT
++AgeGroupText TEXT | e.g. Under 10, varsity, or 40 and over.
++Status TEXT! =Active [Active, Moved or renamed, Folded]
++BecameTeamID -> SportsTeams | What it is called now, so old games still count toward one team.
 +LogoURL TEXT
 +ScheduleURL TEXT
 +ContactPersonID -> People | Coach or manager, for a team you or your child is on.
@@ -724,6 +760,7 @@ use FollowedTeams | Teams you follow: how to watch, which games reach your calen
 @home C08
 @title SportsTeamID
 @part SportsTeams
+-CalendarFeedURL
 ~WatchOn TEXT | Where it is usually shown, as you'd say it.
 +WatchOrganizationID -> Organizations | The network or service that usually has it.
 +CalendarID -> Calendars | The team's own schedule, subscribed. Kept apart from your real calendar.
@@ -756,7 +793,7 @@ table AthleteMilestones | Firsts, trades, awards, records and injuries in an ath
 @date MilestoneDate | Happened
 PersonID -> People!
 SportID -> Sports
-MilestoneKind TEXT! [Debut, Signed, Traded, Award, Record, Title, Personal best, Injury, Comeback, Retired, Other]
+MilestoneKind TEXT! [First, Debut, Drafted, Signed, Traded, Award, Record, Title, Personal best, Injury, Comeback, Retired, Other]
 Title TEXT!
 MilestoneDate DATE
 FromTeamID -> SportsTeams
@@ -769,18 +806,21 @@ use TeamRosters | Who is or was on a team, in what role and number, by season.
 @home C08
 @also G02
 @part SportsTeams
-@title PersonID, TeamID
+@title PersonID, NameText, TeamID
 @date StartDate | Happened
-~Role TEXT! =Player [Player, Captain, Head coach, Assistant coach, Manager, Team parent, Referee, Other]
+~Role TEXT! =Player [Player, Captain, Substitute, Head coach, Assistant coach, Manager, Trainer, Team parent, Referee, Other]
+~PersonID -> People
++NameText TEXT | A teammate or coach with no page of their own.
++check PersonID IS NOT NULL OR NameText IS NOT NULL
 
 use MatchDetails | The sports side of an event: the sport, league, round and whether it's final. Brackets for a family or office league are in Games.
 @home C08
 @part Events
 @title EventID
-~MatchType TEXT [Preseason, Regular season, Playoff, Final, Tournament, Friendly, Exhibition, Pickup, Practice match, Race, Tryout, Other]
+~MatchType TEXT [Preseason, Regular season, Playoff, Final, Tournament, Friendly, Exhibition, Pickup, Practice match, Race, Meet, Tryout, Other]
 +StateText TEXT | Now, e.g. 4th quarter, 2:10. Hidden by a spoiler shield.
 +IsFinal BOOLEAN! =false
-+EndedHow TEXT [Regular time, Overtime, Shootout, Extra innings, Forfeit, Called early, Tie]
++EndedHow TEXT [Regular time, Overtime, Shootout, Extra innings, Forfeit, Called early, Stopped to finish later, Tie]
 +IsMine BOOLEAN! =false | You or your family played in it.
 +WorkoutID -> Workouts | The same game as exercise.
 +SurfaceText TEXT | e.g. Turf, clay, trail.
@@ -793,12 +833,14 @@ use MatchDetails | The sports side of an event: the sport, league, round and whe
 use MatchParticipants | Each side in a game or race, with the score and result. "You" is a person here too.
 @home C08
 @part Events
-@title TeamID, PersonID, SideText
+@title TeamID, PersonID, SideText, DisciplineText
 ~Placement INTEGER | 1 = first.
 -oneof TeamID, PersonID
 ~Score DECIMAL(8,2) | Points, goals, runs, sets or strokes.
-~Result TEXT [Win, Loss, Draw, Did not finish, Withdrew, Advanced, Eliminated]
+~Result TEXT [Win, Loss, Draw, Did not start, Did not finish, Disqualified, Withdrew, Advanced, Eliminated]
 +SideText TEXT | e.g. Blue shirts, or the other school.
++DisciplineText TEXT | The event inside the meet, e.g. 50-yard freestyle, 5K, long jump. Add a line for each; bests compare the same one.
++HandicapStrokes DECIMAL(4,1) | For golf and bowling, so net and plain scores both show.
 +TimeSeconds DECIMAL(9,2) | For races and swims.
 +DistanceFeet DECIMAL(9,2) | For throws and jumps.
 +AgeGroupText TEXT | e.g. Women 40-44.
@@ -911,6 +953,8 @@ table ActivitySignups | A season, class, camp or club that you or a child signed
 @date FormsDueDate | Due | 7 | Forms due
 @date PhysicalExpirationDate | Expires | 30 | Sports physical runs out
 @date RefundByDate | CancelBy | 3 | Last day for a refund
+@date UniformReturnByDate | ReturnBy | 5 | Turn in the uniform
+@blur PickupRulesText
 @date StartDate | Starts | 3 | Starts
 @date EndDate | Ends
 @money Fee | Spent | PaidDate
@@ -918,6 +962,7 @@ table ActivitySignups | A season, class, camp or club that you or a child signed
 PersonID -> People | Empty means you.
 ActivityName TEXT!
 ActivityKind TEXT! =Team sport [Team sport, Individual sport, Lessons, Class, Camp, Club, Tryout, Race, Other]
+AgeGroupText TEXT | e.g. Under 10.
 SportID -> Sports
 SportsTeamID -> SportsTeams
 LeagueID -> SportsLeagues
@@ -926,7 +971,7 @@ OrganizationID -> Organizations | Who runs it.
 EstablishmentID -> Establishments | Where it usually meets.
 EventID -> Events | For a race or tournament entry.
 CalendarID -> Calendars | Its practice and game schedule.
-Status TEXT! =Thinking about it [Thinking about it, Waitlisted, Signed up, Underway, Finished, Dropped, Not picked]
+Status TEXT! =Thinking about it [Thinking about it, Waitlisted, Signed up, Underway, Finished, Dropped, Not picked, Canceled by them]
 SignUpURL TEXT
 SignUpDueDate DATE
 StartDate DATE
@@ -944,7 +989,8 @@ CoachPersonID -> People
 TeamParentPersonID -> People
 JerseyNumber TEXT
 UniformSize TEXT
-UniformStatus TEXT [Not needed, To order, Ordered, Have it, To return]
+UniformStatus TEXT [Not needed, To order, Ordered, Have it, To return, Returned]
+UniformReturnByDate DATE
 GearListID -> Lists | What to pack for practice and games.
 FormsDueDate DATE
 FormsStatus TEXT [None, To do, Sent, Accepted]
@@ -971,7 +1017,7 @@ extend PersonEstablishments
 
 table SportsInjuries | How a sports injury happened and the way back to play. The medical side is in Medical, once.
 @home C08
-@blur Notes
+@blur Notes WhatHappened FirstAidText ReportedToText
 @also F05 G02 F03 D06
 @title MedicalConditionID, WhatHappened
 @subtitle InjuredAt
@@ -1004,6 +1050,7 @@ table ReturnToPlaySteps | Each stage of coming back after an injury: when it sta
 @home C08
 @also F05
 @part SportsInjuries
+@blur SymptomsText Notes
 @title StepName
 @date StartedDate | Happened
 SportsInjuryID -> SportsInjuries!
@@ -1051,6 +1098,7 @@ use TVChannels | One channel in a lineup, with how far away its tower is and how
 @also C08
 @part TVLineups
 @title ChannelNumber, Name
+~ChannelNumber TEXT | e.g. 8.1. Empty for a streaming channel with no number.
 +BroadcastBand TEXT [Low VHF, High VHF, UHF] | Decides the kind of antenna.
 +RealChannel INTEGER | The channel it is really sent on.
 +DistanceMiles DECIMAL(6,1)
@@ -1083,8 +1131,8 @@ extend TVEpisodeDetails
 table ServicePauses | A streaming service you are pausing, leaving or starting, why, and when to come back. One row each time, so taking turns shows what it saved.
 @home C10
 @also C04 D02
-@title OrganizationID, ServiceSubscriptionID
-@subtitle Decision
+@title OrganizationID
+@subtitle Decision, ActOnDate
 @date ActOnDate | CancelBy | 3 | Change this service
 @date LastDayDate | Ends | 3 | Last day of service
 @date ReturnDate | Starts | 7 | Turn the service back on
@@ -1133,8 +1181,9 @@ table PerformerNotes | Your own notes on a comic or act: how clean they are and 
 @home C09
 @also C05 C11 G02
 @part People
-@title PersonID, NoteKind
-PersonID -> People! | The comic or act.
+@title PersonID, OrganizationID, NoteKind
+PersonID -> People | The comic or act, or
+OrganizationID -> Organizations | a band, troupe or company.
 NoteKind TEXT! [Clean, Mostly clean, Family friendly, Dark, Crude, Political, Picks on the crowd, Covers a topic, Other]
 ContentTopicID -> ContentTopics | Matched with topics each person would rather avoid.
 Severity TEXT [Mentioned, Some, Most of the act]
@@ -1142,6 +1191,7 @@ Note TEXT
 HeardInWorkID -> Works
 HeardAtEventID -> Events
 NotedDate DATE =today
+oneof PersonID, OrganizationID
 
 table Jokes | Your own material: the premise, what it is about and whether it works yet.
 @home C09
@@ -1208,12 +1258,14 @@ unique ComedySetID, JokeID
 table StagePerformances | A time you performed: open mic, show, recital or play, with how it went and who you met.
 @home C09
 @also C11 C05 K04 A02
-@title PerformanceKind, EstablishmentID, PerformedAt
+@title PerformanceKind, EstablishmentID, PerformedAt, PerformedDate
 @subtitle PersonID
 @date PerformedAt | Happened
+@date PerformedDate | Happened
 @money PaidAmount | Earned | PerformedAt
 @money CostAmount | Spent | PerformedAt
-PerformedAt DATETIME!
+PerformedAt DATETIME
+PerformedDate DATE | For an old one when you know only the day, month or year.
 PerformanceKind TEXT! =Open mic [Open mic, Booked spot, Showcase, Hosting, Contest, Play or musical, Concert or recital, Improv, Reading, Other]
 PersonID -> People | Empty means you.
 EventID -> Events
@@ -1226,7 +1278,7 @@ MinutesGiven DECIMAL(5,1)
 MinutesUsed DECIMAL(5,1)
 AudienceCount INTEGER
 AudienceText TEXT | e.g. Mostly other comics.
-HowItWent TEXT [Killed it, Good, Mixed, Rough]
+HowItWent TEXT [Killed it, Good, Mixed, Rough, Didn't get on]
 WhatWorked TEXT
 WhatToChange TEXT
 RecordingAttachmentID -> Attachments | Stays on your device.
@@ -1235,6 +1287,7 @@ WasAskedBack BOOLEAN
 PaidAmount DECIMAL(8,2)
 CostAmount DECIMAL(8,2) | Drink minimum, parking, entry.
 Notes TEXT
+check PerformedAt IS NOT NULL OR PerformedDate IS NOT NULL
 table PerformanceJokes | How each joke did that night, in the order you told them.
 @home C09
 @part StagePerformances
@@ -1255,7 +1308,8 @@ use TheaterDetails | What to know about a play or musical: length, breaks, age g
 @also C03
 @part Works
 @title WorkID
-+IntermissionCount INTEGER
+-HasIntermission
++IntermissionCount INTEGER | 0 = none.
 +AgeGuidance TEXT | As the producer gives it, e.g. Ages 8 and up.
 +PlotText TEXT | What it's about, with no spoilers.
 +EndingText TEXT | Hidden until you tap.
@@ -1273,6 +1327,7 @@ use TheaterProductions | One staging of a play or musical: a Broadway run, a tou
 @home C11
 @title WorkID, ProductionName, EstablishmentID
 @subtitle ProductionType
+@date PreviewDate | Starts | 7 | Previews begin
 @date OpeningDate | Starts | 14 | Opens
 @date ClosingDate | Ends | 21 | Last chance to see it
 @date CastNewsDate | Happened
@@ -1281,9 +1336,10 @@ use TheaterProductions | One staging of a play or musical: a Broadway run, a tou
 +CompanyOrganizationID -> Organizations | The theater company or producer.
 +Status TEXT! =Announced [Announced, On sale, Previews, Running, Closing soon, Closed, Postponed, Canceled]
 +MyStatus TEXT [Want to see, Have tickets, Seen, Not for me] | Worked on by you; the diary has the nights themselves.
-+MyRole TEXT [None, Cast, Crew, Creative team, Front of house, Usher] | Turns on the backstage tools.
++MyRole TEXT [None, Cast, Musician, Crew, Creative team, Front of house, Usher, Parent helper] | Yours or your child's part. Turns on the backstage tools.
 +PreviewDate DATE
 +IsOpenRun BOOLEAN! =false | No closing date yet.
++OriginalClosingDate DATE | The first closing date, if it was extended or cut short.
 +RuntimeMinutes INTEGER | This staging, breaks included.
 +IntermissionCount INTEGER
 +LowPrice DECIMAL(8,2)
@@ -1314,6 +1370,7 @@ PlaceText TEXT
 FirstDate DATE
 LastDate DATE
 OnSaleAt DATETIME
+Status TEXT! =Announced [Announced, On sale, Playing, Played, Moved, Canceled]
 TicketURL TEXT
 IsNearMe BOOLEAN! =false | Kept for speed: within your distance of a saved place.
 check PlaceKey IS NOT NULL OR EstablishmentID IS NOT NULL OR PlaceText IS NOT NULL
@@ -1324,6 +1381,7 @@ table ProductionPeople | Cast, crew and creative team of a production, including
 @part TheaterProductions
 @title PersonID, NameText
 @subtitle RoleText
+@blur MeasurementsText
 TheaterProductionID -> TheaterProductions!
 PersonID -> People
 NameText TEXT | As the program shows it.
@@ -1336,15 +1394,55 @@ BillingOrder INTEGER
 StartDate DATE
 EndDate DATE
 MeasurementsText TEXT | For costumes, with their okay.
-ConflictsText TEXT | Dates they can't make.
 Notes TEXT
 check PersonID IS NOT NULL OR NameText IS NOT NULL
+
+table ProductionScenes | The scenes of a show, in order, so a rehearsal call knows who is needed.
+@home C11
+@part TheaterProductions
+@title Name
+TheaterProductionID -> TheaterProductions!
+Name TEXT! | e.g. Act 1, scene 2, or the song's title.
+SortOrder INTEGER! =0
+PagesText TEXT | e.g. 14 to 21.
+MinutesLong DECIMAL(5,1)
+SettingText TEXT | Where it happens, and what has to be on stage.
+Readiness TEXT! =Not started [Not started, Blocked, Off book, Ready]
+index TheaterProductionID, SortOrder
+
+table ProductionScenePeople | Who is in each scene, and what they do in it.
+@home C11
+@part ProductionScenes
+@title ProductionPersonID
+ProductionSceneID -> ProductionScenes!
+ProductionPersonID -> ProductionPeople!
+PartText TEXT | When it isn't their usual role, e.g. Customer 2.
+EntersFromText TEXT | e.g. Stage left.
+CostumeText TEXT | What they wear, and any quick change.
+unique ProductionSceneID, ProductionPersonID
+
+table ProductionConflicts | Dates and hours someone in the show can't make, given before rehearsals start or found later.
+@home C11
+@also K02
+@part ProductionPeople
+@title Reason, FromAt
+@date FromAt | Starts | 1 | Can't make rehearsal
+@blur Reason
+ProductionPersonID -> ProductionPeople!
+FromAt DATETIME!
+UntilAt DATETIME
+IsAllDay BOOLEAN! =true
+DayOfWeek TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday] | For one that repeats every week between those dates.
+Reason TEXT | Only if they say.
+IsFirm BOOLEAN! =true | Off = could move it if they must.
+check UntilAt IS NULL OR UntilAt >= FromAt
 
 table TicketDeals | Cheaper ways in at a cinema, club, stage or stadium: discount days, rush, same-day drawings, standing room, student, senior, preview and pay-what-you-can, with how and when.
 @home C11
 @also C04 C05 C08 C09 D04 D08 I02
 @title DealKind, TheaterProductionID, EstablishmentID, OrganizationID
 @subtitle UntilDate
+@date FromDate | Starts | 1 | Deal starts
 @date UntilDate | Ends | 3 | Deal ends
 @money Price | Price
 TheaterProductionID -> TheaterProductions | When it is only for one show.
@@ -1354,7 +1452,7 @@ OrganizationID -> Organizations | A chain, team or company with the same deal ev
 DealKind TEXT! [Discount day, Matinee, Membership, Rush, Same-day drawing, Standing room, Preview, Student, Senior, Child, Under 30, Teacher, First responder, Library pass, EBT discount, Pay what you can, Group, Free day, Volunteer usher, Other]
 Price DECIMAL(8,2)
 DiscountPercent DECIMAL(5,2)
-DayOfWeek TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Weekdays, Any day]
+DayOfWeek TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Weekdays, Weekends, Any day]
 EnterHow TEXT [Online, In an app, In person, Phone]
 OpensTime TEXT | Local time sales or entries open, HH:MM.
 ClosesTime TEXT | Entries close, or when a matinee price ends.
@@ -1384,6 +1482,7 @@ table TicketPackages | A season ticket or subscription, compared with buying onl
 @date BuyByDate | Deadline | 7 | Buy by
 @date ExchangeByDate | Deadline | 3 | Exchange tickets by
 @money TotalPrice | Spent | PaidDate
+@money RefundAmount | Earned | RefundDate
 Name TEXT! | e.g. 2026-27 five-show subscription.
 OrganizationID -> Organizations | The theater, team or orchestra.
 EstablishmentID -> Establishments
@@ -1393,12 +1492,16 @@ SeatsCount INTEGER! =1
 SeatText TEXT
 TotalPrice DECIMAL(10,2) | For all seats, fees included.
 SingleTicketFees DECIMAL(8,2) | Usual fee per single ticket, for a fair comparison.
+LikelyCount INTEGER | How many you would really go to, when listing each one is too much, e.g. a ten-game plan.
+UsualSinglePrice DECIMAL(8,2) | A seat like yours bought alone, used with that count.
 PerksText TEXT | Exchanges, parking, presales, discounts.
 ParkingValue DECIMAL(8,2)
 BuyByDate DATE
 RenewByDate DATE
 ExchangeByDate DATE
 PaidDate DATE
+RefundAmount DECIMAL(10,2) | For a canceled season, or shows that never happened.
+RefundDate DATE
 TransactionID -> Transactions
 Status TEXT! =Comparing [Comparing, Bought, Declined, Ended]
 Notes TEXT
@@ -1410,6 +1513,7 @@ TicketPackageID -> TicketPackages!
 TheaterProductionID -> TheaterProductions
 EventID -> Events
 ShowText TEXT
+ShowDate DATE | Your night, when it has no page yet, so clashes still show.
 WouldGo TEXT! =Maybe [Yes, Maybe, No]
 SinglePrice DECIMAL(8,2) | One seat like yours, bought alone.
 check TheaterProductionID IS NOT NULL OR EventID IS NOT NULL OR ShowText IS NOT NULL
@@ -1445,6 +1549,8 @@ table Auditions | Every audition: the call, what you brought, the callback and h
 @date AuditionAt | Appointment | 1 | Audition
 @date CallbackAt | Appointment | 1 | Callback
 @date HearByDate | FollowUp | 0 | Should have heard
+@money Cost | Spent | AuditionAt
+@blur FeedbackText PayText
 TheaterProductionID -> TheaterProductions
 ProjectText TEXT | The show, film or club, when it has no page.
 AuditionKind TEXT! =Theater [Theater, Musical, Film or TV, Commercial, Voice, Dance, Comedy, Band or orchestra, Other]
@@ -1456,7 +1562,7 @@ RoleText TEXT | The role you're going for.
 Format TEXT [In person, Self-tape, Video call, Open call]
 SubmitByDate DATE
 AuditionAt DATETIME
-CallbackAt DATETIME
+CallbackAt DATETIME | The next or latest one; earlier ones stay on your calendar.
 HearByDate DATE
 Status TEXT! =Planning [Planning, Submitted, Auditioned, Callback, Offered, Accepted, Turned it down, Not cast, Withdrawn]
 OfferedRoleText TEXT
@@ -1516,6 +1622,7 @@ table ProductionItems | Props, costumes, set pieces and gear a show needs, where
 @date NeededByDate | Due | 5 | Needed by
 @date ReturnByDate | ReturnBy | 5 | Give it back
 @money Cost | Spent | GotDate
+@money BudgetAmount | Planned | NeededByDate
 TheaterProductionID -> TheaterProductions!
 ItemKind TEXT! [Prop, Costume, Set piece, Lighting, Sound, Makeup or wig, Food on stage, Other]
 Name TEXT!
@@ -1546,12 +1653,21 @@ table ProductionCalls | One rehearsal, tech or show call: which scenes, and who 
 TheaterProductionID -> TheaterProductions!
 CalendarEventID -> CalendarEvents! | The date, time and place.
 CallKind TEXT! =Rehearsal [Read-through, Rehearsal, Music rehearsal, Dance rehearsal, Fitting, Tech, Dress rehearsal, Performance, Load-in, Strike, Meeting, Other]
-ScenesText TEXT
 GoalText TEXT | e.g. Off book for act 1.
 RunMinutes INTEGER | How long the show ran that night.
 ReportText TEXT | What went wrong, what to fix, who was late.
 AudienceCount INTEGER
 unique CalendarEventID
+table ProductionCallScenes | A scene to work on at one rehearsal, with its start time, so people come only when they are needed.
+@home C11
+@part ProductionCalls
+@title ProductionSceneID
+ProductionCallID -> ProductionCalls!
+ProductionSceneID -> ProductionScenes!
+SortOrder INTEGER! =0
+StartAt DATETIME
+WhatFor TEXT [Read, Block, Music, Dance, Run, Polish, Other]
+unique ProductionCallID, ProductionSceneID
 table ProductionCallPeople | Who is called to a rehearsal or show, when, and whether they came.
 @home C11
 @part ProductionCalls

@@ -10,7 +10,7 @@ table HealthProfiles | The health basics for one person: blood type, who to call
 @title 'Health profile', PersonID
 @subtitle BloodType
 @date ReviewDueDate | Due | 0 | Check your health profile is right
-@blur BloodType SexAtBirth TobaccoUse AlcoholUse CycleStage OrganDonor EmergencyNotes CommunicationText PacksPerDay TobaccoYears TobaccoQuitDate TypicalCycleDays TypicalPeriodDays
+@blur BloodType SexAtBirth TobaccoUse AlcoholUse TobaccoKind CycleStage OrganDonor EmergencyNotes CommunicationText PacksPerDay TobaccoYears TobaccoQuitDate TypicalCycleDays TypicalPeriodDays
 PersonID -> People | Empty means you.
 SexAtBirth TEXT [Female, Male, Intersex, Rather not say] | Only used to pick which public screening guidelines fit.
 BloodType TEXT [A+, A-, B+, B-, AB+, AB-, O+, O-, Not sure]
@@ -24,6 +24,7 @@ NeedsInterpreter BOOLEAN! =false
 CommunicationText TEXT | How best to talk with this person: hearing, speech, memory, calm voice.
 AdvanceDirectiveID -> EstateDocuments | The signed directive.
 TobaccoUse TEXT [Never, Used to, Now, Rather not say] | Some screenings depend on it.
+TobaccoKind TEXT [Cigarettes, Cigars or pipe, Vape, Chewing or pouches, More than one] | Lung screening guidelines count cigarettes only.
 TobaccoQuitDate DATE
 PacksPerDay DECIMAL(4,1) | With the years, some lung screening guidelines use it.
 TobaccoYears INTEGER
@@ -69,22 +70,24 @@ use PatientDoctors | The care team: who sees whom, and offices you are thinking 
 ~DoctorID -> Doctors
 ~CostPerSession DECIMAL(8,2) | What you pay each time, after insurance.
 +EstablishmentID -> Establishments | The office where this person is seen, or a clinic, lab or pharmacy with no one clinician.
-+CareRole TEXT! =Specialist [Primary care, Specialist, Dentist, Orthodontist, Eye care, Hearing, Therapist, Psychiatrist, Physical therapist, Pharmacy, Lab, Support group, Home care, Vet, Other]
++CareRole TEXT! =Specialist [Primary care, Specialist, Dentist, Orthodontist, Eye care, Hearing, Therapist, Psychiatrist, Physical therapist, Dietitian, Pharmacy, Lab, Urgent care, Hospital, Medical supplies, Case manager, School nurse, Support group, Home care, Vet, Other]
++StoppedWhy TEXT [We moved, They moved or retired, Insurance changed, Cost, Finished care, Not a good fit, Other]
 +Status TEXT! =Current [Considering, Waiting list, Current, Past, Not a fit]
 +StartDate DATE
 +EndDate DATE
-+EndReason TEXT
++EndReason TEXT | In your words.
 +ReferredByDoctorID -> Doctors
 +TakesInsurance TEXT [Yes, No, Not sure] | Whether your own plan includes them is checked in Insurance.
 +HasSlidingScale BOOLEAN
 +PriceNotes TEXT | Sliding scale steps, cash price, free first visit.
 +OnlineAccountID -> OnlineAccounts | The portal sign-in record. Never the password.
 +VisitEveryMonths INTEGER | How often this clinician wants to see you.
++VisitEveryWeeks INTEGER | Instead of months, for therapy, braces or allergy shots.
 +NoticeHoursToCancel INTEGER
 +WaitWeeks INTEGER | How long for a first visit, as they told you.
 +TreatsText TEXT | What they help this person with.
 +Notes TEXT
-+unique? PersonID, DoctorID, CareRole
++unique? PersonID, DoctorID, CareRole, StartDate
 +check DoctorID IS NOT NULL OR EstablishmentID IS NOT NULL
 
 use MedicalFacilities | The health side of a place: walk-ins, emergency care, sliding fees, records office.
@@ -100,6 +103,7 @@ use MedicalFacilities | The health side of a place: walk-ins, emergency care, sl
 +IsOpenLate BOOLEAN | After 6 pm or weekends.
 +TelehealthURL TEXT
 +NurseLinePhone TEXT
++AfterHoursPhone TEXT | Who answers nights and weekends.
 +RecordsOfficePhone TEXT
 +RecordsOfficeFax TEXT
 +RecordsOfficeEmail TEXT
@@ -117,13 +121,16 @@ use Appointments | The health part of one calendar event: reason, prep, what the
 @also F01 F06 F07 G02 G05 K02
 @title AppointmentType, DoctorID, Reason
 @subtitle PersonID, Status, StopEatingAt
+@date VisitDate | Happened
 @date FollowUpDate | FollowUp | 14 | Follow-up visit due
 @money ExpectedCost | Price
 -EstablishmentID, ScheduledAt, DurationMinutes, TransactionID, Questions, IsRxCopyReceived
 -oneof PersonID, PetID
 +atmostone PersonID, PetID
-+CalendarEventID -> CalendarEvents! unique | When and where. Moving it moves the visit.
-~AppointmentType TEXT! =Checkup [Checkup, Well-child, Dental cleaning, Dental exam, Filling, Crown, Root canal, Extraction, Orthodontics, Eye exam, Hearing test, Specialist, Second opinion, Urgent care, Emergency, Telehealth, Therapy, Group session, Psychiatry, Physical therapy, Lab work, Imaging, Vaccination, Prenatal, Procedure, Surgery, Pre-op, Post-op, Sleep study, Medicine review, Vet visit, Grooming, Other]
++CalendarEventID -> CalendarEvents | When and where. Moving it moves the visit. Empty while a visit is still to book, or for an old one with no time. One event can hold a visit for each person.
++VisitDate DATE | Only when there is no calendar event: the day, month or year of an old visit.
++unique? CalendarEventID, PersonID, DoctorID
+~AppointmentType TEXT! =Checkup [Checkup, Well-child, Dental cleaning, Dental exam, Filling, Crown, Root canal, Extraction, Orthodontics, Eye exam, Hearing test, Specialist, Second opinion, Urgent care, Emergency, Telehealth, Therapy, Group session, Psychiatry, Physical therapy, Dietitian, Allergy shot, Infusion or treatment, Home visit, Sports physical, Blood donation, Lab work, Imaging, Vaccination, Prenatal, Procedure, Surgery, Pre-op, Post-op, Sleep study, Medicine review, Vet visit, Grooming, Other]
 ~Status TEXT! =Scheduled [To book, Scheduled, Completed, Canceled, Rescheduled, No-show, Left without being seen]
 ~Reason TEXT | In your words: why you are going.
 ~WhatChanged TEXT | Since last time: new symptoms, medicines, tests, life changes.
@@ -144,6 +151,7 @@ use Appointments | The health part of one calendar event: reason, prep, what the
 +PriorAuthorizationID -> PriorAuthorizations | The insurer's approval this visit uses.
 +WorkBenefitID -> WorkBenefits | Free counseling from work: this visit uses one session.
 +ComfortPlanID -> ComfortPlans | The card to show the office.
++WantsEarlierSlot BOOLEAN! =false | You asked them to call if something opens sooner.
 +ExpectedCost DECIMAL(10,2) | Copay or quote.
 +HasVisitSummary BOOLEAN! =false | You have the printed or portal summary.
 +IsPortalChecked BOOLEAN! =false
@@ -157,6 +165,7 @@ table VisitInstructions | One thing you were told to do after a visit or before 
 @title InstructionText
 @subtitle Status, DueDate
 @date DueDate | Due | 3 | From your visit
+@date UntilDate | Ends | 0 | Limit ends
 AppointmentID -> Appointments
 SurgeryID -> Surgeries
 InstructionType TEXT! =Other [Medicine change, Test, Referral, Follow-up visit, Home care, Food or drink, Activity limit, Stop before, Bring, Call if, Records, Other]
@@ -175,7 +184,7 @@ check AppointmentID IS NOT NULL OR SurgeryID IS NOT NULL
 
 table ComfortPlans | What makes care easier for one person: worries, what helps, a stop signal. Prints as a card for the office.
 @home F01
-@blur WorriesText SensoryNotes StopSignalText
+@blur HelpsText PleaseDoText PleaseDontText NumbingNotes WorriesText SensoryNotes StopSignalText
 @also F05 F04 F06 G02
 @title PlanFor, PersonID
 PersonID -> People
@@ -194,7 +203,7 @@ WorkedWell TEXT [Yes, Partly, No, Not tried]
 
 table Surgeries | A surgery, procedure or hospital stay, past or planned: who, where, instructions, time off and recovery.
 @home F05
-@blur Name OutcomeText Notes RestrictionsText
+@blur AnesthesiaNotes WarningSignsText AlternativesText Name OutcomeText Notes RestrictionsText
 @also F01 G02 A01 G05
 @title Name
 @subtitle SurgeryType
@@ -209,6 +218,8 @@ Status TEXT! =Done [Suggested, Deciding, Planned, Done, Canceled]
 SurgeryDate DATE | The year alone is fine for old ones.
 AdmittedAt DATETIME
 DischargedAt DATETIME
+HospitalStatus TEXT [Admitted, Under observation, Outpatient, Not sure] | Ask them. A night in the hospital can still be "observation", which plans pay for differently.
+DischargedTo TEXT [Home, Home with help, Rehab, Nursing facility, Another hospital, Still there, Other]
 EstablishmentID -> Establishments
 SurgeonDoctorID -> Doctors
 MedicalConditionID -> MedicalConditions | Why.
@@ -267,7 +278,7 @@ table ConditionPlanSteps | One line of a written action plan from a clinician: w
 MedicalConditionID -> MedicalConditions!
 Zone TEXT! =Everyday [Everyday, Green, Yellow, Red, Emergency]
 WhenText TEXT! | Signs or numbers, copied from the plan.
-MeasurementType TEXT | The reading it watches, e.g. Peak flow.
+MeasurementType TEXT [Weight, Height, Head size, Body fat, Waist, Hips, Chest, Neck, Upper arm, Thigh, Calf, Blood pressure systolic, Blood pressure diastolic, Heart rate, Resting heart rate, Heart rate variability, Temperature, Blood glucose, Oxygen saturation, Breathing rate, Peak flow, Ketones, Lab value, Other] | The reading it watches.
 BelowValue DECIMAL(10,3) | The plan's own number, never Seymour's.
 AboveValue DECIMAL(10,3)
 DoText TEXT! | What the plan says.
@@ -354,6 +365,7 @@ PersonMedicationID -> PersonMedications
 CareProductID -> CareProducts
 EstablishmentID -> Establishments | Where it was eaten or given.
 UsedEpinephrine BOOLEAN
+EpinephrineDoses INTEGER | The emergency team asks how many and when.
 TreatmentText TEXT | What was given and by whom.
 WentToEmergency BOOLEAN! =false
 AppointmentID -> Appointments
@@ -429,6 +441,7 @@ ToothID -> Teeth
 FeelsLike TEXT [Sharp, Dull, Throbbing, Burning, Pressure, Tingling, Itching, Cramping, Other]
 WhatHelped TEXT [Nothing yet, Rest, Medicine, Food or water, Heat, Cold, Movement, Time, Care visit, Other]
 ReliefMinutes INTEGER
+WarningText TEXT | What came first, e.g. zigzag lines, yawning, tight chest.
 SuspectPersonMedicationID -> PersonMedications | It may be a side effect; ask the pharmacist.
 FoodLogID -> FoodLog | The meal before it.
 EliminationStepID -> EliminationSteps
@@ -450,7 +463,7 @@ HelpNeededText TEXT | Who helped, with what.
 
 table HealthTriggers | Something that sets off a symptom, a low mood or a craving, and how sure you are.
 @home F05
-@blur Name HowToHandle
+@blur Name HowToHandle AboutPersonID
 @also F06 F02 F07
 @title Name
 @subtitle PersonID, TriggerType
@@ -527,21 +540,25 @@ use PersonMedications | The medicine list: one medicine one person (or pet) take
 -oneof PersonID, PetID
 +atmostone PersonID, PetID
 ~Dosage TEXT | How much each time, as on the label, e.g. 1 tablet (10 mg).
-~Frequency TEXT [As needed, Daily, Twice daily, Three times daily, Four times daily, Every other day, Weekly, Every two weeks, Monthly, Other] | A quick pick that fills in the times; change them below.
+~Frequency TEXT [As needed, Daily, At bedtime, Twice daily, Three times daily, Four times daily, Every other day, Twice a week, Weekly, Every two weeks, Monthly, Every three months, Other] | A quick pick that fills in the times; change them below.
 ~Instructions TEXT | Copied from the label.
 ~NextRefillDate DATE | Worked out from what you have left and your times, so Home and trips can see it.
 ~Status TEXT! =Active [Not started, Active, As needed, Paused, Stopped, Finished]
 +ReasonText TEXT | Why you take it, in plain words.
 +MedicalConditionID -> MedicalConditions
 +AppearanceText TEXT | e.g. small blue oval pill.
++Route TEXT [By mouth, Under the tongue, Inhaled, In the nose, In the eye, In the ear, On the skin, Injection, Rectal, Vaginal, Through a tube, Other] | How it gets in. Hospitals ask for name, dose, route, how often and why.
 +TakeWith TEXT [With food, Empty stomach, Either way, Ask pharmacist]
 +LabelAvoidText TEXT | What the label says to avoid.
 +MinHoursBetween DECIMAL(4,1) | From the label. Seymour warns if a dose is logged sooner.
 +MaxPerDay DECIMAL(6,2) | From the label or your clinician.
-+DoseUnit TEXT [tablet, capsule, ml, drop, puff, unit, patch, gram, spray, gummy, other]
++DoseUnit TEXT [tablet, capsule, ml, drop, puff, unit, patch, gram, spray, gummy, injection, packet, other]
 +QuantityOnHand DECIMAL(10,2) | Goes down as doses are logged; correct it any time.
 +QuantityCheckedAt DATETIME
 +LowStockDays INTEGER! =7 | Warn when this many days are left.
++IsAutoRefill BOOLEAN! =false | The pharmacy refills or mails it without asking.
++HelpLevel TEXT [On their own, Reminder, Someone sets it out, Someone gives it] | How much help this person needs with it.
++SetOutByPersonID -> People | Who fills the organizer or gives it.
 +IsCritical BOOLEAN! =false | Missing it is dangerous. Seymour asks you to set a second alarm too.
 +BackupAlarmSet BOOLEAN! =false
 +AlertPersonID -> People | Who to tell about a missed dose, if you share.
@@ -567,7 +584,7 @@ table MedicationSchedules | One dose time. A twice-a-day medicine has two rows; 
 @home F05
 @also G02 G05
 @part PersonMedications
-@title Amount, TimeText
+@title Amount, TimeText, Anchor
 @date EndDate | Ends | 1 | Dose changes
 PersonMedicationID -> PersonMedications!
 TimeText TEXT | Local time, HH:MM.
@@ -588,8 +605,9 @@ use MedicationDoses | Each dose taken, late, skipped or missed. Gaps are worked 
 @also F06 G02 G05
 @part PersonMedications
 @title PersonMedicationID, Status, TakenAt
+@subtitle ScheduledAt
 @date TakenAt | Happened
-~Status TEXT! =Taken [Taken, Late, Skipped, Missed, Refused, Vomited]
+~Status TEXT! =Taken [Taken, Late, Skipped, Missed, Refused, Vomited, Extra dose, Wrong medicine, Not sure] | Not sure: the slot is empty but nobody saw. For an extra or wrong one, call the pharmacist or Poison Help, 1-800-222-1222.
 ~Amount DECIMAL(8,3) | In the medicine's dose unit; empty means the usual.
 +MedicationScheduleID -> MedicationSchedules
 +MedicationFillID -> MedicationFills | Which bottle, for lots and recalls.
@@ -618,6 +636,7 @@ FilledDate DATE! =today
 Quantity DECIMAL(10,2)
 DaysSupply INTEGER
 RefillsLeft INTEGER
+QuantityOwed DECIMAL(10,2) | The pharmacy was short and owes you the rest.
 PharmacyEstablishmentID -> Establishments
 NDC TEXT | The 10 or 11 digit code on the package.
 MakerOrganizationID -> Organizations | A generic can change maker, look and lot at any refill.
@@ -780,10 +799,12 @@ use HealthMeasurements | A number at a moment: vitals, body measurements and lab
 +atmostone PersonID, PetID
 ~MeasurementType TEXT! [Weight, Height, Head size, Body fat, Waist, Hips, Chest, Neck, Upper arm, Thigh, Calf, Blood pressure systolic, Blood pressure diastolic, Heart rate, Resting heart rate, Heart rate variability, Temperature, Blood glucose, Oxygen saturation, Breathing rate, Peak flow, Ketones, Lab value, Other]
 ~Value DECIMAL(10,3)
+~Unit TEXT | e.g. lb, mmHg, mg/dL. Empty for a result in words.
 +ValueText TEXT | For words: Negative, Trace, Less than 5.
 +OtherName TEXT | What it is, for Other or a test not on the list.
 +LabTestID -> LabTests
 +MedicalRecordID -> MedicalRecords | The report it came from.
++ReferenceText TEXT | The normal range when it is in words, e.g. Not detected.
 +LabFlag TEXT [Normal, Low, High, Very low, Very high, Abnormal] | As the lab marked it.
 +Situation TEXT [Any time, On waking, Fasting, Before a meal, After a meal, Before exercise, After exercise, Resting, Standing, Bedtime, At the clinic]
 +BodySide TEXT [Left, Right]
@@ -895,7 +916,7 @@ use MedicalBills | One bill checked against the visit, the estimate and the insu
 -CurrencyCode
 ~BilledAmount DECIMAL(12,2) | Before any discount.
 ~AmountOwed DECIMAL(12,2) | Your share on this bill.
-~Status TEXT! =New [New, Checking, Asked for itemized bill, Waiting on insurance, Disputed, Applied for assistance, Payment plan, Paid, Written off, In collections]
+~Status TEXT! =New [New, Checking, Asked for itemized bill, Waiting on insurance, Disputed, Applied for assistance, Payment plan, Paid, Refund due, Written off, In collections]
 +PetID -> Pets
 +OrganizationID -> Organizations | Who sent it.
 +EstablishmentID -> Establishments
@@ -917,7 +938,6 @@ use MedicalBills | One bill checked against the visit, the estimate and the insu
 +PaidDate DATE
 +Notes TEXT
 +atmostone PersonID, PetID
-+check AccountLastFour IS NULL OR length(AccountLastFour) <= 4
 table MedicalBillLines | One line of an itemized bill, with its code and anything that looks wrong.
 @home F05
 @blur Description
@@ -956,7 +976,8 @@ use VisionPrescriptions | A glasses or contacts prescription. It is yours to use
 ~RightAxis INTEGER | Axis in degrees, 1 to 180, right eye.
 ~RightCylinder DECIMAL(5,2) | CYL, right eye (OD).
 ~RightSphere DECIMAL(5,2) | SPH, right eye (OD).
-~PrescriptionType TEXT! =Glasses [Glasses, Contacts]
+-IssuedDate
+~PrescriptionType TEXT! =Glasses [Glasses, Contacts, Reading glasses, Computer glasses]
 ~RightEye TEXT | As written, if you don't want to type the numbers.
 +EstablishmentID -> Establishments
 +AppointmentID -> Appointments
@@ -1015,7 +1036,7 @@ table HealthDevices | Equipment for health, worn, used or implanted: hearing aid
 PersonID -> People
 PetID -> Pets
 Name TEXT!
-DeviceType TEXT! [Hearing aid, Sleep machine, Glucose monitor, Insulin pump, Blood pressure cuff, Inhaler aid, Oxygen, Wheelchair, Walker or cane, Prosthetic, Brace, Glasses, Dental implant, Crown or bridge, Denture, Night guard, Retainer, Joint implant, Heart device, Other implant, Scale, Thermometer, Hospital bed, Lift, Communication aid, Other]
+DeviceType TEXT! [Hearing aid, Sleep machine, Glucose monitor, Insulin pump, Blood pressure cuff, Inhaler aid, Nebulizer, Peak flow meter, Oxygen, Wheelchair, Walker or cane, Prosthetic, Brace, Glasses, Dental implant, Crown or bridge, Denture, Night guard, Retainer, Joint implant, Heart device, Other implant, Scale, Thermometer, Hospital bed, Lift, Medical alert button, Pill dispenser, Communication aid, Other]
 BelongingID -> Belongings | Its page in Belongings: receipt, photos, value.
 ProductID -> Products | For recalls.
 BrandID -> Brands
@@ -1403,6 +1424,7 @@ NextChangeDate DATE | Worked out from the current tray.
 GoalHoursPerDay DECIMAL(4,1) | What the orthodontist asked for.
 RubberBandText TEXT | Size, position and when to wear them.
 TotalFee DECIMAL(10,2)
+InsurancePays DECIMAL(10,2) | Often a lifetime limit, paid a little at a time.
 DownPayment DECIMAL(10,2)
 MonthlyPayment DECIMAL(10,2)
 PaymentCount INTEGER
@@ -1432,6 +1454,7 @@ LogDate DATE! =today
 HoursWorn DECIMAL(4,1)
 TakenOutAt DATETIME | Set while the timer is running.
 WoreRubberBands BOOLEAN
+Problem TEXT [Sore, Poking wire, Loose bracket, Broken bracket, Lost rubber bands, Lost tray, Other] | Call the office for anything loose or broken.
 Notes TEXT
 unique OrthodonticPlanID, LogDate
 check HoursWorn IS NULL OR HoursWorn BETWEEN 0 AND 24
@@ -1459,7 +1482,7 @@ LimitAmount DECIMAL(10,2) | A day, in the nutrient's unit.
 LabelWordsText TEXT | Words to look for on labels, one per line.
 use PersonDiets | A diet one person (or pet) follows and how strictly. Allergies are in their own table.
 @home F02
-@blur Reason
+@blur Reason InstructionsText
 @also F05 G02 G05
 @title DietID, PersonID
 @subtitle PetID, EndDate
@@ -1510,7 +1533,7 @@ FoodID -> Foods
 AllergenID -> Allergens | For allergen introduction.
 FoodName TEXT!
 TriedAt DATETIME! =now
-HowMuch TEXT! [Looked, Touched, Smelled, Licked, One bite, Some, All of it]
+HowMuch TEXT! [Refused, Looked, Touched, Smelled, Licked, One bite, Some, All of it]
 IsFirstTime BOOLEAN! =false
 HowServed TEXT | e.g. thinned peanut butter in oatmeal.
 ReactionSeen TEXT! =None [None, Made a face, Rash or hives, Vomiting, Swelling, Breathing trouble, Other]
@@ -1541,6 +1564,7 @@ use Foods | A food or drink, plain or packaged, with its label. Only the ones yo
 +GramsPerCup DECIMAL(8,2) | Turns cups into grams.
 +GramsEach DECIMAL(8,2) | One egg, one onion.
 +IngredientsText TEXT | From the label.
++IsStaple BOOLEAN | Always on hand, like salt or oil. Never counted as missing or put on the list.
 +StoreSection TEXT | The aisle it is usually in.
 +FDCID TEXT | FoodData Central number.
 +DataFrom TEXT! =You [USDA, Open Food Facts, Label, You]
@@ -1695,7 +1719,8 @@ use PlannedMeals | One meal on the plan. Who is eating is under people.
 ~MealPlanID -> MealPlans | Empty = a single meal, with no plan around it.
 ~MealType TEXT! =Dinner [Breakfast, Lunch, Dinner, Snack, Lunchbox, Prep]
 +ServeAt DATETIME
-+MealSource TEXT! =Cook [Cook, Leftovers, Freezer, Eat out, Order in, Someone else cooks]
++MealSource TEXT! =Cook [Cook, Leftovers, Freezer, Eat out, Order in, Someone else cooks, Everyone on their own]
++HowItWent TEXT [As planned, Swapped, Ate out instead, Skipped] | The groceries for a skipped meal go back on the Use soon shelf.
 +LeftoverOfID -> PlannedMeals
 +PantryItemID -> PantryItems | The leftovers or freezer meal used.
 +EstablishmentID -> Establishments
@@ -1986,7 +2011,7 @@ use Workouts | Any movement you did: gym, run, yoga, yard work, a walk with the 
 ~CaloriesBurned INTEGER | As your watch or machine estimated it.
 ~StartedAt DATETIME! =now
 ~PersonID -> People | Empty means you.
-~WorkoutType TEXT! [Running, Walking, Hiking, Cycling, Swimming, Rowing, Strength, Yoga, Stretching, Balance, HIIT, Dance, Wheelchair, Physical therapy, Dog walk, Gardening, Chores, Sports, Other]
+~WorkoutType TEXT! [Running, Walking, Hiking, Cycling, Swimming, Rowing, Strength, Yoga, Stretching, Balance, HIIT, Dance, Pilates, Elliptical, Stairs, Climbing, Skating, Paddling, Martial arts, Water exercise, Wheelchair, Physical therapy, Dog walk, Gardening, Chores, Sports, Other]
 +Effort TEXT [Light, Moderate, Vigorous] | Moderate: you can talk but not sing.
 +EffortRating INTEGER | 1-10, how hard it felt.
 +MaxHeartRate INTEGER | Beats a minute.
@@ -2029,6 +2054,7 @@ table WorkoutSets | One set: reps, weight, time or distance. Last time's numbers
 WorkoutExerciseID -> WorkoutExercises!
 SetNumber INTEGER!
 SetType TEXT! =Working [Warm-up, Working, Drop, To failure]
+BodySide TEXT [Left, Right, Both]
 Reps INTEGER
 WeightPounds DECIMAL(7,2)
 IsAssisted BOOLEAN! =false | The weight helps you (band, machine).
@@ -2103,6 +2129,7 @@ HeartRateVariability INTEGER | Milliseconds.
 RecoveryScore INTEGER | As the device gave it, 0-100.
 HealthDataSourceID -> HealthDataSources
 ImportID -> Imports
+IsLeftOut BOOLEAN! =false | The watch was off or half charged: kept, not averaged.
 index ActivityDate
 table BodyLimits | A sore, injured or healing place, so workouts swap out what hurts it.
 @home F03
@@ -2163,6 +2190,7 @@ unique ProductID, IngredientID
 table IngredientRules | An ingredient someone avoids, is careful with or looks for in care products.
 @home F04
 @also F05
+@blur Reason Notes
 @title Choice, IngredientID
 @subtitle PersonID
 PersonID -> People
@@ -2213,10 +2241,10 @@ use CareRoutines | A routine for a person or the whole home: morning, after scho
 @subtitle PersonID, NextDueDate
 @date NextDueDate | Due | 0 | Routine due
 -Steps, LastDoneDate
-~Schedule TEXT! =Morning [Morning, Evening, Daily, Weekly, Every two weeks, Monthly, Each season, As needed]
+~Schedule TEXT! =Morning [Morning, Evening, Daily, Chosen days, Weekly, Every two weeks, Monthly, Each season, As needed]
 +RoutineKind TEXT! =Personal care [Personal care, Teeth, Skin, Hair, Wind-down, Child, Teen, Caregiving, Household, After school, Homework, Meals, Nap, Bath, Bedtime, Medicine]
 +TimeText TEXT | Local time, HH:MM.
-+DaysText TEXT | e.g. Mon, Wed, Fri.
++DaysText TEXT | For chosen days, with commas: Mon, Wed, Fri.
 +NextDueDate DATE | For weekly and longer routines.
 +IsForHousehold BOOLEAN! =false | A shared prompt with nobody's name on it.
 +PromptText TEXT | The words the reminder uses, e.g. "Fresh towels day".
@@ -2266,9 +2294,10 @@ use GroomingVisits | The details of a haircut, nails or similar visit. Time and 
 @money Cost | Spent | VisitDate
 @money Tip | Spent | VisitDate
 -VisitAt, EstablishmentID, PlaceName, CurrencyCode
-~VisitType TEXT! =Haircut [Haircut, Barber, Color, Nails, Brows, Lashes, Waxing, Massage, Facial, Makeup, Other]
-+CalendarEventID -> CalendarEvents! unique
-+VisitDate DATE | The event's day, so yearly spending can add it up.
+~VisitType TEXT! =Haircut [Haircut, Barber, Beard, Wash and style, Color, Braids or locs, Nails, Brows, Lashes, Waxing, Massage, Facial, Makeup, Other]
++CalendarEventID -> CalendarEvents | Two children, or a cut and nails, can share one event. Empty for an old visit with no time.
++VisitDate DATE =today | The event's day, so yearly spending can add it up.
++unique? CalendarEventID, PersonID, VisitType
 +AskedForText TEXT | What you asked for.
 +StyleReferenceID -> StyleReferences
 +HairTreatmentID -> HairTreatments
@@ -2722,7 +2751,7 @@ use SleepLog | One night or nap: in bed, asleep, awake, up, and how rested.
 @blur Notes SleepAid SleptWhere
 @also F05 F06 F03 G02
 @title SleepKind, SleepDate
-@subtitle PersonID, NoiseLevel
+@subtitle PersonID, HoursSlept
 @date SleepDate | Happened
 ~PersonID -> People | Empty means you.
 ~SleepEnd DATETIME | Woke for good. Empty while asleep.
@@ -2746,12 +2775,13 @@ use SleepLog | One night or nap: in bed, asleep, awake, up, and how rested.
 +NotedByPersonID -> People | Who noticed the snoring, or logged the child.
 +SleepAid TEXT [None, Medicine, Supplement, Sound, Other] | Doses are in the medicine log.
 +FellAsleepHow TEXT [On their own, Rocked, Fed, Held, In the car, In the stroller, Patted, Other] | For babies.
-+SleptWhere TEXT [Own bed, Crib, Partner's room, Couch, Car, Hotel, Hospital, Other]
++SleptWhere TEXT [Own bed, Crib, Parents' room, Another room, Couch, Someone's home, Hotel, Tent or camper, Car, Plane or train, Hospital, Other]
 +TripID -> Trips
 +TimeZone TEXT
 +HealthDataSourceID -> HealthDataSources
 +ImportID -> Imports
 +ExternalKey TEXT
++IsLeftOut BOOLEAN! =false | The watch lost track, or a night that was not like yours: kept, not averaged.
 +unique? HealthDataSourceID, ExternalKey
 +index SleepDate
 +check Rested IS NULL OR Rested BETWEEN 1 AND 5
@@ -2777,7 +2807,7 @@ ScheduleKind TEXT! =Usual [Usual, Weekend, Shift, Child, Travel]
 GoalHours DECIMAL(4,2) | Most adults need 7 or more, says the CDC.
 BedTimeText TEXT | HH:MM.
 WakeTimeText TEXT
-DaysText TEXT | e.g. Sun-Thu.
+DaysText TEXT | The evenings it covers, with commas: Sun, Mon, Tue, Wed, Thu. Empty = every night.
 GetReadyMinutes INTEGER | Morning time before you leave, for the ideal bedtime.
 WindDownRoutineID -> CareRoutines
 QuietFromText TEXT | Quiet hours for the home, HH:MM.
@@ -2853,6 +2883,7 @@ ImportID -> Imports
 unique HealthDeviceID, NightDate
 table SleepPrograms | Working through better sleep week by week with a sleep window, best with a clinician.
 @home F07
+@blur Notes
 @also F05
 @title Name
 @subtitle PersonID, Status

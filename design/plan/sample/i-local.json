@@ -1,0 +1,762 @@
+{
+  "_about": "Travel, leisure, community, history and weather for the Castle family. Weather and climate numbers, alerts and forecasts are sample data.",
+  "Organizations": [
+    {"Key": "i-org-oceanic", "Name": "Oceanic Airlines", "OrganizationType": "Company", "Phone": "800-555-0181"},
+    {"Key": "i-org-ecocar", "Name": "Delorean Rent-a-Car", "OrganizationType": "Company", "Phone": "800-555-0188", "MyStatus": "Avoiding", "AvoidReason": "Billed us for a scratch that was there at pickup."},
+    {"Key": "i-org-stayaway", "Name": "Stay Puft Stays", "OrganizationType": "Company", "Phone": "800-555-0119", "SupportURL": "https://staypuft.example.com/help"},
+    {"Key": "i-org-nightbus", "Name": "Knight Bus Transit", "OrganizationType": "Government agency", "Phone": "440-555-0121", "WebsiteURL": "https://nightbus.example.org"},
+    {"Key": "i-org-histsoc", "Name": "Willoughby Past and Future Society", "OrganizationType": "Nonprofit", "Phone": "440-555-0133", "HoursText": "Thursdays 1 to 4, and by appointment"},
+    {"Key": "i-org-power", "Name": "Reddy Kilowatt Electric", "OrganizationType": "Company", "Phone": "800-555-0114", "PhoneTreeNotes": "Say \"outage\" twice, then your street name."},
+    {"Key": "i-org-chippewa", "Name": "Tyrell Tool Library", "OrganizationType": "Nonprofit", "Phone": "440-555-0144"},
+    {"Key": "i-org-county", "Name": "Lake County Recorder", "OrganizationType": "Government agency", "Phone": "440-555-0147"},
+    {"Key": "i-org-seneca", "Name": "Seneca Nation of Indians", "OrganizationType": "Government agency", "WebsiteURL": "https://sni.org"}
+  ],
+  "Addresses": [
+    {"Key": "i-addr-overlook", "AddressLine1": "333 Wonderview Road", "CityText": "Sidewinder", "StateKey": "state:US-CO", "CountryKey": "country:US", "TimeZone": "America/Denver"},
+    {"Key": "i-addr-ferry", "AddressLine1": "1 Peninsula Way", "CityText": "Sidewinder", "StateKey": "state:US-CO", "CountryKey": "country:US", "TimeZone": "America/Denver"},
+    {"Key": "i-addr-steve", "AddressLine1": "24 Maple Street", "CityText": "Willoughby", "StateKey": "state:US-OH", "PostalCodeText": "44094", "TimeZone": "America/New_York"},
+    {"Key": "i-addr-les", "AddressLine1": "27 Maple Street", "CityText": "Willoughby", "StateKey": "state:US-OH", "PostalCodeText": "44094", "TimeZone": "America/New_York"}
+  ],
+  "People": [
+    {"Key": "i-p-steve", "FirstName": "Steve", "LastName": "Brand", "PersonKind": "Private", "Description": "Two doors down. The calm one at street meetings."},
+    {"Key": "i-p-les", "FirstName": "Les", "LastName": "Goodman", "PersonKind": "Private", "Description": "His car starts when nobody else's will. Stands outside at night to look at the stars."},
+    {"Key": "i-p-charlie", "FirstName": "Charlie", "LastName": "Farnsworth", "PersonKind": "Private", "Description": "Loud shirts, louder opinions."},
+    {"Key": "i-p-sally", "FirstName": "Sally", "LastName": "Farnsworth", "PersonKind": "Private"},
+    {"Key": "i-p-barbara", "FirstName": "Barbara", "LastName": "Chambers", "PersonKind": "Private", "Birthdate": "1939", "Description": "Keeps the original 1959 street directory."},
+    {"Key": "i-p-blue", "FirstName": "Neighbor", "LastName": "(blue house)", "PersonKind": "Private", "Description": "Moved in this fall. Haven't caught the name yet."},
+    {"Key": "i-p-wendy", "FirstName": "Wendy", "LastName": "Torrance", "PersonKind": "Private", "Description": "Front desk at the Overlook. Very helpful."},
+    {"Key": "i-p-hallorann", "FirstName": "Dick", "LastName": "Hallorann", "PersonKind": "Private", "Description": "Cooks at the Overlook. Always seems to know what you want."}
+  ],
+  "Contacts": [
+    {"Key": "i-c-steve", "PersonID": "i-p-steve", "Relationship": "Neighbor"},
+    {"Key": "i-c-les", "PersonID": "i-p-les", "Relationship": "Neighbor"},
+    {"Key": "i-c-charlie", "PersonID": "i-p-charlie", "Relationship": "Neighbor"},
+    {"Key": "i-c-barbara", "PersonID": "i-p-barbara", "Relationship": "Neighbor"}
+  ],
+  "PersonPhones": [
+    {"Key": "i-ph-steve", "PersonID": "i-p-steve", "Phone": "440-555-0105", "PhoneType": "Mobile", "IsPrimary": true, "CanText": true}
+  ],
+  "Establishments": [
+    {"Key": "i-est-denair", "Name": "Denver airport car rental lot", "EstablishmentType": "Garage", "OrganizationID": "i-org-ecocar", "Phone": "303-555-0128"},
+    {"Key": "i-est-ski", "Name": "Hoth Snow Park", "EstablishmentType": "Park", "Phone": "970-555-0141", "AdmissionCost": "Paid", "IndoorOutdoor": "Outdoor", "TypicalMinutes": 300, "HoursCheckedDate": "today-12"},
+    {"Key": "i-est-goldroom", "Name": "The Gold Room", "EstablishmentType": "Restaurant", "AddressID": "i-addr-overlook", "Phone": "970-555-0138", "PriceLevel": "$$$", "TypicalCostPerPerson": 46},
+    {"Key": "i-est-lighthouse", "Name": "Fairport Harbor Marine Museum and Lighthouse", "EstablishmentType": "Museum", "PlaceKey": "county:US-39085", "AdmissionCost": "Paid", "IndoorOutdoor": "Both", "TypicalMinutes": 75, "AccessibilityNotes": "The tower is a spiral stair with no elevator.", "RestroomNotes": "In the museum, ground floor"},
+    {"Key": "i-est-garfield", "Name": "James A. Garfield National Historic Site", "EstablishmentType": "Museum", "PlaceKey": "county:US-39085", "ParkCode": "jaga", "IndoorOutdoor": "Both", "TypicalMinutes": 90, "WebsiteURL": "https://www.nps.gov/jaga", "AlertsURL": "https://www.nps.gov/jaga/planyourvisit/conditions.htm", "HoursCheckedDate": "today-40"},
+    {"Key": "i-est-pho", "Name": "Pho Fighters", "EstablishmentType": "Restaurant", "Phone": "440-555-0129", "PriceLevel": "$", "TypicalCostPerPerson": 16},
+    {"Key": "i-est-taco", "Name": "Taco Belle Reve", "EstablishmentType": "Restaurant", "Phone": "440-555-0130", "PriceLevel": "$", "IsClosedForGood": true},
+    {"Key": "i-est-arcade", "Name": "Flynn's Arcade", "EstablishmentType": "Venue", "Phone": "440-555-0127", "IndoorOutdoor": "Indoor", "TypicalCostPerPerson": 14, "TypicalMinutes": 120},
+    {"Key": "i-est-histsoc", "Name": "Willoughby Past and Future Society reading room", "EstablishmentType": "Museum", "OrganizationID": "i-org-histsoc", "Phone": "440-555-0133", "HoursText": "Thursdays 1 to 4", "AdmissionCost": "Free"},
+    {"Key": "i-est-tools", "Name": "Tyrell Tool Library", "EstablishmentType": "Library", "OrganizationID": "i-org-chippewa", "Phone": "440-555-0144", "HoursText": "Sat 9 to 1"},
+    {"Key": "i-est-kennel", "Name": "Cujo's Country Kennel", "EstablishmentType": "Vet clinic", "Phone": "440-555-0136", "ReservationURL": "https://kennel.example.com"},
+    {"Key": "i-est-inn", "Name": "Walking Distance Inn", "EstablishmentType": "Lodging", "Phone": "607-555-0112"},
+    {"Key": "i-est-carousel", "Name": "Recreation Park carousel", "EstablishmentType": "Park", "IndoorOutdoor": "Outdoor", "AdmissionCost": "Free", "TypicalMinutes": 30}
+  ],
+  "SavedPlaces": [
+    {"Key": "i-sp-overlook", "Name": "Sidewinder, Colorado", "PlaceType": "Travel", "PlaceKey": "state:US-CO", "TimeZone": "America/Denver", "EstablishmentID": "est-overlook", "FromDate": "today+35", "UntilDate": "today+39", "WantsTravelAlerts": true, "ElevationFeet": 8040},
+    {"Key": "i-sp-school", "Name": "Hill Valley Elementary", "PlaceType": "School", "EstablishmentID": "est-elementary", "PlaceKey": "postal:US-44094", "CountyKey": "county:US-39085", "TimeZone": "America/New_York"},
+    {"Key": "i-sp-lake", "Name": "Lakefront sunset spot", "PlaceType": "Outdoors", "PlaceKey": "county:US-39085", "TimeZone": "America/New_York", "SkyDarkness": 6, "QuietLevel": "Quiet", "BestTime": "An hour before sunset", "AlertsOn": false}
+  ],
+  "Attachments": [
+    {"Key": "i-file-consent", "FileName": "consent-letter-newt.pdf", "DocumentType": "Letter", "EntityType": "Trips", "EntityKey": "i-trip-overlook", "Name": "Letter: Rowan may fly with the kids alone", "DocumentDate": "today-2", "PersonID": "p-newt"},
+    {"Key": "i-file-dentpickup", "FileName": "rental-pickup-left-door.jpg", "DocumentType": "Photo", "EntityType": "CarRentalDetails", "EntityKey": "i-car-roswell", "Name": "Scratch at pickup, left rear door", "DocumentDate": "today-14m"},
+    {"Key": "i-file-tower", "FileName": "fairport-tower-family.jpg", "DocumentType": "Photo", "EntityType": "Visits", "EntityKey": "i-visit-light", "Name": "Newt at the top, not looking down", "DocumentDate": "today-73"},
+    {"Key": "i-file-oldmain", "FileName": "erie-street-1910.jpg", "DocumentType": "Photo", "EntityType": "PhotoPairs", "EntityKey": "i-pair-erie", "Name": "Erie Street postcard", "DocumentDate": "1910"},
+    {"Key": "i-file-newmain", "FileName": "erie-street-now.jpg", "DocumentType": "Photo", "EntityType": "PhotoPairs", "EntityKey": "i-pair-erie", "Name": "Erie Street, same corner", "DocumentDate": "today-31"},
+    {"Key": "i-file-oral", "FileName": "agatha-1959-part-1.m4a", "DocumentType": "Audio", "EntityType": "OralHistories", "EntityKey": "i-oral-mom", "Name": "Mom on the summer the lights went out", "DocumentDate": "today-48", "DurationSeconds": 2460},
+    {"Key": "i-file-deed", "FileName": "maple-street-deed-1959.pdf", "DocumentType": "Deed or title", "EntityType": "HistoryQuestions", "EntityKey": "i-hq-builder", "Name": "1959 deed, lot 22", "PageCount": 3, "DocumentDate": "1959-08-14"},
+    {"Key": "i-file-letter", "FileName": "barbara-1961-letter.pdf", "DocumentType": "Letter", "EntityType": "People", "EntityKey": "i-p-barbara", "Name": "Letter from a former neighbor, 1961", "PageCount": 2, "DocumentDate": "1961-03"},
+    {"Key": "i-file-flyerk9", "FileName": "lost-dog-k9.pdf", "DocumentType": "Photo", "EntityType": "LostFoundReports", "EntityKey": "i-lost-k9", "Name": "K-9 flyer photo"},
+    {"Key": "i-file-grave", "FileName": "girl-in-blue-stone.jpg", "DocumentType": "Photo", "EntityType": "GraveRecords", "EntityKey": "i-grave-blue", "Name": "The stone, late afternoon", "DocumentDate": "today-41"},
+    {"Key": "i-file-gutter0", "FileName": "gutter-before.jpg", "DocumentType": "Photo", "EntityType": "DamageItems", "EntityKey": "i-dmg-gutter", "Name": "Back gutter in September", "DocumentDate": "today-3m"},
+    {"Key": "i-file-gutter1", "FileName": "gutter-after.jpg", "DocumentType": "Photo", "EntityType": "DamageItems", "EntityKey": "i-dmg-gutter", "Name": "Back gutter after the ice", "DocumentDate": "today-4"},
+    {"Key": "i-file-sale", "FileName": "flyer-garage-sale.jpg", "DocumentType": "Photo", "EntityType": "LocalNotices", "EntityKey": "i-notice-sale", "Name": "Holiday market flyer", "FullText": "ELM ST HOLIDAY MARKET SAT 10 TO 3 CRAFTS PIES VINYL"}
+  ],
+  "Trips": [
+    {"Key": "i-trip-overlook", "Name": "Winter week at the Overlook", "Status": "Booked", "Purpose": "Leisure", "TripKind": "Trip", "Description": "Snow, board games and no typing. Four nights in the mountains.", "StartDate": "today+35", "EndDate": "today+39", "EstimatedCost": 4200, "CurrencyCode": "USD", "HomeID": "home-maple", "EmergencyPersonID": "p-agatha", "InspiredByURL": "https://example.com/ten-quiet-hotels", "DaysNeeded": 5, "MaxDriveHoursPerDay": 4},
+    {"Key": "i-trip-binghamton", "Name": "Walking Distance: Binghamton road trip", "Status": "Completed", "Purpose": "Family", "TripKind": "Road trip", "Description": "Rod Serling's hometown, the carousel and the park bandstand.", "StartDate": "today-6m", "EndDate": "today-6m", "EstimatedCost": 900, "HomeID": "home-maple", "VehicleID": "car-ecto", "MaxDriveHoursPerDay": 6, "HoursBetweenStops": 2, "LessonsLearned": "Two hours between stops is one hour too long for Newt.", "WouldRepeat": "Yes", "BestPart": "Everyone rode the carousel twice, including me."},
+    {"Key": "i-trip-light", "Name": "Lighthouse and pierogi day", "Status": "Completed", "Purpose": "Leisure", "TripKind": "Day out", "StartDate": "today-73", "EndDate": "today-73", "EstimatedCost": 90, "VehicleID": "car-ecto", "WouldRepeat": "Yes", "BestPart": "The lake looked like the end of the world, in a good way.", "LessonsLearned": "Bring hats. The wind up top is no joke."},
+    {"Key": "i-trip-roswell", "Name": "Roswell long weekend with Tina", "Status": "Completed", "Purpose": "Leisure", "TripKind": "Trip", "StartDate": "today-14m", "EndDate": "today-14m", "EstimatedCost": 1100, "CurrencyCode": "USD", "WouldRepeat": "Maybe", "LessonsLearned": "Photograph the rental car from every side. Pack a change of clothes in the carry-on.", "BestPart": "The gift shop clerk who wouldn't confirm or deny."},
+    {"Key": "i-trip-montreal", "Name": "Montréal with Elliott", "Status": "Planning", "Purpose": "Family", "TripKind": "Trip", "StartDate": "today+8m", "EndDate": "today+8m", "EstimatedCost": 2400, "CurrencyCode": "CAD", "IsDateFlexible": true, "DecideByDate": "today+3m", "DaysNeeded": 4, "Description": "A reason to use the French."},
+    {"Key": "i-trip-niagara", "Name": "Niagara Falls weekend", "Status": "Postponed", "Purpose": "Leisure", "TripKind": "Trip", "EstimatedCost": 650, "StartDate": "today-94", "EndDate": "today-92", "CalledOffReason": "Illness", "HomeID": "home-maple", "Notes": "Everyone caught the same cold. Trying again when it's warm; dates stay as they were so the refund makes sense."},
+    {"Key": "i-trip-whitby", "Name": "Whitby, England, for Dracula fans", "Status": "Idea", "SeasonFromMonth": 5, "SeasonUntilMonth": 9, "DaysNeeded": 8, "EstimatedCost": 7500, "CurrencyCode": "GBP", "IsDateFlexible": true, "DecideByDate": "today+10m", "InspiredByURL": "https://example.com/199-steps", "Description": "The abbey, the 199 steps, fish and chips."},
+    {"Key": "i-trip-stay", "Name": "Staycation: the slow Sunday", "Status": "Planning", "TripKind": "Staycation", "StartDate": "today+10", "EndDate": "today+11", "EstimatedCost": 80, "HomeID": "home-maple"},
+    {"Key": "i-trip-1994", "Name": "Family trip to the dunes", "Status": "Completed", "Purpose": "Family", "StartDate": "1994", "EndDate": "1994", "Notes": "Dad drove. Nobody remembers the month, only the sand."}
+  ],
+  "TripTravelers": [
+    {"Key": "i-trav-overlook-rowan", "TripID": "i-trip-overlook", "PersonID": "p-rowan", "Role": "Organizer", "EmergencyPersonID": "p-agatha"},
+    {"Key": "i-trav-overlook-morgan", "TripID": "i-trip-overlook", "PersonID": "p-morgan", "Role": "Traveler", "JoinsDate": "today+36", "Notes": "Works the night before, so flies a day later."},
+    {"Key": "i-trav-overlook-elliott", "TripID": "i-trip-overlook", "PersonID": "p-elliott", "Role": "Child", "EmergencyPersonID": "p-agatha"},
+    {"Key": "i-trav-overlook-newt", "TripID": "i-trip-overlook", "PersonID": "p-newt", "Role": "Child", "EmergencyPersonID": "p-agatha"},
+    {"Key": "i-trav-overlook-agatha", "TripID": "i-trip-overlook", "PersonID": "p-agatha", "Role": "Not going", "Notes": "\"I have seen snow.\""},
+    {"Key": "i-trav-binghamton-rowan", "TripID": "i-trip-binghamton", "PersonID": "p-rowan", "Role": "Organizer"},
+    {"Key": "i-trav-binghamton-morgan", "TripID": "i-trip-binghamton", "PersonID": "p-morgan", "Role": "Traveler", "LeavesDate": "today-6m", "Notes": "Took the bus home a day early for a shift."},
+    {"Key": "i-trav-binghamton-elliott", "TripID": "i-trip-binghamton", "PersonID": "p-elliott", "Role": "Child"},
+    {"Key": "i-trav-binghamton-newt", "TripID": "i-trip-binghamton", "PersonID": "p-newt", "Role": "Child"},
+    {"Key": "i-trav-binghamton-k9", "TripID": "i-trip-binghamton", "PetID": "pet-k9", "Role": "Pet"},
+    {"Key": "i-trav-light-rowan", "TripID": "i-trip-light", "PersonID": "p-rowan", "Role": "Organizer"},
+    {"Key": "i-trav-light-newt", "TripID": "i-trip-light", "PersonID": "p-newt", "Role": "Child"},
+    {"Key": "i-trav-light-elliott", "TripID": "i-trip-light", "PersonID": "p-elliott", "Role": "Child"},
+    {"Key": "i-trav-roswell-rowan", "TripID": "i-trip-roswell", "PersonID": "p-rowan", "Role": "Traveler"},
+    {"Key": "i-trav-roswell-tina", "TripID": "i-trip-roswell", "PersonID": "p-tina", "Role": "Organizer"},
+    {"Key": "i-trav-montreal-rowan", "TripID": "i-trip-montreal", "PersonID": "p-rowan", "Role": "Organizer"},
+    {"Key": "i-trav-montreal-elliott", "TripID": "i-trip-montreal", "PersonID": "p-elliott", "Role": "Child"},
+    {"Key": "i-trav-montreal-gart", "TripID": "i-trip-montreal", "PersonID": "p-gart", "Role": "Maybe"}
+  ],
+  "TravelerHelp": [
+    {"Key": "i-help-newt-seat", "TripTravelerID": "i-trav-overlook-newt", "HelpType": "Car seat", "ReservationID": "i-res-car", "Details": "Booster, 48 pounds", "AskByDate": "today+30", "AskedDate": "today-6", "Status": "Confirmed"},
+    {"Key": "i-help-newt-snack", "TripTravelerID": "i-trav-overlook-newt", "HelpType": "Special meal", "ReservationID": "i-res-gold", "Details": "No walnuts, she comes out in hives", "AskByDate": "today+34", "Status": "To ask"},
+    {"Key": "i-help-newt-light", "TripTravelerID": "i-trav-overlook-newt", "HelpType": "Quiet space", "ReservationID": "i-res-overlook", "Details": "A room away from the elevator, and a night light", "AskedDate": "today-9", "Status": "Asked", "Notes": "Wendy at the desk will see what she can do. Not room 237."},
+    {"Key": "i-help-k9-crate", "TripTravelerID": "i-trav-binghamton-k9", "HelpType": "Other", "ReservationID": "i-res-inn", "Details": "Ground floor so the dog can go out", "AskedDate": "today-7m", "Status": "Refused", "Notes": "Dogs on the second floor only."}
+  ],
+  "TripDestinations": [
+    {"Key": "i-dest-denver", "TripID": "i-trip-overlook", "Name": "Denver", "SortOrder": 1, "ArrivalDate": "today+35", "DepartureDate": "today+35", "StopKind": "Passing through", "StateKey": "state:US-CO", "PlaceKey": "state:US-CO", "CountryKey": "country:US", "TimeZone": "America/Denver", "CurrencyCode": "USD"},
+    {"Key": "i-dest-sidewinder", "TripID": "i-trip-overlook", "Name": "Sidewinder", "SortOrder": 2, "ArrivalDate": "today+35", "DepartureDate": "today+39", "StateKey": "state:US-CO", "PlaceKey": "state:US-CO", "CountryKey": "country:US", "TimeZone": "America/Denver", "CurrencyCode": "USD", "SavedPlaceID": "i-sp-overlook", "Notes": "Road closes some nights. Get there before dark."},
+    {"Key": "i-dest-bing", "TripID": "i-trip-binghamton", "Name": "Binghamton", "SortOrder": 1, "ArrivalDate": "today-6m", "DepartureDate": "today-6m", "StateKey": "state:US-NY", "CountryKey": "country:US", "TimeZone": "America/New_York"},
+    {"Key": "i-dest-fairport", "TripID": "i-trip-light", "Name": "Fairport Harbor", "SortOrder": 1, "ArrivalDate": "today-73", "DepartureDate": "today-73", "StopKind": "Day stop", "StateKey": "state:US-OH", "CountryKey": "country:US", "TimeZone": "America/New_York"},
+    {"Key": "i-dest-roswell", "TripID": "i-trip-roswell", "Name": "Roswell", "SortOrder": 1, "ArrivalDate": "today-14m", "DepartureDate": "today-14m", "StateKey": "state:US-NM", "CountryKey": "country:US", "TimeZone": "America/Denver"},
+    {"Key": "i-dest-montreal", "TripID": "i-trip-montreal", "Name": "Montréal", "SortOrder": 1, "ArrivalDate": "today+8m", "DepartureDate": "today+8m", "CountryKey": "country:CA", "CurrencyCode": "CAD", "LanguageCode": "fr", "TimeZone": "America/Toronto"},
+    {"Key": "i-dest-whitby", "TripID": "i-trip-whitby", "Name": "Whitby", "SortOrder": 1, "CountryKey": "country:GB", "CurrencyCode": "GBP", "LanguageCode": "en", "TimeZone": "Europe/London"},
+    {"Key": "i-dest-dunes", "TripID": "i-trip-1994", "Name": "The dunes", "ArrivalDate": "1994", "DepartureDate": "1994", "StateKey": "state:US-MI", "CountryKey": "country:US"}
+  ],
+  "TripRequirements": [
+    {"Key": "i-req-rowan-id", "TripID": "i-trip-overlook", "RequirementType": "ID for flying", "Status": "Not checked", "PersonID": "p-rowan", "NeededByDate": "today+35", "RuleText": "Adults need a REAL ID license, a passport or another accepted ID.", "SourceURL": "https://www.tsa.gov/travel/security-screening/identification"},
+    {"Key": "i-req-morgan-id", "TripID": "i-trip-overlook", "RequirementType": "ID for flying", "Status": "Ready", "PersonID": "p-morgan", "NeededByDate": "today+36", "CheckedDate": "today-14"},
+    {"Key": "i-req-newt-consent", "TripID": "i-trip-overlook", "RequirementType": "Child consent letter", "Status": "Ready", "PersonID": "p-newt", "AttachmentID": "i-file-consent", "NeededByDate": "today+35", "CheckedDate": "today-2", "Notes": "Not required inside the US. Morgan signed one anyway, since we fly a day apart."},
+    {"Key": "i-req-car", "TripID": "i-trip-overlook", "RequirementType": "Vehicle rule", "Status": "Needed", "Details": "Snow tires, chains or all-wheel drive", "TripDestinationID": "i-dest-sidewinder", "NeededByDate": "today+35", "StartByDate": "today+4", "RuleText": "Mountain roads can require winter tires or chains during storms.", "TaskID": "i-task-tires"},
+    {"Key": "i-req-elliott-pass", "TripID": "i-trip-montreal", "RequirementType": "Passport", "Status": "Needed", "PersonID": "p-elliott", "TripDestinationID": "i-dest-montreal", "ProcessingDays": 56, "StartByDate": "today+5m", "NeededByDate": "today+8m", "Notes": "Never had one. Both parents have to be there or sign."},
+    {"Key": "i-req-gart-pass", "TripID": "i-trip-montreal", "RequirementType": "Passport", "Status": "Not checked", "PersonID": "p-gart", "TripDestinationID": "i-dest-montreal"},
+    {"Key": "i-req-k9-rabies", "TripID": "i-trip-binghamton", "RequirementType": "Pet health certificate", "Status": "Not needed", "PetID": "pet-k9", "CheckedDate": "today-7m", "Notes": "Just brought his vaccination record."}
+  ],
+  "Airports": [
+    {"Key": "i-air-cle", "Code": "CLE", "ICAOCode": "KCLE", "Name": "Cleveland Hopkins International Airport", "Latitude": 41.4117, "Longitude": -81.8498, "TimeZone": "America/New_York", "City": "Cleveland", "Region": "OH", "CountryCode": "US", "SecurityNotes": "The far checkpoint is usually quicker before 7."},
+    {"Key": "i-air-den", "Code": "DEN", "ICAOCode": "KDEN", "Name": "Denver International Airport", "Latitude": 39.8617, "Longitude": -104.6731, "TimeZone": "America/Denver", "City": "Denver", "Region": "CO", "CountryCode": "US", "SecurityNotes": "Take the train to the gates. The blue horse is watching."},
+    {"Key": "i-air-ord", "Code": "ORD", "ICAOCode": "KORD", "Name": "Chicago O'Hare International Airport", "Latitude": 41.9786, "Longitude": -87.9048, "TimeZone": "America/Chicago", "City": "Chicago", "Region": "IL", "CountryCode": "US"},
+    {"Key": "i-air-abq", "Code": "ABQ", "ICAOCode": "KABQ", "Name": "Albuquerque International Sunport", "Latitude": 35.0402, "Longitude": -106.6092, "TimeZone": "America/Denver", "City": "Albuquerque", "Region": "NM", "CountryCode": "US"}
+  ],
+  "Reservations": [
+    {"Key": "i-res-fly", "ReservationType": "Flight", "Name": "Oceanic to Denver, Rowan and the kids", "Status": "Confirmed", "TripID": "i-trip-overlook", "ProviderOrganizationID": "i-org-oceanic", "ConfirmationCode": "QX4815", "StartAt": "today+35 08:15", "StartTimeZone": "America/New_York", "EndAt": "today+39 20:05", "EndTimeZone": "America/New_York", "PartySize": 3, "Cost": 655.2, "IsPaid": true, "CancellationDeadline": "today-20 23:59", "IsRefundable": "Credit only", "BookedOnDate": "today-21", "PaidWith": "Card", "AccountID": "acct-card", "LoyaltyMembershipID": "i-lm-oceanic", "ChangeRules": "Free changes, you pay any fare difference.", "Phone": "800-555-0181"},
+    {"Key": "i-res-flymorgan", "ReservationType": "Flight", "Name": "Oceanic to Denver, Morgan", "Status": "Changed", "TripID": "i-trip-overlook", "ProviderOrganizationID": "i-org-oceanic", "PersonID": "p-morgan", "ConfirmationCode": "QX1623", "StartAt": "today+36 09:40", "StartTimeZone": "America/New_York", "EndAt": "today+39 20:05", "EndTimeZone": "America/New_York", "PartySize": 1, "Cost": 241.1, "IsPaid": true, "PaidWith": "Voucher or credit", "GiftCardID": "i-credit-oceanic", "IsRefundable": "Credit only", "BookedOnDate": "today-18", "Notes": "Moved one day later when the hospital schedule came out."},
+    {"Key": "i-res-overlook", "ReservationType": "Lodging", "Name": "The Overlook Hotel, family room", "Status": "Confirmed", "TripID": "i-trip-overlook", "ProviderOrganizationID": "org-overlook", "EstablishmentID": "est-overlook", "AddressID": "i-addr-overlook", "Phone": "970-555-0137", "ConfirmationCode": "OVL-0217", "StartAt": "today+35 18:00", "StartTimeZone": "America/Denver", "EndAt": "today+39 13:00", "EndTimeZone": "America/Denver", "PartySize": 4, "Cost": 1435.5, "DepositAmount": 300, "DepositPaidDate": "today-20", "BalanceDue": 1135.5, "BalanceDueDate": "today+28", "IsRefundable": "Partly", "CancellationDeadline": "today+5 23:59", "CancelFee": 150, "ChangeRules": "After the deadline you lose half the deposit; in the last week, all of it.", "PaidWith": "Card", "AccountID": "acct-card", "BookedOnDate": "today-20", "Rank": 1, "ChosenOverReservationID": "i-res-cabin"},
+    {"Key": "i-res-cabin", "ReservationType": "Lodging", "Name": "Crystal Lake style cabin near Sidewinder", "Status": "Canceled", "TripID": "i-trip-overlook", "BookedViaOrganizationID": "i-org-stayaway", "AddressID": "i-addr-ferry", "StartAt": "today+35 18:00", "StartTimeZone": "America/Denver", "EndAt": "today+39 12:00", "EndTimeZone": "America/Denver", "PartySize": 4, "Cost": 1449, "IsRefundable": "Fully", "Rank": 2, "CanceledDate": "today-20", "Notes": "Held both for a day. The photos showed one hockey mask too many."},
+    {"Key": "i-res-car", "ReservationType": "Car rental", "Name": "SUV from Denver airport", "Status": "Confirmed", "TripID": "i-trip-overlook", "ProviderOrganizationID": "i-org-ecocar", "EstablishmentID": "i-est-denair", "EndEstablishmentID": "i-est-denair", "StartAt": "today+35 12:00", "StartTimeZone": "America/Denver", "EndAt": "today+39 15:30", "EndTimeZone": "America/Denver", "Cost": 412.8, "IsPaid": false, "IsRefundable": "Fully", "CancellationDeadline": "today+33 12:00", "ConfirmationCode": "88MPH2", "PaidWith": "Card", "AccountID": "acct-card", "BookedOnDate": "today-15", "Notes": "Same company as Roswell. Only one with all-wheel drive left. Photograph everything."},
+    {"Key": "i-res-ski", "ReservationType": "Class or lesson", "Name": "Beginner ski lesson, both kids", "Status": "Confirmed", "TripID": "i-trip-overlook", "EstablishmentID": "i-est-ski", "StartAt": "today+37 12:00", "EndAt": "today+37 14:00", "StartTimeZone": "America/Denver", "PartySize": 2, "Cost": 158, "IsRefundable": "Fully", "CancellationDeadline": "today+36 12:00", "BookedOnDate": "today-8", "CalendarEventID": "i-cal-ski"},
+    {"Key": "i-res-skis", "ReservationType": "Gear rental", "Name": "Skis, boots and helmets", "Status": "Pending", "TripID": "i-trip-overlook", "EstablishmentID": "i-est-ski", "StartAt": "today+37 11:00", "EndAt": "today+37 18:00", "StartTimeZone": "America/Denver", "PartySize": 3, "Cost": 141, "IsRefundable": "Not sure", "HoldUntilAt": "today+3 17:00"},
+    {"Key": "i-res-gold", "ReservationType": "Restaurant", "Name": "Dinner in the Gold Room", "Status": "Waitlisted", "TripID": "i-trip-overlook", "EstablishmentID": "i-est-goldroom", "StartAt": "today+38 20:30", "StartTimeZone": "America/Denver", "PartySize": 4, "WaitlistPosition": 2, "Occasion": "Family", "Cost": 184, "HoldUntilAt": "today+30 12:00"},
+    {"Key": "i-res-kennel", "ReservationType": "Pet boarding", "Name": "K-9 at Cujo's Country Kennel", "Status": "Confirmed", "TripID": "i-trip-overlook", "EstablishmentID": "i-est-kennel", "StartAt": "today+34 17:00", "EndAt": "today+40 10:00", "Cost": 252, "DepositAmount": 50, "DepositPaidDate": "today-10", "BalanceDue": 202, "BalanceDueDate": "today+40", "IsRefundable": "Partly", "CancellationDeadline": "today+27 17:00", "Notes": "Six nights at $42. Bring his own blanket."},
+    {"Key": "i-res-inn", "ReservationType": "Lodging", "Name": "Walking Distance Inn", "Status": "Completed", "TripID": "i-trip-binghamton", "EstablishmentID": "i-est-inn", "StartAt": "now-184d", "EndAt": "now-182d", "PartySize": 5, "Cost": 318.6, "IsPaid": true, "PaidWith": "Card", "AccountID": "acct-card", "IsRefundable": "Fully"},
+    {"Key": "i-res-roswellfly", "ReservationType": "Flight", "Name": "Oceanic to Albuquerque", "Status": "Completed", "TripID": "i-trip-roswell", "ProviderOrganizationID": "i-org-oceanic", "BookedByPersonID": "p-tina", "ConfirmationCode": "AR5147", "StartAt": "now-427d", "EndAt": "now-423d", "PartySize": 2, "Cost": 612.4, "IsPaid": true, "PaidWith": "Someone else paid", "Notes": "Tina put both tickets on her card; I paid her back in two parts."},
+    {"Key": "i-res-roswellcar", "ReservationType": "Car rental", "Name": "Compact in Albuquerque", "Status": "Completed", "TripID": "i-trip-roswell", "ProviderOrganizationID": "i-org-ecocar", "StartAt": "now-427d", "EndAt": "now-423d", "Cost": 196.75, "IsPaid": true, "PaidWith": "Card", "AccountID": "acct-card"},
+    {"Key": "i-res-niagara", "ReservationType": "Lodging", "Name": "Niagara Falls hotel", "Status": "Canceled", "TripID": "i-trip-niagara", "BookedViaOrganizationID": "i-org-stayaway", "StartAt": "today-94 15:00", "EndAt": "today-92 11:00", "PartySize": 4, "Cost": 318.4, "IsPaid": true, "PaidWith": "Card", "AccountID": "acct-card", "IsRefundable": "Partly", "CancelFee": 50, "CanceledDate": "today-96", "RefundExpected": 268.4, "RefundDueDate": "today-86", "RefundReceived": 248.4, "RefundReceivedDate": "today-61", "Notes": "Came five weeks late and $20 short."},
+    {"Key": "i-res-table", "ReservationType": "Restaurant", "Name": "Pho Fighters, Agatha's friends", "Status": "No-show", "EstablishmentID": "i-est-pho", "StartAt": "today-24 18:00", "PartySize": 6, "Occasion": "No occasion", "Notes": "Two people had the wrong Tuesday.", "Details": "Table by the window"},
+    {"Key": "i-res-datenight", "ReservationType": "Restaurant", "Name": "Date night at the Busy Bee", "Status": "Confirmed", "EstablishmentID": "est-diner", "StartAt": "today+5 19:00", "EndAt": "today+5 20:45", "PartySize": 2, "Occasion": "Date night", "CancellationDeadline": "today+4 19:00"},
+    {"Key": "i-res-photrip", "ReservationType": "Lodging", "Name": "Small hotel in Old Montréal", "Status": "Considering", "TripID": "i-trip-montreal", "Rank": 1, "PartySize": 2, "CostInTheirCurrency": 780, "CurrencyCode": "CAD", "ExchangeRate": 0.73, "Cost": 569.4, "IsRefundable": "Fully", "BookingURL": "https://staypuft.example.com/montreal"}
+  ],
+  "LodgingDetails": [
+    {"Key": "i-lod-overlook", "ReservationID": "i-res-overlook", "LodgingType": "Hotel", "RoomType": "Family room, two queens and a daybed", "NightlyRate": 289, "ResortFee": 120, "TaxAmount": 159.5, "ParkingFee": 0, "DistanceMiles": 6.5, "DistanceFromText": "Hoth Snow Park", "CheckInFromTime": "16:00", "CheckOutByTime": "11:00", "LateArrivalText": "Desk closes at 10 PM. Call before 8 and they leave a key with the night manager.", "Bedrooms": 1, "BedText": "2 queens, 1 daybed", "SleepsCount": 5, "Bathrooms": 1, "HasKitchen": false, "HasWifi": true, "HasBreakfast": true, "HasElevator": true, "HasStepFreeAccess": true, "HasPool": false, "IsQuiet": true, "AllowsPets": false, "HasCrib": false, "HasAirConditioning": false, "CheckInSteps": "Ask for Wendy. Keys at the desk, not at the bar."},
+    {"Key": "i-lod-cabin", "ReservationID": "i-res-cabin", "LodgingType": "Vacation rental", "RoomType": "Whole cabin", "NightlyRate": 240, "CleaningFee": 180, "ServiceFee": 165, "TaxAmount": 144, "SecurityDeposit": 400, "DistanceMiles": 2.1, "DistanceFromText": "Hoth Snow Park", "CheckInFromTime": "16:00", "CheckOutByTime": "10:00", "CheckOutSteps": "Strip the beds, take out the trash, start the dishwasher.", "Bedrooms": 2, "BedText": "1 queen, 2 bunks", "SleepsCount": 6, "Bathrooms": 1.5, "HasKitchen": true, "HasLaundry": true, "HasWifi": false, "AllowsPets": true},
+    {"Key": "i-lod-inn", "ReservationID": "i-res-inn", "LodgingType": "Motel", "RoomType": "Two queens", "NightlyRate": 132, "TaxAmount": 34.6, "PetFee": 20, "HasBreakfast": true, "AllowsPets": true, "CheckInFromTime": "15:00", "RoomNumberText": "14"},
+    {"Key": "i-lod-montreal", "ReservationID": "i-res-photrip", "LodgingType": "Hotel", "RoomType": "Twin beds", "NightlyRate": 142.35, "HasWifi": true, "HasElevator": false, "HasStepFreeAccess": false}
+  ],
+  "CarRentalDetails": [
+    {"Key": "i-car-overlook", "ReservationID": "i-res-car", "CarClass": "SUV, all-wheel drive", "FuelRule": "Return full", "CoverageChoice": "Not decided", "TollPlan": "Not decided", "ExtrasText": "Booster seat, ski rack", "ExtrasCost": 52, "ExtraDriverFee": 0},
+    {"Key": "i-car-roswell", "ReservationID": "i-res-roswellcar", "CarClass": "Compact", "VehicleText": "Silver Toyota Corolla", "MilesIncluded": 800, "ExtraMileFee": 0.25, "FuelRule": "Return full", "CoverageChoice": "My card's", "TollPlan": "Cash or by plate", "OdometerOut": 30118, "OdometerIn": 30606, "FuelLevelOut": "Full", "FuelLevelIn": "Three quarters", "DamageNotedAtPickup": "Scratch on the left rear door, about 4 inches.", "ReturnedAt": "now-423d", "ReceiptChecked": true}
+  ],
+  "ReservationTravelers": [
+    {"Key": "i-rt-fly-rowan", "ReservationID": "i-res-fly", "PersonID": "p-rowan", "NameOnTicket": "ROWAN CASTLE", "Price": 218.4},
+    {"Key": "i-rt-fly-elliott", "ReservationID": "i-res-fly", "PersonID": "p-elliott", "NameOnTicket": "ELLIOTT CASTLE", "Price": 218.4},
+    {"Key": "i-rt-fly-newt", "ReservationID": "i-res-fly", "PersonID": "p-newt", "NameOnTicket": "REBECCA CASTLE", "Price": 218.4},
+    {"Key": "i-rt-fly-morgan", "ReservationID": "i-res-flymorgan", "PersonID": "p-morgan", "NameOnTicket": "MORGAN CASTLE", "MealChoice": "Vegetarian"},
+    {"Key": "i-rt-gold-newt", "ReservationID": "i-res-gold", "PersonID": "p-newt", "MealChoice": "Kids pasta, no nuts"},
+    {"Key": "i-rt-ros-rowan", "ReservationID": "i-res-roswellfly", "PersonID": "p-rowan", "Price": 306.2},
+    {"Key": "i-rt-ros-tina", "ReservationID": "i-res-roswellfly", "PersonID": "p-tina", "Price": 306.2},
+    {"Key": "i-rt-car-morgan", "ReservationID": "i-res-car", "PersonID": "p-morgan", "Status": "Going"},
+    {"Key": "i-rt-table-agatha", "ReservationID": "i-res-table", "PersonID": "p-agatha", "Status": "Going"},
+    {"Key": "i-rt-table-bemis", "ReservationID": "i-res-table", "PersonID": "p-bemis", "Status": "Dropped out"}
+  ],
+  "FlightSegments": [
+    {"Key": "i-seg-out", "ReservationID": "i-res-fly", "SortOrder": 1, "AirlineOrganizationID": "i-org-oceanic", "FlightNumber": "OA 815", "DepartureAirportID": "i-air-cle", "ArrivalAirportID": "i-air-den", "DepartureAt": "today+35 08:15", "ArrivalAt": "today+35 11:40", "Status": "Scheduled", "CheckInOpensAt": "today+34 08:15", "BoardingAt": "today+35 07:40", "AircraftText": "Boeing 737", "MilesFlown": 1201, "PersonalItemRule": "18 x 14 x 8 inches", "CarryOnRule": "22 x 14 x 9 inches", "CheckedBagRule": "50 pounds", "CabinClass": "Economy", "BagRulesURL": "https://oceanic.example.com/bags", "StatusURL": "https://oceanic.example.com/status", "DepartureTerminal": "Main", "DepartureGate": "C8"},
+    {"Key": "i-seg-back1", "ReservationID": "i-res-fly", "SortOrder": 2, "AirlineOrganizationID": "i-org-oceanic", "FlightNumber": "OA 316", "DepartureAirportID": "i-air-den", "ArrivalAirportID": "i-air-ord", "DepartureAt": "today+39 15:55", "ArrivalAt": "today+39 18:20", "Status": "Scheduled", "CheckInOpensAt": "today+38 15:55", "MinimumConnectionMinutes": 35, "NeedsRecheckBags": false, "PersonalItemRule": "18 x 14 x 8 inches", "CarryOnRule": "22 x 14 x 9 inches", "CheckedBagRule": "50 pounds", "CabinClass": "Economy", "BagRulesURL": "https://oceanic.example.com/bags", "StatusURL": "https://oceanic.example.com/status"},
+    {"Key": "i-seg-back2", "ReservationID": "i-res-fly", "SortOrder": 3, "AirlineOrganizationID": "i-org-oceanic", "FlightNumber": "OA 47", "DepartureAirportID": "i-air-ord", "ArrivalAirportID": "i-air-cle", "DepartureAt": "today+39 19:02", "ArrivalAt": "today+39 20:05", "Status": "Scheduled", "PersonalItemRule": "18 x 14 x 8 inches", "CarryOnRule": "22 x 14 x 9 inches", "CheckedBagRule": "50 pounds", "CabinClass": "Economy", "BagRulesURL": "https://oceanic.example.com/bags", "StatusURL": "https://oceanic.example.com/status"},
+    {"Key": "i-seg-morgan", "ReservationID": "i-res-flymorgan", "SortOrder": 1, "AirlineOrganizationID": "i-org-oceanic", "FlightNumber": "OA 1123", "DepartureAirportID": "i-air-cle", "ArrivalAirportID": "i-air-den", "DepartureAt": "today+36 09:40", "ArrivalAt": "today+36 13:05", "Status": "Scheduled", "CheckInOpensAt": "today+35 09:40", "PersonalItemRule": "18 x 14 x 8 inches", "CarryOnRule": "22 x 14 x 9 inches", "CheckedBagRule": "50 pounds", "CabinClass": "Economy", "BagRulesURL": "https://oceanic.example.com/bags", "StatusURL": "https://oceanic.example.com/status"},
+    {"Key": "i-seg-ros1", "ReservationID": "i-res-roswellfly", "SortOrder": 1, "AirlineOrganizationID": "i-org-oceanic", "FlightNumber": "OA 51", "DepartureAirportID": "i-air-cle", "ArrivalAirportID": "i-air-den", "DepartureAt": "now-10248h", "ArrivalAt": "now-10245h", "ActualDepartureAt": "now-10246h", "ActualArrivalAt": "now-10243h", "Status": "Arrived", "DelayReason": "Late aircraft", "CabinClass": "Economy", "OperatedByOrganizationID": "i-org-oceanic", "NewDepartureAt": "now-10246h", "NewArrivalAt": "now-10243h", "ArrivalGate": "B22"},
+    {"Key": "i-seg-ros2", "ReservationID": "i-res-roswellfly", "SortOrder": 2, "AirlineOrganizationID": "i-org-oceanic", "FlightNumber": "OA 47", "DepartureAirportID": "i-air-den", "ArrivalAirportID": "i-air-abq", "DepartureAt": "now-10244h", "ArrivalAt": "now-10243h", "Status": "Missed", "DelayReason": "First flight landed after the doors closed"},
+    {"Key": "i-seg-ros3", "ReservationID": "i-res-roswellfly", "SortOrder": 3, "AirlineOrganizationID": "i-org-oceanic", "FlightNumber": "OA 47", "DepartureAirportID": "i-air-den", "ArrivalAirportID": "i-air-abq", "DepartureAt": "now-10240h", "ArrivalAt": "now-10239h", "Status": "Arrived", "ReplacesSegmentID": "i-seg-ros2", "BaggageClaim": "4", "AirlineConfirmationCode": "LOST42"}
+  ],
+  "SegmentSeats": [
+    {"Key": "i-seat-1", "FlightSegmentID": "i-seg-out", "PersonID": "p-rowan", "Seat": "14C", "BoardingGroup": "3", "CheckedBags": 1, "BagFee": 35},
+    {"Key": "i-seat-2", "FlightSegmentID": "i-seg-out", "PersonID": "p-elliott", "Seat": "14A", "BoardingGroup": "3"},
+    {"Key": "i-seat-3", "FlightSegmentID": "i-seg-out", "PersonID": "p-newt", "Seat": "14B", "BoardingGroup": "3"},
+    {"Key": "i-seat-4", "FlightSegmentID": "i-seg-back2", "PersonID": "p-rowan", "Seat": "22D", "CheckedBags": 1},
+    {"Key": "i-seat-5", "FlightSegmentID": "i-seg-morgan", "PersonID": "p-morgan", "Seat": "9F", "BoardingGroup": "2", "SeatFee": 24, "HasPreCheck": true},
+    {"Key": "i-seat-6", "FlightSegmentID": "i-seg-ros1", "PersonID": "p-rowan", "Seat": "20A", "IsCheckedIn": true, "CheckedBags": 1, "BagTagNumber": "OA 0934 11"}
+  ],
+  "TravelDisruptions": [
+    {"Key": "i-dis-missed", "DisruptionType": "Missed connection", "Status": "Closed", "FlightSegmentID": "i-seg-ros2", "TripID": "i-trip-roswell", "PersonID": "p-rowan", "OrganizationID": "i-org-oceanic", "HappenedAt": "now-10243h", "CauseGiven": "Late aircraft", "DelayMinutes": 240, "OfferedText": "Next flight and a $12 meal voucher", "RemedyChosen": "New flight"},
+    {"Key": "i-dis-bag", "DisruptionType": "Late bag", "Status": "Paid", "FlightSegmentID": "i-seg-ros3", "TripID": "i-trip-roswell", "PersonID": "p-rowan", "OrganizationID": "i-org-oceanic", "HappenedAt": "now-10239h", "ExtraCosts": 84.5, "AmountOwed": 84.5, "AmountReceived": 250, "RemedyChosen": "Voucher or credit", "ReceivedDate": "today-12m", "FiledDate": "today-14m", "CreditExpiresDate": "today+40", "GiftCardID": "i-credit-oceanic", "Notes": "The bag went to Area Somewhere Else for two days."},
+    {"Key": "i-dis-scratch", "DisruptionType": "Surprise charge", "Status": "Complaint made", "ReservationID": "i-res-roswellcar", "TripID": "i-trip-roswell", "OrganizationID": "i-org-ecocar", "HappenedAt": "now-365d", "AmountOwed": 412, "FiledDate": "today-11m", "AmountReceived": 206, "ReceivedDate": "today-8m", "ReplyDueDate": "today+2", "ReportNumberText": "Claim reference on the letter", "Notes": "Their photo is dated the day before we picked it up. They gave half back; still asking for the rest.", "ClaimDeadlineDate": "today+12", "RuleText": "The card's cover needs the claim papers by this date."},
+    {"Key": "i-dis-sick", "DisruptionType": "We had to cancel", "Status": "Closed", "TripID": "i-trip-niagara", "ReservationID": "i-res-niagara", "OrganizationID": "i-org-stayaway", "HappenedAt": "today-96 09:00", "CauseGiven": "Illness or family emergency", "AmountOwed": 20, "RemedyChosen": "Refund", "Notes": "Not worth another call over $20."},
+    {"Key": "i-dis-road", "DisruptionType": "Road closed", "Status": "Closed", "TripID": "i-trip-binghamton", "HappenedAt": "now-182d", "DelayMinutes": 55, "CauseGiven": "Other", "Notes": "Interstate shut for a crash. No booking involved, just an hour of license-plate bingo."}
+  ],
+  "ItineraryItems": [
+    {"Key": "i-it-drive", "TripID": "i-trip-overlook", "Name": "Drive up to Sidewinder", "ItemType": "Transport", "ReservationID": "i-res-car", "StartAt": "today+35 13:00", "EndAt": "today+35 16:30", "SortOrder": 1, "TravelMode": "Drive", "TravelMiles": 92, "TravelMinutes": 165, "TollCost": 6.4, "IsFixed": true, "TripDestinationID": "i-dest-sidewinder", "TimeZone": "America/Denver"},
+    {"Key": "i-it-snowshoe", "TripID": "i-trip-overlook", "Name": "Snowshoe walk with a ranger", "ItemType": "Outdoors", "StartAt": "today+36 13:00", "EndAt": "today+36 15:00", "SortOrder": 2, "Cost": 48, "IsIndoor": false, "WhoPicksPersonID": "p-rowan", "TravelMode": "Walk", "TravelMinutes": 5, "TripDestinationID": "i-dest-sidewinder", "TimeZone": "America/Denver"},
+    {"Key": "i-it-games", "TripID": "i-trip-overlook", "Name": "Board games by the big fireplace", "ItemType": "Free time", "PlanDate": "today+36", "SortOrder": 3, "IsIndoor": true, "BackupForItemID": "i-it-snowshoe", "EstablishmentID": "est-overlook", "TripDestinationID": "i-dest-sidewinder", "TimeZone": "America/Denver"},
+    {"Key": "i-it-ski", "TripID": "i-trip-overlook", "Name": "Ski lesson", "ItemType": "Activity", "ReservationID": "i-res-ski", "EstablishmentID": "i-est-ski", "StartAt": "today+37 12:00", "EndAt": "today+37 14:00", "SortOrder": 4, "IsFixed": true, "WhoPicksPersonID": "p-elliott", "TravelMode": "Drive", "TravelMinutes": 15, "TravelMiles": 6.5, "TripDestinationID": "i-dest-sidewinder", "TimeZone": "America/Denver"},
+    {"Key": "i-it-maze", "TripID": "i-trip-overlook", "Name": "The hedge maze, in daylight only", "ItemType": "Sightseeing", "PlanDate": "today+38", "SortOrder": 5, "Status": "Idea", "WhoPicksPersonID": "p-newt", "DurationMinutes": 45, "IsIndoor": false, "Notes": "Hold hands. Walk backward in your own footprints if lost.", "TripDestinationID": "i-dest-sidewinder", "TimeZone": "America/Denver"},
+    {"Key": "i-it-carousel", "TripID": "i-trip-binghamton", "Name": "Carousel at Recreation Park", "ItemType": "Activity", "EstablishmentID": "i-est-carousel", "PlanDate": "today-6m", "SortOrder": 2, "Status": "Done", "HistoricPlaceID": "i-hp-carousel"},
+    {"Key": "i-it-lunchstop", "TripID": "i-trip-binghamton", "Name": "Lunch halfway", "ItemType": "Meal", "PlanDate": "today-6m", "SortOrder": 1, "Status": "Done", "PlaceName": "Diner off the interstate", "Cost": 52, "TravelMiles": 170, "TravelMinutes": 165, "TravelMode": "Drive"},
+    {"Key": "i-it-tower", "TripID": "i-trip-light", "Name": "Climb the lighthouse", "ItemType": "Museum", "EstablishmentID": "i-est-lighthouse", "StartAt": "today-73 11:00", "Status": "Done", "HistoricPlaceID": "i-hp-lighthouse", "DurationMinutes": 60, "SortOrder": 1},
+    {"Key": "i-it-beach", "TripID": "i-trip-light", "Name": "Beach glass hunt", "ItemType": "Outdoors", "PlanDate": "today-73", "Status": "Skipped", "SortOrder": 2, "Notes": "Too windy to stand up."},
+    {"Key": "i-it-stay1", "TripID": "i-trip-stay", "Name": "Pancakes, then the arcade", "ItemType": "Activity", "PlanDate": "today+10", "SortOrder": 1, "EstablishmentID": "i-est-arcade", "ActivityIdeaID": "i-idea-arcade", "Cost": 56, "IsIndoor": true}
+  ],
+  "TripCoverages": [
+    {"Key": "i-cov-delay", "TripID": "i-trip-overlook", "CoverageType": "Trip delay", "AccountID": "acct-card", "LimitAmount": 500, "ConditionText": "Only after 6 hours, and the fare must be on this card. Morgan's was a credit, so it isn't covered.", "CoversEveryone": false, "IsEnough": "No", "CheckedDate": "today-9", "PaysFirst": "Not sure"},
+    {"Key": "i-cov-car", "TripID": "i-trip-overlook", "CoverageType": "Rental car damage", "AccountID": "acct-card", "MemberBenefitID": "i-ben-rental", "PaysFirst": "Pays after other insurance", "ConditionText": "Turn down the rental company's cover at the desk.", "IsEnough": "Yes", "CheckedDate": "today-9", "ClaimPhone": "800-555-0153"},
+    {"Key": "i-cov-med", "TripID": "i-trip-overlook", "CoverageType": "Medical care away", "IsEnough": "Not checked"},
+    {"Key": "i-cov-road", "TripID": "i-trip-overlook", "CoverageType": "Roadside help", "MemberBenefitID": "i-ben-rental", "IsEnough": "Not checked", "ConditionText": "Rental car? Ask."}
+  ],
+  "GroupPolls": [
+    {"Key": "i-poll-dates", "EntityType": "Trips", "EntityKey": "i-trip-montreal", "Question": "Which week for Montréal?", "PollType": "Dates", "ClosesAt": "today+6 20:00"},
+    {"Key": "i-poll-block", "EntityType": "PeopleGroups", "EntityKey": "i-grp-maple", "Question": "Who buys the street generator?", "PollType": "Choice", "AskedByPersonID": "i-p-charlie", "Status": "Open", "ClosesAt": "today+2 21:00", "AllowsMany": false, "PeopleGroupID": "i-grp-maple"},
+    {"Key": "i-poll-dinner", "EntityType": "Reservations", "EntityKey": "i-res-table", "Question": "Pho or tacos?", "PollType": "Place", "Status": "Decided"}
+  ],
+  "GroupPollOptions": [
+    {"Key": "i-opt-aug1", "GroupPollID": "i-poll-dates", "Label": "First week", "FromDate": "today+8m", "UntilDate": "today+8m", "SortOrder": 1},
+    {"Key": "i-opt-aug2", "GroupPollID": "i-poll-dates", "Label": "A month later", "FromDate": "today+9m", "UntilDate": "today+9m", "SortOrder": 2},
+    {"Key": "i-opt-split", "GroupPollID": "i-poll-block", "Label": "Split one six ways", "CostPerPerson": 140, "SortOrder": 1},
+    {"Key": "i-opt-own", "GroupPollID": "i-poll-block", "Label": "Everybody gets their own", "CostPerPerson": 700, "SortOrder": 2},
+    {"Key": "i-opt-none", "GroupPollID": "i-poll-block", "Label": "Candles and good manners", "CostPerPerson": 0, "SortOrder": 3},
+    {"Key": "i-opt-pho", "GroupPollID": "i-poll-dinner", "Label": "Pho Fighters", "EstablishmentID": "i-est-pho", "IsChosen": true, "SortOrder": 1},
+    {"Key": "i-opt-taco", "GroupPollID": "i-poll-dinner", "Label": "Taco Belle Reve", "EstablishmentID": "i-est-taco", "SortOrder": 2}
+  ],
+  "GroupPollVotes": [
+    {"Key": "i-vote-1", "GroupPollOptionID": "i-opt-aug1", "PersonID": "p-gart", "Answer": "If needed", "Comment": "Only if work lets me go"},
+    {"Key": "i-vote-2", "GroupPollOptionID": "i-opt-aug1", "PersonID": "p-elliott", "Answer": "Yes"},
+    {"Key": "i-vote-3", "GroupPollOptionID": "i-opt-aug2", "PersonID": "p-gart", "Answer": "Yes"},
+    {"Key": "i-vote-4", "GroupPollOptionID": "i-opt-aug2", "PersonID": "p-elliott", "Answer": "No", "Comment": "School starts"},
+    {"Key": "i-vote-5", "GroupPollOptionID": "i-opt-split", "PersonID": "i-p-steve", "Answer": "Yes", "Comment": "Somebody has to be sensible"},
+    {"Key": "i-vote-6", "GroupPollOptionID": "i-opt-split", "PersonID": "i-p-les", "Answer": "Yes"},
+    {"Key": "i-vote-7", "GroupPollOptionID": "i-opt-own", "PersonID": "i-p-charlie", "Answer": "Yes", "Comment": "I don't share fuel"},
+    {"Key": "i-vote-8", "GroupPollOptionID": "i-opt-none", "PersonID": "p-sam", "Answer": "Yes", "Comment": "And potatoes"},
+    {"Key": "i-vote-9", "GroupPollOptionID": "i-opt-split", "PersonID": "p-morgan", "Answer": "If needed"},
+    {"Key": "i-vote-10", "GroupPollOptionID": "i-opt-pho", "PersonID": "p-agatha", "Answer": "Yes"},
+    {"Key": "i-vote-11", "GroupPollOptionID": "i-opt-taco", "PersonID": "p-bemis", "Answer": "If needed", "Comment": "If the menu has large print"}
+  ],
+  "SavedRoutes": [
+    {"Key": "i-route-work", "Name": "To the library", "RouteKind": "Commute", "FromSavedPlaceID": "place-home", "ToSavedPlaceID": "place-library", "ToEstablishmentID": "est-library", "PersonOrganizationID": "job-library", "Minutes": 14, "DepartTime": "08:30", "ArriveByTime": "08:55", "ReturnTime": "17:15", "DaysOfWeek": "Weekdays", "DaysPerMonth": 20, "BufferMinutes": 10},
+    {"Key": "i-route-school", "Name": "Newt's school run", "RouteKind": "School run", "PersonID": "p-morgan", "FromSavedPlaceID": "place-home", "ToSavedPlaceID": "i-sp-school", "ToEstablishmentID": "est-elementary", "Minutes": 9, "DepartTime": "08:05", "ArriveByTime": "08:20", "DaysOfWeek": "Weekdays", "DaysPerMonth": 19},
+    {"Key": "i-route-mom", "Name": "To Mom's", "RouteKind": "Family visit", "FromSavedPlaceID": "place-home", "ToSavedPlaceID": "place-mom", "Minutes": 12, "DaysOfWeek": "Now and then", "DaysPerMonth": 8},
+    {"Key": "i-route-lake", "Name": "Lake road, the long way", "RouteKind": "Scenic drive", "FromSavedPlaceID": "place-home", "ToSavedPlaceID": "i-sp-lake", "Minutes": 35, "DaysOfWeek": "Now and then", "WantsAlerts": false, "Notes": "Best the first week the leaves turn."}
+  ],
+  "RouteOptions": [
+    {"Key": "i-ro-work-car", "SavedRouteID": "i-route-work", "Mode": "Drive", "Description": "Euclid Avenue", "Minutes": 14, "WorstMinutes": 30, "Miles": 5.2, "ParkingCost": 0, "VehicleID": "car-ecto", "IsUsual": true},
+    {"Key": "i-ro-work-bus", "SavedRouteID": "i-route-work", "Mode": "Bus", "Description": "Route 13, then a short walk", "Minutes": 32, "WorstMinutes": 50, "Miles": 5.8, "WalkMinutes": 7, "FareCost": 1.75, "TransitPassID": "i-pass-bus", "IsStepFree": true},
+    {"Key": "i-ro-work-bike", "SavedRouteID": "i-route-work", "Mode": "Bike", "Description": "Side streets", "Minutes": 27, "Miles": 4.9, "Notes": "April to October only."},
+    {"Key": "i-ro-school-car", "SavedRouteID": "i-route-school", "Mode": "Drive", "Minutes": 9, "Miles": 2.4, "VehicleID": "car-ecto", "IsUsual": true},
+    {"Key": "i-ro-school-pool", "SavedRouteID": "i-route-school", "Mode": "Carpool", "Description": "Sally Farnsworth drives Tuesdays", "Minutes": 15, "Miles": 3.1},
+    {"Key": "i-ro-mom-car", "SavedRouteID": "i-route-mom", "Mode": "Drive", "Minutes": 12, "Miles": 6.7, "IsUsual": true},
+    {"Key": "i-ro-mom-para", "SavedRouteID": "i-route-mom", "Mode": "Paratransit", "Description": "Mom to us; book a day ahead", "Minutes": 45, "FareCost": 2.5, "TransitPassID": "i-pass-mom", "IsStepFree": true}
+  ],
+  "TransitPasses": [
+    {"Key": "i-pass-bus", "Name": "Knight Bus card", "PassType": "Transit card", "OrganizationID": "i-org-nightbus", "Balance": 6.25, "LowBalanceAt": 7, "BalanceCheckedDate": "today-3", "CardLastFour": "7931", "Fare": 1.75, "EmployerPays": 20, "AccountID": "acct-checking", "WhereItWorks": "All county routes"},
+    {"Key": "i-pass-toll", "Name": "Toll tag", "PassType": "Toll tag", "VehicleID": "car-ecto", "Balance": 22.4, "HasAutoReload": true, "AccountID": "acct-card", "WhereItWorks": "Ohio Turnpike and most eastern toll roads", "CardLastFour": "1408"},
+    {"Key": "i-pass-mom", "Name": "Mom's ride service", "PassType": "Paratransit", "PersonID": "p-agatha", "OrganizationID": "i-org-nightbus", "Fare": 2.5, "IsReducedFare": true, "ReducedFareReason": "Age 65 or over", "ReducedFareUntilDate": "today+38", "AccountURL": "https://nightbus.example.org/rides", "WhereItWorks": "Door to door in the county"},
+    {"Key": "i-pass-garage", "Name": "Hospital garage permit", "PassType": "Parking permit", "PersonID": "p-morgan", "VehicleID": "car-ecto", "MonthlyCost": 35, "RenewalDate": "today+7", "ExpirationDate": "today+6m", "AccountID": "acct-checking"},
+    {"Key": "i-pass-bike", "Name": "Summer bike share", "PassType": "Bike share", "Status": "Ended", "ExpirationDate": "today-3m"}
+  ],
+  "TransitStops": [
+    {"Key": "i-stop-maple", "Name": "Maple and Third", "StopKind": "Bus stop", "OrganizationID": "i-org-nightbus", "StopCode": "1313", "RoutesText": "13", "DirectionText": "Toward downtown", "SavedRouteID": "i-route-work", "WalkMinutes": 4, "HasShelter": false},
+    {"Key": "i-stop-library", "Name": "Library Square", "StopKind": "Bus stop", "OrganizationID": "i-org-nightbus", "StopCode": "1322", "RoutesText": "13, 42", "DirectionText": "Toward Maple", "WalkMinutes": 3, "HasShelter": true},
+    {"Key": "i-stop-willoughby", "Name": "Willoughby station", "StopKind": "Train station", "OrganizationID": "i-org-nightbus", "RoutesText": "None anymore", "Notes": "No train has stopped here in decades. Conductors sometimes say otherwise.", "HasElevator": false, "HasShelter": true}
+  ],
+  "ParkingSessions": [
+    {"Key": "i-park-now", "ParkedAt": "now-1h", "VehicleID": "car-ecto", "PlaceText": "Erie Street near the library", "SpotText": "Zone 13", "EndsAt": "now+1h", "MinutesToWalkBack": 6, "RulesText": "Two hours at most, 9 to 6", "Cost": 2},
+    {"Key": "i-park-light", "ParkedAt": "today-73 10:45", "LeftAt": "today-73 14:10", "VehicleID": "car-ecto", "VisitID": "i-visit-light", "TripID": "i-trip-light", "PlaceText": "Lot by the lighthouse", "Cost": 0},
+    {"Key": "i-park-hosp", "ParkedAt": "today-9 18:20", "LeftAt": "today-8 07:50", "VehicleID": "car-ecto", "PlaceText": "Hospital garage", "SpotText": "Level 5, row 13", "TransitPassID": "i-pass-garage", "RulesText": "Permit holders above level 3"}
+  ],
+  "TravelPhrases": [
+    {"Key": "i-phr-hello", "LanguageCode": "fr", "English": "Hello", "Translation": "Bonjour", "Pronunciation": "bohn-ZHOOR", "Situation": "Greetings", "TripID": "i-trip-montreal", "SortOrder": 1},
+    {"Key": "i-phr-thanks", "LanguageCode": "fr", "English": "Thank you very much", "Translation": "Merci beaucoup", "Pronunciation": "mair-SEE boh-KOO", "Situation": "Greetings", "TripID": "i-trip-montreal", "SortOrder": 2},
+    {"Key": "i-phr-bill", "LanguageCode": "fr", "English": "The check, please", "Translation": "L'addition, s'il vous plaît", "Pronunciation": "lah-dee-SYOHN seel voo PLEH", "Situation": "Food", "TripID": "i-trip-montreal", "SortOrder": 3},
+    {"Key": "i-phr-nuts", "LanguageCode": "fr", "English": "I'm allergic to walnuts", "Translation": "Je suis allergique aux noix", "Pronunciation": "zhuh swee ah-lair-ZHEEK oh nwah", "Situation": "Allergy", "TripID": "i-trip-montreal", "PersonID": "p-newt", "IsOnEmergencyCard": true, "CheckedByText": "Elliott's French teacher"},
+    {"Key": "i-phr-help", "LanguageCode": "fr", "English": "Help!", "Translation": "Au secours !", "Pronunciation": "oh suh-KOOR", "Situation": "Emergency", "TripID": "i-trip-montreal", "IsOnEmergencyCard": true}
+  ],
+  "HelpLines": [
+    {"Key": "i-hl-911", "NumberKind": "Emergency", "Label": "Emergency", "Phone": "911", "IsEmergency": true, "IsAlwaysOpen": true, "IsOnEmergencyCard": true, "SortOrder": 1},
+    {"Key": "i-hl-988", "NumberKind": "Crisis line", "Label": "988 Suicide and Crisis Lifeline", "Phone": "988", "TextNumber": "988", "IsAlwaysOpen": true, "ChatURL": "https://988lifeline.org", "SortOrder": 2},
+    {"Key": "i-hl-poison", "NumberKind": "Poison help", "Label": "Poison Help", "Phone": "1-800-222-1222", "IsAlwaysOpen": true, "Topic": "Poison", "WhatToHaveReady": "The bottle, the person's weight, and when it happened", "IsOnEmergencyCard": true, "SortOrder": 3},
+    {"Key": "i-hl-211", "NumberKind": "211 help line", "Label": "211", "Phone": "211", "Topic": "Benefits", "IsAlwaysOpen": true},
+    {"Key": "i-hl-power", "NumberKind": "Power outage", "Label": "Report an outage", "Phone": "800-555-0114", "OrganizationID": "i-org-power", "SavedPlaceID": "place-home", "PlaceKey": "county:US-39085", "WhatToHaveReady": "Account name and street, not the account number", "IsAlwaysOpen": true, "IsFavorite": true, "CheckedDate": "today-4"},
+    {"Key": "i-hl-police", "NumberKind": "Police non-emergency", "Label": "Willoughby non-emergency", "Phone": "440-555-0100", "OrganizationID": "org-city", "SavedPlaceID": "place-home", "CheckedDate": "today-5m", "WhatFor": "Noise, blocked driveways, neighbors accusing each other of being from space"},
+    {"Key": "i-hl-librarian", "NumberKind": "Free expert", "Label": "Ask a librarian", "Phone": "440-555-0112", "OrganizationID": "org-serling", "Topic": "Any question", "WhoAnswers": "Reference librarians", "HoursText": "Mon to Sat 9 to 8", "IsFavorite": true},
+    {"Key": "i-hl-school", "NumberKind": "School closing line", "Label": "Sunnydale school closings", "Phone": "440-555-0140", "OrganizationID": "org-sunnydale", "SavedPlaceID": "i-sp-school", "WebsiteURL": "https://sunnydale.example.org/closings", "WhatFor": "Posted by 5:30 AM"},
+    {"Key": "i-hl-coloradoroads", "NumberKind": "511 road conditions", "Label": "Colorado road conditions", "Phone": "511", "WebsiteURL": "https://www.cotrip.org", "PlaceKey": "state:US-CO", "SavedPlaceID": "i-sp-overlook"},
+    {"Key": "i-hl-cardabroad", "NumberKind": "Card company from abroad", "Label": "Gringotts from another country", "Phone": "440-555-0153", "OrganizationID": "org-gringotts", "IsCalledFromAbroad": true, "WhatFor": "Lost card. They accept collect calls."}
+  ],
+  "RecordCosts": [
+    {"Key": "i-cost-fly", "EntityType": "Reservations", "EntityKey": "i-res-fly", "Amount": 655.2, "CostDate": "today-21", "CostKind": "Travel", "AccountID": "acct-card", "PlannedAsKind": "Flights", "Description": "Three seats"},
+    {"Key": "i-cost-dep", "EntityType": "Reservations", "EntityKey": "i-res-overlook", "Amount": 300, "CostDate": "today-20", "CostKind": "Travel", "AccountID": "acct-card", "PlannedAsKind": "Lodging", "Description": "Deposit; the balance is due a week before"},
+    {"Key": "i-cost-kenneldep", "EntityType": "Reservations", "EntityKey": "i-res-kennel", "Amount": 50, "CostDate": "today-10", "CostKind": "Travel", "AccountID": "acct-checking", "PlannedAsKind": "Pets and house", "Description": "Kennel deposit"},
+    {"Key": "i-cost-niag", "EntityType": "Reservations", "EntityKey": "i-res-niagara", "Amount": 318.4, "CostDate": "today-120", "CostKind": "Travel", "AccountID": "acct-card", "Description": "Prepaid room"},
+    {"Key": "i-cost-niagback", "EntityType": "Reservations", "EntityKey": "i-res-niagara", "Amount": -248.4, "CostDate": "today-61", "CostKind": "Refund", "AccountID": "acct-card", "Description": "Refund, a month and more later"},
+    {"Key": "i-cost-inn", "EntityType": "Reservations", "EntityKey": "i-res-inn", "Amount": 318.6, "CostDate": "today-6m", "CostKind": "Travel", "AccountID": "acct-card", "PlannedAsKind": "Lodging"},
+    {"Key": "i-cost-binggas", "EntityType": "Trips", "EntityKey": "i-trip-binghamton", "Amount": 71.35, "CostDate": "today-6m", "CostKind": "Fuel", "PlannedAsKind": "Car and fuel", "AccountID": "acct-card"},
+    {"Key": "i-cost-rosfly", "EntityType": "Reservations", "EntityKey": "i-res-roswellfly", "Amount": 612.4, "CostDate": "today-15m", "CostKind": "Travel", "PaidByPersonID": "p-tina", "PeopleGroupID": "i-grp-roswell", "SplitMethod": "Evenly", "PlannedAsKind": "Flights", "Description": "Tina's card, both tickets"},
+    {"Key": "i-cost-roscar", "EntityType": "Reservations", "EntityKey": "i-res-roswellcar", "Amount": 196.75, "CostDate": "today-14m", "CostKind": "Travel", "PeopleGroupID": "i-grp-roswell", "SplitMethod": "Evenly", "PlannedAsKind": "Car and fuel", "AccountID": "acct-card"},
+    {"Key": "i-cost-rosscratch", "EntityType": "TravelDisruptions", "EntityKey": "i-dis-scratch", "Amount": 412, "CostDate": "today-12m", "CostKind": "Fee", "AccountID": "acct-card", "Description": "Charged without asking"},
+    {"Key": "i-cost-rosscratchback", "EntityType": "TravelDisruptions", "EntityKey": "i-dis-scratch", "Amount": -206, "CostDate": "today-8m", "CostKind": "Refund", "AccountID": "acct-card"},
+    {"Key": "i-cost-pierogi", "EntityType": "Trips", "EntityKey": "i-trip-light", "Amount": 38.5, "CostDate": "today-73", "CostKind": "Food", "PlannedAsKind": "Food", "Description": "Pierogi for four, eaten by three"},
+    {"Key": "i-cost-datesitter", "EntityType": "Visits", "EntityKey": "i-visit-arcade", "Amount": 45, "CostDate": "today-34", "CostKind": "Service", "Description": "Sitter, three hours", "PaidByPersonID": "p-morgan"},
+    {"Key": "i-cost-montrealguide", "EntityType": "Trips", "EntityKey": "i-trip-montreal", "Amount": 16.06, "CostDate": "today-12", "CostKind": "Purchase", "PaidAmount": 22, "PaidCurrencyCode": "CAD", "ExchangeRate": 0.73, "PlannedAsKind": "Other", "Description": "Guidebook from a Montréal shop"},
+    {"Key": "i-cost-block", "EntityType": "PeopleGroups", "EntityKey": "i-grp-maple", "Amount": 68.4, "CostDate": "today-90", "CostKind": "Supplies", "PeopleGroupID": "i-grp-maple", "SplitMethod": "Exact amounts", "PaidByPersonID": "i-p-steve", "Description": "Picnic paper goods and a very long extension cord"}
+  ],
+  "RecordPeople": [
+    {"Key": "i-rp-1", "EntityType": "RecordCosts", "EntityKey": "i-cost-rosfly", "PersonID": "p-rowan", "Role": "Owes", "ShareAmount": 306.2, "IsSettled": true},
+    {"Key": "i-rp-2", "EntityType": "RecordCosts", "EntityKey": "i-cost-roscar", "PersonID": "p-tina", "Role": "Owes", "ShareAmount": 98.37, "IsSettled": true},
+    {"Key": "i-rp-3", "EntityType": "Visits", "EntityKey": "i-visit-light", "PersonID": "p-newt"},
+    {"Key": "i-rp-4", "EntityType": "Visits", "EntityKey": "i-visit-light", "PersonID": "p-elliott"},
+    {"Key": "i-rp-5", "EntityType": "Visits", "EntityKey": "i-visit-arcade", "PersonID": "p-morgan"},
+    {"Key": "i-rp-6", "EntityType": "SignUpSlots", "EntityKey": "i-slot-soup", "PersonID": "p-sam", "Role": "Responsible"},
+    {"Key": "i-rp-7", "EntityType": "SignUpSlots", "EntityKey": "i-slot-soup", "PersonID": "i-p-sally", "Role": "Responsible"},
+    {"Key": "i-rp-8", "EntityType": "Trips", "EntityKey": "i-trip-overlook", "PersonID": "p-sam", "Role": "Responsible", "RoleText": "Feeds Jonesy and brings in the mail"},
+    {"Key": "i-rp-9", "EntityType": "RecordCosts", "EntityKey": "i-cost-block", "PersonID": "p-rowan", "Role": "Owes", "ShareAmount": 11.4, "IsSettled": false},
+    {"Key": "i-rp-10", "EntityType": "ItineraryItems", "EntityKey": "i-it-ski", "PersonID": "p-newt"},
+    {"Key": "i-rp-11", "EntityType": "ItineraryItems", "EntityKey": "i-it-ski", "PersonID": "p-elliott"},
+    {"Key": "i-rp-12", "EntityType": "Visits", "EntityKey": "i-visit-pho", "PersonID": "p-agatha"}
+  ],
+  "PeopleGroups": [
+    {"Key": "i-grp-maple", "Name": "Maple Street Neighbors", "GroupType": "Building or block", "MyStatus": "Member", "HomeID": "home-maple", "PlaceName": "Maple Street, Third to Fifth", "UsualDayText": "First Monday, or whenever the lights go out", "MeetsWhere": "Homes in turn", "JoinedDate": "2019-09", "Notes": "Lately: whose lights came back first, and why. Les's car is not evidence."},
+    {"Key": "i-grp-roswell", "Name": "Roswell, two ways", "GroupType": "Splitting costs", "TripID": "i-trip-roswell", "SplitMethod": "Evenly", "IsActive": false}
+  ],
+  "PeopleGroupMembers": [
+    {"Key": "i-m1", "PeopleGroupID": "i-grp-maple", "PersonID": "p-rowan"},
+    {"Key": "i-m2", "PeopleGroupID": "i-grp-maple", "PersonID": "i-p-steve", "Role": "Block captain"},
+    {"Key": "i-m3", "PeopleGroupID": "i-grp-maple", "PersonID": "i-p-les"},
+    {"Key": "i-m4", "PeopleGroupID": "i-grp-maple", "PersonID": "i-p-charlie"},
+    {"Key": "i-m5", "PeopleGroupID": "i-grp-maple", "PersonID": "p-sam", "Role": "Key holder", "IsOnContactList": true},
+    {"Key": "i-m6", "PeopleGroupID": "i-grp-maple", "PersonID": "i-p-barbara"},
+    {"Key": "i-m7", "PeopleGroupID": "i-grp-roswell", "PersonID": "p-rowan"},
+    {"Key": "i-m8", "PeopleGroupID": "i-grp-roswell", "PersonID": "p-tina"}
+  ],
+  "Settlements": [
+    {"Key": "i-settle-1", "PeopleGroupID": "i-grp-roswell", "FromPersonID": "p-rowan", "ToPersonID": "p-tina", "Amount": 150, "SettledDate": "today-14m", "Method": "Payment app"},
+    {"Key": "i-settle-2", "PeopleGroupID": "i-grp-roswell", "FromPersonID": "p-rowan", "ToPersonID": "p-tina", "Amount": 57.83, "SettledDate": "today-13m", "Method": "Cash", "Notes": "306.20 less her half of the car, 98.37, less the first 150."}
+  ],
+  "GiftCards": [
+    {"Key": "i-credit-oceanic", "CodeLastFour": "KV42", "InitialBalance": 250, "Balance": 8.9, "CardKind": "Travel credit", "OrganizationID": "i-org-oceanic", "ExpiresAt": "today+40"}
+  ],
+  "LoyaltyPrograms": [
+    {"Key": "i-lp-oceanic", "Name": "Oceanic Six Club", "ProviderOrganizationID": "i-org-oceanic", "PointsName": "miles", "CentsPerPoint": 1.2, "PartnerText": "Delorean Rent-a-Car"}
+  ],
+  "LoyaltyMemberships": [
+    {"Key": "i-lm-oceanic", "LoyaltyProgramID": "i-lp-oceanic", "MemberNumberLastFour": "2342", "PointsBalance": 11840, "PointsAsOf": "today-21", "PointsExpirationDate": "today+9m", "NightsOrFlightsThisYear": 2}
+  ],
+  "MemberBenefits": [
+    {"Key": "i-ben-rental", "Name": "Card covers rental car damage", "UseAtText": "Rentals paid in full with the card", "HowToUse": "Turn down the rental company's cover", "Status": "Using", "CheckedDate": "today-9"}
+  ],
+  "PlannedCosts": [
+    {"Key": "i-plan-1", "TripID": "i-trip-overlook", "CostType": "Flights", "PlannedAmount": 900},
+    {"Key": "i-plan-2", "TripID": "i-trip-overlook", "CostType": "Lodging", "PlannedAmount": 1450},
+    {"Key": "i-plan-3", "TripID": "i-trip-overlook", "CostType": "Food", "PlannedAmount": 140, "PerDay": true},
+    {"Key": "i-plan-4", "TripID": "i-trip-overlook", "CostType": "Pets and house", "PlannedAmount": 250}
+  ],
+  "Lists": [
+    {"Key": "i-list-pack", "Name": "Packing: the Overlook", "ListType": "Packing", "EntityType": "Trips", "EntityKey": "i-trip-overlook", "ModuleCode": "I01", "DueDate": "today+34"},
+    {"Key": "i-list-lights", "Name": "Every Ohio lighthouse", "ListType": "Checklist", "ModuleCode": "I02"}
+  ],
+  "ListItems": [
+    {"Key": "i-li-1", "ListID": "i-list-pack", "Text": "Snow pants", "SortOrder": 1, "ForPersonID": "p-newt", "SuggestedBecause": "Snow expected most days", "WeightOunces": 18, "BagText": "Blue duffel"},
+    {"Key": "i-li-2", "ListID": "i-list-pack", "Text": "Warm hats, 4", "SortOrder": 2, "Quantity": 4, "SuggestedBecause": "You wrote \"bring hats\" after the lighthouse"},
+    {"Key": "i-li-3", "ListID": "i-list-pack", "Text": "Casey the doll and the night light", "SortOrder": 3, "ForPersonID": "p-newt", "BagText": "Carry-on"},
+    {"Key": "i-li-4", "ListID": "i-list-pack", "Text": "Change of clothes in the carry-on", "SortOrder": 4, "SuggestedBecause": "Your bag was late last time"},
+    {"Key": "i-li-5", "ListID": "i-list-pack", "Text": "A good long book", "SortOrder": 5, "IsChecked": true},
+    {"Key": "i-li-6", "ListID": "i-list-lights", "Text": "Fairport Harbor", "SortOrder": 6, "IsChecked": true, "EntityType": "Establishments", "EntityKey": "i-est-lighthouse"},
+    {"Key": "i-li-7", "ListID": "i-list-lights", "Text": "Marblehead", "SortOrder": 7}
+  ],
+  "Tasks": [
+    {"Key": "i-task-tires", "Name": "Ask the rental desk about winter tires", "DueDate": "today+3 17:00", "ModuleCode": "I01", "EntityType": "Reservations", "EntityKey": "i-res-car"},
+    {"Key": "i-task-goldnuts", "Name": "Tell the Gold Room about Newt's walnut allergy", "DueDate": "today+30 12:00", "ModuleCode": "I01", "EntityType": "TravelerHelp", "EntityKey": "i-help-newt-snack"},
+    {"Key": "i-task-mail", "Name": "Hold the mail for the Overlook trip", "DueDate": "today+32 12:00", "ModuleCode": "I01", "EntityType": "Trips", "EntityKey": "i-trip-overlook", "HomeID": "home-maple"},
+    {"Key": "i-task-gutter", "Name": "Get a second gutter quote", "DueDate": "today+1 17:00", "ModuleCode": "I05", "EntityType": "DamageItems", "EntityKey": "i-dmg-gutter", "HomeID": "home-maple"},
+    {"Key": "i-task-blue", "Name": "Find out the blue house neighbor's name", "DueDate": "today+2 18:00", "ModuleCode": "I03", "EntityType": "NeighborDetails", "EntityKey": "i-nb-blue"}
+  ],
+  "CalendarEvents": [
+    {"Key": "i-cal-ski", "CalendarID": "cal-family", "Title": "Ski lesson, Elliott and Newt", "StartAt": "today+37 12:00", "EndAt": "today+37 14:00", "EventKind": "Class", "EstablishmentID": "i-est-ski", "TripID": "i-trip-overlook"},
+    {"Key": "i-cal-street", "CalendarID": "cal-me", "Title": "Maple Street meeting about the outages", "StartAt": "today+2 19:00", "EventKind": "Meeting", "EntityType": "PeopleGroups", "EntityKey": "i-grp-maple", "LocationText": "Steve's porch, coats on", "BringText": "Flashlight. No accusations."},
+    {"Key": "i-cal-barbara", "CalendarID": "cal-me", "Title": "Interview Barbara about the street", "StartAt": "today+12 14:00", "EventKind": "Social", "EntityType": "OralHistories", "EntityKey": "i-oral-barbara"}
+  ],
+  "Notes": [
+    {"Key": "i-note-meeting", "EntityType": "PeopleGroups", "EntityKey": "i-grp-maple", "NoteKind": "Meeting", "Name": "Street meeting, the night the power went", "NoteDate": "today-4", "Content": "Charlie says Les did it because his car started. Les says his car is just well maintained. Steve asked everyone to go home. Power came back at Les's first, which did not help."}
+  ],
+  "Interactions": [
+    {"Key": "i-int-power", "OrganizationID": "i-org-power", "InteractionType": "Call", "InteractionDate": "today-4", "Topic": "Whole street out", "ReferenceNumber": "OUT-1960", "Outcome": "Waiting on them", "PromisedText": "$25 credit on the next bill", "PromisedByDate": "today+6", "EntityType": "Outages", "EntityKey": "i-out-storm"}
+  ],
+  "Events": [
+    {"Key": "i-ev-market", "Name": "Elm Street Holiday Market", "EventType": "Market", "StartTime": "today-5 10:00", "EndTime": "today-5 15:00", "IsFree": true, "PlaceName": "Elm Street"},
+    {"Key": "i-ev-picnic", "Name": "Maple Street block picnic", "EventType": "Gathering", "StartTime": "now+170d", "IsTimeSet": false, "PlaceName": "Maple Street"},
+    {"Key": "i-ev-lecture", "Name": "The street that vanished: Willoughby in old maps", "EventType": "Workshop", "StartTime": "today+16 18:30", "EstablishmentID": "i-est-histsoc", "HostOrganizationID": "i-org-histsoc", "IsFree": true},
+    {"Key": "i-ev-games", "Name": "Pinball night at Flynn's", "EventType": "Game night", "StartTime": "today-34 18:00", "EstablishmentID": "i-est-arcade", "CostText": "$14 wristband"}
+  ],
+  "PersonEvents": [
+    {"Key": "i-pe-lecture", "EventID": "i-ev-lecture", "Status": "Going"},
+    {"Key": "i-pe-games", "EventID": "i-ev-games", "Status": "Went", "TicketCount": 2, "TicketPrice": 14, "FeesTotal": 3, "TotalPaid": 31, "PurchaseDate": "today-36"}
+  ],
+  "Tickets": [
+    {"Key": "i-tix-games", "PersonEventID": "i-pe-games", "TicketKind": "Mobile", "EstablishmentID": "i-est-arcade", "AttendeePersonID": "p-ash", "TransferredToPersonID": "p-ash", "PaidBackAmount": 15.5, "PricePaid": 15.5}
+  ],
+  "OpeningHours": [
+    {"Key": "i-oh-lib1", "EstablishmentID": "est-library", "HoursKind": "Open", "DayOfWeek": "Monday", "StartTime": "09:00", "EndTime": "20:00", "CheckedDate": "today-1m"},
+    {"Key": "i-oh-lib2", "EstablishmentID": "est-library", "HoursKind": "Open", "DayOfWeek": "Tuesday", "StartTime": "09:00", "EndTime": "20:00", "CheckedDate": "today-1m"},
+    {"Key": "i-oh-lib3", "EstablishmentID": "est-library", "HoursKind": "Open", "DayOfWeek": "Wednesday", "StartTime": "09:00", "EndTime": "20:00", "CheckedDate": "today-1m"},
+    {"Key": "i-oh-lib4", "EstablishmentID": "est-library", "HoursKind": "Open", "DayOfWeek": "Thursday", "StartTime": "09:00", "EndTime": "20:00", "CheckedDate": "today-1m"},
+    {"Key": "i-oh-lib5", "EstablishmentID": "est-library", "HoursKind": "Open", "DayOfWeek": "Friday", "StartTime": "09:00", "EndTime": "20:00", "CheckedDate": "today-1m"},
+    {"Key": "i-oh-lib-eve", "EstablishmentID": "est-library", "HoursKind": "Closed", "SpecificDate": "today+1", "Details": "Closed for the holiday", "SetBy": "The place"},
+    {"Key": "i-oh-pho-happy", "EstablishmentID": "i-est-pho", "HoursKind": "Happy hour", "DayOfWeek": "Wednesday", "StartTime": "16:00", "EndTime": "18:00", "Price": 9, "Details": "Any small bowl"},
+    {"Key": "i-oh-hist", "EstablishmentID": "i-est-histsoc", "HoursKind": "Open", "DayOfWeek": "Thursday", "StartTime": "13:00", "EndTime": "16:00", "SetBy": "You", "CheckedDate": "today-20", "Details": "Website says 5. They lock up at 4."},
+    {"Key": "i-oh-hist-appt", "EstablishmentID": "i-est-histsoc", "HoursKind": "By appointment", "DayOfWeek": "Tuesday"},
+    {"Key": "i-oh-light", "EstablishmentID": "i-est-lighthouse", "HoursKind": "Closed", "FromDate": "today-1m", "UntilDate": "today+4m", "Details": "Shut for the winter; call first"},
+    {"Key": "i-oh-park", "EstablishmentID": "est-park", "HoursKind": "Open", "DayOfWeek": "Every day", "StartTime": "06:00", "EndTime": "23:00", "SetBy": "Open data"},
+    {"Key": "i-oh-bronze", "EstablishmentID": "est-bronze", "HoursKind": "Open", "DayOfWeek": "Saturday", "StartTime": "20:00", "EndTime": "02:00"},
+    {"Key": "i-oh-arcade-quiet", "EstablishmentID": "i-est-arcade", "HoursKind": "Quiet or sensory hours", "DayOfWeek": "Sunday", "WeekOfMonth": "First", "StartTime": "10:00", "EndTime": "12:00", "Details": "Lights up, sound down"}
+  ],
+  "PlaceFeatures": [
+    {"Key": "i-pf-1", "EstablishmentID": "i-est-lighthouse", "Feature": "Step-free entrance", "HasIt": "Partly", "Details": "Museum yes, tower no", "CheckedDate": "today-73"},
+    {"Key": "i-pf-2", "EstablishmentID": "i-est-lighthouse", "Feature": "Restrooms", "HasIt": "Yes"},
+    {"Key": "i-pf-3", "EstablishmentID": "i-est-arcade", "Feature": "Flashing lights", "HasIt": "Yes", "Details": "All of them"},
+    {"Key": "i-pf-4", "EstablishmentID": "i-est-arcade", "Feature": "Low noise", "HasIt": "No"},
+    {"Key": "i-pf-5", "EstablishmentID": "est-park", "Feature": "Dogs on leash", "HasIt": "Yes"},
+    {"Key": "i-pf-6", "EstablishmentID": "est-park", "Feature": "Paved path", "HasIt": "Yes"},
+    {"Key": "i-pf-7", "EstablishmentID": "i-est-pho", "Feature": "Separate fryer", "HasIt": "Not sure", "Details": "Ask first"},
+    {"Key": "i-pf-8", "EstablishmentID": "est-diner", "Feature": "Kids menu", "HasIt": "Yes"},
+    {"Key": "i-pf-9", "EstablishmentID": "i-est-pho", "Feature": "Gluten-free choices", "HasIt": "Yes"}
+  ],
+  "PersonEstablishments": [
+    {"Key": "i-pe-pho", "EstablishmentID": "i-est-pho", "Status": "Regular", "IsFavorite": true, "VisitCount": 9, "LastVisitedDate": "today-17", "NoiseLevel": "Easy to talk", "CostPerPerson": 17, "Verdict": "Best broth in the county. Order the small, it isn't.", "WorthIt": "Yes", "IsLocalSupport": true, "BestTimeToGo": "Before 6", "AskForName": "Dana, by the window", "HeardFromPersonID": "p-tina"},
+    {"Key": "i-pe-diner", "EstablishmentID": "est-diner", "Status": "Regular", "VisitCount": 22, "LastVisitedDate": "today-6", "WhyILikeIt": "The fortune machine in the booth. Don't feed it.", "IsLocalSupport": true},
+    {"Key": "i-pe-light", "EstablishmentID": "i-est-lighthouse", "Status": "Been", "VisitCount": 1, "LastVisitedDate": "today-73", "WorthIt": "Yes", "Verdict": "Worth the climb once, worth the view every time.", "RemindInSeasonMonth": 6},
+    {"Key": "i-pe-garfield", "EstablishmentID": "i-est-garfield", "Status": "Want to go", "HeardFromPersonID": "p-agatha"},
+    {"Key": "i-pe-taco", "EstablishmentID": "i-est-taco", "Status": "Been", "Verdict": "Closed for good. We were too slow.", "WorthIt": "Yes"},
+    {"Key": "i-pe-arcade", "EstablishmentID": "i-est-arcade", "Status": "Been", "PersonID": "p-morgan", "NoiseLevel": "Very loud", "WorthIt": "Only for some things"},
+    {"Key": "i-pe-bronze", "EstablishmentID": "est-bronze", "Status": "Not for me", "Verdict": "Fun band, odd crowd after dark.", "WorthIt": "No"}
+  ],
+  "Visits": [
+    {"Key": "i-visit-light", "VisitDate": "today-73", "EstablishmentID": "i-est-lighthouse", "TripID": "i-trip-light", "HistoricPlaceID": "i-hp-lighthouse", "Purpose": "Leisure", "Rating": 5, "Cost": 18, "PartySize": 3, "Miles": 24, "CrowdLevel": "Quiet", "WeatherText": "51 °F, strong wind", "WouldReturn": "Yes", "BestPart": "Newt said she could see tomorrow from up there."},
+    {"Key": "i-visit-arcade", "VisitDate": "today-34", "EstablishmentID": "i-est-arcade", "EventID": "i-ev-games", "ActivityIdeaID": "i-idea-arcade", "Purpose": "Leisure", "Rating": 4, "Cost": 31, "PartySize": 2, "CrowdLevel": "Packed"},
+    {"Key": "i-visit-pho", "VisitDate": "today-17", "EstablishmentID": "i-est-pho", "Purpose": "Family", "Rating": 5, "Cost": 52.75, "PartySize": 3, "CrowdLevel": "Busy", "WouldReturn": "Yes"},
+    {"Key": "i-visit-walk", "VisitDate": "today-41", "PlaceName": "Downtown Willoughby", "WalkingTourID": "i-tour-downtown", "HistoricPlaceID": "i-hp-cemetery", "Purpose": "Leisure", "Miles": 1.8, "WeatherText": "44 °F, gray"},
+    {"Key": "i-visit-carousel", "VisitDate": "today-6m", "EstablishmentID": "i-est-carousel", "TripID": "i-trip-binghamton", "HistoricPlaceID": "i-hp-carousel", "Purpose": "Family", "Rating": 5},
+    {"Key": "i-visit-dunes", "VisitDate": "1994", "PlaceName": "The dunes", "TripID": "i-trip-1994", "Notes": "Year only. Sand in the car until 1997."},
+    {"Key": "i-visit-hist", "VisitDate": "today-20", "EstablishmentID": "i-est-histsoc", "Purpose": "Leisure", "Cost": 4, "Notes": "Copies, 25 cents a page"}
+  ],
+  "Reviews": [
+    {"Key": "i-rev-pho", "EntityType": "Establishments", "EntityKey": "i-est-pho", "Rating": 5, "Title": "Our Tuesday place"},
+    {"Key": "i-rev-inn", "EntityType": "Establishments", "EntityKey": "i-est-inn", "Rating": 3, "Title": "Clean, kind, thin walls"}
+  ],
+  "DishNotes": [
+    {"Key": "i-dish-1", "EstablishmentID": "i-est-pho", "DishName": "Small brisket pho", "Verdict": "Order again", "VisitID": "i-visit-pho", "EatenDate": "today-17", "Price": 12.5, "HowToOrder": "Noodles on the side for Newt"},
+    {"Key": "i-dish-2", "EstablishmentID": "i-est-pho", "DishName": "Walnut shrimp", "Verdict": "Never again", "PersonID": "p-newt", "EatenDate": "today-4m", "IsSafeForMe": "No", "AllergenText": "Walnuts in the sauce, not on the menu"},
+    {"Key": "i-dish-3", "EstablishmentID": "est-diner", "DishName": "Meatloaf special", "Verdict": "It was fine", "PersonID": "p-agatha", "EatenDate": "today-6", "Price": 11.95},
+    {"Key": "i-dish-4", "EstablishmentID": "est-diner", "DishName": "Pie, whatever kind", "Verdict": "Order again", "EatenDate": "today-6", "Price": 4.5, "HowToOrder": "Ask what came out last"},
+    {"Key": "i-dish-5", "EstablishmentID": "i-est-goldroom", "DishName": "Chocolate ice cream", "Verdict": "Want to try", "PersonID": "p-newt", "Notes": "Mr. Hallorann recommended it before she asked."},
+    {"Key": "i-dish-6", "EstablishmentID": "i-est-pho", "DishName": "Lemongrass tofu", "Verdict": "Order again", "PersonID": "p-morgan", "Price": 11}
+  ],
+  "ActivityIdeas": [
+    {"Key": "i-idea-arcade", "Name": "Two hours at Flynn's Arcade", "EstablishmentID": "i-est-arcade", "IndoorOutdoor": "Indoor", "CostLevel": "$20 to $50", "CostPerPerson": 14, "MinutesNeeded": 120, "EnergyLevel": "High", "Mood": "Fun", "IsGoodForKids": true, "IsGoodForDates": true, "RepeatAfterDays": 45, "Status": "Do again"},
+    {"Key": "i-idea-fort", "Name": "Blanket fort and a black-and-white marathon", "IndoorOutdoor": "Indoor", "CostLevel": "Free", "MinutesNeeded": 180, "EnergyLevel": "Low", "Mood": "Relaxing", "IsGoodForKids": true, "TimeOfDay": "Any time", "WantedByPersonID": "p-newt"},
+    {"Key": "i-idea-stars", "Name": "Look for Saturn from the lake", "SavedPlaceID": "i-sp-lake", "IndoorOutdoor": "Outdoor", "CostLevel": "Free", "MinutesNeeded": 60, "EnergyLevel": "Low", "Mood": "Learning", "IsGoodForKids": true, "TimeOfDay": "Evening", "WeatherLimitID": "i-lim-stars", "WantedByPersonID": "p-elliott", "WhatToBring": "Blankets, hot chocolate, red flashlight"},
+    {"Key": "i-idea-garfield", "Name": "See the president's front porch", "EstablishmentID": "i-est-garfield", "IndoorOutdoor": "Either", "CostLevel": "Under $20", "MinutesNeeded": 90, "Mood": "Learning", "IsGoodForKids": true, "IsGoodForFriends": true},
+    {"Key": "i-idea-berries", "Name": "Pick blueberries", "IndoorOutdoor": "Outdoor", "CostLevel": "Under $20", "SeasonFromMonth": 7, "SeasonUntilMonth": 8, "IsGoodForKids": true, "MinutesNeeded": 90},
+    {"Key": "i-idea-puzzle", "Name": "Swap jigsaw puzzles with Henry", "IndoorOutdoor": "Indoor", "CostLevel": "Free", "IsGoodForFriends": true, "Mood": "Social", "EnergyLevel": "Low", "RepeatAfterDays": 60},
+    {"Key": "i-idea-escape", "Name": "Escape room with the coworkers", "IndoorOutdoor": "Indoor", "CostLevel": "$20 to $50", "Mood": "Adventurous", "IsGoodForFriends": true, "MinimumAge": 12, "SnoozedUntilDate": "today+21"},
+    {"Key": "i-idea-axes", "Name": "Axe throwing", "IndoorOutdoor": "Indoor", "CostLevel": "$20 to $50", "Status": "Not for us", "Notes": "Ash enjoyed it a little too much."}
+  ],
+  "CheckInPlans": [
+    {"Key": "i-ci-snow", "Name": "Snowshoe walk above the Overlook", "Status": "Planned", "EntityType": "ItineraryItems", "EntityKey": "i-it-snowshoe", "ContactPersonID": "p-morgan", "RouteText": "Lower loop from the hotel, never past the second marker", "LeavesAt": "today+36 13:00", "BackByAt": "today+36 15:30", "CallForHelpAt": "today+36 17:30", "TurnBackAt": "today+36 14:00", "TurnBackRuleText": "Snow heavy enough to hide the last marker", "RescueContactText": "County sheriff", "RescuePhone": "970-555-0111", "PartyCount": 3, "PartyText": "One adult, ages 15 and 10. Red, blue and yellow jackets", "GearText": "Snowshoes, water, two flashlights, whistle", "CheckInText": "No signal past the first marker. Text from the lobby."},
+    {"Key": "i-ci-games", "Name": "Pinball night", "Status": "Home safe", "EntityType": "Events", "EntityKey": "i-ev-games", "ContactPersonID": "p-agatha", "LeavesAt": "today-34 17:30", "BackByAt": "today-34 22:30", "CheckedInAt": "today-34 22:52", "SharedAt": "today-34 17:00", "WhatIfLate": "Call Morgan, then Ash. No police before midnight.", "Notes": "Twenty minutes late. Mom had already put her coat on."},
+    {"Key": "i-ci-kayak", "Name": "Kayaking on the Chagrin", "Status": "Canceled", "ContactPersonID": "p-sam", "LeavesAt": "now-150d", "BackByAt": "now-149d", "CraftText": "Two green sit-on-top kayaks, 10 feet", "LaunchText": "Park launch", "TakeOutText": "Harbor", "LifeJacketCount": 2, "TurnBackRuleText": "Wind over 12 mph", "Notes": "River too high. Went for pie."}
+  ],
+  "NeighborDetails": [
+    {"Key": "i-nb-sam", "PersonID": "p-sam", "WhereText": "Next door, the good garden", "TheyHoldOurKey": true, "WeHoldTheirKey": true, "HelpText": "Has a ladder and a truck"},
+    {"Key": "i-nb-steve", "PersonID": "i-p-steve", "WhereText": "Two doors down", "AddressID": "i-addr-steve", "HouseholdText": "Myra, and Tommy who reads a lot of comics", "MayShareNumber": true},
+    {"Key": "i-nb-les", "PersonID": "i-p-les", "WhereText": "27, across the street", "AddressID": "i-addr-les", "HouseholdText": "Ethel", "CarText": "Tan sedan that starts by itself, he says", "MovedInDate": "2021"},
+    {"Key": "i-nb-charlie", "PersonID": "i-p-charlie", "WhereText": "The corner, flag with a rooster", "HouseholdText": "Sally", "Notes": "Fine one at a time."},
+    {"Key": "i-nb-barbara", "PersonID": "i-p-barbara", "WhereText": "31, porch swing", "MayNeedHelp": true, "HelpText": "Uses home oxygen with a two-hour battery. First door to knock on in an outage.", "MayShareNumber": true},
+    {"Key": "i-nb-blue", "PersonID": "i-p-blue", "WhereText": "Blue house across the street", "MovedInDate": "today-3m", "PetsText": "A very large cat, possibly two"}
+  ],
+  "ShareOffers": [
+    {"Key": "i-so-ladder", "Direction": "They can offer", "ItemName": "Extension ladder", "PersonID": "p-sam", "Terms": "Lend", "ConditionsText": "Back by dark"},
+    {"Key": "i-so-saw", "Direction": "They can offer", "ItemName": "Tile saw", "OrganizationID": "i-org-chippewa", "EstablishmentID": "i-est-tools", "Terms": "Lend", "ConditionsText": "Seven days, small deposit"},
+    {"Key": "i-so-books", "Direction": "I can offer", "ItemName": "Help finding any book, any time", "OfferType": "Skill or help", "Terms": "Help for free", "PeopleGroupID": "i-grp-maple"},
+    {"Key": "i-so-freezer", "Direction": "I can offer", "ItemName": "Space in the garage freezer", "OfferType": "Space", "PeopleGroupID": "i-grp-maple", "AvailableUntilDate": "today+3", "Terms": "Help for free"},
+    {"Key": "i-so-ride", "Direction": "I'm looking for", "ItemName": "Ride to the airport", "OfferType": "Ride", "AvailableUntilDate": "today+34", "Terms": "Trade for help", "Notes": "Two car seats' worth of luggage"},
+    {"Key": "i-so-tomato", "Direction": "They can offer", "ItemName": "Tomato seedlings", "PersonID": "p-sam", "OfferType": "Plants or food", "Terms": "Give", "IsActive": false, "LastUsedDate": "today-7m"}
+  ],
+  "LocalServices": [
+    {"Key": "i-ls-plumb", "Name": "Mario and Brother Plumbing", "ServiceType": "Plumber", "Phone": "440-555-0161", "Status": "Trusted", "AskForName": "The taller one", "HasEmergencyHours": true, "RateText": "$95 a visit, $110 an hour", "LastUsedDate": "today-9m", "LicenseNumber": "Shown on the truck", "LicenseCheckedDate": "today-9m", "LicenseExpiresDate": "today+4m", "WouldUseAgain": "Yes", "PaymentTaken": "Card"},
+    {"Key": "i-ls-roof", "Name": "Upside Down Roofing", "ServiceType": "Roofer", "Phone": "440-555-0162", "Status": "To try", "RateText": "Free estimate", "InsuranceCheckedDate": "today-2", "LicenseLookupURL": "https://example.org/license-lookup"},
+    {"Key": "i-ls-elec", "Name": "Volt and Daughters Electric", "ServiceType": "Electrician", "Phone": "440-555-0163", "Status": "Trusted", "HasEmergencyHours": true, "LastUsedDate": "today-2", "RateText": "$120 a visit"},
+    {"Key": "i-ls-sitter", "Name": "Ash, for cat visits", "ServiceType": "Pet sitter", "ContactPersonID": "p-ash", "Status": "Backup", "RateText": "$20 a visit", "BackgroundCheckedDate": "today-1y"},
+    {"Key": "i-ls-storm", "Name": "Storm Chasers Restoration", "ServiceType": "Roofer", "Status": "Avoid", "Notes": "Knocked the day after the storm, wanted half up front and a signature on the claim."},
+    {"Key": "i-ls-snow", "Name": "Hoth Plowing", "ServiceType": "Snow removal", "Phone": "440-555-0164", "Status": "Trusted", "RateText": "$35 a push", "PaymentTaken": "Cash or check"}
+  ],
+  "ServiceRecommendations": [
+    {"Key": "i-sr-1", "LocalServiceID": "i-ls-plumb", "PersonID": "p-sam", "Comment": "Fast, and they jump over things for fun", "RecommendedDate": "today-10m", "JobText": "Basement drain"},
+    {"Key": "i-sr-2", "LocalServiceID": "i-ls-storm", "SourceText": "Maple Street group", "Opinion": "Warns against", "Comment": "Asked Barbara to sign over her claim"},
+    {"Key": "i-sr-3", "LocalServiceID": "i-ls-roof", "PersonID": "i-p-steve", "Opinion": "Mixed", "Comment": "Good roof, long wait", "PriceText": "$9,800 two years ago"},
+    {"Key": "i-sr-4", "LocalServiceID": "i-ls-elec", "PersonID": "p-agatha", "JobText": "New panel", "Comment": "Explained everything twice without being asked"}
+  ],
+  "PickupDays": [
+    {"Key": "i-pk-trash", "PickupType": "Trash", "HomeID": "home-maple", "DayOfWeek": "Thursday", "NextDate": "today+2", "HolidayRule": "One day later", "SetOutByTime": "07:00", "AssignedToPersonID": "p-elliott", "OrganizationID": "org-city", "WhereText": "Curb, not before 6 PM the day before"},
+    {"Key": "i-pk-recycle", "PickupType": "Recycling", "HomeID": "home-maple", "DayOfWeek": "Thursday", "RecurrenceRule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=TH", "NextDate": "today+9", "HolidayRule": "One day later", "AssignedToPersonID": "p-elliott"},
+    {"Key": "i-pk-bulk", "PickupType": "Bulk items", "HomeID": "home-maple", "NeedsBooking": true, "HolidayRule": "Not sure", "WhatIsTaken": "Furniture, not refrigerators", "SourceURL": "https://city.example.org/bulk"},
+    {"Key": "i-pk-leaf", "PickupType": "Leaf pickup", "HomeID": "home-maple", "SeasonFromMonth": 10, "SeasonUntilMonth": 12, "HolidayRule": "No change", "WhereText": "Tree lawn, no sticks"},
+    {"Key": "i-pk-mom", "PickupType": "Trash", "SavedPlaceID": "place-mom", "DayOfWeek": "Monday", "NextDate": "today+4", "AssignedToPersonID": "p-rowan", "HolidayRule": "Not sure"},
+    {"Key": "i-pk-snow", "PickupType": "Snow parking rules", "HomeID": "home-maple", "HolidayRule": "No change", "SeasonFromMonth": 11, "SeasonUntilMonth": 3, "WhatIsTaken": "No street parking when two inches or more fall"}
+  ],
+  "LocalNotices": [
+    {"Key": "i-notice-line", "NoticeType": "Power work", "Title": "New transformer for Maple Street", "Body": "Power off about two hours while crews work.", "StartsAt": "today+4 09:00", "EndsAt": "today+4 11:00", "SavedPlaceID": "place-home", "OrganizationID": "i-org-power", "WhatToDoText": "Shut the computers down first"},
+    {"Key": "i-notice-road", "NoticeType": "Road closed", "Title": "Euclid Avenue closed at the bridge", "StartsAt": "today-1 07:00", "EndsAt": "today+6 17:00", "SavedRouteID": "i-route-work", "OrganizationID": "org-city", "Body": "Detour on Third. Add ten minutes."},
+    {"Key": "i-notice-boil", "NoticeType": "Boil water", "Title": "Boil-water notice, north side", "StartsAt": "now-200d", "EndsAt": "now-198d", "Status": "Done", "SavedPlaceID": "place-home", "ActionByDate": "today-7m", "WhoIsAtRisk": "Babies, older people, anyone with a weak immune system"},
+    {"Key": "i-notice-sale", "NoticeType": "Sale or market", "Title": "Elm Street Holiday Market", "AttachmentID": "i-file-sale", "EventID": "i-ev-market", "StartsAt": "today-5 10:00", "EndsAt": "today-5 15:00", "Status": "Done"},
+    {"Key": "i-notice-plan", "NoticeType": "Planned project", "Title": "New front for the old Erie Street block", "Body": "Three floors and a clock with no hands.", "OrganizationID": "org-city", "ActionByDate": "today+13", "PlaceText": "Erie Street", "ContactText": "planning@example.org"},
+    {"Key": "i-notice-school", "NoticeType": "School closing", "Title": "Schools closed for snow", "StartsAt": "today-5 06:00", "EndsAt": "today-5 18:00", "SavedPlaceID": "i-sp-school", "OrganizationID": "org-sunnydale", "Status": "Seen"},
+    {"Key": "i-notice-cat", "NoticeType": "Flyer", "Title": "Found: one glove, left, black", "PlaceText": "Library board", "Status": "Dismissed"},
+    {"Key": "i-notice-permit", "NoticeType": "Meeting", "Title": "Street meeting: outages, again", "StartsAt": "today+2 19:00", "SavedPlaceID": "place-home", "PlaceText": "Steve's porch"}
+  ],
+  "LostFoundReports": [
+    {"Key": "i-lost-k9", "ReportKind": "Lost pet", "Description": "Gray schnauzer mix, red tartan collar, answers to K-9 and to cheese", "PetID": "pet-k9", "HeldBackDetail": "One white toe, back left", "LastSeenAt": "today-53 16:30", "PlaceText": "Maple and Third", "RewardAmount": 50, "ContactText": "440-555-0101", "PhotoAttachmentID": "i-file-flyerk9", "Status": "Home again", "FoundByPersonID": "i-p-les", "EndedDate": "today-52", "MicrochipReportedDate": "today-53"},
+    {"Key": "i-lost-glasses", "ReportKind": "Found thing", "Description": "Reading glasses, one lens cracked, in a cardigan pocket", "LastSeenAt": "today-8 11:00", "PlaceText": "Library steps", "HeldBackDetail": "Initials inside the frame", "Status": "Returned to owner", "EndedDate": "today-7", "Notes": "Henry's. Of course."},
+    {"Key": "i-lost-ring", "ReportKind": "Lost thing", "Description": "Silver ring with a tiny ship on it", "LastSeenAt": "today-5 13:00", "PlaceText": "Holiday market, somewhere", "RewardAmount": 20, "ContactText": "440-555-0102", "Notes": "Morgan's. Gloves off to eat pie, we think."}
+  ],
+  "LostFoundPosts": [
+    {"Key": "i-lp-1", "LostFoundReportID": "i-lost-k9", "EntryKind": "Flyer put up", "WhereText": "Six poles along Maple", "HappenedAt": "today-53 18:00", "TakenDownDate": "today-51"},
+    {"Key": "i-lp-2", "LostFoundReportID": "i-lost-k9", "EntryKind": "Vet called", "WhereText": "Herriot Animal Clinic", "EstablishmentID": "est-vet", "HappenedAt": "today-53 18:20"},
+    {"Key": "i-lp-3", "LostFoundReportID": "i-lost-k9", "EntryKind": "Sighting", "WhereText": "Les's driveway, looking at the sky with Les", "HappenedAt": "today-52 01:10"},
+    {"Key": "i-lp-4", "LostFoundReportID": "i-lost-ring", "EntryKind": "Posted online", "WhereText": "Market vendors' page", "HappenedAt": "today-4 20:00", "URL": "https://example.com/market-lost", "FollowUpDate": "today+1"},
+    {"Key": "i-lp-5", "LostFoundReportID": "i-lost-ring", "EntryKind": "Other", "WhereText": "Asked the pie stand", "HappenedAt": "today-3 12:00"}
+  ],
+  "LocalAlertSystems": [
+    {"Key": "i-as-siren", "Name": "Town sirens", "SystemKind": "Outdoor siren", "SavedPlaceID": "place-home", "PlaceKey": "county:US-39085", "SoundsText": "Steady tone, three minutes", "WhatToDo": "Go inside, find out why", "TestScheduleText": "First Saturday at noon", "NextTestDate": "today+9", "SignUpStatus": "Not needed"},
+    {"Key": "i-as-county", "Name": "County text alerts", "SystemKind": "County or city alerts", "SavedPlaceID": "place-home", "SignUpStatus": "Signed up", "SignedUpContactText": "Both our cells", "CheckedDate": "today-2m"},
+    {"Key": "i-as-mom", "Name": "County text alerts at Mom's", "SystemKind": "County or city alerts", "SavedPlaceID": "place-mom", "SignUpStatus": "Declined", "WhatToDo": "She won't sign up. Call her instead."},
+    {"Key": "i-as-school", "Name": "School alerts", "SystemKind": "School or campus", "SavedPlaceID": "i-sp-school", "OrganizationID": "org-sunnydale", "SignUpStatus": "Signed up", "SignedUpContactText": "Morgan's cell"},
+    {"Key": "i-as-radio", "Name": "Weather radio in the basement", "SystemKind": "Weather radio", "SavedPlaceID": "place-home", "SignUpStatus": "Not yet", "TestScheduleText": "Wednesdays around noon"}
+  ],
+  "SignUpSlots": [
+    {"Key": "i-slot-soup", "SlotName": "Pot of soup for the meeting", "SlotKind": "Bring", "EntityType": "PeopleGroups", "EntityKey": "i-grp-maple", "NeededCount": 2, "NeededAt": "today+2 19:00"},
+    {"Key": "i-slot-lantern", "SlotName": "Lanterns, just in case", "SlotKind": "Bring", "EntityType": "PeopleGroups", "EntityKey": "i-grp-maple", "NeededAt": "today+2 19:00", "IsMine": true},
+    {"Key": "i-slot-tables", "SlotName": "Set up tables", "SlotKind": "Do", "EntityType": "Events", "EntityKey": "i-ev-picnic", "NeededCount": 4},
+    {"Key": "i-slot-check", "SlotName": "Knock on Barbara's door in an outage", "SlotKind": "Do", "EntityType": "PeopleGroups", "EntityKey": "i-grp-maple", "IsMine": true, "NeededCount": 2, "Notes": "Oxygen battery lasts two hours."},
+    {"Key": "i-slot-grill", "SlotName": "Lend a grill", "SlotKind": "Lend", "EntityType": "Events", "EntityKey": "i-ev-picnic", "Notes": "Not Charlie's."}
+  ],
+  "HistoricPlaces": [
+    {"Key": "i-hp-cemetery", "Name": "Willoughby Village Cemetery", "SiteType": "Cemetery", "PlaceKey": "postal:US-44094", "Status": "Visited", "IsOpenToPublic": true},
+    {"Key": "i-hp-lighthouse", "Name": "Fairport Harbor lighthouse", "SiteType": "Historic site", "EstablishmentID": "i-est-lighthouse", "BuiltDate": "1871", "Status": "Visited", "PlaceName": "Fairport Harbor", "IsOpenToPublic": true, "KidsNotes": "A light so ships could find the river in the dark."},
+    {"Key": "i-hp-garfield", "Name": "Lawnfield, the Garfield home", "SiteType": "Historic home", "EstablishmentID": "i-est-garfield", "DesignationLevel": "National", "Status": "Want to visit", "Period": "1880s", "Story": "Garfield ran for president from the front porch in 1880."},
+    {"Key": "i-hp-carousel", "Name": "Recreation Park carousel", "SiteType": "Structure", "EstablishmentID": "i-est-carousel", "PlaceName": "Binghamton, New York", "Status": "Visited", "Story": "Rod Serling grew up in Binghamton. The park is remembered in the episode \"Walking Distance.\""},
+    {"Key": "i-hp-house", "Name": "22 Maple Street", "SiteType": "Historic home", "HomeID": "home-maple", "AddressID": "addr-maple", "BuiltDate": "1959", "Status": "Just curious", "NominationStatus": "Gathering facts", "DesignationLevel": "None"},
+    {"Key": "i-hp-depot", "Name": "The old depot", "SiteType": "Lost place", "PlaceName": "Willoughby", "Status": "Just curious", "Period": "Steam days", "Story": "Made-up sample entry: a small wooden depot, gone before anyone took a good photo.", "IsOpenToPublic": false}
+  ],
+  "HistoryNotes": [
+    {"Key": "i-hn-blue", "Title": "The Girl in Blue", "NoteType": "Notable person", "HistoricPlaceID": "i-hp-cemetery", "PlaceKey": "postal:US-44094", "EventDate": "1933-12-24", "Story": "A young woman in blue was struck and killed by a train in Willoughby on December 24, 1933. Nobody knew her name, and the town buried her. She was identified in 1993 as Josephine Klimczak.", "PersonText": "Josephine Klimczak", "IsOnTownTimeline": true, "HowSure": "Confirmed", "SourceType": "Marker"},
+    {"Key": "i-hn-stop", "Title": "\"A Stop at Willoughby\" airs", "NoteType": "Town event", "EventDate": "1960-05-06", "Story": "The Twilight Zone episode made the town's name mean a slower life.", "IsOnTownTimeline": true, "HowSure": "Confirmed", "OrganizationID": "org-pequod"},
+    {"Key": "i-hn-maple1", "Title": "Why it's called Maple: the trees", "NoteType": "Street or place name", "PlaceName": "Maple Street", "HowSure": "Likely", "Story": "Barbara says the first owner planted twelve maples.", "SourceType": "Interview", "OralHistoryID": "i-oral-barbara0"},
+    {"Key": "i-hn-maple2", "Title": "Why it's called Maple: a surveyor named Maple", "NoteType": "Street or place name", "PlaceName": "Maple Street", "HowSure": "Doubtful", "Story": "Charlie's version. No record found yet.", "HistoryQuestionID": "i-hq-builder"},
+    {"Key": "i-hn-builder", "Title": "Lot 22 sold to a builder", "NoteType": "Builder or architect", "EventDate": "1959-08", "AddressID": "addr-maple", "HistoryQuestionID": "i-hq-builder", "SourceType": "Deed", "PageText": "Book 1959, page 22", "PersonText": "A. Feathersmith", "HowSure": "Confirmed", "OrganizationID": "i-org-county"},
+    {"Key": "i-hn-clip", "Title": "Lights fail on Maple Street", "NoteType": "Newspaper clipping", "PublicationName": "Willoughby Evening Lantern (sample paper)", "PublishedDate": "1960-03-05", "EventDate": "1960-03-04", "PageText": "Page 1, column 3", "SourceType": "Newspaper", "HowSure": "Likely", "Story": "Street without power or phones for an evening. Neighbors on edge."},
+    {"Key": "i-hn-founding", "Title": "A mill on the river", "NoteType": "Founding", "EventDate": "1800", "IsApproximate": true, "IsOnTownTimeline": true, "HowSure": "Not checked", "Story": "About 1800, says the plaque in my notes. Check it."},
+    {"Key": "i-hn-seneca", "Title": "Whose land this is", "NoteType": "Native nations", "OrganizationID": "i-org-seneca", "SourceURL": "https://sni.org", "HowSure": "Not checked", "Story": "Reading the nations' own sites first. Notes to follow."}
+  ],
+  "HistoryQuestions": [
+    {"Key": "i-hq-builder", "Question": "Who built our house, and when?", "SubjectType": "House", "HomeID": "home-maple", "HistoricPlaceID": "i-hp-house", "WhatIThink": "One builder did the whole side of the street in 1959", "HowSure": "Leaning", "NextStep": "Ask the recorder for lots 20 and 24", "NextStepDate": "today+4", "StartedDate": "today-5m"},
+    {"Key": "i-hq-1960", "Question": "What really happened the night the lights went out in 1960?", "SubjectType": "Event", "WhatIThink": "A meteor, a blown fuse and bad nerves", "HowSure": "Open", "NextStep": "Interview Barbara", "NextStepDate": "today+12"},
+    {"Key": "i-hq-dad", "Question": "Which mill did Grandpa Castle work in?", "SubjectType": "Family", "PersonID": "p-william", "HowSure": "Answered", "AnswerText": "The rubber works, not the paper mill", "AnsweredDate": "today-2m", "StartedDate": "today-11m"},
+    {"Key": "i-hq-depot", "Question": "Where exactly was the depot?", "SubjectType": "Building", "HistoricPlaceID": "i-hp-depot", "HowSure": "Stuck", "Notes": "Two maps disagree by a block."}
+  ],
+  "HistorySearches": [
+    {"Key": "i-hs-1", "HistoryQuestionID": "i-hq-builder", "WhereSearched": "County deed books", "ResultType": "Found", "OrganizationID": "i-org-county", "SearchedDate": "today-60", "SearchTerms": "Lot 22, Maple, 1955 to 1961", "FindingText": "Sold August 1959 to A. Feathersmith", "SupportsAnswer": "Supports", "CallNumberText": "Book 1959, page 22"},
+    {"Key": "i-hs-2", "HistoryQuestionID": "i-hq-builder", "WhereSearched": "Society street files", "ResultType": "Partly", "EstablishmentID": "i-est-histsoc", "SearchedDate": "today-20", "FindingText": "Photo of a finished house here, dated 1957", "SupportsAnswer": "Contradicts", "ContradictsSearchID": "i-hs-1"},
+    {"Key": "i-hs-3", "HistoryQuestionID": "i-hq-builder", "WhereSearched": "City building permits", "ResultType": "Waiting for reply", "OrganizationID": "org-city", "SearchedDate": "today-18", "ReplyDueDate": "today+3", "URL": "https://city.example.org/permits"},
+    {"Key": "i-hs-4", "HistoryQuestionID": "i-hq-1960", "WhereSearched": "Digitized newspapers", "ResultType": "Nothing found", "SearchedDate": "today-33", "SearchTerms": "Maple Street outage; Maple St. panic; Goodman"},
+    {"Key": "i-hs-5", "HistoryQuestionID": "i-hq-dad", "WhereSearched": "City directories", "ResultType": "Found", "SearchedDate": "today-2m", "FindingText": "Listed as \"rubber wkr\" three years running", "SupportsAnswer": "Supports"},
+    {"Key": "i-hs-6", "HistoryQuestionID": "i-hq-depot", "WhereSearched": "Fire insurance maps", "ResultType": "Restricted or closed", "SearchedDate": "today-8m"}
+  ],
+  "OralHistories": [
+    {"Key": "i-oral-mom", "Title": "Mom on the summer the lights went out", "NarratorPersonID": "p-agatha", "Status": "Recorded", "InterviewDate": "today-48", "FromDate": "1960", "UntilDate": "1966", "AudioAttachmentID": "i-file-oral", "DurationMinutes": 41, "ConsentGiven": "Family only", "ConsentDate": "today-48", "Summary": "Card games by candle, and who cheated.", "Topics": "Outages, neighbors, card games"},
+    {"Key": "i-oral-barbara", "Title": "Barbara on Maple Street, 1959 to now", "NarratorPersonID": "i-p-barbara", "Status": "Planned", "AppointmentAt": "today+12 14:00", "CalendarEventID": "i-cal-barbara", "AboutPlaceText": "Maple Street", "FromDate": "1959"},
+    {"Key": "i-oral-barbara0", "Title": "Barbara, five minutes on the porch", "NarratorPersonID": "i-p-barbara", "Status": "Transcribed", "InterviewDate": "today-66", "DurationMinutes": 5, "ConsentGiven": "May be shared", "Transcript": "They planted twelve. I counted them every fall."},
+    {"Key": "i-oral-henry", "Title": "Henry on forty years at the bank", "NarratorPersonID": "p-bemis", "Status": "Shared", "InterviewDate": "today-13m", "ConsentGiven": "May be published", "RestrictUntilDate": "today+2y", "ArchiveOrganizationID": "i-org-histsoc", "DonatedDate": "today-11m", "DurationMinutes": 72}
+  ],
+  "PhotoPairs": [
+    {"Key": "i-pair-erie", "Title": "Erie Street corner", "PlaceName": "Erie Street", "OldAttachmentID": "i-file-oldmain", "OldPhotoDate": "1910", "OldCredit": "Postcard, photographer unknown", "NewAttachmentID": "i-file-newmain", "RetakenDate": "today-31", "WhatChanged": "The awnings are gone, the clock stayed", "PlannedNoticeID": "i-notice-plan", "Status": "Retaken", "FacingDegrees": 315},
+    {"Key": "i-pair-house", "Title": "Our house, first winter", "HomeID": "home-maple", "OldPhotoDate": "1959", "OldCredit": "Barbara Chambers", "FacingDegrees": 90},
+    {"Key": "i-pair-depot", "Title": "The depot", "HistoricPlaceID": "i-hp-depot", "Status": "Can't be retaken", "WhatChanged": "It's a parking lot, or it never was here"}
+  ],
+  "WalkingTours": [
+    {"Key": "i-tour-downtown", "Name": "Downtown and the cemetery", "TourKind": "Walk", "Miles": 1.8, "DurationMinutes": 70, "IsStepFree": false, "IsStrollerFriendly": true, "Status": "Done", "StartText": "Park behind the library", "IsSavedOffline": true, "PlaceKey": "postal:US-44094"},
+    {"Key": "i-tour-hunt", "Name": "Newt's Maple Street mystery", "TourKind": "Scavenger hunt", "MinimumAge": 6, "DurationMinutes": 40, "Status": "Building", "Miles": 0.6, "Description": "Three clues, one hot chocolate"},
+    {"Key": "i-tour-society", "Name": "The society's Erie Street tour", "TourKind": "Walk", "MadeBy": "An organization", "OrganizationID": "i-org-histsoc", "Miles": 0.9, "Status": "Want to do"}
+  ],
+  "WalkingTourStops": [
+    {"Key": "i-ws-1", "WalkingTourID": "i-tour-downtown", "SortOrder": 1, "Name": "The library steps", "EstablishmentID": "est-library", "Story": "Henry's favorite lunch spot.", "DirectionsToNext": "Left, two blocks"},
+    {"Key": "i-ws-2", "WalkingTourID": "i-tour-downtown", "SortOrder": 2, "Name": "Erie Street corner", "Story": "Stand where the postcard was taken."},
+    {"Key": "i-ws-3", "WalkingTourID": "i-tour-downtown", "SortOrder": 3, "Name": "The Girl in Blue", "HistoricPlaceID": "i-hp-cemetery", "HistoryNoteID": "i-hn-blue"},
+    {"Key": "i-ws-4", "WalkingTourID": "i-tour-hunt", "SortOrder": 1, "Name": "The twelfth maple", "ClueText": "Eleven brothers stand in a row. Find the one who's all alone.", "AnswerText": "The maple at the corner"},
+    {"Key": "i-ws-5", "WalkingTourID": "i-tour-hunt", "SortOrder": 2, "Name": "The street light that blinks", "ClueText": "I wink at night but have no eye.", "AnswerText": "The light by number 27"},
+    {"Key": "i-ws-6", "WalkingTourID": "i-tour-hunt", "SortOrder": 3, "Name": "Barbara's porch", "ClueText": "I swing all day and go nowhere.", "AnswerText": "The porch swing"}
+  ],
+  "WalkingTourFinds": [
+    {"Key": "i-wf-1", "WalkingTourStopID": "i-ws-4", "PersonID": "p-newt", "FoundAt": "today-27 15:20", "AnswerGiven": "The lonely tree"},
+    {"Key": "i-wf-2", "WalkingTourStopID": "i-ws-4", "PersonID": "p-elliott", "FoundAt": "today-27 15:20"},
+    {"Key": "i-wf-3", "WalkingTourStopID": "i-ws-5", "PersonID": "p-newt", "FoundAt": "today-27 15:20", "AnswerGiven": "A robot"}
+  ],
+  "GraveRecords": [
+    {"Key": "i-grave-blue", "Status": "Found", "HistoricPlaceID": "i-hp-cemetery", "NameOnStone": "Girl in Blue", "DatesOnStone": "December 24, 1933", "Inscription": "In memory of the Girl in Blue, killed by train December 24, 1933, unknown but not forgotten", "Condition": "Good", "FoundDate": "today-41", "PhotoAttachmentID": "i-file-grave"},
+    {"Key": "i-grave-dad", "Status": "Found", "CemeteryName": "Mentor Hillside Cemetery", "PersonID": "p-william", "Condition": "Good", "PlotText": "Section C, row 4", "NextCareDate": "today+5m", "LastCareDate": "today-7m", "CareEveryMonths": 12, "Notes": "Mom likes to go the week before the day, not on it."},
+    {"Key": "i-grave-feather", "Status": "Looking", "CemeteryName": "Somewhere in the county", "NameOnStone": "A. Feathersmith", "Notes": "The builder, if that's him"}
+  ],
+  "Transcriptions": [
+    {"Key": "i-tr-1", "AttachmentID": "i-file-letter", "PageNumber": 1, "Status": "Checked", "CorrectedText": "Dear Barbara, We are settled now and the street is quiet. Nobody here looks out of the window at night.", "CheckedByPersonID": "p-agatha", "LanguageCode": "en"},
+    {"Key": "i-tr-2", "AttachmentID": "i-file-letter", "PageNumber": 2, "Status": "Checking", "DraftText": "Tell Les we never th[ink?] it was him.", "UnclearWords": "line 1: think or thought"},
+    {"Key": "i-tr-3", "AttachmentID": "i-file-deed", "PageNumber": 1, "DraftText": "Know all persons by these presents, lot 22 ...", "HistoryNoteID": "i-hn-builder"}
+  ],
+  "WeatherStations": [
+    {"Key": "i-ws-yard", "StationCode": "KOHSAMPLE22", "Name": "Back fence station", "Provider": "My own station", "IsPersonal": true, "SavedPlaceID": "place-home", "FeedFormat": "Ecowitt style", "FeedURL": "http://192.168.1.50/data", "LastReadingAt": "now-9h", "Status": "Not reporting", "Notes": "Fence post by the shed. New batteries last spring."},
+    {"Key": "i-ws-official", "StationCode": "SAMPLE1", "Name": "Sample airport station", "Provider": "Airport", "Latitude": 41.68, "Longitude": -81.39, "SavedPlaceID": "place-home", "LastReadingAt": "now-1h"}
+  ],
+  "WeatherObservations": [
+    {"Key": "i-obs-33", "WeatherStationID": "i-ws-yard", "ObservedAt": "now-33h", "TemperatureF": 31.8, "FeelsLikeF": 24, "WindGustMph": 21, "PressureInHg": 29.71, "Conditions": "Light snow", "IndoorTemperatureF": 68.2},
+    {"Key": "i-obs-27", "WeatherStationID": "i-ws-yard", "ObservedAt": "now-27h", "TemperatureF": 27.1, "FeelsLikeF": 18, "WindGustMph": 26, "PressureInHg": 29.88, "Conditions": "Cloudy", "IndoorTemperatureF": 68.2},
+    {"Key": "i-obs-21", "WeatherStationID": "i-ws-yard", "ObservedAt": "now-21h", "TemperatureF": 24.4, "FeelsLikeF": 15, "WindGustMph": 19, "PressureInHg": 30.02, "Conditions": "Clear", "IndoorTemperatureF": 68.2},
+    {"Key": "i-obs-15", "WeatherStationID": "i-ws-yard", "ObservedAt": "now-15h", "TemperatureF": 22.6, "FeelsLikeF": 14, "WindGustMph": 12, "PressureInHg": 30.09, "Conditions": "Clear", "IndoorTemperatureF": 68.2},
+    {"Key": "i-obs-9", "WeatherStationID": "i-ws-yard", "ObservedAt": "now-9h", "TemperatureF": 25.0, "FeelsLikeF": 18, "WindGustMph": 10, "PressureInHg": 30.05, "Conditions": "Cloudy", "IndoorTemperatureF": 68.2},
+    {"Key": "i-obs-off", "WeatherStationID": "i-ws-official", "ObservedAt": "now-1h", "TemperatureF": 26, "FeelsLikeF": 17, "HumidityPercent": 71, "WindSpeedMph": 9, "Conditions": "Cloudy"}
+  ],
+  "WeatherDays": [
+    {"Key": "i-wd-off14", "SavedPlaceID": "place-home", "LogDate": "today-14", "Source": "Official", "HighF": 44, "LowF": 35, "RainInches": 0.21, "SnowInches": 0, "SnowDepthInches": 0, "MaxGustMph": 18, "Conditions": "Rain"},
+    {"Key": "i-wd-off7", "SavedPlaceID": "place-home", "LogDate": "today-7", "Source": "Official", "HighF": 41, "LowF": 30, "RainInches": 0, "SnowInches": 0, "SnowDepthInches": 0, "MaxGustMph": 14, "Conditions": "Cloudy"},
+    {"Key": "i-wd-off6", "SavedPlaceID": "place-home", "LogDate": "today-6", "Source": "Official", "HighF": 36, "LowF": 27, "RainInches": 0.05, "SnowInches": 0.4, "SnowDepthInches": 0, "MaxGustMph": 22, "Conditions": "Snow showers"},
+    {"Key": "i-wd-off5", "SavedPlaceID": "place-home", "LogDate": "today-5", "Source": "Official", "HighF": 29, "LowF": 21, "RainInches": 0, "SnowInches": 7.5, "SnowDepthInches": 8, "MaxGustMph": 34, "Conditions": "Heavy lake-effect snow", "SpecialEvent": "Strong wind", "Notes": "School closed. Newt declared it an official holiday."},
+    {"Key": "i-wd-off4", "SavedPlaceID": "place-home", "LogDate": "today-4", "Source": "Official", "HighF": 31, "LowF": 19, "RainInches": 0.12, "SnowInches": 1.1, "SnowDepthInches": 8, "MaxGustMph": 46, "Conditions": "Snow, ice and wind", "SpecialEvent": "Ice", "IceInches": 0.25, "PressureInHg": 29.42, "PressureChangeInHg": -0.51, "Notes": "Power out at 6:44 PM."},
+    {"Key": "i-wd-off3", "SavedPlaceID": "place-home", "LogDate": "today-3", "Source": "Official", "HighF": 26, "LowF": 14, "RainInches": 0, "SnowInches": 0, "SnowDepthInches": 7, "MaxGustMph": 20, "Conditions": "Clear and cold", "SpecialEvent": "Cold snap"},
+    {"Key": "i-wd-off2", "SavedPlaceID": "place-home", "LogDate": "today-2", "Source": "Official", "HighF": 28, "LowF": 17, "RainInches": 0, "SnowInches": 0, "SnowDepthInches": 6, "MaxGustMph": 12, "Conditions": "Partly cloudy"},
+    {"Key": "i-wd-off1", "SavedPlaceID": "place-home", "LogDate": "today-1", "Source": "Official", "HighF": 32, "LowF": 23, "RainInches": 0, "SnowInches": 0.2, "SnowDepthInches": 6, "MaxGustMph": 21, "Conditions": "Light snow"},
+    {"Key": "i-wd-mine5", "SavedPlaceID": "place-home", "LogDate": "today-5", "Source": "Typed by me", "SnowInches": 9.2, "SnowDepthInches": 9.5, "Conditions": "Snow", "Notes": "Ruler on the back step, 7 PM"},
+    {"Key": "i-wd-frost", "SavedPlaceID": "place-home", "LogDate": "today-68", "Source": "Typed by me", "LowF": 31, "SpecialEvent": "First frost", "Notes": "Brought the basil in just in time"},
+    {"Key": "i-wd-pollen", "SavedPlaceID": "place-home", "LogDate": "today-7m", "Source": "Typed by me", "TreePollen": "High", "HighF": 71, "LowF": 52}
+  ],
+  "WeatherForecasts": [
+    {"Key": "i-wf-day0", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today 06:00", "HighF": 31, "LowF": 22, "FeelsLikeF": 22, "PrecipitationChancePercent": 20, "SnowInches": 0, "WindSpeedMph": 10, "WindGustMph": 16, "Conditions": "Cloudy", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one."},
+    {"Key": "i-wf-day1", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today+1 06:00", "HighF": 34, "LowF": 25, "FeelsLikeF": 25, "PrecipitationChancePercent": 30, "SnowInches": 0.3, "WindSpeedMph": 10, "WindGustMph": 16, "Conditions": "Flurries", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one."},
+    {"Key": "i-wf-day2", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today+2 06:00", "HighF": 29, "LowF": 18, "FeelsLikeF": 20, "PrecipitationChancePercent": 80, "SnowInches": 5.0, "WindSpeedMph": 10, "WindGustMph": 16, "Conditions": "Snow", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one.", "IceInches": 0.1, "PeriodName": "Snow day", "ThunderChancePercent": 0, "CloudCoverPercent": 100},
+    {"Key": "i-wf-day3", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today+3 06:00", "HighF": 24, "LowF": 11, "FeelsLikeF": 15, "PrecipitationChancePercent": 60, "SnowInches": 2.2, "WindSpeedMph": 22, "WindGustMph": 38, "Conditions": "Snow showers, windy", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one."},
+    {"Key": "i-wf-day4", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today+4 06:00", "HighF": 22, "LowF": 9, "FeelsLikeF": 13, "PrecipitationChancePercent": 10, "SnowInches": 0, "WindSpeedMph": 10, "WindGustMph": 16, "Conditions": "Clear and cold", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one."},
+    {"Key": "i-wf-day5", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today+5 06:00", "HighF": 30, "LowF": 17, "FeelsLikeF": 21, "PrecipitationChancePercent": 10, "SnowInches": 0, "WindSpeedMph": 10, "WindGustMph": 16, "Conditions": "Partly cloudy", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one."},
+    {"Key": "i-wf-day6", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today+6 06:00", "HighF": 37, "LowF": 28, "FeelsLikeF": 28, "PrecipitationChancePercent": 40, "SnowInches": 0, "WindSpeedMph": 10, "WindGustMph": 16, "Conditions": "Rain and snow mix", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one."},
+    {"Key": "i-wf-day7", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "PeriodType": "Day", "ForecastFor": "today+7 06:00", "HighF": 40, "LowF": 31, "FeelsLikeF": 31, "PrecipitationChancePercent": 30, "SnowInches": 0, "WindSpeedMph": 10, "WindGustMph": 16, "Conditions": "Cloudy", "IssuedAt": "now-2h", "UVIndex": 1, "Details": "Sample forecast, not a real one."},
+    {"Key": "i-wf-om2", "SavedPlaceID": "place-home", "Provider": "Open-Meteo", "PeriodType": "Day", "ForecastFor": "today+2 06:00", "HighF": 33, "LowF": 22, "PrecipitationChancePercent": 55, "SnowInches": 2.1, "Conditions": "Snow", "IssuedAt": "now-3h", "Details": "Sample forecast. Less sure: the sources differ."},
+    {"Key": "i-wf-mom", "SavedPlaceID": "place-mom", "PeriodType": "Day", "ForecastFor": "today+2 06:00", "HighF": 28, "LowF": 16, "PrecipitationChancePercent": 80, "SnowInches": 6.5, "Conditions": "Snow", "IssuedAt": "now-2h"},
+    {"Key": "i-wf-h1", "SavedPlaceID": "place-home", "PeriodType": "Hour", "ForecastFor": "now+1h", "TemperatureF": 28, "FeelsLikeF": 20, "PrecipitationChancePercent": 10, "VisibilityMiles": 10, "Conditions": "Cloudy", "WindSpeedMph": 9, "HumidityPercent": 70, "AirQualityIndex": 38, "MainPollutant": "Fine particles", "IssuedAt": "now-2h"},
+    {"Key": "i-wf-h2", "SavedPlaceID": "place-home", "PeriodType": "Hour", "ForecastFor": "now+2h", "TemperatureF": 29, "FeelsLikeF": 21, "PrecipitationChancePercent": 15, "VisibilityMiles": 10, "Conditions": "Cloudy", "WindSpeedMph": 9, "HumidityPercent": 70, "AirQualityIndex": 38, "MainPollutant": "Fine particles", "IssuedAt": "now-2h"},
+    {"Key": "i-wf-h3", "SavedPlaceID": "place-home", "PeriodType": "Hour", "ForecastFor": "now+3h", "TemperatureF": 30, "FeelsLikeF": 22, "PrecipitationChancePercent": 20, "VisibilityMiles": 8, "Conditions": "Flurries", "WindSpeedMph": 9, "HumidityPercent": 70, "AirQualityIndex": 38, "MainPollutant": "Fine particles", "IssuedAt": "now-2h"},
+    {"Key": "i-wf-h4", "SavedPlaceID": "place-home", "PeriodType": "Hour", "ForecastFor": "now+4h", "TemperatureF": 29, "FeelsLikeF": 21, "PrecipitationChancePercent": 20, "VisibilityMiles": 6, "Conditions": "Flurries", "WindSpeedMph": 9, "HumidityPercent": 70, "AirQualityIndex": 38, "MainPollutant": "Fine particles", "IssuedAt": "now-2h"},
+    {"Key": "i-wf-h5", "SavedPlaceID": "place-home", "PeriodType": "Hour", "ForecastFor": "now+5h", "TemperatureF": 27, "FeelsLikeF": 19, "PrecipitationChancePercent": 15, "VisibilityMiles": 9, "Conditions": "Cloudy", "WindSpeedMph": 9, "HumidityPercent": 70, "AirQualityIndex": 38, "MainPollutant": "Fine particles", "IssuedAt": "now-2h"},
+    {"Key": "i-wf-h6", "SavedPlaceID": "place-home", "PeriodType": "Hour", "ForecastFor": "now+6h", "TemperatureF": 25, "FeelsLikeF": 17, "PrecipitationChancePercent": 10, "VisibilityMiles": 10, "Conditions": "Cloudy", "WindSpeedMph": 9, "HumidityPercent": 70, "AirQualityIndex": 38, "MainPollutant": "Fine particles", "IssuedAt": "now-2h"}
+  ],
+  "WeatherAlerts": [
+    {"Key": "i-wa-watch", "Event": "Winter Storm Watch", "HazardType": "Winter storm", "AlertLevel": "Watch", "ExternalID": "sample-wa-watch", "SenderName": "Sample alert, not a real one", "AreaDescription": "Lake County, Ohio", "PlaceKey": "county:US-39085", "Severity": "Moderate", "Certainty": "Possible", "Urgency": "Future", "EffectiveAt": "now-5h", "OnsetAt": "today+2 04:00", "EndsAt": "today+3 16:00", "ExpiresAt": "today+1 16:00", "Headline": "5 to 8 inches of snow possible", "Instructions": "Check the forecast before you travel. Have flashlights and medicine ready."},
+    {"Key": "i-wa-les1", "Event": "Lake Effect Snow Watch", "HazardType": "Winter storm", "AlertLevel": "Watch", "ExternalID": "sample-wa-les1", "SenderName": "Sample alert, not a real one", "AreaDescription": "Lake County, Ohio", "PlaceKey": "county:US-39085", "EffectiveAt": "today-7 15:00", "ExpiresAt": "today-6 15:00", "Status": "Replaced"},
+    {"Key": "i-wa-les2", "Event": "Lake Effect Snow Warning", "HazardType": "Winter storm", "AlertLevel": "Warning", "ExternalID": "sample-wa-les2", "SenderName": "Sample alert, not a real one", "AreaDescription": "Lake County, Ohio", "PlaceKey": "county:US-39085", "Severity": "Severe", "Certainty": "Likely", "EffectiveAt": "today-6 15:00", "ExpiresAt": "today-4 22:00", "OnsetAt": "today-5 02:00", "ReplacesAlertID": "i-wa-les1", "WhatChanged": "Watch is now a warning; totals up from 6 to 9 inches", "Status": "Ended", "Description": "Sample text: bands of heavy snow off the lake, then ice."},
+    {"Key": "i-wa-freeze", "Event": "Freeze Warning", "HazardType": "Frost or freeze", "AlertLevel": "Warning", "ExternalID": "sample-wa-freeze", "SenderName": "Sample alert, not a real one", "AreaDescription": "Lake County, Ohio", "PlaceKey": "county:US-39085", "EffectiveAt": "today-69 14:00", "OnsetAt": "today-68 01:00", "ExpiresAt": "today-68 09:00", "Status": "Ended"},
+    {"Key": "i-wa-wind", "Event": "Wind Advisory", "HazardType": "Wind", "AlertLevel": "Advisory", "ExternalID": "sample-wa-wind", "SenderName": "Sample alert, not a real one", "AreaDescription": "Lake County, Ohio", "PlaceKey": "county:US-39085", "EffectiveAt": "today-4 10:00", "ExpiresAt": "today-3 06:00", "Status": "Canceled", "WhatChanged": "Canceled early, after it had done its worst on our street"}
+  ],
+  "WeatherAlertPlaces": [
+    {"Key": "i-wap-1", "WeatherAlertID": "i-wa-watch", "SavedPlaceID": "place-home", "HazardType": "Winter storm", "AlertLevel": "Watch", "IsHome": true, "ShownAt": "now-5h", "SeenAt": "now-4h"},
+    {"Key": "i-wap-2", "WeatherAlertID": "i-wa-watch", "SavedPlaceID": "place-mom", "HazardType": "Winter storm", "AlertLevel": "Watch", "ShownAt": "now-5h"},
+    {"Key": "i-wap-3", "WeatherAlertID": "i-wa-les2", "SavedPlaceID": "place-home", "HazardType": "Winter storm", "AlertLevel": "Warning", "IsHome": true, "SeenAt": "today-6 15:20", "DismissedAt": "today-4 23:00"},
+    {"Key": "i-wap-4", "WeatherAlertID": "i-wa-freeze", "SavedPlaceID": "place-home", "HazardType": "Frost or freeze", "AlertLevel": "Warning", "IsHome": true, "SeenAt": "today-69 17:00"},
+    {"Key": "i-wap-5", "WeatherAlertID": "i-wa-wind", "SavedPlaceID": "place-home", "HazardType": "Wind", "AlertLevel": "Advisory", "IsHome": true, "WasQuiet": true}
+  ],
+  "AlertChoices": [
+    {"Key": "i-ac-all", "HazardType": "All", "LowestLevel": "Advisory", "QuietFromTime": "22:00", "QuietUntilTime": "06:30"},
+    {"Key": "i-ac-tornado", "HazardType": "Tornado", "LowestLevel": "Watch", "BreaksQuietAt": "Watch"},
+    {"Key": "i-ac-fog", "HazardType": "Fog", "HowToShow": "Off"},
+    {"Key": "i-ac-momcold", "HazardType": "Cold", "SavedPlaceID": "place-mom", "LowestLevel": "Advisory", "BreaksQuietAt": "Never"},
+    {"Key": "i-ac-quake", "HazardType": "Earthquake", "MinimumMagnitude": 3, "WithinMiles": 50},
+    {"Key": "i-ac-overlook", "HazardType": "Winter storm", "SavedPlaceID": "i-sp-overlook", "LowestLevel": "Watch", "HowToShow": "Home and notice"}
+  ],
+  "ForecastChecks": [
+    {"Key": "i-fchk-1", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "TargetDate": "today-5", "DaysAhead": 1, "SavedAt": "today-6 07:00", "HighF": 30, "LowF": 20, "RainChancePercent": 95, "RainInches": 0, "SnowInches": 8, "Conditions": "Heavy snow"},
+    {"Key": "i-fchk-2", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "TargetDate": "today-5", "DaysAhead": 3, "SavedAt": "today-8 07:00", "HighF": 33, "LowF": 24, "RainChancePercent": 70, "RainInches": 0, "SnowInches": 3, "Conditions": "Snow"},
+    {"Key": "i-fchk-3", "SavedPlaceID": "place-home", "Provider": "Open-Meteo", "TargetDate": "today-5", "DaysAhead": 1, "SavedAt": "today-6 07:00", "HighF": 32, "LowF": 23, "RainChancePercent": 80, "RainInches": 0, "SnowInches": 4.5, "Conditions": "Snow"},
+    {"Key": "i-fchk-4", "SavedPlaceID": "place-home", "Provider": "Open-Meteo", "TargetDate": "today-5", "DaysAhead": 3, "SavedAt": "today-8 07:00", "HighF": 38, "LowF": 30, "RainChancePercent": 60, "RainInches": 0.4, "SnowInches": 0, "Conditions": "Rain"},
+    {"Key": "i-fchk-5", "SavedPlaceID": "place-home", "Provider": "National Weather Service", "TargetDate": "today-2", "DaysAhead": 1, "SavedAt": "today-3 07:00", "HighF": 29, "LowF": 16, "RainChancePercent": 10, "RainInches": 0, "SnowInches": 0, "Conditions": "Partly cloudy"},
+    {"Key": "i-fchk-6", "SavedPlaceID": "place-home", "Provider": "Open-Meteo", "TargetDate": "today-2", "DaysAhead": 1, "SavedAt": "today-3 07:00", "HighF": 27, "LowF": 18, "RainChancePercent": 5, "RainInches": 0, "SnowInches": 0, "Conditions": "Clear"}
+  ],
+  "ClimateNormals": [
+    {"Key": "i-cn-home1", "PlaceKey": "postal:US-44094", "MonthNumber": 1, "PeriodText": "1991 to 2020", "AverageHighF": 34, "AverageLowF": 21, "RainInches": 2.9, "SnowInches": 20, "RainyDays": 17, "StationText": "Sample numbers, not the official record"},
+    {"Key": "i-cn-home2", "PlaceKey": "postal:US-44094", "MonthNumber": 2, "PeriodText": "1991 to 2020", "AverageHighF": 37, "AverageLowF": 22, "RainInches": 2.4, "SnowInches": 16, "RainyDays": 14, "StationText": "Sample numbers, not the official record"},
+    {"Key": "i-cn-home7", "PlaceKey": "postal:US-44094", "MonthNumber": 7, "PeriodText": "1991 to 2020", "AverageHighF": 82, "AverageLowF": 64, "RainInches": 3.5, "SnowInches": 0, "RainyDays": 10, "StationText": "Sample numbers, not the official record"},
+    {"Key": "i-cn-home12", "PlaceKey": "postal:US-44094", "MonthNumber": 12, "PeriodText": "1991 to 2020", "AverageHighF": 39, "AverageLowF": 28, "RainInches": 3.1, "SnowInches": 13, "RainyDays": 16, "StationText": "Sample numbers, not the official record"},
+    {"Key": "i-cn-sw1", "PlaceKey": "state:US-CO", "MonthNumber": 1, "PeriodText": "1991 to 2020", "AverageHighF": 34, "AverageLowF": 12, "SnowInches": 24, "DaysUnder32F": 29, "StationText": "Sample numbers for a made-up mountain town"},
+    {"Key": "i-cn-sw2", "PlaceKey": "state:US-CO", "MonthNumber": 2, "PeriodText": "1991 to 2020", "AverageHighF": 36, "AverageLowF": 13, "SnowInches": 25, "DaysUnder32F": 27, "StationText": "Sample numbers for a made-up mountain town"}
+  ],
+  "Storms": [
+    {"Key": "i-st-hecate", "ExternalID": "sample-winter-1", "Name": "Hecate", "SeasonYear": "year", "StormType": "Winter storm", "Status": "Passed", "SavedPlaceID": "place-home", "ArrivalAt": "today-5 02:00", "Notes": "The one that took the gutter."},
+    {"Key": "i-st-next", "Name": "The Thing (our name for it)", "SeasonYear": "year", "StormType": "Winter storm", "SavedPlaceID": "place-home", "ArrivalAt": "today+2 04:00"},
+    {"Key": "i-st-hyde", "ExternalID": "sample-tropical-1", "Name": "Hyde", "SeasonYear": "year", "StormType": "Hurricane", "Status": "Passed", "Notes": "Followed it for Gart's sister on the coast. It was calmer in the morning."}
+  ],
+  "StormUpdates": [
+    {"Key": "i-su-1", "StormID": "i-st-hecate", "AdvisoryNumber": "1", "IssuedAt": "today-7 15:00", "KeyMessages": "Sample text: 3 to 6 inches possible."},
+    {"Key": "i-su-2", "StormID": "i-st-hecate", "AdvisoryNumber": "2", "IssuedAt": "today-6 15:00", "MaxWindMph": 45, "KeyMessages": "Sample text: 6 to 9 inches, ice late.", "MovingText": "East at 25 mph"},
+    {"Key": "i-su-3", "StormID": "i-st-next", "AdvisoryNumber": "1", "IssuedAt": "now-5h", "KeyMessages": "Sample text: 5 to 8 inches possible."},
+    {"Key": "i-su-4", "StormID": "i-st-hyde", "AdvisoryNumber": "14", "IssuedAt": "now-100d", "MaxWindMph": 85, "Category": 1, "PressureMb": 981, "MovingText": "North at 12 mph", "WindChancePercent": 0}
+  ],
+  "HazardEvents": [
+    {"Key": "i-hz-quake", "ExternalID": "sample-quake-1", "HazardType": "Earthquake", "HappenedAt": "today-22 03:14", "PlaceText": "Under the lake, north of town (sample)", "Magnitude": 3.1, "DepthMiles": 3, "SavedPlaceID": "place-home", "MilesAway": 14.5, "DismissedAt": "today-22 08:00"},
+    {"Key": "i-hz-smoke", "ExternalID": "sample-smoke-1", "HazardType": "Smoke", "HappenedAt": "now-175d", "PlaceText": "Smoke from far-off fires (sample)", "SavedPlaceID": "place-home", "AlertColor": "Orange"},
+    {"Key": "i-hz-fire", "ExternalID": "sample-fire-1", "HazardType": "Wildfire", "HappenedAt": "now-120d", "PlaceText": "Foothills east of Sidewinder (sample)", "Acres": 640, "ContainedPercent": 100, "SavedPlaceID": "i-sp-overlook", "MilesAway": 21}
+  ],
+  "WeatherLimits": [
+    {"Key": "i-lim-mom", "Name": "Mom in the cold", "LimitKind": "Person", "PersonID": "p-agatha", "SavedPlaceID": "place-mom", "MinFeelsLikeF": 20, "MaxFeelsLikeF": 90, "AdviceText": "Call at noon and 6. Ask if the furnace is on."},
+    {"Key": "i-lim-k9", "Name": "K-9's walk", "LimitKind": "Pet", "PetID": "pet-k9", "MinFeelsLikeF": 15, "MaxFeelsLikeF": 85, "AdviceText": "Boots and a short loop", "SetBy": "A doctor or vet"},
+    {"Key": "i-lim-stars", "Name": "Stargazing", "MinFeelsLikeF": 20, "MaxWindMph": 12, "MaxRainChancePercent": 10, "MinutesNeeded": 60, "EarliestTime": "18:00", "LatestTime": "22:00"},
+    {"Key": "i-lim-gutter", "Name": "Work on the gutter", "EntityType": "Tasks", "EntityKey": "i-task-gutter", "MinFeelsLikeF": 32, "MaxWindMph": 15, "NeedsDaylight": true, "DryHoursBefore": 12, "MinutesNeeded": 90},
+    {"Key": "i-lim-newt", "Name": "Newt at recess", "LimitKind": "Person", "PersonID": "p-newt", "SavedPlaceID": "i-sp-school", "MinFeelsLikeF": 10, "SetBy": "Starter list"}
+  ],
+  "WearRules": [
+    {"Key": "i-wr-1", "WearText": "Big coat, hat, gloves", "UntilFeelsLikeF": 20},
+    {"Key": "i-wr-2", "WearText": "Winter coat", "FromFeelsLikeF": 20, "UntilFeelsLikeF": 38},
+    {"Key": "i-wr-3", "WearText": "Hoodie. Just a hoodie.", "PersonID": "p-elliott", "FromFeelsLikeF": 25, "UntilFeelsLikeF": 60, "LastFelt": "Too cold"},
+    {"Key": "i-wr-4", "WearText": "Snow boots", "Condition": "Snow or ice"},
+    {"Key": "i-wr-5", "WearText": "Two layers under scrubs", "PersonID": "p-morgan", "UntilFeelsLikeF": 35, "LastFelt": "Just right"},
+    {"Key": "i-wr-6", "WearText": "Sunscreen and the big hat", "Condition": "Strong sun", "PersonID": "p-newt"}
+  ],
+  "Outages": [
+    {"Key": "i-out-storm", "HomeID": "home-maple", "OutageKind": "Power", "StartedAt": "today-4 18:44", "EndedAt": "today-3 01:20", "ReportedAt": "today-4 18:58", "ReferenceNumber": "OUT-1960", "ExpectedBackAt": "today-4 22:00", "ToldByText": "The company's recorded message", "CauseText": "Ice on the line. Charlie blames Les.", "WhoElseIsOut": "Some houses", "WeatherAlertID": "i-wa-les2", "FridgeStayedShut": true, "FreezerFill": "Half full", "FridgeTemperatureF": 39, "FoodLostValue": 0, "CreditAsked": 25, "CreditExpectedDate": "today+20", "Notes": "Les's porch light came on by itself at 9. Then ours. Then his went off.", "InteractionID": "i-int-power", "WorkaroundText": "Lanterns, a phone hotspot and Go Fish", "FoundBy": "You"},
+    {"Key": "i-out-again", "HomeID": "home-maple", "OutageKind": "Power", "StartedAt": "today-3 06:05", "EndedAt": "today-3 06:40", "WhoElseIsOut": "Only us", "CauseText": "Our own breaker, after all that", "Notes": "First written down as part of the street outage; it wasn't."},
+    {"Key": "i-out-net", "HomeID": "home-maple", "OutageKind": "Internet", "StartedAt": "today-4 18:44", "EndedAt": "today-2 12:00", "WhoElseIsOut": "Some houses", "ToldByText": "Monolith's status page", "WhoseProblem": "Theirs", "Problem": "Down", "CreditAmount": 6.2},
+    {"Key": "i-out-water", "HomeID": "home-maple", "OutageKind": "Water", "StartedAt": "now-200d", "EndedAt": "now-199d", "WhoElseIsOut": "Whole street", "CauseText": "Main break on Third"},
+    {"Key": "i-out-mom", "HomeID": "home-agatha", "OutageKind": "Heat or air", "StartedAt": "now-20h", "CauseText": "Furnace won't light", "ExpectedBackAt": "today+1 10:00", "ToldByText": "Volt and Daughters, by text", "WhoElseIsOut": "Only us", "Notes": "Mom is staying with us tonight. She brought cards."}
+  ],
+  "DamageItems": [
+    {"Key": "i-dmg-gutter", "Description": "Back gutter pulled off by ice", "HomeID": "home-maple", "StormID": "i-st-hecate", "DamageKind": "Ice or freeze", "FoundDate": "today-4", "BeforeAttachmentID": "i-file-gutter0", "AfterAttachmentID": "i-file-gutter1", "RepairEstimate": 640, "LocalServiceID": "i-ls-roof", "Status": "Temporary fix", "AdjusterSawIt": false, "Notes": "Under the deductible, so probably no claim."},
+    {"Key": "i-dmg-maple", "Description": "Maple limb on the shed roof", "HomeID": "home-maple", "StormID": "i-st-hecate", "DamageKind": "Tree", "FoundDate": "today-3", "RepairEstimate": 280, "Status": "Found"},
+    {"Key": "i-dmg-tv", "Description": "Office monitor, dead after the power came back", "HomeID": "home-maple", "RoomID": "room-office", "StormID": "i-st-hecate", "DamageKind": "Power surge", "FoundDate": "today-3", "ValueBefore": 180, "Status": "Not worth fixing", "DisposeAfterDate": "today+5"},
+    {"Key": "i-dmg-ecto", "Description": "Hail dimples on the hood", "VehicleID": "car-ecto", "DamageKind": "Hail", "FoundDate": "today-8m", "RepairEstimate": 900, "RepairPaid": 0, "Status": "Not worth fixing", "Notes": "Adds character."}
+  ],
+  "RecordReminders": [
+    {"Key": "i-rem-pass", "EntityType": "TransitPasses", "EntityKey": "i-pass-mom", "DateField": "ReducedFareUntilDate", "Label": "Mom's ride service: send proof again", "RemindAt": "today+5 10:00"}
+  ],
+  "RecordTags": [
+    {"Key": "i-rt-1", "EntityType": "Trips", "EntityKey": "i-trip-overlook", "TagID": "tag-spooky"},
+    {"Key": "i-rt-2", "EntityType": "Outages", "EntityKey": "i-out-mom", "TagID": "tag-mom"}
+  ],
+  "RecordLinks": [
+    {"Key": "i-rl-1", "FromEntityType": "HistoryNotes", "FromEntityKey": "i-hn-clip", "ToEntityType": "Outages", "ToEntityKey": "i-out-storm", "RelationType": "Related", "Note": "Same street, same argument, sixty-some years apart"},
+    {"Key": "i-rl-2", "FromEntityType": "HistoryNotes", "FromEntityKey": "i-hn-stop", "ToEntityType": "Works", "ToEntityKey": "w-tz", "RelationType": "About"}
+  ],
+  "RecordFiles": [
+    {"Key": "i-rf-1", "AttachmentID": "i-file-dentpickup", "EntityType": "TravelDisruptions", "EntityKey": "i-dis-scratch", "Role": "Proof"}
+  ]
+}

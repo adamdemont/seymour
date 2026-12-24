@@ -1,0 +1,1277 @@
+{
+  "_about": "Games, hobbies, books, films and music of the Castle household. Real works are named as themselves; Cayuga Pictures, Lantern Moth Press, Rod & Reel Games, the bands, shops, conventions and prizes are made up.",
+  "People": [
+    {"Key":"c1-p-jackson","FirstName":"Shirley","LastName":"Jackson","Birthdate":"1916-12-14","DeathDate":"1965-08-08","PersonKind":"Public figure"},
+    {"Key":"c1-p-scott","FirstName":"Ridley","LastName":"Scott","Birthdate":"1937-11-30","PersonKind":"Public figure"},
+    {"Key":"c1-p-cameron","FirstName":"James","LastName":"Cameron","Birthdate":"1954-08-16","PersonKind":"Public figure"},
+    {"Key":"c1-p-weaver","FirstName":"Sigourney","LastName":"Weaver","Birthdate":"1949-10-08","PersonKind":"Public figure"},
+    {"Key":"c1-p-carpenter","FirstName":"John","LastName":"Carpenter","Birthdate":"1948-01-16","PersonKind":"Public figure"},
+    {"Key":"c1-p-morricone","FirstName":"Ennio","LastName":"Morricone","Birthdate":"1928-11-10","DeathDate":"2020-07-06","PersonKind":"Public figure"},
+    {"Key":"c1-p-bottin","FirstName":"Rob","LastName":"Bottin","PersonKind":"Public figure","Description":"Makeup and creature effects."},
+    {"Key":"c1-p-goldsmith","FirstName":"Jerry","LastName":"Goldsmith","Birthdate":"1929-02-10","DeathDate":"2004-07-21","PersonKind":"Public figure"},
+    {"Key":"c1-p-harvey","FirstName":"Herk","LastName":"Harvey","Birthdate":"1924-06-03","DeathDate":"1996-04-03","PersonKind":"Public figure"},
+    {"Key":"c1-p-romero","FirstName":"George","LastName":"Romero","Birthdate":"1940-02-04","DeathDate":"2017-07-16","PersonKind":"Public figure","MiddleName":"A."},
+    {"Key":"c1-p-clarke","FirstName":"Susanna","LastName":"Clarke","Birthdate":"1959-11-01","PersonKind":"Public figure"},
+    {"Key":"c1-p-ejiofor","FirstName":"Chiwetel","LastName":"Ejiofor","Birthdate":"1977-07-10","PersonKind":"Public figure"},
+    {"Key":"c1-p-astrugatsky","FirstName":"Arkady","LastName":"Strugatsky","Birthdate":"1925-08-28","DeathDate":"1991-10-12","PersonKind":"Public figure"},
+    {"Key":"c1-p-bstrugatsky","FirstName":"Boris","LastName":"Strugatsky","Birthdate":"1933-04-15","DeathDate":"2012-11-19","PersonKind":"Public figure"},
+    {"Key":"c1-p-bormashenko","FirstName":"Olena","LastName":"Bormashenko","PersonKind":"Public figure","Description":"Translator from Russian."},
+    {"Key":"c1-p-bouis","FirstName":"Antonina","LastName":"Bouis","PersonKind":"Public figure","MiddleName":"W.","Description":"Translator from Russian."},
+    {"Key":"c1-p-tarkovsky","FirstName":"Andrei","LastName":"Tarkovsky","Birthdate":"1932-04-04","DeathDate":"1986-12-29","PersonKind":"Public figure"},
+    {"Key":"c1-p-chiang","FirstName":"Ted","LastName":"Chiang","Birthdate":"1967","PersonKind":"Public figure"},
+    {"Key":"c1-p-villeneuve","FirstName":"Denis","LastName":"Villeneuve","Birthdate":"1967-10-03","PersonKind":"Public figure"},
+    {"Key":"c1-p-lengle","FirstName":"Madeleine","LastName":"L'Engle","Birthdate":"1918-11-29","DeathDate":"2007-09-06","PersonKind":"Public figure"},
+    {"Key":"c1-p-poe","FirstName":"Edgar","LastName":"Poe","Birthdate":"1809-01-19","DeathDate":"1849-10-07","PersonKind":"Public figure","MiddleName":"Allan"},
+    {"Key":"c1-p-carroll","FirstName":"Lewis","LastName":"Carroll","Birthdate":"1832-01-27","DeathDate":"1898-01-14","PersonKind":"Public figure","BirthName":"Charles Lutwidge Dodgson"},
+    {"Key":"c1-p-vaughan","FirstName":"Brian","LastName":"Vaughan","Birthdate":"1976-07-17","PersonKind":"Public figure","MiddleName":"K."},
+    {"Key":"c1-p-staples","FirstName":"Fiona","LastName":"Staples","PersonKind":"Public figure"},
+    {"Key":"c1-p-sakai","FirstName":"Stan","LastName":"Sakai","Birthdate":"1953-05-25","PersonKind":"Public figure"},
+    {"Key":"c1-p-barone","FirstName":"Eric","LastName":"Barone","PersonKind":"Public figure","KnownBy":"ConcernedApe"},
+    {"Key":"c1-p-leacock","FirstName":"Matt","LastName":"Leacock","PersonKind":"Public figure"},
+    {"Key":"c1-p-wrede","FirstName":"Klaus-Jürgen","LastName":"Wrede","Birthdate":"1963","PersonKind":"Public figure"},
+    {"Key":"c1-p-bowie","FirstName":"David","LastName":"Bowie","Birthdate":"1947-01-08","DeathDate":"2016-01-10","PersonKind":"Public figure","BirthName":"David Robert Jones"},
+    {"Key":"c1-p-ronson","FirstName":"Mick","LastName":"Ronson","Birthdate":"1946-05-26","DeathDate":"1993-04-29","PersonKind":"Public figure"},
+    {"Key":"c1-p-kscott","FirstName":"Ken","LastName":"Scott","PersonKind":"Public figure","Description":"Record producer and engineer."},
+    {"Key":"c1-p-monae","FirstName":"Janelle","LastName":"Monáe","Birthdate":"1985-12-01","PersonKind":"Public figure"},
+    {"Key":"c1-p-zevon","FirstName":"Warren","LastName":"Zevon","Birthdate":"1947-01-24","DeathDate":"2003-09-07","PersonKind":"Public figure"},
+    {"Key":"c1-p-beethoven","FirstName":"Ludwig van","LastName":"Beethoven","Birthdate":"1770-12","DeathDate":"1827-03-26","PersonKind":"Public figure"},
+    {"Key":"c1-p-marr","FirstName":"Odessa","LastName":"Marr","PersonKind":"Public figure","Description":"Made-up novelist. Wrote The Quiet Between Stations."},
+    {"Key":"c1-p-vance","FirstName":"Corwin","LastName":"Vance","PersonKind":"Public figure","Description":"Made-up director."},
+    {"Key":"c1-p-odell","FirstName":"Miranda","LastName":"Odell","PersonKind":"Private","Description":"Elliott's guitar teacher. Plays a mean theremin."},
+    {"Key":"c1-p-dana","FirstName":"Dana","LastName":"Barrett","PersonKind":"Private","Description":"Bought a quilt for her new baby."}
+  ],
+  "Contacts": [
+    {"Key":"c1-c-odell","PersonID":"c1-p-odell","Relationship":"Professional","TeachingRole":"Instructor","HourlyRate":45,"PreferredMethod":"Text"}
+  ],
+  "Organizations": [
+    {"Key":"c1-org-cayugafan","Name":"Lantern Moth Press","OrganizationType":"Publisher","WebsiteURL":"https://lanternmoth.example.com"},
+    {"Key":"c1-org-rodreel","Name":"Rod & Reel Games","OrganizationType":"Studio"},
+    {"Key":"c1-org-gremlins","Name":"The Gremlins on the Wing","OrganizationType":"Band","WebsiteURL":"https://gremlins.example.com","MyStatus":"Using"},
+    {"Key":"c1-org-gateway","Name":"Gateway Station","OrganizationType":"Band"},
+    {"Key":"c1-org-rca","Name":"RCA Records","OrganizationType":"Record label"},
+    {"Key":"c1-org-steam","Name":"Steam","OrganizationType":"Company","WebsiteURL":"https://store.steampowered.com","MyStatus":"Using"},
+    {"Key":"c1-org-sega","Name":"Sega","OrganizationType":"Company"},
+    {"Key":"c1-org-creative","Name":"Creative Assembly","OrganizationType":"Studio"},
+    {"Key":"c1-org-mobius","Name":"Mobius Digital","OrganizationType":"Studio"},
+    {"Key":"c1-org-annapurna","Name":"Annapurna Interactive","OrganizationType":"Company"},
+    {"Key":"c1-org-nintendo","Name":"Nintendo","OrganizationType":"Company","YearFounded":1889},
+    {"Key":"c1-org-valve","Name":"Valve","OrganizationType":"Company"},
+    {"Key":"c1-org-fox","Name":"20th Century Fox","OrganizationType":"Studio"},
+    {"Key":"c1-org-universal","Name":"Universal Pictures","OrganizationType":"Studio"},
+    {"Key":"c1-org-mosfilm","Name":"Mosfilm","OrganizationType":"Studio"},
+    {"Key":"c1-org-image","Name":"Image Comics","OrganizationType":"Publisher","YearFounded":1992},
+    {"Key":"c1-org-bloomsbury","Name":"Bloomsbury Publishing","OrganizationType":"Publisher","YearFounded":1986},
+    {"Key":"c1-org-chicagoreview","Name":"Chicago Review Press","OrganizationType":"Publisher"},
+    {"Key":"c1-org-fangoria","Name":"Fangoria","OrganizationType":"Publisher"},
+    {"Key":"c1-org-gutenberg","Name":"Project Gutenberg","OrganizationType":"Nonprofit","WebsiteURL":"https://www.gutenberg.org"},
+    {"Key":"c1-org-archive","Name":"Internet Archive","OrganizationType":"Nonprofit","WebsiteURL":"https://archive.org"},
+    {"Key":"c1-org-wsfs","Name":"World Science Fiction Society","OrganizationType":"Nonprofit"},
+    {"Key":"c1-org-ampas","Name":"Academy of Motion Picture Arts and Sciences","OrganizationType":"Nonprofit"},
+    {"Key":"c1-org-ferenginar","Name":"Ferenginar Auctions","OrganizationType":"Company","WebsiteURL":"https://ferenginar.example.com","MyStatus":"Using"},
+    {"Key":"c1-org-grading","Name":"Mirror Image Grading","OrganizationType":"Company","Phone":"440-555-0136"},
+    {"Key":"c1-org-talosian","Name":"Talosian Puzzle Works","OrganizationType":"Company"},
+    {"Key":"c1-org-arrakis","Name":"Arrakis Yarn Company","OrganizationType":"Company"},
+    {"Key":"c1-org-nautilus","Name":"Nautilus Strings","OrganizationType":"Company"},
+    {"Key":"c1-org-mint","Name":"United States Mint","OrganizationType":"Government agency"},
+    {"Key":"c1-org-mentorlib","Name":"Mentor Lagoons Public Library","OrganizationType":"Government agency","MyStatus":"Using"},
+    {"Key":"c1-org-zine","Name":"Fifth Dimension Quarterly","OrganizationType":"Publisher","WebsiteURL":"https://fifthdimension.example.org"}
+  ],
+  "Brands": [
+    {"Key":"c1-br-talosian","Name":"Talosian Puzzle Works","OrganizationID":"c1-org-talosian"},
+    {"Key":"c1-br-arrakis","Name":"Arrakis Yarn","OrganizationID":"c1-org-arrakis"},
+    {"Key":"c1-br-nautilus","Name":"Nautilus","OrganizationID":"c1-org-nautilus"}
+  ],
+  "Establishments": [
+    {"Key":"c1-est-comics","Name":"Forbidden Zone Comics","EstablishmentType":"Store","SpecialtyType":"Comic shop","Phone":"440-555-0131"},
+    {"Key":"c1-est-records","Name":"Needle in the Dark Side","EstablishmentType":"Store","SpecialtyType":"Record store","Phone":"440-555-0132"},
+    {"Key":"c1-est-yarn","Name":"The Spice Must Knit","EstablishmentType":"Store","SpecialtyType":"Yarn or fabric shop","Phone":"440-555-0133"},
+    {"Key":"c1-est-books","Name":"Second Foundation Books","EstablishmentType":"Store","SpecialtyType":"Used bookstore","Phone":"440-555-0134"},
+    {"Key":"c1-est-gamecafe","Name":"Meeple of Earth Game Café","EstablishmentType":"Restaurant","SpecialtyType":"Game café","Phone":"440-555-0135"},
+    {"Key":"c1-est-music","Name":"Close Encounters Music","EstablishmentType":"Store","SpecialtyType":"Instrument shop","Phone":"440-555-0138"},
+    {"Key":"c1-est-expo","Name":"Lake County Expo Hall","EstablishmentType":"Venue","Phone":"440-555-0139"}
+  ],
+  "Works": [
+    {"Key":"c1-w-hillhouse","WorkType":"Book","Name":"The Haunting of Hill House","ReleaseDate":"1959","SortName":"Haunting of Hill House, The","LanguageCode":"en","WikipediaSlug":"The_Haunting_of_Hill_House"},
+    {"Key":"c1-w-lefthand","WorkType":"Book","Name":"The Left Hand of Darkness","ReleaseDate":"1969","SortName":"Left Hand of Darkness, The","LanguageCode":"en","WikipediaSlug":"The_Left_Hand_of_Darkness"},
+    {"Key":"c1-w-earthsea","WorkType":"Book series","Name":"Earthsea","ReleaseDate":"1968","LanguageCode":"en","WikipediaSlug":"Earthsea_(universe)"},
+    {"Key":"c1-w-atuan","WorkType":"Book","Name":"The Tombs of Atuan","ReleaseDate":"1971","SortName":"Tombs of Atuan, The"},
+    {"Key":"c1-w-farthest","WorkType":"Book","Name":"The Farthest Shore","ReleaseDate":"1972","SortName":"Farthest Shore, The"},
+    {"Key":"c1-w-tehanu","WorkType":"Book","Name":"Tehanu","ReleaseDate":"1990"},
+    {"Key":"c1-w-picnic","WorkType":"Book","Name":"Roadside Picnic","ReleaseDate":"1972","OriginalName":"Пикник на обочине","LanguageCode":"ru","WikipediaSlug":"Roadside_Picnic","Description":"Visitors stopped, left their litter and went. People who sneak in to collect it pay for it."},
+    {"Key":"c1-w-piranesi","WorkType":"Book","Name":"Piranesi","ReleaseDate":"2020-09-15","LanguageCode":"en","WikipediaSlug":"Piranesi_(novel)","Description":"A man lives in a House of endless halls, statues and tides."},
+    {"Key":"c1-w-wrinkle","WorkType":"Book","Name":"A Wrinkle in Time","ReleaseDate":"1962","SortName":"Wrinkle in Time, A","WikipediaSlug":"A_Wrinkle_in_Time"},
+    {"Key":"c1-w-frankenstein","WorkType":"Book","Name":"Frankenstein","ReleaseDate":"1818","OriginalName":"Frankenstein; or, The Modern Prometheus","WikipediaSlug":"Frankenstein"},
+    {"Key":"c1-w-quiet","WorkType":"Book","Name":"The Quiet Between Stations","ReleaseDate":"2019-04-02","SortName":"Quiet Between Stations, The","Description":"A commuter keeps waking one stop too early, in a town that is not on the map. A made-up book."},
+    {"Key":"c1-w-whogoes","WorkType":"Short story","Name":"Who Goes There?","ReleaseDate":"1938","WikipediaSlug":"Who_Goes_There%3F"},
+    {"Key":"c1-w-storylife","WorkType":"Short story","Name":"Story of Your Life","ReleaseDate":"1998","WikipediaSlug":"Story_of_Your_Life"},
+    {"Key":"c1-w-raven","WorkType":"Poem","Name":"The Raven","ReleaseDate":"1845","SortName":"Raven, The","WikipediaSlug":"The_Raven"},
+    {"Key":"c1-w-jabber","WorkType":"Poem","Name":"Jabberwocky","ReleaseDate":"1871","WikipediaSlug":"Jabberwocky"},
+    {"Key":"c1-w-sagas","WorkType":"Comic series","Name":"Saga","ReleaseDate":"2012-03-14","WikipediaSlug":"Saga_(comics)"},
+    {"Key":"c1-w-saga1","WorkType":"Comic issue","Name":"Saga #1","ReleaseDate":"2012-03-14"},
+    {"Key":"c1-w-sagav1","WorkType":"Graphic novel","Name":"Saga, Volume One","ReleaseDate":"2012-10"},
+    {"Key":"c1-w-usagi","WorkType":"Comic series","Name":"Usagi Yojimbo","ReleaseDate":"1984","WikipediaSlug":"Usagi_Yojimbo"},
+    {"Key":"c1-w-fangoria","WorkType":"Magazine","Name":"Fangoria","ReleaseDate":"1979","WikipediaSlug":"Fangoria"},
+    {"Key":"c1-w-thing","WorkType":"Movie","Name":"The Thing","ReleaseDate":"1982-06-25","SortName":"Thing, The","CountryKey":"country:US","WikipediaSlug":"The_Thing_(1982_film)"},
+    {"Key":"c1-w-stalker","WorkType":"Movie","Name":"Stalker","ReleaseDate":"1979","LanguageCode":"ru","WikipediaSlug":"Stalker_(1979_film)"},
+    {"Key":"c1-w-carnival","WorkType":"Movie","Name":"Carnival of Souls","ReleaseDate":"1962","WikipediaSlug":"Carnival_of_Souls"},
+    {"Key":"c1-w-notld","WorkType":"Movie","Name":"Night of the Living Dead","ReleaseDate":"1968-10-01","WikipediaSlug":"Night_of_the_Living_Dead"},
+    {"Key":"c1-w-dayearth","WorkType":"Movie","Name":"The Day the Earth Stood Still","ReleaseDate":"1951","SortName":"Day the Earth Stood Still, The","WikipediaSlug":"The_Day_the_Earth_Stood_Still"},
+    {"Key":"c1-w-nosferatu","WorkType":"Movie","Name":"Nosferatu","ReleaseDate":"1922","OriginalName":"Nosferatu: Eine Symphonie des Grauens","LanguageCode":"de","WikipediaSlug":"Nosferatu"},
+    {"Key":"c1-w-labyrinth","WorkType":"Movie","Name":"Labyrinth","ReleaseDate":"1986-06-27","WikipediaSlug":"Labyrinth_(1986_film)"},
+    {"Key":"c1-w-arrival","WorkType":"Movie","Name":"Arrival","ReleaseDate":"2016-11-11","WikipediaSlug":"Arrival_(film)"},
+    {"Key":"c1-w-coherence","WorkType":"Movie","Name":"Coherence","ReleaseDate":"2013","WikipediaSlug":"Coherence_(film)"},
+    {"Key":"c1-w-bladerunner","WorkType":"Movie","Name":"Blade Runner","ReleaseDate":"1982-06-25","WikipediaSlug":"Blade_Runner"},
+    {"Key":"c1-w-prometheus","WorkType":"Movie","Name":"Prometheus","ReleaseDate":"2012-06-08","WikipediaSlug":"Prometheus_(2012_film)"},
+    {"Key":"c1-w-romulus","WorkType":"Movie","Name":"Alien: Romulus","ReleaseDate":"2024-08-16","WikipediaSlug":"Alien:_Romulus"},
+    {"Key":"c1-w-quietfilm","WorkType":"Movie","Name":"The Quiet Between Stations","ReleaseDate":"today+23","Description":"The film of the book. From Cayuga Pictures, and just as made up."},
+    {"Key":"c1-w-sequelfilm","WorkType":"Movie","Name":"One Stop Past Willoughby","Description":"Announced, then called off."},
+    {"Key":"c1-w-outerwilds","WorkType":"Video game","Name":"Outer Wilds","ReleaseDate":"2019-05-28","WikipediaSlug":"Outer_Wilds"},
+    {"Key":"c1-w-echoes","WorkType":"Video game","Name":"Outer Wilds: Echoes of the Eye","ReleaseDate":"2021-09-28"},
+    {"Key":"c1-w-stardew","WorkType":"Video game","Name":"Stardew Valley","ReleaseDate":"2016-02-26","WikipediaSlug":"Stardew_Valley"},
+    {"Key":"c1-w-isolation","WorkType":"Video game","Name":"Alien: Isolation","ReleaseDate":"2014-10-07","WikipediaSlug":"Alien:_Isolation"},
+    {"Key":"c1-w-laststop","WorkType":"Video game","Name":"Last Stop: Willoughby","ReleaseDate":"today+40","Description":"A made-up game about a commuter who would rather not go home."},
+    {"Key":"c1-w-hollow","WorkType":"Video game","Name":"Hollow Knight","ReleaseDate":"2017-02-24","WikipediaSlug":"Hollow_Knight"},
+    {"Key":"c1-w-carcassonne","WorkType":"Tabletop game","Name":"Carcassonne","ReleaseDate":"2000","WikipediaSlug":"Carcassonne_(board_game)"},
+    {"Key":"c1-w-pandemic","WorkType":"Tabletop game","Name":"Pandemic","ReleaseDate":"2008","WikipediaSlug":"Pandemic_(board_game)"},
+    {"Key":"c1-w-betrayal","WorkType":"Tabletop game","Name":"Betrayal at House on the Hill","ReleaseDate":"2004"},
+    {"Key":"c1-w-dnd","WorkType":"Tabletop game","Name":"Dungeons & Dragons","ReleaseDate":"1974","WikipediaSlug":"Dungeons_%26_Dragons"},
+    {"Key":"c1-w-cribbage","WorkType":"Tabletop game","Name":"Cribbage"},
+    {"Key":"c1-w-ziggy","WorkType":"Album","Name":"The Rise and Fall of Ziggy Stardust and the Spiders from Mars","ReleaseDate":"1972-06-16","WikipediaSlug":"The_Rise_and_Fall_of_Ziggy_Stardust_and_the_Spiders_from_Mars"},
+    {"Key":"c1-w-fiveyears","WorkType":"Song","Name":"Five Years","ReleaseDate":"1972-06-16"},
+    {"Key":"c1-w-starman","WorkType":"Song","Name":"Starman","ReleaseDate":"1972-04-28","WikipediaSlug":"Starman_(song)"},
+    {"Key":"c1-w-archandroid","WorkType":"Album","Name":"The ArchAndroid","ReleaseDate":"2010-05-18","WikipediaSlug":"The_ArchAndroid"},
+    {"Key":"c1-w-deltron","WorkType":"Album","Name":"Deltron 3030","ReleaseDate":"2000-05-23","WikipediaSlug":"Deltron_3030_(album)"},
+    {"Key":"c1-w-werewolves","WorkType":"Song","Name":"Werewolves of London","ReleaseDate":"1978","WikipediaSlug":"Werewolves_of_London"},
+    {"Key":"c1-w-moonlight","WorkType":"Classical work","Name":"Piano Sonata No. 14 (\"Moonlight\")","ReleaseDate":"1802","WikipediaSlug":"Piano_Sonata_No._14_(Beethoven)"},
+    {"Key":"c1-w-shiver","WorkType":"Album","Name":"Something on the Wing","ReleaseDate":"today-20","Description":"The new one from The Gremlins on the Wing."},
+    {"Key":"c1-w-mystory","WorkType":"Short story","Name":"The Reference Desk at the End of the World","ReleaseDate":"today-5m","IsMine":true},
+    {"Key":"c1-w-mysong","WorkType":"Song","Name":"Submitted for Your Approval","ReleaseDate":"today-3m","IsMine":true},
+    {"Key":"c1-w-myhaiku","WorkType":"Poem","Name":"Night Bus","ReleaseDate":"today-9m","IsMine":true},
+    {"Key":"c1-w-outer","WorkType":"TV Series","Name":"The Outer Limits","ReleaseDate":"1963-09-16","EndDate":"1965-01-16","WikipediaSlug":"The_Outer_Limits_(1963_TV_series)"},
+    {"Key":"c1-w-glasshand","WorkType":"TV Episode","Name":"Demon with a Glass Hand","ReleaseDate":"1964-10-17","WikipediaSlug":"Demon_with_a_Glass_Hand"}
+  ],
+  "WorkParts": [
+    {"Key":"c1-wp-arts-1","ParentWorkID":"c1-w-earthsea","ChildWorkID":"w-earthsea","Position":1,"StoryPosition":1},
+    {"Key":"c1-wp-arts-2","ParentWorkID":"c1-w-earthsea","ChildWorkID":"c1-w-atuan","Position":2,"StoryPosition":2},
+    {"Key":"c1-wp-arts-3","ParentWorkID":"c1-w-earthsea","ChildWorkID":"c1-w-farthest","Position":3,"StoryPosition":3},
+    {"Key":"c1-wp-arts-4","ParentWorkID":"c1-w-earthsea","ChildWorkID":"c1-w-tehanu","Position":4,"StoryPosition":4},
+    {"Key":"c1-wp-arts-5","ParentWorkID":"c1-w-sagas","ChildWorkID":"c1-w-saga1","Position":1,"PositionLabel":"Issue 1"},
+    {"Key":"c1-wp-arts-6","ParentWorkID":"c1-w-sagas","ChildWorkID":"c1-w-sagav1","Position":1.5,"PositionLabel":"Volume One","IsOptional":true},
+    {"Key":"c1-wp-arts-7","ParentWorkID":"c1-w-sagav1","ChildWorkID":"c1-w-saga1","Position":1},
+    {"Key":"c1-wp-arts-8","ParentWorkID":"c1-w-ziggy","ChildWorkID":"c1-w-fiveyears","Position":1,"DiscNumber":1,"PositionLabel":"Side A, track 1"},
+    {"Key":"c1-wp-arts-9","ParentWorkID":"c1-w-ziggy","ChildWorkID":"c1-w-starman","Position":4,"DiscNumber":1,"PositionLabel":"Side A, track 4"},
+    {"Key":"c1-wp-arts-10","ParentWorkID":"c1-w-outer","ChildWorkID":"c1-w-glasshand","Position":37,"PositionLabel":"Season 2, episode 5"}
+  ],
+  "WorkRelations": [
+    {"Key":"c1-wr-ions-1","WorkID":"w-aliens","RelationType":"Sequel","RelatedWorkID":"w-alien"},
+    {"Key":"c1-wr-ions-2","WorkID":"c1-w-prometheus","RelationType":"Prequel","RelatedWorkID":"w-alien"},
+    {"Key":"c1-wr-ions-3","WorkID":"c1-w-thing","RelationType":"Adaptation","RelatedWorkID":"c1-w-whogoes"},
+    {"Key":"c1-wr-ions-4","WorkID":"c1-w-stalker","RelationType":"Adaptation","RelatedWorkID":"c1-w-picnic","Note":"The writers of the book wrote the script. It goes its own way."},
+    {"Key":"c1-wr-ions-5","WorkID":"c1-w-arrival","RelationType":"Adaptation","RelatedWorkID":"c1-w-storylife"},
+    {"Key":"c1-wr-ions-6","WorkID":"c1-w-quietfilm","RelationType":"Adaptation","RelatedWorkID":"c1-w-quiet","AnnouncedDate":"today-1y","SourceURL":"https://cayuga.example.com/news"},
+    {"Key":"c1-wr-ions-7","WorkID":"c1-w-echoes","RelationType":"Expansion","RelatedWorkID":"c1-w-outerwilds"},
+    {"Key":"c1-wr-ions-8","WorkID":"c1-w-sequelfilm","RelationType":"Sequel","RelatedWorkID":"c1-w-quietfilm"}
+  ],
+  "WorkReleases": [
+    {"Key":"c1-wr-ases-1","WorkID":"c1-w-quietfilm","ReleaseType":"Theatrical","ReleaseDate":"today+23","CountryCode":"US","OrganizationID":"org-cayuga","IsPrimary":true,"WasDate":"today-40","Note":"Moved from the fall."},
+    {"Key":"c1-wr-ases-2","WorkID":"c1-w-quietfilm","ReleaseType":"Streaming","ReleaseDate":"today+4m","OrganizationID":"org-holodeck","DateIsEstimate":true,"Note":"Spring, they say."},
+    {"Key":"c1-wr-ases-3","WorkID":"c1-w-sequelfilm","ReleaseType":"Announced","IsCanceled":true,"Note":"Called off before a script."},
+    {"Key":"c1-wr-ases-4","WorkID":"c1-w-laststop","ReleaseType":"Early access","ReleaseDate":"today+40","GamingPlatformID":"c1-gp-pc","PreorderFromDate":"today-10"},
+    {"Key":"c1-wr-ases-5","WorkID":"w-alien","ReleaseType":"Re-release","ReleaseDate":"today+5","CountryCode":"US","Place":"The Orpheum Cinema","Note":"One week only, 35mm print."},
+    {"Key":"c1-wr-ases-6","WorkID":"c1-w-picnic","ReleaseType":"Translation","ReleaseDate":"2012","OrganizationID":"c1-org-chicagoreview","Note":"New English translation."},
+    {"Key":"c1-wr-ases-7","WorkID":"c1-w-shiver","ReleaseType":"Vinyl","ReleaseDate":"today+16","OrganizationID":"c1-org-gremlins","PreorderFromDate":"today-30"},
+    {"Key":"c1-wr-ases-8","WorkID":"c1-w-sagas","ReleaseType":"Release","ReleaseDate":"today+3","Note":"Next issue due at the shop."}
+  ],
+  "Genres": [
+    {"Key":"c1-g-sf","Name":"Science fiction"},
+    {"Key":"c1-g-horror","Name":"Horror"},
+    {"Key":"c1-g-fantasy","Name":"Fantasy"},
+    {"Key":"c1-g-gothic","Name":"Gothic","Medium":"Books","ParentID":"c1-g-horror"},
+    {"Key":"c1-g-spacehorror","Name":"Space horror","Medium":"Film & TV","ParentID":"c1-g-horror"},
+    {"Key":"c1-g-glam","Name":"Glam rock","Medium":"Music"},
+    {"Key":"c1-g-coop","Name":"Cooperative","Medium":"Games"},
+    {"Key":"c1-g-afrofuture","Name":"Afrofuturism","Medium":"Music"}
+  ],
+  "WorkGenres": [
+    {"Key":"c1-wg-nres-1","WorkID":"w-alien","GenreID":"c1-g-sf","IsPrimary":true},
+    {"Key":"c1-wg-nres-2","WorkID":"w-alien","GenreID":"c1-g-spacehorror","IsPrimary":false},
+    {"Key":"c1-wg-nres-3","WorkID":"w-aliens","GenreID":"c1-g-sf","IsPrimary":true},
+    {"Key":"c1-wg-nres-4","WorkID":"w-earthsea","GenreID":"c1-g-fantasy","IsPrimary":true},
+    {"Key":"c1-wg-nres-5","WorkID":"c1-w-hillhouse","GenreID":"c1-g-gothic","IsPrimary":true},
+    {"Key":"c1-wg-nres-6","WorkID":"c1-w-picnic","GenreID":"c1-g-sf","IsPrimary":true},
+    {"Key":"c1-wg-nres-7","WorkID":"c1-w-piranesi","GenreID":"c1-g-fantasy","IsPrimary":true},
+    {"Key":"c1-wg-nres-8","WorkID":"c1-w-thing","GenreID":"c1-g-spacehorror","IsPrimary":false},
+    {"Key":"c1-wg-nres-9","WorkID":"c1-w-thing","GenreID":"c1-g-horror","IsPrimary":true},
+    {"Key":"c1-wg-nres-10","WorkID":"c1-w-ziggy","GenreID":"c1-g-glam","IsPrimary":true},
+    {"Key":"c1-wg-nres-11","WorkID":"c1-w-archandroid","GenreID":"c1-g-afrofuture","IsPrimary":true},
+    {"Key":"c1-wg-nres-12","WorkID":"c1-w-pandemic","GenreID":"c1-g-coop","IsPrimary":true},
+    {"Key":"c1-wg-nres-13","WorkID":"c1-w-carnival","GenreID":"c1-g-horror","IsPrimary":true},
+    {"Key":"c1-wg-nres-14","WorkID":"c1-w-lefthand","GenreID":"c1-g-sf","IsPrimary":true}
+  ],
+  "Franchises": [
+    {"Key":"c1-f-alien","Name":"Alien","Description":"Films, a very good game, and one hard-to-kill passenger.","OwnerOrganizationID":"c1-org-fox","WikipediaSlug":"Alien_(franchise)"},
+    {"Key":"c1-f-willoughby","Name":"The Willoughby Line","OwnerOrganizationID":"org-cayuga","Description":"Made up: a book, a film and a game about one train."}
+  ],
+  "WorkFranchises": [
+    {"Key":"c1-wf-ises-1","WorkID":"w-alien","FranchiseID":"c1-f-alien","ReleaseOrder":1,"StoryOrder":2},
+    {"Key":"c1-wf-ises-2","WorkID":"w-aliens","FranchiseID":"c1-f-alien","ReleaseOrder":2,"StoryOrder":5,"StoryTimeText":"57 years later","WatchBeforeWorkID":"w-alien"},
+    {"Key":"c1-wf-ises-3","WorkID":"c1-w-prometheus","FranchiseID":"c1-f-alien","ReleaseOrder":5,"StoryOrder":1,"StoryTimeText":"Before Alien","IsOptional":true},
+    {"Key":"c1-wf-ises-4","WorkID":"c1-w-romulus","FranchiseID":"c1-f-alien","ReleaseOrder":7,"StoryOrder":4,"StoryTimeText":"Between Alien and Aliens","WatchBeforeWorkID":"w-alien"},
+    {"Key":"c1-wf-ises-5","WorkID":"c1-w-isolation","FranchiseID":"c1-f-alien","StoryOrder":3,"StoryTimeText":"15 years after Alien","IsOptional":true},
+    {"Key":"c1-wf-ises-6","WorkID":"c1-w-quiet","FranchiseID":"c1-f-willoughby","ReleaseOrder":1,"StoryOrder":1},
+    {"Key":"c1-wf-ises-7","WorkID":"c1-w-quietfilm","FranchiseID":"c1-f-willoughby","ReleaseOrder":2,"StoryOrder":1,"WatchBeforeWorkID":"c1-w-quiet"},
+    {"Key":"c1-wf-ises-8","WorkID":"c1-w-laststop","FranchiseID":"c1-f-willoughby","ReleaseOrder":3,"StoryOrder":2,"IsOptional":true}
+  ],
+  "Characters": [
+    {"Key":"c1-ch-ripley","Name":"Ellen Ripley","IsFictional":true,"FranchiseID":"c1-f-alien","PortrayedPersonID":"c1-p-weaver","KnownFrom":"Alien"},
+    {"Key":"c1-ch-jones","Name":"Jones the cat","IsFictional":true,"FranchiseID":"c1-f-alien"},
+    {"Key":"c1-ch-ged","Name":"Ged","IsFictional":true,"Description":"Called Sparrowhawk. His true name is not for everyone."},
+    {"Key":"c1-ch-eleanor","Name":"Eleanor Vance","IsFictional":true},
+    {"Key":"c1-ch-piranesi","Name":"Piranesi","IsFictional":true,"Description":"He lives in the House. That may not be his name."},
+    {"Key":"c1-ch-red","Name":"Redrick Schuhart","IsFictional":true},
+    {"Key":"c1-ch-ada","Name":"Ada Pell","IsFictional":true,"FranchiseID":"c1-f-willoughby","Description":"Wakes one stop early."}
+  ],
+  "WorkCharacters": [
+    {"Key":"c1-wc-ters-1","WorkID":"w-alien","CharacterID":"c1-ch-ripley","PersonID":"c1-p-weaver","PerformanceType":"Live action","Importance":"Main"},
+    {"Key":"c1-wc-ters-2","WorkID":"w-aliens","CharacterID":"c1-ch-ripley","PersonID":"c1-p-weaver","PerformanceType":"Live action","Importance":"Main"},
+    {"Key":"c1-wc-ters-3","WorkID":"w-alien","CharacterID":"c1-ch-jones","Importance":"Supporting"},
+    {"Key":"c1-wc-ters-4","WorkID":"w-earthsea","CharacterID":"c1-ch-ged","Importance":"Main"},
+    {"Key":"c1-wc-ters-5","WorkID":"c1-w-atuan","CharacterID":"c1-ch-ged","Importance":"Supporting"},
+    {"Key":"c1-wc-ters-6","WorkID":"c1-w-hillhouse","CharacterID":"c1-ch-eleanor","Importance":"Main"},
+    {"Key":"c1-wc-ters-7","WorkID":"c1-w-piranesi","CharacterID":"c1-ch-piranesi","Importance":"Main"},
+    {"Key":"c1-wc-ters-8","WorkID":"c1-w-picnic","CharacterID":"c1-ch-red","Importance":"Main"},
+    {"Key":"c1-wc-ters-9","WorkID":"c1-w-quiet","CharacterID":"c1-ch-ada","Importance":"Main"}
+  ],
+  "WorkCredits": [
+    {"Key":"c1-wc-dits-1","WorkID":"w-alien","CreditRole":"Director","PersonID":"c1-p-scott"},
+    {"Key":"c1-wc-dits-2","WorkID":"w-alien","CreditRole":"Composer","PersonID":"c1-p-goldsmith"},
+    {"Key":"c1-wc-dits-3","WorkID":"w-aliens","CreditRole":"Director","PersonID":"c1-p-cameron"},
+    {"Key":"c1-wc-dits-4","WorkID":"w-aliens","CreditRole":"Writer","PersonID":"c1-p-cameron"},
+    {"Key":"c1-wc-dits-5","WorkID":"c1-w-prometheus","CreditRole":"Director","PersonID":"c1-p-scott"},
+    {"Key":"c1-wc-dits-6","WorkID":"c1-w-bladerunner","CreditRole":"Director","PersonID":"c1-p-scott"},
+    {"Key":"c1-wc-dits-7","WorkID":"c1-w-thing","CreditRole":"Director","PersonID":"c1-p-carpenter"},
+    {"Key":"c1-wc-dits-8","WorkID":"c1-w-thing","CreditRole":"Composer","PersonID":"c1-p-morricone"},
+    {"Key":"c1-wc-dits-9","WorkID":"c1-w-thing","CreditRole":"Makeup and effects artist","PersonID":"c1-p-bottin"},
+    {"Key":"c1-wc-dits-10","WorkID":"c1-w-stalker","CreditRole":"Director","PersonID":"c1-p-tarkovsky"},
+    {"Key":"c1-wc-dits-11","WorkID":"c1-w-stalker","CreditRole":"Screenwriter","PersonID":"c1-p-astrugatsky"},
+    {"Key":"c1-wc-dits-12","WorkID":"c1-w-stalker","CreditRole":"Screenwriter","PersonID":"c1-p-bstrugatsky"},
+    {"Key":"c1-wc-dits-13","WorkID":"c1-w-arrival","CreditRole":"Director","PersonID":"c1-p-villeneuve"},
+    {"Key":"c1-wc-dits-14","WorkID":"c1-w-carnival","CreditRole":"Director","PersonID":"c1-p-harvey"},
+    {"Key":"c1-wc-dits-15","WorkID":"c1-w-notld","CreditRole":"Director","PersonID":"c1-p-romero"},
+    {"Key":"c1-wc-dits-16","WorkID":"c1-w-quietfilm","CreditRole":"Director","PersonID":"c1-p-vance"},
+    {"Key":"c1-wc-dits-17","WorkID":"w-earthsea","CreditRole":"Author","PersonID":"p-leguin"},
+    {"Key":"c1-wc-dits-18","WorkID":"c1-w-atuan","CreditRole":"Author","PersonID":"p-leguin"},
+    {"Key":"c1-wc-dits-19","WorkID":"c1-w-farthest","CreditRole":"Author","PersonID":"p-leguin"},
+    {"Key":"c1-wc-dits-20","WorkID":"c1-w-tehanu","CreditRole":"Author","PersonID":"p-leguin"},
+    {"Key":"c1-wc-dits-21","WorkID":"c1-w-lefthand","CreditRole":"Author","PersonID":"p-leguin"},
+    {"Key":"c1-wc-dits-22","WorkID":"c1-w-hillhouse","CreditRole":"Author","PersonID":"c1-p-jackson"},
+    {"Key":"c1-wc-dits-23","WorkID":"c1-w-picnic","CreditRole":"Author","PersonID":"c1-p-astrugatsky"},
+    {"Key":"c1-wc-dits-24","WorkID":"c1-w-picnic","CreditRole":"Author","PersonID":"c1-p-bstrugatsky"},
+    {"Key":"c1-wc-dits-25","WorkID":"c1-w-piranesi","CreditRole":"Author","PersonID":"c1-p-clarke"},
+    {"Key":"c1-wc-dits-26","WorkID":"c1-w-storylife","CreditRole":"Author","PersonID":"c1-p-chiang"},
+    {"Key":"c1-wc-dits-27","WorkID":"c1-w-wrinkle","CreditRole":"Author","PersonID":"c1-p-lengle"},
+    {"Key":"c1-wc-dits-28","WorkID":"c1-w-quiet","CreditRole":"Author","PersonID":"c1-p-marr"},
+    {"Key":"c1-wc-dits-29","WorkID":"c1-w-raven","CreditRole":"Poet","PersonID":"c1-p-poe"},
+    {"Key":"c1-wc-dits-30","WorkID":"c1-w-jabber","CreditRole":"Poet","PersonID":"c1-p-carroll"},
+    {"Key":"c1-wc-dits-31","WorkID":"c1-w-sagas","CreditRole":"Writer","PersonID":"c1-p-vaughan"},
+    {"Key":"c1-wc-dits-32","WorkID":"c1-w-sagas","CreditRole":"Illustrator","PersonID":"c1-p-staples"},
+    {"Key":"c1-wc-dits-33","WorkID":"c1-w-usagi","CreditRole":"Writer","PersonID":"c1-p-sakai"},
+    {"Key":"c1-wc-dits-34","WorkID":"c1-w-stardew","CreditRole":"Game designer","PersonID":"c1-p-barone"},
+    {"Key":"c1-wc-dits-35","WorkID":"c1-w-pandemic","CreditRole":"Game designer","PersonID":"c1-p-leacock"},
+    {"Key":"c1-wc-dits-36","WorkID":"c1-w-carcassonne","CreditRole":"Game designer","PersonID":"c1-p-wrede"},
+    {"Key":"c1-wc-dits-37","WorkID":"c1-w-ziggy","CreditRole":"Primary artist","PersonID":"c1-p-bowie"},
+    {"Key":"c1-wc-dits-38","WorkID":"c1-w-ziggy","CreditRole":"Music producer","PersonID":"c1-p-kscott"},
+    {"Key":"c1-wc-dits-39","WorkID":"c1-w-starman","CreditRole":"Songwriter","PersonID":"c1-p-bowie"},
+    {"Key":"c1-wc-dits-40","WorkID":"c1-w-archandroid","CreditRole":"Primary artist","PersonID":"c1-p-monae"},
+    {"Key":"c1-wc-dits-41","WorkID":"c1-w-werewolves","CreditRole":"Primary artist","PersonID":"c1-p-zevon"},
+    {"Key":"c1-wc-dits-42","WorkID":"c1-w-moonlight","CreditRole":"Composer","PersonID":"c1-p-beethoven"},
+    {"Key":"c1-wc-dits-43","WorkID":"c1-w-mystory","CreditRole":"Author","PersonID":"p-rowan"},
+    {"Key":"c1-wc-dits-44","WorkID":"c1-w-mysong","CreditRole":"Songwriter","PersonID":"p-rowan"},
+    {"Key":"c1-wc-dits-45","WorkID":"w-alien","CreditRole":"Actor","PersonID":"c1-p-weaver","CharacterText":"Ripley","BillingOrder":2},
+    {"Key":"c1-wc-dits-46","WorkID":"w-aliens","CreditRole":"Actor","PersonID":"c1-p-weaver","CharacterText":"Ripley","BillingOrder":1},
+    {"Key":"c1-wc-dits-47","WorkID":"c1-w-ziggy","CreditRole":"Instrumentalist","PersonID":"c1-p-ronson","InstrumentText":"Guitar, piano","Note":"Arranged the strings too."},
+    {"Key":"c1-wc-dits-48","WorkID":"c1-w-picnic","CreditRole":"Translator","PersonID":"c1-p-bormashenko","BookEditionID":"c1-ed-picnic12"},
+    {"Key":"c1-wc-dits-49","WorkID":"c1-w-picnic","CreditRole":"Translator","PersonID":"c1-p-bouis","BookEditionID":"c1-ed-picnic77"},
+    {"Key":"c1-wc-dits-50","WorkID":"c1-w-piranesi","CreditRole":"Narrator","PersonID":"c1-p-ejiofor","BookEditionID":"c1-ed-piranesi-a"},
+    {"Key":"c1-wc-dits-51","WorkID":"c1-w-shiver","CreditRole":"Primary artist","OrganizationID":"c1-org-gremlins"},
+    {"Key":"c1-wc-dits-52","WorkID":"c1-w-mysong","CreditRole":"Singer","CreditedAs":"Elliott, through a closed door"}
+  ],
+  "WorkCompanies": [
+    {"Key":"c1-wc-nies-1","WorkID":"w-alien","OrganizationID":"c1-org-fox","Role":"Studio"},
+    {"Key":"c1-wc-nies-2","WorkID":"w-aliens","OrganizationID":"c1-org-fox","Role":"Studio"},
+    {"Key":"c1-wc-nies-3","WorkID":"c1-w-thing","OrganizationID":"c1-org-universal","Role":"Studio"},
+    {"Key":"c1-wc-nies-4","WorkID":"c1-w-stalker","OrganizationID":"c1-org-mosfilm","Role":"Production company"},
+    {"Key":"c1-wc-nies-5","WorkID":"c1-w-quietfilm","OrganizationID":"org-cayuga","Role":"Production company"},
+    {"Key":"c1-wc-nies-6","WorkID":"c1-w-ziggy","OrganizationID":"c1-org-rca","Role":"Record label"},
+    {"Key":"c1-wc-nies-7","WorkID":"c1-w-isolation","OrganizationID":"c1-org-creative","Role":"Developer"},
+    {"Key":"c1-wc-nies-8","WorkID":"c1-w-isolation","OrganizationID":"c1-org-sega","Role":"Game publisher"},
+    {"Key":"c1-wc-nies-9","WorkID":"c1-w-outerwilds","OrganizationID":"c1-org-mobius","Role":"Developer"},
+    {"Key":"c1-wc-nies-10","WorkID":"c1-w-outerwilds","OrganizationID":"c1-org-annapurna","Role":"Game publisher"},
+    {"Key":"c1-wc-nies-11","WorkID":"c1-w-laststop","OrganizationID":"c1-org-rodreel","Role":"Developer"},
+    {"Key":"c1-wc-nies-12","WorkID":"c1-w-sagas","OrganizationID":"c1-org-image","Role":"Publisher"},
+    {"Key":"c1-wc-nies-13","WorkID":"c1-w-quiet","OrganizationID":"c1-org-cayugafan","Role":"Publisher"}
+  ],
+  "WorkAvailability": [
+    {"Key":"c1-wa-lity-1","WorkID":"c1-w-frankenstein","OrganizationID":"c1-org-gutenberg","AvailabilityType":"Public domain","Format":"E-book","URL":"https://www.gutenberg.org","CheckedDate":"today-30"},
+    {"Key":"c1-wa-lity-2","WorkID":"c1-w-carnival","OrganizationID":"c1-org-archive","AvailabilityType":"Public domain","Format":"Stream","CheckedDate":"today-12"},
+    {"Key":"c1-wa-lity-3","WorkID":"c1-w-notld","OrganizationID":"c1-org-archive","AvailabilityType":"Public domain","Format":"Stream","CheckedDate":"today-12"},
+    {"Key":"c1-wa-lity-4","WorkID":"c1-w-stalker","OrganizationID":"org-holodeck","AvailabilityType":"Subscription","Format":"Stream","StartDate":"today-3m","EndDate":"today+6","CheckedDate":"today-2","Note":"Leaves at the end of the month."},
+    {"Key":"c1-wa-lity-5","WorkID":"c1-w-arrival","OrganizationID":"org-holodeck","AvailabilityType":"Subscription","Format":"Stream","CheckedDate":"today-4m","IsWrong":true,"Note":"It was gone when we sat down with popcorn."},
+    {"Key":"c1-wa-lity-6","WorkID":"c1-w-coherence","OrganizationID":"org-holodeck","AvailabilityType":"Subscription","Format":"Stream","CheckedDate":"today-9","Note":"Needs the Midnight add-on."},
+    {"Key":"c1-wa-lity-7","WorkID":"c1-w-piranesi","OrganizationID":"org-serling","AvailabilityType":"Library","Format":"Audiobook","LibraryCardID":"c1-lc-rowan","WaitDays":21,"CheckedDate":"today-5"},
+    {"Key":"c1-wa-lity-8","WorkID":"c1-w-lefthand","OrganizationID":"org-serling","AvailabilityType":"Library","Format":"Print","LibraryCardID":"c1-lc-rowan","WaitDays":0,"CheckedDate":"today-1"},
+    {"Key":"c1-wa-lity-9","WorkID":"c1-w-hollow","OrganizationID":"c1-org-steam","AvailabilityType":"Buy new","Format":"Download","Price":14.99,"LowestPrice":7.49,"CheckedDate":"today-1"},
+    {"Key":"c1-wa-lity-10","WorkID":"c1-w-echoes","OrganizationID":"c1-org-steam","AvailabilityType":"Buy new","Format":"Download","Price":14.99,"CheckedDate":"today-1"}
+  ],
+  "WorkLocations": [
+    {"Key":"c1-wl-ions-1","WorkID":"c1-w-carnival","LocationType":"Filmed at","PlaceName":"Saltair Pavilion, Great Salt Lake","SceneText":"The empty dance hall.","VisitAccess":"No"},
+    {"Key":"c1-wl-ions-2","WorkID":"c1-w-bladerunner","LocationType":"Filmed at","PlaceName":"Bradbury Building, Los Angeles","SceneText":"The apartment building with the iron stairs.","VisitAccess":"From outside"},
+    {"Key":"c1-wl-ions-3","WorkID":"c1-w-notld","LocationType":"Filmed at","PlaceName":"Evans City Cemetery, Pennsylvania","SceneText":"The opening scene. Two hours and change from home.","VisitAccess":"Yes","VisitID":"c1-v-evans"},
+    {"Key":"c1-wl-ions-4","WorkID":"c1-w-wrinkle","LocationType":"Set in","PlaceName":"Camazotz"},
+    {"Key":"c1-wl-ions-5","WorkID":"c1-w-mystory","LocationType":"Written at","PlaceName":"The Busy Bee Cafe","EstablishmentID":"est-diner","SceneText":"Second booth, bottomless coffee."}
+  ],
+  "PersonWorks": [
+    {"Key":"c1-pw-alien","WorkID":"w-alien","Status":"Completed","Rating":10,"IsFavorite":true,"EarlierTimesCount":12,"AddedDate":"today-1y","Review":"Still the best haunted house in space."},
+    {"Key":"c1-pw-aliens","WorkID":"w-aliens","Status":"Completed","Rating":9,"EarlierTimesCount":5,"AddedDate":"today-1y"},
+    {"Key":"c1-pw-thing","WorkID":"c1-w-thing","Status":"Want to","Priority":"Next up","SortOrder":1,"EnergyNeeded":"Medium","WhyAdded":"Ash will not stop talking about it.","RecommendedByPersonID":"p-ash","AddedDate":"today-3m","CalendarEventID":"c1-ev-filmnight"},
+    {"Key":"c1-pw-stalker","WorkID":"c1-w-stalker","Status":"In progress","ProgressValue":74,"ProgressUnit":"Minutes","ProgressAt":"today-4 23:10","ServiceOrganizationID":"org-holodeck","FinishByDate":"today+6","Pace":"Slow","EnergyNeeded":"Deep","WhyAdded":"The film of Roadside Picnic.","AddedDate":"today-2m"},
+    {"Key":"c1-pw-arrival","WorkID":"c1-w-arrival","Status":"On hold","PausedUntilDate":"today+20","StoppedReason":"Lost access","WhyAdded":"Tina says to read the story first.","RecommendedByPersonID":"p-tina","AddedDate":"today-6m"},
+    {"Key":"c1-pw-coherence","WorkID":"c1-w-coherence","Status":"Want to","Priority":"Someday","SortOrder":4,"WhyAdded":"Do not look anything up first.","RecommendedByText":"A clerk at Second Foundation Books","AddedDate":"today-40"},
+    {"Key":"c1-pw-quietfilm","WorkID":"c1-w-quietfilm","Status":"Want to","Priority":"Soon","SortOrder":2,"RemindNew":true,"AddedDate":"today-2m"},
+    {"Key":"c1-pw-carnival","WorkID":"c1-w-carnival","Status":"Completed","Rating":8,"AddedDate":"today-14m","WhyAdded":"Free, short and strange."},
+    {"Key":"c1-pw-hillhouse","WorkID":"c1-w-hillhouse","Status":"Completed","Rating":9,"EarlierTimesCount":1,"AddedDate":"today-14m","Pace":"Slow"},
+    {"Key":"c1-pw-lefthand","WorkID":"c1-w-lefthand","Status":"Want to","Priority":"Next up","SortOrder":1,"EnergyNeeded":"Deep","WhyAdded":"The club is reading it.","FinishByDate":"today+12","AddedDate":"today-20"},
+    {"Key":"c1-pw-picnic","WorkID":"c1-w-picnic","Status":"Completed","Rating":9,"BookEditionID":"c1-ed-picnic12","RecommendedByPersonID":"p-gart","ToldThemAt":"today-60 20:15","AddedDate":"today-8m"},
+    {"Key":"c1-pw-piranesi","WorkID":"c1-w-piranesi","Status":"In progress","ProgressValue":61,"ProgressUnit":"Percent","ProgressAt":"today-1 22:20","BookEditionID":"c1-ed-piranesi-a","AddedDate":"today-9m"},
+    {"Key":"c1-pw-quiet","WorkID":"c1-w-quiet","Status":"In progress","ProgressValue":188,"ProgressUnit":"Page","ProgressAt":"today-2 21:45","BookEditionID":"c1-ed-quiet","FinishByDate":"today+22","WhyAdded":"Finish before the film opens.","AddedDate":"today-7m"},
+    {"Key":"c1-pw-earthsea","WorkID":"c1-w-earthsea","Status":"In progress","ProgressWorkID":"c1-w-farthest","ProgressValue":2,"ProgressUnit":"Chapter","IsFavorite":true,"RemindNew":true,"AddedDate":"today-1y"},
+    {"Key":"c1-pw-frank","WorkID":"c1-w-frankenstein","Status":"Completed","Rating":8,"AddedDate":"today-8m"},
+    {"Key":"c1-pw-wrinkle","WorkID":"c1-w-wrinkle","Status":"Completed","Rating":8,"EarlierTimesCount":2,"AddedDate":"today-6m"},
+    {"Key":"c1-pw-fangoria","WorkID":"c1-w-fangoria","Status":"In progress","RemindNew":true,"AddedDate":"today-1y","WhyAdded":"For the photographs of rubber monsters."},
+    {"Key":"c1-pw-newt-wrinkle","WorkID":"c1-w-wrinkle","Status":"In progress","PersonID":"p-newt","ProgressValue":5,"ProgressUnit":"Chapter","AddedDate":"today-25","WhyAdded":"It starts on a dark and stormy night."},
+    {"Key":"c1-pw-elliott-usagi","WorkID":"c1-w-usagi","Status":"In progress","PersonID":"p-elliott","Rating":10,"IsFavorite":true,"AddedDate":"today-10m"},
+    {"Key":"c1-pw-us-labyrinth","WorkID":"c1-w-labyrinth","Status":"Want to","PeopleGroupID":"c1-gr-family","Priority":"Next up","AddedDate":"today-15","WhyAdded":"Newt has seen the puppets and is ready."},
+    {"Key":"c1-pw-outerwilds","WorkID":"c1-w-outerwilds","Status":"In progress","GamingPlatformID":"c1-gp-pc","ImportedMinutes":640,"ImportedAsOfDate":"today-5m","ImportID":"c1-imp-steam","IsFavorite":true,"Priority":"Next up","AddedDate":"today-5m"},
+    {"Key":"c1-pw-hollow","WorkID":"c1-w-hollow","Status":"Want to","GamingPlatformID":"c1-gp-pc","TargetPrice":7.5,"ProductID":"c1-pr-hollow","AddedDate":"today-4m"},
+    {"Key":"c1-pw-stardew","WorkID":"c1-w-stardew","Status":"On hold","GamingPlatformID":"c1-gp-switch","ImportedMinutes":5100,"ImportedAsOfDate":"today-1y","PausedUntilDate":"today+60","AddedDate":"today-1y"},
+    {"Key":"c1-pw-isolation","WorkID":"c1-w-isolation","Status":"Dropped","StoppedReason":"Too intense","StoppedText":"Four hours in one locker. No.","Rating":8,"AddedDate":"today-1y"},
+    {"Key":"c1-pw-ziggy","WorkID":"c1-w-ziggy","Status":"Completed","Rating":10,"IsFavorite":true,"AddedDate":"today-1y"},
+    {"Key":"c1-pw-starman","WorkID":"c1-w-starman","Status":"Completed","IsFavorite":true,"AddedDate":"today-1y"},
+    {"Key":"c1-pw-deltron","WorkID":"c1-w-deltron","Status":"Want to","WhyAdded":"A rap opera set in the year 3030.","FoundInEntityType":"WorkSuggestions","FoundInEntityKey":"c1-sg-deltron","AddedDate":"today-6"},
+    {"Key":"c1-pw-archandroid","WorkID":"c1-w-archandroid","Status":"Want to","Priority":"Soon","AddedDate":"today-33"}
+  ],
+  "WorkRuns": [
+    {"Key":"c1-run-alien-1","WorkID":"w-alien","FinishedDate":"1996","Format":"Broadcast","SeenIn":"Home","Thoughts":"Too young. Watched it from behind the couch."},
+    {"Key":"c1-run-alien-2","WorkID":"w-alien","FinishedDate":"2019-10-31","Format":"Disc","SeenIn":"Home","Rating":10,"WorkCopyID":"c1-cp-alien"},
+    {"Key":"c1-run-alien-3","WorkID":"w-alien","FinishedDate":"today-56","SeenIn":"Theater","FilmFormat":"35mm","EstablishmentID":"est-cinema","SeatText":"Row F, seat 11","TicketCost":9.5,"Rating":10,"Format":"Film projection","CaptionsUsed":"None","VisitID":"c1-v-alien","Thoughts":"A theater full of people who knew, and still jumped.","AttachmentID":"c1-at-ticket"},
+    {"Key":"c1-run-aliens","WorkID":"w-aliens","StartedDate":"today-34","FinishedDate":"today-33","Format":"Disc","SeenIn":"Home","Rating":9,"WorkCopyID":"c1-cp-aliens","Thoughts":"Fell asleep at the med lab. Finished it the next night.","CaptionsUsed":"Subtitles"},
+    {"Key":"c1-run-stalker","WorkID":"c1-w-stalker","Status":"In progress","StartedDate":"today-4","Format":"Stream","SeenIn":"Home","ServiceOrganizationID":"org-holodeck","CaptionsUsed":"Subtitles"},
+    {"Key":"c1-run-carnival","WorkID":"c1-w-carnival","FinishedDate":"today-13m","Format":"Stream","SeenIn":"Home","ServiceOrganizationID":"c1-org-archive","Rating":8},
+    {"Key":"c1-run-arrival","WorkID":"c1-w-arrival","Status":"Stopped","StartedDate":"today-4m","FinishedDate":"today-4m","Format":"Stream","SeenIn":"Home","StopText":"The service dropped it that week."},
+    {"Key":"c1-run-hill-1","WorkID":"c1-w-hillhouse","Rating":8,"Format":"Paperback","Thoughts":"Sometime in college."},
+    {"Key":"c1-run-hill-2","WorkID":"c1-w-hillhouse","StartedDate":"today-13m","FinishedDate":"today-12m","Format":"Paperback","Rating":9,"WorkCopyID":"c1-cp-hill"},
+    {"Key":"c1-run-picnic","WorkID":"c1-w-picnic","StartedDate":"today-95","FinishedDate":"today-70","Format":"Paperback","BookEditionID":"c1-ed-picnic12","BelongingLoanID":"c1-bl-picnic","Rating":9,"Thoughts":"The last page."},
+    {"Key":"c1-run-piranesi-1","WorkID":"c1-w-piranesi","Status":"Stopped","StartedDate":"today-8m","FinishedDate":"today-7m","Format":"E-book","StopText":"The library loan ran out at the tidal hall, about a third in.","LibraryLoanID":"c1-ll-piranesi1"},
+    {"Key":"c1-run-piranesi-2","WorkID":"c1-w-piranesi","Status":"In progress","StartedDate":"today-16","Format":"Audiobook","BookEditionID":"c1-ed-piranesi-a","PlaybackSpeed":1.25,"LibraryLoanID":"c1-ll-piranesi2"},
+    {"Key":"c1-run-quiet","WorkID":"c1-w-quiet","Status":"In progress","StartedDate":"today-19","Format":"Hardcover","BookEditionID":"c1-ed-quiet","WorkCopyID":"c1-cp-quiet"},
+    {"Key":"c1-run-wizard","WorkID":"w-earthsea","StartedDate":"today-11m","FinishedDate":"today-10m","Format":"Paperback","Rating":10},
+    {"Key":"c1-run-atuan","WorkID":"c1-w-atuan","StartedDate":"today-7m","FinishedDate":"today-6m","Format":"Paperback","Rating":9},
+    {"Key":"c1-run-frank","WorkID":"c1-w-frankenstein","StartedDate":"today-4m","FinishedDate":"today-3m","Format":"E-book","BookEditionID":"c1-ed-frank","Rating":8,"Thoughts":"Everyone in this book needed one honest conversation."},
+    {"Key":"c1-run-wrinkle","WorkID":"c1-w-wrinkle","FinishedDate":"today-5m","Format":"Paperback","Rating":8,"Thoughts":"Reading ahead, to see if Newt is ready."},
+    {"Key":"c1-run-newt-wizard","WorkID":"w-earthsea","PersonID":"p-newt","IsReadAloud":true,"StartedDate":"today-3m","FinishedDate":"today-28","Format":"Paperback","Rating":9},
+    {"Key":"c1-run-newt-wrinkle","WorkID":"c1-w-wrinkle","PersonID":"p-newt","Status":"In progress","IsReadAloud":true,"StartedDate":"today-24","Format":"Paperback"},
+    {"Key":"c1-run-isolation","WorkID":"c1-w-isolation","Status":"Stopped","StartedDate":"today-15m","FinishedDate":"today-14m","GamingPlatformID":"c1-gp-ps4","Format":"Console","StopText":"Medical wing."},
+    {"Key":"c1-run-ziggy","WorkID":"c1-w-ziggy","FinishedDate":"today-3","Format":"Vinyl","WorkCopyID":"c1-cp-ziggy","Rating":10},
+    {"Key":"c1-run-notld","WorkID":"c1-w-notld","FinishedDate":"today-60","PeopleGroupID":"c1-gr-couple","SeenIn":"Drive-in","EventID":"c1-e-drivein","Rating":8,"Format":"Film projection"}
+  ],
+  "WorkSittings": [
+    {"Key":"c1-ws-ings-1","WorkRunID":"c1-run-quiet","SatAt":"today-19 21:00","Minutes":45,"FromValue":1,"ToValue":38,"Unit":"Page","Feeling":"Liked it"},
+    {"Key":"c1-ws-ings-2","WorkRunID":"c1-run-quiet","SatAt":"today-9 20:30","Minutes":80,"FromValue":38,"ToValue":121,"Unit":"Page","RecapText":"Ada gets off a stop early. The conductor knows her name. The clock at the depot has no hands."},
+    {"Key":"c1-ws-ings-3","WorkRunID":"c1-run-quiet","SatAt":"today-2 21:00","Minutes":50,"FromValue":121,"ToValue":188,"Unit":"Page","RecapText":"The mapmaker lied. Ada kept the ticket stub. Next: the freight yard.","PlaceName":"Office"},
+    {"Key":"c1-ws-ings-4","WorkRunID":"c1-run-piranesi-2","SatAt":"today-16 07:35","Minutes":25,"FromValue":0,"ToValue":7.5,"Unit":"Percent","PlaybackSpeed":1.25,"PlaceName":"Car"},
+    {"Key":"c1-ws-ings-5","WorkRunID":"c1-run-piranesi-2","SatAt":"today-1 21:40","Minutes":40,"FromValue":49,"ToValue":61,"Unit":"Percent","PlaybackSpeed":1.25,"RecapText":"He found the torn-up diary pages. The Other is not a friend."},
+    {"Key":"c1-ws-ings-6","WorkRunID":"c1-run-newt-wrinkle","SatAt":"today-24 19:45","Minutes":20,"FromValue":0,"ToValue":1,"Unit":"Chapter","ReadByPersonID":"p-rowan","Feeling":"Loved it","CountsForSchool":true,"SignedByPersonID":"p-morgan"},
+    {"Key":"c1-ws-ings-7","WorkRunID":"c1-run-newt-wrinkle","SatAt":"today-8 19:50","Minutes":25,"FromValue":3,"ToValue":4,"Unit":"Chapter","ReadByPersonID":"p-agatha","CountsForSchool":true,"PlaceName":"Mom's house"},
+    {"Key":"c1-ws-ings-8","WorkRunID":"c1-run-newt-wrinkle","SatAt":"today-1 19:40","Minutes":20,"FromValue":4,"ToValue":5,"Unit":"Chapter","ReadByPersonID":"p-rowan","Feeling":"Upset by it","CountsForSchool":true,"RecapText":"We met IT. Night light stays on."},
+    {"Key":"c1-ws-ings-9","WorkRunID":"c1-run-stalker","SatAt":"today-4 21:50","Minutes":74,"FromValue":0,"ToValue":74,"Unit":"Minutes","RecapText":"They made it into the Zone. The color came on."}
+  ],
+  "WorkMoods": [
+    {"Key":"c1-wm-oods-1","WorkID":"w-alien","Mood":"Scary"},
+    {"Key":"c1-wm-oods-2","WorkID":"w-alien","Mood":"Tense"},
+    {"Key":"c1-wm-oods-3","WorkID":"c1-w-hillhouse","Mood":"Scary"},
+    {"Key":"c1-wm-oods-4","WorkID":"c1-w-hillhouse","Mood":"Sad"},
+    {"Key":"c1-wm-oods-5","WorkID":"c1-w-piranesi","Mood":"Strange"},
+    {"Key":"c1-wm-oods-6","WorkID":"c1-w-piranesi","Mood":"Hopeful"},
+    {"Key":"c1-wm-oods-7","WorkID":"c1-w-labyrinth","Mood":"Adventurous"},
+    {"Key":"c1-wm-oods-8","WorkID":"c1-w-labyrinth","Mood":"Funny"},
+    {"Key":"c1-wm-oods-9","WorkID":"c1-w-stalker","Mood":"Reflective"},
+    {"Key":"c1-wm-oods-10","WorkID":"c1-w-coherence","Mood":"Strange"},
+    {"Key":"c1-wm-oods-11","WorkID":"c1-w-carcassonne","Mood":"Relaxing"},
+    {"Key":"c1-wm-oods-12","WorkID":"c1-w-stardew","Mood":"Cozy"},
+    {"Key":"c1-wm-oods-13","WorkID":"c1-w-thing","Mood":"Tense"}
+  ],
+  "StoryNotes": [
+    {"Key":"c1-sn-ada","WorkID":"c1-w-quiet","NoteKind":"Person","Name":"Ada Pell","CharacterID":"c1-ch-ada","Body":"Night auditor. Counts everything twice.","SortOrder":1},
+    {"Key":"c1-sn-conductor","WorkID":"c1-w-quiet","NoteKind":"Person","Name":"The conductor","RelatedStoryNoteID":"c1-sn-ada","RelationText":"Older brother of","Body":"He has been on this train for thirty years.","RevealWorkID":"c1-w-quiet","RevealAtValue":240,"RevealUnit":"Page","SortOrder":2},
+    {"Key":"c1-sn-depot","WorkID":"c1-w-quiet","NoteKind":"Place","Name":"The depot with no clock hands","StoryDateText":"Every night at 11:58"},
+    {"Key":"c1-sn-gloves","WorkID":"c1-w-hillhouse","NoteKind":"Theme","Name":"Who is holding whose hand","Body":"Compare with the corridor scenes in Alien."},
+    {"Key":"c1-sn-tides","WorkID":"c1-w-piranesi","NoteKind":"Timeline","Name":"The tides","StoryDateText":"The year the albatross came","Body":"He names years for what happened in them."},
+    {"Key":"c1-sn-ducts","WorkID":"w-alien","NoteKind":"Shot","Name":"The motion tracker in the ducts","AtSeconds":4620,"Body":"We see dots, not the thing. The sound does the work."},
+    {"Key":"c1-sn-dog","WorkID":"c1-w-thing","NoteKind":"Question","Name":"Which one of them saw the dog first?"}
+  ],
+  "WorkSuggestions": [
+    {"Key":"c1-sg-deltron","WorkID":"c1-w-deltron","Source":"Friend","SuggestedByPersonID":"p-ripley","Explanation":"You love Ziggy Stardust, so try another concept album from space.","BasedOnWorkID":"c1-w-ziggy","SuggestedAt":"today-7 12:10","Verdict":"Added","AnsweredAt":"today-6 08:00"},
+    {"Key":"c1-sg-atuan","WorkID":"c1-w-farthest","Source":"Next in series","Explanation":"You finished The Tombs of Atuan. This is the next Earthsea book.","BasedOnWorkID":"c1-w-atuan","SuggestedAt":"today-5m","Verdict":"Added"},
+    {"Key":"c1-sg-prometheus","WorkID":"c1-w-prometheus","Source":"Same creator","Explanation":"Ridley Scott also made Alien, your highest rated film.","BasedOnWorkID":"w-alien","SuggestedAt":"today-50 19:00","Verdict":"Not now","AnsweredAt":"today-50 19:02"},
+    {"Key":"c1-sg-unknown","TitleText":"The House at the End of the Platform","Source":"From my shelf","Explanation":"Someone wrote this title in your book club notes.","SuggestedAt":"today-2 09:00"},
+    {"Key":"c1-sg-newt","WorkID":"c1-w-atuan","Source":"Next in series","ForPersonID":"p-newt","Explanation":"Newt gave A Wizard of Earthsea nine out of ten.","BasedOnWorkID":"w-earthsea","SuggestedAt":"today-1 08:00"}
+  ],
+  "ContentTopics": [
+    {"Key":"c1-ct-animal","Name":"An animal is hurt or dies","TopicGroup":"Animals","IsBuiltIn":true},
+    {"Key":"c1-ct-flash","Name":"Flashing lights","TopicGroup":"Lights and sound","IsBuiltIn":true},
+    {"Key":"c1-ct-parent","Name":"Loss of a parent","TopicGroup":"Loss","IsBuiltIn":true},
+    {"Key":"c1-ct-spiders","Name":"Spiders","TopicGroup":"Fear","IsBuiltIn":true},
+    {"Key":"c1-ct-small","Name":"Trapped in a small space","TopicGroup":"Fear","IsBuiltIn":false},
+    {"Key":"c1-ct-gore","Name":"Blood and gore","TopicGroup":"Violence","IsBuiltIn":true}
+  ],
+  "AvoidedTopics": [
+    {"Key":"c1-av-1","ContentTopicID":"c1-ct-parent","Wish":"Tell me first","UntilDate":"today+5m","Notes":"Since Dad. Fine most days."},
+    {"Key":"c1-av-2","ContentTopicID":"c1-ct-spiders","PersonID":"p-newt","Wish":"Skip it"},
+    {"Key":"c1-av-3","ContentTopicID":"c1-ct-animal","PersonID":"p-morgan","Wish":"Tell me first","Notes":"The cat has to live. Look it up."}
+  ],
+  "WorkContentNotes": [
+    {"Key":"c1-wcn-otes-1","WorkID":"w-alien","ContentTopicID":"c1-ct-animal","Severity":"Not in it","Source":"You","Note":"The cat lives."},
+    {"Key":"c1-wcn-otes-2","WorkID":"w-alien","ContentTopicID":"c1-ct-flash","Severity":"Strong","Source":"You","WhereText":"The last twenty minutes, steam and strobes."},
+    {"Key":"c1-wcn-otes-3","WorkID":"w-alien","ContentTopicID":"c1-ct-gore","Severity":"Strong","Source":"You","WhereText":"The meal, about an hour in."},
+    {"Key":"c1-wcn-otes-4","WorkID":"c1-w-thing","ContentTopicID":"c1-ct-animal","Severity":"Central to the story","Source":"A friend","WhereText":"The kennel. Early.","Note":"From Ash, who thought it was funny."},
+    {"Key":"c1-wcn-otes-5","WorkID":"c1-w-wrinkle","ContentTopicID":"c1-ct-parent","Severity":"Mentioned","Source":"You","Note":"Father is missing, not dead."},
+    {"Key":"c1-wcn-otes-6","WorkID":"c1-w-isolation","ContentTopicID":"c1-ct-small","Source":"You"}
+  ],
+  "ChildApprovals": [
+    {"Key":"c1-ok-newt-lab","PersonID":"p-newt","WorkID":"c1-w-labyrinth","Decision":"With a grown-up","DecidedByPersonID":"p-rowan","DecidedDate":"today-15","Reason":"Go easy on the hands in the tunnel."},
+    {"Key":"c1-ok-elliott-alien","PersonID":"p-elliott","WorkID":"w-alien","Decision":"Not yet","DecidedByPersonID":"p-rowan","DecidedDate":"today-7m","AskAgainDate":"today+10","Reason":"We said we would talk again this winter."},
+    {"Key":"c1-ok-elliott-stardew","PersonID":"p-elliott","WorkID":"c1-w-stardew","Decision":"Yes","DecidedByPersonID":"p-rowan","DecidedDate":"today-1y"},
+    {"Key":"c1-ok-elliott-saga","PersonID":"p-elliott","WorkID":"c1-w-sagas","Decision":"No","DecidedByPersonID":"p-rowan","DecidedDate":"today-4m","Reason":"For grown-ups. Usagi instead."},
+    {"Key":"c1-ok-newt-hollow","PersonID":"p-newt","WorkID":"c1-w-hollow","Decision":"Asked for","DecidedByPersonID":"p-rowan","DecidedDate":"today-1"},
+    {"Key":"c1-ok-elliott-ow","PersonID":"p-elliott","WorkID":"c1-w-outerwilds","Decision":"With limits","DecidedByPersonID":"p-rowan","DecidedDate":"today-4m","LimitText":"Homework first, stop by 9 on school nights.","MinutesPerDay":60,"ChatSetting":"Has none","PurchaseSetting":"Ask a parent"}
+  ],
+  "WorkAccess": [
+    {"Key":"c1-wa-cess-1","WorkID":"c1-w-stalker","ServiceOrganizationID":"org-holodeck","HasClosedCaptions":true,"CaptionQuality":"Usable","SubtitleLanguages":"English","WorksForUs":"Mostly","Notes":"White subtitles on snow in one scene.","CheckedDate":"today-4"},
+    {"Key":"c1-wa-cess-2","WorkID":"w-alien","WorkCopyID":"c1-cp-alien","VersionText":"Theatrical version","HasClosedCaptions":true,"CaptionQuality":"Good","SubtitleLanguages":"English, Spanish","HasFlashingLights":true,"WorksForUs":"Yes","CheckedDate":"today-34"},
+    {"Key":"c1-wa-cess-3","WorkID":"c1-w-labyrinth","ServiceOrganizationID":"org-holodeck","HasClosedCaptions":true,"CaptionQuality":"Out of sync","HasAudioDescription":false,"WorksForUs":"No","Notes":"Agatha needs captions. Use the disc from the library.","CheckedDate":"today-15"}
+  ],
+  "FollowedCreators": [
+    {"Key":"c1-fc-clarke","Role":"Author","CreatorPersonID":"c1-p-clarke","TellAboutShows":true,"MaxMiles":60,"LastSeenReleaseDate":"2020-09-15","CheckedAt":"today-6 06:00","FollowedSinceDate":"today-9m"},
+    {"Key":"c1-fc-marr","Role":"Author","CreatorPersonID":"c1-p-marr","KnownFor":"The Quiet Between Stations","FollowedSinceDate":"today-7m"},
+    {"Key":"c1-fc-gremlins","Role":"Band","CreatorOrganizationID":"c1-org-gremlins","KnownFor":"Surf rock at altitude","MaxMiles":100,"LastSeenReleaseDate":"today-20","CheckedAt":"today-6 06:00","FollowedSinceDate":"today-1y"},
+    {"Key":"c1-fc-monae","Role":"Musician","CreatorPersonID":"c1-p-monae","MaxMiles":150,"FollowedSinceDate":"today-33"},
+    {"Key":"c1-fc-carpenter","Role":"Director","CreatorPersonID":"c1-p-carpenter","FollowedSinceDate":"today-1y"},
+    {"Key":"c1-fc-carpenter-m","Role":"Musician","CreatorPersonID":"c1-p-carpenter","KnownFor":"He writes his own scores","FollowedSinceDate":"today-1y"},
+    {"Key":"c1-fc-cayuga","Role":"Studio","CreatorOrganizationID":"org-cayuga","TellAboutShows":false,"FollowedSinceDate":"today-2m"}
+  ],
+  "Belongings": [
+    {"Key":"c1-b-alienset","Name":"Alien and Aliens Blu-ray set","Category":"Book or media","HomeID":"home-maple","RoomID":"room-living","PurchaseDate":"2018-11-23","PurchasePrice":17.99,"HowIGotIt":"Bought new","LabelText":"Shelf 2"},
+    {"Key":"c1-b-hill","Name":"The Haunting of Hill House, paperback","Category":"Book or media","HomeID":"home-maple","RoomID":"room-office","HowIGotIt":"Bought used","PurchasePrice":4,"PurchaseDate":"2004","Condition":"Fair"},
+    {"Key":"c1-b-quiet","Name":"The Quiet Between Stations, hardcover","Category":"Book or media","HomeID":"home-maple","RoomID":"room-office","PurchaseDate":"today-7m","PurchasePrice":21.4,"HowIGotIt":"Bought new","GotAtEstablishmentID":"c1-est-books"},
+    {"Key":"c1-b-earthsea","Name":"Earthsea paperbacks, box of three","Category":"Book or media","HomeID":"home-maple","RoomID":"room-office","HowIGotIt":"Gift","PurchaseDate":"1996-10-02"},
+    {"Key":"c1-b-carcassonne","Name":"Carcassonne","Category":"Toys and games","HomeID":"home-maple","RoomID":"room-living","PurchasePrice":34.99,"PurchaseDate":"2016-12-10","HowIGotIt":"Bought new","Status":"Lent out"},
+    {"Key":"c1-b-pandemic","Name":"Pandemic","Category":"Toys and games","HomeID":"home-maple","RoomID":"room-living","HowIGotIt":"Gift","PurchaseDate":"2020-04"},
+    {"Key":"c1-b-betrayal","Name":"Betrayal at House on the Hill","Category":"Toys and games","HomeID":"home-maple","RoomID":"room-living","PurchasePrice":18,"PurchaseDate":"today-11m","HowIGotIt":"Bought used","GotAtEstablishmentID":"c1-est-gamecafe"},
+    {"Key":"c1-b-ziggy","Name":"Ziggy Stardust LP","Category":"Collectible","HomeID":"home-maple","RoomID":"room-living","PurchasePrice":28,"PurchaseDate":"today-10m","HowIGotIt":"Bought used","GotAtEstablishmentID":"c1-est-records","Condition":"Good","Story":"The clerk threw in the inner sleeve."},
+    {"Key":"c1-b-ziggy2","Name":"Dad's Ziggy Stardust LP","Category":"Keepsake","HomeID":"home-maple","RoomID":"room-living","HowIGotIt":"Inherited","PurchaseDate":"2024-06","Condition":"Fair","IsHeirloom":true,"Story":"William bought it the summer it came out. His name is inside the sleeve."},
+    {"Key":"c1-b-gremlin45","Name":"Gremlins on the Wing 7-inch","Category":"Book or media","HomeID":"home-maple","RoomID":"room-living","PurchasePrice":10,"PurchaseDate":"today-75","HowIGotIt":"Show or convention","GotAtEventID":"c1-e-gremlins"},
+    {"Key":"c1-b-saga1","Name":"Saga #1, first printing, graded","Category":"Collectible","HomeID":"home-maple","RoomID":"room-office","PurchasePrice":65,"PurchaseDate":"today-16m","HowIGotIt":"Show or convention","GotAtEventID":"c1-e-con","Condition":"Like new"},
+    {"Key":"c1-b-usagi","Name":"Usagi Yojimbo books, eight of them","Category":"Book or media","HomeID":"home-maple","RoomID":"room-elliott","OwnerPersonID":"p-elliott","HowIGotIt":"Bought used","PurchasePrice":56,"PurchaseDate":"today-10m"},
+    {"Key":"c1-b-quarter","Name":"2003 Alabama quarter","Category":"Collectible","HomeID":"home-maple","RoomID":"room-elliott","OwnerPersonID":"p-elliott","HowIGotIt":"Found","PurchaseDate":"today-9m"},
+    {"Key":"c1-b-robot","Name":"Tin robot, wind-up","Category":"Collectible","HomeID":"home-maple","RoomID":"room-office","PurchasePrice":42,"PurchaseDate":"today-8m","HowIGotIt":"Estate or yard sale","Condition":"Fair","Story":"Walks in circles, like the one in the attic of every story."},
+    {"Key":"c1-b-guitar","Name":"Acoustic guitar","Category":"Instrument","HomeID":"home-maple","RoomID":"room-elliott","OwnerPersonID":"p-elliott","PurchasePrice":279,"PurchaseDate":"today-14m","HowIGotIt":"Bought new","GotAtEstablishmentID":"c1-est-music","SerialNumber":"NX-01701","EstimatedValue":220},
+    {"Key":"c1-b-theremin","Name":"Theremin","Category":"Instrument","HomeID":"home-maple","RoomID":"room-basement","HeldAs":"Rented or leased","LenderPersonID":"c1-p-odell","ReturnToOwnerDate":"today+3m","ReplacementCost":420},
+    {"Key":"c1-b-sewing","Name":"Sewing machine","Category":"Tools","HomeID":"home-maple","RoomID":"room-office","PurchasePrice":219,"PurchaseDate":"2019-11-29","HowIGotIt":"Bought new","ModelNumber":"LV-426","WarrantyEndDate":"2024-11-29"},
+    {"Key":"c1-b-needles","Name":"Circular needle set","Category":"Tools","HomeID":"home-maple","RoomID":"room-living","PurchasePrice":54,"PurchaseDate":"2021-02","HowIGotIt":"Bought new"},
+    {"Key":"c1-b-camera","Name":"Mirrorless camera","Category":"Electronics","HomeID":"home-maple","RoomID":"room-office","PurchasePrice":640,"PurchaseDate":"today-1y","HowIGotIt":"Bought used"},
+    {"Key":"c1-b-puzzle","Name":"Lighthouse jigsaw, 1,000 pieces","Category":"Toys and games","HomeID":"home-maple","RoomID":"room-basement","PurchasePrice":16.99,"PurchaseDate":"today-11m","HowIGotIt":"Bought new"},
+    {"Key":"c1-b-shawl","Name":"Tidal Halls shawl","Category":"Clothing","HomeID":"home-maple","RoomID":"room-living","HowIGotIt":"Made it","PurchaseDate":"today-2m","Material":"Wool"},
+    {"Key":"c1-b-sheetbook","Name":"Beginning Theremin, spiral book","Category":"Book or media","HomeID":"home-maple","RoomID":"room-basement","PurchasePrice":15,"PurchaseDate":"today-3m","HowIGotIt":"Bought new"},
+    {"Key":"c1-b-isodisc","Name":"Alien: Isolation game disc","Category":"Toys and games","HomeID":"home-maple","Status":"Sold","StatusDate":"today-12m","PurchasePrice":19.99,"PurchaseDate":"2020-10","HowIGotIt":"Bought used"},
+    {"Key":"c1-b-kite","Name":"Glow-in-the-dark box kite, boxed","Category":"Toys and games","HomeID":"home-maple","HowIGotIt":"Bought used","PurchasePrice":30,"PurchaseDate":"today-9m","Status":"Stored"}
+  ],
+  "WorkCopies": [
+    {"Key":"c1-cp-alien","WorkID":"w-alien","Format":"Blu-ray","BelongingID":"c1-b-alienset","RegionCode":"Region A","DigitalCodeStatus":"Expired","HowGot":"Bought","IsComplete":true},
+    {"Key":"c1-cp-aliens","WorkID":"w-aliens","Format":"Blu-ray","BelongingID":"c1-b-alienset","HowGot":"Bought","Notes":"Same case as Alien, so the price is counted once."},
+    {"Key":"c1-cp-hill","WorkID":"c1-w-hillhouse","Format":"Paperback","BelongingID":"c1-b-hill","MediaCondition":"Fair","HowGot":"Bought"},
+    {"Key":"c1-cp-hill-lost","WorkID":"c1-w-hillhouse","Format":"E-book","Form":"Digital","StoreOrganizationID":"org-serling","Status":"Access ended","StatusDate":"today-1y","HowGot":"Subscription claim"},
+    {"Key":"c1-cp-quiet","WorkID":"c1-w-quiet","Format":"Hardcover","BelongingID":"c1-b-quiet","BookEditionID":"c1-ed-quiet","IsSigned":true,"InscriptionText":"To Rowan, who gets off at the right stop.","HowGot":"Bought"},
+    {"Key":"c1-cp-wizard","WorkID":"w-earthsea","Format":"Paperback","BelongingID":"c1-b-earthsea","HowGot":"Gift","InscriptionText":"Happy twelfth birthday, Mom"},
+    {"Key":"c1-cp-atuan","WorkID":"c1-w-atuan","Format":"Paperback","BelongingID":"c1-b-earthsea","HowGot":"Gift"},
+    {"Key":"c1-cp-farthest","WorkID":"c1-w-farthest","Format":"Paperback","BelongingID":"c1-b-earthsea","HowGot":"Gift","MediaCondition":"Poor","MissingText":"Back cover"},
+    {"Key":"c1-cp-carcassonne","WorkID":"c1-w-carcassonne","Format":"Board or card game","BelongingID":"c1-b-carcassonne","IsComplete":false,"MissingText":"One red follower"},
+    {"Key":"c1-cp-pandemic","WorkID":"c1-w-pandemic","Format":"Board or card game","BelongingID":"c1-b-pandemic","IsComplete":true},
+    {"Key":"c1-cp-betrayal","WorkID":"c1-w-betrayal","Format":"Board or card game","BelongingID":"c1-b-betrayal","IsComplete":true},
+    {"Key":"c1-cp-ow","WorkID":"c1-w-outerwilds","Format":"Digital game","Form":"Digital","GamingPlatformID":"c1-gp-pc","StoreOrganizationID":"c1-org-steam","OnlineAccountID":"c1-acct-steam","GotDate":"today-1y","PricePaid":14.99,"HowGot":"Bought","IsInstalled":true,"ImportID":"c1-imp-steam"},
+    {"Key":"c1-cp-stardew","WorkID":"c1-w-stardew","Format":"Digital game","Form":"Digital","GamingPlatformID":"c1-gp-switch","StoreOrganizationID":"c1-org-nintendo","GotDate":"today-2y","PricePaid":14.99,"HowGot":"Bought","IsInstalled":true},
+    {"Key":"c1-cp-isolation","WorkID":"c1-w-isolation","Format":"Game disc","GamingPlatformID":"c1-gp-ps4","Status":"Sold","HowGot":"Bought","BelongingID":"c1-b-isodisc"},
+    {"Key":"c1-cp-hollow-r","WorkID":"c1-w-hollow","Format":"Digital game","Form":"Digital","GamingPlatformID":"c1-gp-switch","StoreOrganizationID":"c1-org-nintendo","GotDate":"today-100","PricePaid":15,"Status":"Returned","StatusDate":"today-70","Notes":"Bought on the wrong system. Refunded a month later."},
+    {"Key":"c1-cp-ow-kid","WorkID":"c1-w-hollow","Format":"Digital game","Form":"Digital","GamingPlatformID":"c1-gp-pc","StoreOrganizationID":"c1-org-steam","AccountPersonID":"p-ash","HowGot":"Other","Notes":"In Ash's account, shared with ours. If he stops sharing, it goes."},
+    {"Key":"c1-cp-ziggy","WorkID":"c1-w-ziggy","Format":"Vinyl LP","BelongingID":"c1-b-ziggy","MusicReleaseID":"c1-mr-ziggy-re","MediaCondition":"Very good plus","SleeveCondition":"Good","HowGot":"Bought"},
+    {"Key":"c1-cp-ziggy2","WorkID":"c1-w-ziggy","Format":"Vinyl LP","BelongingID":"c1-b-ziggy2","MusicReleaseID":"c1-mr-ziggy-us","MediaCondition":"Fair","SleeveCondition":"Good","HowGot":"Inherited","InscriptionText":"W. Castle, 1972"},
+    {"Key":"c1-cp-shiver","WorkID":"c1-w-shiver","Format":"Vinyl LP","Status":"Ordered","MusicReleaseID":"c1-mr-shiver","Notes":"Preordered at the show, ships in two weeks."},
+    {"Key":"c1-cp-saga1","WorkID":"c1-w-saga1","Format":"Comic issue","BelongingID":"c1-b-saga1","MediaCondition":"Near mint","HowGot":"Bought"},
+    {"Key":"c1-cp-usagi","WorkID":"c1-w-usagi","Format":"Trade paperback","BelongingID":"c1-b-usagi","AccountPersonID":"p-elliott","HowGot":"Bought"},
+    {"Key":"c1-cp-labdisc","WorkID":"c1-w-labyrinth","Format":"Digital video","Form":"Digital","StoreOrganizationID":"org-holodeck","GotDate":"today-2m","PricePaid":0,"HowGot":"Free giveaway","DigitalCodeStatus":"Unused","DigitalCodeEndsDate":"today+18","EditionText":"Code in a cereal box"}
+  ],
+  "BookEditions": [
+    {"Key":"c1-ed-picnic12","WorkID":"c1-w-picnic","Format":"Paperback","Edition":"New translation","PublisherOrganizationID":"c1-org-chicagoreview","PublicationDate":"2012","LanguageCode":"en","TranslatorPersonID":"c1-p-bormashenko","MyVerdict":"My pick","ExtrasText":"Foreword by Ursula K. Le Guin, afterword by Boris Strugatsky"},
+    {"Key":"c1-ed-picnic77","WorkID":"c1-w-picnic","Format":"Hardcover","Edition":"First English translation","PublicationDate":"1977","LanguageCode":"en","TranslatorPersonID":"c1-p-bouis","MyVerdict":"Fine"},
+    {"Key":"c1-ed-piranesi-h","WorkID":"c1-w-piranesi","Format":"Hardcover","PublisherOrganizationID":"c1-org-bloomsbury","PublicationDate":"2020-09-15","PageCount":272,"LanguageCode":"en"},
+    {"Key":"c1-ed-piranesi-a","WorkID":"c1-w-piranesi","Format":"Audiobook","PublicationDate":"2020-09-15","NarratorPersonID":"c1-p-ejiofor","LanguageCode":"en","MyVerdict":"My pick"},
+    {"Key":"c1-ed-quiet","WorkID":"c1-w-quiet","Format":"Hardcover","PublisherOrganizationID":"c1-org-cayugafan","PublicationDate":"2019-04-02","PageCount":312,"LanguageCode":"en","Edition":"First"},
+    {"Key":"c1-ed-quietpb","WorkID":"c1-w-quiet","Format":"Paperback","Edition":"Film cover","PublisherOrganizationID":"c1-org-cayugafan","PublicationDate":"today+9","PageCount":328,"MyVerdict":"Avoid","Notes":"The one with the actors on it."},
+    {"Key":"c1-ed-frank","WorkID":"c1-w-frankenstein","Format":"E-book","PublisherOrganizationID":"c1-org-gutenberg","ReadOnlineURL":"https://www.gutenberg.org","LanguageCode":"en"}
+  ],
+  "MusicReleases": [
+    {"Key":"c1-mr-ziggy-us","WorkID":"c1-w-ziggy","Format":"Vinyl LP","LabelOrganizationID":"c1-org-rca","CatalogNumber":"LSP-4702","ReleaseDate":"1972","CountryKey":"country:US","DiscCount":1,"SpeedRPM":"33","SoundType":"Stereo","IsReissue":false},
+    {"Key":"c1-mr-ziggy-re","WorkID":"c1-w-ziggy","Format":"Vinyl LP","LabelOrganizationID":"c1-org-rca","IsReissue":true,"DiscCount":1,"SpeedRPM":"33","Notes":"No date on the label. The clerk guessed late 1970s."},
+    {"Key":"c1-mr-shiver","WorkID":"c1-w-shiver","Format":"Vinyl LP","LabelOrganizationID":"c1-org-gremlins","CatalogNumber":"WING-020","ReleaseDate":"today+16","DiscCount":1,"SpeedRPM":"33","VinylColor":"Storm cloud gray","IsLimited":true},
+    {"Key":"c1-mr-gremlin45","WorkID":"c1-w-shiver","Format":"7-inch Single","LabelOrganizationID":"c1-org-gremlins","CatalogNumber":"WING-019","ReleaseDate":"today-80","SpeedRPM":"45","DiscCount":1}
+  ],
+  "LibraryCards": [
+    {"Key":"c1-lc-rowan","Name":"Serling, mine","LibraryOrganizationID":"org-serling","EstablishmentID":"est-library","PersonID":"p-rowan","CardLastFour":"1959","ExpiresDate":"today+25","CatalogURL":"https://library.example.org/catalog","Lends":"Books, e-books, films, games, tools, museum passes","MaxHolds":25,"FinesOwed":0,"FinesAsOfDate":"today-5"},
+    {"Key":"c1-lc-newt","Name":"Serling, Newt's","LibraryOrganizationID":"org-serling","EstablishmentID":"est-library","PersonID":"p-newt","CardLastFour":"0426","ExpiresDate":"today+8m","MaxHolds":10},
+    {"Key":"c1-lc-mom","Name":"Mentor Lagoons, Mom's","LibraryOrganizationID":"c1-org-mentorlib","PersonID":"p-agatha","CardLastFour":"1952","ExpiresDate":"today+14m","FinesOwed":3.5,"FinesAsOfDate":"today-12","Notes":"I renew hers online for her."}
+  ],
+  "LibraryLoans": [
+    {"Key":"c1-ll-piranesi1","Title":"Piranesi","Status":"Returned","LibraryCardID":"c1-lc-rowan","Format":"E-book","WorkID":"c1-w-piranesi","BorrowedDate":"today-8m","DueDate":"today-7m","ReturnedDate":"today-7m","SomeoneWaiting":true},
+    {"Key":"c1-ll-piranesi2","Title":"Piranesi","Status":"Checked out","LibraryCardID":"c1-lc-rowan","Format":"Audiobook","WorkID":"c1-w-piranesi","BookEditionID":"c1-ed-piranesi-a","HoldDate":"today-60","BorrowedDate":"today-16","DueDate":"today+5","SomeoneWaiting":true,"Renewals":0},
+    {"Key":"c1-ll-lefthand","Title":"The Left Hand of Darkness","Status":"Ready for pickup","LibraryCardID":"c1-lc-rowan","WorkID":"c1-w-lefthand","HoldDate":"today-12","PickupByDate":"today+3","PickupEstablishmentID":"est-library","CopiesCount":4},
+    {"Key":"c1-ll-labyrinth","Title":"Labyrinth","Status":"On its way","LibraryCardID":"c1-lc-rowan","Format":"Movie","WorkID":"c1-w-labyrinth","HoldDate":"today-15","HoldPosition":1,"HoldPositionDate":"today-1","FromLibraryText":"Mentor Lagoons Public Library"},
+    {"Key":"c1-ll-wrinkle","Title":"A Wrinkle in Time","Status":"Checked out","LibraryCardID":"c1-lc-newt","WorkID":"c1-w-wrinkle","PersonID":"p-newt","BorrowedDate":"today-25","DueDate":"today+2","Renewals":1,"MaxRenewals":2},
+    {"Key":"c1-ll-pictures","Title":"Picture books, a stack","Status":"Checked out","LibraryCardID":"c1-lc-newt","PersonID":"p-newt","ItemCount":9,"BorrowedDate":"today-10","DueDate":"today+11"},
+    {"Key":"c1-ll-jigsaw","Title":"Jigsaw, power tool","Status":"Returned","LibraryCardID":"c1-lc-rowan","Format":"Tool","BorrowedDate":"today-7m","DueDate":"today-190","ReturnedDate":"today-185","ProjectID":"c1-prj-shelf","FeeCharged":5,"FeeStatus":"Waived","Notes":"Five days late. They let it go."},
+    {"Key":"c1-ll-lostcarrie","Title":"The book that turned up under the car seat","Status":"Lost","LibraryCardID":"c1-lc-rowan","BorrowedDate":"today-9m","DueDate":"today-8m","FeeCharged":24.95,"FeePaidDate":"today-6m","FeeStatus":"Refunded","Notes":"Paid for it, then found it. The library gave the money back."},
+    {"Key":"c1-ll-mommystery","Title":"Large print mysteries, three","Status":"Checked out","LibraryCardID":"c1-lc-mom","PersonID":"p-agatha","ItemCount":3,"BorrowedDate":"today-24","DueDate":"today-3","Notes":"Overdue. In the tote by her door."},
+    {"Key":"c1-ll-dune","Title":"The museum pass","Status":"Hold paused","LibraryCardID":"c1-lc-rowan","Format":"Museum pass","HoldDate":"today-20","HoldPauseUntilDate":"today+30","HoldPosition":6,"HoldPositionDate":"today-5","CopiesCount":2},
+    {"Key":"c1-ll-scope","Title":"Telescope","Status":"On hold","LibraryCardID":"c1-lc-rowan","Format":"Other","PersonID":"p-elliott","HoldDate":"today-30","HoldPosition":3,"HoldPositionDate":"today-2","EstimatedReadyDate":"today+35"}
+  ],
+  "BelongingLoans": [
+    {"Key":"c1-bl-carcassonne","BelongingID":"c1-b-carcassonne","WorkID":"c1-w-carcassonne","Direction":"I lent it","PersonID":"p-sam","LentDate":"today-50","DueBackDate":"today-6","LastAskedDate":"today-3","Status":"Out","ConditionOut":"Good, one red follower short"},
+    {"Key":"c1-bl-picnic","WorkID":"c1-w-picnic","ItemText":"Roadside Picnic, paperback","Direction":"I borrowed it","PersonID":"p-gart","LentDate":"today-100","ReturnedDate":"today-60","Status":"Returned"},
+    {"Key":"c1-bl-pandemic","BelongingID":"c1-b-pandemic","WorkID":"c1-w-pandemic","Direction":"I lent it","PersonID":"p-ash","LentDate":"today-5m","ReturnedDate":"today-4m","Status":"Returned","MissingBack":"Two yellow cubes, later found in his truck"}
+  ],
+  "Playlists": [
+    {"Key":"c1-pl-roadsong","Name":"Night drive past the last stop","PlaylistKind":"Playlist","Description":"For Ecto, after ten."},
+    {"Key":"c1-pl-gremlins","Name":"Gremlins at The Bronze","PlaylistKind":"Setlist","EventID":"c1-e-gremlins2"},
+    {"Key":"c1-pl-spooky","Name":"Spooky season, clean","PlaylistKind":"Mix","ForPersonID":"p-newt","IsCleanOnly":true,"AgeGroup":"Kids"},
+    {"Key":"c1-pl-practice","Name":"Elliott's practice order","PlaylistKind":"Practice","ForPersonID":"p-elliott"},
+    {"Key":"c1-pl-imported","Name":"Old favorites (from my old service)","PlaylistKind":"Playlist","ImportID":"c1-imp-playlist"}
+  ],
+  "PlaylistItems": [
+    {"Key":"c1-pi-tems-1","PlaylistID":"c1-pl-roadsong","SortOrder":1,"TitleText":"Starman","ArtistText":"David Bowie","WorkID":"c1-w-starman","AlbumText":"The Rise and Fall of Ziggy Stardust and the Spiders from Mars"},
+    {"Key":"c1-pi-tems-2","PlaylistID":"c1-pl-roadsong","SortOrder":2,"TitleText":"Werewolves of London","ArtistText":"Warren Zevon","WorkID":"c1-w-werewolves"},
+    {"Key":"c1-pi-tems-3","PlaylistID":"c1-pl-roadsong","SortOrder":3,"TitleText":"Five Years","ArtistText":"David Bowie","WorkID":"c1-w-fiveyears"},
+    {"Key":"c1-pi-tems-4","PlaylistID":"c1-pl-gremlins","SortOrder":1,"TitleText":"Something on the Wing","ArtistText":"The Gremlins on the Wing"},
+    {"Key":"c1-pi-tems-5","PlaylistID":"c1-pl-gremlins","SortOrder":2,"TitleText":"Seat 7A","ArtistText":"The Gremlins on the Wing","Note":"Never heard live"},
+    {"Key":"c1-pi-tems-6","PlaylistID":"c1-pl-gremlins","SortOrder":3,"TitleText":"Do Not Open the Curtain","ArtistText":"The Gremlins on the Wing"},
+    {"Key":"c1-pi-tems-7","PlaylistID":"c1-pl-spooky","SortOrder":1,"TitleText":"Monster Mash","ArtistText":"Bobby \"Boris\" Pickett"},
+    {"Key":"c1-pi-tems-8","PlaylistID":"c1-pl-spooky","SortOrder":2,"TitleText":"Werewolves of London","ArtistText":"Warren Zevon","Note":"Maybe not. Check the words."},
+    {"Key":"c1-pi-tems-9","PlaylistID":"c1-pl-practice","SortOrder":1,"TitleText":"Starman","ArtistText":"David Bowie","WorkID":"c1-w-starman"},
+    {"Key":"c1-pi-tems-10","PlaylistID":"c1-pl-imported","SortOrder":1,"TitleText":"Strman (2012 Remstr)","ArtistText":"D. Bowie","Note":"As the old service spelled it. Not matched yet."}
+  ],
+  "PeopleGroups": [
+    {"Key":"c1-gr-books","Name":"The Obsolete Readers","GroupType":"Book club","UsualDayText":"First Tuesday","UsualTime":"19:00","MeetsWhere":"Homes in turn","WhatToBring":"The book, or a good excuse"},
+    {"Key":"c1-gr-games","Name":"Maple Street Game Night","GroupType":"Game group","UsualDayText":"Every other Friday","UsualTime":"19:30","UsualEstablishmentID":"c1-est-gamecafe","MeetsWhere":"Varies"},
+    {"Key":"c1-gr-couple","Name":"Rowan and Morgan","GroupType":"Couple"},
+    {"Key":"c1-gr-family","Name":"Castle movie night","GroupType":"Watch group","UsualDayText":"Saturday","MeetsWhere":"A set place"},
+    {"Key":"c1-gr-oldband","Name":"Cassette Futurists","GroupType":"Band","MyStatus":"Left","JoinedDate":"2003","LeftDate":"2006","IsActive":false,"Notes":"Two gigs. One was a birthday."}
+  ],
+  "PeopleGroupMembers": [
+    {"Key":"c1-pgm-bers-1","PeopleGroupID":"c1-gr-books","PersonID":"p-rowan","HostOrder":1,"Role":"Member"},
+    {"Key":"c1-pgm-bers-2","PeopleGroupID":"c1-gr-books","PersonID":"p-bemis","HostOrder":2,"Role":"Organizer"},
+    {"Key":"c1-pgm-bers-3","PeopleGroupID":"c1-gr-books","PersonID":"p-tina","HostOrder":3,"Role":"Member"},
+    {"Key":"c1-pgm-bers-4","PeopleGroupID":"c1-gr-books","PersonID":"p-gart","HostOrder":4,"Role":"Member"},
+    {"Key":"c1-pgm-bers-5","PeopleGroupID":"c1-gr-books","PersonID":"p-ripley","HostOrder":5,"Role":"Member","LeftDate":"today-3m"},
+    {"Key":"c1-pgm-bers-6","PeopleGroupID":"c1-gr-games","PersonID":"p-rowan","HostOrder":1,"Role":"Member"},
+    {"Key":"c1-pgm-bers-7","PeopleGroupID":"c1-gr-games","PersonID":"p-ash","HostOrder":2,"Role":"Member"},
+    {"Key":"c1-pgm-bers-8","PeopleGroupID":"c1-gr-games","PersonID":"p-ripley","HostOrder":3,"Role":"Member"},
+    {"Key":"c1-pgm-bers-9","PeopleGroupID":"c1-gr-games","PersonID":"p-sam","HostOrder":4,"Role":"Member"},
+    {"Key":"c1-pgm-bers-10","PeopleGroupID":"c1-gr-games","PersonID":"p-morgan","HostOrder":5,"Role":"Member"},
+    {"Key":"c1-pgm-bers-11","PeopleGroupID":"c1-gr-couple","PersonID":"p-rowan","Role":"Member"},
+    {"Key":"c1-pgm-bers-12","PeopleGroupID":"c1-gr-couple","PersonID":"p-morgan","Role":"Member"},
+    {"Key":"c1-pgm-bers-13","PeopleGroupID":"c1-gr-family","PersonID":"p-rowan","Role":"Member"},
+    {"Key":"c1-pgm-bers-14","PeopleGroupID":"c1-gr-family","PersonID":"p-morgan","Role":"Member"},
+    {"Key":"c1-pgm-bers-15","PeopleGroupID":"c1-gr-family","PersonID":"p-elliott","Role":"Member"},
+    {"Key":"c1-pgm-bers-16","PeopleGroupID":"c1-gr-family","PersonID":"p-newt","Role":"Member"}
+  ],
+  "GroupMeetings": [
+    {"Key":"c1-gm-picnic","PeopleGroupID":"c1-gr-books","MeetingAt":"today-66 19:00","Status":"Held","WorkID":"c1-w-picnic","HostPersonID":"p-gart","DueThroughText":"The whole book","OutcomeText":"Split on the ending. Bemis read it twice. Next: Le Guin.","NotesByPersonID":"p-tina"},
+    {"Key":"c1-gm-moved","PeopleGroupID":"c1-gr-books","MeetingAt":"today-10 19:00","Status":"Moved","WorkID":"c1-w-lefthand","HostPersonID":"p-tina","OutcomeText":"Tina had the flu. Moved to the next open Tuesday."},
+    {"Key":"c1-gm-left","PeopleGroupID":"c1-gr-books","MeetingAt":"today+13 19:00","Status":"Planned","WorkID":"c1-w-lefthand","HostPersonID":"p-tina","SnackPersonID":"p-rowan","DueThroughText":"Chapters 1 to 10","DueThroughValue":10,"DueThroughUnit":"Chapter","CalendarEventID":"c1-ev-bookclub","AgendaText":"Vote on the spring list"},
+    {"Key":"c1-gm-quiet","PeopleGroupID":"c1-gr-books","MeetingAt":"today+41 19:00","Status":"Planned","WorkID":"c1-w-quiet","HostPersonID":"p-rowan","DueThroughText":"All of it, then the film"},
+    {"Key":"c1-gm-games","PeopleGroupID":"c1-gr-games","MeetingAt":"today+4 19:30","Status":"Planned","WorkID":"c1-w-betrayal","HostPersonID":"p-rowan","EventID":"c1-e-gamenight","SnackPersonID":"p-ash"},
+    {"Key":"c1-gm-snow","PeopleGroupID":"c1-gr-games","MeetingAt":"today-24 19:30","Status":"Canceled","HostPersonID":"p-ripley","OutcomeText":"Two feet of snow."}
+  ],
+  "GroupPolls": [
+    {"Key":"c1-poll-books","Question":"What do we read in spring?","PollType":"Choice","PickKind":"Read","PeopleGroupID":"c1-gr-books","GroupMeetingID":"c1-gm-left","Status":"Open","AllowsMany":true,"ClosesAt":"today+12 20:00"},
+    {"Key":"c1-poll-film","Question":"Family film this Saturday?","PollType":"Choice","PickKind":"Watch","PeopleGroupID":"c1-gr-family","PeopleCount":4,"MaxMinutes":120,"MaxAgeRating":"PG","Mood":"Adventurous","Status":"Decided"}
+  ],
+  "GroupPollOptions": [
+    {"Key":"c1-po-hill","GroupPollID":"c1-poll-books","WorkID":"c1-w-hillhouse","Label":"The Haunting of Hill House","SuggestedByPersonID":"p-tina","IsChosen":false},
+    {"Key":"c1-po-piranesi","GroupPollID":"c1-poll-books","WorkID":"c1-w-piranesi","Label":"Piranesi","SuggestedByPersonID":"p-rowan","ReasonText":"Two of us are already reading it.","IsChosen":false},
+    {"Key":"c1-po-frank","GroupPollID":"c1-poll-books","WorkID":"c1-w-frankenstein","Label":"Frankenstein","SuggestedByPersonID":"p-bemis","ReasonText":"Free for everyone.","IsChosen":false},
+    {"Key":"c1-po-lab","GroupPollID":"c1-poll-film","WorkID":"c1-w-labyrinth","Label":"Labyrinth","SuggestedByPersonID":"p-newt","ReasonText":"Fits 101 minutes and the youngest viewer.","IsChosen":true},
+    {"Key":"c1-po-day","GroupPollID":"c1-poll-film","WorkID":"c1-w-dayearth","Label":"The Day the Earth Stood Still","SuggestedByPersonID":"p-morgan","ReasonText":"92 minutes, not seen yet.","IsChosen":false}
+  ],
+  "GroupPollVotes": [
+    {"Key":"c1-gpv-otes-1","GroupPollOptionID":"c1-po-hill","PersonID":"p-tina","Answer":"Yes","RankNumber":1,"IsVeto":false},
+    {"Key":"c1-gpv-otes-2","GroupPollOptionID":"c1-po-hill","PersonID":"p-gart","Answer":"No","IsVeto":true},
+    {"Key":"c1-gpv-otes-3","GroupPollOptionID":"c1-po-piranesi","PersonID":"p-rowan","Answer":"Yes","RankNumber":1,"IsVeto":false},
+    {"Key":"c1-gpv-otes-4","GroupPollOptionID":"c1-po-piranesi","PersonID":"p-tina","Answer":"If needed","RankNumber":2,"IsVeto":false},
+    {"Key":"c1-gpv-otes-5","GroupPollOptionID":"c1-po-frank","PersonID":"p-bemis","Answer":"Yes","RankNumber":1,"IsVeto":false},
+    {"Key":"c1-gpv-otes-6","GroupPollOptionID":"c1-po-lab","PersonID":"p-newt","Answer":"Yes","RankNumber":1,"IsVeto":false},
+    {"Key":"c1-gpv-otes-7","GroupPollOptionID":"c1-po-lab","PersonID":"p-elliott","Answer":"If needed","RankNumber":2,"IsVeto":false},
+    {"Key":"c1-gpv-otes-8","GroupPollOptionID":"c1-po-day","PersonID":"p-elliott","Answer":"Yes","RankNumber":1,"IsVeto":false},
+    {"Key":"c1-gpv-otes-9","GroupPollOptionID":"c1-po-day","PersonID":"p-newt","Answer":"No","IsVeto":false}
+  ],
+  "Events": [
+    {"Key":"c1-e-gremlins","EventType":"Concert","Name":"The Gremlins on the Wing","StartTime":"today-75 20:00","EstablishmentID":"est-bronze","Status":"Completed","CostText":"$24"},
+    {"Key":"c1-e-gremlins2","EventType":"Concert","Name":"The Gremlins on the Wing, album release show","StartTime":"today+17 20:00","EstablishmentID":"est-bronze","DoorsAt":"today+17 19:00","AgeLimitText":"All ages with a grown-up"},
+    {"Key":"c1-e-con","EventType":"Convention","Name":"Lake County Comic and Game Con","StartTime":"today-480 10:00","EstablishmentID":"c1-est-expo","Status":"Completed"},
+    {"Key":"c1-e-drivein","EventType":"Film screening","Name":"Creature double feature at the drive-in","StartTime":"today-60 19:30","Status":"Completed","PlaceName":"Moonbase Drive-in"},
+    {"Key":"c1-e-fair","EventType":"Fair","Name":"Willoughby Winter Craft Fair","StartTime":"today-18 09:00","EstablishmentID":"c1-est-expo","Status":"Completed"},
+    {"Key":"c1-e-gamenight","EventType":"Game night","Name":"Game night at our place","StartTime":"today+4 19:30"},
+    {"Key":"c1-e-festival","EventType":"Festival","Name":"Erie Shore Weekend","StartTime":"today+200 12:00","EndTime":"today+202 23:00","PlaceName":"Lakefront park"},
+    {"Key":"c1-e-openmic","EventType":"Open mic","Name":"Open mic at the Busy Bee","StartTime":"today-12 19:00","EstablishmentID":"est-diner","Status":"Completed","IsFree":true},
+    {"Key":"c1-e-recital","EventType":"Concert","Name":"Miss Odell's student recital","StartTime":"today+46 15:00","EstablishmentID":"c1-est-music","IsFree":true},
+    {"Key":"c1-e-cart","EventType":"Tournament","Name":"Maple Street Cribbage Cup","StartTime":"today+9 13:00","EstablishmentID":"c1-est-gamecafe"},
+    {"Key":"c1-e-bookworm","EventType":"Award ceremony","Name":"The Bookworm Prizes, staff party","StartTime":"today+30 18:00","EstablishmentID":"est-library"},
+    {"Key":"c1-e-oldshow","EventType":"Concert","Name":"Cassette Futurists, last show ever","EventDate":"2006","Status":"Completed","PlaceName":"A basement in Mentor"}
+  ],
+  "EventParticipants": [
+    {"Key":"c1-ep-ants-1","EventID":"c1-e-gremlins","OrganizationID":"c1-org-gremlins","Role":"Headliner","SortOrder":2,"WasSeen":true},
+    {"Key":"c1-ep-ants-2","EventID":"c1-e-gremlins","OrganizationID":"c1-org-gateway","Role":"Opening act","SortOrder":1,"WasSeen":true,"IsWorthFollowing":true},
+    {"Key":"c1-ep-ants-3","EventID":"c1-e-festival","OrganizationID":"c1-org-gremlins","Role":"Performer","StageText":"Lake stage","SetStartAt":"today+201 20:00","SetEndAt":"today+201 21:15","MyPick":"Must see"},
+    {"Key":"c1-ep-ants-4","EventID":"c1-e-festival","OrganizationID":"c1-org-gateway","Role":"Performer","StageText":"Hill stage","SetStartAt":"today+201 20:45","SetEndAt":"today+201 21:45","MyPick":"Must see"}
+  ],
+  "PersonEvents": [
+    {"Key":"c1-pe-ents-1","EventID":"c1-e-gremlins","Status":"Went","TicketPrice":24,"TicketCount":2,"FeesTotal":9.8,"TotalPaid":57.8,"PurchaseDate":"today-110","Seats":"Standing","HighlightText":"They opened the shade during Seat 7A."},
+    {"Key":"c1-pe-ents-2","EventID":"c1-e-gremlins2","Status":"Going","TicketPrice":26,"TicketCount":2,"FeesTotal":10.4,"TotalPaid":62.4,"PurchaseDate":"today-8"},
+    {"Key":"c1-pe-ents-3","EventID":"c1-e-festival","Status":"Interested","BuyByDate":"today+45"},
+    {"Key":"c1-pe-ents-4","EventID":"c1-e-drivein","Status":"Went","TicketPrice":12,"TicketCount":2,"TotalPaid":24}
+  ],
+  "EventSetlistItems": [
+    {"Key":"c1-esi-tems-1","EventID":"c1-e-gremlins","Position":1,"TitleText":"Cleared for Takeoff","PerformerOrganizationID":"c1-org-gremlins"},
+    {"Key":"c1-esi-tems-2","EventID":"c1-e-gremlins","Position":2,"TitleText":"Seat 7A","PerformerOrganizationID":"c1-org-gremlins","WasHighlight":true},
+    {"Key":"c1-esi-tems-3","EventID":"c1-e-gremlins","Position":3,"TitleText":"Werewolves of London","WorkID":"c1-w-werewolves","PerformerOrganizationID":"c1-org-gremlins","IsCover":true},
+    {"Key":"c1-esi-tems-4","EventID":"c1-e-gremlins","Position":4,"TitleText":"Do Not Open the Curtain","PerformerOrganizationID":"c1-org-gremlins","IsDebut":true},
+    {"Key":"c1-esi-tems-5","EventID":"c1-e-gremlins","Position":5,"TitleText":"Something on the Wing","PerformerOrganizationID":"c1-org-gremlins","IsEncore":true,"Note":"With the opener on second guitar."},
+    {"Key":"c1-esi-tems-6","EventID":"c1-e-oldshow","TitleText":"Submitted for Your Approval","WorkID":"c1-w-mysong","WasHighlight":true}
+  ],
+  "EventSpots": [
+    {"Key":"c1-es-pots-1","EventID":"c1-e-festival","SpotType":"Meeting point","Name":"Under the big anchor","WhereText":"By the main gate, left side","MeetAtTime":"On the hour"},
+    {"Key":"c1-es-pots-2","EventID":"c1-e-festival","SpotType":"Water","Name":"Refill station","WhereText":"Behind the lake stage"},
+    {"Key":"c1-es-pots-3","EventID":"c1-e-festival","SpotType":"First aid","Name":"Blue tent","WhereText":"Between the two stages"},
+    {"Key":"c1-es-pots-4","EventID":"c1-e-festival","SpotType":"Parking","Name":"Lot C, row 12","WhereText":"Near the light pole with the owl sticker"}
+  ],
+  "SoundExposures": [
+    {"Key":"c1-se-ures-1","HeardDate":"today-75","EventID":"c1-e-gremlins","EstablishmentID":"est-bronze","LoudestDecibels":106,"Minutes":110,"WoreProtection":"Part of the time","RingingAfter":"Next day","Notes":"Took the plugs out for the encore. Regretted it."},
+    {"Key":"c1-se-ures-2","HeardDate":"today-190","SourceText":"Borrowed power jigsaw","LoudestDecibels":95,"Minutes":35,"WoreProtection":"Yes","RingingAfter":"None"},
+    {"Key":"c1-se-ures-3","HeardDate":"today-20","PersonID":"p-elliott","SourceText":"Headphones on the bus","WoreProtection":"No","RingingAfter":"A few hours"}
+  ],
+  "GamingPlatforms": [
+    {"Key":"c1-gp-switch","Name":"Nintendo Switch","PlatformType":"Hybrid","OrganizationID":"c1-org-nintendo","ReleaseDate":"2017-03-03"},
+    {"Key":"c1-gp-ps4","Name":"PlayStation 4","PlatformType":"Console","ReleaseDate":"2013-11-15","Generation":8},
+    {"Key":"c1-gp-pc","Name":"PC","PlatformType":"PC"},
+    {"Key":"c1-gp-deck","Name":"Steam Deck","PlatformType":"Handheld","OrganizationID":"c1-org-valve","ReleaseDate":"2022-02-28"},
+    {"Key":"c1-gp-nes","Name":"Nintendo Entertainment System","PlatformType":"Console","OrganizationID":"c1-org-nintendo","Generation":3}
+  ],
+  "WorkPlatforms": [
+    {"Key":"c1-wp-orms-1","WorkID":"c1-w-outerwilds","GamingPlatformID":"c1-gp-pc"},
+    {"Key":"c1-wp-orms-2","WorkID":"c1-w-outerwilds","GamingPlatformID":"c1-gp-ps4","PerformanceNote":"Runs best here on our old machine."},
+    {"Key":"c1-wp-orms-3","WorkID":"c1-w-outerwilds","GamingPlatformID":"c1-gp-switch"},
+    {"Key":"c1-wp-orms-4","WorkID":"c1-w-stardew","GamingPlatformID":"c1-gp-pc"},
+    {"Key":"c1-wp-orms-5","WorkID":"c1-w-stardew","GamingPlatformID":"c1-gp-switch"},
+    {"Key":"c1-wp-orms-6","WorkID":"c1-w-stardew","GamingPlatformID":"c1-gp-ps4"},
+    {"Key":"c1-wp-orms-7","WorkID":"c1-w-hollow","GamingPlatformID":"c1-gp-pc"},
+    {"Key":"c1-wp-orms-8","WorkID":"c1-w-hollow","GamingPlatformID":"c1-gp-switch"},
+    {"Key":"c1-wp-orms-9","WorkID":"c1-w-hollow","GamingPlatformID":"c1-gp-ps4"},
+    {"Key":"c1-wp-orms-10","WorkID":"c1-w-isolation","GamingPlatformID":"c1-gp-pc"},
+    {"Key":"c1-wp-orms-11","WorkID":"c1-w-isolation","GamingPlatformID":"c1-gp-ps4"},
+    {"Key":"c1-wp-orms-12","WorkID":"c1-w-isolation","GamingPlatformID":"c1-gp-switch"},
+    {"Key":"c1-wp-orms-13","WorkID":"c1-w-laststop","GamingPlatformID":"c1-gp-pc"},
+    {"Key":"c1-wp-orms-14","WorkID":"c1-w-laststop","GamingPlatformID":"c1-gp-deck"}
+  ],
+  "VideoGameDetails": [
+    {"Key":"c1-vgd-ails-1","WorkID":"c1-w-outerwilds","ESRBRating":"E10+","HasSinglePlayer":true,"HasMultiplayer":false,"HasOnlinePlay":false,"HasInGamePurchases":false,"MainHours":16,"EverythingHours":28,"HoursSource":"Rough guess from player reviews","SessionMinutes":25,"CanPauseAnytime":true},
+    {"Key":"c1-vgd-ails-2","WorkID":"c1-w-stardew","ESRBRating":"E10+","HasSinglePlayer":true,"HasMultiplayer":true,"HasCoop":true,"HasInGamePurchases":false,"SessionMinutes":20,"HasCrossPlay":false},
+    {"Key":"c1-vgd-ails-3","WorkID":"c1-w-isolation","ESRBRating":"M","HasSinglePlayer":true,"HasInGamePurchases":false},
+    {"Key":"c1-vgd-ails-4","WorkID":"c1-w-hollow","ESRBRating":"E10+","HasSinglePlayer":true,"HasInGamePurchases":false},
+    {"Key":"c1-vgd-ails-5","WorkID":"c1-w-laststop","ESRBRating":"RP","HasSinglePlayer":true,"SessionMinutes":30}
+  ],
+  "TabletopGameDetails": [
+    {"Key":"c1-tgd-ails-1","WorkID":"c1-w-carcassonne","GameType":"Tile","MinPlayers":2,"MaxPlayers":5,"MinPlayMinutes":30,"MaxPlayMinutes":45,"MinAge":7,"ScoringType":"Highest wins","SpaceNeeded":"Small table","LanguageNeeded":"None","SetupMinutes":2,"BestPlayers":2},
+    {"Key":"c1-tgd-ails-2","WorkID":"c1-w-pandemic","GameType":"Board","MinPlayers":2,"MaxPlayers":4,"MaxPlayMinutes":45,"MinAge":8,"ScoringType":"Together against the game","SetupMinutes":8,"LanguageNeeded":"Some"},
+    {"Key":"c1-tgd-ails-3","WorkID":"c1-w-betrayal","GameType":"Board","MinPlayers":3,"MaxPlayers":6,"MaxPlayMinutes":60,"MinAge":12,"ScoringType":"Teams","SetupMinutes":10,"LanguageNeeded":"A lot","SpaceNeeded":"Big table"},
+    {"Key":"c1-tgd-ails-4","WorkID":"c1-w-dnd","GameType":"Role-playing","MinPlayers":2,"ScoringType":"No score","LanguageNeeded":"A lot"},
+    {"Key":"c1-tgd-ails-5","WorkID":"c1-w-cribbage","GameType":"Card","MinPlayers":2,"MaxPlayers":4,"MaxPlayMinutes":30,"ScoringType":"Highest wins","PlaysWithStandardDeck":true,"SetupMinutes":1}
+  ],
+  "GamePlays": [
+    {"Key":"c1-play-carc1","WorkID":"c1-w-carcassonne","PlayedDate":"today-52","Minutes":40,"Result":"Winner","PlaceText":"Home","WorkCopyID":"c1-cp-carcassonne","Rating":8},
+    {"Key":"c1-play-pan1","WorkID":"c1-w-pandemic","PlayedDate":"today-38","Minutes":55,"Result":"Lost together","DifficultyText":"Five epidemics","PeopleGroupID":"c1-gr-games","PlaceText":"Ash's kitchen","RecapText":"One turn short. Every time."},
+    {"Key":"c1-play-betr1","WorkID":"c1-w-betrayal","PlayedDate":"today-66","Minutes":85,"Result":"Winner","PeopleGroupID":"c1-gr-games","Rating":9,"RecapText":"Sam was the traitor. Nobody was surprised but Sam."},
+    {"Key":"c1-play-crib","WorkID":"c1-w-cribbage","PlayedDate":"today-15","Minutes":60,"PlayCount":3,"PlaceText":"Mom's house","Result":"Just played","Notes":"Three quick ones with Mom. No scores kept."},
+    {"Key":"c1-play-learn","WorkID":"c1-w-betrayal","PlayedDate":"today-11m","Minutes":100,"CountsForStats":false,"Result":"Not finished","Notes":"Learning game with the used copy."},
+    {"Key":"c1-play-ow1","WorkID":"c1-w-outerwilds","PlayedDate":"today-14","Minutes":75,"GamingPlatformID":"c1-gp-pc","WorkCopyID":"c1-cp-ow","GameSaveID":"c1-gs-ow","Result":"Just played"},
+    {"Key":"c1-play-ow2","WorkID":"c1-w-outerwilds","PlayedDate":"today-2","StartedAt":"today-2 20:15","EndedAt":"today-2 21:10","Minutes":55,"GamingPlatformID":"c1-gp-pc","GameSaveID":"c1-gs-ow","Result":"Just played","Rating":10},
+    {"Key":"c1-play-dnd7","WorkID":"c1-w-dnd","PlayedDate":"today-31","Minutes":190,"GameCampaignID":"c1-cam-mist","SessionNumber":7,"RecapText":"Crossed the frozen river. The lighthouse keeper is lying about the bell."},
+    {"Key":"c1-play-dnd8","WorkID":"c1-w-dnd","PlayedDate":"today-3","Minutes":210,"GameCampaignID":"c1-cam-mist","SessionNumber":8,"RecapText":"The bell rang once. We are all six inches shorter."},
+    {"Key":"c1-play-carcsolo","WorkID":"c1-w-carcassonne","PlayedDate":"2017","Notes":"First game ever. Only the year is known.","Result":"Winner"}
+  ],
+  "GamePlayPlayers": [
+    {"Key":"c1-gpp-c1","GamePlayID":"c1-play-carc1","PersonID":"p-rowan","Score":88,"PlaceNumber":2,"RoleText":"Blue","TurnOrder":1},
+    {"Key":"c1-gpp-c2","GamePlayID":"c1-play-carc1","PersonID":"p-morgan","Score":101,"PlaceNumber":1,"IsWinner":true,"RoleText":"Green","TurnOrder":2},
+    {"Key":"c1-gpp-c3","GamePlayID":"c1-play-carc1","PersonID":"p-elliott","Score":88,"PlaceNumber":2,"RoleText":"Yellow","TurnOrder":3},
+    {"Key":"c1-gpp-p1","GamePlayID":"c1-play-pan1","PersonID":"p-rowan","RoleText":"Medic"},
+    {"Key":"c1-gpp-p2","GamePlayID":"c1-play-pan1","PersonID":"p-ash","RoleText":"Dispatcher"},
+    {"Key":"c1-gpp-p3","GamePlayID":"c1-play-pan1","PersonID":"p-ripley","RoleText":"Quarantine Specialist"},
+    {"Key":"c1-gpp-p4","GamePlayID":"c1-play-pan1","PlayerName":"Ash's cousin","IsNewToGame":true,"RoleText":"Scientist"},
+    {"Key":"c1-gpp-b1","GamePlayID":"c1-play-betr1","PersonID":"p-rowan","TeamName":"The survivors","IsWinner":true},
+    {"Key":"c1-gpp-b2","GamePlayID":"c1-play-betr1","PersonID":"p-ripley","TeamName":"The survivors","IsWinner":true},
+    {"Key":"c1-gpp-b3","GamePlayID":"c1-play-betr1","PersonID":"p-sam","TeamName":"The traitor"},
+    {"Key":"c1-gpp-d1","GamePlayID":"c1-play-dnd8","PersonID":"p-rowan","RoleText":"Wren, ranger"},
+    {"Key":"c1-gpp-d2","GamePlayID":"c1-play-dnd8","PersonID":"p-tina","RoleText":"Game master"},
+    {"Key":"c1-gpp-s1","GamePlayID":"c1-play-carcsolo","PersonID":"p-rowan"},
+    {"Key":"c1-gpp-s2","GamePlayID":"c1-play-carcsolo","PersonID":"p-morgan","IsWinner":true}
+  ],
+  "GameScores": [
+    {"Key":"c1-gs-ores-1","GamePlayPlayerID":"c1-gpp-c1","RoundNumber":1,"Points":34},
+    {"Key":"c1-gs-ores-2","GamePlayPlayerID":"c1-gpp-c1","RoundNumber":2,"Points":28},
+    {"Key":"c1-gs-ores-3","GamePlayPlayerID":"c1-gpp-c1","RoundNumber":3,"Points":26},
+    {"Key":"c1-gs-ores-4","GamePlayPlayerID":"c1-gpp-c2","RoundNumber":1,"Points":29},
+    {"Key":"c1-gs-ores-5","GamePlayPlayerID":"c1-gpp-c2","RoundNumber":2,"Points":40},
+    {"Key":"c1-gs-ores-6","GamePlayPlayerID":"c1-gpp-c2","RoundNumber":3,"Points":32},
+    {"Key":"c1-gs-ores-7","GamePlayPlayerID":"c1-gpp-c3","RoundNumber":1,"Points":31},
+    {"Key":"c1-gs-ores-8","GamePlayPlayerID":"c1-gpp-c3","RoundNumber":2,"Points":30},
+    {"Key":"c1-gs-ores-9","GamePlayPlayerID":"c1-gpp-c3","RoundNumber":3,"Points":27},
+    {"Key":"c1-gs-ores-10","GamePlayPlayerID":"c1-gpp-b1","RoundNumber":1,"Points":1,"Label":"Monsters avoided"}
+  ],
+  "Puzzles": [
+    {"Key":"c1-pz-lighthouse","Name":"Lighthouse in a fog, 1,000 pieces","PuzzleType":"Jigsaw","BelongingID":"c1-b-puzzle","BrandID":"c1-br-talosian","PieceCount":1000,"MissingPieces":1,"MissingText":"Sky, top left. Jonesy is the suspect.","Difficulty":"Hard"},
+    {"Key":"c1-pz-daily","Name":"The Morning Crossword","PuzzleType":"Crossword","IsDaily":true,"Status":"Doing it","PuzzleURL":"https://puzzles.example.com"},
+    {"Key":"c1-pz-word","Name":"Six Guesses","PuzzleType":"Word game","IsDaily":true,"Status":"Doing it"},
+    {"Key":"c1-pz-hex","Name":"Honeycomb Words","PuzzleType":"Word game","IsDaily":true,"Status":"Stopped","Notes":"It was eating my mornings."},
+    {"Key":"c1-pz-nautilus","Name":"The Deep, 2,000 pieces","PuzzleType":"Jigsaw","PieceCount":2000,"BrandID":"c1-br-talosian","Status":"Want it"},
+    {"Key":"c1-pz-box","Name":"Brass puzzle box","PuzzleType":"3D or mechanical","Difficulty":"Medium","Notes":"Do not solve after midnight."}
+  ],
+  "PuzzleSolves": [
+    {"Key":"c1-ps-lves-1","PuzzleID":"c1-pz-lighthouse","SolvedDate":"today-10m","StartedDate":"today-318","Minutes":840,"MissingFound":1,"Notes":"The hole is a perfect cat tooth."},
+    {"Key":"c1-ps-lves-2","PuzzleID":"c1-pz-daily","SolvedDate":"today","Minutes":24,"HintCount":0,"Result":"Solved"},
+    {"Key":"c1-ps-lves-3","PuzzleID":"c1-pz-daily","SolvedDate":"today-1","Minutes":31,"HintCount":2,"Result":"Solved with hints"},
+    {"Key":"c1-ps-lves-4","PuzzleID":"c1-pz-daily","SolvedDate":"today-2","Minutes":19,"HintCount":0,"Result":"Solved"},
+    {"Key":"c1-ps-lves-5","PuzzleID":"c1-pz-daily","SolvedDate":"today-3","Minutes":27,"HintCount":0,"Result":"Solved"},
+    {"Key":"c1-ps-lves-6","PuzzleID":"c1-pz-daily","SolvedDate":"today-5","Minutes":40,"HintCount":0,"Result":"Solved"},
+    {"Key":"c1-ps-lves-7","PuzzleID":"c1-pz-word","SolvedDate":"today-1","GuessCount":4,"PuzzleNumber":"1201"},
+    {"Key":"c1-ps-lves-8","PuzzleID":"c1-pz-word","SolvedDate":"today","GuessCount":6,"PuzzleNumber":"1202","Result":"Not solved"},
+    {"Key":"c1-ps-lves-9","PuzzleID":"c1-pz-word","SolvedDate":"today","PersonID":"p-morgan","GuessCount":3,"PuzzleNumber":"1202"},
+    {"Key":"c1-ps-lves-10","PuzzleID":"c1-pz-hex","SolvedDate":"today-7m","ScoreText":"214 points, Genius","Minutes":35},
+    {"Key":"c1-ps-lves-11","PuzzleID":"c1-pz-box","SolvedDate":"today-20","Result":"Still going"}
+  ],
+  "GameCampaigns": [
+    {"Key":"c1-cam-mist","Name":"The Bell at Mistfall","WorkID":"c1-w-dnd","PeopleGroupID":"c1-gr-games","LeaderPersonID":"p-tina","MyRole":"Player","Status":"Playing","StartedDate":"today-9m","WhereWeAre":"In the lighthouse, shorter than we were. The keeper has our map.","SettingText":"A drowned coast where the tide keeps a schedule nobody agreed to."},
+    {"Key":"c1-cam-old","Name":"Sixteen Hours in the Tomb","WorkID":"c1-w-dnd","MyRole":"Game master","Status":"Dropped","StartedDate":"2004","EndedDate":"2005","WhereWeAre":"Everyone graduated."}
+  ],
+  "CampaignEntries": [
+    {"Key":"c1-ce-wren","GameCampaignID":"c1-cam-mist","EntryType":"Character","Name":"Wren","IsMine":true,"PlayedByPersonID":"p-rowan","ClassText":"Level 5 ranger","StatsText":"Armor 15, hit points 41 of 44, perception +7","SortOrder":1},
+    {"Key":"c1-ce-keeper","GameCampaignID":"c1-cam-mist","EntryType":"Character","Name":"Hob Marrow, lighthouse keeper","ParentEntryID":"c1-ce-light","Body":"Will not say who rings the bell.","FirstSeenGamePlayID":"c1-play-dnd7"},
+    {"Key":"c1-ce-light","GameCampaignID":"c1-cam-mist","EntryType":"Place","Name":"The Mistfall light"},
+    {"Key":"c1-ce-bell","GameCampaignID":"c1-cam-mist","EntryType":"Quest","Name":"Find who rings the bell","Status":"Open","ParentEntryID":"c1-ce-keeper","Body":"Asked by the harbor widow. Pays in salt."},
+    {"Key":"c1-ce-map","GameCampaignID":"c1-cam-mist","EntryType":"Item","Name":"Map that redraws itself","Status":"Lost","ParentEntryID":"c1-ce-keeper"},
+    {"Key":"c1-ce-rule","GameCampaignID":"c1-cam-mist","EntryType":"House rule","Name":"A natural 1 means a story, not a wound"},
+    {"Key":"c1-ce-clue","GameCampaignID":"c1-cam-mist","EntryType":"Clue","Name":"The bell has no clapper","IsSecret":true,"FirstSeenGamePlayID":"c1-play-dnd8"}
+  ],
+  "GameRequirements": [
+    {"Key":"c1-gr-ents-1","WorkID":"c1-w-laststop","Level":"Minimum","SystemName":"Windows","SystemVersionText":"Windows 10, 64-bit","ProcessorText":"Four cores, 2.5 GHz","GraphicsText":"Any card with 2 GB","MemoryGB":8,"VideoMemoryGB":2,"StorageGB":12,"NeedsSSD":false,"SourceURL":"https://rodandreel.example.com/last-stop","CheckedDate":"today-10"},
+    {"Key":"c1-gr-ents-2","WorkID":"c1-w-laststop","Level":"Recommended","SystemName":"Windows","SystemVersionText":"Windows 10, 64-bit","ProcessorText":"Six cores, 3 GHz","GraphicsText":"Any card with 6 GB","MemoryGB":16,"VideoMemoryGB":6,"StorageGB":12,"NeedsSSD":true,"SourceURL":"https://rodandreel.example.com/last-stop","CheckedDate":"today-10"}
+  ],
+  "GameSaves": [
+    {"Key":"c1-gs-ow","WorkID":"c1-w-outerwilds","WorkCopyID":"c1-cp-ow","SlotName":"Main log","GamingPlatformID":"c1-gp-pc","KeptIn":"Store cloud","OnlineAccountID":"c1-acct-steam","SavedAt":"today-2 21:10","PercentDone":55,"WhereIWas":"Inside the twin planet, the sand was rising.","NextGoalText":"Go early, before the cave fills.","ControlsText":"Match speed is the button I always forget.","IsBackedUp":true,"BackedUpAt":"today-2 21:12"},
+    {"Key":"c1-gs-farm","WorkID":"c1-w-stardew","WorkCopyID":"c1-cp-stardew","SlotName":"Maple Hollow farm","GamingPlatformID":"c1-gp-switch","KeptIn":"On the device","SavedAt":"today-200 20:00","PercentDone":40,"WhereIWas":"Year 2, fall. Owe the wizard a visit.","IsBackedUp":false},
+    {"Key":"c1-gs-farm-e","WorkID":"c1-w-stardew","PersonID":"p-elliott","SlotName":"Elliott's farm","GamingPlatformID":"c1-gp-switch","KeptIn":"On the device","SavedAt":"today-9 17:30","PercentDone":22}
+  ],
+  "Tournaments": [
+    {"Key":"c1-tn-crib","Name":"Maple Street Cribbage Cup","WorkID":"c1-w-cribbage","EventID":"c1-e-cart","PeopleGroupID":"c1-gr-games","FormatType":"Single elimination","StartDate":"today+9","BestOf":3,"PrizeText":"The wooden pegboard, until next year","Status":"Setting up"},
+    {"Key":"c1-tn-pong","Name":"Garage Ping-Pong League","ActivityText":"Ping-pong","FormatType":"Everyone plays everyone","StartDate":"today-5m","EndDate":"today-3m","PointsForWin":2,"PointsForTie":0,"TieBreakText":"Head to head, then points scored","Status":"Finished"},
+    {"Key":"c1-tn-putt","Name":"Basement Mini Golf Open","ActivityText":"Mini golf with books for walls","FormatType":"Best score","LowestScoreWins":true,"StartDate":"today-8m","Status":"Finished"}
+  ],
+  "TournamentEntrants": [
+    {"Key":"c1-te-1","TournamentID":"c1-tn-crib","PersonID":"p-rowan","SeedNumber":1},
+    {"Key":"c1-te-2","TournamentID":"c1-tn-crib","PersonID":"p-agatha","SeedNumber":2},
+    {"Key":"c1-te-3","TournamentID":"c1-tn-crib","PersonID":"p-sam","SeedNumber":3},
+    {"Key":"c1-te-4","TournamentID":"c1-tn-crib","EntrantName":"The Two Elms","SeedNumber":4},
+    {"Key":"c1-te-5","TournamentID":"c1-tn-pong","PersonID":"p-elliott","FinalPlace":1},
+    {"Key":"c1-te-6","TournamentID":"c1-tn-pong","PersonID":"p-ash","WithdrewDate":"today-4m","Notes":"Wrist. Claims a chainsaw was involved."},
+    {"Key":"c1-te-7","TournamentID":"c1-tn-pong","PersonID":"p-morgan","FinalPlace":2},
+    {"Key":"c1-te-8","TournamentID":"c1-tn-putt","PersonID":"p-newt","FinalPlace":1}
+  ],
+  "TournamentTeamMembers": [
+    {"Key":"c1-ttm-bers-1","TournamentEntrantID":"c1-te-4","PersonID":"p-tina","IsCaptain":true},
+    {"Key":"c1-ttm-bers-2","TournamentEntrantID":"c1-te-4","PersonID":"p-ripley"}
+  ],
+  "TournamentMatches": [
+    {"Key":"c1-tm-final","TournamentID":"c1-tn-crib","RoundNumber":2,"Status":"Waiting","BracketSide":"Final"},
+    {"Key":"c1-tm-s1","TournamentID":"c1-tn-crib","RoundNumber":1,"EntrantAID":"c1-te-1","EntrantBID":"c1-te-4","Status":"Scheduled","MatchNumber":1,"ScheduledAt":"today+9 13:00","WinnerToMatchID":"c1-tm-final","EstablishmentID":"c1-est-gamecafe"},
+    {"Key":"c1-tm-s2","TournamentID":"c1-tn-crib","RoundNumber":1,"EntrantAID":"c1-te-2","EntrantBID":"c1-te-3","Status":"Postponed","MatchNumber":2,"ScheduledAt":"today+16 14:00","WinnerToMatchID":"c1-tm-final","Notes":"Mom has a doctor visit that day."},
+    {"Key":"c1-tm-p1","TournamentID":"c1-tn-pong","RoundNumber":1,"EntrantAID":"c1-te-5","EntrantBID":"c1-te-7","Status":"Played","ScoreA":21,"ScoreB":17,"WinnerEntrantID":"c1-te-5","ScheduledAt":"today-140 18:00"},
+    {"Key":"c1-tm-p2","TournamentID":"c1-tn-pong","RoundNumber":2,"EntrantAID":"c1-te-5","EntrantBID":"c1-te-6","Status":"Forfeit","WinnerEntrantID":"c1-te-5"},
+    {"Key":"c1-tm-g1","TournamentID":"c1-tn-putt","RoundNumber":1,"EntrantAID":"c1-te-8","Status":"Played","ScoreA":31,"WinnerEntrantID":"c1-te-8"}
+  ],
+  "Hobbies": [
+    {"Key":"c1-h-knit","Name":"Knitting","HobbyType":"Making","Status":"Active","StartedDate":"2015","YearlyBudget":240,"HourlyRate":15,"UsesPatterns":true,"UsesGear":true,"WhyText":"My hands stop arguing with my head.","SortOrder":1},
+    {"Key":"c1-h-write","Name":"Writing stories","HobbyType":"Writing","Status":"Active","StartedDate":"2001","UsesSupplies":false,"SortOrder":2},
+    {"Key":"c1-h-photo","Name":"Night photography","HobbyType":"Photography","Status":"Trying","StartedDate":"today-1y","UsesGear":true,"UsesSupplies":false,"YearlyBudget":150,"SortOrder":3},
+    {"Key":"c1-h-collect","Name":"Comics and odd toys","HobbyType":"Collecting","Status":"Active","StartedDate":"1995","UsesCollection":true,"UsesProjects":false},
+    {"Key":"c1-h-guitar","Name":"Guitar","HobbyType":"Music","Status":"Active","PersonID":"p-elliott","StartedDate":"today-14m","UsesPractice":true,"UsesGear":true,"UsesProjects":false},
+    {"Key":"c1-h-theremin","Name":"Theremin","HobbyType":"Music","Status":"Want to try","UsesPractice":true,"WhyText":"You play it by not touching it."},
+    {"Key":"c1-h-quilt","Name":"Quilting","HobbyType":"Making","Status":"Winding down","StartedDate":"2017","UsesPatterns":true,"Notes":"Finish the commission, then pass the fabric on."},
+    {"Key":"c1-h-models","Name":"Model building","HobbyType":"Making","Status":"Done","PersonID":"p-elliott","StartedDate":"2020","EndedDate":"2022-06"}
+  ],
+  "Projects": [
+    {"Key":"c1-prj-shawl","Name":"Tidal Halls shawl","ProjectKind":"Craft","Status":"Completed","StartDate":"today-6m","CompletedAt":"today-60 21:00"},
+    {"Key":"c1-prj-hat","Name":"Hat with too many eyes","ProjectKind":"Craft","Status":"In progress","StartDate":"today-30","DueDate":"today+11","NextStepText":"Start the crown decreases","Budget":30},
+    {"Key":"c1-prj-quilt","Name":"Baby quilt, blues","ProjectKind":"Craft","Status":"In progress","StartDate":"today-40","DueDate":"today+20","Budget":90,"NextStepText":"Bind the edges"},
+    {"Key":"c1-prj-shelf","Name":"Shelf for the overflow books","ProjectKind":"Craft","Status":"Completed","StartDate":"today-7m","CompletedAt":"today-180 16:00"},
+    {"Key":"c1-prj-story","Name":"The Reference Desk at the End of the World","ProjectKind":"Craft","Status":"Completed","StartDate":"today-8m","CompletedAt":"today-150 22:00"},
+    {"Key":"c1-prj-sweater","Name":"Gray sweater, third try","ProjectKind":"Craft","Status":"On hold","StartDate":"today-15m","PauseReason":"The sleeves are different lengths. Both are wrong."},
+    {"Key":"c1-prj-mitts","Name":"Fingerless mitts for the fair","ProjectKind":"Craft","Status":"Completed","StartDate":"today-50","CompletedAt":"today-22 20:00"}
+  ],
+  "CraftProjects": [
+    {"Key":"c1-cr-shawl","ProjectID":"c1-prj-shawl","Craft":"Knitting","Stage":"Finished","HobbyID":"c1-h-knit","PatternID":"c1-pat-shawl","EstimateHours":35,"BelongingID":"c1-b-shawl","ShowInGallery":true,"GalleryCaption":"Blue-gray lace, 60 inches","GalleryOrder":1,"LessonsLearned":"Lifelines every repeat. Every one.","ChangesText":"One more repeat than written."},
+    {"Key":"c1-cr-hat","ProjectID":"c1-prj-hat","Craft":"Knitting","Stage":"In progress","HobbyID":"c1-h-knit","PatternID":"c1-pat-hat","ForPersonID":"p-newt","OccasionID":"c1-oc-newt","Size":"21 inches","EstimateHours":9,"PatternPageText":"Page 3, row 34"},
+    {"Key":"c1-cr-quilt","ProjectID":"c1-prj-quilt","Craft":"Quilting","Stage":"Finishing touches","HobbyID":"c1-h-quilt","EstimateHours":40,"HourlyRate":18,"Size":"40 by 50 inches","Designer":"My own layout"},
+    {"Key":"c1-cr-shelf","ProjectID":"c1-prj-shelf","Craft":"Woodworking","Stage":"Finished","EstimateHours":6,"LessonsLearned":"Measure the wall, not the memory of the wall."},
+    {"Key":"c1-cr-sweater","ProjectID":"c1-prj-sweater","Craft":"Knitting","Stage":"Unraveled","HobbyID":"c1-h-knit","PatternURL":"https://patterns.example.com/plain-gray","LessonsLearned":"Swatch."},
+    {"Key":"c1-cr-mitts","ProjectID":"c1-prj-mitts","Craft":"Knitting","Stage":"Finished","HobbyID":"c1-h-knit","QuantityMade":3,"EstimateHours":12}
+  ],
+  "SupplyStash": [
+    {"Key":"c1-ss-blue-a","Name":"Fathom wool","SupplyType":"Yarn","Quantity":2,"Unit":"skeins","Color":"Tide blue","DyeLot":"4C7","YarnWeight":"Fingering","Fiber":"100% wool","QuantityBought":5,"Cost":92.5,"BoughtDate":"today-6m","BoughtAtEstablishmentID":"c1-est-yarn","BrandID":"c1-br-arrakis","YardsPerUnit":430,"ColorHex":"#4A6D8C","HobbyID":"c1-h-knit","FromProjectID":"c1-prj-shawl"},
+    {"Key":"c1-ss-blue-b","Name":"Fathom wool","SupplyType":"Yarn","Quantity":1,"Unit":"skeins","Color":"Tide blue","DyeLot":"9A1","YarnWeight":"Fingering","QuantityBought":1,"Cost":18.5,"BoughtDate":"today-3m","BrandID":"c1-br-arrakis","YardsPerUnit":430,"ColorHex":"#476A8A","HobbyID":"c1-h-knit","Notes":"A different lot. Do not mix with 4C7."},
+    {"Key":"c1-ss-green","Name":"Sandworm worsted","SupplyType":"Yarn","Quantity":1.5,"Unit":"skeins","Color":"Slime green","YarnWeight":"Worsted","QuantityBought":2,"Cost":17,"BoughtDate":"today-32","YardsPerUnit":210,"ColorHex":"#6BAA2E","HobbyID":"c1-h-knit","LowAt":1},
+    {"Key":"c1-ss-fabric","Name":"Quilting cotton, blues","SupplyType":"Fabric","Quantity":3.5,"Unit":"yards","Color":"Mixed blues","QuantityBought":8,"Cost":79.2,"BoughtDate":"today-45","WidthInches":44,"HobbyID":"c1-h-quilt"},
+    {"Key":"c1-ss-scraps","Name":"Fat quarters, stars and rockets","SupplyType":"Fabric","Quantity":14,"Unit":"fat quarters","Status":"Letting go","HobbyID":"c1-h-quilt","Notes":"A hand-me-down from Mom. No price."},
+    {"Key":"c1-ss-glue","Name":"Contact cement","SupplyType":"Glue","Quantity":6,"Unit":"fluid ounces","QuantityBought":8,"Cost":9.49,"BoughtDate":"today-7m","OpenedDate":"today-190","UseByDate":"today+18","PetsAndKidsSafe":"Keep away"},
+    {"Key":"c1-ss-oil","Name":"Boiled linseed oil","SupplyType":"Finish or solvent","Quantity":12,"Unit":"fluid ounces","QuantityBought":16,"Cost":11.99,"BoughtDate":"today-7m","PetsAndKidsSafe":"Keep away"},
+    {"Key":"c1-ss-eyes","Name":"Safety eyes, glow in the dark","SupplyType":"Other","Quantity":9,"Unit":"pieces","QuantityBought":24,"Cost":6.75,"BoughtDate":"today-32","LowAt":10,"HobbyID":"c1-h-knit"}
+  ],
+  "ProjectSupplies": [
+    {"Key":"c1-ps-lies-1","ProjectID":"c1-prj-shawl","SupplyStashID":"c1-ss-blue-a","QuantityNeeded":3,"QuantityUsed":3,"Unit":"skeins","Cost":55.5,"Status":"Used"},
+    {"Key":"c1-ps-lies-2","ProjectID":"c1-prj-hat","SupplyStashID":"c1-ss-green","QuantityNeeded":1,"QuantityUsed":0.5,"Unit":"skeins","Status":"Set aside","PatternNeedID":"c1-pn-1"},
+    {"Key":"c1-ps-lies-3","ProjectID":"c1-prj-hat","SupplyStashID":"c1-ss-eyes","QuantityNeeded":15,"Unit":"pieces","Status":"Set aside"},
+    {"Key":"c1-ps-lies-4","ProjectID":"c1-prj-hat","Name":"Bright white yarn, a little","Status":"To buy","QuantityNeeded":1,"Unit":"balls","SubstituteForText":"Undyed wool","ListItemID":"c1-li-white"},
+    {"Key":"c1-ps-lies-5","ProjectID":"c1-prj-quilt","SupplyStashID":"c1-ss-fabric","QuantityNeeded":5,"QuantityUsed":4.5,"Unit":"yards","Status":"Used","Cost":44.55},
+    {"Key":"c1-ps-lies-6","ProjectID":"c1-prj-quilt","Name":"Crib-size batting","QuantityNeeded":1,"Unit":"packs","QuantityUsed":1,"Cost":13.99,"Status":"Used"}
+  ],
+  "MaterialSafety": [
+    {"Key":"c1-ms-glue","Name":"Contact cement","SupplyStashID":"c1-ss-glue","LabelWord":"Danger","AirText":"Outdoors or a fan in the window.","GlovesText":"Gloves and glasses.","FireRisk":"Burns easily","StorageText":"Closed tight, away from the water heater.","KeepApartFrom":"Pilot lights, heaters, anything that sparks","DisposalText":"Household hazardous waste day; never down the drain.","FirstAidText":"Fresh air. Poison Control is 1-800-222-1222.","KidsAndPetsText":"Top shelf. K-9 chews caps.","CheckedDate":"today-190"},
+    {"Key":"c1-ms-oil","Name":"Boiled linseed oil","SupplyStashID":"c1-ss-oil","FireRisk":"Rags can catch fire by themselves","StorageText":"Dry used rags flat outdoors before they go in the trash.","DisposalText":"Leftover oil goes to hazardous waste day.","CheckedDate":"today-7m"}
+  ],
+  "Patterns": [
+    {"Key":"c1-pat-shawl","Name":"Tidal Halls","Craft":"Knitting","Status":"Made","HobbyID":"c1-h-knit","DesignerName":"Lettie Hatter","Difficulty":"Hard","GotDate":"today-7m","PricePaid":7,"SourceURL":"https://patterns.example.com/tidal-halls","FinishedSizeText":"60 inches across","MaySell":"With credit","EstimateHours":35,"AlterationNotes":"Eleven repeats, not ten."},
+    {"Key":"c1-pat-hat","Name":"Many-Eyed Beanie","Craft":"Knitting","Status":"Making","HobbyID":"c1-h-knit","DesignerPersonID":"p-tina","Difficulty":"Easy","GaugeText":"18 stitches and 24 rows in 4 inches","SizesText":"Child, adult","MaySell":"No","EstimateHours":9,"GotDate":"today-35","PricePaid":0},
+    {"Key":"c1-pat-cube","Name":"Blue box tea cozy","Craft":"Knitting","Status":"Want to make","HobbyID":"c1-h-knit","WorkID":"c1-w-fangoria","PageText":"Page 48","Difficulty":"Medium","MaySell":"Unknown"},
+    {"Key":"c1-pat-star","Name":"Eight-pointed star block","Craft":"Quilting","Status":"Not for me","HobbyID":"c1-h-quilt","Difficulty":"Hard"}
+  ],
+  "PatternNeeds": [
+    {"Key":"c1-pn-1","PatternID":"c1-pat-hat","Name":"Worsted yarn, main color","SupplyType":"Yarn","YarnWeight":"Worsted","SizeText":"Child","Quantity":1,"Unit":"skeins","ColorText":"Green","SortOrder":1},
+    {"Key":"c1-pn-2","PatternID":"c1-pat-hat","Name":"US 7 circular needle, 16 inch","NeedType":"Tool","HobbyGearID":"c1-hg-needles","SortOrder":2},
+    {"Key":"c1-pn-3","PatternID":"c1-pat-hat","Name":"Safety eyes","Quantity":15,"Unit":"pieces","SubstituteText":"Buttons","SortOrder":3},
+    {"Key":"c1-pn-4","PatternID":"c1-pat-cube","Name":"Worsted yarn, police-box blue","SupplyType":"Yarn","YarnWeight":"Worsted","Quantity":2,"Unit":"skeins","ColorHex":"#003B6F","SortOrder":1},
+    {"Key":"c1-pn-5","PatternID":"c1-pat-cube","Name":"Pom-pom maker","NeedType":"Tool","IsOptional":true,"SortOrder":2}
+  ],
+  "ProjectCounters": [
+    {"Key":"c1-pc-rep","ProjectID":"c1-prj-hat","Name":"Repeats","CurrentCount":2,"TargetCount":4,"SortOrder":1},
+    {"Key":"c1-pc-row","ProjectID":"c1-prj-hat","Name":"Rows","CurrentCount":10,"TargetCount":48,"ResetsAt":12,"ParentCounterID":"c1-pc-rep","LastCountedAt":"today-1 22:05","SortOrder":2},
+    {"Key":"c1-pc-bind","ProjectID":"c1-prj-quilt","Name":"Binding sides","CurrentCount":1,"TargetCount":4}
+  ],
+  "CounterAlerts": [
+    {"Key":"c1-ca-erts-1","ProjectCounterID":"c1-pc-row","Message":"Place eyes on this row","EveryCount":6,"StartAtCount":6},
+    {"Key":"c1-ca-erts-2","ProjectCounterID":"c1-pc-row","Message":"Switch to the crown chart","StartAtCount":12},
+    {"Key":"c1-ca-erts-3","ProjectCounterID":"c1-pc-rep","Message":"Try it on Newt","StartAtCount":2,"IsOn":false}
+  ],
+  "HobbyGear": [
+    {"Key":"c1-hg-guitar","BelongingID":"c1-b-guitar","GearType":"Instrument","HobbyID":"c1-h-guitar","PersonID":"p-elliott","UsesCount":96,"PartsText":"Light acoustic strings","StartedDate":"today-14m"},
+    {"Key":"c1-hg-theremin","BelongingID":"c1-b-theremin","GearType":"Instrument","HobbyID":"c1-h-theremin","StartedDate":"today-3m"},
+    {"Key":"c1-hg-sewing","BelongingID":"c1-b-sewing","GearType":"Machine","HobbyID":"c1-h-quilt","SettingsText":"Quilting cotton: stitch 2.5, tension 4","PartsText":"Size 80 needles, class 15 bobbins","UsesCount":140,"SafetyText":"Unplug before oiling."},
+    {"Key":"c1-hg-needles","BelongingID":"c1-b-needles","GearType":"Needles or hooks","HobbyID":"c1-h-knit","SizeText":"US 4 to US 10.5, 16 and 32 inch cables"},
+    {"Key":"c1-hg-camera","BelongingID":"c1-b-camera","GearType":"Camera","HobbyID":"c1-h-photo","SettingsText":"Stars: 15 seconds, f/2.8, ISO 3200","PartsText":"Two batteries. Bring both."}
+  ],
+  "InstrumentDetails": [
+    {"Key":"c1-id-guitar","HobbyGearID":"c1-hg-guitar","InstrumentType":"Acoustic guitar","StringCount":6,"StringSetText":"Nautilus light, .012 to .053","InstrumentTuningID":"c1-tu-std","SetupText":"Action lowered a hair at purchase","HumidityMin":45,"HumidityMax":55,"YearMadeDate":"2024"},
+    {"Key":"c1-id-theremin","HobbyGearID":"c1-hg-theremin","InstrumentType":"Theremin","IsRented":true,"RentalContractID":"c1-k-theremin","SetupText":"Four feet from anything metal, and from the cat."}
+  ],
+  "InstrumentTunings": [
+    {"Key":"c1-tu-std","Name":"Standard","InstrumentType":"Guitar","NotesText":"E2 A2 D3 G3 B3 E4","IsBuiltIn":true},
+    {"Key":"c1-tu-dropd","Name":"Drop D","InstrumentType":"Guitar","NotesText":"D2 A2 D3 G3 B3 E4","IsBuiltIn":true},
+    {"Key":"c1-tu-openg","Name":"Open G","InstrumentType":"Guitar","NotesText":"D2 G2 D3 G3 B3 D4","IsBuiltIn":true}
+  ],
+  "Contracts": [
+    {"Key":"c1-k-theremin","Name":"Theremin rental","ContractType":"Lease or rental","Status":"Active","EffectiveDate":"today-3m","ExpirationDate":"today+3m","OtherPartyPersonID":"c1-p-odell","PaymentAmount":20,"PaymentFrequency":"Monthly","MoneyDirection":"I pay","Summary":"Twenty dollars a month. Half goes toward buying it."}
+  ],
+  "PracticePieces": [
+    {"Key":"c1-pp-starman","Name":"Starman","Status":"Learning","WorkID":"c1-w-starman","HobbyID":"c1-h-guitar","PersonID":"p-elliott","TargetTempoBPM":100,"KeyText":"G, capo 3","ReadyByDate":"today+46","EventID":"c1-e-recital","TeacherPersonID":"c1-p-odell","SheetMusicID":"c1-sm-starman"},
+    {"Key":"c1-pp-moon","Name":"Moonlight Sonata, first movement, on theremin","Status":"Want to learn","WorkID":"c1-w-moonlight","SheetMusicID":"c1-sm-moon","HobbyID":"c1-h-theremin"},
+    {"Key":"c1-pp-scale","Name":"G major scale","Status":"Polished","HobbyID":"c1-h-guitar","PersonID":"p-elliott","TargetTempoBPM":120,"IsMemorized":true},
+    {"Key":"c1-pp-mysong","Name":"Submitted for Your Approval","Status":"Can play it","WorkID":"c1-w-mysong","KeyText":"A minor","IsMemorized":true}
+  ],
+  "PracticeSpots": [
+    {"Key":"c1-ps-pots-1","PracticePieceID":"c1-pp-starman","PlaceText":"Chorus, the jump up","ProblemText":"Late on the chord change","FixText":"Leave the pinky down","TempoReachedBPM":82},
+    {"Key":"c1-ps-pots-2","PracticePieceID":"c1-pp-starman","PlaceText":"Bars 17 to 20","ProblemText":"Buzzing on the low string","Status":"Fixed","FixedDate":"today-9","TempoReachedBPM":96},
+    {"Key":"c1-ps-pots-3","PracticePieceID":"c1-pp-mysong","PlaceText":"The last line","ProblemText":"I laugh","Status":"Better"}
+  ],
+  "PracticeSessions": [
+    {"Key":"c1-ps-ions-1","Skill":"Guitar","PracticeDate":"today-14","Minutes":30,"TempoReachedBPM":78,"Rating":3,"HobbyID":"c1-h-guitar","PersonID":"p-elliott","HobbyGearID":"c1-hg-guitar","PracticePieceID":"c1-pp-starman"},
+    {"Key":"c1-ps-ions-2","Skill":"Guitar","PracticeDate":"today-9","Minutes":25,"TempoReachedBPM":82,"Rating":4,"FocusText":"Chorus change","HobbyID":"c1-h-guitar","PersonID":"p-elliott","HobbyGearID":"c1-hg-guitar","PracticePieceID":"c1-pp-starman"},
+    {"Key":"c1-ps-ions-3","Skill":"Guitar","PracticeDate":"today-6","Minutes":30,"IsLesson":true,"LessonCost":22.5,"TeacherPersonID":"c1-p-odell","CalendarEventID":"c1-ev-lesson0","NextTimeText":"Slow is smooth. Record it at 85.","HobbyID":"c1-h-guitar","PersonID":"p-elliott","HobbyGearID":"c1-hg-guitar","PracticePieceID":"c1-pp-starman"},
+    {"Key":"c1-ps-ions-4","Skill":"Guitar","PracticeDate":"today-1","Minutes":15,"TempoReachedBPM":85,"Rating":4,"HobbyID":"c1-h-guitar","PersonID":"p-elliott","HobbyGearID":"c1-hg-guitar","PracticePieceID":"c1-pp-starman","RecordingAttachmentID":"c1-at-starman"},
+    {"Key":"c1-ps-ions-5","Skill":"Theremin","PracticeDate":"today-20","Minutes":20,"HobbyID":"c1-h-theremin","HobbyGearID":"c1-hg-theremin","Rating":2,"Notes":"The dog left the house."},
+    {"Key":"c1-ps-ions-6","Skill":"Writing","PracticeDate":"today-3","Minutes":45,"HobbyID":"c1-h-write","FocusText":"Opening page only"}
+  ],
+  "Palettes": [
+    {"Key":"c1-pa-tides","Name":"Tidal halls","ProjectID":"c1-prj-shawl","Notes":"From a photo of the lake in March."},
+    {"Key":"c1-pa-office","Name":"Office walls","HomeID":"home-maple"}
+  ],
+  "PaletteColors": [
+    {"Key":"c1-pc-lors-1","PaletteID":"c1-pa-tides","Hex":"#4A6D8C","ColorName":"Tide blue","SupplyStashID":"c1-ss-blue-a"},
+    {"Key":"c1-pc-lors-2","PaletteID":"c1-pa-tides","Hex":"#C9D1D3","ColorName":"Marble"},
+    {"Key":"c1-pc-lors-3","PaletteID":"c1-pa-tides","Hex":"#23303A","ColorName":"Lower hall"},
+    {"Key":"c1-pc-lors-4","PaletteID":"c1-pa-office","Hex":"#E8E2D0","ColorName":"Old paperback"},
+    {"Key":"c1-pc-lors-5","PaletteID":"c1-pa-office","Hex":"#5B6B4F","ColorName":"Lichen"}
+  ],
+  "PhotoShoots": [
+    {"Key":"c1-ps-stars","Name":"Stars over the lake","ShootType":"Night sky","ShootDate":"today+6","LightWanted":"No moon","MaxCloudPercent":20,"EstablishmentID":"est-park","GearListID":"c1-l-photobag","Status":"Planned","FacingText":"North, away from the town"},
+    {"Key":"c1-ps-fog","Name":"Fog on the tracks","ShootType":"Landscape","ShootDate":"today-35","LightWanted":"Fog","SavedPlaceID":"place-home","Status":"Rained out","Notes":"Fog came the next morning, of course."},
+    {"Key":"c1-ps-newt","Name":"Newt in the costume","ShootType":"Portrait","ShootDate":"today-54","LightWanted":"Golden hour evening","SubjectPersonID":"p-newt","Status":"Done"}
+  ],
+  "Collections": [
+    {"Key":"c1-col-comics","Name":"Comics","CollectionType":"Comics","HobbyID":"c1-h-collect","InsuredLimit":1000,"StorageText":"Office closet, bagged and boarded, upright.","WhoGetsItPersonID":"p-elliott"},
+    {"Key":"c1-col-records","Name":"Records","CollectionType":"Records","StorageText":"Living room, upright, away from the vent"},
+    {"Key":"c1-col-toys","Name":"Tin robots and rockets","CollectionType":"Toys and figures","HobbyID":"c1-h-collect","WhoGetsIt":"Whoever still winds them up"},
+    {"Key":"c1-col-quarters","Name":"State quarters","CollectionType":"Coins","PersonID":"p-elliott"},
+    {"Key":"c1-col-books","Name":"Signed books","CollectionType":"Books"}
+  ],
+  "CollectionSets": [
+    {"Key":"c1-cs-quarters","Name":"50 State Quarters, 2003","CollectionID":"c1-col-quarters","OrganizationID":"c1-org-mint","IssuedDate":"2003","TotalCount":5},
+    {"Key":"c1-cs-saga","Name":"Saga, issues 1 to 6","CollectionID":"c1-col-comics","WorkID":"c1-w-sagas","TotalCount":6}
+  ],
+  "CollectionSetItems": [
+    {"Key":"c1-csi-q1","CollectionSetID":"c1-cs-quarters","ItemNumber":"1","Name":"Illinois","VariantText":"Philadelphia","SortOrder":1},
+    {"Key":"c1-csi-q2","CollectionSetID":"c1-cs-quarters","ItemNumber":"2","Name":"Alabama","VariantText":"Philadelphia","SortOrder":2},
+    {"Key":"c1-csi-q3","CollectionSetID":"c1-cs-quarters","ItemNumber":"3","Name":"Maine","VariantText":"Philadelphia","SortOrder":3},
+    {"Key":"c1-csi-q4","CollectionSetID":"c1-cs-quarters","ItemNumber":"4","Name":"Missouri","VariantText":"Philadelphia","SortOrder":4},
+    {"Key":"c1-csi-q5","CollectionSetID":"c1-cs-quarters","ItemNumber":"5","Name":"Arkansas","VariantText":"Philadelphia","SortOrder":5},
+    {"Key":"c1-csi-s1","CollectionSetID":"c1-cs-saga","ItemNumber":"1","Name":"Saga #1","SortOrder":1,"TypicalValue":60,"TypicalValueDate":"today-20"},
+    {"Key":"c1-csi-s2","CollectionSetID":"c1-cs-saga","ItemNumber":"2","Name":"Saga #2","SortOrder":2},
+    {"Key":"c1-csi-s3","CollectionSetID":"c1-cs-saga","ItemNumber":"3","Name":"Saga #3","SortOrder":3},
+    {"Key":"c1-csi-s4","CollectionSetID":"c1-cs-saga","ItemNumber":"4","Name":"Saga #4","SortOrder":4},
+    {"Key":"c1-csi-s5","CollectionSetID":"c1-cs-saga","ItemNumber":"5","Name":"Saga #5","SortOrder":5},
+    {"Key":"c1-csi-s6","CollectionSetID":"c1-cs-saga","ItemNumber":"6","Name":"Saga #6","SortOrder":6}
+  ],
+  "CollectibleItems": [
+    {"Key":"c1-ci-saga1","Name":"Saga #1","CollectionID":"c1-col-comics","Status":"Keeping","Year":2012,"Edition":"First printing","BelongingID":"c1-b-saga1","WorkCopyID":"c1-cp-saga1","CollectionSetItemID":"c1-csi-s1","Grade":"9.4","GradingCompany":"Mirror Image Grading","GradedDate":"today-14m","GradingCost":28,"CertNumber":"MIG-0001959","Condition":"Like new","StoryText":"Read once, on the convention floor."},
+    {"Key":"c1-ci-saga1b","Name":"Saga #1, second copy","CollectionID":"c1-col-comics","Status":"For trade","Year":2012,"CollectionSetItemID":"c1-csi-s1","Condition":"Good","FlawsText":"Coffee ring, back cover"},
+    {"Key":"c1-ci-saga2","Name":"Saga #2","CollectionID":"c1-col-comics","Status":"Wanted","Year":2012,"CollectionSetItemID":"c1-csi-s2","MaxPrice":20,"WantPriority":"Must have","MinCondition":"Very good"},
+    {"Key":"c1-ci-saga3","Name":"Saga #3","CollectionID":"c1-col-comics","Status":"Out for grading","Year":2012,"CollectionSetItemID":"c1-csi-s3","Condition":"Like new","Notes":"Sent out three weeks ago."},
+    {"Key":"c1-ci-ziggy","Name":"Ziggy Stardust, US pressing","CollectionID":"c1-col-records","Status":"Keeping","Year":1972,"BelongingID":"c1-b-ziggy2","WorkCopyID":"c1-cp-ziggy2","MusicReleaseID":"c1-mr-ziggy-us","Condition":"Fair","StoryText":"Dad's. Not for sale at any price.","IsReplacementWanted":true,"MaxPrice":60},
+    {"Key":"c1-ci-robot","Name":"Wind-up tin robot","CollectionID":"c1-col-toys","Status":"Listed","BelongingID":"c1-b-robot","Condition":"Fair","FlawsText":"Key replaced"},
+    {"Key":"c1-ci-rocket","Name":"Tin rocket, red","CollectionID":"c1-col-toys","Status":"Traded","Condition":"Good"},
+    {"Key":"c1-ci-saucer","Name":"Tin flying saucer","CollectionID":"c1-col-toys","Status":"Keeping","Condition":"Very good","TradedAwayItemID":"c1-ci-rocket","StoryText":"Traded the rocket for it, even, at the con."},
+    {"Key":"c1-ci-alabama","Name":"2003 Alabama quarter","CollectionID":"c1-col-quarters","Status":"Keeping","BelongingID":"c1-b-quarter","Year":2003,"Quantity":2,"CollectionSetItemID":"c1-csi-q2","Notes":"One spare to trade."},
+    {"Key":"c1-ci-maine","Name":"2003 Maine quarter","CollectionID":"c1-col-quarters","Status":"Wanted","Year":2003,"CollectionSetItemID":"c1-csi-q3","MaxPrice":1,"WantPriority":"Nice to have"},
+    {"Key":"c1-ci-quietsigned","Name":"The Quiet Between Stations, signed","CollectionID":"c1-col-books","Status":"Keeping","Year":2019,"BelongingID":"c1-b-quiet","WorkCopyID":"c1-cp-quiet","SignedByPersonID":"c1-p-marr","ProofKind":"Saw it signed"}
+  ],
+  "AssetValuations": [
+    {"Key":"c1-av-ions-1","CollectibleItemID":"c1-ci-saga1","ValuationDate":"today-14m","Value":85,"Source":"Price guide"},
+    {"Key":"c1-av-ions-2","CollectibleItemID":"c1-ci-saga1","ValuationDate":"today-20","Value":60,"Source":"Sold prices"},
+    {"Key":"c1-av-ions-3","CollectibleItemID":"c1-ci-ziggy","ValuationDate":"today-10m","Value":20,"Source":"Your estimate"}
+  ],
+  "Listings": [
+    {"Key":"c1-ls-robot","Title":"Wind-up tin robot, walks in circles","CollectibleItemID":"c1-ci-robot","BelongingID":"c1-b-robot","MarketplaceOrganizationID":"c1-org-ferenginar","ListPrice":55,"LowestOffer":45,"Status":"Active","ListedAt":"today-6 10:00","EndsAt":"today+1 20:00","FeePercent":13,"FixedFee":0.4,"PayoutDays":3,"Watchers":4,"Views":61},
+    {"Key":"c1-ls-shawl","Title":"Hand-knit lace shawl","ProjectID":"c1-prj-shawl","Status":"Draft","ListPrice":140,"DescriptionText":"On second thought, keeping it."},
+    {"Key":"c1-ls-iso","Title":"Alien: Isolation, disc","BelongingID":"c1-b-isodisc","Status":"Sold","ListPrice":12,"PickupOnly":true}
+  ],
+  "IncomeSources": [
+    {"Key":"c1-inc-craft","Name":"Craft sales","IncomeType":"Sale of things","Frequency":"Irregular","IsHobby":true,"IsTaxable":true,"StartDate":"today-18m"}
+  ],
+  "ItemSales": [
+    {"Key":"c1-sale-iso","SaleDate":"today-12m","SalePrice":12,"BelongingID":"c1-b-isodisc","ListingID":"c1-ls-iso","BuyerName":"A man with a very full trunk","CostBasis":19.99},
+    {"Key":"c1-sale-mitts","SaleDate":"today-18","SalePrice":28,"ProjectID":"c1-prj-mitts","Quantity":1,"EventID":"c1-e-fair","IncomeSourceID":"c1-inc-craft","SalesTaxCollected":1.89,"IsHobbyIncome":true,"CostBasis":6.5},
+    {"Key":"c1-sale-fabric","SaleDate":"today-18","SalePrice":22,"SupplyStashID":"c1-ss-scraps","Quantity":8,"EventID":"c1-e-fair","BuyerPersonID":"p-tina","Notes":"Eight fat quarters, table price."},
+    {"Key":"c1-sale-phaser","SaleDate":"today-4m","SalePrice":75,"BelongingID":"c1-b-kite","MarketplaceOrganizationID":"c1-org-ferenginar","MarketplaceFees":10.15,"ShippingCharged":9,"ShippingCost":11.4,"CostBasis":30,"OrderNumber":"F-285","WasReturned":true,"RefundedAmount":84,"RefundedDate":"today-3m","Notes":"The buyer sent it back five weeks later. Said it hummed at night."}
+  ],
+  "Commissions": [
+    {"Key":"c1-com-quilt","Name":"Baby quilt, blues","CustomerPersonID":"c1-p-dana","ProjectID":"c1-prj-quilt","RequestedDate":"today-50","QuotedDate":"today-48","Price":240,"DepositAmount":80,"DepositPaidDate":"today-46","DueDate":"today+20","Status":"Making","DetailsText":"Blues, one star, nothing that looks like a dog with red eyes.","DeliveryMethod":"Pickup","IncomeSourceID":"c1-inc-craft","MayShowPublicly":"Ask"},
+    {"Key":"c1-com-scarf","Name":"Eleven-foot scarf, many stripes","CustomerName":"Someone from the con","RequestedDate":"today-15m","QuotedDate":"today-15m","Price":160,"DepositAmount":60,"DepositPaidDate":"today-14m","BalancePaidAmount":100,"BalancePaidDate":"today-12m","DeliveredDate":"today-12m","DeliveryMethod":"Ship","ShippingCost":12.65,"RefundedAmount":25,"RefundedDate":"today-11m","Status":"Paid","Notes":"Two stripes in the wrong order. Gave some back a month later."},
+    {"Key":"c1-com-no","Name":"Doll with working eyes","CustomerPersonID":"p-ash","RequestedDate":"today-60","Status":"Declined","Notes":"No."}
+  ],
+  "CreativeWorks": [
+    {"Key":"c1-cw-story","WorkID":"c1-w-mystory","HobbyID":"c1-h-write","ProjectID":"c1-prj-story","Stage":"Submitted","TargetWords":5000,"PitchText":"The last librarian answers one question a day from a world that has mostly run out of them.","FormText":"Short story"},
+    {"Key":"c1-cw-song","WorkID":"c1-w-mysong","Stage":"Finished","FormText":"Song, three verses"},
+    {"Key":"c1-cw-haiku","WorkID":"c1-w-myhaiku","HobbyID":"c1-h-write","Stage":"Published","RightsStatus":"Some licensed","RightsText":"One-time rights to the zine"}
+  ],
+  "CreativeDrafts": [
+    {"Key":"c1-cd-1","CreativeWorkID":"c1-cw-story","VersionText":"Draft 1","DraftDate":"today-7m","WordCount":6120},
+    {"Key":"c1-cd-2","CreativeWorkID":"c1-cw-story","VersionText":"Draft 2","DraftDate":"today-5m","WordCount":4870,"ChangedText":"Cut the second ending.","FeedbackFromPersonID":"p-bemis","FeedbackText":"Lovely. Let him keep his glasses."},
+    {"Key":"c1-cd-3","CreativeWorkID":"c1-cw-haiku","VersionText":"Final","DraftDate":"today-9m","WordCount":12,"Body":"Last bus, one rider.\nThe driver looks up and smiles\nin the wrong mirror."}
+  ],
+  "CreativeSubmissions": [
+    {"Key":"c1-sub-story1","WorkID":"c1-w-mystory","Status":"Declined","OrganizationID":"c1-org-cayugafan","SubmittedDate":"today-4m","ResponseDate":"today-3m","CreativeDraftID":"c1-cd-2","ReplyText":"Not for us. Send the next one."},
+    {"Key":"c1-sub-story2","WorkID":"c1-w-mystory","Status":"Asked for changes","OrganizationID":"c1-org-zine","CreativeDraftID":"c1-cd-2","SubmittedDate":"today-70","ExpectedReplyDate":"today+20","AllowsOtherSubmissions":false,"ReplyText":"They like it. Shorter middle, please."},
+    {"Key":"c1-sub-haiku","WorkID":"c1-w-myhaiku","Status":"Accepted","OrganizationID":"c1-org-zine","SubmittedDate":"today-8m","Fee":3,"ResponseDate":"today-7m","PaymentAmount":10,"PaymentDate":"today-6m","PublishedDate":"today-6m","PublishedURL":"https://fifthdimension.example.org/night-bus","RightsGivenText":"First North American rights","RightsReturnDate":"today+6m","CreativeDraftID":"c1-cd-3"},
+    {"Key":"c1-sub-contest","WorkID":"c1-w-mystory","Status":"Planned","OrganizationID":"c1-org-cayugafan","CallClosesDate":"today+7","Fee":15,"Notes":"Only if the zine says no."}
+  ],
+  "BookDetails": [
+    {"Key":"c1-bd-ails-1","WorkID":"c1-w-hillhouse","IsFiction":true,"AgeGroup":"Adult"},
+    {"Key":"c1-bd-ails-2","WorkID":"c1-w-wrinkle","IsFiction":true,"AgeGroup":"Middle grade","ReadingLevelText":"Fourth grade shelf"},
+    {"Key":"c1-bd-ails-3","WorkID":"c1-w-frankenstein","IsFiction":true,"AgeGroup":"Adult","PublicDomainUS":true},
+    {"Key":"c1-bd-ails-4","WorkID":"c1-w-picnic","IsFiction":true,"AgeGroup":"Adult","PublicDomainUS":false},
+    {"Key":"c1-bd-ails-5","WorkID":"c1-w-quiet","IsFiction":true,"AgeGroup":"Adult","OriginalPublisherOrganizationID":"c1-org-cayugafan","SubjectsText":"Trains, small towns, time"},
+    {"Key":"c1-bd-ails-6","WorkID":"w-earthsea","IsFiction":true,"AgeGroup":"Young adult"}
+  ],
+  "MagazineDetails": [
+    {"Key":"c1-md-ails-1","WorkID":"c1-w-fangoria","Frequency":"Quarterly","Status":"Active","PublisherOrganizationID":"c1-org-fangoria"}
+  ],
+  "ComicDetails": [
+    {"Key":"c1-cd-ails-1","WorkID":"c1-w-saga1","IssueNumber":"1","CoverDate":"2012-03","VolumeFormat":"Single issue","ReadingDirection":"Left to right","CoverPrice":2.99},
+    {"Key":"c1-cd-ails-2","WorkID":"c1-w-sagav1","VolumeFormat":"Trade paperback","Volume":1,"CollectsText":"Issues 1 to 6","ReadingDirection":"Left to right"}
+  ],
+  "PoemDetails": [
+    {"Key":"c1-pd-ails-1","WorkID":"c1-w-raven","Form":"Other","LineCount":108,"StanzaCount":18},
+    {"Key":"c1-pd-ails-2","WorkID":"c1-w-jabber","Form":"Nonsense verse","LineCount":28,"StanzaCount":7},
+    {"Key":"c1-pd-ails-3","WorkID":"c1-w-myhaiku","Form":"Haiku","LineCount":3,"StanzaCount":1}
+  ],
+  "PullListSeries": [
+    {"Key":"c1-pls-ries-1","WorkID":"c1-w-sagas","EstablishmentID":"c1-est-comics","StartsAtIssue":"61","UsualPrice":3.99,"DiscountPercent":10,"CoverChoice":"Cover A","AddedDate":"today-13m"},
+    {"Key":"c1-pls-ries-2","WorkID":"c1-w-usagi","EstablishmentID":"c1-est-comics","UsualPrice":4.99,"Status":"Paused","AddedDate":"today-9m","Notes":"Elliott's. Paused until he catches up."}
+  ],
+  "Challenges": [
+    {"Key":"c1-chl-books","Name":"12 books this year","ChallengeKind":"Reading and watching","CountWhat":"Titles","TargetCount":12,"Status":"Active","WorkType":"Book","StartDate":"today-9m","EndDate":"today+3m","GoalID":"c1-goal-books"},
+    {"Key":"c1-chl-summer","Name":"Newt's summer reading sheet","ChallengeKind":"Reading and watching","CountWhat":"Minutes","TargetCount":600,"Status":"Finished","WorkType":"Book","PersonID":"p-newt","OrganizationID":"org-serling","StartDate":"today-190","EndDate":"today-120","FinishedDate":"today-131","RewardText":"A paperback of her choice and a pencil shaped like a rocket","RewardDoneAt":"today-130 11:00"},
+    {"Key":"c1-chl-horror","Name":"Thirty-one spooky films","ChallengeKind":"Reading and watching","CountWhat":"Titles","TargetCount":31,"Status":"Missed","WorkType":"Movie","PeopleGroupID":"c1-gr-couple","StartDate":"today-85","EndDate":"today-55","Notes":"We got to nineteen. A good nineteen."},
+    {"Key":"c1-chl-theme","Name":"Five books off the beaten track","ChallengeKind":"Reading and watching","CountWhat":"Prompts","TargetCount":5,"Status":"Active","WorkType":"Book","StartDate":"today-4m","EndDate":"today+8m"},
+    {"Key":"c1-chl-noyarn","Name":"No new yarn","ChallengeKind":"Money","CountWhat":"Days","TargetCount":60,"Status":"Active","MoneyStyle":"No-spend category","StartDate":"today-30","EndDate":"today+30","AllowedText":"One ball of white for the hat."}
+  ],
+  "ChallengeEntries": [
+    {"Key":"c1-ce-ries-1","ChallengeID":"c1-chl-books","WorkRunID":"c1-run-picnic","WorkID":"c1-w-picnic","EntryDate":"today-70","Amount":1},
+    {"Key":"c1-ce-ries-2","ChallengeID":"c1-chl-books","WorkRunID":"c1-run-atuan","WorkID":"c1-w-atuan","EntryDate":"today-6m","Amount":1},
+    {"Key":"c1-ce-ries-3","ChallengeID":"c1-chl-books","WorkRunID":"c1-run-frank","WorkID":"c1-w-frankenstein","EntryDate":"today-3m","Amount":1},
+    {"Key":"c1-ce-ries-4","ChallengeID":"c1-chl-books","WorkRunID":"c1-run-wrinkle","WorkID":"c1-w-wrinkle","EntryDate":"today-5m","Amount":1},
+    {"Key":"c1-ce-ries-5","ChallengeID":"c1-chl-summer","EntryDate":"today-150","Amount":25,"PersonID":"p-newt","Notes":"Read to the dog."},
+    {"Key":"c1-ce-ries-6","ChallengeID":"c1-chl-summer","EntryDate":"today-149","Result":"Skipped","PersonID":"p-newt","Notes":"Fever."},
+    {"Key":"c1-ce-ries-7","ChallengeID":"c1-chl-summer","EntryDate":"today-148","Amount":40,"PersonID":"p-newt"},
+    {"Key":"c1-ce-ries-8","ChallengeID":"c1-chl-horror","WorkRunID":"c1-run-notld","WorkID":"c1-w-notld","EntryDate":"today-60","Amount":1},
+    {"Key":"c1-ce-ries-9","ChallengeID":"c1-chl-horror","WorkRunID":"c1-run-alien-3","WorkID":"w-alien","EntryDate":"today-56","Amount":1},
+    {"Key":"c1-ce-ries-10","ChallengeID":"c1-chl-theme","PromptText":"Translated from another language","WorkID":"c1-w-picnic","WorkRunID":"c1-run-picnic","SortOrder":1},
+    {"Key":"c1-ce-ries-11","ChallengeID":"c1-chl-theme","PromptText":"A book older than your house","WorkID":"c1-w-hillhouse","SortOrder":2,"Notes":"1959. A tie. Counting it."},
+    {"Key":"c1-ce-ries-12","ChallengeID":"c1-chl-theme","PromptText":"A book a friend hated","SortOrder":3},
+    {"Key":"c1-ce-ries-13","ChallengeID":"c1-chl-noyarn","EntryDate":"today-12","Result":"Slipped","Amount":8.5,"Notes":"It was on sale."},
+    {"Key":"c1-ce-ries-14","ChallengeID":"c1-chl-noyarn","EntryDate":"today-11","Result":"Kept"}
+  ],
+  "MovieDetails": [
+    {"Key":"c1-md-ails-1","WorkID":"w-alien","RuntimeMinutes":117,"ContentRating":"R"},
+    {"Key":"c1-md-ails-2","WorkID":"w-aliens","RuntimeMinutes":137,"ContentRating":"R"},
+    {"Key":"c1-md-ails-3","WorkID":"c1-w-thing","RuntimeMinutes":109,"ContentRating":"R","CreditsScene":"None"},
+    {"Key":"c1-md-ails-4","WorkID":"c1-w-stalker","RuntimeMinutes":161,"ContentRating":"NR"},
+    {"Key":"c1-md-ails-5","WorkID":"c1-w-carnival","RuntimeMinutes":78,"ContentRating":"NR","IsBlackAndWhite":true,"PublicDomainUS":true},
+    {"Key":"c1-md-ails-6","WorkID":"c1-w-notld","RuntimeMinutes":96,"ContentRating":"NR","IsBlackAndWhite":true,"PublicDomainUS":true},
+    {"Key":"c1-md-ails-7","WorkID":"c1-w-dayearth","RuntimeMinutes":92,"IsBlackAndWhite":true},
+    {"Key":"c1-md-ails-8","WorkID":"c1-w-nosferatu","IsBlackAndWhite":true,"IsSilent":true,"PublicDomainUS":true},
+    {"Key":"c1-md-ails-9","WorkID":"c1-w-labyrinth","RuntimeMinutes":101,"ContentRating":"PG"},
+    {"Key":"c1-md-ails-10","WorkID":"c1-w-arrival","RuntimeMinutes":116,"ContentRating":"PG-13"},
+    {"Key":"c1-md-ails-11","WorkID":"c1-w-coherence","RuntimeMinutes":89},
+    {"Key":"c1-md-ails-12","WorkID":"c1-w-quietfilm","RuntimeMinutes":112,"ContentRating":"PG-13","RatingReasons":"Some frightening moments"}
+  ],
+  "TVSeriesDetails": [
+    {"Key":"c1-tvsd-ails-1","WorkID":"c1-w-outer","Status":"Canceled","FirstAirDate":"1963-09-16","LastAirDate":"1965-01-16","ShowType":"Anthology"}
+  ],
+  "TVEpisodeDetails": [
+    {"Key":"c1-tved-ails-1","WorkID":"c1-w-glasshand","AirDate":"1964-10-17","SeasonNumber":2,"EpisodeNumber":5,"EpisodeKind":"Regular"}
+  ],
+  "CinemaDetails": [
+    {"Key":"c1-cd-orpheum","EstablishmentID":"est-cinema","ScreenCount":3,"Has35mm":true,"HasIMAX":false,"HasReservedSeats":false,"HasFood":false,"HasOpenCaptionShows":true,"HasCaptionDevices":true,"HasHearingLoop":true,"WheelchairText":"Screen 1 only, back row. The balcony has stairs.","UsualPrice":11.5,"DiscountDay":"Tuesday","DiscountDayPrice":6.5,"MatineeUntilTime":"17:00","MatineePrice":9.5,"MembershipID":"c1-mem-orpheum","MembershipFilmsPerMonth":2,"PreviewMinutes":12,"BestScreenText":"Screen 1, row F. Skip 3 when it rains.","CheckedDate":"today-56"}
+  ],
+  "Memberships": [
+    {"Key":"c1-mem-orpheum","Name":"Orpheum Night Owls","MembershipType":"Cinema","PricePaid":14,"BillingInterval":"Monthly","Status":"Active","StartDate":"today-4m","RenewalDate":"today+6","AutoRenew":true,"PrimaryPersonID":"p-rowan","Notes":"Pays off at two films."}
+  ],
+  "Marathons": [
+    {"Key":"c1-mar-alien","Name":"Two Aliens and a cat","StartAt":"today+12 17:00","CalendarEventID":"c1-ev-marathon","PeopleGroupID":"c1-gr-couple","MustEndAt":"today+12 23:30","BreakMinutes":10,"SkipCredits":true,"Notes":"Kids are at Mom's."},
+    {"Key":"c1-mar-idea","Name":"All of Earthsea on audio, one snow day","Notes":"No date yet. Needs snow."}
+  ],
+  "MarathonItems": [
+    {"Key":"c1-mi-tems-1","MarathonID":"c1-mar-alien","SortOrder":1,"ItemType":"Watch","WorkID":"w-alien"},
+    {"Key":"c1-mi-tems-2","MarathonID":"c1-mar-alien","SortOrder":2,"ItemType":"Meal","Label":"Pizza arrives","Minutes":35},
+    {"Key":"c1-mi-tems-3","MarathonID":"c1-mar-alien","SortOrder":3,"ItemType":"Watch","WorkID":"w-aliens"},
+    {"Key":"c1-mi-tems-4","MarathonID":"c1-mar-alien","SortOrder":4,"ItemType":"Break","Label":"Walk K-9","Minutes":15,"WasSkipped":false},
+    {"Key":"c1-mi-tems-5","MarathonID":"c1-mar-idea","SortOrder":1,"ItemType":"Watch","WorkID":"c1-w-earthsea"}
+  ],
+  "Awards": [
+    {"Key":"c1-aw-hugo","Name":"Hugo Awards","OrganizationID":"c1-org-wsfs","WikipediaSlug":"Hugo_Award"},
+    {"Key":"c1-aw-oscar","Name":"Academy Awards","OrganizationID":"c1-org-ampas","Medium":"Film & TV","WikipediaSlug":"Academy_Awards"},
+    {"Key":"c1-aw-worm","Name":"The Bookworm Prizes","OrganizationID":"org-serling","Medium":"Books"}
+  ],
+  "AwardCategories": [
+    {"Key":"c1-ac-novel","AwardID":"c1-aw-hugo","Name":"Best Novel"},
+    {"Key":"c1-ac-vfx","AwardID":"c1-aw-oscar","Name":"Best Visual Effects"},
+    {"Key":"c1-ac-worm1","AwardID":"c1-aw-worm","Name":"Book the Staff Fought Over","SortOrder":1},
+    {"Key":"c1-ac-worm2","AwardID":"c1-aw-worm","Name":"Best Overdue Excuse","IsForPeople":true,"SortOrder":2}
+  ],
+  "AwardCeremonies": [
+    {"Key":"c1-ay-hugo70","AwardID":"c1-aw-hugo","Year":1970},
+    {"Key":"c1-ay-hugo21","AwardID":"c1-aw-hugo","Year":2021},
+    {"Key":"c1-ay-oscar","AwardID":"c1-aw-oscar","Year":1980,"EditionText":"52nd","CeremonyDate":"1980-04-14"},
+    {"Key":"c1-ay-worm","AwardID":"c1-aw-worm","Year":"year","NomineesDate":"today-5","CeremonyDate":"today+30","EventID":"c1-e-bookworm"}
+  ],
+  "AwardNominations": [
+    {"Key":"c1-an-lefthand","AwardCategoryID":"c1-ac-novel","Year":1970,"AwardCeremonyID":"c1-ay-hugo70","WorkID":"c1-w-lefthand","PersonID":"p-leguin","IsWinner":true},
+    {"Key":"c1-an-piranesi","AwardCategoryID":"c1-ac-novel","Year":2021,"AwardCeremonyID":"c1-ay-hugo21","WorkID":"c1-w-piranesi","PersonID":"c1-p-clarke","IsWinner":false},
+    {"Key":"c1-an-alien","AwardCategoryID":"c1-ac-vfx","Year":1980,"AwardCeremonyID":"c1-ay-oscar","WorkID":"w-alien","IsWinner":true},
+    {"Key":"c1-an-w1","AwardCategoryID":"c1-ac-worm1","Year":"year","AwardCeremonyID":"c1-ay-worm","WorkID":"c1-w-piranesi"},
+    {"Key":"c1-an-w2","AwardCategoryID":"c1-ac-worm1","Year":"year","AwardCeremonyID":"c1-ay-worm","WorkID":"c1-w-quiet"},
+    {"Key":"c1-an-w3","AwardCategoryID":"c1-ac-worm2","Year":"year","AwardCeremonyID":"c1-ay-worm","PersonID":"p-bemis","NomineeText":"\"I was reading it.\""},
+    {"Key":"c1-an-w4","AwardCategoryID":"c1-ac-worm2","Year":"year","AwardCeremonyID":"c1-ay-worm","NomineeText":"\"The vault door closed.\""}
+  ],
+  "AwardPicks": [
+    {"Key":"c1-ap-icks-1","AwardNominationID":"c1-an-w2","PickType":"Will win"},
+    {"Key":"c1-ap-icks-2","AwardNominationID":"c1-an-w1","PickType":"Should win"},
+    {"Key":"c1-ap-icks-3","AwardNominationID":"c1-an-w1","PersonID":"p-tina","PickType":"Will win"},
+    {"Key":"c1-ap-icks-4","AwardNominationID":"c1-an-w3","VoterName":"The night custodian","PickType":"Will win"}
+  ],
+  "AlbumDetails": [
+    {"Key":"c1-ad-ails-1","WorkID":"c1-w-ziggy","AlbumType":"Studio","TotalTracks":11},
+    {"Key":"c1-ad-ails-2","WorkID":"c1-w-archandroid","AlbumType":"Studio","TotalTracks":18},
+    {"Key":"c1-ad-ails-3","WorkID":"c1-w-deltron","AlbumType":"Studio"},
+    {"Key":"c1-ad-ails-4","WorkID":"c1-w-shiver","AlbumType":"Studio","TotalTracks":10}
+  ],
+  "SongDetails": [
+    {"Key":"c1-sd-ails-1","WorkID":"c1-w-starman","LyricsURL":"https://lyrics.example.com/starman","ChordsURL":"https://chords.example.com/starman"},
+    {"Key":"c1-sd-ails-2","WorkID":"c1-w-mysong","BPM":84,"MusicalKey":"A minor","DurationSeconds":201,"IsInstrumental":false,"IsExplicit":false},
+    {"Key":"c1-sd-ails-3","WorkID":"c1-w-werewolves","IsExplicit":false,"MeaningURL":"https://songs.example.com/werewolves"}
+  ],
+  "Listens": [
+    {"Key":"c1-l-tens-1","ListenedAt":"today-9 07:42","TrackText":"Starman","ArtistText":"David Bowie","SecondsPlayed":250,"ServiceName":"Old streaming service","ImportID":"c1-imp-listens","WorkID":"c1-w-starman","ArtistPersonID":"c1-p-bowie"},
+    {"Key":"c1-l-tens-2","ListenedAt":"today-9 07:47","TrackText":"Five Years","ArtistText":"David Bowie","SecondsPlayed":281,"ServiceName":"Old streaming service","ImportID":"c1-imp-listens","WorkID":"c1-w-fiveyears","ArtistPersonID":"c1-p-bowie"},
+    {"Key":"c1-l-tens-3","ListenedAt":"today-9 07:52","TrackText":"Seat 7A","ArtistText":"The Gremlins on the Wing","SecondsPlayed":14,"ServiceName":"Old streaming service","ImportID":"c1-imp-listens","WasSkipped":true,"ArtistOrganizationID":"c1-org-gremlins"},
+    {"Key":"c1-l-tens-4","ListenedAt":"today-8 22:10","TrackText":"Rain on a Tin Roof, Eight Hours","ArtistText":"Sleep Sounds","SecondsPlayed":28800,"ServiceName":"Old streaming service","ImportID":"c1-imp-listens","IsLeftOut":true},
+    {"Key":"c1-l-tens-5","ListenedAt":"today-5 18:03","TrackText":"Something on the Wing","ArtistText":"The Gremlins on the Wing","SecondsPlayed":222,"ServiceName":"Old streaming service","ImportID":"c1-imp-listens","ArtistOrganizationID":"c1-org-gremlins","AlbumText":"Something on the Wing"},
+    {"Key":"c1-l-tens-6","ListenedAt":"today-5 18:07","TrackText":"Something on the Wing","ArtistText":"The Gremlins on the Wing","SecondsPlayed":222,"ServiceName":"Old streaming service","ImportID":"c1-imp-listens","ArtistOrganizationID":"c1-org-gremlins"}
+  ],
+  "SheetMusic": [
+    {"Key":"c1-sm-starman","Name":"Starman, easy guitar","WorkID":"c1-w-starman","ScoreType":"Chord chart","InstrumentText":"Guitar","KeyText":"G, capo 3","Difficulty":"Easy","PageCount":2,"RightsStatus":"Bought","PricePaid":4.99,"GotDate":"today-70","ComposerPersonID":"c1-p-bowie"},
+    {"Key":"c1-sm-moon","Name":"Moonlight Sonata","WorkID":"c1-w-moonlight","ScoreType":"Sheet music","InstrumentText":"Piano","KeyText":"C-sharp minor","Difficulty":"Hard","ComposerPersonID":"c1-p-beethoven","RightsStatus":"Public domain"},
+    {"Key":"c1-sm-book","Name":"Beginning Theremin","ScoreType":"Method book","InstrumentText":"Theremin","Difficulty":"Beginner","BelongingID":"c1-b-sheetbook","PageCount":48,"RightsStatus":"Bought"},
+    {"Key":"c1-sm-lyrics","Name":"Submitted for Your Approval, words","WorkID":"c1-w-mysong","ScoreType":"Lyrics I wrote","RightsStatus":"Mine"}
+  ],
+  "Imports": [
+    {"Key":"c1-imp-steam","FileName":"steam-library.json","FormatKey":"steam","SourceApp":"Steam","ImportedAt":"today-150 10:00","Status":"Done","RowsRead":41,"RowsAdded":39,"RowsSkipped":2},
+    {"Key":"c1-imp-listens","FileName":"streaming-history.json","FormatKey":"listens","SourceApp":"Old streaming service","ImportedAt":"today-4 09:00","Status":"Done","RowsRead":6,"RowsAdded":6},
+    {"Key":"c1-imp-playlist","FileName":"favorites.csv","FormatKey":"playlist","ImportedAt":"today-4 09:10","Status":"Done","RowsRead":1,"RowsAdded":1}
+  ],
+  "OnlineAccounts": [
+    {"Key":"c1-acct-steam","Name":"Steam","OrganizationID":"c1-org-steam","AccountKind":"Games","Status":"Active","OffersTwoStep":"Yes"}
+  ],
+  "Products": [
+    {"Key":"c1-pr-hollow","Name":"Hollow Knight, PC","ProductType":"Game","Status":"Watching","TargetPrice":7.5}
+  ],
+  "ProductPrices": [
+    {"Key":"c1-pp-ices-1","ProductID":"c1-pr-hollow","OrganizationID":"c1-org-steam","Price":14.99,"PriceDate":"today-1 08:00","PriceType":"Seen"},
+    {"Key":"c1-pp-ices-2","ProductID":"c1-pr-hollow","OrganizationID":"c1-org-steam","Price":8.99,"PriceDate":"today-90 08:00","PriceType":"Seen","IsOnSale":true}
+  ],
+  "CalendarEvents": [
+    {"Key":"c1-ev-filmnight","CalendarID":"cal-family","Title":"The Thing, with snacks nobody will eat","StartAt":"today+2 20:00","EndAt":"today+2 22:00","EventKind":"Social","EntityType":"Works","EntityKey":"c1-w-thing"},
+    {"Key":"c1-ev-bookclub","CalendarID":"cal-family","Title":"Book club: The Left Hand of Darkness","StartAt":"today+13 19:00","EndAt":"today+13 21:00","EventKind":"Social","LocationText":"Tina's place","BringText":"Snacks for five","ForPersonID":"p-rowan"},
+    {"Key":"c1-ev-lesson0","CalendarID":"cal-family","Title":"Guitar lesson","StartAt":"today-6 16:30","EndAt":"today-6 17:00","EventKind":"Class","EstablishmentID":"c1-est-music","ForPersonID":"p-elliott"},
+    {"Key":"c1-ev-lesson1","CalendarID":"cal-family","Title":"Guitar lesson","StartAt":"today+1 16:30","EndAt":"today+1 17:00","EventKind":"Class","EstablishmentID":"c1-est-music","ForPersonID":"p-elliott","BringText":"Capo, the recording"},
+    {"Key":"c1-ev-marathon","CalendarID":"cal-family","Title":"Two Aliens and a cat","StartAt":"today+12 17:00","EndAt":"today+12 23:15","EventKind":"Social"}
+  ],
+  "Tasks": [
+    {"Key":"c1-t-pickup","Name":"Pick up The Left Hand of Darkness","DueDate":"today+3 18:00","EstablishmentID":"est-library","EntityType":"LibraryLoans","EntityKey":"c1-ll-lefthand"},
+    {"Key":"c1-t-crown","Name":"Hat: crown decreases","DueDate":"today+5 21:00","ProjectID":"c1-prj-hat","EnergyLevel":"Low"},
+    {"Key":"c1-t-bind","Name":"Quilt: bind three more sides","DueDate":"today+8 21:00","ProjectID":"c1-prj-quilt"},
+    {"Key":"c1-t-momsbooks","Name":"Return Mom's overdue mysteries","DueDate":"today 18:00","RelatedPersonID":"p-agatha","Priority":"High","EntityType":"LibraryLoans","EntityKey":"c1-ll-mommystery"},
+    {"Key":"c1-t-askgame","Name":"Ask Sam for Carcassonne","DueDate":"today+2 12:00","RelatedPersonID":"p-sam","EntityType":"BelongingLoans","EntityKey":"c1-bl-carcassonne"},
+    {"Key":"c1-t-middle","Name":"Shorten the middle of the story","DueDate":"today+15 21:00","EntityType":"CreativeWorks","EntityKey":"c1-cw-story"}
+  ],
+  "Occasions": [
+    {"Key":"c1-oc-newt","PersonID":"p-newt","Name":"Newt's birthday hat day","OccasionType":"Other","OccasionDate":"today+15","IsYearly":false}
+  ],
+  "Goals": [
+    {"Key":"c1-goal-books","Name":"Read 12 books","MeasureType":"Books","TargetValue":12,"CurrentValue":4,"Status":"In progress","StartDate":"today-9m","TargetDate":"today+3m","LifeArea":"Fun"}
+  ],
+  "Interests": [
+    {"Key":"c1-int-weird","Name":"Weird fiction","Keywords":"weird fiction, cosmic horror, uncanny"}
+  ],
+  "Lists": [
+    {"Key":"c1-l-photobag","Name":"Night photo bag","ListType":"Packing","IsTemplate":false,"ResetEvery":"Each use"},
+    {"Key":"c1-l-yarnshop","Name":"Yarn shop","ListType":"Shopping","EstablishmentID":"c1-est-yarn"}
+  ],
+  "ListItems": [
+    {"Key":"c1-li-tems-1","ListID":"c1-l-photobag","Text":"Tripod","Purpose":"Pack"},
+    {"Key":"c1-li-tems-2","ListID":"c1-l-photobag","Text":"Both batteries","Purpose":"Pack"},
+    {"Key":"c1-li-tems-3","ListID":"c1-l-photobag","Text":"Red flashlight","Purpose":"Pack"},
+    {"Key":"c1-li-tems-4","ListID":"c1-l-photobag","Text":"Thermos","Purpose":"Pack"},
+    {"Key":"c1-li-white","ListID":"c1-l-yarnshop","Text":"White worsted yarn, one ball","Quantity":1,"Unit":"balls"}
+  ],
+  "RecordCosts": [
+    {"Key":"c1-rc-osts-1","CostDate":"today-70","Amount":-15,"CostKind":"Refund","Description":"Wrong system, refunded a month later","EntityType":"WorkCopies","EntityKey":"c1-cp-hollow-r"},
+    {"Key":"c1-rc-osts-2","CostDate":"today-5m","Amount":-24.95,"CostKind":"Refund","Description":"Found the book, got the fee back","EntityType":"LibraryLoans","EntityKey":"c1-ll-lostcarrie"},
+    {"Key":"c1-rc-osts-3","CostDate":"today-75","Amount":10,"CostKind":"Travel","Description":"Parking","EntityType":"Events","EntityKey":"c1-e-gremlins"},
+    {"Key":"c1-rc-osts-4","CostDate":"today-75","Amount":35,"CostKind":"Purchase","Description":"T-shirt","EntityType":"Events","EntityKey":"c1-e-gremlins"},
+    {"Key":"c1-rc-osts-5","CostDate":"today-1","Amount":22,"CostKind":"Food","Description":"Snacks for six","EntityType":"GroupMeetings","EntityKey":"c1-gm-games","PeopleGroupID":"c1-gr-games","SplitMethod":"Evenly"},
+    {"Key":"c1-rc-osts-6","CostDate":"today-88","Amount":12.99,"CostKind":"Supplies","Description":"New strings","EntityType":"HobbyGear","EntityKey":"c1-hg-guitar"}
+  ],
+  "RecordPeople": [
+    {"Key":"c1-rp-ople-1","PersonID":"p-morgan","Role":"With","EntityType":"WorkRuns","EntityKey":"c1-run-alien-3"},
+    {"Key":"c1-rp-ople-2","PersonID":"p-ash","Role":"With","EntityType":"WorkRuns","EntityKey":"c1-run-alien-3"},
+    {"Key":"c1-rp-ople-3","PersonID":"p-ripley","Role":"With","EntityType":"Events","EntityKey":"c1-e-gremlins"},
+    {"Key":"c1-rp-ople-4","PersonID":"p-ripley","Role":"Owes","EntityType":"Events","EntityKey":"c1-e-gremlins","ShareAmount":28.9,"IsSettled":true},
+    {"Key":"c1-rp-ople-5","PersonID":"p-bemis","Role":"With","EntityType":"GroupMeetings","EntityKey":"c1-gm-picnic"},
+    {"Key":"c1-rp-ople-6","PersonID":"p-tina","Role":"With","EntityType":"GroupMeetings","EntityKey":"c1-gm-picnic"},
+    {"Key":"c1-rp-ople-7","PersonID":"p-elliott","Role":"With","EntityType":"WorkRuns","EntityKey":"c1-run-notld"}
+  ],
+  "Notes": [
+    {"Key":"c1-n-otes-1","Name":"Book club question","Content":"Why does Estraven never explain himself sooner?","NoteKind":"Question","NoteDate":"today-4","EntityType":"GroupMeetings","EntityKey":"c1-gm-left"},
+    {"Key":"c1-n-otes-2","Name":"House rule: farmers","Content":"We score farms at the end only, one player per field.","NoteKind":"Instruction","NoteDate":"2018","EntityType":"Works","EntityKey":"c1-w-carcassonne"},
+    {"Key":"c1-n-otes-3","Name":"Does the traitor see the monster rules first?","Content":"Does the traitor see the monster rules first?","NoteKind":"Question","AnswerText":"Yes, in the other room. Settled, do not reopen.","AnsweredAt":"today-66 21:00","EntityType":"Works","EntityKey":"c1-w-betrayal"}
+  ],
+  "Highlights": [
+    {"Key":"c1-h-ghts-1","Quote":"No live organism can continue for long to exist sanely under conditions of absolute reality.","LocationText":"Chapter 1","ReviewDueDate":"today+3","EntityType":"Works","EntityKey":"c1-w-hillhouse"},
+    {"Key":"c1-h-ghts-2","Quote":"Once upon a midnight dreary, while I pondered, weak and weary","LocationText":"First line","EntityType":"Works","EntityKey":"c1-w-raven"},
+    {"Key":"c1-h-ghts-3","AtSeconds":4620,"Note":"The dots on the tracker","HighlightKind":"Bookmark","EntityType":"Works","EntityKey":"w-alien"}
+  ],
+  "Visits": [
+    {"Key":"c1-v-evans","VisitDate":"today-61","PlaceName":"Evans City Cemetery","Purpose":"Leisure","Rating":5,"Miles":236,"Notes":"We walked quickly."},
+    {"Key":"c1-v-alien","VisitDate":"today-56","EstablishmentID":"est-cinema","Purpose":"Leisure","Rating":5,"CrowdLevel":"Packed"}
+  ],
+  "Attachments": [
+    {"Key":"c1-at-ticket","FileName":"alien-35mm-ticket.jpg","Name":"Alien ticket stub","DocumentType":"Ticket","DocumentDate":"today-56","CapturedFrom":"Scan","EntityType":"WorkRuns","EntityKey":"c1-run-alien-3"},
+    {"Key":"c1-at-rules","FileName":"betrayal-player-aid.pdf","Name":"Betrayal player aid","DocumentType":"Manual","PageCount":2,"EntityType":"Works","EntityKey":"c1-w-betrayal"},
+    {"Key":"c1-at-starman","FileName":"elliott-starman-85.m4a","Name":"Starman at 85, Elliott","DocumentType":"Audio","DocumentDate":"today-1","DurationSeconds":190,"PersonID":"p-elliott","EntityType":"PracticePieces","EntityKey":"c1-pp-starman"}
+  ],
+  "RecordTags": [
+    {"Key":"c1-rt-tags-1","TagID":"tag-spooky","EntityType":"Works","EntityKey":"c1-w-thing"},
+    {"Key":"c1-rt-tags-2","TagID":"tag-spooky","EntityType":"Works","EntityKey":"c1-w-carnival"},
+    {"Key":"c1-rt-tags-3","TagID":"tag-spooky","EntityType":"Playlists","EntityKey":"c1-pl-spooky"},
+    {"Key":"c1-rt-tags-4","TagID":"tag-spooky","EntityType":"Challenges","EntityKey":"c1-chl-horror"},
+    {"Key":"c1-rt-tags-5","TagID":"tag-mom","EntityType":"LibraryLoans","EntityKey":"c1-ll-mommystery"}
+  ],
+  "Interactions": [
+    {"Key":"c1-i-ions-1","ContactPersonID":"p-gart","InteractionType":"Text","InteractionDate":"today-60","Topic":"Told him what I thought of Roadside Picnic","Outcome":"Just caught up","EntityType":"Works","EntityKey":"c1-w-picnic"},
+    {"Key":"c1-i-ions-2","OrganizationID":"c1-org-grading","InteractionType":"Call","InteractionDate":"today-5","Topic":"Where is Saga #3?","Outcome":"Waiting on them","PromisedText":"Back in the mail within two weeks","PromisedByDate":"today+9","EntityType":"CollectibleItems","EntityKey":"c1-ci-saga3"}
+  ],
+  "FocusSessions": [
+    {"Key":"c1-fs-1","ProjectID":"c1-prj-hat","StartedAt":"today-3 20:30","EndedAt":"today-3 21:45","FocusMinutes":70,"Result":"Made progress"},
+    {"Key":"c1-fs-2","ProjectID":"c1-prj-quilt","StartedAt":"today-4 10:00","EndedAt":"today-4 13:00","FocusMinutes":165,"PersonID":"p-agatha","WhatIDid":"Mom pinned the binding."}
+  ],
+  "MaintenanceSchedules": [
+    {"Key":"c1-mt-strings","Name":"New guitar strings","BelongingID":"c1-b-guitar","IntervalMonths":4,"LastDoneDate":"today-88","NextDueDate":"today+32","Category":"Care","AssignedPersonID":"p-elliott"}
+  ],
+  "RecordLinks": [
+    {"Key":"c1-rl-inks-1","FromEntityType":"Works","FromEntityKey":"c1-w-mystory","ToEntityType":"Works","ToEntityKey":"w-tz","RelationType":"Related","Note":"You can tell what I was watching."}
+  ]
+}

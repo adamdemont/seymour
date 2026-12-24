@@ -18,6 +18,8 @@ use People | Everyone: you, family, contacts, doctors, authors, artists, officia
 +TimeZone TEXT | IANA; for "is it a good time to call".
 +RemembranceMode TEXT [Active, Quiet, Remember] | Quiet stops every cheerful reminder (someone died, an estrangement). Remember shows only the days you choose.
 +unique IsMe where IsMe = 1
++IsBirthdateGuess BOOLEAN! =false | About right, not sure. Shown as "about 72".
++IsDeceased BOOLEAN! =false | For someone who has died when you don't know the date. Stops birthday and get-in-touch cards.
 
 use Contacts | A person in your address book: how you know them and how you stay in touch. Birthday, phones and addresses sit on the person.
 @home K07
@@ -27,7 +29,7 @@ use Contacts | A person in your address book: how you know them and how you stay
 @subtitle Relationship
 ~HourlyRate DECIMAL(8,2) | What they charge, for a sitter, tutor or helper.
 ~TeachingRole TEXT [Teacher, Tutor, Instructor, Professor, Coach, Online educator, Other] | For people who teach you.
-~Relationship TEXT! =Friend [Friend, Family, Coworker, Client, Mentor, Recruiter, Classmate, Neighbor, Professional, Other]
+~Relationship TEXT! =Friend [Friend, Family, Coworker, Client, Mentor, Recruiter, Classmate, Neighbor, Professional, Acquaintance, Service provider, Teacher or coach, Doctor or caregiver, Ex-partner, Other]
 +NextReachOutDate DATE | Worked out from the last interaction and ReachOutEveryDays, so Home and reminders can see it.
 +ReachOutPausedUntilDate DATE
 +PreferredMethod TEXT [Call, Text, Email, In person, Mail, Video, Any]
@@ -39,27 +41,43 @@ use Contacts | A person in your address book: how you know them and how you stay
 @date NextReachOutDate | FollowUp | 0 | Get in touch
 
 use PersonAddresses
+~AddressType TEXT! [Home, Work, School, Mailing, Billing, Seasonal, Other]
 @home K07
 @blur AddressID
 @part People
 +ValidFromDate DATE
 +ValidUntilDate DATE | Old addresses are kept: applications ask for them.
 +IsSecret BOOLEAN! =false | Never filled into letters, forms, cards, maps or shared pages. Use a P.O. box or your state's address program there.
+@title AddressID, AddressType
+@subtitle PersonID
+@date ValidUntilDate | Ends | 14 | Address ends
 use PersonPhones
 @home K07
 @blur Phone
 @part People
 +CanText BOOLEAN! =true
++Extension TEXT
++IsOld BOOLEAN! =false | No longer theirs. Kept so old papers and calls still match.
+@title Phone, PhoneType
+@subtitle PersonID
 use PersonEmails
 @home K07
 @blur Email
 @part People
++IsOld BOOLEAN! =false | No longer used. Kept so old messages still match.
+@title Email
+@subtitle PersonID
 use PersonRelationships | How two people are related. The family tree, guardians and "who is this child's parent" read it.
 @home K07
 @blur Notes
 @also G02
 @part People
 @date StartDate | Anniversary | 14 | Anniversary
+~RelationshipType TEXT! [Spouse, Partner, Ex-spouse or ex-partner, Parent, Step-parent, Foster parent, Parent-in-law, Child, Step-child, Foster child, Child-in-law, Sibling, Half-sibling, Step-sibling, Sibling-in-law, Grandparent, Grandchild, Aunt or uncle, Niece or nephew, Cousin, Guardian, Child under guardianship, Friend, Coworker, Manager, Other] | What the second person is to the first: Rowan, Agatha, Parent means Agatha is Rowan's parent.
++RelationshipText TEXT | In your words, e.g. My godmother, or Mom's cousin's widow.
++IsUnsure BOOLEAN! =false | Family story, not proven.
+@title RelatedPersonID, RelationshipType
+@subtitle PersonID
 table RecordPeople | Who was part of any record: who came along, who paid, who is covered, who said it. Replaces typed-in name lists, so the person page finds everything.
 @home X
 @blur RoleText
@@ -68,17 +86,25 @@ table RecordPeople | Who was part of any record: who came along, who paid, who i
 EntityType TEXT!
 EntityKey TEXT!
 PersonID -> People!
-Role TEXT! =With [With, Host, Guest, Organizer, Driver, Paid, Owes, Covered, Responsible, Witness, Author, Subject, Emergency contact, Other]
+Role TEXT! =With [With, Host, Guest, Organizer, Driver, Paid, Owes, Covered, Responsible, Witness, Author, Subject, Emergency contact, Helper, Invited, Could not come, Owner, Signed, Gave, Received, Went for me, Other]
 RoleText TEXT | In your words, when the list doesn't fit.
 ShareAmount DECIMAL(12,2) | Their part of a shared cost.
 IsSettled BOOLEAN
 SortOrder INTEGER
 unique EntityType, EntityKey, PersonID, Role
 index PersonID, EntityType
+SettledDate DATE
+SettledAmount DECIMAL(12,2) | When they paid only part of their share so far.
+SettledTransactionID -> Transactions | The payment that settled it.
+FromDate DATE | When it was only for a while: covered from, helped from.
+UntilDate DATE
+Note TEXT
+@title PersonID, Role
+@subtitle RoleText
 
 use Interactions | Every call, visit, email or letter with a person or an office: what was said, what was promised, and the reference number.
 @home K07
-@blur Notes FeltAfter ReferenceNumber PromisedText
+@blur Notes FeltAfter ReferenceNumber PromisedText RememberNextTime
 @also A03 E04 D06 F05 H01 D08
 @title InteractionType, ContactPersonID, OrganizationID, Topic
 @subtitle InteractionDate, Outcome
@@ -100,6 +126,7 @@ use Interactions | Every call, visit, email or letter with a person or an office
 +IsImportant BOOLEAN! =false
 +check ContactPersonID IS NOT NULL OR OrganizationID IS NOT NULL
 @date PromisedByDate | Deadline | 0 | They promised by
++PromiseKept TEXT [Not yet, Yes, Late, No] | Clears the date they promised by.
 
 # ------------------------------------------------------------ organizations and places
 use Organizations | Every company, bank, school, clinic, agency, team, band, publisher and club, once. Its page shows everything you have with it.
@@ -109,7 +136,7 @@ use Organizations | Every company, bank, school, clinic, agency, team, band, pub
 @subtitle OrganizationType, MyStatus
 ~WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
 ~YearFounded INTEGER | e.g. 1987.
-~OrganizationType TEXT [Company, Studio, Production company, TV Network, Streaming service, Record label, Band, Publisher, Sports team, Sports league, School, University, Government agency, Nonprofit, Other] | What kind of organization (Industries is the business sector).
+~OrganizationType TEXT [Company, Studio, Production company, TV Network, Streaming service, Record label, Band, Publisher, Sports team, Sports league, School, University, Government agency, Nonprofit, Bank or credit union, Insurance company, Medical practice or hospital, Utility, Landlord or property manager, Law firm, Court, News outlet, Union, Club or association, Store or restaurant, Other] | What kind of organization (Industries is the business sector).
 -EmployeeCountRange, Slug
 +Phone TEXT
 +Email TEXT
@@ -121,11 +148,16 @@ use Organizations | Every company, bank, school, clinic, agency, team, band, pub
 +AvoidReason TEXT
 +PlaceKey TEXT | The city it is based in.
 @also C02 G03
++NoticeAddressID -> Addresses | Where disputes and legal notices go, when it isn't the mailing address. Bills print it in the small type.
++FaxNumber TEXT
++FormerNames TEXT | Old names, so an old bill or a renamed company still matches.
++IsClosedForGood BOOLEAN! =false
 use Brands
 @home D08
 @subtitle OrganizationID
 +RecallNotes TEXT
 use Establishments | One real place you can go: a store, clinic, park office, theater, school building, polling place, trailhead.
+-check AddressID IS NOT NULL OR PlaceKey IS NOT NULL OR AddressText IS NOT NULL
 @home I02
 @also I03 F05 D08 C05 C09 C11 I01 B01 E04 E02
 @subtitle EstablishmentType, AddressID
@@ -320,7 +352,7 @@ use TaskDependencies
 @part Tasks
 table RecordReminders | A reminder on any record and any of its dates: how early, how often, snoozed or done. The reminder center lists them all.
 @home X
-@blur Label
+@blur Label DetailText
 @also K02 K03
 @title Label
 @subtitle RemindAt
@@ -342,6 +374,10 @@ DoneAt DATETIME
 RuleID -> Rules
 BundleKey TEXT | Reminders with the same key arrive together.
 index IsOn, RemindAt
+ForPersonID -> People | Whose reminder it is, if not yours.
+RepeatEveryMinutes INTEGER | Keeps asking until you mark it done, for medicine or a stove.
+RepeatUntilDate DATE | When a repeating reminder stops.
+DetailText TEXT | What to have ready when it shows.
 
 # ------------------------------------------------------------ files, notes, links, tags
 use Attachments | Every file, once, attached to the record it belongs to. The bytes stay on your devices and in your own cloud.
@@ -358,7 +394,7 @@ use Attachments | Every file, once, attached to the record it belongs to. The by
 ~EntityType TEXT
 ~EntityKey TEXT
 ~FileURL TEXT | Where the bytes are: this device's store or your cloud folder.
-~DocumentType TEXT [ID, Record, Receipt, Statement, Bill, Tax form, Policy, Contract, Letter, Medical, Lab result, School, Résumé, Manual, Photo, Video, Audio, Warranty, Deed or title, Will or directive, Ticket, Web page, Backup, Other]
+~DocumentType TEXT [ID, Record, Receipt, Statement, Bill, Tax form, Policy, Contract, Letter, Medical, Lab result, School, Résumé, Manual, Photo, Video, Audio, Warranty, Deed or title, Will or directive, Ticket, Web page, Backup, Invoice, Estimate, Insurance card, Certificate, Application, Report, Transcript, Court paper, Email, Spreadsheet, Drawing or plan, Other]
 +Name TEXT | Your name for it.
 +FolderID -> FileFolders
 +PageCount INTEGER
@@ -386,9 +422,10 @@ table RecordFiles | One file used by a second record too (a lease that is also a
 AttachmentID -> Attachments!
 EntityType TEXT!
 EntityKey TEXT!
-Role TEXT [Proof, Receipt, Photo, Manual, Copy, Signed copy, Before, After, Other]
+Role TEXT [Proof, Receipt, Photo, Manual, Copy, Signed copy, Before, After, Evidence, Enclosure, Translation, Reply, Other]
 SortOrder INTEGER
 unique AttachmentID, EntityType, EntityKey
+@title AttachmentID, Role
 use Notes | A note on any record, or on its own.
 @home K04
 @blur Content AnswerText
@@ -405,7 +442,10 @@ use Notes | A note on any record, or on its own.
 use RecordLinks | A link between any two records. Both sides show it.
 @home X
 @title RelationType
-~RelationType TEXT! [Related, Part of, About, From, At company, Mentions, Same as, Other] | Reads from → to: a job "At company" an organization; a post "From" a feed; an article "About" a place.
+~RelationType TEXT! [Related, Part of, About, From, At company, Mentions, Same as, Led to, Paid for, Replaces, Proof of, Inspired by, Goes with, Needed for, Covers, Disagrees with, Other] | Reads from → to: a job "At company" an organization; a post "From" a feed; an article "About" a place; a leak "Led to" a claim.
++RelationText TEXT | In your words, when the list doesn't fit. Shown instead of the choice.
++ReverseText TEXT | How it reads from the other side, e.g. "was repaired by".
+@subtitle RelationText, Note
 use Tags | Your labels. They work on every record in every module and have their own page.
 @home X
 +Color TEXT
@@ -421,10 +461,12 @@ TagID -> Tags!
 AddedBy TEXT! =You [You, Rule, Import, Suggestion]
 unique EntityType, EntityKey, TagID
 index TagID, EntityType
+@title TagID
 table RecordMarks | What you did to any record: star it, pin it to Home until a date, lock it, blur it, hide it for now.
 @home X
-@title 'Marks'
-@subtitle PinnedUntilDate
+@title 'Marks on', EntityType
+@subtitle PinNote, PinnedUntilDate
+@blur PinNote
 @date PinnedUntilDate | Ends | 0 | Unpins
 EntityType TEXT!
 EntityKey TEXT!
@@ -445,6 +487,8 @@ index IsStarred
 IsLeftOut BOOLEAN! =false | Left out of shared pages, printed packets, exports to others, On this day and year in review. Your own full backup still has it.
 StaysOnDevice BOOLEAN! =false | Never synced from this device, along with its files, notes, reminders, tags and history.
 IsQuiet BOOLEAN! =false | Reminders and notifications say only "Reminder", never what it is about.
+IsMilestone BOOLEAN! =false | Always shown on the timeline of my life and in year in review.
+PinNote TEXT | Why it is pinned, e.g. "Ask about this Thursday".
 use Categories
 @home K01
 @also X D02 K03
@@ -539,8 +583,8 @@ table RecordCosts | A cost or income on any record, with or without a bank trans
 EntityType TEXT!
 EntityKey TEXT!
 CostDate DATE! =today
-Amount DECIMAL(12,2)!
-CostKind TEXT! =Other [Purchase, Repair, Service, Fuel, Supplies, Fee, Insurance, Tax, Subscription, Food, Medical, Travel, Lesson, Donation, Refund, Other]
+Amount DECIMAL(12,2)! | A refund, a sale or money back is a minus number, so yearly cost comes out right.
+CostKind TEXT! =Other [Purchase, Repair, Service, Fuel, Supplies, Fee, Insurance, Tax, Subscription, Food, Medical, Travel, Lesson, Donation, Refund, Rebate, Sale, Insurance payout, Labor, Parts, Registration, Tuition, Storage, Interest, Other]
 Description TEXT
 TransactionID -> Transactions | The bank transaction it is part of; the amount is counted once.
 PaidByPersonID -> People
@@ -548,11 +592,18 @@ IsReimbursable BOOLEAN! =false
 ReimbursedAt DATETIME
 IsTaxRelevant BOOLEAN! =false
 index EntityType, CostDate
+OrganizationID -> Organizations | Who was paid.
+CoversFromDate DATE | For something paid ahead, such as a year of insurance: yearly cost spreads it over these dates.
+CoversUntilDate DATE
+IsEstimate BOOLEAN! =false | You don't remember exactly. Totals say "about".
+RefundOfCostID -> RecordCosts | The cost this money came back from, even months later.
 use Homes
 @home G01
 @subtitle HomeUse, AddressID
 @blur ParcelNumber DeedReferenceText DeedNamesText
 ~YearBuilt INTEGER | e.g. 1987.
+~HomeType TEXT [House, Apartment, Condo, Townhouse, Duplex, Mobile home, Multi-family, Dorm, Room, RV or boat, Cabin, Senior living or care home, Other]
+~Ownership TEXT [Own, Rent, Rent to own, Live with family, Family member owns it, Employer or school provides it, Other]
 use Rooms
 @home G01
 @subtitle HomeID
@@ -574,9 +625,9 @@ RuleKey TEXT! unique | e.g. R-08.
 Name TEXT!
 WhenText TEXT! | In plain words.
 ThenText TEXT!
-WhyText TEXT!
+WhyText TEXT! ="You made this rule." | The reason shown each time it speaks.
 TriggerTable TEXT | The table whose change starts it; empty for a scheduled check.
-TriggerEvent TEXT! [Added, Changed, Date near, Daily check, Outside news]
+TriggerEvent TEXT! [Added, Changed, Date near, Daily check, Outside news, Moved to Trash, On a schedule]
 TriggerField TEXT | For Changed and Date near.
 LeadDays INTEGER | For Date near.
 Condition TEXT | JSON the changed row must match.
@@ -587,18 +638,30 @@ ModuleCodes TEXT | Comma-separated; the rule sleeps when a module it needs is of
 AcceptedCount INTEGER! =0
 DeclinedCount INTEGER! =0
 LastRanAt DATETIME
+EntityType TEXT | When the rule watches one record only, such as one car.
+EntityKey TEXT
+ScheduleRule TEXT | For On a schedule: how it repeats, in calendar format (RRULE).
+RestDays INTEGER | After it speaks up about a record, stay quiet about it this many days.
+PausedUntilDate DATE
+CopiedFromRuleID -> Rules | The ready-made rule yours started from.
+@subtitle WhenText
 table RuleActions | What a rule does, in order.
 @home X
 @part Rules
 @title ActionType, TargetTable
 RuleID -> Rules!
 SortOrder INTEGER! =0
-ActionType TEXT! [Add record, Change record, Link records, Start checklist, Remind, Show on Home, Ask a question, Fetch facts, Open page, Stop reminders]
+ActionType TEXT! [Add record, Change record, Link records, Start checklist, Remind, Show on Home, Ask a question, Fetch facts, Open page, Stop reminders, Draft a letter, Add a tag, Add to a list]
 TargetTable TEXT
 FieldValues TEXT | JSON; values can copy from the row that set it off, e.g. {"DueDate": "{EndDate - 30 days}"}.
 TaskTemplateID -> TaskTemplates
 MessageText TEXT | What Seymour says when it asks.
 IsOptional BOOLEAN! =false | Its own checkbox when Seymour asks.
+TemplateID -> Templates | For Draft a letter.
+TagID -> Tags | For Add a tag.
+ListID -> Lists | For Add to a list.
+Condition TEXT | JSON; this step is skipped when it doesn't match.
+DelayDays INTEGER | Wait this long before the step.
 table RuleRuns | Each time a rule spoke up or acted, why, and what you said. Undo works from here.
 @home X
 @blur Explanation
@@ -616,32 +679,49 @@ SnoozedUntil DATETIME
 ChangeBatchID -> ChangeBatches
 DedupeKey TEXT unique? | The same cause never asks twice.
 index Status, RanAt
+ProblemText TEXT | What went wrong, when it failed.
+AnswerReason TEXT | Why you said no, if you want the rule to learn it.
 table ChangeBatches | One action you can undo in one step, however many rows it touched.
 @home X
 @title Label
-@subtitle StartedAt, BatchKind
 @date StartedAt | Happened
 Label TEXT! | e.g. Changed the due date on 12 tasks.
-BatchKind TEXT! [Edit, Edit many, Rule, Import, Merge, Autofill, Address change, Delete, Restore, Module switch]
+BatchKind TEXT! [Edit, Edit many, Add, Rule, Import, Sync, Merge, Autofill, Address change, Checklist, Delete, Restore, Undo, Empty Trash, Module switch, Library update]
 StartedAt DATETIME! =now
 RowCount INTEGER! =0
 UndoneAt DATETIME
 DeviceID -> AppDevices
+ReasonText TEXT | Why, in your words, e.g. "Typed the wrong year".
+UndoesBatchID -> ChangeBatches | When this step put another one back.
+HouseholdMemberID -> HouseholdMembers | Who did it, when someone you share with did.
+WhyNoUndo TEXT | Set when it can't be undone: the Trash was emptied, or the module keeps no history.
+@subtitle ReasonText, BatchKind, StartedAt
 table RecordChanges | Who or what changed which field, when, and what it was before.
 @home X
-@blur OldValue NewValue
+@blur OldValue NewValue TitleWas
 @part ChangeBatches
-@title FieldName
+@title ChangeType, TitleWas, FieldName
+@subtitle ChangedBy, ChangedAt
 ChangeBatchID -> ChangeBatches!
 EntityType TEXT!
 EntityKey TEXT!
-ChangeType TEXT! [Added, Changed, Trashed, Restored]
+ChangeType TEXT! [Added, Changed, Trashed, Restored, Merged, Deleted for good]
 FieldName TEXT
 OldValue TEXT | Left empty for hidden records and modules that keep no history: the log says what changed, not what it said.
 NewValue TEXT | Same rule.
-ChangedBy TEXT! =You [You, Rule, Import, Autofill, Sync, Household member]
+ChangedBy TEXT! =You [You, Rule, Import, Autofill, Sync, Household member, Seymour, AI draft]
 ChangedAt DATETIME! =now
 index EntityType, EntityKey, ChangedAt
+DeviceID -> AppDevices | The device it was made on.
+TitleWas TEXT | The record's name at the time, so history still reads after it is gone.
+MergedIntoKey TEXT | For Merged: the record of the same kind that was kept. Links and history follow it.
+ConflictResult TEXT [Won, Lost, Ask me] | Two devices changed the same field before they met: the newer one won, and the other value stays here to bring back.
+ConflictsWithID -> RecordChanges
+SyncOrder TEXT | A stamp every device agrees on, even when a clock is wrong.
+ReceivedAt DATETIME | When it reached this device, if it was made on another.
+SyncedAt DATETIME | When it left for your cloud folder. Empty = still waiting.
+RestoredByChangeID -> RecordChanges | The later change that put this old value back.
+index SyncedAt
 table SuggestionMutes | Kinds of suggestion you told Seymour to stop, everywhere or for one record.
 @home X
 @title SuggestionKind
@@ -650,6 +730,9 @@ EntityType TEXT
 EntityKey TEXT
 MutedUntilDate DATE | Empty = for good.
 Reason TEXT
+Label TEXT | In plain words, e.g. Gift cards for coworkers.
+@subtitle Label, MutedUntilDate
+@date MutedUntilDate | Ends | 0 | Suggestions start again
 table LifeChanges | A big change you started (move, baby, marriage, divorce, job loss, illness, retirement, a death) and its steps in every module.
 @home X
 @blur Name AnswersJSON Notes
@@ -657,7 +740,7 @@ table LifeChanges | A big change you started (move, baby, marriage, divorce, job
 @title ChangeType, Name
 @subtitle PersonID, Status, EventDate
 @date EventDate | Happened
-ChangeType TEXT! [Moving, New baby, Marriage, Divorce, New job, Job loss, Illness, Retirement, A death, New pet, Buying a home, Leaving home, Disaster, Other]
+ChangeType TEXT! [Moving, New baby, Marriage, Divorce, New job, Job loss, Illness, Retirement, A death, New pet, Buying a home, Leaving home, Disaster, Pregnancy, Adoption, Separation, Moving in together, Caring for someone, Name change, Back to school, Selling a home, Starting a business, Other]
 Name TEXT
 PersonID -> People | Who it is about, if not you.
 EventDate DATE
@@ -667,12 +750,17 @@ TaskTemplateID -> TaskTemplates
 ProjectID -> Projects
 AnswersJSON TEXT | The few questions that decide which steps apply.
 Notes TEXT
+EndDate DATE | When it felt finished, if it has an end.
+EntityType TEXT | The job, home, pet or trip it is about.
+EntityKey TEXT
 
 # ------------------------------------------------------------ home page, dashboards, views
-table Dashboards | A page of cards: Home, yearly cost, year in review, or one you make.
+table Dashboards | A page of cards: Home, yearly cost of one thing, year in review, the timeline of your life, or one you make.
 @home X
+@also D02 G05 G06 K05
 @title Name
-@subtitle DashboardType
+@subtitle DashboardType, ReviewYear
+@date KeptAt | Happened
 Name TEXT!
 DashboardType TEXT! =Custom [Home, Slow day, Yearly cost, Year in review, Life timeline, Module, Custom]
 ModuleCode TEXT
@@ -682,18 +770,28 @@ UntilDate DATE
 IsBuiltIn BOOLEAN! =false
 CopiedFromDashboardID -> Dashboards
 SortOrder INTEGER
+Description TEXT
+Icon TEXT
+EntityType TEXT | What the whole page is about: one car, pet, home, hobby or person. Every card uses it unless the card names its own.
+EntityKey TEXT
+ReviewYear INTEGER | For Year in review, e.g. 2026.
+CompareWith TEXT [Nothing, Period before, Same time last year] | Shown beside every number unless a card says otherwise.
+HidesAmounts BOOLEAN! =false | Leaves money out of the picture you print or share.
+KeptAt DATETIME | When you kept a finished copy. Its cards then show KeptValues, so later corrections don't rewrite it.
+KeptAttachmentID -> Attachments | The picture or PDF of it.
 table DashboardCards | One card: what it counts, how it looks, where it sits. Tapping a bar opens the records behind it.
 @home X
+@blur BodyText KeptValues
 @part Dashboards
 @title Name
 DashboardID -> Dashboards!
 Name TEXT!
-CardType TEXT! [Today, List, Number, Bar chart, Line chart, Calendar heat map, Timeline, Map, Progress, Quote, Shortcut, Weather, Suggestions, On this day]
+CardType TEXT! [Today, List, Number, Bar chart, Line chart, Calendar heat map, Timeline, Map, Progress, Quote, Shortcut, Weather, Suggestions, On this day, Table, Pie chart, Stacked bar chart, Text, Photo]
 SourceTable TEXT
-MeasureField TEXT
-MeasureType TEXT [Count, Sum, Average, Minimum, Maximum, Latest]
+MeasureField TEXT | What to add up, e.g. Cost. Your own field is Custom.FieldName. Empty = count the rows.
+MeasureType TEXT [Count, Sum, Average, Minimum, Maximum, Latest, Change] | Change = last minus first, for an odometer, a meter or a weight.
 GroupByField TEXT
-Filters TEXT | JSON, as in SavedViews.
+Filters TEXT | JSON, as in SavedViews. A link is matched by the other record's Key.
 SavedViewID -> SavedViews
 EntityType TEXT | For a card about one record, such as the car's cost.
 EntityKey TEXT
@@ -702,6 +800,51 @@ RowStart INTEGER
 Width TEXT! =Medium [Small, Medium, Wide, Full]
 IsHidden BOOLEAN! =false
 IsCollapsed BOOLEAN! =false
+SourceKind TEXT! =One list [One list, Several lists, Every cost and income, Every date, A saved view, Nothing] | Several lists reads DashboardCardSources. Every cost and Every date read the amounts and dates of all modules.
+MoneyKinds TEXT | For Every cost and income: comma-separated, e.g. Spent, Owed. Kept apart, never added to what you own.
+DateKinds TEXT | For Every date: comma-separated, e.g. Starts, Ends, Happened.
+ModuleCodes TEXT | Comma-separated; empty = every module that is on and allowed in memories.
+IncludesConnected BOOLEAN! =true | For a card about one record: also counts records that link to it (its fuel, repairs, insurance).
+SkipsTransfers BOOLEAN! =true | Counts a bank transaction and the record it paid for once, and leaves out moves between your own accounts.
+DateField TEXT | Which date puts a record in the period, e.g. DoneDate.
+EndDateField TEXT | For Timeline: where the bar ends. Empty on a record = still going.
+GroupByPeriod TEXT [Day, Week, Month, Quarter, Year, Decade]
+SplitByField TEXT | Colors inside each bar, e.g. CostKind. Source = one color for each list.
+PeriodType TEXT [Same as the page, This week, This month, This year, Last 12 months, Year, Custom, All time]
+FromDate DATE
+UntilDate DATE
+CompareWith TEXT [Same as the page, Nothing, Period before, Same time last year, A goal]
+GoalID -> Goals
+GoalValue DECIMAL(12,2) | A line to measure against, when there is no goal record.
+DividedByCardID -> DashboardCards | Shows this card's number divided by another's: cost by miles is cost per mile.
+Unit TEXT | e.g. miles, books, $ a mile.
+SortBy TEXT [Biggest first, Smallest first, Newest first, Oldest first, A to Z, My order]
+MaxItems INTEGER | The rest fold into "Everything else".
+Color TEXT
+Icon TEXT
+BodyText TEXT | The words of a Text card, or your caption under a chart.
+AttachmentID -> Attachments | For Photo.
+KeptValues TEXT | JSON of what the card showed when you kept the page.
+SortOrder INTEGER | The order on a phone, where cards sit in one column.
+table DashboardCardSources | One list that a card draws from, when it draws from several: fuel, repairs and insurance for a car, or jobs, homes and schools as lanes on a timeline.
+@home X
+@part DashboardCards
+@title Label
+@subtitle SourceTable
+DashboardCardID -> DashboardCards!
+Label TEXT! | The name in the legend, or of the lane.
+SourceTable TEXT! | e.g. FuelLogs.
+LinkField TEXT | The column that points to the record the card is about, e.g. VehicleID. Empty = linked by RecordCosts or by the record type and key.
+MeasureField TEXT | e.g. TotalCost. Empty = count the rows.
+MeasureType TEXT [Count, Sum, Average, Minimum, Maximum, Latest, Change] | Change = last minus first, for an odometer, a meter or a weight.
+DateField TEXT
+EndDateField TEXT | For a lane with bars. Empty on a record = still going.
+TitleField TEXT | What to write on the bar; empty = the record's name.
+Filters TEXT | JSON, as in SavedViews.
+IsSubtracted BOOLEAN! =false | Money that came back, such as refunds and sales.
+Color TEXT
+IsHidden BOOLEAN! =false
+SortOrder INTEGER
 use SavedViews
 @home X
 @subtitle ViewType
@@ -709,6 +852,18 @@ use SavedViews
 +ViewType TEXT! =Table [Table, Cards, Calendar, Board, Map, Chart, Gallery, Timeline]
 +GroupByField TEXT
 +ChartType TEXT [Bar, Line, Pie, Heat map]
++MeasureField TEXT | What to add up or average, e.g. Cost. Empty = count the rows.
++MeasureType TEXT [Count, Sum, Average, Minimum, Maximum, Latest, Change] | Change = last minus first, for an odometer, a meter or a weight.
++DateField TEXT | The date that places a row on a calendar, a line or in the period.
++GroupByPeriod TEXT [Day, Week, Month, Quarter, Year, Decade]
++SplitByField TEXT | A second grouping: colors inside each bar.
++PeriodType TEXT [This week, This month, This year, Last 12 months, Custom, All time]
++FromDate DATE
++UntilDate DATE
++CustomModuleID -> CustomModules | When the list is one of your own modules.
++Description TEXT
++Icon TEXT
+~Filters TEXT | JSON, e.g. {"IsRead": 0, "MediaType": "audio/*"}. A link is matched by the other record's Key; your own field is Custom.FieldName.
 table PatternFindings | Two things that moved together in your own records, how strong it looks and how many days it rests on. Never called a cause.
 @home X
 @blur Summary
@@ -725,21 +880,21 @@ Summary TEXT!
 FromDate DATE
 UntilDate DATE
 FoundAt DATETIME! =now
-UserVerdict TEXT [Makes sense, Coincidence, Watching]
+UserVerdict TEXT [Makes sense, Coincidence, Watching, Not useful]
 check SampleDays >= 0
 
 # ------------------------------------------------------------ letters, packets, appeals
-table Templates | Letters, packets, pages and wallet cards you can copy, change and save. Each fills in from your records.
+table Templates | Letters, packets, pages and wallet cards you can copy, change and save. Each fills in from your records, and is offered on every kind of record its blanks know how to read.
 @home X
 @also H01 H02 D03 D06 D08 K06
 @title Name
 @subtitle TemplateType
 Name TEXT!
-TemplateType TEXT! [Letter, Packet, Page, Wallet card, Email, Call script, Form help]
-Purpose TEXT [Dispute, Cancel, Refund, Appeal, Repair request, Records request, Notice, Resignation, Reference, Thank you, Complaint, Request, Handover, Emergency, Application, Other]
+TemplateType TEXT! [Letter, Packet, Page, Wallet card, Email, Call script, Form help, Text message]
+Purpose TEXT [Dispute, Cancel, Refund, Appeal, Repair request, Records request, Notice, Resignation, Reference, Thank you, Complaint, Request, Handover, Emergency, Application, Itemized bill, Introduction, Permission, Condolence, Report, Estimate request, Other]
 ModuleCode TEXT
-AppliesToTable TEXT | The kind of record it fills from.
-Body TEXT | Markdown with {placeholders}.
+AppliesToTable TEXT | The kind of record it usually starts from. TemplateFieldSources adds others.
+Body TEXT | Markdown. A blank is {{FieldName}}. A part between {{#FieldName}} and {{/FieldName}} is left out when that blank is empty.
 Tone TEXT [Neutral, Firm, Friendly, Formal]
 StateKey TEXT | When the law or wording is for one state.
 LawCited TEXT | e.g. 15 U.S.C. 1681i.
@@ -749,34 +904,70 @@ IsBuiltIn BOOLEAN! =false
 CopiedFromTemplateID -> Templates
 Version INTEGER! =1
 LastUsedAt DATETIME
-table TemplateFields | Each blank in a template: where it fills from, or what to ask you.
+SubjectText TEXT | The subject line; blanks work here too.
+Description TEXT | When to use it, in a sentence.
+AdviceText TEXT | What to do besides sending it: keep a copy, call first, what not to say.
+SendMethod TEXT [Mail, Certified mail, Email, Online form, Fax, In person, Any] | The best way to send this one.
+EnclosureText TEXT | What to put in the envelope, one per line.
+ReplyDays INTEGER | Days until an answer is due; sets the follow-up date.
+ReplyRule TEXT | Why that many, e.g. The card company must answer within 30 days.
+NextTemplateID -> Templates | The letter to send if nobody answers.
+LibraryKey TEXT unique? | Seymour's own name for a ready-made template, so an update finds it. Your copies have none.
+MatchWords TEXT | Words that suggest it, e.g. leak, mold, no heat.
+PageSize TEXT [Letter, Half letter, Index card, Wallet card, Label]
+IsArchived BOOLEAN! =false
+table TemplateFields | Each blank in a template: where it fills from, what kind of answer it takes, and what to ask you.
 @home X
 @part Templates
 @title Label
 TemplateID -> Templates!
-FieldName TEXT! | The {placeholder}.
+FieldName TEXT! | The name between the braces: {{AmountCharged}}.
 Label TEXT!
-SourceTable TEXT
-SourceField TEXT
+SourceTable TEXT | The table the value starts from.
+SourceField TEXT | A field, or a path through links: PayeeOrganizationID.Name. "title" is a record's name, "mailing" an address written out for an envelope, and Custom.FieldName one of your own fields.
 Question TEXT | Asked when Seymour doesn't know.
 IsRequired BOOLEAN! =false
 SortOrder INTEGER
 unique TemplateID, FieldName
+FillFrom TEXT! =Ask me [Ask me, The record, Me, Recipient, A person on the record, My home, Today, Worked out, Fixed words] | Whose value it is. The record is the one you started the letter from.
+FieldType TEXT! =Text [Text, Long text, Number, Money, Date, Yes or no, Choice, Person, Organization, Address, Phone, Email, List] | Money is written without a minus sign: spending is negative in Transactions, never in a letter.
+OptionsText TEXT | One per line, for Choice.
+FormulaText TEXT | For Worked out: e.g. {today + 14 days} or {AmountCharged - AmountAgreed}.
+DefaultText TEXT | Used when nothing else fills it.
+HelpText TEXT | Where to find it, e.g. top right of the bill.
+IsPrivate BOOLEAN! =false | Asks before it fills: a birth date, a diagnosis, the last four of an account.
+WhenEmpty TEXT! =Ask me [Ask me, Leave a line to write on, Leave it out]
+table TemplateFieldSources | Where the same blank fills from when the letter starts from another kind of record: a cancel letter works from a contract, a subscription or a membership.
+@home X
+@part TemplateFields
+@title SourceTable, SourceField
+TemplateFieldID -> TemplateFields!
+SourceTable TEXT! | The kind of record the letter was started from.
+SourceField TEXT! | A field, or a path through links.
+SortOrder INTEGER | Tried in this order; the first one with a value wins.
+unique TemplateFieldID, SourceTable, SourceField
 table TemplateParts | What a packet includes: kinds of files, lists and pages, in order.
 @home X
 @part Templates
 @title Label
 TemplateID -> Templates!
 Label TEXT!
-PartType TEXT! [File, List, Page, Letter, Photo set]
+PartType TEXT! [File, List, Page, Letter, Photo set, Cover page, Questions, Timeline]
 SourceTable TEXT
 DocumentType TEXT
 Filters TEXT | JSON, e.g. {"TaxYear": "{year}"}.
-IsRequired BOOLEAN! =true
+IsRequired BOOLEAN! =true | Off = nice to have.
 SortOrder INTEGER
+IncludesTemplateID -> Templates | The letter or page that makes this part.
+HowMany INTEGER | e.g. 2 for the last two pay stubs. Empty = all that match.
+MonthsBack INTEGER | How old it may be, e.g. 3. Older ones count as missing.
+ColumnsText TEXT | For List: the fields to print, comma-separated.
+HelpText TEXT | How to get it when it's missing.
+AppliesWhen TEXT | JSON condition, e.g. {"isSelfEmployed": true}. Parts that don't fit you are left out.
+CoversPrivate BOOLEAN! =false | Black out account and ID numbers on this part first.
 table SentDocuments | A letter or packet you made: the finished copy, who got it, how it went and when an answer is due.
 @home X
-@blur FinalText RecipientText TrackingNumber
+@blur FinalText RecipientText TrackingNumber FilledValues ReplySummary
 @also H01 H02 D03 D06 K06
 @title Name
 @subtitle Status, SentDate
@@ -799,6 +990,19 @@ ReplyDueDate DATE
 ReplyRule TEXT | Why that date, e.g. "Bureaus have 30 days."
 RepliedDate DATE
 ReplySummary TEXT
+SubjectText TEXT
+FilledValues TEXT | JSON of each blank and what went in it, so a draft can be reopened and the next letter starts from it.
+TemplateVersion INTEGER | The version it was made from.
+RecipientAddressID -> Addresses
+RecipientContactText TEXT | The email, fax number or web form it went to.
+CopiesTo TEXT | Who else got a copy.
+SignedDate DATE
+DeliveredDate DATE | When they got it, from the tracking page or the green card.
+FollowsSentDocumentID -> SentDocuments | The earlier letter this one follows up or corrects.
+ReplyResult TEXT [Agreed, Partly, Refused, Asked for more, Auto reply only]
+ReplyAttachmentID -> Attachments | Their answer.
+OutcomeAmount DECIMAL(12,2) | Money it got back or saved you.
+@money OutcomeAmount | Saved | RepliedDate
 table SentDocumentItems | What went into a packet, so you can prove it later.
 @home X
 @part SentDocuments
@@ -810,9 +1014,16 @@ EntityType TEXT
 EntityKey TEXT
 IsMissing BOOLEAN! =false
 SortOrder INTEGER
+TemplatePartID -> TemplateParts | The part of the template it fills.
+PageCount INTEGER
+IsNotNeeded BOOLEAN! =false | This part doesn't apply to you.
+WhyMissing TEXT | e.g. Asked the bank for it on Monday.
+ExpectedDate DATE
+TaskID -> Tasks | The task to get it.
+@date ExpectedDate | FollowUp | 0 | Packet paper expected
 table Appeals | One denial and your fight against it: insurance, benefits, school, loan, permit. Deadline first.
 @home X
-@blur DenialReason Argument CaseNumberLastFour
+@blur DenialReason Argument CaseNumberLastFour DecisionText
 @also D06 E06 F05 B01 H02
 @title Name
 @subtitle Status, DenialDate
@@ -820,10 +1031,10 @@ table Appeals | One denial and your fight against it: insurance, benefits, schoo
 @date DenialDate | Happened
 @money AmountAtStake | Owed | DenialDate
 Name TEXT!
-EntityType TEXT! | The claim, case or application that was denied.
-EntityKey TEXT!
+EntityType TEXT | The claim, case or application that was denied. Empty until it has its own record.
+EntityKey TEXT
 OrganizationID -> Organizations
-AppealLevel TEXT! =First [First, Second, External review, Hearing, Court, Other]
+AppealLevel TEXT! =First [First, Second, External review, Hearing, Court, Informal request, Reconsideration, Other]
 PriorAppealID -> Appeals
 DenialDate DATE
 DenialReason TEXT
@@ -832,11 +1043,21 @@ DeadlineDate DATE
 DeadlineSource TEXT | Where the deadline comes from: the letter, or the rule.
 AmountAtStake DECIMAL(12,2)
 Argument TEXT
-Status TEXT! =Preparing [Preparing, Filed, Hearing set, Won, Partly won, Lost, Dropped]
+Status TEXT! =Preparing [Preparing, Filed, Hearing set, Won, Partly won, Lost, Dropped, Missed the deadline]
 FiledDate DATE
 DecisionDate DATE
 CaseNumberLastFour TEXT | Last four only. Never the full number.
 SentDocumentID -> SentDocuments
+PersonID -> People | Whose denial it is, if not yours.
+IsDeadlineGuess BOOLEAN! =false | The letter didn't say; this is the usual limit. Call to check.
+DecisionDueDate DATE | When they must answer.
+AmountWon DECIMAL(12,2)
+DecisionText TEXT | What they decided and why.
+HelperPersonID -> People | An advocate, agent or lawyer helping.
+CalendarEventID -> CalendarEvents | The hearing.
+NextStepText TEXT
+@date DecisionDueDate | FollowUp | 0 | Appeal answer due
+@money AmountWon | Saved | DecisionDate
 
 # ------------------------------------------------------------ safety, recalls, scams
 use Recalls | An official recall or safety alert, for products, food, medicine, cars, car seats and pet food.
@@ -866,6 +1087,12 @@ CheckedDate DATE
 FixedDate DATE
 TaskID -> Tasks
 unique RecallID, EntityType, EntityKey
+MyLotText TEXT | The lot, date code or serial ending you read off yours.
+FixKind TEXT [Repaired, Replaced, Refunded, Thrown away, Kept using it]
+RefundAmount DECIMAL(10,2)
+NoticeSentDate DATE | When you told the maker.
+@date FixedDate | Happened
+@money RefundAmount | Saved | FixedDate
 use ScamChecks | One check for any offer, call, listing, job or email that asks for money or details.
 @home X
 @blur SenderContact FromPhoneText AmountLost
@@ -878,6 +1105,10 @@ use ScamChecks | One check for any offer, call, listing, job or email that asks 
 +EntityKey TEXT
 +OrganizationID -> Organizations
 +Amount DECIMAL(12,2)
++PersonID -> People | Who it was aimed at, if not you, such as a parent.
++AnswersJSON TEXT | Your answers to the six questions, so the reasons can be shown again.
++WhatHappened TEXT [I did not answer, I answered, I shared details, I paid, Not sure]
++RecoveredAmount DECIMAL(12,2) | What you got back.
 
 # ------------------------------------------------------------ outside facts
 table OutsideServices | Every service Seymour can ask, what it is for, exactly what is sent, and your switch for it.
@@ -908,7 +1139,7 @@ EntityType TEXT
 EntityKey TEXT
 Result TEXT! [Answered, From memory, Failed, Blocked by you]
 BytesReceived INTEGER | Kept by Seymour, shown as KB or MB.
-table Facts | An outside fact kept with its source and date, about a place, product, organization or any record.
+table Facts | An outside fact kept with its source and date, about a place, product, organization or any record. Kept on this device; your own corrections live in FactReports, which sync.
 @home X
 @title Label, ValueText
 @device
@@ -928,16 +1159,25 @@ FetchedAt DATETIME! =now
 StaleAt DATETIME | When to ask again.
 unique? PlaceKey, FactKey
 unique? EntityType, EntityKey, FactKey
-table FactReports | A fact you said is wrong, what it should be, and whether it was fixed.
+@subtitle SourceName, AsOfDate
+table FactReports | A fact you said is wrong, what it should be, and whether it was fixed. Your own value wins everywhere it shows.
 @home X
-@part Facts
-@title ProblemText
+@title Label, ProblemText
+@subtitle Status
 FactKey TEXT!
+Label TEXT | e.g. Flood zone.
+PlaceKey TEXT | The place it is about,
+EntityType TEXT | or the record.
+EntityKey TEXT
 SourceURL TEXT
 ProblemText TEXT!
 CorrectValue TEXT
 ReportedAt DATETIME! =now
 Status TEXT! =Saved [Saved, Sent, Fixed, Not an error]
+CorrectNumber DECIMAL(18,6)
+Unit TEXT
+HowIKnow TEXT | e.g. My county's map, checked Monday.
+UsesMine BOOLEAN! =true | Show my value in place of theirs.
 table GuideProgress | Where you are in any step-by-step page. The pages ship with Seymour; your progress is yours.
 @home X
 @also B03 E05 H02 L04
@@ -951,6 +1191,8 @@ Status TEXT! =Done [Doing, Done, Skipped, Not for me]
 DoneAt DATETIME
 Notes TEXT
 index GuideKey
+StepText TEXT | The step in words, as it read when you did it.
+@date DoneAt | Happened
 
 # ------------------------------------------------------------ capture, search, gaps, custom
 table Captures | The Add anything inbox: what you typed, spoke, scanned or dropped, and where it ended up.
@@ -967,11 +1209,14 @@ SourceURL TEXT
 GuessTable TEXT
 GuessModuleCode TEXT
 GuessFields TEXT | JSON of what Seymour read from it.
-Status TEXT! =Waiting [Waiting, Filed, Dismissed]
+Status TEXT! =Waiting [Waiting, Filed, Dismissed, Reading, Could not read]
 EntityType TEXT | What it became.
 EntityKey TEXT
 FiledAt DATETIME
 index Status, CapturedAt
+ProblemText TEXT | Why it could not be read.
+ChangeBatchID -> ChangeBatches | Everything it became, when one note made several records. One undo takes them all back.
+DeviceID -> AppDevices
 table RecentSearches | Searches and look-ups on this device, with the answer: a word, a sum, a conversion, a record of yours. One tap brings it back; one switch turns it off.
 @home X
 @blur QueryText
@@ -1001,6 +1246,16 @@ Icon TEXT
 GroupingCode TEXT
 Description TEXT
 SortOrder INTEGER
+ItemName TEXT | One of them, e.g. Long box. Used on buttons: "Add a long box".
+ModuleCode TEXT unique? | Made by Seymour, e.g. MY-1, so it can be switched, locked and shared like any module.
+NameLabel TEXT | What to call the name on the form, e.g. Label on the box.
+DateLabel TEXT | What the main date means, e.g. Packed on. Empty = the form has no date.
+NotesLabel TEXT
+Color TEXT
+DefaultViewID -> SavedViews
+CopiedFromCustomModuleID -> CustomModules
+IsArchived BOOLEAN! =false
+@subtitle Description
 table CustomFields | A field you added to any table, or a field of your own module. Seymour warns when a label sounds like a password, PIN or full ID or card number, and offers last four instead.
 @home X
 @title Label
@@ -1009,37 +1264,86 @@ TableName TEXT | A Seymour table; empty when it belongs to a custom module.
 CustomModuleID -> CustomModules
 FieldName TEXT!
 Label TEXT!
-FieldType TEXT! [Text, Long text, Number, Money, Date, Yes or no, Choice, Link, Person, Place, Rating]
-OptionsText TEXT | One per line, for Choice.
+FieldType TEXT! [Text, Long text, Number, Money, Date, Yes or no, Choice, Link, Person, Place, Rating, Date and time, Several choices, Organization, File or photo, Phone, Email, Web address]
+OptionsText TEXT | A quick way to type the choices, one per line. Seymour turns them into CustomFieldOptions.
 HelpText TEXT
 IsRequired BOOLEAN! =false
 ShowInTable BOOLEAN! =true
 IsBlurred BOOLEAN! =false | Blur it in privacy mode.
 SortOrder INTEGER
 check TableName IS NOT NULL OR CustomModuleID IS NOT NULL
+LinkTable TEXT | For Link: the kind of record it points to, e.g. Vehicles or CustomRecords. Empty = any.
+LinkCustomModuleID -> CustomModules | When it points to one of your own modules.
+AllowsSeveral BOOLEAN! =false | More than one person, link, choice or file.
+DateMeaning TEXT [Just a date, Something coming up, Comes around every year] | Coming up and yearly dates show on Home, the calendar and the reminder center.
+RemindDaysBefore INTEGER | Sets a reminder on each record this many days before.
+MoneyMeaning TEXT [Just an amount, Money spent, Money earned, What it's worth, Money owed] | Spent counts in yearly cost; worth counts in what you own.
+Unit TEXT | e.g. inches, issues.
+SectionName TEXT | A heading on the form.
+DefaultText TEXT
+MinNumber DECIMAL(18,6)
+MaxNumber DECIMAL(18,6)
+IsRetired BOOLEAN! =false | Off the form; old values are kept.
+unique? TableName, FieldName
+unique? CustomModuleID, FieldName
+table CustomFieldOptions | One choice of your own dropdown. Rename it once and every record follows.
+@home X
+@part CustomFields
+@title Label
+CustomFieldID -> CustomFields!
+Label TEXT!
+Color TEXT
+SortOrder INTEGER
+IsRetired BOOLEAN! =false | No longer offered; records that have it keep it.
+unique CustomFieldID, Label
 table CustomRecords | One row of a module you made.
 @home X
+@blur Notes
 @title Name
-@subtitle RecordDate
+@subtitle CustomModuleID, RecordDate
 CustomModuleID -> CustomModules!
 Name TEXT!
 RecordDate DATE
 Notes TEXT
 @date RecordDate | Happened
-table CustomValues | The value of your own field on one record.
+ParentRecordID -> CustomRecords | When it sits inside another: an issue in a box.
+SortOrder INTEGER
+table CustomValues | The value of your own field on one record. The kind of field decides which column holds it, so dates and money reach Home and yearly cost with the right meaning.
 @home X
-@blur ValueText ValueNumber ValueDate
+@blur ValueText ValueNumber ValueDate ValueDueDate ValueYearlyDate ValueAt ValuePlaceKey
 @part CustomFields
-@title ValueText
+@title CustomFieldID, ValueText
 CustomFieldID -> CustomFields!
 EntityType TEXT!
 EntityKey TEXT!
 ValueText TEXT
-ValueNumber DECIMAL(18,6)
-ValueDate DATE
+ValueNumber DECIMAL(18,6) | Numbers, ratings, plain amounts; yes or no is 1 or 0.
+ValueDate DATE | A plain date that needs nothing from you.
 ValuePersonID -> People
-unique CustomFieldID, EntityType, EntityKey
-@date ValueDate | Due | 7 | Your date
+unique CustomFieldID, EntityType, EntityKey, SortOrder
+@date ValueDate | Happened | 0 | Your date
+SortOrder INTEGER! =0 | 0, then 1, 2 when a field takes several.
+ValueDueDate DATE | A date that is coming up.
+ValueYearlyDate DATE | A date that comes around each year.
+ValueAt DATETIME
+CustomFieldOptionID -> CustomFieldOptions
+ValueEntityType TEXT | For Link, Organization and Place: the record it points to.
+ValueEntityKey TEXT
+ValuePlaceKey TEXT | For a town, county or state.
+AttachmentID -> Attachments
+MoneySpent DECIMAL(12,2)
+MoneyEarned DECIMAL(12,2)
+MoneyOwned DECIMAL(12,2)
+MoneyOwed DECIMAL(12,2)
+MoneyDate DATE | The date the amount counts on; filled from the record's own date.
+@date ValueDueDate | Due | 7 | Your date is coming up
+@date ValueYearlyDate | Anniversary | 7 | Your yearly date
+@date ValueAt | Appointment | 1 | Your date and time
+@money MoneySpent | Spent | MoneyDate
+@money MoneyEarned | Earned | MoneyDate
+@money MoneyOwned | Owned | MoneyDate
+@money MoneyOwed | Owed | MoneyDate
+index EntityType, EntityKey
 
 # ------------------------------------------------------------ modules, settings, privacy
 table ModuleSettings | Each module: on or off, favorite, its lock, what it blurs, and whether you ever open it.
@@ -1086,6 +1390,7 @@ Status TEXT! =Open [Open, Filled, Does not apply, Later]
 FoundAt DATETIME! =now
 AnsweredAt DATETIME
 unique EntityType, EntityKey, FieldName
+AskAgainDate DATE | For Later: when to ask next.
 table DayPlans | How a day is set up: normal, slow, sick or travel, and what Seymour did about it.
 @home X
 @blur Reason ReflectionText
@@ -1094,7 +1399,7 @@ table DayPlans | How a day is set up: normal, slow, sick or travel, and what Sey
 @subtitle PlanDate
 @date PlanDate | Happened
 PlanDate DATE! unique
-DayMode TEXT! =Normal [Normal, Slow, Sick, Travel, Day off]
+DayMode TEXT! =Normal [Normal, Slow, Sick, Travel, Day off, Caring for someone, Bad weather]
 Reason TEXT
 SetBy TEXT! =You [You, Rule]
 TopThree TEXT | The three things that matter, one per line.
@@ -1150,6 +1455,11 @@ CanRunAIReason TEXT
 StorageUsedBytes INTEGER | Kept by Seymour, shown as MB or GB.
 IsStoragePersistent BOOLEAN | False = the browser may clear data; Seymour asks for a backup sooner.
 IsSharedDevice BOOLEAN! =false | Other people use this device. Locked modules and private lists stay off it, and notifications say only "Reminder".
+PersonID -> People | Whose device it is, if not only yours.
+RemovedAt DATETIME | When you signed it out for good.
+LibraryVersion TEXT | The version of Seymour it last opened with; an older one waits for its update before it syncs.
+WaitingChanges INTEGER | Kept by Seymour: changes not yet sent from this device.
+@subtitle Platform, LastSyncedAt
 table LibraryLock | How the library is locked: the public settings needed to check a password. Never the password, the key or the recovery code.
 @home X
 @also L04
@@ -1176,6 +1486,10 @@ IsActive BOOLEAN! =true
 LastSyncedAt DATETIME
 LastProblem TEXT
 UsedBytes INTEGER | Kept by Seymour, shown as MB or GB.
+ProblemAt DATETIME
+NextTryAt DATETIME
+OldestWaitingAt DATETIME | The oldest change still waiting to be sent.
+@subtitle Provider, LastSyncedAt
 table LibraryExports | Each full export or backup: when, how big, and whether you tested opening it. Always encrypted.
 @home X
 @blur KeptAtText
@@ -1184,7 +1498,7 @@ table LibraryExports | Each full export or backup: when, how big, and whether yo
 @subtitle ExportedAt
 @date ExportedAt | Happened
 @date NextDueDate | Due | 0 | Make a fresh backup
-ExportKind TEXT! [Full export, One module, One list, Automatic backup]
+ExportKind TEXT! [Full export, One module, One list, Automatic backup, Before an update, Restore test]
 FileName TEXT!
 ExportedAt DATETIME! =now
 IsEncrypted BOOLEAN! =true
@@ -1196,6 +1510,10 @@ TestedAt DATETIME | When you last opened it to be sure.
 NextDueDate DATE
 DeviceID -> AppDevices
 check ExportKind <> 'Full export' OR IsEncrypted = 1
+ModuleCode TEXT | For One module.
+EntityType TEXT | For One list or one record.
+EntityKey TEXT
+RestoredAt DATETIME | When you brought the library back from it.
 table Imports | A file you brought in: what matched, what didn't, and one undo.
 @home X
 @title FileName
@@ -1213,9 +1531,15 @@ RowsMatched INTEGER
 RowsSkipped INTEGER
 NotCarriedOver TEXT | What will not come across, in plain words.
 ChangeBatchID -> ChangeBatches
+TargetTable TEXT | Where its rows go, e.g. Contacts.
+ModuleCode TEXT
+AttachmentID -> Attachments | The file itself, if you keep it.
+Checksum TEXT | The file's fingerprint, so the same file isn't brought in twice.
+RepeatRule TEXT! =Skip repeats [Skip repeats, Fill in what is missing, Replace mine, Add anyway]
+RowsChanged INTEGER | Rows of yours it filled in or updated.
 table ImportProblems | Rows that could not be read, kept so you can fix them.
 @home X
-@blur RawRow
+@blur RawRow SuggestedValue
 @part Imports
 @title ProblemText
 ImportID -> Imports!
@@ -1223,6 +1547,11 @@ RowNumber INTEGER!
 RawRow TEXT
 ProblemText TEXT!
 Status TEXT! =Open [Open, Fixed, Skipped]
+ProblemKind TEXT [Can't read it, Something is missing, Maybe a repeat, Not on the list, Other]
+FieldName TEXT | The column with the problem.
+SuggestedValue TEXT
+EntityType TEXT | The record it became, or the one it may repeat.
+EntityKey TEXT
 
 # ------------------------------------------------------------ sharing and AI (Premium, later)
 table HouseholdMembers | People you share with, on their own devices, and what each can see.
@@ -1232,14 +1561,16 @@ table HouseholdMembers | People you share with, on their own devices, and what e
 @subtitle Status
 PersonID -> People! unique
 Role TEXT! =Adult [Owner, Partner, Adult, Teen, Child, Sitter, Other]
-Status TEXT! =Invited [Invited, Active, Paused, Left]
+Status TEXT! =Invited [Invited, Active, Paused, Left, Declined]
 PublicKeyText TEXT | Their device's public key, to encrypt for them.
 JoinedDate DATE
 LeftDate DATE
 table SharedScopes | What is shared: a module, a list or one record, with whom and how.
 @home X
 @part HouseholdMembers
-@title ModuleCode
+@title Access, ModuleCode, EntityType
+@subtitle UntilDate
+@date UntilDate | Ends | 1 | Sharing ends
 HouseholdMemberID -> HouseholdMembers!
 ModuleCode TEXT
 EntityType TEXT
@@ -1247,6 +1578,8 @@ EntityKey TEXT
 Access TEXT! =View [View, Add, Edit]
 check ModuleCode IS NOT NULL OR EntityKey IS NOT NULL
 LeavesOutPrivate BOOLEAN! =true | Private, hidden, locked and device-only records are not shared, and nothing says that something was left out.
+FromDate DATE
+UntilDate DATE | For a while only, such as a sitter's weekend.
 table ShareLinks | One encrypted link that ends by itself. Private and hidden records are never in it unless you tick them one by one.
 @home X
 @also D06 H02 I01 K06

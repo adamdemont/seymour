@@ -1,0 +1,1182 @@
+{
+  "_about": "Home, family, belongings, a move being planned, pets and vehicles for the Castle household. Everyone here is made up.",
+  "Organizations": [
+    {"Key":"g1-org-electric","Name":"Maple Street Power and Light","OrganizationType":"Company","Phone":"440-555-0110","WebsiteURL":"https://msplight.example.com","MyStatus":"Using","PhoneTreeNotes":"Say \"outage\" to skip the menu"},
+    {"Key":"g1-org-gas","Name":"Kelvin Gas Company","OrganizationType":"Company","Phone":"440-555-0111","MyStatus":"Using"},
+    {"Key":"g1-org-elm","Name":"Elm Street Rentals","OrganizationType":"Company","Phone":"440-555-0113","MyStatus":"Used before"},
+    {"Key":"g1-org-title","Name":"Monkey's Paw Title Agency","OrganizationType":"Company","Phone":"440-555-0114","MyStatus":"Used before"},
+    {"Key":"g1-org-recorder","Name":"Lake County Recorder","OrganizationType":"Government agency"},
+    {"Key":"g2-org-kickcan","Name":"Kick the Can Senior Center","OrganizationType":"Nonprofit","Phone":"440-555-0115","MyStatus":"Using"},
+    {"Key":"g2-org-baymax","Name":"Baymax Home Care","OrganizationType":"Company","Phone":"440-555-0116","WebsiteURL":"https://baymax.example.com","MyStatus":"Using"},
+    {"Key":"g2-org-gremlin","Name":"Gremlin Den After School","OrganizationType":"Company","Phone":"440-555-0117","MyStatus":"Using"},
+    {"Key":"g2-org-crystal","Name":"Crystal Lake Day Camp","OrganizationType":"Company","Phone":"440-555-0118","WebsiteURL":"https://crystallake.example.com","MyStatus":"Using"},
+    {"Key":"g3-org-area51","Name":"Area 51 Self Storage","OrganizationType":"Company","Phone":"440-555-0119","MyStatus":"Used before"},
+    {"Key":"g4-org-truck","Name":"Event Horizon Truck Rental","OrganizationType":"Company","Phone":"440-555-0120","WebsiteURL":"https://eventhorizon.example.com","MyStatus":"Considering"},
+    {"Key":"g4-org-realty","Name":"Barrett and Venkman Realty","OrganizationType":"Company","Phone":"440-555-0121","MyStatus":"Used before"},
+    {"Key":"g5-org-rescue","Name":"Nostromo Animal Rescue","OrganizationType":"Nonprofit","Phone":"440-555-0122","WebsiteURL":"https://nostromorescue.example.org","MyStatus":"Used before"},
+    {"Key":"g5-org-chip","Name":"Sonic Pet Registry","OrganizationType":"Company","Phone":"800-555-0123","WebsiteURL":"https://sonicpets.example.com","MyStatus":"Using"},
+    {"Key":"g6-org-school","Name":"Kessel Run Driving School","OrganizationType":"Company","Phone":"440-555-0124","MyStatus":"Using"},
+    {"Key":"g6-org-bmv","Name":"Ohio Bureau of Motor Vehicles","OrganizationType":"Government agency","WebsiteURL":"https://www.bmv.ohio.gov","MyStatus":"Using"},
+    {"Key":"g6-org-subaru","Name":"Subaru","OrganizationType":"Company"},
+    {"Key":"g6-org-plymouth","Name":"Plymouth","OrganizationType":"Company"},
+    {"Key":"g6-org-dealer","Name":"Mos Eisley Motors","OrganizationType":"Company","Phone":"440-555-0125","MyStatus":"Used before"}
+  ],
+  "People": [
+    {"Key":"g2-p-laurie","FirstName":"Laurie","LastName":"Strode","PersonKind":"Private","Description":"Sitter. Calm in any emergency. Checks the closets first, which Newt appreciates."},
+    {"Key":"g2-p-christie","FirstName":"Christie","LastName":"Streator","PersonKind":"Private","Birthdate":"2017-04","Description":"Tina's daughter. Newt's best friend; we share rides."},
+    {"Key":"g2-p-erich","FirstName":"Erich","LastName":"Streator","PersonKind":"Private","Description":"Christie's father. Lives in Euclid."},
+    {"Key":"g2-p-aide","FirstName":"Tadashi","LastName":"Hamada","PersonKind":"Private","Description":"Mom's home aide, from Baymax Home Care."},
+    {"Key":"g2-p-frida","FirstName":"Frida","LastName":"Castle","PersonKind":"Private","Birthdate":"1986-08-30","Description":"Rowan's sister. Lives in Ithaca, New York."},
+    {"Key":"g4-p-dana","FirstName":"Dana","LastName":"Barrett","PersonKind":"Private","Description":"Real estate agent who found us Maple Street in 2019."},
+    {"Key":"g4-p-carol","FirstName":"Carol Anne","LastName":"Freeling","PersonKind":"Private","Description":"Sold us the house. Left a note about the TV static."},
+    {"Key":"g2-p-agnes","FirstName":"Eleanor","LastName":"Marsh","PersonKind":"Private","BirthName":"Vance","Birthdate":"1924-10-14","DeathDate":"2006-03","Description":"Agatha's mother."},
+    {"Key":"g2-p-barnabas","FirstName":"Barnabas","LastName":"Marsh","PersonKind":"Private","Birthdate":"1921","DeathDate":"1988-11-02","Description":"Agatha's father. Fished Lake Erie."},
+    {"Key":"g2-p-obed","FirstName":"Obed","LastName":"Marsh","PersonKind":"Private","Birthdate":"1889","DeathDate":"1957","Description":"Agatha's grandfather. We are not sure where he was born."},
+    {"Key":"g2-p-vincent","FirstName":"Vincent","LastName":"Castle","PersonKind":"Private","Birthdate":"1922-05-27","DeathDate":"1979","Description":"William's father. Ran a movie house and rigged the seats to buzz."},
+    {"Key":"g2-p-west","FirstName":"Herbert","LastName":"West","PersonKind":"Private","Description":"DNA match. Retired lab technician in Massachusetts."}
+  ],
+  "PersonRelationships": [
+    {"Key":"g2-rel-1","PersonID":"p-agatha","RelatedPersonID":"g2-p-agnes","RelationshipType":"Parent"},
+    {"Key":"g2-rel-2","PersonID":"p-agatha","RelatedPersonID":"g2-p-barnabas","RelationshipType":"Parent"},
+    {"Key":"g2-rel-3","PersonID":"g2-p-barnabas","RelatedPersonID":"g2-p-obed","RelationshipType":"Parent"},
+    {"Key":"g2-rel-4","PersonID":"p-william","RelatedPersonID":"g2-p-vincent","RelationshipType":"Parent"},
+    {"Key":"g2-rel-5","PersonID":"p-agatha","RelatedPersonID":"p-william","RelationshipType":"Spouse","StartDate":"1978-09-16"},
+    {"Key":"g2-rel-6","PersonID":"p-agatha","RelatedPersonID":"g2-p-frida","RelationshipType":"Child"},
+    {"Key":"g2-rel-7","PersonID":"p-rowan","RelatedPersonID":"g2-p-frida","RelationshipType":"Sibling"},
+    {"Key":"g2-rel-8","PersonID":"p-tina","RelatedPersonID":"g2-p-christie","RelationshipType":"Child"},
+    {"Key":"g2-rel-9","PersonID":"g2-p-erich","RelatedPersonID":"g2-p-christie","RelationshipType":"Child"}
+  ],
+  "PersonPhones": [
+    {"Key":"g2-ph-laurie","PersonID":"g2-p-laurie","Phone":"440-555-0127","PhoneType":"Mobile","IsPrimary":true,"CanText":true},
+    {"Key":"g2-ph-tina","PersonID":"p-tina","Phone":"440-555-0128","PhoneType":"Mobile","IsPrimary":true,"CanText":true},
+    {"Key":"g2-ph-frida","PersonID":"g2-p-frida","Phone":"607-555-0129","PhoneType":"Mobile","IsPrimary":true,"CanText":true}
+  ],
+  "Contacts": [
+    {"Key":"g2-c-laurie","PersonID":"g2-p-laurie","Relationship":"Professional","HowWeMet":"She sat for Tina's family","HourlyRate":18}
+  ],
+  "Establishments": [
+    {"Key":"g5-est-evet","Name":"Night Gallery Animal Emergency","EstablishmentType":"Vet clinic","Phone":"440-555-0131","HoursText":"Open all night, every day"},
+    {"Key":"g5-est-groom","Name":"Scissorhands Grooming","EstablishmentType":"Other","Phone":"440-555-0132","HoursText":"Tue to Sat 8 to 5"},
+    {"Key":"g5-est-board","Name":"Tribble Trouble Boarding","EstablishmentType":"Other","Phone":"440-555-0133"},
+    {"Key":"g2-est-camp","Name":"Crystal Lake Day Camp","EstablishmentType":"Campground","OrganizationID":"g2-org-crystal","Phone":"440-555-0118"},
+    {"Key":"g2-est-kickcan","Name":"Kick the Can Senior Center","EstablishmentType":"Other","OrganizationID":"g2-org-kickcan","Phone":"440-555-0115"},
+    {"Key":"g2-est-den","Name":"Gremlin Den After School","EstablishmentType":"School","OrganizationID":"g2-org-gremlin","Phone":"440-555-0117"},
+    {"Key":"g3-est-area51","Name":"Area 51 Self Storage, Route 2","EstablishmentType":"Warehouse","OrganizationID":"g3-org-area51","Phone":"440-555-0119"},
+    {"Key":"g3-est-dropoff","Name":"County Household Hazardous Waste Drop-off","EstablishmentType":"Recycling center"},
+    {"Key":"g6-est-echeck","Name":"E-Check Station, Painesville","EstablishmentType":"Garage"},
+    {"Key":"g6-est-exam","Name":"Driver exam station, Mentor","EstablishmentType":"Government office"},
+    {"Key":"g6-est-fuel","Name":"Gas for Less, Route 20","EstablishmentType":"Other"},
+    {"Key":"g6-est-tires","Name":"Fury Road Tire","EstablishmentType":"Garage","Phone":"440-555-0134"},
+    {"Key":"g1-est-hotel","Name":"Last Homely House Inn","EstablishmentType":"Lodging","Phone":"440-555-0135","PetPolicy":"Allowed"}
+  ],
+  "LocalServices": [
+    {"Key":"g1-ls-tuttle","Name":"Tuttle Heating and Air","ServiceType":"Heating and air","PlaceKey":"postal:US-44094","Phone":"440-555-0136","Status":"Trusted","WouldUseAgain":"Yes","HasEmergencyHours":true,"RateText":"$95 to come out, then $110 an hour","LicenseNumber":"HV-31847","LicenseCheckedDate":"today-5m","LicenseExpiresDate":"today+7m","InsuranceCheckedDate":"today-5m","LastUsedDate":"today-71","Notes":"Harry answers his own phone. Hates paperwork, so ask twice for the receipt."},
+    {"Key":"g1-ls-nautilus","Name":"Nautilus Plumbing","ServiceType":"Plumber","PlaceKey":"postal:US-44094","Phone":"440-555-0137","Status":"Trusted","WouldUseAgain":"Yes","HasEmergencyHours":true,"LicenseNumber":"PL-20019","LicenseCheckedDate":"today-20","LastUsedDate":"today-8m"},
+    {"Key":"g1-ls-usher","Name":"Usher Remodeling","ServiceType":"General contractor","PlaceKey":"postal:US-44094","Phone":"440-555-0138","Status":"To try","LicenseNumber":"GC-1839","LicenseCheckedDate":"today-18","InsuranceCheckedDate":"today-18"},
+    {"Key":"g1-ls-bluth","Name":"Banana Stand Builders","ServiceType":"General contractor","PlaceKey":"postal:US-44094","Phone":"440-555-0139","Status":"Avoid","WouldUseAgain":"No","Notes":"Wanted 60 percent up front in cash. No license on the state page."},
+    {"Key":"g1-ls-sparks","Name":"Strickfaden Electric","ServiceType":"Electrician","PlaceKey":"postal:US-44094","Phone":"440-555-0143","Status":"Trusted","WouldUseAgain":"Yes","LicenseNumber":"EL-55012","LicenseCheckedDate":"today-9m","LastUsedDate":"today-9m"},
+    {"Key":"g4-ls-planet","Name":"Planet Express Movers","ServiceType":"Mover","PlaceKey":"postal:US-44094","Phone":"440-555-0144","Status":"To try","Notes":"Local mover. Always delivers, the reviews say, in the end."},
+    {"Key":"g4-ls-prancing","Name":"Prancing Pony Moving","ServiceType":"Mover","PlaceKey":"postal:US-44094","Phone":"440-555-0145","Status":"To try"},
+    {"Key":"g5-ls-groom","Name":"Scissorhands Grooming","ServiceType":"Groomer","PlaceKey":"postal:US-44094","EstablishmentID":"g5-est-groom","Phone":"440-555-0132","Status":"Trusted","WouldUseAgain":"Yes","LastUsedDate":"today-33"},
+    {"Key":"g5-ls-trainer","Name":"Barkley Dog Training","ServiceType":"Other","PlaceKey":"postal:US-44094","Phone":"440-555-0146","Status":"Trusted","WouldUseAgain":"Yes"},
+    {"Key":"g6-ls-garage","Name":"Hill Valley Garage","ServiceType":"Mechanic","PlaceKey":"postal:US-44094","EstablishmentID":"est-garage","Phone":"440-555-0186","Status":"Trusted","WouldUseAgain":"Yes","RateText":"$125 an hour","LastUsedDate":"today-46"},
+    {"Key":"g6-ls-tires","Name":"Fury Road Tire","ServiceType":"Mechanic","PlaceKey":"postal:US-44094","EstablishmentID":"g6-est-tires","Phone":"440-555-0134","Status":"Trusted","WouldUseAgain":"Yes"}
+  ],
+  "Brands": [
+    {"Key":"g1-brand-sirocco","Name":"Sirocco Air"},
+    {"Key":"g1-brand-frostgiant","Name":"Frost Giant"},
+    {"Key":"g1-brand-sulaco","Name":"Sulaco"},
+    {"Key":"g1-brand-paint","Name":"Overlook Paints"},
+    {"Key":"g3-brand-sonicdrive","Name":"Ghostly Tools"},
+    {"Key":"g3-brand-holmes","Name":"Baker Street Clothiers"},
+    {"Key":"g5-brand-arrakis","Name":"Arrakis Pet Kitchen"},
+    {"Key":"g5-brand-lv426","Name":"LV-426 Naturals"},
+    {"Key":"g6-brand-fury","Name":"Fury Road"},
+    {"Key":"g6-brand-seat","Name":"Little Bishop"}
+  ],
+  "Products": [
+    {"Key":"g1-prod-fridge","Name":"Frost Giant 25 French Door","BrandID":"g1-brand-frostgiant","ModelNumber":"FG-25FD","ProductType":"Appliance","ExpectedLifeYears":13},
+    {"Key":"g1-prod-filter","Name":"Sirocco 16x25x1 MERV 11 filter","BrandID":"g1-brand-sirocco","ModelNumber":"F1625-11","ProductType":"Part or filter","RebuyEveryDays":90,"PackageQuantity":6,"PackageUnit":"count"},
+    {"Key":"g1-prod-dish","Name":"Sulaco Quiet Dishwasher","BrandID":"g1-brand-sulaco","ModelNumber":"SD-426","ProductType":"Appliance","ExpectedLifeYears":10},
+    {"Key":"g5-prod-kibble","Name":"Arrakis Slow Roasted Adult Dog Food, 30 lb","BrandID":"g5-brand-arrakis","ProductType":"Pet supply","SizeText":"30 lb","MyVerdict":"Buy again"},
+    {"Key":"g5-prod-cat","Name":"LV-426 Indoor Cat, 12 lb","BrandID":"g5-brand-lv426","ProductType":"Pet supply","SizeText":"12 lb"},
+    {"Key":"g6-prod-tire","Name":"Fury Road All Weather","BrandID":"g6-brand-fury","ProductType":"Tires","SizeText":"225/65R17"},
+    {"Key":"g6-prod-seat","Name":"Little Bishop Backless Booster","BrandID":"g6-brand-seat","ModelNumber":"LB-300B","ProductType":"Baby gear"}
+  ],
+  "Rooms": [
+    {"Key":"g1-room-main","HomeID":"home-maple","Name":"Main bedroom","RoomType":"Bedroom","Floor":"2","WidthFeet":13,"LengthFeet":14.5,"LastPhotoDate":"today-4m"},
+    {"Key":"g1-room-newt","HomeID":"home-maple","Name":"Newt's room","RoomType":"Bedroom","Floor":"2","WidthFeet":10,"LengthFeet":11,"UsedByPersonID":"p-newt"},
+    {"Key":"g1-room-bathup","HomeID":"home-maple","Name":"Upstairs bathroom","RoomType":"Bathroom","Floor":"2"},
+    {"Key":"g1-room-bathdown","HomeID":"home-maple","Name":"Downstairs bathroom","RoomType":"Bathroom","Floor":"1","WidthFeet":5,"LengthFeet":8,"Notes":"The one we are changing for Mom."},
+    {"Key":"g1-room-dining","HomeID":"home-maple","Name":"Dining room","RoomType":"Dining","Floor":"1","WidthFeet":11,"LengthFeet":12.5,"Notes":"Becomes Mom's room in spring."},
+    {"Key":"g1-room-laundry","HomeID":"home-maple","Name":"Laundry corner","RoomType":"Laundry","Floor":"B"},
+    {"Key":"g1-room-attic","HomeID":"home-maple","Name":"Attic","RoomType":"Attic","Floor":"3","LastPhotoDate":"today-14m"},
+    {"Key":"g1-room-elm-kitchen","HomeID":"home-elm","Name":"Kitchen","RoomType":"Kitchen","Floor":"2"},
+    {"Key":"g1-room-elm-living","HomeID":"home-elm","Name":"Living room","RoomType":"Living","Floor":"2"},
+    {"Key":"g1-room-elm-bed","HomeID":"home-elm","Name":"Back bedroom","RoomType":"Bedroom","Floor":"2"},
+    {"Key":"g1-room-mom-kitchen","HomeID":"home-agatha","Name":"Kitchen","RoomType":"Kitchen","Floor":"1"},
+    {"Key":"g1-room-mom-living","HomeID":"home-agatha","Name":"Living room","RoomType":"Living","Floor":"1"},
+    {"Key":"g1-room-mom-den","HomeID":"home-agatha","Name":"Dad's den","RoomType":"Office","Floor":"1","Notes":"Nobody has touched the desk yet."}
+  ],
+  "SavedPlaces": [
+    {"Key":"g4-place-euclid","Name":"Downtown Willoughby","PlaceKey":"postal:US-44094","PlaceType":"Other","AlertsOn":false,"TimeZone":"America/New_York"},
+    {"Key":"g4-place-mentor","Name":"Mentor, near the lagoons","PlaceKey":"postal:US-44060","PlaceType":"Other","AlertsOn":false,"TimeZone":"America/New_York","UntilDate":"today+5m"}
+  ],
+  "HomeResidents": [
+    {"Key":"g1-res-1","HomeID":"home-maple","PersonID":"p-rowan","ResidentType":"Family","RoomID":"g1-room-main","FromDate":"2019-06-15"},
+    {"Key":"g1-res-2","HomeID":"home-maple","PersonID":"p-morgan","ResidentType":"Family","RoomID":"g1-room-main","FromDate":"2019-06-15"},
+    {"Key":"g1-res-3","HomeID":"home-maple","PersonID":"p-elliott","ResidentType":"Family","RoomID":"room-elliott","FromDate":"2019-06-15"},
+    {"Key":"g1-res-4","HomeID":"home-maple","PersonID":"p-newt","ResidentType":"Family","RoomID":"g1-room-newt","FromDate":"2019-06-15"},
+    {"Key":"g1-res-5","HomeID":"home-maple","PersonID":"p-agatha","ResidentType":"Family","RoomID":"g1-room-dining","FromDate":"today+4m","Notes":"If she says yes. Her idea, some days."},
+    {"Key":"g1-res-6","HomeID":"home-agatha","PersonID":"p-agatha","ResidentType":"Family","FromDate":"1979-04","UntilDate":"today+4m"},
+    {"Key":"g1-res-7","HomeID":"home-agatha","PersonID":"p-william","ResidentType":"Family","FromDate":"1979-04","UntilDate":"2024-05-31"},
+    {"Key":"g1-res-8","HomeID":"home-elm","PersonID":"p-rowan","ResidentType":"Tenant","FromDate":"2013-08","UntilDate":"2019-06-15"},
+    {"Key":"g1-res-9","HomeID":"home-elm","PersonID":"p-morgan","ResidentType":"Tenant","FromDate":"2013-08","UntilDate":"2019-06-15"},
+    {"Key":"g1-res-10","HomeID":"home-elm","PersonID":"p-ash","ResidentType":"Roommate","RoomID":"g1-room-elm-bed","FromDate":"2013-08","UntilDate":"2014-10","Notes":"Left halfway through the lease for a cabin in Tennessee."}
+  ],
+  "Belongings": [
+    {"Key":"g1-b-furnace","Name":"Furnace","Category":"Home system","RoomID":"room-basement","BrandID":"g1-brand-sirocco","ModelNumber":"SG-80","SerialNumber":"SG80-0412-2209","ManufacturedDate":"2009","StaysWithHome":true,"HowIGotIt":"Came with the home","Condition":"Fair","ReplacementCost":5200,"HomeID":"home-maple"},
+    {"Key":"g1-b-ac","Name":"Central air conditioner","Category":"Home system","RoomID":"room-yard","BrandID":"g1-brand-sirocco","ModelNumber":"SC-30","StaysWithHome":true,"HowIGotIt":"Came with the home","Condition":"Good","HomeID":"home-maple"},
+    {"Key":"g1-b-fridge","Name":"Refrigerator","Category":"Appliance","RoomID":"room-kitchen","ProductID":"g1-prod-fridge","BrandID":"g1-brand-frostgiant","ModelNumber":"FG-25FD","SerialNumber":"FG25-77120-A","PurchaseDate":"2021-11-26","PurchasePrice":1849,"ReplacementCost":2199,"EstimatedValue":700,"ValueAsOfDate":"today-4m","WarrantyEndDate":"2022-11-26","HowIGotIt":"Bought new","Condition":"Good","UsefulLifeYears":13,"LosesValueHow":"Fast at first","WidthInches":35.8,"DepthInches":34,"HeightInches":69.9,"HomeID":"home-maple"},
+    {"Key":"g1-b-dish","Name":"Dishwasher","Category":"Appliance","RoomID":"room-kitchen","ProductID":"g1-prod-dish","BrandID":"g1-brand-sulaco","ModelNumber":"SD-426","PurchaseDate":"2016","HowIGotIt":"Came with the home","Condition":"Poor","Status":"In use","Notes":"Leaks at the door, but only when it feels like it.","HomeID":"home-maple"},
+    {"Key":"g1-b-washer","Name":"Washing machine","Category":"Appliance","RoomID":"g1-room-laundry","BrandID":"g1-brand-sulaco","ModelNumber":"SW-86","PurchaseDate":"2019-07-05","PurchasePrice":649,"HowIGotIt":"Bought new","Condition":"Good","HomeID":"home-maple"},
+    {"Key":"g1-b-water","Name":"Water heater","Category":"Home system","RoomID":"room-basement","ModelNumber":"50-GAL-NG","PurchaseDate":"2022-02-11","PurchasePrice":1450,"WarrantyEndDate":"2028-02-11","StaysWithHome":true,"HowIGotIt":"Bought new","Condition":"Good","HomeID":"home-maple"},
+    {"Key":"g1-b-sump","Name":"Sump pump","Category":"Home system","RoomID":"room-basement","StaysWithHome":true,"HowIGotIt":"Not sure","Condition":"Fair","LastTestedDate":"today-3m","HomeID":"home-maple"},
+    {"Key":"g1-b-smoke1","Name":"Smoke alarm, upstairs hall","Category":"Home system","ManufacturedDate":"2019-05","ExpirationDate":"2029-05","LastTestedDate":"today-31","StaysWithHome":true,"HomeID":"home-maple"},
+    {"Key":"g1-b-smoke2","Name":"Smoke and CO alarm, basement","Category":"Home system","RoomID":"room-basement","ManufacturedDate":"2017-01","ExpirationDate":"today+18","LastTestedDate":"today-31","StaysWithHome":true,"Notes":"Chirps at 3 a.m. Nobody knows why 3.","HomeID":"home-maple"},
+    {"Key":"g1-b-roof","Name":"Roof","Category":"Home system","StaysWithHome":true,"HowIGotIt":"Came with the home","Condition":"Good","HomeID":"home-maple"},
+    {"Key":"g1-b-panel","Name":"Electrical panel","Category":"Home system","RoomID":"room-basement","StaysWithHome":true,"PurchaseDate":"today-9m","PurchasePrice":1900,"Condition":"New","HomeID":"home-maple"},
+    {"Key":"g3-b-sofa","Name":"Gray sofa","Category":"Furniture","RoomID":"room-living","PurchaseDate":"2020-02-15","PurchasePrice":899,"EstimatedValue":250,"ValueAsOfDate":"today-4m","ReplacementCost":1100,"Condition":"Fair","WidthInches":84,"DepthInches":37,"HeightInches":34,"WeightPounds":130,"HowIGotIt":"Bought new","LosesValueHow":"Evenly","UsefulLifeYears":10,"CareNotes":"Jonesy side: lint roller daily","HomeID":"home-maple"},
+    {"Key":"g3-b-tv","Name":"Television, 55 inch","Category":"Electronics","RoomID":"room-living","ModelNumber":"VD-55Q","SerialNumber":"VD55Q-19820604","PurchaseDate":"today-13m","PurchasePrice":429.99,"WarrantyEndDate":"today-1m","Condition":"Good","HowIGotIt":"Bought new","EstimatedValue":260,"ValueAsOfDate":"today-1m","HomeID":"home-maple"},
+    {"Key":"g3-b-desk","Name":"Dad's writing desk","Category":"Furniture","HomeID":"home-agatha","RoomID":"g1-room-mom-den","Material":"Wood","HowIGotIt":"Inherited","OwnerPersonID":"p-agatha","IsHeirloom":true,"EstimatedValue":650,"ValueAsOfDate":"today-6m","Story":"William bought it from the movie house when it closed. There is a buzzer under the drawer. It still works.","WidthInches":54,"DepthInches":28,"HeightInches":30,"WeightPounds":140},
+    {"Key":"g3-b-mombed","Name":"Mom's bed","Category":"Furniture","HomeID":"home-agatha","OwnerPersonID":"p-agatha","Size":"Full","WidthInches":54,"DepthInches":75,"HeightInches":38,"Condition":"Good"},
+    {"Key":"g3-b-bluechair","Name":"Mom's blue chair","Category":"Furniture","HomeID":"home-agatha","RoomID":"g1-room-mom-living","OwnerPersonID":"p-agatha","WidthInches":32,"DepthInches":34,"HeightInches":40,"WeightPounds":55,"Condition":"Good"},
+    {"Key":"g3-b-piano","Name":"Upright piano","Category":"Instrument","HomeID":"home-agatha","RoomID":"g1-room-mom-living","OwnerPersonID":"p-agatha","HowIGotIt":"Inherited","WeightPounds":440,"EstimatedValue":300,"ValueAsOfDate":"today-1m","Condition":"Fair","Notes":"Middle C sticks. Nobody wants to be the one to say sell it."},
+    {"Key":"g3-b-telescope","Name":"Telescope","Category":"Sports and outdoor","RoomID":"room-elliott","OwnerPersonID":"p-elliott","HeldAs":"Borrowed","LenderOrganizationID":"org-serling","ReturnToOwnerDate":"today+4","Condition":"Good","Notes":"From the library of things. Renew once.","HomeID":"home-maple"},
+    {"Key":"g3-b-snow","Name":"Snow blower","Category":"Yard and garden","RoomID":"room-garage","HeldAs":"Shared","MySharePercent":50,"PurchaseDate":"2021-11-20","PurchasePrice":400,"EstimatedValue":500,"ValueAsOfDate":"today-1m","HowIGotIt":"Bought new","Status":"In use","Notes":"Half ours, half Sam's. He paid the other 400.","LastTestedDate":"today-20","Condition":"Good","HomeID":"home-maple"},
+    {"Key":"g3-b-drill","Name":"Cordless drill","Category":"Tools","RoomID":"room-garage","BrandID":"g3-brand-sonicdrive","StorageLocationID":"g3-loc-pegboard","ModelNumber":"GT-18V","SerialNumber":"GT18-004417","PurchaseDate":"2020-06-21","PurchasePrice":129,"EstimatedValue":60,"ValueAsOfDate":"today-4m","Status":"Lent out","StatusDate":"today-52","GotAtEstablishmentID":"est-acme","LabelText":"T-014","HowIGotIt":"Bought new","HomeID":"home-maple"},
+    {"Key":"g3-b-sander","Name":"Belt sander","Category":"Tools","StorageLocationID":"g3-loc-pegboard","HeldAs":"Borrowed","LenderPersonID":"p-ash","ReturnToOwnerDate":"today-20","Notes":"He says keep it. He also said that about the chainsaw.","HomeID":"home-maple"},
+    {"Key":"g3-b-skillet","Name":"Cast iron skillet, 12 inch","Category":"Kitchenware","RoomID":"room-kitchen","Material":"Cast iron","HowIGotIt":"Inherited","Condition":"Good","CareNotes":"Dry on the burner, wipe with oil. Never the dishwasher.","IsHeirloom":true,"Story":"Eleanor Marsh cooked perch in it.","HomeID":"home-maple"},
+    {"Key":"g3-b-lights","Name":"Outdoor lights, warm white","Category":"Seasonal","StorageLocationID":"g3-loc-shelf","Quantity":6,"PurchaseDate":"2022-11-26","PurchasePrice":84,"Status":"In use","HomeID":"home-maple"},
+    {"Key":"g3-b-fog","Name":"Fog machine","Category":"Seasonal","StorageLocationID":"g3-loc-bin4","PurchaseDate":"2021-10-09","PurchasePrice":39.99,"Status":"Stored","Condition":"Good","HowIGotIt":"Bought used","HomeID":"home-maple"},
+    {"Key":"g3-b-bike","Name":"Bicycle, 24 inch","Category":"Sports and outdoor","OwnerPersonID":"p-elliott","RoomID":"room-garage","SerialNumber":"WCB24-80551","PurchaseDate":"2020-06-11","PurchasePrice":219,"Status":"Stolen","StatusDate":"today-6m","Notes":"Taken from the library rack. The lock was still there, locked.","HomeID":"home-maple"},
+    {"Key":"g3-b-band","Name":"Hospital band and first hat","Category":"Keepsake","OwnerPersonID":"p-elliott","StorageLocationID":"g3-loc-bin7","Status":"Stored","HomeID":"home-maple"},
+    {"Key":"g3-b-crib","Name":"Crib","Category":"Child gear","StorageLocationID":"g3-loc-bin7","ManufacturedDate":"2011","Status":"Recycled","StatusDate":"today-5m","Notes":"Too old to pass on safely.","HomeID":"home-maple"},
+    {"Key":"g3-b-tent","Name":"Tent, 4 person","Category":"Sports and outdoor","StorageLocationID":"g3-loc-sam","Status":"Stored","PurchaseDate":"2017-05","HowIGotIt":"Not sure","NeedsDetails":true,"HomeID":"home-maple"},
+    {"Key":"g3-b-frames","Name":"Thing in the attic, brass, purpose unknown","Category":"Other","RoomID":"g1-room-attic","NeedsDetails":true,"HowIGotIt":"Came with the home","Status":"Stored","HomeID":"home-maple"},
+    {"Key":"g3-b-watch","Name":"Mom's wristwatch","Category":"Jewelry","HomeID":"home-agatha","OwnerPersonID":"p-agatha","Status":"Lost","StatusDate":"today-5","HowIGotIt":"Gift","EstimatedValue":350,"ValueAsOfDate":"today-5","Story":"Dad gave it to her when the theater had a good year. It ran backward for a week in 1986."},
+    {"Key":"g3-b-coat","Name":"Long black coat","Category":"Clothing","OwnerPersonID":"p-rowan","PurchasePrice":240,"PurchaseDate":"2021-11-12","Color":"Black","Size":"M","Material":"Wool","RoomID":"g1-room-main","BrandID":"g3-brand-holmes","HomeID":"home-maple"},
+    {"Key":"g3-b-sweater","Name":"Green sweater","Category":"Clothing","OwnerPersonID":"p-rowan","PurchasePrice":58,"PurchaseDate":"today-14m","Color":"Green","Size":"M","Material":"Wool","RoomID":"g1-room-main","HomeID":"home-maple"},
+    {"Key":"g3-b-boots","Name":"Snow boots","Category":"Clothing","OwnerPersonID":"p-newt","PurchasePrice":36,"PurchaseDate":"today-2m","Size":"3 kids","RoomID":"g1-room-newt","HomeID":"home-maple"},
+    {"Key":"g3-b-tee","Name":"Retro space shirt","Category":"Clothing","OwnerPersonID":"p-elliott","PurchasePrice":18,"PurchaseDate":"today-20m","Size":"M","RoomID":"room-elliott","HomeID":"home-maple"},
+    {"Key":"g3-b-scrubs","Name":"Navy scrubs","Category":"Clothing","OwnerPersonID":"p-morgan","PurchasePrice":44,"PurchaseDate":"today-1y","Quantity":4,"Size":"L","RoomID":"g1-room-main","HomeID":"home-maple"},
+    {"Key":"g5-b-carrier","Name":"Cat carrier","Category":"Pet gear","PetID":"pet-jonesy","StorageLocationID":"g3-loc-shelf","Condition":"Good","Notes":"Bite marks inside and out","HomeID":"home-maple"},
+    {"Key":"g5-b-crate","Name":"Dog crate, large","Category":"Pet gear","PetID":"pet-k9","RoomID":"room-living","PurchaseDate":"2021-04-30","PurchasePrice":74,"HomeID":"home-maple"},
+    {"Key":"g5-b-gecko","Name":"Glass terrarium, 20 gallon","Category":"Pet gear","RoomID":"room-office","HeldAs":"Keeping for someone","LenderOrganizationID":"org-sunnydale","ReturnToOwnerDate":"today+12","HomeID":"home-maple"},
+    {"Key":"g6-b-seat","Name":"Booster seat, backless","Category":"Child gear","BrandID":"g6-brand-seat","ModelNumber":"LB-300B","ProductID":"g6-prod-seat","VehicleID":"car-ecto","PurchaseDate":"2024-03-02","PurchasePrice":29.99,"ManufacturedDate":"2023-11","ExpirationDate":"2031-11","Condition":"Good","HomeID":"home-maple"},
+    {"Key":"g6-b-seat2","Name":"Booster seat, spare for Christie","Category":"Child gear","VehicleID":"car-ecto","HeldAs":"Borrowed","LenderPersonID":"p-tina","Condition":"Good","HomeID":"home-maple"}
+  ],
+  "ElectricalCircuits": [
+    {"Key":"g1-cir-1","HomeID":"home-maple","BreakerNumber":"1/3","Amps":50,"Covers":"Range","RoomID":"room-kitchen"},
+    {"Key":"g1-cir-2","HomeID":"home-maple","BreakerNumber":"2","Amps":20,"Covers":"Dishwasher and disposal","RoomID":"room-kitchen","IsGFCI":true},
+    {"Key":"g1-cir-3","HomeID":"home-maple","BreakerNumber":"4","Amps":20,"Covers":"Counter outlets","RoomID":"room-kitchen","IsGFCI":true},
+    {"Key":"g1-cir-4","HomeID":"home-maple","BreakerNumber":"5","Amps":15,"Covers":"Hall lights and smoke alarms"},
+    {"Key":"g1-cir-5","HomeID":"home-maple","BreakerNumber":"6/8","Amps":30,"Covers":"Dryer","RoomID":"g1-room-laundry"},
+    {"Key":"g1-cir-6","HomeID":"home-maple","BreakerNumber":"7","Amps":15,"Covers":"Furnace","RoomID":"room-basement"},
+    {"Key":"g1-cir-7","HomeID":"home-maple","BreakerNumber":"9","Amps":20,"Covers":"Garage outlets and opener","RoomID":"room-garage","IsGFCI":true,"Notes":"Trips when Christine's charger and the space heater are both on."},
+    {"Key":"g1-cir-8","HomeID":"home-maple","BreakerNumber":"12","Amps":15,"Covers":"Not sure yet. Nothing turned off when we tried it."}
+  ],
+  "Appliances": [
+    {"Key":"g1-a-furnace","HomeID":"home-maple","BelongingID":"g1-b-furnace","ApplianceType":"Furnace","InstalledDate":"2009","IsInstalledDateGuess":true,"PowerSource":"Natural gas","CapacityText":"80,000 BTU","EfficiencyText":"80 percent","TypicalLifeYears":18,"ElectricalCircuitID":"g1-cir-6"},
+    {"Key":"g1-a-ac","HomeID":"home-maple","BelongingID":"g1-b-ac","ApplianceType":"HVAC","InstalledDate":"2014-06","IsInstalledDateGuess":true,"PowerSource":"Electric","CapacityText":"2.5 tons","TypicalLifeYears":15},
+    {"Key":"g1-a-fridge","HomeID":"home-maple","BelongingID":"g1-b-fridge","ApplianceType":"Refrigerator","InstalledDate":"2021-12-03","PowerSource":"Electric","CapacityText":"25 cubic feet","EnergyUseKWhPerYear":720,"TypicalLifeYears":13},
+    {"Key":"g1-a-dish","HomeID":"home-maple","BelongingID":"g1-b-dish","ApplianceType":"Dishwasher","InstalledDate":"2016","IsInstalledDateGuess":true,"PowerSource":"Electric","EnergyUseKWhPerYear":270,"TypicalLifeYears":10,"ElectricalCircuitID":"g1-cir-2"},
+    {"Key":"g1-a-washer","HomeID":"home-maple","BelongingID":"g1-b-washer","ApplianceType":"Washer","InstalledDate":"2019-07-08","PowerSource":"Electric","TypicalLifeYears":11},
+    {"Key":"g1-a-water","HomeID":"home-maple","BelongingID":"g1-b-water","ApplianceType":"Water heater","InstalledDate":"2022-02-11","PowerSource":"Natural gas","CapacityText":"50 gallons","TypicalLifeYears":11,"InstalledByServiceID":"g1-ls-nautilus"},
+    {"Key":"g1-a-sump","HomeID":"home-maple","BelongingID":"g1-b-sump","ApplianceType":"Sump pump","PowerSource":"Electric","TypicalLifeYears":9,"Notes":"No idea how old. Plan to replace before spring."},
+    {"Key":"g1-a-smoke1","HomeID":"home-maple","BelongingID":"g1-b-smoke1","ApplianceType":"Smoke alarm","InstalledDate":"2019-06","PowerSource":"Battery","TypicalLifeYears":10},
+    {"Key":"g1-a-smoke2","HomeID":"home-maple","BelongingID":"g1-b-smoke2","ApplianceType":"CO alarm","InstalledDate":"2017","PowerSource":"Battery","TypicalLifeYears":10},
+    {"Key":"g1-a-roof","HomeID":"home-maple","BelongingID":"g1-b-roof","ApplianceType":"Roof","InstalledDate":"2012","TypicalLifeYears":25},
+    {"Key":"g1-a-panel","HomeID":"home-maple","BelongingID":"g1-b-panel","ApplianceType":"Electrical panel","InstalledDate":"today-9m","CapacityText":"200 amps","TypicalLifeYears":40,"InstalledByServiceID":"g1-ls-sparks","PermitID":"g1-permit-panel"}
+  ],
+  "Permits": [
+    {"Key":"g1-permit-panel","PersonID":"p-rowan","Name":"New electrical panel","PermitType":"Electrical","IssuerOrganizationID":"org-city","Status":"Closed","AppliedDate":"today-10m","IssuedDate":"today-10m","ClosedDate":"today-9m","Fee":75,"HomeID":"home-maple","PulledBy":"Contractor"},
+    {"Key":"g1-permit-bath","PersonID":"p-rowan","Name":"Downstairs bathroom","PermitType":"Plumbing","IssuerOrganizationID":"org-city","Status":"Need to apply","Fee":120,"HomeID":"home-maple","ProjectID":"g1-proj-bath","PulledBy":"Contractor"}
+  ],
+  "HouseGuideEntries": [
+    {"Key":"g1-hg-water","HomeID":"home-maple","Topic":"Water shutoff","Title":"Turn off the water","RoomID":"room-basement","LocationText":"Front wall of the basement, red wheel behind the paint shelf","Steps":"1. Turn the red wheel to the right until it stops.\n2. Open the laundry sink to drain the pipes.\n3. Call Nautilus Plumbing.","IsEmergency":true,"LastCheckedDate":"today-11m","NextCheckDate":"today+4","SortOrder":1},
+    {"Key":"g1-hg-gas","HomeID":"home-maple","Topic":"Gas shutoff","Title":"Turn off the gas","LocationText":"Outside, left of the garage, on the meter","Steps":"1. If you smell gas, leave first and call from outside.\n2. Quarter turn with the wrench so the bar sits across the pipe.\n3. Only the gas company turns it back on.","ToolNeeded":"Wrench tied to the meter","IsEmergency":true,"LastCheckedDate":"today-11m","NextCheckDate":"today+1m","SortOrder":2},
+    {"Key":"g1-hg-power","HomeID":"home-maple","Topic":"Main power","Title":"Turn off all the power","RoomID":"room-basement","LocationText":"Gray panel at the bottom of the basement stairs","Steps":"1. Dry hands and dry floor only.\n2. Turn off the small breakers, then the big one on top.","IsEmergency":true,"LastCheckedDate":"today-9m","NextCheckDate":"today+3m","SortOrder":3,"BelongingID":"g1-b-panel"},
+    {"Key":"g1-hg-heat","HomeID":"home-maple","Topic":"Thermostat","Title":"Make it warmer","RoomID":"room-living","LocationText":"Living room, by the kitchen door","Steps":"Tap up or down. It goes back to its schedule at 10 at night.","SortOrder":4},
+    {"Key":"g1-hg-trash","HomeID":"home-maple","Topic":"Trash and recycling","Title":"Take out the bins","LocationText":"Side of the garage","Steps":"Bins at the curb by 7 on pickup day. Lids strapped: raccoons.","SortOrder":5},
+    {"Key":"g1-hg-dish","HomeID":"home-maple","Topic":"Kitchen","Title":"Reset the dishwasher","RoomID":"room-kitchen","BelongingID":"g1-b-dish","Steps":"Hold Start for five seconds. If it hums, turn off breaker 2 for a minute.","ShowToGuests":false,"SortOrder":6},
+    {"Key":"g1-hg-garage","HomeID":"home-maple","Topic":"Quirk","Title":"Keep the garage door shut","RoomID":"room-garage","Steps":"If the radio in the red car is on, it was not us. Switch it off and lock up.","SortOrder":7},
+    {"Key":"g1-hg-mom","HomeID":"home-agatha","Topic":"Water shutoff","Title":"Turn off Mom's water","LocationText":"Under the kitchen sink, back left. Stiff.","IsEmergency":true,"LastCheckedDate":"today-2m","NextCheckDate":"today+10m"}
+  ],
+  "PickupDays": [
+    {"Key":"g1-pick-trash","HomeID":"home-maple","PickupType":"Trash","DayOfWeek":"Tuesday","NextDate":"today+5","HolidayRule":"One day later","SetOutByTime":"07:00","WhereText":"Curb, handles facing the house","OrganizationID":"org-city","AssignedToPersonID":"p-elliott"},
+    {"Key":"g1-pick-recycle","HomeID":"home-maple","PickupType":"Recycling","DayOfWeek":"Tuesday","RecurrenceRule":"FREQ=WEEKLY;INTERVAL=2;BYDAY=TU","NextDate":"today+12","SetOutByTime":"07:00","OrganizationID":"org-city"}
+  ],
+  "MaintenanceSchedules": [
+    {"Key":"g1-ms-filter","Name":"Change the furnace filter","HomeID":"home-maple","ApplianceID":"g1-a-furnace","BelongingID":"g1-b-furnace","Category":"Heating and cooling","IntervalDays":90,"LastDoneDate":"today-97","NextDueDate":"today-7","EstimateMinutes":5,"EstimatedCost":12,"AssignedPersonID":"p-elliott","WhyText":"A clogged filter makes the furnace overheat and quit on the coldest night.","Instructions":"Arrow points toward the furnace."},
+    {"Key":"g1-ms-furnace","Name":"Furnace checkup","HomeID":"home-maple","ApplianceID":"g1-a-furnace","Category":"Heating and cooling","IntervalDays":365,"DueMonth":10,"LastDoneDate":"today-71","NextDueDate":"today+294","DoneBy":"A pro","LocalServiceID":"g1-ls-tuttle","WhoDoesIt":"Owner","EstimatedCost":139},
+    {"Key":"g1-ms-smoke","Name":"Test smoke and CO alarms","HomeID":"home-maple","Category":"Safety","IntervalDays":30,"LastDoneDate":"today-31","NextDueDate":"today-1","EstimateMinutes":10,"AssignedPersonID":"p-morgan","IsSuggested":true,"SuggestionKey":"test-alarms"},
+    {"Key":"g1-ms-gutter","Name":"Clean the gutters","HomeID":"home-maple","Category":"Exterior","IntervalDays":365,"DueMonth":11,"LastDoneDate":"today-24","NextDueDate":"today+341","DoneBy":"Either","EstimatedCost":160,"WhoDoesIt":"Owner"},
+    {"Key":"g1-ms-sump","Name":"Pour a bucket in the sump pump","HomeID":"home-maple","ApplianceID":"g1-a-sump","Category":"Plumbing","IntervalDays":90,"LastDoneDate":"today-3m","NextDueDate":"today+3","EstimateMinutes":10,"WhyText":"It only fails when the basement is already wet."},
+    {"Key":"g1-ms-flush","Name":"Flush the water heater","HomeID":"home-maple","ApplianceID":"g1-a-water","Category":"Plumbing","IntervalDays":365,"NextDueDate":"today+2m","LastDoneDate":"today-10m","EstimateMinutes":45},
+    {"Key":"g1-ms-mom","Name":"Change the filter at Mom's","HomeID":"home-agatha","Category":"Heating and cooling","IntervalDays":90,"LastDoneDate":"today-40","NextDueDate":"today+50","AssignedPersonID":"p-rowan"},
+    {"Key":"g3-ms-lights","Name":"Put up and take down the outdoor lights","HomeID":"home-maple","BelongingID":"g3-b-lights","Category":"Set up or take down","IntervalDays":365,"DueMonth":1,"DueDay":6,"LastDoneDate":"today-11m","NextDueDate":"today+13","EstimateMinutes":90},
+    {"Key":"g3-ms-skillet","Name":"Season the skillet","BelongingID":"g3-b-skillet","Category":"Care","IntervalUses":40,"LastDoneUses":80,"LastDoneDate":"today-3m","Notes":"Or when eggs stick."},
+    {"Key":"g6-ms-oil","Name":"Oil and filter","VehicleID":"car-ecto","ServiceType":"Oil change","IntervalMiles":6000,"IntervalMonths":6,"LastDoneDate":"today-46","LastDoneOdometer":71480,"NextDueDate":"today+4m","NextDueOdometer":77480,"DrivingType":"Normal","SourceName":"My manual","PageText":"Maintenance booklet, page 12","DoneBy":"A pro","LocalServiceID":"g6-ls-garage","EstimatedCost":79},
+    {"Key":"g6-ms-rotate","Name":"Rotate the tires","VehicleID":"car-ecto","ServiceType":"Tire rotation","IntervalMiles":6000,"IntervalMonths":6,"LastDoneDate":"today-46","LastDoneOdometer":71480,"NextDueDate":"today+4m","NextDueOdometer":77480,"SourceName":"My manual","DoneBy":"A pro"},
+    {"Key":"g6-ms-cabin","Name":"Cabin air filter","VehicleID":"car-ecto","ServiceType":"Cabin filter","IntervalMiles":12000,"IntervalMonths":12,"LastDoneDate":"today-14m","LastDoneOdometer":59900,"NextDueDate":"today-2m","NextDueOdometer":71900,"SourceName":"My manual","EstimateMinutes":10,"EstimatedCost":18},
+    {"Key":"g6-ms-cvt","Name":"Check the transmission fluid","VehicleID":"car-ecto","ServiceType":"Transmission fluid","IntervalMiles":30000,"NextDueOdometer":90000,"DrivingType":"Severe","SourceName":"Mechanic","Notes":"The book only says inspect. Marty says change it if we tow."},
+    {"Key":"g6-ms-christine","Name":"Start her up and check the battery","VehicleID":"car-christine","ServiceType":"Battery","IntervalMonths":1,"LastDoneDate":"today-12","NextDueDate":"today+19","DoneBy":"Me","AssignedPersonID":"p-morgan","SourceName":"General guide"}
+  ],
+  "MaintenanceLogs": [
+    {"Key":"g1-ml-furnace","Description":"Furnace checkup and new flame sensor","DoneDate":"today-71","HomeID":"home-maple","ApplianceID":"g1-a-furnace","BelongingID":"g1-b-furnace","MaintenanceScheduleID":"g1-ms-furnace","LocalServiceID":"g1-ls-tuttle","WorkType":"Upkeep","Cost":214,"LaborCost":175,"WorkWarrantyText":"30 days on labor","WorkWarrantyEndDate":"today-41","DidFixIt":"Yes","ProblemID":"g1-pb-heat"},
+    {"Key":"g1-ml-panel","Description":"New 200 amp electrical panel","DoneDate":"today-9m","HomeID":"home-maple","ApplianceID":"g1-a-panel","LocalServiceID":"g1-ls-sparks","WorkType":"Replacement","Cost":1900,"LaborCost":1150,"WorkWarrantyText":"One year on labor","WorkWarrantyEndDate":"today+3m"},
+    {"Key":"g1-ml-water","Description":"New water heater","DoneDate":"2022-02-11","HomeID":"home-maple","ApplianceID":"g1-a-water","LocalServiceID":"g1-ls-nautilus","WorkType":"Replacement","Cost":1450,"Notes":"The old one let go on a Friday night, as they do."},
+    {"Key":"g1-ml-toilet","Description":"Unclogged the upstairs drain","DoneDate":"today-8m","HomeID":"home-maple","RoomID":"g1-room-bathup","LocalServiceID":"g1-ls-nautilus","WorkType":"Repair","Cost":185,"DidFixIt":"Yes","Notes":"It was a toy facehugger."},
+    {"Key":"g1-ml-gutter","Description":"Cleaned the gutters","DoneDate":"today-24","HomeID":"home-maple","MaintenanceScheduleID":"g1-ms-gutter","WorkType":"Upkeep","DoneByPersonID":"p-rowan","MinutesTaken":110,"Cost":0},
+    {"Key":"g1-ml-filter","Description":"Changed the furnace filter","DoneDate":"today-97","HomeID":"home-maple","ApplianceID":"g1-a-furnace","MaintenanceScheduleID":"g1-ms-filter","DoneByPersonID":"p-elliott","MinutesTaken":5,"WorkType":"Upkeep"},
+    {"Key":"g1-ml-washer","Description":"Replaced the washer door seal","DoneDate":"today-16m","HomeID":"home-maple","ApplianceID":"g1-a-washer","BelongingID":"g1-b-washer","WorkType":"Repair","Cost":0,"CoveredAmount":165,"CoveredBy":"Goodwill","Notes":"Two weeks past the warranty. Asked nicely and the maker paid."},
+    {"Key":"g1-ml-dish","Description":"Tightened the dishwasher door","DoneDate":"today-2m","HomeID":"home-maple","ApplianceID":"g1-a-dish","BelongingID":"g1-b-dish","ProblemID":"g1-pb-dish","WorkType":"Repair","DoneByPersonID":"p-rowan","Cost":0,"MinutesTaken":40,"DidFixIt":"No","ToolsText":"Torx T20"},
+    {"Key":"g6-ml-oil","Description":"Oil change and tire rotation","DoneDate":"today-46","VehicleID":"car-ecto","ShopVisitID":"g6-sv-oil","MaintenanceScheduleID":"g6-ms-oil","ServiceType":"Oil change","LocalServiceID":"g6-ls-garage","EstablishmentID":"est-garage","Odometer":71480,"Cost":84.5,"LaborCost":30,"WorkType":"Upkeep"},
+    {"Key":"g6-ml-brakes","Description":"Front brake pads and rotors","DoneDate":"today-46","VehicleID":"car-ecto","ShopVisitID":"g6-sv-oil","ServiceType":"Brakes","LocalServiceID":"g6-ls-garage","EstablishmentID":"est-garage","Odometer":71480,"Cost":438.2,"LaborCost":212.5,"WorkType":"Repair","ProblemID":"g6-pb-brakes","DidFixIt":"Yes","WorkWarrantyText":"12 months or 12,000 miles","WorkWarrantyEndDate":"today+320","WorkWarrantyMiles":12000,"ServiceQuoteID":"g6-sq-brakes"},
+    {"Key":"g6-ml-recall","Description":"Recall: low-pressure fuel pump replaced","DoneDate":"today-7m","VehicleID":"car-ecto","ServiceType":"Recall repair","Odometer":66890,"Cost":0,"CoveredBy":"Recall","WorkType":"Repair","ProviderOrganizationID":"g6-org-dealer","RecallMatchID":"g6-rm-pump"},
+    {"Key":"g6-ml-battery","Description":"New battery for Christine","DoneDate":"today-13m","VehicleID":"car-christine","ServiceType":"Battery","DoneByPersonID":"p-morgan","Odometer":43211,"Cost":139,"MinutesTaken":25,"WorkType":"Replacement","StepsText":"Negative off first, positive on first. She started before the key was in.","ToolsText":"10 mm wrench"},
+    {"Key":"g6-ml-cabin","Description":"Cabin air filter","DoneDate":"today-14m","VehicleID":"car-ecto","MaintenanceScheduleID":"g6-ms-cabin","ServiceType":"Cabin filter","DoneByPersonID":"p-rowan","Odometer":59900,"Cost":17.99,"MinutesTaken":10,"WorkType":"Upkeep"}
+  ],
+  "PartsUsed": [
+    {"Key":"g1-pu-sensor","MaintenanceLogID":"g1-ml-furnace","PartName":"Flame sensor","PartNumber":"FS-10","PartCost":39,"WarrantyEndDate":"today+294"},
+    {"Key":"g1-pu-filter","MaintenanceLogID":"g1-ml-filter","PartName":"Filter 16x25x1","ProductID":"g1-prod-filter","InventoryItemID":"g3-inv-filter","PartCost":11.5},
+    {"Key":"g6-pu-oil","MaintenanceLogID":"g6-ml-oil","PartName":"Synthetic oil 0W-20","Quantity":5.1,"Unit":"quarts","PartCost":42},
+    {"Key":"g6-pu-ofilter","MaintenanceLogID":"g6-ml-oil","PartName":"Oil filter","PartCost":9.5},
+    {"Key":"g6-pu-pads","MaintenanceLogID":"g6-ml-brakes","PartName":"Front brake pads","Unit":"set","PartCost":68,"WarrantyEndDate":"today+3y"},
+    {"Key":"g6-pu-rotors","MaintenanceLogID":"g6-ml-brakes","PartName":"Front rotors","Quantity":2,"Unit":"each","PartCost":157.7},
+    {"Key":"g6-pu-battery","MaintenanceLogID":"g6-ml-battery","PartName":"Group 24 battery","PartCost":139,"WarrantyEndDate":"today+23m","BoughtFromEstablishmentID":"est-acme"}
+  ],
+  "PartsAndRefills": [
+    {"Key":"g1-pr-filter","BelongingID":"g1-b-furnace","PartKind":"Filter","PartName":"Furnace filter","SizeText":"16x25x1","Status":"On hand","QuantityOnHand":2,"ReplacedDate":"today-97","ReplaceEveryDays":90,"NextDueDate":"today-7","ProductID":"g1-prod-filter","InventoryItemID":"g3-inv-filter","MaintenanceScheduleID":"g1-ms-filter"},
+    {"Key":"g1-pr-fridge","BelongingID":"g1-b-fridge","PartKind":"Filter","PartName":"Fridge water filter","PartNumber":"FGW-3","Status":"Needed","QuantityOnHand":0,"KeepAtLeast":1,"ReplacedDate":"today-7m","ReplaceEveryDays":180,"NextDueDate":"today-1m","Price":44.99}
+  ],
+  "Warranties": [
+    {"Key":"g1-w-water","Name":"Water heater tank","WarrantyType":"Maker's warranty","BelongingID":"g1-b-water","StartDate":"2022-02-11","EndDate":"2028-02-11","CoveredText":"Tank and parts, not labor","TransfersToBuyer":"No"},
+    {"Key":"g1-w-panel","Name":"Panel labor","WarrantyType":"Workmanship","BelongingID":"g1-b-panel","StartDate":"today-9m","EndDate":"today+3m","CoveredText":"Labor"}
+  ],
+  "Projects": [
+    {"Key":"g1-proj-bath","Name":"Safer downstairs bathroom for Mom","ProjectKind":"Home","HomeID":"home-maple","RoomID":"g1-room-bathdown","Status":"In progress","Priority":"High","Budget":14500,"StartDate":"today-1m","DueDate":"today+105","NextStepText":"Pick a contractor before the Usher quote runs out"},
+    {"Key":"g1-proj-attic","Name":"Insulate the attic","ProjectKind":"Home","HomeID":"home-maple","RoomID":"g1-room-attic","Status":"Completed","Budget":1800,"StartDate":"today-15m","DueDate":"today-14m","CompletedAt":"today-425"},
+    {"Key":"g1-proj-newt","Name":"Paint Newt's room","ProjectKind":"Home","HomeID":"home-maple","RoomID":"g1-room-newt","Status":"On hold","Budget":150,"StartDate":"today-2m","PauseReason":"She cannot choose between Hulk green and ghost white"},
+    {"Key":"g4-proj-move","Name":"Mom's move, week by week","ProjectKind":"Move","HomeID":"home-maple","Status":"In progress","StartDate":"today-20","DueDate":"today+4m"}
+  ],
+  "HomeProjects": [
+    {"Key":"g1-hp-bath","ProjectID":"g1-proj-bath","HomeID":"home-maple","RoomID":"g1-room-bathdown","WorkType":"Accessibility","IsPermitRequired":true,"WhoDoesWork":"A pro","HoaApprovalStatus":"Not needed","ExpectedValueAdded":6000,"ValueSourceText":"Our guess, about 40 percent of the cost","IsCapitalImprovement":true,"DesignNotes":"Walk-in shower with no lip, bench, grab bars into studs, tall toilet, 32 inch door."},
+    {"Key":"g1-hp-attic","ProjectID":"g1-proj-attic","HomeID":"home-maple","RoomID":"g1-room-attic","WorkType":"Insulation","WhoDoesWork":"Me","MonthlySavings":22,"ComfortRating":4,"IsCapitalImprovement":true,"HoaApprovalStatus":"Not needed"},
+    {"Key":"g1-hp-newt","ProjectID":"g1-proj-newt","HomeID":"home-maple","RoomID":"g1-room-newt","WorkType":"Painting","WhoDoesWork":"Me","HoaApprovalStatus":"Not needed"}
+  ],
+  "RecordCosts": [
+    {"Key":"g1-rc-attic","EntityType":"Projects","EntityKey":"g1-proj-attic","CostDate":"today-425","Amount":1390.4,"CostKind":"Supplies","Description":"Blown-in insulation, 38 bags"},
+    {"Key":"g1-rc-attic-refund","EntityType":"Projects","EntityKey":"g1-proj-attic","CostDate":"today-400","Amount":-146.36,"CostKind":"Refund","Description":"Returned 4 unopened bags, a month later"},
+    {"Key":"g1-rc-machine","EntityType":"Projects","EntityKey":"g1-proj-attic","CostDate":"today-425","Amount":95,"CostKind":"Fee","Description":"Blower rental"},
+    {"Key":"g2-rc-trip","EntityType":"CustodySchedules","EntityKey":"g2-cu-christie","CostDate":"today-34","Amount":46,"CostKind":"Lesson","Description":"Planetarium trip for Christie","PaidByPersonID":"p-tina"},
+    {"Key":"g2-rc-shoes","EntityType":"CustodySchedules","EntityKey":"g2-cu-christie","CostDate":"today-80","Amount":38.5,"CostKind":"Purchase","Description":"Swim bag and goggles","PaidByPersonID":"p-tina"},
+    {"Key":"g4-rc-boxes","EntityType":"Moves","EntityKey":"g4-move-mom","CostDate":"today-5","Amount":61.45,"CostKind":"Supplies","Description":"20 boxes and a tape gun"},
+    {"Key":"g4-rc-truck","EntityType":"Moves","EntityKey":"g4-move-2019","CostDate":"2019-06-15","Amount":168.2,"CostKind":"Travel","Description":"Truck, miles and the late fee"},
+    {"Key":"g5-rc-ears","EntityType":"Pets","EntityKey":"pet-k9","CostDate":"today-6","Amount":118,"CostKind":"Medical","Description":"Ear infection, visit and drops"},
+    {"Key":"g5-rc-teeth","EntityType":"Pets","EntityKey":"pet-jonesy","CostDate":"today-15","Amount":74,"CostKind":"Medical","Description":"Exam for sore teeth"},
+    {"Key":"g5-rc-adopt","EntityType":"Pets","EntityKey":"pet-k9","CostDate":"2021-04-30","Amount":225,"CostKind":"Fee","Description":"Adoption"},
+    {"Key":"g6-rc-plate","EntityType":"Vehicles","EntityKey":"car-ecto","CostDate":"today-344","Amount":64.5,"CostKind":"Fee","Description":"Registration"},
+    {"Key":"g6-rc-ins","EntityType":"Vehicles","EntityKey":"car-christine","CostDate":"today-45","Amount":88,"CostKind":"Insurance","Description":"Storage coverage, six months"}
+  ],
+  "ProjectSupplies": [
+    {"Key":"g1-ps-bars","ProjectID":"g1-proj-bath","Name":"Grab bars, 24 inch, brushed","QuantityNeeded":3,"Unit":"each","EstimatedCost":105,"Status":"To buy","StoreEstablishmentID":"est-acme"},
+    {"Key":"g1-ps-paint","ProjectID":"g1-proj-newt","Name":"Paint, one gallon","QuantityNeeded":1,"Unit":"gallon","Cost":48.99,"EstimatedCost":45,"Status":"Bought","StoreEstablishmentID":"est-acme","ReturnByDate":"today+9"}
+  ],
+  "ServiceQuotes": [
+    {"Key":"g1-sq-usher","JobText":"Downstairs bathroom, walk-in shower","ProjectID":"g1-proj-bath","HomeID":"home-maple","LocalServiceID":"g1-ls-usher","QuotedDate":"today-17","ValidUntilDate":"today+3","TotalAmount":13850,"QuoteType":"Fixed price","DepositAmount":2770,"StartsOnDate":"today+25","WorkDays":9,"WarrantyText":"Two years on labor","IsWritten":true,"IncludesPermits":true,"IncludesCleanup":true,"IsLicenseChecked":true,"IsInsuranceChecked":true,"Status":"Received","Rating":4,"WhyText":"Leaning this way. Asked good questions about how Mom stands up."},
+    {"Key":"g1-sq-nautilus","JobText":"Downstairs bathroom, plumbing only","ProjectID":"g1-proj-bath","HomeID":"home-maple","LocalServiceID":"g1-ls-nautilus","QuotedDate":"today-9","ValidUntilDate":"today+21","TotalAmount":6900,"TotalHighAmount":8200,"QuoteType":"Estimate","IsWritten":true,"IncludesPermits":true,"IncludesCleanup":false,"IsLicenseChecked":true,"Status":"Received","Notes":"We would have to find our own tile person."},
+    {"Key":"g1-sq-bluth","JobText":"Downstairs bathroom","ProjectID":"g1-proj-bath","HomeID":"home-maple","LocalServiceID":"g1-ls-bluth","QuotedDate":"today-25","TotalAmount":9100,"DepositAmount":5460,"IsWritten":false,"WarningText":"60 percent up front, cash only, no license found","Status":"Declined","DecidedDate":"today-24","WhyText":"There is always money in the stand, apparently ours."},
+    {"Key":"g1-sq-silent","JobText":"Downstairs bathroom","ProjectID":"g1-proj-bath","HomeID":"home-maple","ProviderName":"Marlowe Bath and Tile","QuotedDate":"today-1m","Status":"Never answered"},
+    {"Key":"g1-sq-panel","JobText":"200 amp electrical panel","HomeID":"home-maple","LocalServiceID":"g1-ls-sparks","QuotedDate":"today-10m","TotalAmount":1900,"DepositAmount":500,"QuoteType":"Fixed price","IsWritten":true,"IncludesPermits":true,"IsLicenseChecked":true,"Status":"Done","DecidedDate":"today-10m","Rating":5},
+    {"Key":"g6-sq-brakes","JobText":"Front brakes on the Ecto","VehicleID":"car-ecto","ShopVisitID":"g6-sv-oil","LocalServiceID":"g6-ls-garage","QuotedDate":"today-46","TotalAmount":420,"QuoteType":"Estimate","IsWritten":true,"Status":"Done"},
+    {"Key":"g4-sq-planet","JobText":"Mom's move, two rooms and the piano","MoveID":"g4-move-mom","LocalServiceID":"g4-ls-planet","QuotedDate":"today-12","ValidUntilDate":"today+48","TotalAmount":1480,"QuoteType":"Binding not to exceed","DepositAmount":100,"IsWritten":true,"Status":"Received","IncludesText":"3 movers, 6 hours, piano board, blankets","WhyText":"Came and looked at the piano in person."},
+    {"Key":"g4-sq-prancing","JobText":"Mom's move, quoted by phone","MoveID":"g4-move-mom","LocalServiceID":"g4-ls-prancing","QuotedDate":"today-10","TotalAmount":990,"QuoteType":"Non-binding","DepositAmount":400,"IsWritten":false,"WarningText":"Never came to look. The price can go up on the day.","Status":"Declined"},
+    {"Key":"g5-sq-teeth","JobText":"Dental cleaning for Jonesy, with two teeth out","PetID":"pet-jonesy","ProviderName":"Herriot Animal Clinic","QuotedDate":"today-15","ValidUntilDate":"today+45","TotalAmount":640,"TotalHighAmount":910,"QuoteType":"Estimate","IsWritten":true,"Status":"Received"}
+  ],
+  "ServiceQuoteLines": [
+    {"Key":"g1-ql-u1","ServiceQuoteID":"g1-sq-usher","MatchName":"Demolition","Description":"Take out tub, tile and floor","LineType":"Labor","Amount":1450,"SortOrder":1},
+    {"Key":"g1-ql-u2","ServiceQuoteID":"g1-sq-usher","MatchName":"Plumbing","Description":"Move the drain, new valve","LineType":"Labor","Amount":3100,"SortOrder":2},
+    {"Key":"g1-ql-u3","ServiceQuoteID":"g1-sq-usher","MatchName":"Shower","Description":"Pan, tile and glass","LineType":"Materials","Amount":5200,"SortOrder":3},
+    {"Key":"g1-ql-u4","ServiceQuoteID":"g1-sq-usher","MatchName":"Grab bars","Description":"Blocking and three bars","LineType":"Labor","Amount":380,"SortOrder":4},
+    {"Key":"g1-ql-u5","ServiceQuoteID":"g1-sq-usher","MatchName":"Permit","Description":"City permit","LineType":"Permit","Amount":120,"SortOrder":5},
+    {"Key":"g1-ql-u6","ServiceQuoteID":"g1-sq-usher","MatchName":"Everything else","Description":"Toilet, door, paint, haul away","LineType":"Other","Amount":3600,"SortOrder":6},
+    {"Key":"g1-ql-n1","ServiceQuoteID":"g1-sq-nautilus","MatchName":"Demolition","Description":"Tub only","LineType":"Labor","Amount":600,"SortOrder":1},
+    {"Key":"g1-ql-n2","ServiceQuoteID":"g1-sq-nautilus","MatchName":"Plumbing","Description":"Move the drain, new valve, set the pan","LineType":"Labor","Amount":4900,"SortOrder":2},
+    {"Key":"g1-ql-n3","ServiceQuoteID":"g1-sq-nautilus","MatchName":"Shower","Description":"Tile and glass","LineType":"Materials","IsIncluded":false,"Notes":"You hire the tile person","SortOrder":3},
+    {"Key":"g1-ql-n4","ServiceQuoteID":"g1-sq-nautilus","MatchName":"Permit","Description":"City permit","LineType":"Permit","Amount":120,"SortOrder":4},
+    {"Key":"g1-ql-n5","ServiceQuoteID":"g1-sq-nautilus","MatchName":"Everything else","Description":"Toilet and trim","LineType":"Materials","Amount":1280,"SortOrder":5},
+    {"Key":"g6-ql-b1","ServiceQuoteID":"g6-sq-brakes","MatchName":"Parts","Description":"Pads and two rotors","LineType":"Parts","Amount":225.7},
+    {"Key":"g6-ql-b2","ServiceQuoteID":"g6-sq-brakes","MatchName":"Labor","Description":"1.7 hours at $125","LineType":"Labor","Amount":212.5,"Quantity":1.7,"Unit":"hours","UnitPrice":125},
+    {"Key":"g6-ql-b3","ServiceQuoteID":"g6-sq-brakes","MatchName":"Discount","Description":"Returning customer","LineType":"Discount","Amount":-18.2}
+  ],
+  "ServiceQuotePayments": [
+    {"Key":"g1-qp-p1","ServiceQuoteID":"g1-sq-panel","Milestone":"To order the panel","Amount":500,"DueDate":"today-10m","PaidDate":"today-10m","PaidBy":"Card","PaymentType":"Deposit","IsWorkDone":true},
+    {"Key":"g1-qp-p2","ServiceQuoteID":"g1-sq-panel","Milestone":"After the city inspection passes","Amount":1400,"DueDate":"today-9m","PaidDate":"today-9m","PaidBy":"Check","PaymentType":"Final balance","IsWorkDone":true,"HasLienWaiver":true},
+    {"Key":"g1-qp-u1","ServiceQuoteID":"g1-sq-usher","Milestone":"When we sign","Amount":2770,"PaymentType":"Deposit","SortOrder":1,"IsRefundable":false,"DueDate":"today+3"},
+    {"Key":"g1-qp-u2","ServiceQuoteID":"g1-sq-usher","Milestone":"When the plumbing passes inspection","Amount":5540,"PaymentType":"Installment","SortOrder":2},
+    {"Key":"g1-qp-u3","ServiceQuoteID":"g1-sq-usher","Milestone":"When the last grab bar holds our weight","Amount":5540,"PaymentType":"Final balance","SortOrder":3}
+  ],
+  "SurfaceFinishes": [
+    {"Key":"g1-sf-living","HomeID":"home-maple","RoomID":"room-living","SurfaceType":"Wall","FinishType":"Paint","BrandID":"g1-brand-paint","ProductLine":"Interior Plus","ColorName":"Fog on the Moor","ColorCode":"OP 1902","Sheen":"Eggshell","MixFormulaText":"B 0-18, C 1-04, L 0-07","AmountUsedText":"2 gallons, 2 coats","AmountLeftText":"About a quart","StorageLocationID":"g3-loc-paint","AppliedDate":"2023-04-15","StoreEstablishmentID":"est-acme"},
+    {"Key":"g1-sf-living-old","HomeID":"home-maple","RoomID":"room-living","SurfaceType":"Wall","FinishType":"Paint","ColorName":"Some kind of beige","Sheen":"Flat","IsCurrent":false,"Notes":"Was here when we moved in."},
+    {"Key":"g1-sf-newt","HomeID":"home-maple","RoomID":"g1-room-newt","SurfaceType":"Wall","FinishType":"Paint","BrandID":"g1-brand-paint","ColorName":"Reactor Glow","ColorCode":"OP 0426","Sheen":"Satin","AmountUsedText":"None yet","AmountLeftText":"1 gallon, unopened","StorageLocationID":"g3-loc-paint","ProjectID":"g1-proj-newt","IsCurrent":false,"Notes":"Bought, not on the wall. Can go back until the date on the receipt."},
+    {"Key":"g1-sf-kitchen","HomeID":"home-maple","RoomID":"room-kitchen","SurfaceType":"Backsplash","FinishType":"Tile","ColorName":"White subway","SizeText":"3 x 6 in","LotNumber":"K19-07","AppliedDate":"2020-10","AmountLeftText":"11 tiles","StorageLocationID":"g3-loc-paint"},
+    {"Key":"g1-sf-floor","HomeID":"home-maple","RoomID":"room-living","SurfaceType":"Floor","FinishType":"Wood floor","ColorName":"Red oak, natural","SizeText":"2 1/4 in strips","Notes":"Original 1959 floor under the carpet. Worth it.","AppliedDate":"1959"},
+    {"Key":"g1-sf-garage","HomeID":"home-maple","SurfaceType":"Exterior trim","FinishType":"Paint","ColorName":"Haddonfield White","ColorCode":"OP 1031","Sheen":"Semi-gloss","AppliedDate":"2022-06"},
+    {"Key":"g1-sf-office","HomeID":"home-maple","RoomID":"room-office","SurfaceType":"Accent wall","FinishType":"Wallpaper","ColorName":"Impossible hexagons","LotNumber":"237","AppliedDate":"2021-01"}
+  ],
+  "Attachments": [
+    {"Key":"g1-at-lid","EntityType":"SurfaceFinishes","EntityKey":"g1-sf-living","FileName":"living-room-lid.jpg","Name":"Paint lid, living room","DocumentType":"Photo","DocumentDate":"2023-04-15"},
+    {"Key":"g5-at-k9","EntityType":"Pets","EntityKey":"pet-k9","FileName":"k9-porch-year-5.jpg","Name":"K-9, porch step, age 5","DocumentType":"Photo","DocumentDate":"2026-02-14"}
+  ],
+  "Problems": [
+    {"Key":"g1-pb-crack","Title":"Crack in the basement wall","ProblemType":"Crack","Severity":"Watch","FirstNoticedDate":"today-7m","Status":"Watching","HomeID":"home-maple","RoomID":"room-basement","LikelyCause":"Block wall settling. It is a 1959 house.","CheckAgainDate":"today+2","Notes":"Pencil marks at both ends with the date."},
+    {"Key":"g1-pb-dish","Title":"Dishwasher leaks at the door","ProblemType":"Leak","Severity":"Soon","FirstNoticedDate":"today-2m","Status":"Came back","HomeID":"home-maple","RoomID":"room-kitchen","BelongingID":"g1-b-dish","LikelyCause":"Worn seal or a bent door"},
+    {"Key":"g1-pb-heat","Title":"Furnace clicked but did not light","ProblemType":"No heat or cooling","Severity":"Urgent","FirstNoticedDate":"today-73","Status":"Fixed","HomeID":"home-maple","BelongingID":"g1-b-furnace","LikelyCause":"Dirty flame sensor","Certainty":"Confirmed","FixedDate":"today-71","WhatWorked":"New sensor"},
+    {"Key":"g1-pb-mold","Title":"Dark spots behind Mom's washer","ProblemType":"Mold","Severity":"Soon","FirstNoticedDate":"today-19","Status":"Open","HomeID":"home-agatha","CheckAgainDate":"today+5","Notes":"She says they have always been there."},
+    {"Key":"g6-pb-brakes","Title":"Front brakes squeal","ProblemType":"Brakes","Severity":"Soon","FirstNoticedDate":"today-60","Status":"Fixed","VehicleID":"car-ecto","Odometer":71100,"WhenItHappens":"Braking under 20 mph, worse in the rain","ShopVisitID":"g6-sv-oil","FixedDate":"today-46"},
+    {"Key":"g6-pb-light","Title":"Tire pressure light","ProblemType":"Warning light","Severity":"Watch","FirstNoticedDate":"today-4","Status":"Open","VehicleID":"car-ecto","Odometer":72655,"LightKey":"tire-pressure","LikelyCause":"First really cold night","CheckAgainDate":"today+3"},
+    {"Key":"g6-pb-radio","Title":"Radio turns itself on","ProblemType":"Electrical","Severity":"Watch","FirstNoticedDate":"today-6m","Status":"Living with it","VehicleID":"car-christine","WhenItHappens":"After midnight. Only plays 1958."}
+  ],
+  "ProblemEntries": [
+    {"Key":"g1-pe-1","ProblemID":"g1-pb-crack","SeenAt":"today-210 10:00","WhatChanged":"First look. Hairline, corner of the window to the floor.","SizeInches":31,"SeenByPersonID":"p-morgan","IsWorse":false},
+    {"Key":"g1-pe-2","ProblemID":"g1-pb-crack","SeenAt":"today-120 10:30","WhatChanged":"Same length. A nickel does not fit.","SizeInches":31,"SeenByPersonID":"p-rowan","IsWorse":false},
+    {"Key":"g1-pe-3","ProblemID":"g1-pb-crack","SeenAt":"today-28 09:15","WhatChanged":"A little longer after the rain, and damp at the bottom.","SizeInches":32.5,"MoisturePercent":19,"WeatherText":"After 2 inches of rain","SeenByPersonID":"p-rowan","IsWorse":true},
+    {"Key":"g1-pe-4","ProblemID":"g1-pb-dish","SeenAt":"today-62 20:00","WhatChanged":"Tightened the door. Dry for a week.","IsWorse":false},
+    {"Key":"g1-pe-5","ProblemID":"g1-pb-dish","SeenAt":"today-6 21:10","WhatChanged":"Puddle again, about a cup.","IsWorse":true,"SeenByPersonID":"p-elliott"}
+  ],
+  "Leases": [
+    {"Key":"g1-le-elm1","HomeID":"home-elm","MyRole":"Tenant","LeaseType":"Fixed term","StartDate":"2013-08-31","EndDate":"2015-08-31","MonthlyRent":780,"SecurityDeposit":780,"RentDueDay":31,"GraceDays":5,"LateFee":40,"NoticeDays":60,"PaymentMethod":"Check","LandlordOrganizationID":"g1-org-elm","Status":"Ended"},
+    {"Key":"g1-le-elm2","HomeID":"home-elm","PriorLeaseID":"g1-le-elm1","MyRole":"Tenant","LeaseType":"Month to month","StartDate":"2015-09-01","EndDate":"2019-06-30","MonthlyRent":865,"SecurityDeposit":780,"RentDueDay":1,"GraceDays":5,"LateFee":40,"PetDeposit":200,"PetRent":20,"NoticeDays":30,"NoticeByDate":"2019-05-31","NoticeGivenDate":"2019-05-20","HowToGiveNotice":"In writing, to the office","PaymentMethod":"Bank transfer","LandlordOrganizationID":"g1-org-elm","Status":"Ended","IsRentersInsuranceRequired":true,"KeysReturnedDate":"2019-06-28","ForwardingAddressSentDate":"2019-06-28","DepositDueBackDate":"2019-07-30","DepositRuleText":"Ohio: 30 days after the lease ends and you give a forwarding address in writing","DepositReturnedDate":"2019-08-19","DepositReturnedAmount":815,"DepositDeductionsText":"Kept 165 for a door they called scratched. The move-in photo shows the same scratches."}
+  ],
+  "LeaseRules": [
+    {"Key":"g1-lr-1","LeaseID":"g1-le-elm2","Topic":"Pets","Summary":"One cat, 20 dollars a month.","PageText":"Page 4"},
+    {"Key":"g1-lr-2","LeaseID":"g1-le-elm2","Topic":"Entry by landlord","Summary":"24 hours notice, except in an emergency.","PageText":"Page 5"},
+    {"Key":"g1-lr-3","LeaseID":"g1-le-elm2","Topic":"Noise","Summary":"No loud music after 10. No boiler room parties.","PageText":"Rider 1","IsWorthAsking":true,"AnswerText":"They laughed. We did not go down there."}
+  ],
+  "LeaseTenants": [
+    {"Key":"g1-lt-1","LeaseID":"g1-le-elm1","PersonID":"p-rowan","IsPrimary":true,"RentShareAmount":260,"DepositShareAmount":260,"MovedInDate":"2013-08-31"},
+    {"Key":"g1-lt-2","LeaseID":"g1-le-elm1","PersonID":"p-morgan","RentShareAmount":260,"DepositShareAmount":260,"MovedInDate":"2013-08-31"},
+    {"Key":"g1-lt-3","LeaseID":"g1-le-elm1","PersonID":"p-ash","RentShareAmount":260,"DepositShareAmount":260,"RoomID":"g1-room-elm-bed","MovedInDate":"2013-08-31","MovedOutDate":"2014-10-15"},
+    {"Key":"g1-lt-4","LeaseID":"g1-le-elm2","PersonID":"p-rowan","IsPrimary":true},
+    {"Key":"g1-lt-5","LeaseID":"g1-le-elm2","PersonID":"p-morgan"},
+    {"Key":"g1-lt-6","LeaseID":"g1-le-elm2","PersonID":"p-elliott","TenantRole":"Child"}
+  ],
+  "RentCharges": [
+    {"Key":"g1-ch-1","LeaseID":"g1-le-elm2","ChargeType":"Rent","Amount":865,"DueDate":"2019-04-01"},
+    {"Key":"g1-ch-1p","LeaseID":"g1-le-elm2","ChargeType":"Pet rent","Amount":20,"DueDate":"2019-04-01"},
+    {"Key":"g1-ch-2","LeaseID":"g1-le-elm2","ChargeType":"Rent","Amount":865,"DueDate":"2019-05-01"},
+    {"Key":"g1-ch-3","LeaseID":"g1-le-elm2","ChargeType":"Late fee","Amount":40,"DueDate":"2019-05-07","IsWaived":true,"Description":"Their portal was down"},
+    {"Key":"g1-ch-4","LeaseID":"g1-le-elm2","ChargeType":"Rent","Amount":865,"DueDate":"2019-06-01"}
+  ],
+  "RentPayments": [
+    {"Key":"g1-pay-1","LeaseID":"g1-le-elm2","Amount":885,"PaidDate":"2019-04-01","RentChargeID":"g1-ch-1","Method":"Bank transfer","PaidByPersonID":"p-rowan"},
+    {"Key":"g1-pay-2","LeaseID":"g1-le-elm2","Amount":865,"PaidDate":"2019-05-02","RentChargeID":"g1-ch-2","Method":"Check","PaymentStatus":"Bounced","Notes":"Payday was the 3rd"},
+    {"Key":"g1-pay-3","LeaseID":"g1-le-elm2","Amount":500,"PaidDate":"2019-05-06","RentChargeID":"g1-ch-2","Method":"Cash","HasReceipt":true,"PaidByPersonID":"p-morgan","Reference":"Receipt 114"},
+    {"Key":"g1-pay-4","LeaseID":"g1-le-elm2","Amount":365,"PaidDate":"2019-05-09","RentChargeID":"g1-ch-2","Method":"Bank transfer"},
+    {"Key":"g1-pay-5","LeaseID":"g1-le-elm2","Amount":865,"PaidDate":"2019-06-01","RentChargeID":"g1-ch-4","Method":"Bank transfer"}
+  ],
+  "MaintenanceRequests": [
+    {"Key":"g1-mr-heat","Description":"No heat in the back bedroom","HomeID":"home-elm","LeaseID":"g1-le-elm2","RoomID":"g1-room-elm-bed","Category":"HVAC","Priority":"High","Status":"Completed","RequestedDate":"2018-01-09","SentHow":"Email","ReplyDueDate":"2018-01-12","RepliedDate":"2018-01-17","ScheduledAt":"2018-01-19T10:00:00","CompletedAt":"2018-01-19T14:00:00","WasFixedWell":"Yes","ReplyText":"The boiler man is afraid of the boiler.","Cost":0,"ReferenceText":"WO-428"},
+    {"Key":"g1-mr-door","Description":"Bedroom door scratched when we moved in","HomeID":"home-elm","LeaseID":"g1-le-elm2","RoomID":"g1-room-elm-bed","Category":"Structural","Priority":"Low","Status":"Refused","RequestedDate":"2015-09-14","SentHow":"In person","WasFixedWell":"No"}
+  ],
+  "PropertyInspections": [
+    {"Key":"g1-pi-in","InspectionType":"Move-in","InspectionDate":"2013-08-31","HomeID":"home-elm","LeaseID":"g1-le-elm1","Condition":"Fair","Reason":"Move in","SentToLandlordDate":"2013-09-02"},
+    {"Key":"g1-pi-out","InspectionType":"Move-out","InspectionDate":"2019-06-28","HomeID":"home-elm","LeaseID":"g1-le-elm2","MoveID":"g4-move-2019","Condition":"Good","Reason":"Move out","ComparedToInspectionID":"g1-pi-in"},
+    {"Key":"g4-pi-buyer","InspectionType":"Buyer","InspectionDate":"2019-05-04","HomeID":"home-maple","PropertyListingID":"g4-pl-maple","Condition":"Good","Cost":425,"Outcome":"Passed with notes","Notes":"Good bones. Bring a dehumidifier."},
+    {"Key":"g4-pi-radon","InspectionType":"Radon","InspectionDate":"2019-05-04","HomeID":"home-maple","PropertyListingID":"g4-pl-maple","Cost":150,"Outcome":"Passed","ResultNumber":2.1,"ResultUnit":"pCi/L"},
+    {"Key":"g1-pi-radon2","InspectionType":"Radon","InspectionDate":"today-22","HomeID":"home-maple","Cost":0,"Outcome":"Failed","ResultNumber":4.4,"ResultUnit":"pCi/L","Notes":"Free winter kit from the library table. Test again for 90 days before we pay for a fan.","NextDate":"today+68"},
+    {"Key":"g3-pi-proof","InspectionType":"Photo proof","InspectionDate":"today-14m","HomeID":"home-maple","Reason":"Yearly","StartedAt":"today-425 13:00","FinishedAt":"today-425 13:50","NextDate":"today-60","BackedUpAt":"today-424 09:00","Notes":"Overdue. Do it before the decorations come down."},
+    {"Key":"g6-pi-ecto","InspectionType":"Photo proof","InspectionDate":"today-130","VehicleID":"car-ecto","Reason":"Before a trip"}
+  ],
+  "InspectionItems": [
+    {"Key":"g1-ii-1","PropertyInspectionID":"g1-pi-in","ItemText":"Four long scratches on the bedroom door","Condition":"Damaged","RoomID":"g1-room-elm-bed","IsOurDamage":false,"PhotoTakenAt":"2013-08-31T16:20:00"},
+    {"Key":"g1-ii-2","PropertyInspectionID":"g1-pi-in","ItemText":"Kitchen floor lifting by the sink","Condition":"Worn","RoomID":"g1-room-elm-kitchen","IsOurDamage":false},
+    {"Key":"g1-ii-3","PropertyInspectionID":"g1-pi-out","ItemText":"Four long scratches on the bedroom door","Condition":"Damaged","RoomID":"g1-room-elm-bed","IsOurDamage":false,"MatchesItemID":"g1-ii-1","EstimatedCost":165},
+    {"Key":"g1-ii-4","PropertyInspectionID":"g1-pi-out","ItemText":"Nail holes in the living room","Condition":"Fair","RoomID":"g1-room-elm-living","IsOurDamage":true},
+    {"Key":"g4-ii-1","PropertyInspectionID":"g4-pi-buyer","ItemText":"No GFCI outlets in the kitchen","Condition":"Not working","RoomName":"Kitchen","Urgency":"Safety","EstimatedCost":300,"SellerAsk":"Repair","SellerAnswer":"Agreed"},
+    {"Key":"g4-ii-2","PropertyInspectionID":"g4-pi-buyer","ItemText":"Damp corner in the basement","Condition":"Fair","RoomName":"Basement","Urgency":"Minor","EstimatedCost":900,"SellerAsk":"Credit","SellerAnswer":"Partly","CreditAmount":500},
+    {"Key":"g4-ii-3","PropertyInspectionID":"g4-pi-buyer","ItemText":"Roof from 2012, about 15 years left","Condition":"Good","Urgency":"For information"},
+    {"Key":"g3-ii-1","PropertyInspectionID":"g3-pi-proof","ItemText":"Living room, all four walls","Condition":"Good","RoomID":"room-living","DoneAt":"today-425 13:05"},
+    {"Key":"g3-ii-2","PropertyInspectionID":"g3-pi-proof","ItemText":"Garage","Condition":"Good","RoomID":"room-garage","IsSkipped":true,"Notes":"Door would not open. Tried twice."}
+  ],
+  "UtilityAccounts": [
+    {"Key":"g1-ua-electric","HomeID":"home-maple","UtilityType":"Electric","ProviderOrganizationID":"g1-org-electric","AccountLastFour":"0302","HasAutoPay":true,"StartDate":"2019-06-15","HolderPersonID":"p-rowan","PlanName":"Fixed 24","RateText":"Fixed supply rate for 24 months","PricePerUnit":0.1618,"PriceUnit":"kWh","MonthlyBaseCharge":4,"ContractEndDate":"today+26","EarlyEndFee":50,"OutageURL":"https://msplight.example.com/outage","Phone":"440-555-0110"},
+    {"Key":"g1-ua-gas","HomeID":"home-maple","UtilityType":"Gas","ProviderOrganizationID":"g1-org-gas","AccountLastFour":"2731","HasBudgetBilling":false,"StartDate":"2019-06-15","HolderPersonID":"p-morgan","PricePerUnit":9.85,"PriceUnit":"MCF","MonthlyBaseCharge":33.5},
+    {"Key":"g1-ua-water","HomeID":"home-maple","UtilityType":"Water","ProviderOrganizationID":"org-city","AccountLastFour":"0022","StartDate":"2019-06-15","PricePerUnit":11.4,"PriceUnit":"1000 gallons"},
+    {"Key":"g1-ua-internet","HomeID":"home-maple","UtilityType":"Internet","ProviderOrganizationID":"org-monolith","AccountLastFour":"2001","HasAutoPay":true,"StartDate":"2020-09-01"},
+    {"Key":"g1-ua-trash","HomeID":"home-maple","UtilityType":"Trash","ProviderOrganizationID":"org-city","Notes":"On the water bill"},
+    {"Key":"g1-ua-mom-electric","HomeID":"home-agatha","UtilityType":"Electric","ProviderOrganizationID":"g1-org-electric","PaidBy":"Family member","HolderPersonID":"p-agatha","AccountLastFour":"1952","DiscountProgramText":"Senior rate","DiscountRenewDate":"today+27","Notes":"Mom pays. I look it over with her."},
+    {"Key":"g1-ua-elm","HomeID":"home-elm","UtilityType":"Electric","ProviderOrganizationID":"g1-org-electric","StartDate":"2013-08-31","StopDate":"2019-06-30","StopRequestedDate":"2019-06-10","FinalBillAmount":38.11,"FinalBillPaidDate":"2019-07-20","DepositAmount":100,"DepositReturnedDate":"2019-07-20","IsActive":false}
+  ],
+  "UtilityBills": [
+    {"Key":"g1-ub-e13","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-428","PeriodEndDate":"today-399","Usage":612,"UsageUnit":"kWh","Amount":103.02,"DueDate":"today-378","PaidDate":"today-380"},
+    {"Key":"g1-ub-e12","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-398","PeriodEndDate":"today-369","Usage":688,"UsageUnit":"kWh","Amount":115.32,"DueDate":"today-348","PaidDate":"today-350"},
+    {"Key":"g1-ub-e11","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-368","PeriodEndDate":"today-339","Usage":704,"UsageUnit":"kWh","Amount":117.91,"DueDate":"today-318","PaidDate":"today-320"},
+    {"Key":"g1-ub-e10","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-338","PeriodEndDate":"today-309","Usage":655,"UsageUnit":"kWh","Amount":109.98,"DueDate":"today-288","PaidDate":"today-290"},
+    {"Key":"g1-ub-e09","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-308","PeriodEndDate":"today-279","Usage":560,"UsageUnit":"kWh","Amount":94.61,"DueDate":"today-258","PaidDate":"today-260"},
+    {"Key":"g1-ub-e08","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-278","PeriodEndDate":"today-249","Usage":498,"UsageUnit":"kWh","Amount":84.58,"DueDate":"today-228","PaidDate":"today-230"},
+    {"Key":"g1-ub-e07","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-248","PeriodEndDate":"today-219","Usage":530,"UsageUnit":"kWh","Amount":89.75,"DueDate":"today-198","PaidDate":"today-200"},
+    {"Key":"g1-ub-e06","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-218","PeriodEndDate":"today-189","Usage":742,"UsageUnit":"kWh","Amount":124.06,"DueDate":"today-168","PaidDate":"today-170"},
+    {"Key":"g1-ub-e05","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-188","PeriodEndDate":"today-159","Usage":908,"UsageUnit":"kWh","Amount":150.91,"DueDate":"today-138","PaidDate":"today-140"},
+    {"Key":"g1-ub-e04","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-158","PeriodEndDate":"today-129","Usage":861,"UsageUnit":"kWh","Amount":143.31,"DueDate":"today-108","PaidDate":"today-110","JumpReason":"Hot July, and Aunt Frida slept with the window unit on"},
+    {"Key":"g1-ub-e03","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-128","PeriodEndDate":"today-99","Usage":602,"UsageUnit":"kWh","Amount":101.4,"DueDate":"today-78","PaidDate":"today-80"},
+    {"Key":"g1-ub-e02","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-98","PeriodEndDate":"today-69","Usage":541,"UsageUnit":"kWh","Amount":91.53,"DueDate":"today-48","PaidDate":"today-50"},
+    {"Key":"g1-ub-e01","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-68","PeriodEndDate":"today-39","Usage":597,"UsageUnit":"kWh","Amount":100.59,"DueDate":"today-18","PaidDate":"today-20"},
+    {"Key":"g1-ub-e00","UtilityAccountID":"g1-ua-electric","PeriodStartDate":"today-38","PeriodEndDate":"today-9","Usage":811,"UsageUnit":"kWh","Amount":135.22,"DueDate":"today+12","JumpReason":"Outdoor lights and a space heater in the garage"},
+    {"Key":"g1-ub-g3","UtilityAccountID":"g1-ua-gas","PeriodStartDate":"today-99","PeriodEndDate":"today-70","Usage":3.1,"UsageUnit":"MCF","Amount":64.04,"DueDate":"today-49","PaidDate":"today-51"},
+    {"Key":"g1-ub-g2","UtilityAccountID":"g1-ua-gas","PeriodStartDate":"today-69","PeriodEndDate":"today-41","Usage":9.2,"UsageUnit":"MCF","Amount":124.12,"DueDate":"today-19","PaidDate":"today-20","IsEstimatedReading":true,"OriginalAmount":171.3,"Notes":"They guessed 14 MCF. We sent a photo of the meter and they redid the bill."},
+    {"Key":"g1-ub-g1","UtilityAccountID":"g1-ua-gas","PeriodStartDate":"today-40","PeriodEndDate":"today-11","Usage":13.4,"UsageUnit":"MCF","Amount":165.49,"DueDate":"today+4"},
+    {"Key":"g1-ub-w1","UtilityAccountID":"g1-ua-water","PeriodStartDate":"today-6m","PeriodEndDate":"today-3m","Usage":14.2,"UsageUnit":"1000 gallons","Amount":188.6,"DueDate":"today-2m","PaidDate":"today-2m"},
+    {"Key":"g1-ub-w0","UtilityAccountID":"g1-ua-water","PeriodStartDate":"today-3m","PeriodEndDate":"today-6","Usage":13.1,"UsageUnit":"1000 gallons","Amount":176.05,"DueDate":"today+18","PriorBalance":0},
+    {"Key":"g1-ub-mom","UtilityAccountID":"g1-ua-mom-electric","PeriodStartDate":"today-41","PeriodEndDate":"today-12","Usage":388,"UsageUnit":"kWh","Amount":61.9,"DueDate":"today-2","PaidAmount":40,"PaidDate":"today-3","Notes":"She paid part. We will do the rest together on Sunday."}
+  ],
+  "MeterReadings": [
+    {"Key":"g1-me-1","UtilityAccountID":"g1-ua-gas","ReadingDate":"today-41","Reading":4417.2,"Unit":"MCF"},
+    {"Key":"g1-me-2","UtilityAccountID":"g1-ua-gas","ReadingDate":"today-11","Reading":4430.6,"Unit":"MCF"},
+    {"Key":"g1-me-3","UtilityAccountID":"g1-ua-water","ReadingDate":"today-2","Reading":812403,"Unit":"gallons","Notes":"Wrote it down at 10 p.m."},
+    {"Key":"g1-me-4","UtilityAccountID":"g1-ua-water","ReadingDate":"today-1","Reading":812403,"Unit":"gallons","Notes":"Same at 6 a.m. No leak."}
+  ],
+  "MailRequests": [
+    {"Key":"g1-mq-fwd","HomeID":"home-elm","RequestType":"Forward mail","StartDate":"2019-06-15","EndDate":"2020-06-14","IsPermanent":true,"ForwardToAddressID":"addr-maple","MoveID":"g4-move-2019","Status":"Ended"},
+    {"Key":"g1-mq-hold","HomeID":"home-maple","RequestType":"Hold mail","StartDate":"today-133","EndDate":"today-126","Status":"Ended","ResumeHow":"Deliver it all","Notes":"Sam still brought the packages in."},
+    {"Key":"g1-mq-mom","HomeID":"home-agatha","RequestType":"Forward mail","StartDate":"today+4m","IsPermanent":true,"ForwardToAddressID":"addr-maple","MoveID":"g4-move-mom","ForPersonID":"p-agatha","Status":"To do"}
+  ],
+  "MailItems": [
+    {"Key":"g1-mi-recorder","Direction":"Received","MailType":"Letter","LetterType":"Notice","OrganizationID":"g1-org-recorder","Description":"Deed copy offer. Looks official, is an ad.","DeliveredDate":"today-8","Status":"Delivered","HomeID":"home-maple"},
+    {"Key":"g1-mi-filter","Direction":"Received","MailType":"Package","Description":"Furnace filters, 6 pack","Carrier":"UPS","Status":"Delayed","ExpectedDate":"today-2","HomeID":"home-maple"}
+  ],
+  "SolarEstimates": [
+    {"Key":"g1-so-1","HomeID":"home-maple","EstimatedDate":"today-3m","SystemSizeKW":6.4,"RoofTiltDegrees":26,"RoofDirection":"South","ShadeLossPercent":14,"YearlyOutputKWh":7100,"YearlyUseKWh":8198,"PricePerKWh":0.1618,"CreditPerKWhSentBack":0.085,"CostBeforeHelp":18560,"Notes":"Not before the roof is replaced."},
+    {"Key":"g1-so-2","HomeID":"home-maple","EstimatedDate":"today-3m","SystemSizeKW":4.2,"RoofTiltDegrees":26,"RoofDirection":"East","ShadeLossPercent":8,"YearlyOutputKWh":3990,"YearlyUseKWh":8198,"PricePerKWh":0.1618,"CostBeforeHelp":12600}
+  ],
+  "HomeHistoryEvents": [
+    {"Key":"g1-hh-1","HomeID":"home-maple","EventType":"Built","Title":"Built by the Willoughby Heights Company","EventDate":"1959","SourceName":"County tax card","HowSure":"Sure"},
+    {"Key":"g1-hh-2","HomeID":"home-maple","EventType":"Person lived here","Title":"Les Goodman and family","EventDate":"1960-03","PersonName":"Les Goodman","Details":"First owners. His car started by itself once and the neighbors never let it go.","HowSure":"Family or neighbor story"},
+    {"Key":"g1-hh-3","HomeID":"home-maple","EventType":"Sale","Title":"Sold to the Freelings","EventDate":"1982-06","PersonName":"The Freeling family","SalePrice":58500,"SourceName":"County recorder","HowSure":"Sure"},
+    {"Key":"g1-hh-4","HomeID":"home-maple","EventType":"Addition","Title":"Garage added","EventDate":"1994","HowSure":"Likely","SourceName":"Old photo in the attic"},
+    {"Key":"g1-hh-5","HomeID":"home-maple","EventType":"Repair","Title":"New roof","EventDate":"2012","HowSure":"Likely","SourceName":"Seller form"},
+    {"Key":"g1-hh-6","HomeID":"home-maple","EventType":"Sale","Title":"Sold to us","EventDate":"2019-06-14","PersonID":"p-rowan","SalePrice":189000,"SourceName":"Closing papers","HowSure":"Sure"},
+    {"Key":"g1-hh-7","HomeID":"home-maple","EventType":"What stood here","Title":"An orchard, says Sam","HowSure":"Family or neighbor story","Details":"There is one apple tree left behind the garage."}
+  ],
+  "RoomPlans": [
+    {"Key":"g1-rp-dining","HomeID":"home-maple","RoomID":"g1-room-dining","Name":"Dining room as Mom's room","WidthFeet":11,"LengthFeet":12.5,"DoorwayWidthInches":32,"Notes":"Leave 36 inches on one side of the bed."},
+    {"Key":"g1-rp-newt","HomeID":"home-maple","RoomID":"g1-room-newt","Name":"Newt's room now","WidthFeet":10,"LengthFeet":11,"DoorwayWidthInches":30,"IsCurrent":true}
+  ],
+  "RoomPlanItems": [
+    {"Key":"g1-ri-1","RoomPlanID":"g1-rp-dining","Label":"Mom's bed","XFeet":1,"YFeet":3,"BelongingID":"g3-b-mombed","RotationDegrees":90},
+    {"Key":"g1-ri-2","RoomPlanID":"g1-rp-dining","Label":"Her blue chair","XFeet":8,"YFeet":9,"BelongingID":"g3-b-bluechair","RotationDegrees":315},
+    {"Key":"g1-ri-3","RoomPlanID":"g1-rp-dining","Label":"Door to the hall","XFeet":10,"YFeet":0,"ItemType":"Door","WidthInches":32,"SwingsIn":true},
+    {"Key":"g1-ri-4","RoomPlanID":"g1-rp-dining","Label":"Window","XFeet":0,"YFeet":5,"ItemType":"Window","WidthInches":48},
+    {"Key":"g1-ri-5","RoomPlanID":"g1-rp-newt","Label":"Bed, away from the closet","XFeet":5,"YFeet":1,"WidthInches":39,"DepthInches":75},
+    {"Key":"g1-ri-6","RoomPlanID":"g1-rp-newt","Label":"Closet, kept shut","XFeet":0,"YFeet":8,"ItemType":"Closet","WidthInches":60}
+  ],
+  "CheckAnswers": [
+    {"Key":"g1-ca-1","CheckText":"Pipes on outside walls are wrapped","HomeID":"home-maple","Hazard":"Cold","SeasonYear":"year","Weight":3,"Status":"Partly","SortOrder":1,"CheckKey":"pipe-insulation","DueDate":"today+2","Notes":"Garage pipe still bare"},
+    {"Key":"g1-ca-2","CheckText":"Garden hose off and outside tap drained","HomeID":"home-maple","Hazard":"Cold","SeasonYear":"year","Weight":3,"Status":"Good","SortOrder":2,"CheckKey":"hose-off","DoneDate":"today-1m"},
+    {"Key":"g1-ca-3","CheckText":"Furnace checked this fall","HomeID":"home-maple","Hazard":"Cold","SeasonYear":"year","Weight":3,"Status":"Good","SortOrder":3,"CheckKey":"furnace-check","DoneDate":"today-71","MaintenanceScheduleID":"g1-ms-furnace"},
+    {"Key":"g1-ca-4","CheckText":"Car has a scraper, blanket and shovel","HomeID":"home-maple","Hazard":"Cold","SeasonYear":"year","Weight":2,"Status":"Not checked","SortOrder":4,"CheckKey":"car-winter","DueDate":"today+2"},
+    {"Key":"g1-ca-5","CheckText":"Chimney swept","HomeID":"home-maple","Hazard":"Cold","SeasonYear":"year","Weight":2,"Status":"Does not apply","SortOrder":5,"CheckKey":"chimney"},
+    {"Key":"g1-ca-6","CheckText":"Flashlight for Newt by the bed","HomeID":"home-maple","Hazard":"Cold","SeasonYear":"year","Weight":1,"Status":"Good","SortOrder":6,"DoneDate":"today-1m"},
+    {"Key":"g4-ca-1","CheckText":"Shower runs hot in under a minute","HomeTourID":"g4-ht-1","CheckKey":"shower","Status":"Good","RoomName":"Bathroom"},
+    {"Key":"g4-ca-2","CheckText":"No steps from car to door","HomeTourID":"g4-ht-1","Status":"Problem","Weight":3,"Notes":"Three steps, no rail","AnswerText":"They can add a rail but not a ramp","AnsweredByText":"Leasing office","AskedDate":"today-6","IsInWriting":false}
+  ],
+  "EmergencyPlans": [
+    {"Key":"g1-ep-maple","HomeID":"home-maple","MeetNearby":"Sam's front porch","MeetOutsideArea":"Serling Public Library, front steps","LocalContactPersonID":"p-sam","OutOfAreaContactPersonID":"g2-p-frida","EvacuationRoute":"Maple to Euclid Avenue, then Route 91 south","PetsPlan":"Morgan takes Jonesy (carrier on the basement shelf). Elliott takes K-9.","LastPracticedDate":"today-13m","NextPracticeDate":"today-1m","GoBagLocationID":"g3-loc-hall","SchoolPlanText":"Hill Valley Elementary lets children go only to people on the card, with ID.","OutageText":"Lanterns in the hall closet. Do not blame the neighbors."},
+    {"Key":"g1-ep-mom","HomeID":"home-agatha","MeetNearby":"The mailbox across the road","LocalContactPersonID":"p-rowan","OutOfAreaContactPersonID":"g2-p-frida","HelpNeededText":"Walks with a cane. Needs a hand on stairs.","NextPracticeDate":"today+2m"}
+  ],
+  "EvacuationPlaces": [
+    {"Key":"g1-ev-1","EmergencyPlanID":"g1-ep-maple","PlaceType":"Meeting spot","PersonID":"p-sam","MilesAway":0,"AcceptsPets":"Yes"},
+    {"Key":"g1-ev-2","EmergencyPlanID":"g1-ep-maple","PlaceType":"Public shelter","EstablishmentID":"est-polling","MilesAway":1.2,"AcceptsPets":"With limits","PetRulesText":"Cats and dogs in crates, in the gym","CheckedDate":"today-5m"},
+    {"Key":"g1-ev-3","EmergencyPlanID":"g1-ep-maple","PlaceType":"Hotel","EstablishmentID":"g1-est-hotel","MilesAway":38,"AcceptsPets":"Yes","PetRulesText":"Two pets, 25 dollars a night","CheckedDate":"today-15m"},
+    {"Key":"g5-ev-4","EmergencyPlanID":"g1-ep-maple","PlaceType":"Vet or boarding","EstablishmentID":"g5-est-board","Phone":"440-555-0133","AcceptsPets":"Yes"}
+  ],
+  "EmergencyKitItems": [
+    {"Key":"g1-ek-water","EmergencyPlanID":"g1-ep-maple","Name":"Water","KitType":"Home kit","QuantityNeeded":12,"QuantityHave":9,"Unit":"gallons","ExpirationDate":"today+20","StorageLocationID":"g3-loc-shelf","LastCheckedDate":"today-5m"},
+    {"Key":"g1-ek-batt","EmergencyPlanID":"g1-ep-maple","Name":"AA batteries","KitType":"Home kit","QuantityNeeded":24,"QuantityHave":16,"Unit":"each"},
+    {"Key":"g1-ek-lantern","EmergencyPlanID":"g1-ep-maple","Name":"Lanterns","KitType":"Home kit","QuantityNeeded":3,"QuantityHave":3,"StorageLocationID":"g3-loc-hall"},
+    {"Key":"g1-ek-casey","EmergencyPlanID":"g1-ep-maple","Name":"Spare doll for Newt","KitType":"Go-bag","QuantityNeeded":1,"QuantityHave":1,"ForPersonID":"p-newt","StorageLocationID":"g3-loc-hall"},
+    {"Key":"g5-ek-k9","EmergencyPlanID":"g1-ep-maple","Name":"Three days of food for K-9","KitType":"Pet kit","QuantityNeeded":3,"QuantityHave":3,"Unit":"days","PetID":"pet-k9","ExpirationDate":"today-12","Notes":"Swap the bag"},
+    {"Key":"g5-ek-jonesy","EmergencyPlanID":"g1-ep-maple","Name":"Carrier and litter","KitType":"Pet kit","QuantityNeeded":1,"QuantityHave":1,"PetID":"pet-jonesy","BelongingID":"g5-b-carrier"},
+    {"Key":"g6-ek-blanket","EmergencyPlanID":"g1-ep-maple","Name":"Blanket and shovel","KitType":"Car kit","QuantityNeeded":1,"QuantityHave":0,"VehicleID":"car-ecto"}
+  ],
+  "RentalUnits": [
+    {"Key":"g1-ru-mom","HomeID":"home-agatha","UnitNumber":"Whole house","Bedrooms":3,"Bathrooms":1.5,"SquareFeet":1420,"MarketRent":1650,"Status":"Off market","RentalType":"Long-term","Notes":"If Mom moves in with us, rent it for a year before anyone says \"sell\"."}
+  ],
+  "HomeStays": [
+    {"Key":"g1-hs-frida1","HomeID":"home-maple","GuestPersonID":"g2-p-frida","StayType":"Relative","RoomID":"room-office","StartDate":"today-159","EndDate":"today-152","Status":"Finished","ArrivalText":"Driving, about 6 hours","SleepNotes":"Needs it cold and dark. Window unit on high.","HowItWent":"Good. She fixed the porch step."},
+    {"Key":"g1-hs-frida2","HomeID":"home-maple","GuestPersonID":"g2-p-frida","StayType":"Relative","RoomID":"room-office","StartDate":"today+5","EndDate":"today+9","ArrivalText":"Bus, gets in at 4:40 in the afternoon","PickupPersonID":"p-morgan","FoodNotes":"Loves pancakes. Hates being asked about work.","PlansText":"Go through Dad's den with Mom","Status":"Planned"},
+    {"Key":"g1-hs-bemis","HomeID":"home-maple","GuestPersonID":"p-bemis","StayType":"Friend","RoomID":"room-office","StartDate":"today-9m","EndDate":"today-9m","Status":"Canceled","HowItWent":"His power came back on."},
+    {"Key":"g1-hs-swap","HomeID":"home-maple","GuestName":"The Harkness family","StayType":"House swap","GuestCount":4,"StartDate":"today-133","EndDate":"today-126","Status":"Finished","NeedsHereText":"Crib","HowItWent":"Left it cleaner than we did, and very quiet at night."}
+  ],
+  "Chores": [
+    {"Key":"g2-ch-dishes","HomeID":"home-maple","Name":"Dishes","RoomID":"room-kitchen","Frequency":"Daily","IntervalDays":1,"TurnType":"Take turns","LastDoneAt":"today-1 19:40","NextDueDate":"today","Area":"Cleaning","EffortLevel":2,"EstimateMinutes":20,"PayType":"None","DueTime":"19:30"},
+    {"Key":"g2-ch-bins","HomeID":"home-maple","Name":"Take the bins out and back","Frequency":"Weekly","IntervalDays":7,"TurnType":"One person","AssignedPersonID":"p-elliott","LastDoneAt":"today-2 07:05","NextDueDate":"today+5","EffortLevel":2,"PayType":"Money","RewardAmount":2,"NeedsApproval":true,"EstimateMinutes":10,"Area":"Cleaning"},
+    {"Key":"g2-ch-vac","HomeID":"home-maple","Name":"Vacuum downstairs","RoomID":"room-living","Frequency":"Weekly","IntervalDays":7,"TurnType":"Take turns","LastDoneAt":"today-11 10:00","NextDueDate":"today-4","EffortLevel":3,"PayType":"Money","RewardAmount":3,"NeedsApproval":true,"EstimateMinutes":25,"Area":"Cleaning"},
+    {"Key":"g2-ch-bed","HomeID":"home-maple","Name":"Make your bed","RoomID":"g1-room-newt","Frequency":"Daily","IntervalDays":1,"AssignedPersonID":"p-newt","LastDoneAt":"today-1 07:30","NextDueDate":"today","EffortLevel":1,"PayType":"Points","Points":5,"MinimumAge":5,"Instructions":"Look under it first if you want to. We did."},
+    {"Key":"g2-ch-litter","HomeID":"home-maple","Name":"Scoop the litter","PetID":"pet-jonesy","RoomID":"g1-room-laundry","Frequency":"Daily","IntervalDays":1,"TurnType":"Take turns","LastDoneAt":"today-2 20:00","NextDueDate":"today-1","EffortLevel":2,"PayType":"Points","Points":10,"Area":"Pets","EstimateMinutes":5},
+    {"Key":"g2-ch-bath","HomeID":"home-maple","Name":"Clean the upstairs bathroom","RoomID":"g1-room-bathup","Frequency":"Weekly","IntervalDays":7,"TurnType":"Take turns","LastDoneAt":"today-5 11:00","NextDueDate":"today+2","EffortLevel":4,"EstimateMinutes":40,"Area":"Cleaning"},
+    {"Key":"g2-ch-meals","HomeID":"home-maple","Name":"Decide what is for dinner","IsPlanningWork":true,"Area":"Meals","NoticesPersonID":"p-rowan","PlansPersonID":"p-rowan","AssignedPersonID":"p-morgan","Frequency":"Weekly","MinutesPerWeek":75,"StressLevel":3,"AgreedDate":"today-3m","ReviewDate":"today+3","DoneWellText":"Five dinners written on the board by Sunday night. Leftovers count."},
+    {"Key":"g2-ch-forms","HomeID":"home-maple","Name":"School forms and emails","IsPlanningWork":true,"Area":"School","NoticesPersonID":"p-rowan","PlansPersonID":"p-rowan","AssignedPersonID":"p-rowan","Frequency":"As needed","MinutesPerWeek":50,"StressLevel":4,"NextPersonID":"p-morgan","ReviewDate":"today+1m"},
+    {"Key":"g2-ch-mom","HomeID":"home-maple","Name":"Mom's pills, rides and paperwork","IsPlanningWork":true,"Area":"Caregiving","NoticesPersonID":"p-rowan","PlansPersonID":"p-rowan","AssignedPersonID":"p-rowan","Frequency":"Weekly","MinutesPerWeek":210,"StressLevel":4},
+    {"Key":"g2-ch-car","HomeID":"home-maple","Name":"Notice when the car needs something","IsPlanningWork":true,"Area":"Cars","NoticesPersonID":"p-morgan","PlansPersonID":"p-morgan","AssignedPersonID":"p-morgan","Frequency":"As needed","MinutesPerWeek":15,"StressLevel":1}
+  ],
+  "ChoreAssignees": [
+    {"Key":"g2-ca-1","ChoreID":"g2-ch-dishes","PersonID":"p-elliott","TurnOrder":1},
+    {"Key":"g2-ca-2","ChoreID":"g2-ch-dishes","PersonID":"p-rowan","TurnOrder":2},
+    {"Key":"g2-ca-3","ChoreID":"g2-ch-dishes","PersonID":"p-morgan","TurnOrder":3},
+    {"Key":"g2-ca-4","ChoreID":"g2-ch-vac","PersonID":"p-elliott","TurnOrder":1},
+    {"Key":"g2-ca-5","ChoreID":"g2-ch-vac","PersonID":"p-morgan","TurnOrder":2,"IsActive":true,"AwayUntilDate":"today+2"},
+    {"Key":"g2-ca-6","ChoreID":"g2-ch-litter","PersonID":"p-elliott","TurnOrder":1},
+    {"Key":"g2-ca-7","ChoreID":"g2-ch-litter","PersonID":"p-newt","TurnOrder":2},
+    {"Key":"g2-ca-8","ChoreID":"g2-ch-bath","PersonID":"p-rowan","TurnOrder":1},
+    {"Key":"g2-ca-9","ChoreID":"g2-ch-bath","PersonID":"p-morgan","TurnOrder":2}
+  ],
+  "ChoreCompletions": [
+    {"Key":"g2-cc-1","ChoreID":"g2-ch-dishes","PersonID":"p-morgan","DoneAt":"today-1 19:40","Status":"Done"},
+    {"Key":"g2-cc-2","ChoreID":"g2-ch-dishes","PersonID":"p-rowan","DoneAt":"today-2 20:10","Status":"Done"},
+    {"Key":"g2-cc-3","ChoreID":"g2-ch-bins","PersonID":"p-elliott","DoneAt":"today-2 07:05","Status":"Needs approval","AmountEarned":2},
+    {"Key":"g2-cc-4","ChoreID":"g2-ch-bins","PersonID":"p-elliott","DoneAt":"today-9 07:00","Status":"Approved","AmountEarned":2,"ApprovedByPersonID":"p-morgan","AllowanceEntryID":"g2-al-6"},
+    {"Key":"g2-cc-5","ChoreID":"g2-ch-vac","PersonID":"p-elliott","DoneAt":"today-11 10:00","Status":"Do over","MinutesSpent":6,"Notes":"Around the couch is not under the couch."},
+    {"Key":"g2-cc-6","ChoreID":"g2-ch-vac","PersonID":"p-elliott","DoneAt":"today-11 16:30","Status":"Approved","MinutesSpent":24,"AmountEarned":3,"ApprovedByPersonID":"p-rowan","AllowanceEntryID":"g2-al-5"},
+    {"Key":"g2-cc-7","ChoreID":"g2-ch-bed","PersonID":"p-newt","DoneAt":"today-1 07:30","Status":"Done","PointsEarned":5},
+    {"Key":"g2-cc-8","ChoreID":"g2-ch-litter","PersonID":"p-elliott","DoneAt":"today-2 20:00","Status":"Done","PointsEarned":10},
+    {"Key":"g2-cc-9","ChoreID":"g2-ch-litter","PersonID":"p-newt","DoneAt":"today-1 20:00","Status":"Skipped","Notes":"Said the basement was too dark. New bulb on the list."},
+    {"Key":"g2-cc-10","ChoreID":"g2-ch-bath","PersonID":"p-morgan","DoneAt":"today-5 11:00","Status":"Done","MinutesSpent":35}
+  ],
+  "AllowancePlans": [
+    {"Key":"g2-ap-elliott","PersonID":"p-elliott","Amount":10,"Frequency":"Weekly","NextPayDate":"today+1","SpendPercent":50,"SavePercent":40,"GivePercent":10,"StartDate":"today-2y"},
+    {"Key":"g2-ap-newt","PersonID":"p-newt","Amount":8,"Frequency":"Every two weeks","NextPayDate":"today+8","SpendPercent":70,"SavePercent":30,"GivePercent":0,"PointsPerDollar":50,"StartDate":"today-1y"}
+  ],
+  "AllowanceLedger": [
+    {"Key":"g2-al-1","PersonID":"p-elliott","EntryDate":"today-6","Amount":5,"Jar":"Spend","EntryType":"Allowance","Reason":"Weekly allowance","AllowancePlanID":"g2-ap-elliott"},
+    {"Key":"g2-al-2","PersonID":"p-elliott","EntryDate":"today-6","Amount":4,"Jar":"Save","EntryType":"Allowance","Reason":"Weekly allowance","AllowancePlanID":"g2-ap-elliott"},
+    {"Key":"g2-al-3","PersonID":"p-elliott","EntryDate":"today-6","Amount":1,"Jar":"Give","EntryType":"Allowance","Reason":"Weekly allowance","AllowancePlanID":"g2-ap-elliott"},
+    {"Key":"g2-al-4","PersonID":"p-elliott","EntryDate":"today-14","Amount":-6.5,"Jar":"Spend","EntryType":"Spent","Reason":"A back issue about a haunted moon"},
+    {"Key":"g2-al-5","PersonID":"p-elliott","EntryDate":"today-10","Amount":3,"Jar":"Spend","EntryType":"Chore pay","Reason":"Vacuumed, second try"},
+    {"Key":"g2-al-6","PersonID":"p-elliott","EntryDate":"today-8","Amount":2,"Jar":"Spend","EntryType":"Chore pay","Reason":"Bins"},
+    {"Key":"g2-al-7","PersonID":"p-elliott","EntryDate":"today-6m","Amount":50,"Jar":"Save","EntryType":"Gift","Reason":"Birthday money from Grandma, for the telescope"},
+    {"Key":"g2-al-8","PersonID":"p-newt","EntryDate":"today-6","Amount":5.6,"Jar":"Spend","EntryType":"Allowance","Reason":"Two weeks","AllowancePlanID":"g2-ap-newt"},
+    {"Key":"g2-al-9","PersonID":"p-newt","EntryDate":"today-6","Amount":2.4,"Jar":"Save","EntryType":"Allowance","Reason":"Two weeks","AllowancePlanID":"g2-ap-newt"},
+    {"Key":"g2-al-10","PersonID":"p-newt","EntryDate":"today-4","Amount":-5,"Jar":"Spend","EntryType":"Spent","Reason":"Night light shaped like a ghost"},
+    {"Key":"g2-al-11","PersonID":"p-elliott","EntryDate":"today-2","Amount":5,"Jar":"Spend","EntryType":"Other","Reason":"Correction: paid him twice by hand in the fall, took back once too much"}
+  ],
+  "ChildMilestones": [
+    {"Key":"g2-cm-1","PersonID":"p-newt","Milestone":"First steps","Area":"First","ReachedDate":"2018-02-10","AgeMonths":13,"Notes":"From the couch to the cat. The cat left."},
+    {"Key":"g2-cm-2","PersonID":"p-newt","Milestone":"First word","Area":"First","ReachedDate":"2017-12","AgeMonths":11,"Notes":"\"No.\""},
+    {"Key":"g2-cm-3","PersonID":"p-newt","Milestone":"Rides a bike without help","Area":"First","ReachedDate":"today-5m"},
+    {"Key":"g2-cm-4","PersonID":"p-elliott","Milestone":"First day of high school","Area":"School","ReachedDate":"2025-08-20"},
+    {"Key":"g2-cm-5","PersonID":"p-elliott","Milestone":"Science fair, second place","Area":"Award","ReachedDate":"today-8m","Notes":"A radio that only picks up static. The judges liked the graph."},
+    {"Key":"g2-cm-6","PersonID":"p-newt","Milestone":"Sleeps with the closet door open","Area":"First","IsNotYet":true},
+    {"Key":"g2-cm-7","PersonID":"p-elliott","Milestone":"Kept the hospital band","Area":"First","ReachedDate":"2011-06-11","KeepsakeBelongingID":"g3-b-band"}
+  ],
+  "BabyLogs": [
+    {"Key":"g2-bl-1","PersonID":"p-newt","LogType":"Nursing","StartedAt":"2017-01-20T02:10:00","EndedAt":"2017-01-20T02:38:00","Side":"Both","LeftMinutes":16,"RightMinutes":12,"MilkType":"Breast milk","ByPersonID":"p-morgan","Notes":"Copied from the paper notebook."},
+    {"Key":"g2-bl-2","PersonID":"p-newt","LogType":"Diaper","StartedAt":"2017-01-20T02:45:00","DiaperType":"Both","ByPersonID":"p-rowan"},
+    {"Key":"g2-bl-3","PersonID":"p-newt","LogType":"Sleep","StartedAt":"2017-01-20T03:00:00","EndedAt":"2017-01-20T05:20:00","SleepPlace":"Bassinet"},
+    {"Key":"g2-bl-4","PersonID":"p-newt","LogType":"Bottle","StartedAt":"2017-02-14T18:00:00","AmountOunces":3.5,"MilkType":"Breast milk","ByPersonID":"p-agatha","Notes":"First time Mom fed her."},
+    {"Key":"g2-bl-5","PersonID":"p-newt","LogType":"Temperature","StartedAt":"2017-02-20T21:00:00","TemperatureF":98.9}
+  ],
+  "MilkStash": [
+    {"Key":"g2-mk-1","PersonID":"p-newt","PumpedAt":"2017-02-12T09:00:00","AmountOunces":4,"StoredIn":"Fridge","UseByDate":"2017-02-16","Status":"Used","UsedAt":"2017-02-14T18:00:00"},
+    {"Key":"g2-mk-2","PersonID":"p-newt","PumpedAt":"2017-02-13T21:00:00","AmountOunces":5,"StoredIn":"Freezer","UseByDate":"2017-08-13","Status":"Donated","UsedAt":"2017-07-30T10:00:00"}
+  ],
+  "ChildCareProviders": [
+    {"Key":"g2-cp-den","PersonID":"p-newt","OrganizationID":"g2-org-gremlin","EstablishmentID":"g2-est-den","CareType":"After school","Status":"Using","StartDate":"2025-08-25","EndDate":"today+5m","RateAmount":260,"RatePer":"Month","WeeklyCost":60,"Schedule":"School days until 6","LicenseCheckedDate":"today-4m","LicenseExpiresDate":"today+22","LatePickupText":"1 dollar a minute after 6:00. They mean it.","SickPolicyText":"24 hours after a fever","ClosedDaysText":"Same as school, plus two training days","TaxIDLastFour":"1984","WouldUseAgain":"Yes"},
+    {"Key":"g2-cp-laurie","PersonID":"p-newt","ContactPersonID":"g2-p-laurie","CareType":"Sitter","Status":"Using","StartDate":"2023-10","RateAmount":18,"RatePer":"Hour","WouldUseAgain":"Yes"},
+    {"Key":"g2-cp-stepford","PersonID":"p-newt","OrganizationID":"g2-org-crystal","CareType":"Camp","Status":"On a waitlist","WaitlistCheckDate":"today+4","RateAmount":285,"RatePer":"Week","WeeklyCost":285,"DepositAmount":50,"Notes":"New owners. Good reviews since the lake got a lifeguard."},
+    {"Key":"g2-cp-old","PersonID":"p-elliott","ContactPersonID":"p-agatha","CareType":"Family home","Status":"Ended","StartDate":"2012","EndDate":"2016-08","WeeklyCost":0,"WouldUseAgain":"Yes"}
+  ],
+  "PickupPermissions": [
+    {"Key":"g2-pp-1","ChildPersonID":"p-newt","AllowedPersonID":"p-agatha","Permission":"Allowed","OrganizationID":"org-sunnydale","PriorityOrder":1,"IsOnFile":true,"FromDate":"today-4m","UntilDate":"today+6m"},
+    {"Key":"g2-pp-2","ChildPersonID":"p-newt","AllowedPersonID":"p-tina","Permission":"Allowed","OrganizationID":"org-sunnydale","PriorityOrder":2,"IsOnFile":true,"UntilDate":"today+6m"},
+    {"Key":"g2-pp-3","ChildPersonID":"p-newt","AllowedPersonID":"p-sam","Permission":"Emergency only","PriorityOrder":3,"IsOnFile":false},
+    {"Key":"g2-pp-4","ChildPersonID":"p-newt","AllowedPersonID":"g2-p-laurie","Permission":"Allowed","OrganizationID":"g2-org-gremlin","UntilDate":"today+9","IsOnFile":true,"Notes":"Only until their form is renewed"},
+    {"Key":"g2-pp-5","ChildPersonID":"p-newt","AllowedPersonID":"g2-p-erich","Permission":"Ask me first","Notes":"He may collect Christie on his days. Not both girls."}
+  ],
+  "ActivitySignups": [
+    {"Key":"g2-as-robot","PersonID":"p-elliott","ActivityName":"Robotics club","ActivityKind":"Club","OrganizationID":"org-sunnydale","EstablishmentID":"est-school","Status":"Underway","StartDate":"today-3m","EndDate":"today+4m","Fee":95,"PaidDate":"today-3m","ScheduleText":"Tuesdays and Thursdays 3 to 5","BringText":"Safety glasses"},
+    {"Key":"g2-as-swim","PersonID":"p-newt","ActivityName":"Swim lessons, level 3","ActivityKind":"Lessons","Status":"Underway","StartDate":"today-1m","EndDate":"today+2m","Fee":88,"FeeHelpAmount":20,"PaidDate":"today-1m","ScheduleText":"Wednesdays 5:30 to 6:15","BringText":"Goggles, towel"},
+    {"Key":"g2-as-camp","PersonID":"p-newt","ActivityName":"Crystal Lake Day Camp, week 1","ActivityKind":"Camp","OrganizationID":"g2-org-crystal","EstablishmentID":"g2-est-camp","Status":"Thinking about it","SignUpOpensDate":"today+6","StartDate":"today+175","EndDate":"today+179","Fee":285}
+  ],
+  "Carpools": [
+    {"Key":"g2-cl-swim","Name":"Swim carpool with Tina","ActivitySignupID":"g2-as-swim","OrganizerPersonID":"p-tina","DaysText":"Wednesdays","SeatsNeeded":2,"RulesText":"Boosters stay in the car. Text when both are inside. Sick by noon means no ride."},
+    {"Key":"g2-cl-robot","Name":"Robotics rides home","ActivitySignupID":"g2-as-robot","OrganizationID":"org-sunnydale","OrganizerPersonID":"p-rowan","DaysText":"Thursdays","SeatsNeeded":3}
+  ],
+  "Rides": [
+    {"Key":"g2-rd-1","RiderPersonID":"p-newt","PickupAt":"today+6 17:05","Direction":"There","FromEstablishmentID":"g2-est-den","ToText":"Pool","DriverPersonID":"p-tina","BackupPersonID":"p-rowan","CarpoolID":"g2-cl-swim","SeriesKey":"swim-there","Status":"Confirmed"},
+    {"Key":"g2-rd-2","RiderPersonID":"p-newt","PickupAt":"today+6 18:20","Direction":"Back","FromText":"Pool","ToText":"Home","DriverPersonID":"p-rowan","VehicleID":"car-ecto","CarpoolID":"g2-cl-swim","Status":"Planned"},
+    {"Key":"g2-rd-3","RiderPersonID":"g2-p-christie","PickupAt":"today+6 18:20","Direction":"Back","FromText":"Pool","ToText":"Tina's house","DriverPersonID":"p-rowan","VehicleID":"car-ecto","CarpoolID":"g2-cl-swim","Status":"Planned","Notes":"Needs a booster too"},
+    {"Key":"g2-rd-4","RiderPersonID":"p-elliott","PickupAt":"today 17:00","Direction":"Back","FromEstablishmentID":"est-school","ToText":"Home","HowTheyGo":"Walk","Status":"Planned"},
+    {"Key":"g2-rd-5","RiderPersonID":"p-elliott","PickupAt":"today-7 17:00","Direction":"Back","FromEstablishmentID":"est-school","ToText":"Home","DriverPersonID":"p-morgan","VehicleID":"car-ecto","Status":"Home","Notes":"45 minutes late, robot fire (small)"},
+    {"Key":"g2-rd-6","RiderPersonID":"p-agatha","PickupAt":"today+3 13:15","Direction":"There","FromText":"Mom's house","ToEstablishmentID":"est-medbay","DriverPersonID":"p-rowan","BackupPersonID":"p-sam","VehicleID":"car-ecto","Status":"Planned","MessageText":"Hi Mom, I'll be out front at 1:15. Bring the pill bottles.","Notes":"Bring the cane from the back seat"},
+    {"Key":"g2-rd-7","RiderPersonID":"p-newt","PickupAt":"today-6 17:05","Direction":"There","ToText":"Pool","DriverPersonID":"p-tina","CarpoolID":"g2-cl-swim","Status":"Canceled","Notes":"Ice. Pool closed."}
+  ],
+  "BreakPlans": [
+    {"Key":"g2-bp-summer","Name":"Next summer","StartDate":"today+168","EndDate":"today+240","OrganizationID":"org-sunnydale","BudgetAmount":1800,"Notes":"Ten weeks, one child, two jobs, zero magic."},
+    {"Key":"g2-bp-winter","Name":"Winter break","StartDate":"today-3","EndDate":"today+11","OrganizationID":"org-sunnydale","BudgetAmount":150}
+  ],
+  "BreakPlanWeeks": [
+    {"Key":"g2-bw-1","BreakPlanID":"g2-bp-winter","PersonID":"p-newt","WeekStartDate":"today-3","CoveredByType":"Parent off work","CoveringPersonID":"p-morgan","IsConfirmed":true},
+    {"Key":"g2-bw-2","BreakPlanID":"g2-bp-winter","PersonID":"p-newt","WeekStartDate":"today+4","CoveredByType":"Family","CoveringPersonID":"g2-p-frida","HoursText":"9 to 3","HasHoursGap":true,"IsConfirmed":true,"Notes":"Need someone 3 to 6 on two days"},
+    {"Key":"g2-bw-3","BreakPlanID":"g2-bp-winter","PersonID":"p-elliott","WeekStartDate":"today+4","CoveredByType":"Home alone","HoursText":"9 to 3","IsConfirmed":true},
+    {"Key":"g2-bw-4","BreakPlanID":"g2-bp-summer","PersonID":"p-newt","WeekStartDate":"today+168","CoveredByType":"Family","CoveringPersonID":"p-agatha"},
+    {"Key":"g2-bw-5","BreakPlanID":"g2-bp-summer","PersonID":"p-newt","WeekStartDate":"today+175","CoveredByType":"Camp","ActivitySignupID":"g2-as-camp","ChildCareProviderID":"g2-cp-stepford","Cost":285,"HoursText":"9 to 4"},
+    {"Key":"g2-bw-6","BreakPlanID":"g2-bp-summer","PersonID":"p-newt","WeekStartDate":"today+182","CoveredByType":"Gap"}
+  ],
+  "SitterVisits": [
+    {"Key":"g2-sv-1","StartAt":"today-40 18:00","SitType":"Children","SitterPersonID":"g2-p-laurie","HomeID":"home-maple","EndAt":"today-40 22:30","PayRate":18,"PayPer":"Hour","AmountPaid":85,"ReportText":"Newt asked for the closet to be checked three times. All clear.","WouldUseAgain":"Yes","Status":"Done","CanGiveMedicine":true},
+    {"Key":"g2-sv-2","StartAt":"today+7 18:30","SitType":"Mixed","SitterPersonID":"g2-p-laurie","HomeID":"home-maple","EndAt":"today+8 00:30","WhereWeAreText":"The Orpheum, then the Bronze","ReachMeText":"Rowan first, then Sam next door","CanGiveMedicine":false,"CanApproveCare":true,"CareSpendingLimit":400,"PayRate":20,"PayPer":"Hour","Status":"Booked"},
+    {"Key":"g2-sv-3","StartAt":"today-17 17:00","SitType":"Children","SitterPersonID":"g2-p-laurie","HomeID":"home-maple","Status":"Canceled","ReportText":"She had a cold. We stayed in."},
+    {"Key":"g5-sv-4","StartAt":"today-133 08:00","SitType":"Pets","SitterPersonID":"p-sam","HomeID":"home-maple","EndAt":"today-126 18:00","PayPer":"Visit","ReportText":"K-9 would not come in until Sam said his name twice.","WouldUseAgain":"Yes","Status":"Done","CanApproveCare":true,"CareSpendingLimit":500}
+  ],
+  "CustodySchedules": [
+    {"Key":"g2-cu-christie","ChildPersonID":"g2-p-christie","ParentPersonID":"p-tina","OtherParentPersonID":"g2-p-erich","PatternType":"Every other weekend","AnchorDate":"today-13","FirstParentPersonID":"g2-p-erich","ExchangeTime":"18:00","ExchangeText":"School pickup on Friday, so no handoff at the door","ExchangeEstablishmentID":"est-elementary","StartDate":"2024-06-01","HolidayRulesText":"New Year with Tina in odd years","MyCostSharePercent":50,"Notes":"Kept for Tina, with her say-so, so we know which house to drive to."},
+    {"Key":"g2-cu-old","ChildPersonID":"g2-p-christie","ParentPersonID":"p-tina","OtherParentPersonID":"g2-p-erich","PatternType":"As agreed","StartDate":"2023-09","EndDate":"2024-05-31"}
+  ],
+  "CustodyDays": [
+    {"Key":"g2-cd-1","CustodyScheduleID":"g2-cu-christie","CustodyDate":"today+8","WithPersonID":"p-tina","Reason":"Swap","CustodySwapID":"g2-cs-1"},
+    {"Key":"g2-cd-2","CustodyScheduleID":"g2-cu-christie","CustodyDate":"today-12","WithPersonID":"g2-p-erich","Reason":"Late","MinutesLate":55,"Notes":"Arrived 6:55. Said snow on Route 2."},
+    {"Key":"g2-cd-3","CustodyScheduleID":"g2-cu-christie","CustodyDate":"today-26","WithPersonID":"p-tina","Reason":"Sick","Notes":"Fever of 101"}
+  ],
+  "CustodySwaps": [
+    {"Key":"g2-cs-1","CustodyScheduleID":"g2-cu-christie","AskedByPersonID":"p-tina","AskedDate":"today-20","GiveUpFromDate":"today+15","GiveUpUntilDate":"today+16","TakeFromDate":"today+8","TakeUntilDate":"today+8","ReasonText":"Sleepover at our house","Status":"Agreed","AnsweredDate":"today-18"},
+    {"Key":"g2-cs-2","CustodyScheduleID":"g2-cu-christie","AskedByPersonID":"g2-p-erich","AskedDate":"today-2","GiveUpFromDate":"today+29","TakeFromDate":"today+36","AnswerByDate":"today+3","ReasonText":"Work trip","Status":"Asked"}
+  ],
+  "SharedChildCosts": [
+    {"Key":"g2-sc-1","CustodyScheduleID":"g2-cu-christie","RecordCostID":"g2-rc-trip","ChildPersonID":"g2-p-christie","CostType":"School","AskedDate":"today-30","ReplyDueDate":"today-1","Status":"Asked"},
+    {"Key":"g2-sc-2","CustodyScheduleID":"g2-cu-christie","RecordCostID":"g2-rc-shoes","ChildPersonID":"g2-p-christie","CostType":"Activity","TheirSharePercent":50,"AskedDate":"today-79","ReplyDueDate":"today-60","Status":"Paid back","AnswerText":"Paid in cash at pickup"}
+  ],
+  "HouseholdAgreements": [
+    {"Key":"g2-ag-house","Name":"House rules, version 1","AgreementType":"House rules","HomeID":"home-maple","StartDate":"2022-01-02","EndDate":"today-4m","Status":"Replaced"},
+    {"Key":"g2-ag-house2","Name":"House rules, version 2","AgreementType":"House rules","HomeID":"home-maple","StartDate":"today-4m","ReviewDate":"today+6","ReplacesAgreementID":"g2-ag-house","Status":"Active"},
+    {"Key":"g6-ag-drive","Name":"Elliott's driving agreement","AgreementType":"Driving","StartDate":"today-10","ReviewDate":"today+3m","Status":"Active"},
+    {"Key":"g4-ag-mom","Name":"Living together with Mom","AgreementType":"Money","HomeID":"home-maple","Status":"Draft","Notes":"To talk through before anybody packs a box.","NoticeDays":60,"LeavingText":"Her house stays hers for a year, so she can change her mind."}
+  ],
+  "HouseholdAgreementRules": [
+    {"Key":"g2-ar-1","HouseholdAgreementID":"g2-ag-house2","Topic":"Screens","RuleText":"One hour on school days","LimitNumber":60,"LimitUnit":"minutes a day","DayKind":"School day","ScreenKind":"Everything on a screen","NotAfterTime":"20:30","FirstDoText":"Homework and K-9's walk","AppliesToPersonID":"p-newt","SortOrder":1},
+    {"Key":"g2-ar-2","HouseholdAgreementID":"g2-ag-house2","Topic":"Screens","RuleText":"Nothing scarier than PG after dinner","DayKind":"Every day","ScreenKind":"TV and film","NotAfterTime":"18:00","MaxAgeRating":"PG","AppliesToPersonID":"p-newt","IfBrokenText":"Whoever picked the film sleeps on her floor","SortOrder":2},
+    {"Key":"g2-ar-3","HouseholdAgreementID":"g2-ag-house2","Topic":"Shared things","RuleText":"Who finishes the milk writes it on the list","SortOrder":3},
+    {"Key":"g2-ar-4","HouseholdAgreementID":"g2-ag-house2","Topic":"Curfew","RuleText":"Home by 9 on school nights","LimitNumber":9,"LimitUnit":"PM","AppliesToPersonID":"p-elliott","SortOrder":4},
+    {"Key":"g2-ar-5","HouseholdAgreementID":"g6-ag-drive","Topic":"Driving","RuleText":"Phone in the glove box, engine on or off","IfBrokenText":"Two weeks as a passenger","IfKeptText":"Picks the music on Fridays","AppliesToPersonID":"p-elliott"},
+    {"Key":"g2-ar-6","HouseholdAgreementID":"g6-ag-drive","Topic":"Driving","RuleText":"Nobody under 50 drives the red one","AppliesToPersonID":"p-elliott"},
+    {"Key":"g2-ar-7","HouseholdAgreementID":"g4-ag-mom","Topic":"Money","RuleText":"Mom adds to groceries, not to the mortgage","LimitNumber":250,"LimitUnit":"dollars","AppliesToPersonID":"p-agatha"},
+    {"Key":"g2-ar-8","HouseholdAgreementID":"g4-ag-mom","Topic":"Noise","RuleText":"Her door shut means knock"}
+  ],
+  "PeopleGroups": [
+    {"Key":"g2-pg-meeting","Name":"Castle family meeting","GroupType":"Family","HomeID":"home-maple","UsualDayText":"Sundays after dinner","UsualTime":"18:30","MeetsWhere":"A set place"}
+  ],
+  "GroupMeetings": [
+    {"Key":"g2-gm-1","PeopleGroupID":"g2-pg-meeting","MeetingAt":"today-11 18:30","HostPersonID":"p-rowan","PlaceText":"Kitchen table","Status":"Held","NotesByPersonID":"p-elliott"},
+    {"Key":"g2-gm-2","PeopleGroupID":"g2-pg-meeting","MeetingAt":"today+3 18:30","HostPersonID":"p-elliott","PlaceText":"Kitchen table","Status":"Planned"}
+  ],
+  "MeetingItems": [
+    {"Key":"g2-mi-1","ItemType":"Win","ItemText":"Elliott passed the permit test","GroupMeetingID":"g2-gm-1","RaisedByPersonID":"p-morgan","Status":"Talked about"},
+    {"Key":"g2-mi-2","ItemType":"Decision","ItemText":"Mom may move in: which room?","GroupMeetingID":"g2-gm-1","RaisedByPersonID":"p-rowan","DecisionText":"Dining room. We eat in the kitchen anyway.","Status":"Decided"},
+    {"Key":"g2-mi-3","ItemType":"Agenda","ItemText":"Can K-9 sleep upstairs?","GroupMeetingID":"g2-gm-1","RaisedByPersonID":"p-newt","Status":"Moved to next time"},
+    {"Key":"g2-mi-4","ItemType":"Agenda","ItemText":"Can K-9 sleep upstairs?","GroupMeetingID":"g2-gm-2","RaisedByPersonID":"p-newt"},
+    {"Key":"g2-mi-5","ItemType":"Decision","ItemText":"Draft the rules for living with Mom","GroupMeetingID":"g2-gm-2","HouseholdAgreementID":"g4-ag-mom","TaskID":"g4-t-talk"},
+    {"Key":"g2-mi-6","ItemType":"Thank you","ItemText":"Sam, for the snow shoveling"}
+  ],
+  "Traditions": [
+    {"Key":"g2-tr-marathon","Name":"New Year marathon","SeasonText":"New Year's Eve into New Year's Day","NextDate":"today+7","StartedYear":2010,"StartedByPersonID":"p-rowan","StoryText":"We were snowed in on our first New Year and the only channel was in another dimension.","WhereText":"Living room, all the blankets"},
+    {"Key":"g2-tr-oct","Name":"Wedding anniversary haunted hayride","NextDate":"today+10m","StartedYear":2011,"StoryText":"Married October 30. It seemed right."},
+    {"Key":"g2-tr-dad","Name":"Dad's birthday movie","SeasonText":"April 24","NextDate":"today+4m","StartedYear":2025,"StoryText":"We watch one he loved. He always gave away the ending."}
+  ],
+  "TraditionItems": [
+    {"Key":"g2-ti-1","TraditionID":"g2-tr-marathon","ItemText":"Black and white cookies","PersonID":"p-agatha"},
+    {"Key":"g2-ti-2","TraditionID":"g2-tr-marathon","ItemText":"Pick the first episode","PersonID":"p-elliott","YearNumber":"year"},
+    {"Key":"g2-ti-3","TraditionID":"g2-tr-marathon","ItemText":"Pick the first episode","PersonID":"p-newt","YearNumber":"year-1","HowItWent":"She picked the one with the doll. Nobody slept."},
+    {"Key":"g2-ti-4","TraditionID":"g2-tr-dad","ItemText":"Buzzers under the chairs","PersonID":"p-rowan"}
+  ],
+  "FamilyKeepsakes": [
+    {"Key":"g2-fk-1","Title":"Mostly they come at night","KeepsakeType":"Something they said","PersonID":"p-newt","SaidDate":"today-3m","KeepsakeText":"\"The raccoons mostly come at night. Mostly.\"","AboutText":"Explaining the trash cans to Sam","IsFavorite":true},
+    {"Key":"g2-fk-2","Title":"Newt's birthday interview, age 9","KeepsakeType":"Yearly interview","PersonID":"p-newt","SaidDate":"2026-01-08"},
+    {"Key":"g2-fk-3","Title":"Newt's birthday interview, age 8","KeepsakeType":"Yearly interview","PersonID":"p-newt","SaidDate":"2025-01-08"},
+    {"Key":"g2-fk-4","Title":"A map of the house with the safe spots marked","KeepsakeType":"Drawing","PersonID":"p-newt","SaidDate":"today-9m"},
+    {"Key":"g5-fk-5","Title":"The night Jonesy chose us","KeepsakeType":"Pet memory","PetID":"pet-jonesy","SaidDate":"2018-07-15","KeepsakeText":"He walked out of the carrier, looked at all of us, and went to sleep in the sink."},
+    {"Key":"g2-fk-6","Title":"Dad's letter about the movie house","KeepsakeType":"Letter","PersonID":"p-william","SaidDate":"2009-03","KeepsakeText":"He wrote down how the buzzers worked."}
+  ],
+  "InterviewAnswers": [
+    {"Key":"g2-ia-1","QuestionKey":"scared-of","QuestionText":"What are you scared of?","AnswerText":"The dark and also some of the light.","FamilyKeepsakeID":"g2-fk-2","SortOrder":1},
+    {"Key":"g2-ia-2","QuestionKey":"grow-up","QuestionText":"What will you be when you grow up?","AnswerText":"A pilot or a cat.","FamilyKeepsakeID":"g2-fk-2","SortOrder":2},
+    {"Key":"g2-ia-3","QuestionKey":"scared-of","QuestionText":"What are you scared of?","AnswerText":"Things under the floor.","FamilyKeepsakeID":"g2-fk-3","SortOrder":1},
+    {"Key":"g2-ia-4","QuestionKey":"grow-up","QuestionText":"What will you be when you grow up?","AnswerText":"Taller.","FamilyKeepsakeID":"g2-fk-3","SortOrder":2},
+    {"Key":"g2-ia-5","QuestionKey":"first-home","QuestionText":"Where did you live as a little girl?","AnswerText":"Over the bait shop. You could hear the water under the floor.","OralHistoryID":"g2-oh-mom","StartSeconds":74,"SortOrder":1}
+  ],
+  "OralHistories": [
+    {"Key":"g2-oh-mom","Title":"Mom on growing up by the lake","NarratorPersonID":"p-agatha","InterviewerPersonID":"p-rowan","Status":"Recorded","InterviewDate":"today-7m","DurationMinutes":41,"ConsentGiven":"Family only"}
+  ],
+  "CareLogs": [
+    {"Key":"g2-cg-1","PersonID":"p-agatha","LoggedAt":"today-1 18:10","EntryType":"Call","ByPersonID":"p-rowan","Mood":"Good","Notes":"Cheerful. Ate half a pie and called it lunch.","Ate":"Some"},
+    {"Key":"g2-cg-2","PersonID":"p-agatha","LoggedAt":"today-3 10:20","EntryType":"Hands-on care","ByPersonID":"g2-p-aide","CareTask":"Washing hair","HelpLevel":"Some help","HowTheyFelt":"Fine","Mood":"Okay","Minutes":35},
+    {"Key":"g2-cg-3","PersonID":"p-agatha","LoggedAt":"today-9 07:45","EntryType":"Fall","ByPersonID":"p-agatha","WasHurt":false,"PainLevel":2,"Notes":"Slid off the bed reaching for the phone. Got up by herself. Told us two days later.","FollowUpDate":"today+1","IsForDoctor":true,"IsHandoff":true},
+    {"Key":"g2-cg-4","PersonID":"p-agatha","LoggedAt":"today-3 10:55","EntryType":"Visit","ByPersonID":"g2-p-aide","BloodPressure":"142/84","Notes":"Read off her home cuff","IsForDoctor":true},
+    {"Key":"g2-cg-5","PersonID":"p-agatha","LoggedAt":"today-20 16:00","EntryType":"Decision","ByPersonID":"p-rowan","Notes":"She agreed to look at the bathroom drawings. Did not agree to move. Yet."},
+    {"Key":"g2-cg-6","PersonID":"p-agatha","LoggedAt":"today-5 21:00","EntryType":"Symptom","ByPersonID":"p-agatha","SleepText":"Up three times","Mood":"Low","Notes":"Dad's side of the bed"}
+  ],
+  "CareTeamMembers": [
+    {"Key":"g2-ct-1","CaredForPersonID":"p-agatha","HelpRole":"Main caregiver","PersonID":"p-rowan","WhenText":"Tuesdays, Sundays and whenever the phone rings","CanDecideHealth":true,"HasKey":true,"PayPer":"Not paid"},
+    {"Key":"g2-ct-2","CaredForPersonID":"p-agatha","HelpRole":"Paid aide","PersonID":"g2-p-aide","OrganizationID":"g2-org-baymax","WhenText":"Mondays and Thursdays, 9 to 1","PayRate":31,"PayPer":"Hour","HasKey":false,"FromDate":"today-5m","UntilDate":"today+12","Notes":"Contract renews by the quarter"},
+    {"Key":"g2-ct-3","CaredForPersonID":"p-agatha","HelpRole":"Backup","PersonID":"g2-p-frida","WhenText":"By phone, and two visits a year","PayPer":"Not paid","HasKey":true},
+    {"Key":"g2-ct-4","CaredForPersonID":"p-agatha","HelpRole":"Meals","OrganizationID":"g2-org-kickcan","WhenText":"Lunch on Wednesdays","PayPer":"Visit","PayRate":4},
+    {"Key":"g2-ct-5","CaredForPersonID":"p-agatha","HelpRole":"Money and bills","PersonID":"p-morgan","CanDecideMoney":false,"Notes":"Looks, does not sign"}
+  ],
+  "CaregiverBreaks": [
+    {"Key":"g2-cb-1","BreakType":"Day off","Status":"Taken","CaredForPersonID":"p-agatha","StartAt":"today-45 09:00","EndAt":"today-45 20:00","CoveredByPersonID":"g2-p-aide","Cost":341,"PaidForBy":"Family","HowIFeltAfter":"Better","Notes":"Read a whole book in a parked car. With time enough at last."},
+    {"Key":"g2-cb-2","BreakType":"Adult day program","Status":"Asked","CaredForPersonID":"p-agatha","StartAt":"today+20 10:00","EndAt":"today+20 15:00","OrganizationID":"g2-org-kickcan","Cost":0,"PaidForBy":"Nonprofit"},
+    {"Key":"g2-cb-3","BreakType":"Support group","Status":"Idea","CaredForPersonID":"p-agatha","OrganizationID":"g2-org-kickcan","PaidForBy":"Free"},
+    {"Key":"g2-cb-4","BreakType":"Overnight","Status":"Canceled","CaredForPersonID":"p-agatha","StartAt":"today-16 17:00","CoveredByPersonID":"g2-p-frida","Notes":"Her car would not start"}
+  ],
+  "FamilyTrees": [
+    {"Key":"g2-ft-castle","Name":"Castle and Marsh","RootPersonID":"p-elliott","Description":"Both sides, as far back as the paper goes."}
+  ],
+  "TreeMembers": [
+    {"Key":"g2-tm-1","FamilyTreeID":"g2-ft-castle","PersonID":"p-elliott","ResearchStatus":"Done"},
+    {"Key":"g2-tm-2","FamilyTreeID":"g2-ft-castle","PersonID":"p-rowan","ResearchStatus":"Done"},
+    {"Key":"g2-tm-3","FamilyTreeID":"g2-ft-castle","PersonID":"p-agatha","ResearchStatus":"Done","LineText":"Mother's side"},
+    {"Key":"g2-tm-4","FamilyTreeID":"g2-ft-castle","PersonID":"p-william","ResearchStatus":"Done","LineText":"Father's side"},
+    {"Key":"g2-tm-5","FamilyTreeID":"g2-ft-castle","PersonID":"g2-p-agnes","ResearchStatus":"Working on it","LineText":"Mother's side","NextStepText":"Find her yearbook, Mentor, about 1942"},
+    {"Key":"g2-tm-6","FamilyTreeID":"g2-ft-castle","PersonID":"g2-p-barnabas","ResearchStatus":"Working on it","LineText":"Mother's side"},
+    {"Key":"g2-tm-7","FamilyTreeID":"g2-ft-castle","PersonID":"g2-p-obed","ResearchStatus":"Stuck","LineText":"Mother's side","NextStepText":"Two men with this name. Try the 1900 census in Massachusetts"},
+    {"Key":"g2-tm-8","FamilyTreeID":"g2-ft-castle","PersonID":"g2-p-vincent","ResearchStatus":"Not started","LineText":"Father's side"}
+  ],
+  "LifeEvents": [
+    {"Key":"g2-le-1","PersonID":"g2-p-obed","EventType":"Birth","EventDate":"1889","IsApproximate":true,"PlaceName":"Innsmouth, Massachusetts, or maybe not"},
+    {"Key":"g2-le-2","PersonID":"g2-p-obed","EventType":"Immigration","EventDate":"1911-04","PlaceName":"Port of Boston","Description":"Came back from sea with a new name for the boat"},
+    {"Key":"g2-le-3","PersonID":"g2-p-barnabas","EventType":"Marriage","EventDate":"1946-06-08","SpousePersonID":"g2-p-agnes","PlaceName":"Lake County courthouse"},
+    {"Key":"g2-le-4","PersonID":"g2-p-barnabas","EventType":"Census","EventDate":"1950","PlaceName":"Fairport Harbor, Ohio","Description":"Fisherman. Rents over a shop."},
+    {"Key":"g2-le-5","PersonID":"p-william","EventType":"Occupation","EventDate":"1974","Name":"Projectionist","PlaceName":"The Orpheum"},
+    {"Key":"g2-le-6","PersonID":"p-william","EventType":"Retirement","EventDate":"2012-06"},
+    {"Key":"g2-le-7","PersonID":"p-rowan","EventType":"Residence","EventDate":"2013-08-31","EndDate":"2019-06-15","PlaceName":"1428 Elm Street, Willoughby","EntityType":"Homes","EntityKey":"home-elm"},
+    {"Key":"g2-le-8","PersonID":"g2-p-vincent","EventType":"Death","Description":"1979 or 1980. Nobody agrees."}
+  ],
+  "GenealogySources": [
+    {"Key":"g2-gs-1","Title":"1950 census page, Fairport Harbor","SourceType":"Census","Repository":"National Archives","RecordDate":"1950-04","PersonID":"g2-p-barnabas"},
+    {"Key":"g2-gs-2","Title":"Marriage license, Marsh and Vance","SourceType":"Vital record","Repository":"Lake County probate court","RecordDate":"1946-06-08","PersonID":"g2-p-agnes"},
+    {"Key":"g2-gs-3","Title":"Mom, talking in the car","SourceType":"Interview","RecordDate":"today-7m","PersonID":"g2-p-obed"},
+    {"Key":"g2-gs-4","Title":"Photo of the bait shop, 1931 on the back","SourceType":"Photo","RecordDate":"1931","PermissionText":"Ours"}
+  ],
+  "EventCitations": [
+    {"Key":"g2-ec-1","LifeEventID":"g2-le-4","GenealogySourceID":"g2-gs-1","Confidence":"Primary","Page":"Sheet 14, line 9"},
+    {"Key":"g2-ec-2","LifeEventID":"g2-le-3","GenealogySourceID":"g2-gs-2","Confidence":"Primary"},
+    {"Key":"g2-ec-3","LifeEventID":"g2-le-1","GenealogySourceID":"g2-gs-3","Confidence":"Questionable"},
+    {"Key":"g2-ec-4","LifeEventID":"g2-le-2","GenealogySourceID":"g2-gs-3","Confidence":"Questionable"}
+  ],
+  "DNATests": [
+    {"Key":"g2-dt-mom","PersonID":"p-agatha","Company":"AncestryDNA","KitLastFour":"0717","TestDate":"2023-05-14","SharingChoice":"Matches on"},
+    {"Key":"g2-dt-rowan","PersonID":"p-rowan","Company":"23andMe","TestDate":"2018","SharingChoice":"Account closed","HasDeletedData":true}
+  ],
+  "DNAMatches": [
+    {"Key":"g2-dm-1","DNATestID":"g2-dt-mom","MatchName":"H. West","SharedCentimorgans":212.4,"SharedSegments":9,"LongestSegmentCM":41.2,"PredictedRelationship":"Second cousin","Side":"Father's side","MatchPersonID":"g2-p-west","Status":"Contacted","ContactedDate":"today-34","FollowUpDate":"today-4","SurnamesText":"West, Marsh, Waite"},
+    {"Key":"g2-dm-2","DNATestID":"g2-dt-mom","MatchName":"innsmouth_lass","SharedCentimorgans":46,"PredictedRelationship":"Third or fourth cousin","Side":"Unknown","Status":"New"},
+    {"Key":"g2-dm-3","DNATestID":"g2-dt-mom","MatchName":"C. Waite","SharedCentimorgans":1743,"PredictedRelationship":"Half sibling, uncle or nephew","Side":"Father's side","Status":"Not interested","Notes":"Nobody has heard of him. Mom does not want to know yet."}
+  ],
+  "StorageLocations": [
+    {"Key":"g3-loc-shelf","Name":"Metal shelf","LocationType":"Shelf","HomeID":"home-maple","RoomID":"room-basement","LabelText":"B-01","LastCheckedDate":"today-5m"},
+    {"Key":"g3-loc-paint","Name":"Paint shelf","LocationType":"Shelf","HomeID":"home-maple","RoomID":"room-basement","ContentsText":"Paint, tile, brushes"},
+    {"Key":"g3-loc-bin4","Name":"Bin 4, Halloween","LocationType":"Bin","HomeID":"home-maple","ParentID":"g3-loc-shelf","RoomID":"room-basement","LabelText":"B-04","ContentsText":"Fog machine, rubber bats, one real-looking hand"},
+    {"Key":"g3-loc-bin7","Name":"Bin 7, baby things","LocationType":"Bin","HomeID":"home-maple","RoomID":"g1-room-attic","LabelText":"A-07"},
+    {"Key":"g3-loc-hall","Name":"Hall closet","LocationType":"Closet","HomeID":"home-maple","Notes":"Go-bags on the floor"},
+    {"Key":"g3-loc-pegboard","Name":"Garage pegboard","LocationType":"Rack","HomeID":"home-maple","RoomID":"room-garage"},
+    {"Key":"g3-loc-sam","Name":"Sam's garage","LocationType":"Someone else's home","HeldByPersonID":"p-sam"},
+    {"Key":"g3-loc-unit","Name":"Unit 214","LocationType":"Storage unit","StorageUnitID":"g3-su-area51"},
+    {"Key":"g3-loc-junk","Name":"Kitchen junk drawer","LocationType":"Drawer","HomeID":"home-maple","RoomID":"room-kitchen"}
+  ],
+  "ClothingDetails": [
+    {"Key":"g3-cd-coat","BelongingID":"g3-b-coat","ClothingType":"Outerwear","WearSpring":false,"WearSummer":false,"Warmth":4,"DressLevel":"Business","FitsNow":"Yes","WashHow":"Dry clean only","IronHow":"Steam only"},
+    {"Key":"g3-cd-sweater","BelongingID":"g3-b-sweater","ClothingType":"Top","WearSummer":false,"Warmth":3,"DressLevel":"Smart casual","FitsNow":"Yes","WashHow":"Hand wash","DryHow":"Lay flat","Bleach":"Never","WashAfterWears":4},
+    {"Key":"g3-cd-boots","BelongingID":"g3-b-boots","ClothingType":"Shoes","WearSpring":false,"WearSummer":false,"WearFall":false,"IsWaterproof":true,"Warmth":5,"FitsNow":"Growing into it"},
+    {"Key":"g3-cd-tee","BelongingID":"g3-b-tee","ClothingType":"Top","FitsNow":"Too small","PassDownToPersonID":"p-newt","WashHow":"Machine cold","DryHow":"Hang","DressLevel":"Casual"},
+    {"Key":"g3-cd-scrubs","BelongingID":"g3-b-scrubs","ClothingType":"Uniform","DressLevel":"Casual","WashHow":"Machine hot","DryHow":"Tumble high","WashAfterWears":1,"Warmth":2}
+  ],
+  "Outfits": [
+    {"Key":"g3-of-desk","Name":"Reference desk, cold day","PersonID":"p-rowan","Occasion":"Work","LowTemperatureF":10,"HighTemperatureF":45,"Rating":4,"Notes":"Add a scarf when the heat is out"},
+    {"Key":"g3-of-party","Name":"New Year, dressed up","PersonID":"p-rowan","Occasion":"Formal","LowTemperatureF":0,"HighTemperatureF":40,"Rating":5}
+  ],
+  "RecordLinks": [
+    {"Key":"g3-rl-1","FromEntityType":"Belongings","FromEntityKey":"g3-b-coat","ToEntityType":"Outfits","ToEntityKey":"g3-of-desk","RelationType":"Part of"},
+    {"Key":"g3-rl-2","FromEntityType":"Belongings","FromEntityKey":"g3-b-sweater","ToEntityType":"Outfits","ToEntityKey":"g3-of-desk","RelationType":"Part of"},
+    {"Key":"g3-rl-3","FromEntityType":"Belongings","FromEntityKey":"g3-b-coat","ToEntityType":"Outfits","ToEntityKey":"g3-of-party","RelationType":"Part of"}
+  ],
+  "ClothingWears": [
+    {"Key":"g3-cw-1","BelongingID":"g3-b-coat","WornDate":"today-1","OutfitID":"g3-of-desk"},
+    {"Key":"g3-cw-2","BelongingID":"g3-b-coat","WornDate":"today-8","OutfitID":"g3-of-desk"},
+    {"Key":"g3-cw-3","BelongingID":"g3-b-coat","WornDate":"today-1y","OutfitID":"g3-of-party"},
+    {"Key":"g3-cw-4","BelongingID":"g3-b-sweater","WornDate":"today-1","OutfitID":"g3-of-desk"},
+    {"Key":"g3-cw-5","BelongingID":"g3-b-sweater","WornDate":"today-8","OutfitID":"g3-of-desk"},
+    {"Key":"g3-cw-6","BelongingID":"g3-b-boots","WornDate":"today-3"}
+  ],
+  "StorageUnits": [
+    {"Key":"g3-su-area51","OrganizationID":"g3-org-area51","EstablishmentID":"g3-est-area51","UnitLabel":"Unit 214","SizeText":"5 x 10 feet","HasClimateControl":true,"MonthlyCost":74,"InsuranceMonthly":11,"StartDate":"2024-07-01","EndDate":"today-3m","WhoHasKeyText":"Rowan, and a spare with Mom","HowToLeaveText":"Ten days notice in writing, sweep it, take the lock","Notes":"Dad's movie posters. We paid 1,900 dollars to store 600 dollars of paper."},
+    {"Key":"g3-su-mom","OrganizationID":"g3-org-area51","EstablishmentID":"g3-est-area51","UnitLabel":"Not picked yet","SizeText":"10 x 10 feet","MonthlyCost":118,"StartDate":"today+4m","WorthItCheckDate":"today+7m","MoveID":"g4-move-mom","Notes":"Only if the piano needs time."}
+  ],
+  "InventoryItems": [
+    {"Key":"g3-inv-filter","Name":"Furnace filter","Category":"Filter","QuantityOnHand":2,"HomeID":"home-maple","SizeText":"16x25x1","Unit":"each","ReorderPoint":2,"ReorderQuantity":6,"UnitCost":11.5,"ProductID":"g1-prod-filter","StorageLocationID":"g3-loc-shelf","LastBoughtDate":"today-7m"},
+    {"Key":"g3-inv-aa","Name":"AA batteries","Category":"Battery","QuantityOnHand":16,"HomeID":"home-maple","SizeText":"AA","Unit":"each","ReorderPoint":12,"UnitCost":0.55,"StorageLocationID":"g3-loc-junk","ExpirationDate":"2032-03"},
+    {"Key":"g3-inv-9v","Name":"9 volt battery","Category":"Battery","QuantityOnHand":0,"HomeID":"home-maple","SizeText":"9V","Unit":"each","ReorderPoint":1,"UnitCost":3.75,"StorageLocationID":"g3-loc-junk"},
+    {"Key":"g3-inv-screws","Name":"Deck screws","Category":"Fastener","QuantityOnHand":140,"HomeID":"home-maple","SizeText":"#8 x 2 1/2 in","Unit":"each","StorageLocationID":"g3-loc-pegboard"},
+    {"Key":"g3-inv-bulb","Name":"Basement bulb, very bright","Category":"Bulb","QuantityOnHand":1,"HomeID":"home-maple","SizeText":"100 W equal, A19","Unit":"each","ReorderPoint":2,"StorageLocationID":"g3-loc-shelf"},
+    {"Key":"g3-inv-washer","Name":"Washer fluid, winter","Category":"Vehicle fluid","QuantityOnHand":1.5,"HomeID":"home-maple","Unit":"gallons","ReorderPoint":1,"StorageLocationID":"g3-loc-shelf"},
+    {"Key":"g3-inv-salt","Name":"Sidewalk ice melt, safe for paws","Category":"Other","QuantityOnHand":18,"HomeID":"home-maple","Unit":"pounds","ReorderPoint":20,"StorageLocationID":"g3-loc-shelf","StoreEstablishmentID":"est-acme"}
+  ],
+  "BelongingLoans": [
+    {"Key":"g3-lo-drill","BelongingID":"g3-b-drill","PersonID":"p-gart","LentDate":"today-52","DueBackDate":"today-10","LastAskedDate":"today-6","ConditionOut":"Good, two batteries"},
+    {"Key":"g3-lo-key","ItemText":"Our spare house key","PersonID":"p-sam","LentDate":"2019-07-20","Notes":"He should keep it. Listed so we know who has one."},
+    {"Key":"g3-lo-key2","ItemText":"Spare house key, blue tag","PersonID":"g2-p-laurie","LentDate":"today-40","ReturnedDate":"today-39","Status":"Returned"},
+    {"Key":"g3-lo-tele","BelongingID":"g3-b-telescope","Direction":"I borrowed it","OrganizationID":"org-serling","LentDate":"today-10","DueBackDate":"today+4"},
+    {"Key":"g3-lo-book","ItemText":"Box of paperbacks","PersonID":"p-bemis","LentDate":"today-14m","Status":"Let it go","Notes":"They are happier there."},
+    {"Key":"g3-lo-car","VehicleID":"car-ecto","PersonID":"g2-p-frida","LentDate":"today-156","ReturnedDate":"today-155","ConditionOut":"Half a tank","ConditionBack":"Full tank and washed","Status":"Returned"}
+  ],
+  "DeclutterItems": [
+    {"Key":"g3-dc-posters","ItemText":"Duplicate movie posters, one tube","Quantity":22,"Decision":"Sell","DoByDate":"today+18","EstimatedValue":260,"DecidedDate":"today-3m"},
+    {"Key":"g3-dc-paint","ItemText":"Old paint cans, 9","Quantity":9,"Decision":"Hazardous drop-off","GoesToEstablishmentID":"g3-est-dropoff","DoByDate":"today+3"},
+    {"Key":"g3-dc-crib","BelongingID":"g3-b-crib","Decision":"Recycle","DecidedDate":"today-6m","DoneDate":"today-5m"},
+    {"Key":"g3-dc-piano","BelongingID":"g3-b-piano","MoveID":"g4-move-mom","Decision":"Undecided","AskAgainDate":"today+9","Notes":"Frida gets a vote."},
+    {"Key":"g3-dc-suits","ItemText":"Dad's suits","Quantity":5,"MoveID":"g4-move-mom","Decision":"Ask later","AskAgainDate":"today+2m"},
+    {"Key":"g3-dc-tv","ItemText":"Old bedroom TV that shows only snow","Decision":"Give to someone","GoesToPersonID":"p-ash","ReplacedByBelongingID":"g3-b-tv","DoneDate":"today-11m","DecidedDate":"today-12m"}
+  ],
+  "ComparablePrices": [
+    {"Key":"g3-cp-1","EntityType":"Belongings","EntityKey":"g3-b-piano","Description":"Upright, 1970s, needs tuning","Price":250,"SeenDate":"today-8","SourceName":"Community board"},
+    {"Key":"g3-cp-2","EntityType":"Belongings","EntityKey":"g3-b-piano","Description":"Upright, free if you carry it","Price":0,"SeenDate":"today-8","Condition":"Fair","SourceName":"Community board"},
+    {"Key":"g3-cp-3","EntityType":"Belongings","EntityKey":"g3-b-piano","Description":"Same maker, restored","Price":2400,"SeenDate":"today-7","IsGoodMatch":false},
+    {"Key":"g6-cp-1","EntityType":"Vehicles","EntityKey":"car-ecto","Description":"2019, 68,000 miles, clean title","Price":17900,"PriceType":"Dealer offer","SeenDate":"today-20"},
+    {"Key":"g6-cp-2","EntityType":"ServiceQuotes","EntityKey":"g6-sq-brakes","Description":"Front pads and rotors, parts only","Price":196,"PriceType":"Part price","SeenDate":"today-47","SourceName":"Parts counter"},
+    {"Key":"g4-cp-1","EntityType":"Homes","EntityKey":"home-maple","Description":"19 Maple Street, 3 bed, 1,790 sq ft","Price":262000,"PriceType":"Sold","SeenDate":"today-3m","DetailText":"Same builder, no garage"},
+    {"Key":"g4-cp-2","EntityType":"RentalUnits","EntityKey":"g1-ru-mom","Description":"3 bed in Mentor, no pets","Price":1595,"PriceType":"Rent","SeenDate":"today-16"}
+  ],
+  "RepairDecisions": [
+    {"Key":"g1-rd-dish","BelongingID":"g1-b-dish","ProblemText":"Leaks at the door again","RepairCost":185,"ExtraYearsIfRepaired":1.5,"ReplacementCost":720,"ReplacementLifeYears":10,"CostToRunNowPerYear":44,"CostToRunNewPerYear":36,"SafetyConcernText":"Water near breaker 2"},
+    {"Key":"g1-rd-water","BelongingID":"g1-b-water","ProblemText":"Old tank rusted through","ReplacementCost":1450,"ReplacementLifeYears":11,"Decision":"Replace","DecidedDate":"2022-02-11","WhyText":"Nothing to repair. It was on the floor."},
+    {"Key":"g6-rd-ecto","VehicleID":"car-ecto","ProblemText":"Brakes now, tires next year","RepairQuoteID":"g6-sq-brakes","RepairCost":420,"ExtraYearsIfRepaired":5,"ReplacementCost":29500,"ReplacementLifeYears":12,"Decision":"Repair","DecidedDate":"today-46","WhyText":"One loan is nearly done. Not starting another."}
+  ],
+  "LifeChanges": [
+    {"Key":"g4-lc-mom","ChangeType":"Moving","Name":"Mom moving in with us","PersonID":"p-agatha","EventDate":"today+4m","Status":"Planning","ProjectID":"g4-proj-move"}
+  ],
+  "Moves": [
+    {"Key":"g4-move-mom","Name":"Mom's move to Maple Street","FromHomeID":"home-agatha","ToHomeID":"home-maple","MoveType":"Into family's home","MovingPersonID":"p-agatha","ReasonText":"Stairs, winters and one fall too many. Also we miss her.","MoveOutDate":"today+4m","MoveInDate":"today+4m","HowMoving":"Movers","MoverServiceID":"g4-ls-planet","MoverCoverage":"Not asked","ParkingText":"Truck fits in the drive if Christine stays put","BudgetAmount":2600,"EmployerPays":"No","LifeChangeID":"g4-lc-mom","ProjectID":"g4-proj-move","Status":"Planning"},
+    {"Key":"g4-move-2019","Name":"Elm Street to Maple Street","FromHomeID":"home-elm","ToHomeID":"home-maple","MoveType":"Local","ReasonText":"Bought our first house","MoveOutDate":"2019-06-28","MoveInDate":"2019-06-15","HowMoving":"Rental truck","TruckSizeText":"16 feet","TruckArrivesAt":"2019-06-15T08:00:00","TruckDueBackAt":"2019-06-15T20:00:00","BudgetAmount":900,"Status":"Done","Notes":"Returned the truck at 8:40. Paid 40 dollars for it."},
+    {"Key":"g4-move-mom1","Name":"Mom's move, first try","FromHomeID":"home-agatha","ToHomeID":"home-maple","MoveType":"Into family's home","MovingPersonID":"p-agatha","MoveInDate":"2024-10","Status":"Canceled","Notes":"Too soon after Dad. She said so, and she was right."}
+  ],
+  "PlannedCosts": [
+    {"Key":"g4-pc-1","MoveID":"g4-move-mom","CostType":"Truck or movers","Description":"Three movers, six hours","PlannedAmount":1480,"DueDate":"today+4m","SortOrder":1},
+    {"Key":"g4-pc-2","MoveID":"g4-move-mom","CostType":"Tips","Description":"Movers","PlannedAmount":120,"SortOrder":2},
+    {"Key":"g4-pc-3","MoveID":"g4-move-mom","CostType":"Packing supplies","Description":"Boxes, wardrobe box, tape","PlannedAmount":90,"RecordCostID":"g4-rc-boxes","SortOrder":3},
+    {"Key":"g4-pc-4","MoveID":"g4-move-mom","CostType":"Storage","Description":"Unit for two months, if the piano stays","PlannedAmount":236,"SortOrder":4},
+    {"Key":"g4-pc-5","MoveID":"g4-move-mom","CostType":"Other","Description":"Movers hold the date","PlannedAmount":100,"IsRefundable":true,"DueDate":"today+6","SortOrder":5},
+    {"Key":"g4-pc-6","MoveID":"g4-move-2019","CostType":"Truck or movers","Description":"16 foot truck and miles","PlannedAmount":110,"RecordCostID":"g4-rc-truck"},
+    {"Key":"g4-pc-7","MoveID":"g4-move-2019","CostType":"Overlap rent","Description":"Two weeks of Elm Street","PlannedAmount":430},
+    {"Key":"g4-pc-8","HomeOfferID":"g4-ho-3","CostType":"Title","Description":"Title and closing","PlannedAmount":1210,"FinalAmount":1265,"PaidBy":"Buyer"},
+    {"Key":"g4-pc-9","HomeOfferID":"g4-ho-3","CostType":"Repair credit","Description":"Basement corner","PlannedAmount":-500,"FinalAmount":-500,"PaidBy":"Seller"}
+  ],
+  "PlacesToTell": [
+    {"Key":"g4-pt-1","MoveID":"g4-move-mom","Name":"Social Security","PlaceType":"Government benefits","Importance":"Before you move","HowTo":"Online","DoByDate":"today+110","SortOrder":1,"HandledByPersonID":"p-rowan"},
+    {"Key":"g4-pt-2","MoveID":"g4-move-mom","OrganizationID":"org-medbay","PlaceType":"Doctor or pharmacy","Importance":"Soon","HowTo":"Call","WhyText":"Same clinic, new address on file"},
+    {"Key":"g4-pt-3","MoveID":"g4-move-mom","OrganizationID":"g1-org-electric","PlaceType":"Home and utilities","Importance":"Before you move","EntityType":"UtilityAccounts","EntityKey":"g1-ua-mom-electric","WhatToDo":"Close","WhyText":"Not if we rent the house out"},
+    {"Key":"g4-pt-4","MoveID":"g4-move-mom","PersonID":"g2-p-frida","PlaceType":"Family or friend","Status":"Told","DoneDate":"today-11"},
+    {"Key":"g4-pt-5","MoveID":"g4-move-mom","OrganizationID":"g2-org-kickcan","PlaceType":"Club or membership","HowTo":"In person","WhyText":"Lunch van needs the new door"},
+    {"Key":"g4-pt-6","MoveID":"g4-move-2019","OrganizationID":"g5-org-chip","PlaceType":"Other","EntityType":"Pets","EntityKey":"pet-jonesy","Status":"Done","DoneDate":"2019-07-02","CheckedDate":"2020-07-02"}
+  ],
+  "MovingBoxes": [
+    {"Key":"g4-mb-1","MoveID":"g4-move-mom","BoxNumber":1,"Contents":"Winter hats, scarves, the good blanket","RoomID":"g1-room-dining","BoxSize":"Medium","Status":"Packed","PackedDate":"today-4","OwnerPersonID":"p-agatha","WeightPounds":18},
+    {"Key":"g4-mb-2","MoveID":"g4-move-mom","BoxNumber":2,"Contents":"Dad's movie notebooks","FromRoomID":"g1-room-mom-den","RoomID":"room-office","BoxSize":"Small","IsFragile":false,"Status":"Packing","OwnerPersonID":"p-agatha","WeightPounds":31},
+    {"Key":"g4-mb-3","MoveID":"g4-move-mom","BoxNumber":3,"Contents":"Kettle, pills, night light, phone charger","RoomID":"g1-room-dining","IsOpenFirst":true,"BoxSize":"Small","Status":"Packing"},
+    {"Key":"g4-mb-19-7","MoveID":"g4-move-2019","BoxNumber":7,"Contents":"Skillet and pots","RoomID":"room-kitchen","FromRoomID":"g1-room-elm-kitchen","BoxSize":"Medium","Status":"Unpacked","PackedDate":"2019-06-12","UnpackedDate":"2019-06-15"},
+    {"Key":"g4-mb-19-12","MoveID":"g4-move-2019","BoxNumber":12,"Contents":"Old phone chargers and one shoe","BoxSize":"Small","Status":"Arrived","StorageLocationID":"g3-loc-shelf","PackedDate":"2019-06-13"},
+    {"Key":"g4-mb-19-13","MoveID":"g4-move-2019","BoxNumber":13,"Contents":"We do not talk about box 13","Status":"Missing"}
+  ],
+  "MovingBoxItems": [
+    {"Key":"g4-bi-1","MovingBoxID":"g4-mb-3","ItemText":"Kettle"},
+    {"Key":"g4-bi-2","MovingBoxID":"g4-mb-3","ItemText":"Weekly pill box"},
+    {"Key":"g4-bi-3","MovingBoxID":"g4-mb-2","ItemText":"Notebooks, 1968 to 2011","Quantity":14},
+    {"Key":"g4-bi-4","MovingBoxID":"g4-mb-19-7","BelongingID":"g3-b-skillet"},
+    {"Key":"g4-bi-5","MovingBoxID":"g4-mb-1","ItemText":"Wool hats","Quantity":4}
+  ],
+  "HomeSearches": [
+    {"Key":"g4-hs-2019","Name":"First house","ListingType":"For sale","MaxPrice":200000,"MinBedrooms":3,"MinBathrooms":1.5,"IsActive":false,"MoveByDate":"2019-06-30","MaxCommuteMinutes":25,"AgentPersonID":"g4-p-dana","PreapprovedAmount":210000,"PreapprovalEndDate":"2019-07-15","LenderOrganizationID":"org-bedford","PetsText":"One cat","ChosenListingID":"g4-pl-maple"},
+    {"Key":"g4-hs-mom","Name":"A place of her own nearby, just in case","ListingType":"For rent","ForPersonID":"p-agatha","MaxPrice":1300,"MinBedrooms":1,"MoveByDate":"today+5m","MoveID":"g4-move-mom","Notes":"Ground floor or an elevator. Within ten minutes of us."}
+  ],
+  "PlacesConsidered": [
+    {"Key":"g4-co-1","SavedPlaceID":"g4-place-euclid","NeighborhoodText":"Near the library and the diner","HomeSearchID":"g4-hs-mom","Status":"Liked","MyScore":4,"CommuteMinutes":5,"PeopleIKnowText":"Henry Bemis, two streets over","ProsText":"Can walk to lunch","ConsText":"Trains at night"},
+    {"Key":"g4-co-2","SavedPlaceID":"g4-place-mentor","HomeSearchID":"g4-hs-mom","IsWhereILiveNow":true,"MyScore":3,"ProsText":"Knows everyone","ConsText":"Stairs, plowing, too quiet"}
+  ],
+  "PropertyListings": [
+    {"Key":"g4-pl-senior","ListingType":"For rent","Price":1240,"AddressText":"Harmony Court, unit 104, Willoughby","HomeSearchID":"g4-hs-mom","PlacesConsideredID":"g4-co-1","Bedrooms":1,"Bathrooms":1,"SquareFeet":610,"PropertyType":"Apartment","MyStatus":"Toured","TourAt":"today-6 11:00","ReplyByDate":"today+4","LaundryType":"In the building","PetsAllowed":"With limits","PetPolicyText":"One cat","AccessText":"Three steps at the door, then one floor","LeaseMonths":12,"SecurityDeposit":1240,"ApplicationFee":35,"UtilitiesMonthly":95,"Rating":3,"ListingURL":"https://harmonycourt.example.com/104","SeenDate":"today-14","Notes":"Everyone smiled the whole time. The whole time."},
+    {"Key":"g4-pl-loft","ListingType":"For rent","Price":990,"AddressText":"Second floor on Euclid Avenue, Willoughby","HomeSearchID":"g4-hs-mom","PropertyType":"Apartment","Bedrooms":1,"Bathrooms":1,"MyStatus":"Ruled out","RuledOutWhy":"18 stairs, no rail","SeenDate":"today-13","AccessText":"18 stairs"},
+    {"Key":"g4-pl-maple","ListingType":"For sale","Price":194900,"AddressText":"22 Maple Street, Willoughby","HomeSearchID":"g4-hs-2019","HomeID":"home-maple","Status":"Closed","MyStatus":"Chosen","Bedrooms":3,"Bathrooms":2,"SquareFeet":1840,"PropertyType":"House","YearBuilt":1959,"PropertyTaxYearly":3410,"InsuranceYearly":980,"CommuteMinutes":8,"TourAt":"2019-04-20T10:00:00","SeenDate":"2019-04-18","AgentOrganizationID":"g4-org-realty","Rating":5,"FloodZone":"X"},
+    {"Key":"g4-pl-hill","ListingType":"For sale","Price":176000,"AddressText":"On a hill outside of town","HomeSearchID":"g4-hs-2019","Status":"Closed","MyStatus":"Lost it","Bedrooms":4,"Bathrooms":1,"PropertyType":"House","YearBuilt":1880,"SeenDate":"2019-03-30","RuledOutWhy":"Someone paid cash. The doors kept closing by themselves anyway."},
+    {"Key":"g4-pl-elm","ListingType":"For rent","Price":780,"AddressText":"1428 Elm Street, Apt 2, Willoughby","HomeID":"home-elm","Status":"Closed","MyStatus":"Chosen","SeenDate":"2013-08-01"}
+  ],
+  "HomeTours": [
+    {"Key":"g4-ht-1","TouredAt":"today-6 11:00","PropertyListingID":"g4-pl-senior","WaterPressure":4,"HotWaterSeconds":25,"PhoneSignalBars":4,"NoiseLevel":2,"LightLevel":4,"ParkingEase":5,"FeltSafe":4,"NeighborText":"\"You will love it here. We all do.\"","OverallRating":3,"Notes":"Mom liked the garden and not the smiling."},
+    {"Key":"g4-ht-2","TouredAt":"today-5 21:30","PropertyListingID":"g4-pl-senior","PlacesConsideredID":"g4-co-1","TourType":"Neighborhood visit","TimeOfDay":"Night","NoiseLevel":3,"NoiseText":"Freight train at 9:10","FeltSafe":4},
+    {"Key":"g4-ht-3","TouredAt":"2019-04-20T10:00:00","PropertyListingID":"g4-pl-maple","WaterPressure":3,"OutletsText":"Two-prong upstairs","LightLevel":5,"DampOrPestText":"Musty corner in the basement","OverallRating":5},
+    {"Key":"g4-ht-4","TouredAt":"2019-04-14T19:00:00","PropertyListingID":"g4-pl-hill","TourType":"Open house","LightLevel":1,"OverallRating":2,"SmellText":"Roses, no roses"}
+  ],
+  "RentalApplications": [
+    {"Key":"g4-ra-mom","PropertyListingID":"g4-pl-senior","ApplicantPersonID":"p-agatha","CoSignerPersonID":"p-rowan","Status":"Preparing","DesiredMoveInDate":"today+4m","MonthlyIncome":2480,"AnswerDueDate":"today+4","Notes":"Pays 35 dollars to apply. Wait until she decides."},
+    {"Key":"g4-ra-elm","PropertyListingID":"g4-pl-elm","ApplicantPersonID":"p-rowan","Status":"Approved","SubmittedAt":"2013-08-05T12:00:00","FeePaid":30,"DesiredMoveInDate":"2013-09-01","LeaseID":"g1-le-elm1"}
+  ],
+  "HomeOffers": [
+    {"Key":"g4-ho-1","PropertyListingID":"g4-pl-hill","OfferPrice":171000,"OfferDate":"2019-04-15","Status":"Rejected","FinancingType":"Conventional","WhyEndedText":"Lost to cash"},
+    {"Key":"g4-ho-2","PropertyListingID":"g4-pl-maple","OfferPrice":185000,"OfferDate":"2019-04-22","Status":"Countered","FinancingType":"Conventional","OfferEndsAt":"2019-04-24T17:00:00","DownPayment":18900},
+    {"Key":"g4-ho-3","PropertyListingID":"g4-pl-maple","OfferPrice":189000,"OfferDate":"2019-04-24","Status":"Closed","CountersOfferID":"g4-ho-2","EarnestMoney":2000,"DownPayment":18900,"FinancingType":"Conventional","InspectionByDate":"2019-05-06","AppraisalByDate":"2019-05-20","AppraisedValue":191000,"FinancingByDate":"2019-05-31","SellerCredit":500,"IncludedText":"Fridge, curtains, one apple tree","ClosingDate":"2019-06-14","WireCheckedByPhone":true,"TitleOrganizationID":"g1-org-title","OtherSideName":"Carol Anne Freeling"}
+  ],
+  "HousingScenarios": [
+    {"Key":"g4-sc-condo","Name":"If Mom sells: buy a small condo, or rent?","ScenarioType":"Rent or buy","HomeSearchID":"g4-hs-mom","PropertyListingID":"g4-pl-senior","HomePrice":142000,"DownPayment":142000,"PropertyTaxPercent":1.9,"HoaMonthly":265,"HomeInsuranceYearly":420,"UtilitiesMonthly":110,"RentMonthly":1240,"RentersInsuranceMonthly":14,"MoveInCosts":1275,"YearsStaying":5,"Notes":"Cash, no loan. The third choice is our dining room."},
+    {"Key":"g4-sc-2019","Name":"What we could afford in 2019","ScenarioType":"What can I afford","HomeSearchID":"g4-hs-2019","IncomeMonthly":7100,"TakeHomeMonthly":5450,"DebtPaymentsMonthly":310,"SavingsAvailable":31000,"KeepInSavings":9000,"HomePrice":189000,"DownPayment":18900,"LoanRatePercent":3.875,"PropertyTaxPercent":1.8,"HomeInsuranceYearly":980,"MortgageInsuranceMonthly":71,"UtilitiesMonthly":260}
+  ],
+  "Tasks": [
+    {"Key":"g4-t-talk","Name":"Ask Mom what she wants, without a list in my hand","HomeID":"home-agatha","DueDate":"today+2","Status":"Not started","Priority":"High","ProjectID":"g4-proj-move","ModuleCode":"G04","IsPrivate":true},
+    {"Key":"g4-t-measure","Name":"Measure the blue chair and the hall door","ProjectID":"g4-proj-move","DueDate":"today-1","Status":"Not started","EstimateMinutes":15,"ModuleCode":"G04"},
+    {"Key":"g1-t-pick","Name":"Pick a bathroom contractor","ProjectID":"g1-proj-bath","DueDate":"today+3","Priority":"High","EntityType":"ServiceQuotes","EntityKey":"g1-sq-usher","ModuleCode":"G01"},
+    {"Key":"g1-t-9v","Name":"Buy 9 volt batteries","DueDate":"today","EntityType":"InventoryItems","EntityKey":"g3-inv-9v","HomeID":"home-maple","ModuleCode":"G03"},
+    {"Key":"g4-t-boxes","Name":"Get free boxes from the library","ProjectID":"g4-proj-move","Status":"Completed","DueDate":"today-7","CompletedAt":"today-8 17:30"}
+  ],
+  "CalendarEvents": [
+    {"Key":"g1-ce-usher","CalendarID":"cal-family","Title":"Usher Remodeling, final questions","StartAt":"today+2 16:00","EventKind":"Service visit","EntityType":"ServiceQuotes","EntityKey":"g1-sq-usher","LocationText":"Home"},
+    {"Key":"g4-ce-tour","CalendarID":"cal-family","Title":"Tour Harmony Court with Mom","StartAt":"today-6 11:00","EventKind":"Appointment","EntityType":"PropertyListings","EntityKey":"g4-pl-senior","DidHappen":"Yes"},
+    {"Key":"g6-ce-road","CalendarID":"cal-family","Title":"Elliott's road test, first try","StartAt":"today+172 10:00","EventKind":"Appointment","Status":"Tentative","EstablishmentID":"g6-est-exam","ForPersonID":"p-elliott","EntityType":"LearnerDriverPlans","EntityKey":"g6-lp-elliott"}
+  ],
+  "Interactions": [
+    {"Key":"g1-in-gas","OrganizationID":"g1-org-gas","InteractionType":"Call","InteractionDate":"today-33","Topic":"Estimated bill was far too high","RepresentativeName":"Percy","ReferenceNumber":"K-0273","PromisedText":"A corrected bill within a week","PromisedByDate":"today-26","Outcome":"Resolved","EntityType":"UtilityBills","EntityKey":"g1-ub-g2"},
+    {"Key":"g4-in-harmony","InteractionType":"Call","ContactPersonID":"p-agatha","InteractionDate":"today-5","Topic":"How she felt about Harmony Court","Outcome":"Waiting on them","FollowUpDate":"today+2","Notes":"\"Too pleasant.\""}
+  ],
+  "Notes": [
+    {"Key":"g4-no-q1","EntityType":"PropertyListings","EntityKey":"g4-pl-senior","NoteKind":"Question","Name":"Can they add a rail at the front step?","Content":"Can they add a rail at the front step before move-in?","AnswerText":"A rail yes, a ramp no. Not in writing yet.","AnsweredAt":"today-6 11:30"},
+    {"Key":"g4-no-q2","EntityType":"PropertyListings","EntityKey":"g4-pl-senior","NoteKind":"Question","Name":"What happens if she misses a payment?","Content":"What happens if she misses a payment?"}
+  ],
+  "KeepsakeWishes": [
+    {"Key":"g3-kw-desk","PersonID":"p-agatha","BelongingID":"g3-b-desk","ToPersonID":"p-elliott","BackupPersonID":"g2-p-frida","Told":"Told them","GiveWhen":"After I'm gone","Story":"He is the only one who found the buzzer on his own."}
+  ],
+  "AnimalBreeds": [
+    {"Key":"g5-br-schn","WikidataID":"Q38999","Species":"Dog","Name":"Miniature Schnauzer"},
+    {"Key":"g5-br-beagle","WikidataID":"Q21102","Species":"Dog","Name":"Beagle"},
+    {"Key":"g5-br-dsh","WikidataID":"Q12648","Species":"Cat","Name":"Domestic short-haired cat"}
+  ],
+  "PetOwners": [
+    {"Key":"g5-po-1","PetID":"pet-jonesy","PersonID":"p-rowan","Role":"Owner","CanApproveVetCare":true},
+    {"Key":"g5-po-2","PetID":"pet-jonesy","PersonID":"p-morgan","Role":"Owner","CanApproveVetCare":true},
+    {"Key":"g5-po-3","PetID":"pet-jonesy","PersonID":"p-newt","Role":"Helper","CanApproveVetCare":false,"Notes":"Litter on odd days"},
+    {"Key":"g5-po-4","PetID":"pet-k9","PersonID":"p-morgan","Role":"Owner","CanApproveVetCare":true},
+    {"Key":"g5-po-5","PetID":"pet-k9","PersonID":"p-rowan","Role":"Owner","CanApproveVetCare":true},
+    {"Key":"g5-po-6","PetID":"pet-k9","PersonID":"p-elliott","Role":"Helper","CanApproveVetCare":false,"Notes":"Morning walk"},
+    {"Key":"g5-po-7","PetID":"pet-k9","PersonID":"p-sam","Role":"Emergency contact","CanApproveVetCare":true,"Notes":"Up to 500 dollars without reaching us"},
+    {"Key":"g5-po-8","PetID":"pet-jonesy","PersonID":"p-ripley","Role":"Emergency contact","CanApproveVetCare":true,"Notes":"He likes her best and does not hide it"}
+  ],
+  "Pets": [
+    {"Key":"g5-pet-spot","Name":"Spot","Species":"Cat","Breed":"Gray tabby","Sex":"Female","Status":"Rehomed","AcquiredDate":"2023-02-11","LeftDate":"2023-04-02","WentToPersonID":"p-bemis","SpeciesText":"Foster kitten","Birthdate":"2022-12","IsBirthdateGuess":true,"Notes":"Fostered for seven weeks. She reads over his shoulder now."},
+    {"Key":"g5-pet-gecko","Name":"Gizmo","Species":"Reptile","SpeciesText":"Leopard gecko","Sex":"Unknown","Status":"Fostering","PetHabitatID":"g5-ha-gecko","HomeID":"home-maple","LivesWhere":"Tank or cage","DietText":"Six crickets every other day. Never after midnight, the class insists.","Notes":"Newt's class pet, here for winter break"}
+  ],
+  "PetFoods": [
+    {"Key":"g5-pf-k9","Name":"Arrakis Slow Roasted, adult dog","FoodType":"Dry","PetID":"pet-k9","BrandID":"g5-brand-arrakis","ProductID":"g5-prod-kibble","PortionAmount":1.25,"PortionUnit":"cups","PortionsPerDay":2,"CaloriesPerPortion":440,"PackageAmount":30,"PackageUnit":"pounds","PortionsPerPackage":98,"OpenedDate":"today-43","RunsOutDate":"today+6","BestByDate":"today+5m","LotNumber":"AR-0426-B","LastPrice":58.99,"StoreEstablishmentID":"est-grocer","HowTheyLikeIt":"Loves it"},
+    {"Key":"g5-pf-jonesy","Name":"LV-426 Indoor Cat","FoodType":"Dry","PetID":"pet-jonesy","BrandID":"g5-brand-lv426","ProductID":"g5-prod-cat","PortionAmount":0.25,"PortionUnit":"cups","PortionsPerDay":2,"CaloriesPerPortion":95,"PackageAmount":12,"PackageUnit":"pounds","PortionsPerPackage":190,"OpenedDate":"today-27","RunsOutDate":"today+68","LastPrice":34.5,"LotNumber":"LV-1122","HowTheyLikeIt":"Likes it"},
+    {"Key":"g5-pf-senior","Name":"Herriot Senior Dental Bites","FoodType":"Wet","PetID":"pet-jonesy","PortionAmount":1,"PortionUnit":"cans","PortionsPerDay":1,"PackageAmount":24,"PackageUnit":"cans","LastPrice":41,"SwitchFromPetFoodID":"g5-pf-jonesy","SwitchStartDate":"today+2","SwitchDays":10,"IsVetAdvised":true,"IsCurrent":false,"Notes":"Start small. Sore teeth."},
+    {"Key":"g5-pf-treat","Name":"Peanut butter biscuits","FoodType":"Treat","PetID":"pet-k9","PortionAmount":1,"PortionUnit":"pieces","PortionsPerDay":2,"PackageAmount":60,"PackageUnit":"pieces","LastPrice":8.49,"HowTheyLikeIt":"Loves it"},
+    {"Key":"g5-pf-share","Name":"K-9's biscuits, one for Jonesy too","FoodType":"Treat","PetID":"pet-jonesy","SharesBagWithPetFoodID":"g5-pf-treat","PortionAmount":0.5,"PortionUnit":"pieces","PortionsPerDay":1,"HowTheyLikeIt":"Picky","Notes":"He does not want it. He wants K-9 not to have it."},
+    {"Key":"g5-pf-old","Name":"Hedorah Ocean Mix","FoodType":"Wet","PetID":"pet-jonesy","IsCurrent":false,"HowTheyLikeIt":"Made them sick","Notes":"Twice. Never again."},
+    {"Key":"g5-pf-cricket","Name":"Crickets","FoodType":"Live","PetHabitatID":"g5-ha-gecko","PortionAmount":6,"PortionUnit":"pieces","PortionsPerDay":0.5,"PackageAmount":50,"PackageUnit":"pieces","LastPrice":6.99}
+  ],
+  "PetCareSchedules": [
+    {"Key":"g5-ps-k9feed","CareType":"Feed","EveryDays":1,"PetID":"pet-k9","TimesPerDay":2,"TimesText":"7:00 and 18:00","AmountText":"1 1/4 cups","PetFoodID":"g5-pf-k9","LastDoneAt":"today-1 18:05","NextDueDate":"today"},
+    {"Key":"g5-ps-catfeed","CareType":"Feed","EveryDays":1,"PetID":"pet-jonesy","TimesPerDay":2,"TimesText":"6:30 and 17:30","AmountText":"1/4 cup","PetFoodID":"g5-pf-jonesy","LastDoneAt":"today-1 17:30","NextDueDate":"today","Instructions":"He will say he has not been fed. He is lying."},
+    {"Key":"g5-ps-walk","CareType":"Walk","EveryDays":1,"PetID":"pet-k9","TimesPerDay":3,"AssignedPersonID":"p-elliott","LastDoneAt":"today-1 20:30","NextDueDate":"today"},
+    {"Key":"g5-ps-flea","CareType":"Flea and tick","EveryDays":30,"PetID":"pet-k9","LastDoneAt":"today-32 09:00","NextDueDate":"today-2","AmountText":"1 chew"},
+    {"Key":"g5-ps-heart","CareType":"Heartworm","EveryDays":30,"PetID":"pet-k9","LastDoneAt":"today-20 09:00","NextDueDate":"today+10"},
+    {"Key":"g5-ps-nails","CareType":"Nails","EveryDays":21,"PetID":"pet-jonesy","LastDoneAt":"today-16 15:00","NextDueDate":"today+5","ShowToSitters":false,"Instructions":"Two people and a towel"},
+    {"Key":"g5-ps-ears","CareType":"Ears","EveryDays":1,"PetID":"pet-k9","Name":"Ear drops, both sides","TimesPerDay":2,"LastDoneAt":"today-1 18:15","NextDueDate":"today","EndDate":"today+4","AmountText":"4 drops each"},
+    {"Key":"g5-ps-gecko","CareType":"Feed","EveryDays":2,"PetHabitatID":"g5-ha-gecko","PetFoodID":"g5-pf-cricket","LastDoneAt":"today-1 19:00","NextDueDate":"today+1"}
+  ],
+  "PetCareLogs": [
+    {"Key":"g5-pl-1","PetCareScheduleID":"g5-ps-k9feed","CareType":"Feed","DoneAt":"today-1 07:02","DoneByPersonID":"p-elliott","PetID":"pet-k9"},
+    {"Key":"g5-pl-2","PetCareScheduleID":"g5-ps-k9feed","CareType":"Feed","DoneAt":"today-1 18:05","DoneByPersonID":"p-morgan","PetID":"pet-k9"},
+    {"Key":"g5-pl-3","PetCareScheduleID":"g5-ps-catfeed","CareType":"Feed","DoneAt":"today-1 06:31","DoneByPersonID":"p-rowan","PetID":"pet-jonesy"},
+    {"Key":"g5-pl-4","PetCareScheduleID":"g5-ps-catfeed","CareType":"Feed","DoneAt":"today-1 07:40","DoneByPersonID":"p-morgan","PetID":"pet-jonesy","Notes":"Second breakfast. He tricked the night shift."},
+    {"Key":"g5-pl-5","PetCareScheduleID":"g5-ps-walk","CareType":"Walk","DoneAt":"today-1 20:30","DoneByPersonID":"p-elliott","PetID":"pet-k9","Minutes":25,"Miles":1.1},
+    {"Key":"g5-pl-6","PetCareScheduleID":"g5-ps-catfeed","CareType":"Feed","DoneAt":"today-4 17:30","DoneByPersonID":"p-newt","PetID":"pet-jonesy","Status":"Refused","Notes":"Sniffed, left"},
+    {"Key":"g5-pl-7","PetCareScheduleID":"g5-ps-gecko","CareType":"Feed","DoneAt":"today-1 19:00","DoneByPersonID":"p-newt","PetHabitatID":"g5-ha-gecko","AmountText":"6 crickets, one escaped"}
+  ],
+  "PetBehaviorLogs": [
+    {"Key":"g5-be-1","PetID":"pet-jonesy","Behavior":"Hiding","HappenedAt":"today-9 21:15","BeforeText":"The radiator hissed","DuringText":"Behind the dryer, eyes wide","AfterText":"Came out for dinner","MinutesLong":95,"Strength":4,"WhatHelped":"Leaving him be"},
+    {"Key":"g5-be-2","PetID":"pet-jonesy","Behavior":"Hiding","HappenedAt":"today-30 19:40","BeforeText":"Movie with a hissing noise","MinutesLong":60,"Strength":3},
+    {"Key":"g5-be-3","PetID":"pet-k9","Behavior":"Barking","HappenedAt":"today-3 00:10","BeforeText":"Nobody there","DuringText":"At the garage door","AfterText":"Christine's dome light was on","MinutesLong":8,"Strength":5,"PlaceText":"Side door"},
+    {"Key":"g5-be-4","PetID":"pet-k9","Behavior":"Barking","HappenedAt":"today-17 00:05","BeforeText":"Nobody there, again","MinutesLong":5,"Strength":4,"PlaceText":"Side door"},
+    {"Key":"g5-be-5","PetID":"pet-jonesy","Behavior":"Fighting","HappenedAt":"today-50 08:00","WithPetID":"pet-k9","BeforeText":"One biscuit, two animals","MinutesLong":1,"Strength":2}
+  ],
+  "PetWellbeingChecks": [
+    {"Key":"g5-we-1","PetID":"pet-jonesy","CheckDate":"today-1","DayWas":"Good","Moving":9,"Appetite":7,"Drinking":8,"Comfort":8,"Cleanliness":9,"Happiness":8},
+    {"Key":"g5-we-2","PetID":"pet-jonesy","CheckDate":"today-4","DayWas":"Bad","Moving":7,"Appetite":2,"Drinking":6,"Comfort":4,"Cleanliness":7,"Happiness":3,"Notes":"Drooling. Teeth again?"},
+    {"Key":"g5-we-3","PetID":"pet-jonesy","CheckDate":"today-11","DayWas":"Mixed","Moving":8,"Appetite":5,"Drinking":7,"Comfort":6,"Cleanliness":8,"Happiness":6}
+  ],
+  "PetHabitats": [
+    {"Key":"g5-ha-gecko","Name":"Gizmo's tank","HabitatType":"Terrarium","HomeID":"home-maple","RoomID":"room-office","BelongingID":"g5-b-gecko","SizeText":"20 gallons","SetUpDate":"today-5","LowTemperatureF":75,"HighTemperatureF":80,"BaskingTemperatureF":90,"LowHumidityPercent":30,"HighHumidityPercent":40,"LightHours":12,"SubstrateText":"Paper towel, says the teacher","Notes":"Goes back when school starts"},
+    {"Key":"g5-ha-coop","Name":"Sam's hen house","HabitatType":"Coop","OwnerPersonID":"p-sam","SizeText":"4 x 8 feet","SetUpDate":"2020-05","Notes":"We let them out and collect eggs when Sam travels. Half the eggs are ours."},
+    {"Key":"g5-ha-hive","Name":"Sam's hive by the apple tree","HabitatType":"Hive","OwnerPersonID":"p-sam","SetUpDate":"2024-04"}
+  ],
+  "PetHabitatReadings": [
+    {"Key":"g5-hr-1","PetHabitatID":"g5-ha-gecko","ReadAt":"today-1 19:00","TemperatureF":77,"BaskingTemperatureF":89,"NightTemperatureF":68,"HumidityPercent":34},
+    {"Key":"g5-hr-2","PetHabitatID":"g5-ha-gecko","ReadAt":"today-2 07:15","TemperatureF":71,"BaskingTemperatureF":82,"HumidityPercent":31,"ActionText":"Lamp was unplugged for the lights. Plugged it back in."}
+  ],
+  "FlockLogs": [
+    {"Key":"g5-fl-1","PetHabitatID":"g5-ha-coop","LogDate":"today-27","LogType":"Eggs","EggCount":4},
+    {"Key":"g5-fl-2","PetHabitatID":"g5-ha-coop","LogDate":"today-26","LogType":"Eggs","EggCount":3,"EggsBroken":1},
+    {"Key":"g5-fl-3","PetHabitatID":"g5-ha-coop","LogDate":"today-25","LogType":"Eggs","EggCount":5,"Notes":"One was enormous"},
+    {"Key":"g5-fl-4","PetHabitatID":"g5-ha-coop","LogDate":"today-26","LogType":"Feed bought","AmountNumber":50,"AmountUnit":"pounds","Cost":19.99},
+    {"Key":"g5-fl-5","PetHabitatID":"g5-ha-coop","LogDate":"today-6m","LogType":"Loss","CountChange":-1,"CauseText":"Raccoon"}
+  ],
+  "HiveInspections": [
+    {"Key":"g5-hi-1","PetHabitatID":"g5-ha-hive","InspectedAt":"today-100 14:00","QueenSeen":"Eggs seen","BroodPattern":"Solid","FramesOfBees":8,"FramesOfBrood":4,"FramesOfHoney":6,"MitesPer100Bees":2,"Temperament":"Calm","HoneyHarvestedPounds":22,"NextInspectionDate":"today+3m","WeatherText":"72 °F, sunny"},
+    {"Key":"g5-hi-2","PetHabitatID":"g5-ha-hive","InspectedAt":"today-160 11:00","QueenSeen":"Neither","BroodPattern":"Spotty","FramesOfBees":6,"MitesPer100Bees":4,"TreatmentText":"Sam treated for mites the next day","Temperament":"Nervous"}
+  ],
+  "PetTrainingSkills": [
+    {"Key":"g5-sk-stay","PetID":"pet-k9","SkillName":"Stay at an open door","Status":"Learning","CueWord":"Wait","HandSignal":"Flat palm","RewardText":"Half a biscuit","TrainerServiceID":"g5-ls-trainer","SortOrder":1,"Notes":"Everybody says Wait, not Stay. Rowan keeps saying Stay."},
+    {"Key":"g5-sk-place","PetID":"pet-k9","SkillName":"Go to your bed","Status":"Works at home","CueWord":"Place","HandSignal":"Point","SortOrder":2},
+    {"Key":"g5-sk-carrier","PetID":"pet-jonesy","SkillName":"Walk into the carrier","Status":"Want to teach","RewardText":"Tuna"}
+  ],
+  "PetTrainingSessions": [
+    {"Key":"g5-ts-1","PetTrainingSkillID":"g5-sk-stay","DoneAt":"today-10 16:00","Minutes":8,"Tries":10,"Successes":4,"PlaceText":"Side door","ByPersonID":"p-elliott","NextTimeText":"Shorter waits"},
+    {"Key":"g5-ts-2","PetTrainingSkillID":"g5-sk-stay","DoneAt":"today-6 16:10","Minutes":6,"Tries":10,"Successes":6,"PlaceText":"Side door","ByPersonID":"p-elliott"},
+    {"Key":"g5-ts-3","PetTrainingSkillID":"g5-sk-stay","DoneAt":"today-2 16:05","Minutes":6,"Tries":10,"Successes":8,"WhatWorked":"Rowan stood outside with the leash","ByPersonID":"p-rowan","NextTimeText":"Try the front door"}
+  ],
+  "PetServiceVisits": [
+    {"Key":"g5-vi-1","PetID":"pet-k9","ServiceType":"Grooming","StartAt":"today-33 09:00","Status":"Done","LocalServiceID":"g5-ls-groom","EstablishmentID":"g5-est-groom","Cost":62,"Tip":12,"PetLikedIt":"Fine","NextVisitDate":"today+9"},
+    {"Key":"g5-vi-2","PetID":"pet-jonesy","ServiceType":"Grooming","StartAt":"today-33 09:00","Status":"Canceled","LocalServiceID":"g5-ls-groom","EstablishmentID":"g5-est-groom","Notes":"Could not be found. He was in the dryer drum, safe."},
+    {"Key":"g5-vi-3","PetID":"pet-k9","ServiceType":"Training","StartAt":"today+4 17:30","Status":"Booked","LocalServiceID":"g5-ls-trainer","Cost":45},
+    {"Key":"g5-vi-4","PetID":"pet-k9","ServiceType":"Boarding","StartAt":"today-420 08:00","Status":"Done","EstablishmentID":"g5-est-board","EndAt":"today-417 17:00","Cost":138,"PetLikedIt":"Nervous"}
+  ],
+  "PetAdoptions": [
+    {"Key":"g5-ad-k9","AnimalName":"K-9","Species":"Dog","BreedText":"Schnauzer mix","AgeText":"11 weeks","Sex":"Male","SizeText":"Medium","OrganizationID":"g5-org-rescue","FoundDate":"2021-04-24","MeetAt":"2021-04-28T17:00:00","Fee":225,"Status":"Adopted","PetID":"pet-k9","IsEveryoneOkay":true,"HoursAlonePerDay":3},
+    {"Key":"g5-ad-church","AnimalName":"Churchill","Species":"Cat","BreedText":"Gray shorthair","AgeText":"Hard to say","OrganizationID":"g5-org-rescue","FoundDate":"today-5m","Fee":90,"Status":"Not this one","HealthText":"The card said \"came back\"","Notes":"No. Absolutely not."}
+  ],
+  "PhotoTimelines": [
+    {"Key":"g5-pt-k9","EntityType":"Pets","EntityKey":"pet-k9","Name":"K-9 on the porch step","PoseText":"Second step, blue ball, camera at his height","NextPhotoDate":"today+52"},
+    {"Key":"g2-pt-school","EntityType":"People","EntityKey":"p-newt","Name":"First day of school, by the apple tree","NextPhotoDate":"today+8m"},
+    {"Key":"g1-pt-house","EntityType":"Homes","EntityKey":"home-maple","Name":"The house each season, from across the street","RepeatEvery":"Season","NextPhotoDate":"today-2"}
+  ],
+  "Vaccinations": [
+    {"Key":"g5-va-1","PetID":"pet-k9","VaccineName":"Rabies","DateGiven":"today-13m","NextDueDate":"today+23m","Status":"Given","EstablishmentID":"est-vet","ProofExpiresDate":"today+23m"},
+    {"Key":"g5-va-2","PetID":"pet-k9","VaccineName":"Distemper and parvo","DateGiven":"today-11m","NextDueDate":"today+1m","Status":"Given","EstablishmentID":"est-vet"},
+    {"Key":"g5-va-3","PetID":"pet-jonesy","VaccineName":"Rabies","DateGiven":"today-35m","NextDueDate":"today+11","Status":"Given","EstablishmentID":"est-vet"}
+  ],
+  "HealthMeasurements": [
+    {"Key":"g5-hm-1","PetID":"pet-k9","MeasurementType":"Weight","Value":34.2,"Unit":"lb","MeasuredAt":"today-11m"},
+    {"Key":"g5-hm-2","PetID":"pet-k9","MeasurementType":"Weight","Value":36.8,"Unit":"lb","MeasuredAt":"today-33"},
+    {"Key":"g5-hm-3","PetID":"pet-jonesy","MeasurementType":"Weight","Value":12.9,"Unit":"lb","MeasuredAt":"today-1y"},
+    {"Key":"g5-hm-4","PetID":"pet-jonesy","MeasurementType":"Weight","Value":11.6,"Unit":"lb","MeasuredAt":"today-15"}
+  ],
+  "VehicleMakes": [
+    {"Key":"g6-mk-subaru","Name":"Subaru","OrganizationID":"g6-org-subaru"},
+    {"Key":"g6-mk-plymouth","Name":"Plymouth","OrganizationID":"g6-org-plymouth"}
+  ],
+  "VehicleModels": [
+    {"Key":"g6-md-outback","VehicleMakeID":"g6-mk-subaru","Name":"Outback","VehicleType":"MPV"},
+    {"Key":"g6-md-fury","VehicleMakeID":"g6-mk-plymouth","Name":"Fury","VehicleType":"Car"}
+  ],
+  "Vehicles": [
+    {"Key":"g6-v-bike","Nickname":"Rowan's bike","MakeModelText":"Willoughby City Cruiser","VehicleType":"Bicycle","FuelType":"Pedal only","Color":"Green","PurchaseDate":"2022-05-14","PurchasePrice":540,"SerialNumber":"WCC-2205-118","LockText":"U-lock. Spare key on the kitchen hook.","IsRegisteredForTheft":true,"HomeID":"home-maple","PlateType":"None"},
+    {"Key":"g6-v-old","Nickname":"The Falcon","ModelYear":2004,"MakeModelText":"Ford Focus wagon","VehicleType":"Car","FuelType":"Gasoline","Status":"Sold","EndedDate":"2020-08-20","PurchaseDate":"2011-03","PurchaseMileage":84000,"PurchasePrice":4600,"OdometerNote":"Broken","MilesToAdd":0,"Notes":"Fastest hunk of junk in Lake County. The dash stopped counting at 141,006."}
+  ],
+  "VehicleDrivers": [
+    {"Key":"g6-dr-1","VehicleID":"car-ecto","PersonID":"p-rowan","IsPrimary":true,"IsOnTitle":true,"IsOnInsurance":true},
+    {"Key":"g6-dr-2","VehicleID":"car-ecto","PersonID":"p-morgan","IsOnTitle":true,"IsOnInsurance":true},
+    {"Key":"g6-dr-3","VehicleID":"car-ecto","PersonID":"p-elliott","IsOnInsurance":false,"HasKey":false},
+    {"Key":"g6-dr-4","VehicleID":"car-christine","PersonID":"p-morgan","IsPrimary":true,"IsOnTitle":true,"IsOnInsurance":true}
+  ],
+  "FuelLogs": [
+    {"Key":"g6-fu-1","VehicleID":"car-ecto","FilledAt":"today-3 17:10","Odometer":72690,"Gallons":11.92,"PricePerUnit":3.09,"TotalCost":36.83,"FuelGrade":"Regular","EstablishmentID":"g6-est-fuel","IsFullTank":true},
+    {"Key":"g6-fu-2","VehicleID":"car-ecto","FilledAt":"today-14 08:05","Odometer":72381,"Gallons":12.31,"PricePerUnit":3.05,"TotalCost":37.55,"FuelGrade":"Regular","EstablishmentID":"g6-est-fuel","IsFullTank":true},
+    {"Key":"g6-fu-3","VehicleID":"car-ecto","FilledAt":"today-24 18:20","Odometer":72056,"Gallons":5,"PricePerUnit":3.15,"TotalCost":15.75,"FuelGrade":"Regular","EstablishmentID":"g6-est-fuel","IsFullTank":false,"Notes":"Five gallons to get home"},
+    {"Key":"g6-fu-4","VehicleID":"car-ecto","FilledAt":"today-30 07:55","Odometer":71905,"Gallons":11.4,"PricePerUnit":3.19,"TotalCost":36.37,"FuelGrade":"Regular","EstablishmentID":"g6-est-fuel","IsFullTank":true},
+    {"Key":"g6-fu-5","VehicleID":"car-ecto","FilledAt":"today-41 12:00","Odometer":71590,"Gallons":12.02,"PricePerUnit":3.22,"TotalCost":38.7,"FuelGrade":"Regular","EstablishmentID":"g6-est-fuel","IsFullTank":true,"MissedOneBefore":true},
+    {"Key":"g6-fu-6","VehicleID":"car-ecto","FilledAt":"today-129 15:00","Odometer":68840,"Gallons":13.1,"PricePerUnit":3.45,"TotalCost":45.2,"FuelGrade":"Regular","EstablishmentID":"g6-est-fuel","IsFullTank":true,"PlaceText":"Rest stop on the turnpike"},
+    {"Key":"g6-fu-7","VehicleID":"car-christine","FilledAt":"today-95 10:00","Odometer":43198,"Gallons":9.4,"PricePerUnit":3.89,"TotalCost":36.57,"FuelGrade":"Premium","EstablishmentID":"g6-est-fuel","IsFullTank":true,"Notes":"Morgan swears it was already half full."}
+  ],
+  "OdometerReadings": [
+    {"Key":"g6-od-1","VehicleID":"car-ecto","ReadingDate":"2020-08-08","Odometer":18200,"Source":"You"},
+    {"Key":"g6-od-2","VehicleID":"car-ecto","ReadingDate":"today-14m","Odometer":59900,"Source":"Service"},
+    {"Key":"g6-od-3","VehicleID":"car-ecto","ReadingDate":"today-7m","Odometer":66890,"Source":"Service"},
+    {"Key":"g6-od-4","VehicleID":"car-ecto","ReadingDate":"today-46","Odometer":71480,"Source":"Service"},
+    {"Key":"g6-od-5","VehicleID":"car-ecto","ReadingDate":"today-3","Odometer":72690,"Source":"Fuel log"},
+    {"Key":"g6-od-6","VehicleID":"car-christine","ReadingDate":"today-13m","Odometer":43211,"Source":"Service"},
+    {"Key":"g6-od-7","VehicleID":"car-christine","ReadingDate":"today-12","Odometer":43198,"Source":"You"},
+    {"Key":"g6-od-8","VehicleID":"g6-v-bike","ReadingDate":"today-4","Odometer":1312,"Source":"You"}
+  ],
+  "ShopVisits": [
+    {"Key":"g6-sv-oil","VehicleID":"car-ecto","LocalServiceID":"g6-ls-garage","EstablishmentID":"est-garage","DroppedOffAt":"today-46 08:00","PickedUpAt":"today-46 16:45","Odometer":71480,"ConcernsText":"Squeal from the front when braking slowly. Worse in rain.","ApprovedText":"Oil change, front pads and rotors. Call before anything else.","ApprovedLimit":520,"KeepOldParts":true,"EstimateTotal":499,"FinalTotal":522.7,"DifferenceText":"Shop fee they forgot to list. Asked, they left it, we noted it.","AdvisorName":"Marty","Status":"Done"},
+    {"Key":"g6-sv-tires","VehicleID":"car-ecto","LocalServiceID":"g6-ls-tires","EstablishmentID":"g6-est-tires","DroppedOffAt":"today+3 09:00","ConcernsText":"Tire light on since the cold night. Rear right looks low.","ApprovedLimit":60,"Status":"Planned"}
+  ],
+  "VehicleRegistrations": [
+    {"Key":"g6-vr-1","VehicleID":"car-ecto","RegistrationType":"Registration","StateKey":"state:US-OH","IssueDate":"today-344","ExpirationDate":"today+21","Cost":64.5,"IssuerOrganizationID":"g6-org-bmv","RenewURL":"https://www.bmv.ohio.gov","Status":"Current","PapersKeptText":"Glove box"},
+    {"Key":"g6-vr-0","VehicleID":"car-ecto","RegistrationType":"Registration","StateKey":"state:US-OH","IssueDate":"today-709","ExpirationDate":"today-344","Cost":62,"IssuerOrganizationID":"g6-org-bmv","Status":"Expired"},
+    {"Key":"g6-vr-2","VehicleID":"car-ecto","RegistrationType":"Emissions","StateKey":"state:US-OH","IssueDate":"today-1y","ExpirationDate":"today+16","Cost":0,"ResultText":"Passed","EstablishmentID":"g6-est-echeck","Status":"Renewing"},
+    {"Key":"g6-vr-3","VehicleID":"car-ecto","RegistrationType":"Title","StateKey":"state:US-OH","TitleStatus":"Lender holds it","LenderOrganizationID":"org-bedford"},
+    {"Key":"g6-vr-4","VehicleID":"car-christine","RegistrationType":"Registration","StateKey":"state:US-OH","IssueDate":"2021-05-03","IssuerOrganizationID":"g6-org-bmv","Status":"Current","PapersKeptText":"Desk drawer, not in the car"},
+    {"Key":"g6-vr-5","VehicleID":"car-christine","RegistrationType":"Title","StateKey":"state:US-OH","TitleStatus":"Clean","PapersKeptText":"Safe","DocumentLastFour":"1958"}
+  ],
+  "VehicleTrips": [
+    {"Key":"g6-vt-1","VehicleID":"car-ecto","TripDate":"today-20","Purpose":"Medical","Miles":11.4,"PersonID":"p-rowan","ToText":"Sickbay Family Medicine, with Mom","IsRoundTrip":true},
+    {"Key":"g6-vt-2","VehicleID":"car-ecto","TripDate":"today-15","Purpose":"Business","Miles":38,"PersonID":"p-rowan","OrganizationID":"org-serling","ToText":"Library conference, Cleveland","IsRoundTrip":true,"ParkingAndTolls":14,"IsReimbursed":true,"ReimbursedAmount":40.6},
+    {"Key":"g6-vt-3","VehicleID":"car-ecto","TripDate":"today-9","Purpose":"Charity","Miles":17.2,"PersonID":"p-rowan","OrganizationID":"org-pequod","FromText":"Home","ToText":"Bank and print shop for the Friends","StartOdometer":72200,"EndOdometer":72217},
+    {"Key":"g6-vt-4","VehicleID":"car-ecto","TripDate":"today-1","Purpose":"Business","Miles":9,"PersonID":"p-rowan","OrganizationID":"org-serling","ToText":"Returned books to the Mentor branch"}
+  ],
+  "TireSets": [
+    {"Key":"g6-ti-1","VehicleID":"car-ecto","BrandID":"g6-brand-fury","ProductID":"g6-prod-tire","TireName":"All Weather","SizeText":"225/65R17","TireCount":3,"DateCode":"1122","MadeDate":"2022-03","ReplaceByDate":"2032-03","InstalledDate":"2022-07-09","InstalledOdometer":34100,"WarrantyMiles":60000,"FrontPressurePSI":35,"RearPressurePSI":33,"SeasonPressureText":"Check when it drops below freezing","Cost":712,"InstalledByServiceID":"g6-ls-tires","Notes":"One was lost to a nail"},
+    {"Key":"g6-ti-2","VehicleID":"car-ecto","BrandID":"g6-brand-fury","ProductID":"g6-prod-tire","TireName":"All Weather","SizeText":"225/65R17","TireCount":1,"Position":"Rear right","DateCode":"0525","MadeDate":"2025-01","ReplaceByDate":"2035-01","InstalledDate":"today-7m","InstalledOdometer":66890,"WarrantyMiles":60000,"RearPressurePSI":33,"Cost":189},
+    {"Key":"g6-ti-3","VehicleID":"car-christine","Season":"All season","TireName":"White sidewall","DateCode":"4014","MadeDate":"2014-10","ReplaceByDate":"2024-10","Cost":880,"Notes":"Look new. Are not. Too old to drive far on."}
+  ],
+  "TireChecks": [
+    {"Key":"g6-tc-1","TireSetID":"g6-ti-1","Position":"Front left","TreadThirtySeconds":5,"PressurePSI":34,"CheckedDate":"today-46","Odometer":71480,"WasRotated":true,"WearText":"Even"},
+    {"Key":"g6-tc-2","TireSetID":"g6-ti-1","Position":"Front right","TreadThirtySeconds":5,"PressurePSI":34,"CheckedDate":"today-46","Odometer":71480,"WasRotated":true,"WearText":"Edges"},
+    {"Key":"g6-tc-3","TireSetID":"g6-ti-1","Position":"Rear left","TreadThirtySeconds":5.5,"PressurePSI":33,"CheckedDate":"today-46","Odometer":71480,"WearText":"Even"},
+    {"Key":"g6-tc-4","TireSetID":"g6-ti-2","Position":"Rear right","TreadThirtySeconds":9,"PressurePSI":26,"CheckedDate":"today-4","WasFilled":true,"WearText":"Even","Notes":"Filled to 33. If it is low again on Sunday, it is a leak."}
+  ],
+  "VehicleCandidates": [
+    {"Key":"g6-ca-1","ModelYear":2019,"MakeModelText":"Subaru Outback","AskingPrice":24500,"VehicleModelID":"g6-md-outback","Miles":18140,"SellerType":"Dealer","SellerOrganizationID":"g6-org-dealer","FoundDate":"2020-07-28","OfferPrice":23000,"OutTheDoorPrice":25610,"TitleStatus":"Clean","IsNameOnTitle":true,"SeenAt":"2020-08-01T11:00:00","MyRating":4,"Status":"Bought","VehicleID":"car-ecto","TestDriveText":"Quiet. A ghost would be louder."},
+    {"Key":"g6-ca-2","ModelYear":2015,"MakeModelText":"Honda Fit","AskingPrice":7900,"Miles":88000,"SellerType":"Private","SellerName":"A man called Norman","FoundDate":"today-25","TitleStatus":"Unknown","IsNameOnTitle":false,"WarningText":"Said the title is in his mother's name and we cannot meet her","Status":"Ruled out","RuledOutWhy":"The mother thing"},
+    {"Key":"g6-ca-3","ModelYear":2017,"MakeModelText":"Mazda3","AskingPrice":10900,"Miles":61200,"SellerType":"Dealer","SellerOrganizationID":"g6-org-dealer","FoundDate":"today-8","SeenAt":"today+9 10:00","TitleStatus":"Clean","Status":"Contacted","Notes":"For Elliott to share, if he passes and saves half"}
+  ],
+  "VehicleStorageSeasons": [
+    {"Key":"g6-ss-1","VehicleID":"car-christine","PutAwayDate":"today-45","WakeUpDate":"today+4m","WhereText":"Our garage, left side, door locked","SeasonCost":0,"IsBatteryOnCharger":true,"HasFuelStabilizer":true,"InsuranceChangedText":"Storage coverage since the first of the month. Change it back before the first drive.","Odometer":43198},
+    {"Key":"g6-ss-0","VehicleID":"car-christine","PutAwayDate":"today-13m","WakeUpDate":"today-8m","WhereText":"Garage","Odometer":43211,"Notes":"Came out with 13 fewer miles than she went in with."}
+  ],
+  "CarSeats": [
+    {"Key":"g6-cs-1","BelongingID":"g6-b-seat","PersonID":"p-newt","VehicleID":"car-ecto","SeatType":"Backless booster","FacingNow":"Forward","SeatPosition":"Rear right","BoosterMaxPounds":120,"BoosterMaxInches":57,"AttachedWith":"Seat belt","InstalledDate":"2024-03-02","LastCheckedDate":"2024-03-09","Notes":"She is close to the height limit"},
+    {"Key":"g6-cs-2","BelongingID":"g6-b-seat2","PersonID":"g2-p-christie","VehicleID":"car-ecto","SeatType":"High-back booster","SeatPosition":"Rear left","IsHistoryKnown":true}
+  ],
+  "LearnerDriverPlans": [
+    {"Key":"g6-lp-elliott","PersonID":"p-elliott","StateKey":"state:US-OH","PermitDate":"today-10","PermitExpiresDate":"today+355","TestReadyDate":"today+171","HoursRequired":50,"NightHoursRequired":10,"ClassHoursRequired":24,"ClassHoursDone":24,"LessonHoursRequired":8,"LessonHoursDone":2,"RoadTestEventID":"g6-ce-road","RoadTestTries":0,"CourseOrganizationID":"g6-org-school","HouseholdAgreementID":"g6-ag-drive","RuleURL":"https://www.bmv.ohio.gov","Notes":"Tell the insurer. Not done yet."}
+  ],
+  "PracticeDrives": [
+    {"Key":"g6-pd-1","LearnerDriverPlanID":"g6-lp-elliott","DrivenAt":"today-8 14:00","WithPersonID":"p-morgan","VehicleID":"car-ecto","DayMinutes":35,"NightMinutes":0,"Miles":4.2,"RoadsText":"Parking lot","WeatherText":"Clear","SkillsText":"Smooth stops, mirrors","WentWellText":"No cones harmed","WorkOnNextText":"Turning wide"},
+    {"Key":"g6-pd-2","LearnerDriverPlanID":"g6-lp-elliott","DrivenAt":"today-5 15:30","WithPersonID":"p-rowan","VehicleID":"car-ecto","DayMinutes":50,"NightMinutes":0,"Miles":13,"RoadsText":"Neighborhood","WeatherText":"Snow or ice","SkillsText":"Following distance","WorkOnNextText":"Breathing"},
+    {"Key":"g6-pd-3","LearnerDriverPlanID":"g6-lp-elliott","DrivenAt":"today-2 16:40","WithPersonID":"p-morgan","VehicleID":"car-ecto","DayMinutes":20,"NightMinutes":35,"Miles":19.5,"RoadsText":"City","WeatherText":"Clear","SkillsText":"Lane changes, night glare","WentWellText":"Saw the deer before Morgan did"}
+  ],
+  "Recalls": [
+    {"Key":"g6-re-pump","VehicleModelID":"g6-md-outback","RecallKind":"Vehicle","Source":"NHTSA","Component":"Fuel pump","Summary":"The low-pressure fuel pump may fail and the engine may stall.","IssuedDate":"2020-04","FixText":"A dealer replaces the pump for free"},
+    {"Key":"g5-re-food","RecallKind":"Pet food","Source":"FDA","ProductID":"g5-prod-kibble","Component":"Dry dog food","Summary":"Made-up notice: some 30 lb bags may have too much vitamin D.","LotNumbers":"AR-0426-A","IssuedDate":"today-4","FixText":"Stop feeding, return for a refund"}
+  ],
+  "RecallMatches": [
+    {"Key":"g6-rm-pump","RecallID":"g6-re-pump","EntityType":"Vehicles","EntityKey":"car-ecto","MatchedOn":"VIN","Confidence":"Certain","Status":"Fixed","CheckedDate":"today-8m","FixedDate":"today-7m"},
+    {"Key":"g5-rm-food","RecallID":"g5-re-food","EntityType":"PetFoods","EntityKey":"g5-pf-k9","MatchedOn":"Brand and name","Confidence":"Possible","Status":"Checking","CheckedDate":"today-2"}
+  ],
+  "RecordTags": [
+    {"Key":"g1-tg-1","EntityType":"Moves","EntityKey":"g4-move-mom","TagID":"tag-mom"},
+    {"Key":"g1-tg-2","EntityType":"HomeProjects","EntityKey":"g1-hp-bath","TagID":"tag-mom"},
+    {"Key":"g1-tg-3","EntityType":"Traditions","EntityKey":"g2-tr-oct","TagID":"tag-spooky"}
+  ],
+  "RecordReminders": [
+    {"Key":"g6-rr-1","EntityType":"LearnerDriverPlans","EntityKey":"g6-lp-elliott","Label":"Tell Umbrella that Elliott has his permit","RemindAt":"today+1 09:00","Priority":"Important"}
+  ]
+}

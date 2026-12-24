@@ -7,8 +7,9 @@ use GovernmentBodies | A public body: an agency, court, council, committee, scho
 @also E01 E07 E05 B01 I03
 @title OrganizationID
 @subtitle BodyType, JurisdictionLevel
-~BodyType TEXT! [Legislature, Legislative chamber, Committee, Executive office, Executive department, Agency, Court, Commission, City or town council, County board, School district, Special district, Inspector general, Other]
-~JurisdictionLevel TEXT! [International, National, State, County, Local]
+~BodyType TEXT! [Country, State government, County government, City or town government, Township, Tribal government, Legislature, Legislative chamber, Committee, Executive office, Executive department, Agency, Court, Commission, City or town council, County board, Election board, Advisory board, School district, Special district, Inspector general, Private association, Other] | Private association: an HOA whose board you list.
+~Branch TEXT [Executive, Legislative, Judicial, Independent] | Leave it empty for a whole city, county or state, or when you don't know.
+~JurisdictionLevel TEXT! [International, National, State, County, Local, Tribal]
 ~CountryKey TEXT =country:US | Required unless International.
 -HasMyAccount
 +DistrictType TEXT [School, Water, Sewer, Fire, Parks, Library, Hospital, Transit, Port, Soil and water, Mosquito control, Community development, Other] | For the small districts people forget.
@@ -22,6 +23,8 @@ use GovernmentBodies | A public body: an agency, court, council, committee, scho
 +HolidaySchedule TEXT [Federal, State, County, City, School, Its own, Unknown] | Which closings it follows.
 +StatusURL TEXT | Its outage or service status page.
 +MeetingsURL TEXT | Agendas and minutes.
++MeetingText TEXT | e.g. First and third Tuesdays at 7 PM.
++IsFollowing BOOLEAN! =false | Its meetings, agendas and reports reach your lists.
 +RecordsRequestURL TEXT | Where public records requests go.
 +RecordsRequestEmail TEXT
 +BudgetURL TEXT
@@ -58,7 +61,8 @@ use Offices | One elected or appointed seat, whoever holds it: what it does, its
 +WhatItDoes TEXT | Its powers, in plain words.
 +WhatItControls TEXT | Two plain lines for the ballot: what this seat decides about daily life.
 +WhatItCannotDo TEXT | What people often ask that belongs to another office.
-+PayAmount DECIMAL(12,2) | Pay per year.
++PayAmount DECIMAL(12,2)
++PayPer TEXT =Year [Year, Month, Meeting, Day, Unpaid] | Many local seats pay by the meeting, or nothing.
 +PayAsOfDate DATE
 +HowRemoved TEXT | Recall, impeachment, removal by a governor or a vote of the body.
 +HowVacancyFilled TEXT
@@ -78,7 +82,7 @@ use OfficeHolders | A person in a seat, with dates. Phones and email sit on the 
 @subtitle PoliticalPartyID
 @date TermEndsDate | Ends | 90 | Term ends
 @date StartDate | Happened
-~EndReason TEXT [Term ended, Lost election, Resigned, Removed, Died, Other]
+~EndReason TEXT [Term ended, Lost election, Did not run again, Took another office, Resigned, Removed, Died, Other]
 ~StartDate DATE | Empty when you don't know it.
 ~HowObtained TEXT [Elected, Appointed, Merit selection, Retained by voters, Succeeded, Acting]
 ~IsFollowing BOOLEAN! =false | Their votes, bills and statements reach your feed.
@@ -99,7 +103,7 @@ use OfficeHolders | A person in a seat, with dates. Phones and email sit on the 
 table OfficeHolderOffices | Each place an official works from: the Capitol office and the local ones, with a phone.
 @home E01
 @part OfficeHolders
-@title OfficeType, EstablishmentID
+@title OfficeHolderID, OfficeType, EstablishmentID
 OfficeHolderID -> OfficeHolders!
 EstablishmentID -> Establishments | The building, with its address, hours and parking.
 OfficeType TEXT! =Local [Capitol, Local, Mobile office hours, Mailing address only]
@@ -107,6 +111,7 @@ Phone TEXT
 Fax TEXT
 HoursText TEXT
 TakesCasework BOOLEAN
+CaseworkerName TEXT | The staff member to ask for about help with an agency.
 SortOrder INTEGER
 
 table PlaceDistricts | Which districts one of your places falls in, and where no free source covers a local seat. Finding officials, ballots and special districts reads this.
@@ -115,7 +120,7 @@ table PlaceDistricts | Which districts one of your places falls in, and where no
 @part SavedPlaces
 @title DistrictType, DistrictName
 SavedPlaceID -> SavedPlaces!
-DistrictType TEXT! [Country, State, U.S. House, State senate, State house, County, County commission, City or town, City council, School district, School board seat, Court circuit, Precinct, Water, Fire, Parks, Library, Hospital, Transit, Other]
+DistrictType TEXT! [Country, State, U.S. House, State senate, State house, County, County commission, City or town, City council, School district, School board seat, State board of education, Community college, Township, Ward, Court circuit, Court district, Precinct, Water, Sewer, Fire, Parks, Library, Hospital, Transit, Port, Soil and water, Mosquito control, Community development, Other]
 DistrictName TEXT | e.g. Florida's 14th Congressional District.
 DistrictKey TEXT | A places key.
 GovernmentBodyID -> GovernmentBodies
@@ -197,6 +202,7 @@ use PoliticalParties | A party: its platform in its own words, with links.
 extend Interactions
 +OfficeHolderID -> OfficeHolders | The official whose office you contacted.
 +MyAsk TEXT | What you asked them to do, in one line.
+@blur MyAsk
 +IssueID -> Issues
 @also E01 E06
 
@@ -214,9 +220,12 @@ use Elections | One election, with every deadline that applies to your address.
 @date CureDeadline | Deadline | 3 | Last day to fix a ballot problem
 @date EarlyVotingStart | Starts | 3 | Early voting starts
 @date EarlyVotingEnd | Ends | 3 | Early voting ends
+@date OverseasBallotReturnDeadline | Deadline | 21 | Ballot from abroad due
 @date CertificationDate | Happened
 ~ElectionType TEXT! [General, Primary, Special, Runoff, Referendum, School board, Municipal, Retention, Other]
 ~CountryKey TEXT! =country:US
++Status TEXT! =Scheduled [Scheduled, Moved, Canceled, Held] | Elections do get moved, and some are canceled when nobody opposes.
++OriginalElectionDate DATE | The first date, when it was moved.
 ~RegistrationDeadline DATE | Last day to register online or in person before election day.
 +RegistrationReceivedByDate DATE | When mailed forms have a different date.
 +RegistrationMailRule TEXT [Postmarked by, Received by]
@@ -224,6 +233,7 @@ use Elections | One election, with every deadline that applies to your address.
 +MailBallotReturnDeadline DATE
 +MailBallotReturnTime TEXT | e.g. 7:00 PM.
 +MailBallotRule TEXT [Received by, Postmarked by] | A postmark is not enough where it must be received.
++OverseasBallotReturnDeadline DATE | For citizens living abroad, when it differs.
 +CureDeadline DATE | Last day to fix a missing or mismatched signature.
 +PollsOpenTime TEXT | e.g. 7:00 AM. In line at closing time means you can still vote.
 +PollsCloseTime TEXT
@@ -282,18 +292,20 @@ use Elections | One election, with every deadline that applies to your address.
 table VoterRegistrations | Your voter registration, or a family member's: where, what the state's lookup said, and when you last checked.
 @home E02
 @also G04 E05
-@title PersonID, StateKey
+@title 'Voter registration', PersonID
 @subtitle Status, RegisteredDate
 @date NextCheckDate | Due | 0 | Check your voter registration
+@date NoticeRespondByDate | Deadline | 14 | Answer the election office
 @date RegisteredDate | Happened
 @blur PartyEnrollment PrecinctText AddressID Status Notes
 PersonID -> People | Empty means you.
 StateKey TEXT!
 CountyKey TEXT
 AddressID -> Addresses | The address on the registration. After a move it no longer matches your home.
-Status TEXT! =Not checked [Not checked, Active, Inactive, Pending, Not found, Moved away, Not eligible yet, Canceled]
+Status TEXT! =Not checked [Not checked, Active, Inactive, Needs confirming, Pending, Pre-registered, Not found, Moved away, Not eligible yet, Canceled]
 RegisteredDate DATE
 LastCheckedDate DATE
+NoticeRespondByDate DATE | When the office mailed a card asking you to confirm your address. Not answering can take you off the list.
 NextCheckDate DATE | Worked out: 60 days before the next election, or the week after a move.
 PartyEnrollment TEXT | Only where the state records it. It can decide which primary you vote in.
 PrecinctText TEXT
@@ -340,6 +352,7 @@ use VotingHistory | One person and one election: the plan, the mail ballot's pro
 +Status TEXT! =Not decided [Not decided, Planning, Voted, Skipped, Not eligible, Missed]
 +PlannedAt DATETIME | When you mean to go or mail it.
 +CalendarEventID -> CalendarEvents
++PartyBallotText TEXT | In a primary, which ballot you ask for. In some states that choice sets your party until the next one.
 +GettingThere TEXT [Drive, Walk, Transit, Ride with someone, Free ride service, Bike, Not needed]
 +DriverPersonID -> People
 +ChildCarePersonID -> People | Who has the kids.
@@ -358,7 +371,7 @@ use VotingHistory | One person and one election: the plan, the mail ballot's pro
 +TrackingURL TEXT
 +PrivateNotes TEXT | Locked with your ballot notes.
 @date FixByDate | Deadline | 3 | Fix your ballot by
-@blur PrivateNotes BallotStatus NeedsText ProblemText
+@blur PrivateNotes BallotStatus NeedsText ProblemText PartyBallotText
 
 table BallotContests | One line on a ballot: a race, a judge's retention or a measure, in ballot order.
 @home E02
@@ -380,7 +393,7 @@ TakesOfficeDate DATE | When the winner starts.
 ResultText TEXT
 YesPercent DECIMAL(5,2) | Measures and retention.
 PassPercent DECIMAL(5,2) | What it needs to pass, e.g. 60.
-Outcome TEXT! =Pending [Pending, Decided, Passed, Failed, Retained, Not retained, Runoff, Recount]
+Outcome TEXT! =Pending [Pending, Decided, Passed, Failed, Retained, Not retained, Runoff, Recount, Taken off the ballot]
 ResultsURL TEXT
 SourceURL TEXT
 SortOrder INTEGER
@@ -394,6 +407,7 @@ use Candidacies | One candidate in one race: experience, money, what they say, a
 @title PersonID, OfficeID
 @subtitle ElectionID
 ~OfficeID -> Offices!
+~Outcome TEXT! =Pending [Pending, Won, Lost, Advanced, Runoff, Withdrew, Taken off the ballot] | Advanced: went on from a primary.
 +BallotContestID -> BallotContests
 +BallotOrder INTEGER
 +OccupationText TEXT | As listed on the ballot or filing.
@@ -534,8 +548,11 @@ table CivicOpenings | A way to take part: an open board seat, a petition, a poll
 @date OpensDate | Starts
 @money FilingFee | Planned | DeadlineDate
 @money PayAmount | Price
+@blur Notes
+@date AppliedDate | Happened
 Name TEXT!
 OpeningType TEXT! [Board or commission seat, Run for office, Petition, Poll worker, Advisory group, Citizen academy, Campaign or issue group, Jury or grand jury volunteer, Other]
+PersonID -> People | Who it is for; empty means you.
 GovernmentBodyID -> GovernmentBodies
 OrganizationID -> Organizations | A group that isn't government.
 OfficeID -> Offices | The seat, when you'd run for it.
@@ -641,7 +658,7 @@ HouseholdSize INTEGER | How many people live and eat together.
 MonthlyIncome DECIMAL(12,2) | Filled from your income list; change it freely.
 StateKey TEXT
 Notes TEXT
-@blur MonthlyIncome HouseholdSize
+@blur MonthlyIncome HouseholdSize Notes
 table PrivateQuizAnswers | Each answer. Scores by dimension are worked out from these and never boiled down to one label.
 @home E03
 @part PrivateQuizzes
@@ -682,7 +699,8 @@ use GovernmentServices | One government errand or problem: who handles it, what 
 @also E01 E05 G04 G05
 @title Task
 @subtitle Level
-~Level TEXT [Federal, State, County, City, Special district, Private association]
+~Level TEXT [Federal, State, County, City, Special district, Tribal, Private association]
+@money Fee | Price
 ~WhatToBring TEXT | A short note. The full checklist comes with Seymour.
 +ServiceKind TEXT! =Get a document [Get a document, Renew, Apply, Pay, Report a problem, File a complaint, Ask for records, Decide a policy, Get help, Other]
 +Keywords TEXT | Everyday words that find it: pothole, birth certificate, loud neighbor.
@@ -741,7 +759,7 @@ table GovernmentOffices | What to know before you go to one government office. A
 @title EstablishmentID
 EstablishmentID -> Establishments! unique
 GovernmentBodyID -> GovernmentBodies
-OfficeType TEXT [Post office, Driver licensing, Vehicle tags, Court, Clerk, Library, Benefits office, Social Security, Passport acceptance, Tax office, Health department, City or town hall, Permit office, Election office, Police or sheriff, Legal aid, Other]
+OfficeType TEXT [Post office, Driver licensing, Vehicle tags, Court, Clerk, Library, Benefits office, Social Security, Passport acceptance, Tax office, Health department, City or town hall, Permit office, Assessor or auditor, Vital records, Job center, School district office, Election office, Police or sheriff, Legal aid, Other]
 AppointmentRule TEXT [Walk in, Appointment only, Either]
 AppointmentURL TEXT
 LeastBusyText TEXT | What people report, e.g. Tuesday mid-morning.
@@ -776,12 +794,14 @@ table GovernmentCases | Anything you sent a government office and are waiting on
 @title Name
 @subtitle Status
 @date FairToAskDate | FollowUp | 0 | Fair to ask about it now
+@date SendByDate | Deadline | 14 | Last day to send it
 @date NextStepDate | Due | 3 | Next step
 @date RespondByDate | Deadline | 7 | They need an answer by
 @date AppointmentAt | Appointment | 1 | Appointment
 @date SentDate | Happened
 @date DecisionDate | Happened
 @money Fee | Spent | SentDate
+@money AmountExpected | Price
 Name TEXT!
 CaseType TEXT! [Application, Renewal, Mailed form, Correction, Report a problem, Complaint, Help from an official, Payment or refund, Request, Other]
 GovernmentServiceID -> GovernmentServices
@@ -789,10 +809,13 @@ GovernmentBodyID -> GovernmentBodies
 AgencyText TEXT | When you only know the name.
 EstablishmentID -> Establishments | The office handling it.
 PersonID -> People | Who it is for; empty means you.
-Status TEXT! =Getting ready [Getting ready, Sent, Received, In review, Needs something from me, Approved, Denied, Fixed, Closed, Withdrawn]
+Status TEXT! =Getting ready [Getting ready, Sent, Received, In review, Needs something from me, Approved, Partly approved, Denied, Appealing, Fixed, Closed, Withdrawn]
+PriorGovernmentCaseID -> GovernmentCases | The earlier try, when this one was sent back, lost or closed too soon.
 FormName TEXT
+SendByDate DATE | The last day they will take it.
 SentDate DATE
 SentMethod TEXT [Online, Mail, Certified mail, In person, Phone, Fax, App]
+ReceivedDate DATE | When they confirmed they have it.
 MailTrackingNumber TEXT | The carrier's number for the envelope.
 CaseNumberLastFour TEXT | Last four only. Never the full number.
 StatusURL TEXT | The official status page.
@@ -806,6 +829,7 @@ CalendarEventID -> CalendarEvents
 DecisionDate DATE
 OutcomeText TEXT
 Fee DECIMAL(10,2)
+AmountExpected DECIMAL(12,2) | A refund or payment you expect from them.
 TransactionID -> Transactions
 PersonDocumentID -> PersonDocuments | The passport or license this is about.
 AboutOrganizationID -> Organizations | The company a complaint is about.
@@ -850,7 +874,7 @@ use MeetingAgendaItems
 @also E07
 @part GovernmentMeetings
 @title ItemNumber, Title
-~Outcome TEXT [Approved, Denied, Tabled, Continued, Withdrawn, Information only]
+~Outcome TEXT [Approved, Denied, First reading, Sent to committee, Tabled, Continued, Withdrawn, Information only]
 +IssueID -> Issues
 +IsMyInterest BOOLEAN! =false | Matched a topic you follow, or you marked it.
 +PlaceText TEXT | The address or project, for zoning items.
@@ -936,7 +960,7 @@ use Permits | A permit tied to a home, project, vehicle, pet, event or business.
 @date AppliedDate | Happened
 @date IssuedDate | Happened
 @money Fee | Spent | AppliedDate
-~Status TEXT! =Need to apply [Need to apply, Applied, Approved, Closed, Expired, Denied] | Colors: gray, blue, green, gray, orange, red.
+~Status TEXT! =Need to apply [Need to apply, Applied, Needs changes, Approved, Closed, Expired, Denied, Canceled] | Colors: gray, blue, yellow, green, gray, orange, red, gray.
 ~PermitType TEXT! [Building, Electrical, Plumbing, Mechanical, Fence, Tree removal, Pool, Roof, Demolition, Septic or well, Driveway or right of way, Business license, Home business, Short-term rental, Parking, Burn, Event or block party, Pet license, Farm animals or bees, Camping or wilderness, Collecting, Moving truck, Other]
 +HomeID -> Homes
 +ProjectID -> Projects
@@ -958,6 +982,7 @@ table PermitInspections | One inspection a permit needs, in order, and how it we
 @part Permits
 @title InspectionType
 @date ScheduledAt | Appointment | 1 | Inspection
+@money Fee | Spent | ScheduledAt
 PermitID -> Permits!
 InspectionType TEXT! | e.g. Footing, Rough-in, Final.
 SortOrder INTEGER
@@ -1028,7 +1053,7 @@ table IncidentReports | What happened, written down while it is fresh: names, ti
 @date ReportByDate | Deadline | 7 | Report or complain by
 @blur ExactWords WhatHappened BadgeNumber OtherPersonText Injuries LocationText Notes ReportNumber Title EffectText
 Title TEXT!
-IncidentType TEXT! [Police encounter, Landlord or housing, Workplace, School, Store or service, Debt collector, Airline or travel, Medical, Polling place, Discrimination, Accident or injury, Agency office, Privacy, Other]
+IncidentType TEXT! [Police encounter, Landlord or housing, Workplace, School, Store or service, Debt collector, Airline or travel, Medical, Polling place, Discrimination, Accident or injury, Agency office, Neighbor, Privacy, Other]
 HappenedAt DATETIME | Leave it empty if you truly don't know the day.
 IsTimeApproximate BOOLEAN! =false
 WhenText TEXT | As best you remember, e.g. a weekday evening in early March.
@@ -1083,9 +1108,12 @@ table BenefitPrograms | One help program: what it gives, who it is for, how to a
 @title Name
 @subtitle StateProgramName
 Name TEXT!
-ProgramType TEXT! [Food, Health coverage, Cash help, Housing, Energy, Phone or internet, Child care, School meals, Early learning, Tax credit, Disability, Unemployment, Retirement, Survivor, Disaster, Legal help, Transportation, Other]
+ProgramType TEXT! [Food, Health coverage, Cash help, Housing, Energy, Phone or internet, Child care, School meals, Early learning, Tax credit, Disability, Unemployment, Retirement, Survivor, Property tax, Disaster, Legal help, Transportation, Other]
 StateProgramName TEXT | What your state calls it, e.g. BadgerCare.
 StateKey TEXT | Empty for the national page.
+PlaceKey TEXT | For a county or city program.
+SeasonText TEXT | When applications are taken, if not all year, e.g. November to March.
+IsTypedByMe BOOLEAN! =false | A local program you added.
 GovernmentBodyID -> GovernmentBodies
 WhatItGives TEXT
 WhoQualifies TEXT | In plain words.
@@ -1103,8 +1131,8 @@ MissedInterviewText TEXT | What to do if you miss the interview.
 WorkRulesText TEXT
 FreeHelpText TEXT | Counselors and navigators who don't charge.
 FreeHelpURL TEXT
-SourceURL TEXT!
-CheckedDate DATE!
+SourceURL TEXT
+CheckedDate DATE
 index ProgramType, StateKey
 
 # content BenefitLimits | An income or savings limit for one program and household size, and how the help shrinks as income grows. Ships as a content file, not a table.
@@ -1151,22 +1179,37 @@ unique PrivateQuizID, BenefitProgramID
 use BenefitCases | One help program for you or someone you help: application, amount, deposit day, renewal and office. Last four of the case number only.
 @home E06
 @also D02 G02 F02 G04 K06
-@title BenefitProgramID, Program, PersonID
+@title Program, ProgramName, PersonID
 @subtitle Status
+@date ApplyByDate | Deadline | 30 | Last day to apply
+@date OverpaymentRespondByDate | Deadline | 10 | Appeal or ask for a waiver by
 @date RenewalDate | Renews | 45 | Renewal papers due
-@date NextDepositDate | Happened
+@date NextDepositDate | Happened | 0 | Next deposit
 @date InterviewAt | Appointment | 1 | Benefits interview
 @date AnswerDueDate | FollowUp | 0 | They should have answered
 @date PapersDueDate | Deadline | 7 | Papers due
 @date WaitlistCheckInDate | Due | 14 | Confirm you're still waiting
 @date AppliedDate | Happened
 @money Amount | Price
-@blur CaseNumberLastFour CardBalance Program DenialReason Notes IncomeReported HouseholdSizeReported CardLastFour CaseworkerPhone
-~Program TEXT! [SNAP, Medicaid, CHIP, WIC, TANF, SSI, SSDI, Social Security retirement, Social Security survivor, Medicare, Medicare Savings Program, Extra Help with medicines, Unemployment, Housing voucher, Public housing, Rent help, LIHEAP, Weatherization, Home repair help, Home buyer help, Lifeline, Child care, Head Start, School meals, Disaster aid, Paid family leave, Other]
+@money GrossAmount | Price
+@money CardBalance | Price
+@money WeeklyBenefit | Price
+@blur DeductionsText EndedReason ProgramName BenefitProgramID CaseNumberLastFour CardBalance Program DenialReason Notes IncomeReported HouseholdSizeReported CardLastFour CaseworkerPhone
+~Program TEXT! [SNAP, Medicaid, CHIP, WIC, TANF, SSI, SSDI, Social Security retirement, Social Security survivor, Medicare, Medicare Savings Program, Extra Help with medicines, Unemployment, Housing voucher, Public housing, Rent help, LIHEAP, Weatherization, Home repair help, Home buyer help, Lifeline, Child care, Head Start, School meals, Disaster aid, Paid family leave, Property tax break, Tax credit, Summer food for children, Other]
++ProgramName TEXT | What it is called, when the list above has no name for it.
 ~Status TEXT! =Applying [Thinking about it, Applying, Submitted, On a waiting list, Interview set, Needs papers, Active, Renewing, Denied, Appealing, Paused, Ended]
 ~Amount DECIMAL(10,2) | Each payment, per PayFrequency.
 ~Notes TEXT
+~PayFrequency TEXT [Monthly, Twice a month, Every two weeks, Weekly, Quarterly, Twice a year, Yearly, Once, Credit on a bill]
 +BenefitProgramID -> BenefitPrograms
++ApplyByDate DATE | The last day to apply this time.
++PriorBenefitCaseID -> BenefitCases | The one it replaced or restarted.
++InsurancePolicyID -> InsurancePolicies | Your Medicare or Medicaid plan, with its card and costs.
++GrossAmount DECIMAL(10,2) | Before anything is taken out, as the award letter says.
++DeductionsText TEXT | What they take out, e.g. Medicare Part B premium.
++RenewalSentDate DATE
++RenewalConfirmedDate DATE | When they said they have it.
++EndedReason TEXT [Income too high, Missed paperwork, Time ran out, I asked to stop, Moved, Replaced by another, Person died, Other]
 +IncomeSourceID -> IncomeSources | Cash benefits that feed the budget.
 +OfficeEstablishmentID -> Establishments
 +HowApplied TEXT [Online, Phone, Mail, Office, With a helper]
@@ -1180,8 +1223,9 @@ use BenefitCases | One help program for you or someone you help: application, am
 +KeepBenefitsByDate DATE | Ask for a hearing by this day and help usually continues until the decision.
 +PeriodStartDate DATE
 +PeriodEndDate DATE
++DepositPattern TEXT [Same day each month, Second Wednesday, Third Wednesday, Fourth Wednesday, Weekly, Every two weeks, Varies] | Social Security usually pays on a Wednesday set by the birth date.
 +DepositDayOfMonth INTEGER | Day of the month, 1 to 31.
-+NextDepositDate DATE | Worked out from the deposit day.
++NextDepositDate DATE | Worked out from the deposit day or pattern.
 +CardLastFour TEXT | Last four only. Never the full number.
 +CardBalance DECIMAL(10,2) | As you last checked it.
 +BalanceCheckedDate DATE
@@ -1197,9 +1241,10 @@ use BenefitCases | One help program for you or someone you help: application, am
 +CertifyWeekday TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
 +WorkSearchesPerWeek INTEGER | How many the state asks for.
 +PersonOrganizationID -> PersonOrganizations | The job that ended.
-+HomeID -> Homes | Energy, rent and repair help.
++HomeID -> Homes | Energy, rent, repair and property tax help.
 +DisasterDeclarationID -> DisasterDeclarations
 +OverpaymentAmount DECIMAL(10,2) | If they say they paid too much. You can appeal or ask for a waiver.
++OverpaymentRespondByDate DATE
 +check CaseNumberLastFour IS NULL OR length(CaseNumberLastFour) <= 4
 +check CardLastFour IS NULL OR length(CardLastFour) <= 4
 +check DepositDayOfMonth IS NULL OR DepositDayOfMonth BETWEEN 1 AND 31
@@ -1224,7 +1269,7 @@ HoursWorked DECIMAL(5,2)
 GrossEarnings DECIMAL(10,2) | Report what you earned that week, even if it isn't paid yet.
 WasAbleToWork BOOLEAN! =true
 JobContacts INTEGER | Counted from your applications that week; change it if needed.
-Status TEXT! =To do [To do, Certified, Paid, Held, Denied, Missed]
+Status TEXT! =To do [To do, Certified, Waiting week, Paid, Held, Denied, Missed]
 PaidAmount DECIMAL(10,2)
 PaidDate DATE
 TransactionID -> Transactions | The deposit in your bank, so it is counted once.
@@ -1233,7 +1278,7 @@ unique BenefitCaseID, WeekEndingDate
 
 table BenefitChangeReports | A change you may have to tell a program about, by when, and proof that you did.
 @home E06
-@blur ChangeType DetailText OldAmount NewAmount
+@blur ChangeType DetailText OldAmount NewAmount NewBenefitAmount ConfirmationText
 @also A01 G02 G04
 @title ChangeType, BenefitCaseID
 @subtitle ReportedDate
@@ -1258,7 +1303,7 @@ NewAmountFromDate DATE
 
 table HelperPermissions | Who may act for whom with an office: the form, what it allows and when it ends. For helping a parent, or letting an official's office ask about your case.
 @home E06
-@blur WhatItAllows
+@blur WhatItAllows Notes
 @also G02 E01 H03 F05
 @title PermissionType, PersonID, HelperPersonID
 @subtitle SignedDate
@@ -1285,7 +1330,7 @@ table SocialSecurityEarnings | One year on your Social Security earnings record 
 @also D07 A02
 @title EarningsYear, PersonID
 @subtitle Status
-@blur RecordedEarnings MyEarnings
+@blur RecordedEarnings MyEarnings Notes
 PersonID -> People | Empty means you.
 EarningsYear INTEGER!
 RecordedEarnings DECIMAL(12,2) | From your statement.
@@ -1333,9 +1378,10 @@ use Laws | A bill, law, rule, ordinance, constitution, charter or ballot measure
 @date ExpiresDate | Ends | 60 | Law ends
 ~Citation TEXT | e.g. 347 U.S. 483.
 ~LawType TEXT! [Constitution, Charter, Article, Section, Amendment, Bill, Statute, Resolution, Executive order, Proposed rule, Regulation, Treaty, Ordinance, Ballot measure]
-~Status TEXT! [Introduced, In committee, Passed chamber, Passed both chambers, Sent to executive, Enacted, In force, Proposed, Comment open, Final, Vetoed, Failed, Withdrawn, Repealed, Struck down]
+~Status TEXT! [Introduced, In committee, Passed chamber, Passed both chambers, Sent to executive, Enacted, In force, Proposed, Comment open, Final, On the ballot, Vetoed, Failed, Ended with the session, Withdrawn, Repealed, Struck down] | Ended with the session: it ran out of time without a final vote.
 -Topic
-+JurisdictionLevel TEXT [International, National, State, County, Local]
++JurisdictionLevel TEXT [International, National, State, County, Local, Tribal]
++CompanionLawID -> Laws | The matching bill in the other chamber.
 +PlaceKey TEXT | Where it applies, e.g. state:US-FL.
 +IssueID -> Issues | Its main issue; more through RecordTopics.
 +SessionText TEXT | e.g. 119th Congress, 2026 Regular Session.
@@ -1395,13 +1441,16 @@ use LawSponsors
 @also E01
 @part Laws
 @title PersonID, Role
+~Role TEXT! [Sponsor, Joint sponsor, Cosponsor]
++WithdrawnDate DATE | When they took their name off.
 use Votes | One recorded vote in a chamber, in plain words.
 @home E01
 @also E07
 @title Question
 @subtitle VoteDate, Result
 @date VoteDate | Happened
-~Result TEXT! [Passed, Failed, Agreed to, Rejected, Confirmed, Not confirmed]
+~Result TEXT! [Passed, Failed, Tied, Agreed to, Rejected, Confirmed, Not confirmed]
++HowTaken TEXT =Roll call [Roll call, Voice vote, Show of hands, No one objected] | Only a roll call records who voted which way.
 +PlainText TEXT | What a yes meant, in one sentence.
 +NoMeantText TEXT
 +IssueID -> Issues
@@ -1412,7 +1461,7 @@ use PersonVotes | How each official you can see voted. Kept for your officials a
 @home E01
 @part Votes
 @title PersonID, Position
-~Position TEXT! [Yea, Nay, Present, Not voting]
+~Position TEXT! [Yea, Nay, Present, Abstained, Stepped aside, Not voting] | Stepped aside: a conflict of interest, common on city councils.
 +OfficeHolderID -> OfficeHolders | The seat they held that day.
 +ReasonText TEXT | Their stated reason, if they gave one.
 +ReasonURL TEXT
@@ -1444,7 +1493,7 @@ use LocalRules | A quick, sourced answer to "Can I?" for one place, from an asso
 @subtitle Answer
 @date CheckAgainDate | Due | 0 | Check this rule again
 ~Topic TEXT! [Trash and recycling, Water use, Rainwater, Burning, Parking, Noise, Pets, Farm animals and bees, Yard and trees, Fences and sheds, Zoning, Building, Storms, Renting, Short-term rentals, Business from home, Fishing and hunting, Foraging and collecting, Drones, Fireworks, Snow removal, Recording calls, Vehicle inspection, Car insurance minimums, Vehicle registration, Teen drivers, Driving, Phones while driving, Car seats, Alcohol, Cannabis, Knives, Bringing medicines, Helmets, Bikes and scooters, Paint and exterior, Rentals in association, Other]
-~Level TEXT! =City [Association, City, County, State, Country, Landlord, Lease, Other] | Whose rule it is.
+~Level TEXT! =City [Association, City, Township, County, State, Tribal, Country, Landlord, Lease, Other] | Whose rule it is.
 +Question TEXT | As people ask it: Can I keep chickens?
 +Answer TEXT [Yes, Yes with limits, Permit needed, No, It depends, Unknown]
 +LimitsText TEXT | e.g. Six feet in back, four in front.
@@ -1466,7 +1515,8 @@ table LegalTimeLimits | A typical time limit to sue, appeal, answer or return a 
 @home E07
 @also H02 D03 G04 E05
 @reference
-@title Name, PlaceKey
+@title Name
+@subtitle PlaceKey
 Name TEXT! | e.g. Return a security deposit.
 LimitTopic TEXT! [Sue over a contract, Sue over an injury, Collect a debt, Return a deposit, Answer a lawsuit, Appeal a ruling, Small claims, Work complaint, Housing complaint, Insurance claim, Claim against a government, Traffic ticket, Records request reply, Other]
 PlaceKey TEXT!

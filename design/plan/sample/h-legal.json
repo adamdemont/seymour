@@ -1,0 +1,616 @@
+{
+  "_about": "Legal: contracts, legal matters and estate plans of the Castle family. Everyone and every company is made up; courts and laws are real ones.",
+  "Organizations": [
+    {"Key":"h-org-usher","Name":"Usher & Sons Roofing","OrganizationType":"Company","Phone":"440-555-0121","Email":"office@usherroofing.example.com","MyStatus":"Avoiding","AvoidReason":"Roof they fixed still leaks. They stopped answering calls."},
+    {"Key":"h-org-gable","Name":"Seven Gables Roofing","OrganizationType":"Company","Phone":"440-555-0123","MyStatus":"Considering"},
+    {"Key":"h-org-webster","Name":"Webster & Stone, Attorneys","OrganizationType":"Company","Phone":"440-555-0125","WebsiteURL":"https://websterstone.example.com","HoursText":"Mon to Fri 9 to 5","MyStatus":"Using"},
+    {"Key":"h-org-norns","Name":"Three Norns Legal Aid","OrganizationType":"Nonprofit","Phone":"440-555-0127","WebsiteURL":"https://threenorns.example.org","PhoneTreeNotes":"Press 2 for housing and consumer problems.","MyStatus":"Using"},
+    {"Key":"h-org-municourt","Name":"Willoughby Municipal Court","OrganizationType":"Government agency","MyStatus":"Using"},
+    {"Key":"h-org-probate","Name":"Lake County Probate Court","OrganizationType":"Government agency","MyStatus":"Using"},
+    {"Key":"h-org-commonpleas","Name":"Lake County Court of Common Pleas","OrganizationType":"Government agency","MyStatus":"Using"},
+    {"Key":"h-org-police","Name":"Willoughby Police Department","OrganizationType":"Government agency"},
+    {"Key":"h-org-krueger","Name":"Krueger Property Management","OrganizationType":"Company","Phone":"440-555-0129","MyStatus":"Used before","AvoidReason":"Kept our deposit until a judge said otherwise."},
+    {"Key":"h-org-morlock","Name":"Morlock Fitness","OrganizationType":"Company","Phone":"440-555-0131","WebsiteURL":"https://morlockfitness.example.com","MyStatus":"Using"},
+    {"Key":"h-org-solaris","Name":"Solaris Home Solar","OrganizationType":"Company","Phone":"440-555-0133","MyStatus":"Avoiding","AvoidReason":"Hard sell at the front door."},
+    {"Key":"h-org-nautilus","Name":"Nautilus Mobile","OrganizationType":"Company","Phone":"440-555-0135","MyStatus":"Considering"},
+    {"Key":"h-org-peaksville","Name":"Peaksville Home Helpers","OrganizationType":"Company","Phone":"440-555-0136","MyStatus":"Using"},
+    {"Key":"h-org-morningside","Name":"Morningside Funeral Home","OrganizationType":"Company","Phone":"440-555-0138","MyStatus":"Used before"},
+    {"Key":"h-org-camp","Name":"Camp Crystal Lake","OrganizationType":"Nonprofit","Phone":"440-555-0139","MyStatus":"Used before"},
+    {"Key":"h-org-vital","Name":"Bureau of Vital Statistics, Lake County","OrganizationType":"Government agency"},
+    {"Key":"h-org-rescue","Name":"Second Chance Schnauzers","OrganizationType":"Nonprofit","Phone":"440-555-0143"}
+  ],
+  "People": [
+    {"Key":"h-p-usher","FirstName":"Roderick","LastName":"Usher","PersonKind":"Private","Description":"Owner of Usher & Sons Roofing."},
+    {"Key":"h-p-webster","FirstName":"Danielle","LastName":"Webster","PersonKind":"Private","Description":"Estate attorney who is drafting our wills."},
+    {"Key":"h-p-poole","FirstName":"Grace","LastName":"Poole","PersonKind":"Private","Description":"Paralegal at Webster & Stone."},
+    {"Key":"h-p-lena","FirstName":"Lena","LastName":"Carpenter","PersonKind":"Private","Birthdate":"1988-07","PreferredLanguageCode":"es","Description":"Morgan's coworker. We help with her citizenship papers."},
+    {"Key":"h-p-dex","FirstName":"Dex","LastName":"Streator","PersonKind":"Private","Description":"Tina's ex-husband."},
+    {"Key":"h-p-iris","FirstName":"Iris","LastName":"Streator","PersonKind":"Private","Birthdate":"2015-09-19","Description":"Tina's daughter, Newt's friend."},
+    {"Key":"h-p-torrance","FirstName":"Donna","LastName":"Camber","PersonKind":"Private","Description":"Neighbor two doors down. Owner of Cujo, a Saint Bernard."},
+    {"Key":"h-p-dana","FirstName":"Dana","LastName":"Castle","PersonKind":"Private","Birthdate":"1988-12-01","Description":"Rowan's sister in Columbus."},
+    {"Key":"h-p-barrett","FirstName":"Lionel","LastName":"Barrett","PersonKind":"Private","Description":"Owner of Seven Gables Roofing. Wrote the second opinion on the roof."}
+  ],
+  "PersonRelationships": [
+    {"Key":"h-rel-dana","PersonID":"p-rowan","RelatedPersonID":"h-p-dana","RelationshipType":"Sibling"},
+    {"Key":"h-rel-dana2","PersonID":"h-p-dana","RelatedPersonID":"p-agatha","RelationshipType":"Parent"},
+    {"Key":"h-rel-iris","PersonID":"p-tina","RelatedPersonID":"h-p-iris","RelationshipType":"Child"}
+  ],
+  "PersonPhones": [
+    {"Key":"h-ph-dana","PersonID":"h-p-dana","Phone":"614-555-0105","PhoneType":"Mobile","IsPrimary":true,"CanText":true},
+    {"Key":"h-ph-webster","PersonID":"h-p-webster","Phone":"440-555-0125","PhoneType":"Work","IsPrimary":true,"CanText":false}
+  ],
+  "Addresses": [
+    {"Key":"h-addr-usher","AddressLine1":"13 Tarn Road","CityText":"Eastlake","StateKey":"state:US-OH","PostalCodeText":"44095","CountryKey":"country:US","TimeZone":"America/New_York"},
+    {"Key":"h-addr-morlock","AddressLine1":"802701 Traveller Way, Suite 1","CityText":"Mentor","StateKey":"state:US-OH","PostalCodeText":"44060","CountryKey":"country:US","TimeZone":"America/New_York"},
+    {"Key":"h-addr-pobox","AddressLine1":"P.O. Box 237","CityText":"Willoughby","StateKey":"state:US-OH","PostalCodeText":"44094","CountryKey":"country:US","TimeZone":"America/New_York"}
+  ],
+  "Establishments": [
+    {"Key":"h-est-court","OrganizationID":"h-org-municourt","Name":"Willoughby Municipal Court","EstablishmentType":"Government office","ParkingNotes":"Street parking fills by 8:30."},
+    {"Key":"h-est-probate","OrganizationID":"h-org-probate","Name":"Lake County Probate Court","EstablishmentType":"Government office"},
+    {"Key":"h-est-webster","OrganizationID":"h-org-webster","Name":"Webster & Stone, Attorneys","EstablishmentType":"Office","Phone":"440-555-0125"},
+    {"Key":"h-est-morlock","OrganizationID":"h-org-morlock","AddressID":"h-addr-morlock","Name":"Morlock Fitness, Mentor","EstablishmentType":"Gym","Phone":"440-555-0131"},
+    {"Key":"h-est-morningside","OrganizationID":"h-org-morningside","Name":"Morningside Funeral Home","EstablishmentType":"Other","Phone":"440-555-0138"},
+    {"Key":"h-est-climb","Name":"The Wall at Vertigo Climbing","EstablishmentType":"Gym","Phone":"440-555-0144"}
+  ],
+  "Rights": [
+    {"Key":"h-right-threeday","Name":"Three business days to cancel a sale made at your home (Ohio)","Topic":"Consumer","PlaceKey":"state:US-OH","Summary":"You may cancel most sales made at your home until midnight of the third business day after you sign, in writing.","SourceURL":"https://codes.ohio.gov/ohio-revised-code/section-1345.22","CheckedDate":"today-40","DeadlineText":"Midnight of the third business day after signing"}
+  ],
+  "LegalTimeLimits": [
+    {"Key":"h-limit-creditors","Name":"Creditors' claims against an estate in Ohio","LimitTopic":"Other","PlaceKey":"state:US-OH","LimitNumber":6,"LimitUnit":"Months","CountsFrom":"The day the person died","LawCited":"Ohio Rev. Code 2117.06","SourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2117.06","CheckedDate":"2024-07-02"}
+  ],
+  "Templates": [
+    {"Key":"h-tpl-demand","Name":"Demand letter: fix it or refund it","TemplateType":"Letter","Purpose":"Dispute","ModuleCode":"H02","AppliesToTable":"LegalMatters","Tone":"Firm","Body":"Dear {OtherSide},\n\nOn {SignedDate} we agreed that you would {WorkDescription}. {ProblemText}\n\nPlease {WantedOutcome} by {ReplyDueDate}. If I don't hear from you I plan to file in small claims court.\n\n{MyName}","IsBuiltIn":true},
+    {"Key":"h-tpl-cancel","Name":"Cancel my contract","TemplateType":"Letter","Purpose":"Cancel","ModuleCode":"H01","AppliesToTable":"Contracts","Tone":"Neutral","Body":"This is my written notice to cancel {ContractName}, last four {ReferenceLastFour}, on {EndDate}. Please confirm in writing and stop all charges.","IsBuiltIn":true},
+    {"Key":"h-tpl-lend","Name":"Lend money or gear to a friend","TemplateType":"Form help","Purpose":"Other","ModuleCode":"H01","AppliesToTable":"Contracts","Tone":"Friendly","Body":"{MyName} is lending {FriendName} {Item}. It comes back by {ReturnDate}.","IsBuiltIn":true}
+  ],
+  "Contracts": [
+    {"Key":"h1-gym-old","Name":"Gym membership, first time around","ContractType":"Gym or club","Status":"Canceled","PersonID":"p-morgan","OtherPartyOrganizationID":"h-org-morlock","EstablishmentID":"h-est-morlock","EffectiveDate":"2022-01-10","ExpirationDate":"2024-01-09","AutoRenews":true,"TermType":"Fixed term","PaymentAmount":29.99,"PaymentFrequency":"Monthly","MoneyDirection":"I pay","HowAgreed":"Signed on paper","SignedDate":"2022-01-10","EndedDate":"2023-08-31","EndReason":"I canceled","EndConfirmation":"Canceled by Weena at the front desk, email the same day","CheckBillingDate":"2023-10-01","Notes":"They charged September anyway and refunded it in October."},
+    {"Key":"h1-gym","Name":"Gym membership","ContractType":"Gym or club","Status":"Active","PersonID":"p-morgan","OtherPartyOrganizationID":"h-org-morlock","EstablishmentID":"h-est-morlock","ReplacesContractID":"h1-gym-old","ReferenceLastFour":"2701","EffectiveDate":"today-11m","ExpirationDate":"today+36","SignedDate":"today-11m","SignedWhere":"Their place of business","HowAgreed":"Signed online","AutoRenews":true,"TermType":"Fixed term","RenewalTermMonths":12,"NoticeCount":30,"NoticeUnit":"Days","NoticeRule":"They must receive it by then","NoticeMethod":"Certified mail","NoticeAddressID":"h-addr-morlock","CancelHow":"Letter to the Mentor gym, at least 30 days before the year ends. The front desk can't do it.","CancelByDate":"today+6","IsCancelByTyped":false,"RenewalDecision":"Undecided","MoneyDirection":"I pay","PaymentAmount":34.99,"PaymentFrequency":"Monthly","SetupFee":49,"EarlyEndFee":120,"LateFeeText":"$10 after five days","ArbitrationRule":"Yes","Summary":"24 hour gym near the hospital, for after night shifts.","Notes":"Went four times since summer."},
+    {"Key":"h1-roof","Name":"North roof repair","ContractType":"Contractor or repair","Status":"Ended","OtherPartyOrganizationID":"h-org-usher","OtherPartyPersonID":"h-p-usher","HomeID":"home-maple","ProjectID":"h-proj-roof","LegalMatterID":"h2-roof","EffectiveDate":"today-14m","SignedDate":"today-14m","EndedDate":"today-13m","EndReason":"Finished","SignedWhere":"At my home","HowAgreed":"Signed on paper","TermType":"One-time","Value":5900,"PaymentFrequency":"In stages","DepositAmount":1900,"MoneyDirection":"I pay","GoverningLaw":"State of Ohio","ArbitrationRule":"No","Summary":"New shingles on the north slope, new chimney flashing and two vents, guaranteed five years."},
+    {"Key":"h1-solar","Name":"Solar panels from the man at the door","ContractType":"Purchase or sale","Status":"Canceled","OtherPartyOrganizationID":"h-org-solaris","HomeID":"home-maple","SignedDate":"today-244","SignedWhere":"At my home","HowAgreed":"Signed online","Value":31400,"CancelRightEndsDate":"today-239","NoticeSentDate":"today-243","EndedDate":"today-243","DepositReturnedDate":"today-7m","MoneyDirection":"I pay","TermType":"One-time","CancelRightID":"h-right-threeday","CancelRightCheckedDate":"today-243","NoticeSentDocumentID":"h1-doc-solar","EndReason":"I canceled","EndConfirmation":"Email: your agreement is void, no charge","DepositAmount":500,"DepositReturnedAmount":500,"CheckBillingDate":"today-7m","Summary":"Signed on a tablet after two hours at the kitchen table. Canceled the next morning."},
+    {"Key":"h1-internet","Name":"Home internet","ContractType":"Phone or internet","Status":"Active","OtherPartyOrganizationID":"org-monolith","HomeID":"home-maple","ReferenceLastFour":"2001","EffectiveDate":"today-11m","ExpirationDate":"today+40","AutoRenews":true,"TermType":"Month to month","RenewalTermMonths":1,"NoticeCount":10,"NoticeUnit":"Business days","NoticeRule":"You must send it by then","NoticeMethod":"Phone","CancelByDate":"today+26","PaymentAmount":65,"PaymentFrequency":"Monthly","MoneyDirection":"I pay","PriceChangeDate":"today+40","NewPaymentAmount":89,"PriceIncreaseText":"Regular price after 12 months","HowAgreed":"Clicked or checked a box","SignedWhere":"Phone","ArbitrationRule":"Yes","ArbitrationOptOutByDate":"today-10m","ArbitrationOptOutSentDate":"today-10m","Summary":"500 Mbps fiber, no data cap."},
+    {"Key":"h1-lease-elm","Name":"Lease, 1428 Elm Street","ContractType":"Lease or rental","Status":"Ended","OtherPartyOrganizationID":"h-org-krueger","HomeID":"home-elm","EffectiveDate":"2013-08-01","ExpirationDate":"2019-07-31","SignedDate":"2013-07","EndedDate":"2019-06-15","EndReason":"Moved","TermType":"Fixed term","PaymentAmount":925,"PaymentFrequency":"Monthly","MoneyDirection":"I pay","DepositAmount":925,"DepositReturnedAmount":0,"LegalMatterID":"h2-deposit","HowAgreed":"Signed on paper","Notes":"Our unit, never the basement."},
+    {"Key":"h1-severance","Name":"Weyland-Yutani separation agreement","ContractType":"Employment","Status":"Ended","OtherPartyOrganizationID":"org-weyland","SignedDate":"2021-03-05","EffectiveDate":"2021-02-19","EndedDate":"2022-02-19","EndReason":"Finished","MoneyDirection":"They pay me","Value":6400,"SignedWhere":"Mail","HowAgreed":"Signed on paper","EntityType":"PersonOrganizations","EntityKey":"job-weyland","Summary":"Eight weeks of pay and a one-year promise not to work for a freight competitor nearby."},
+    {"Key":"h1-training","Name":"Library archives certificate, paid by work","ContractType":"Employment","Status":"Active","OtherPartyOrganizationID":"org-serling","SignedDate":"today-17m","EffectiveDate":"today-17m","ExpirationDate":"today+7m","TermType":"Fixed term","MoneyDirection":"They pay me","Value":1200,"HowAgreed":"Signed on paper","EntityType":"PersonOrganizations","EntityKey":"job-library","Summary":"They paid for the course. I stay two years or pay part back."},
+    {"Key":"h1-bemis","Name":"Catalog Henry's library","ContractType":"Freelance or side work","Status":"Active","OtherPartyPersonID":"p-bemis","EffectiveDate":"today-45","ExpirationDate":"today+50","SignedDate":"today-47","TermType":"Fixed term","MoneyDirection":"They pay me","Value":1350,"DepositAmount":450,"HowAgreed":"Signed on paper","SignedWhere":"Their place of business","PaymentFrequency":"In stages","Summary":"Catalog about 900 books and label the shelves in large print."},
+    {"Key":"h1-cayuga","Name":"Research for a Cayuga Pictures pilot","ContractType":"Freelance or side work","Status":"Waiting for signatures","OtherPartyOrganizationID":"org-cayuga","EffectiveDate":"today+14","MoneyDirection":"They pay me","PaymentAmount":45,"PaymentFrequency":"Per use","TermType":"No end date","HowAgreed":"Not agreed yet","DecideByDate":"today+5","Summary":"Period details for a story set in 1961, by the hour."},
+    {"Key":"h1-ash-loan","Name":"Loan and tile saw for Ash","ContractType":"Personal agreement","Status":"Active","OtherPartyPersonID":"p-ash","EffectiveDate":"today-3m","ExpirationDate":"today+3m","SignedDate":"today-3m","SignedWhere":"At my home","HowAgreed":"Signed on paper","TermType":"Fixed term","MoneyDirection":"They pay me","Value":400,"PaymentAmount":100,"PaymentFrequency":"Monthly","CopiedFromTemplateID":"h-tpl-lend","Summary":"$400 for truck repairs, back in four payments, and the tile saw by spring.","Notes":"He will bring it back with both hands. Probably."},
+    {"Key":"h1-caregiver","Name":"Mom's morning helper","ContractType":"Care home or caregiver","Status":"Active","PersonID":"p-agatha","OtherPartyOrganizationID":"h-org-peaksville","HomeID":"home-agatha","EffectiveDate":"today-6m","TermType":"Month to month","NoticeCount":2,"NoticeUnit":"Weeks","NoticeRule":"You must send it by then","NoticeMethod":"Any way in writing","PaymentAmount":640,"PaymentFrequency":"Every two weeks","MoneyDirection":"I pay","HowAgreed":"Signed on paper","SignedDate":"today-6m","Summary":"Ten hours a week: breakfast, pills, a walk. Paid from Mom's account."},
+    {"Key":"h1-funeral","Name":"Mom's prepaid funeral plan","ContractType":"Prepaid funeral","Status":"Active","PersonID":"p-agatha","OtherPartyOrganizationID":"h-org-morningside","EstablishmentID":"h-est-morningside","SignedDate":"2024-09-12","EffectiveDate":"2024-09-12","TermType":"No end date","Value":4350,"PaymentFrequency":"Monthly","PaymentAmount":145,"MoneyDirection":"I pay","HowAgreed":"Signed on paper","SignedWhere":"Their place of business","CancelHow":"Written request. Money can move to another funeral home.","Summary":"Cremation and a small service at a locked price, paid off over 30 months."},
+    {"Key":"h1-nautilus","Name":"Family phone plan, four lines","ContractType":"Phone or internet","Status":"Considering","OtherPartyOrganizationID":"h-org-nautilus","DecideByDate":"today+9","PaymentAmount":120,"PaymentFrequency":"Monthly","MoneyDirection":"I pay","TermType":"Month to month","SetupFee":35,"PriceIncreaseText":"May raise the price with 30 days' notice","ArbitrationRule":"Not checked","Summary":"Would replace two plans. The ad says 20,000 leagues of coverage."},
+    {"Key":"h1-webster","Name":"Fee agreement for our wills","ContractType":"Lawyer or adviser","Status":"Active","OtherPartyOrganizationID":"h-org-webster","OtherPartyPersonID":"h-p-webster","SignedDate":"today-28","EffectiveDate":"today-28","TermType":"One-time","Value":1450,"DepositAmount":725,"MoneyDirection":"I pay","HowAgreed":"Signed on paper","SignedWhere":"Their place of business","Summary":"Two wills, two powers of attorney each, one flat price."},
+    {"Key":"h1-trip","Name":"Science center field trip form","ContractType":"Waiver or permission slip","Status":"Waiting for signatures","PersonID":"p-newt","OtherPartyOrganizationID":"org-sunnydale","EstablishmentID":"est-elementary","EffectiveDate":"today+20","MoneyDirection":"I pay","SetupFee":18,"TermType":"One-time","HowAgreed":"Not agreed yet"},
+    {"Key":"h1-climb","Name":"Climbing wall waiver","ContractType":"Waiver or permission slip","Status":"Active","PersonID":"p-elliott","EstablishmentID":"h-est-climb","OtherPartyText":"Vertigo Climbing","EffectiveDate":"today-2m","ExpirationDate":"today+10m","SignedDate":"today-2m","SignedWhere":"Online","HowAgreed":"Clicked or checked a box","MoneyDirection":"No money","TermType":"Fixed term","Summary":"Covers Elliott and Newt for a year of visits."},
+    {"Key":"h1-camp","Name":"Summer camp forms","ContractType":"Waiver or permission slip","Status":"Ended","PersonID":"p-elliott","OtherPartyOrganizationID":"h-org-camp","EffectiveDate":"today-6m","EndedDate":"today-5m","EndReason":"Finished","SignedDate":"today-8m","SignedWhere":"Mail","HowAgreed":"Signed on paper","MoneyDirection":"I pay","Value":410,"TermType":"One-time"},
+    {"Key":"h1-bite-settle","Name":"Dog bite settlement for Elliott","ContractType":"Settlement","Status":"Active","PersonID":"p-elliott","OtherPartyPersonID":"h-p-torrance","SignedDate":"today-2m","EffectiveDate":"today-2m","MoneyDirection":"They pay me","Value":1850,"LegalMatterID":"h2-bite","HowAgreed":"Signed on paper","SignedWhere":"Mail","TermType":"One-time","Summary":"Her home insurance pays Elliott; we don't sue."}
+  ],
+  "ContractParties": [
+    {"Key":"h1-pty-elm1","ContractID":"h1-lease-elm","PersonID":"p-rowan","Role":"Signer","SideOf":"Mine","SharePercent":50},
+    {"Key":"h1-pty-elm2","ContractID":"h1-lease-elm","PersonID":"p-morgan","Role":"Signer","SideOf":"Mine","SharePercent":50},
+    {"Key":"h1-pty-elm3","ContractID":"h1-lease-elm","NameText":"Nancy, the roommate before Elliott needed the room","Role":"Cosigner","SideOf":"Mine","ShareAmount":300,"AddedDate":"2013-08","LeftDate":"2014-05","IsReleased":true},
+    {"Key":"h1-pty-care1","ContractID":"h1-caregiver","PersonID":"p-rowan","Role":"Signer","SideOf":"Mine","AddedDate":"today-6m"},
+    {"Key":"h1-pty-care2","ContractID":"h1-caregiver","PersonID":"h-p-dana","Role":"Receives notices","SideOf":"Mine","ShareAmount":160,"AddedDate":"today-2m"},
+    {"Key":"h1-pty-roof1","ContractID":"h1-roof","PersonID":"p-morgan","Role":"Signer","SideOf":"Mine"},
+    {"Key":"h1-pty-roof2","ContractID":"h1-roof","NameText":"Madeline, their salesperson","Role":"Agent or broker","SideOf":"Theirs"},
+    {"Key":"h1-pty-ash","ContractID":"h1-ash-loan","PersonID":"p-sam","Role":"Witness","SideOf":"Neutral"}
+  ],
+  "ContractObligations": [
+    {"Key":"h1-ob-roof1","ContractID":"h1-roof","Description":"Deposit","ResponsibleParty":"Me","DueDate":"today-14m","Amount":1900,"PaidAmount":1900,"DoneDate":"today-14m","Status":"Done","SortOrder":1},
+    {"Key":"h1-ob-roof2","ContractID":"h1-roof","Description":"Payment when the old shingles are off","ResponsibleParty":"Me","DueText":"When the old shingles are off","Amount":2000,"PaidAmount":2000,"DoneDate":"today-13m","Status":"Done","SortOrder":2},
+    {"Key":"h1-ob-roof3","ContractID":"h1-roof","Description":"Last payment and the extra decking","ResponsibleParty":"Me","Amount":2640,"PaidAmount":2640,"DoneDate":"today-13m","Status":"Done","SortOrder":3},
+    {"Key":"h1-ob-roof4","ContractID":"h1-roof","Description":"New flashing around the chimney, watertight","ResponsibleParty":"Them","ResponsiblePersonID":"h-p-usher","Status":"Disputed","DueDate":"today-13m","ContractClauseID":"h1-cl-roof1","SortOrder":4,"Notes":"The second roofer says old flashing was painted over."},
+    {"Key":"h1-ob-roof5","ContractID":"h1-roof","Description":"Fix any leak within 14 days of being told","ResponsibleParty":"Them","Status":"Broken","DueText":"Within 14 days of notice","DueDate":"today-24","Frequency":"As needed","ContractClauseID":"h1-cl-roof2","SortOrder":5},
+    {"Key":"h1-ob-ash1","ContractID":"h1-ash-loan","Description":"First payment","ResponsibleParty":"Them","ResponsiblePersonID":"p-ash","DueDate":"today-2m","Amount":100,"PaidAmount":100,"DoneDate":"today-2m","Status":"Done","SortOrder":1},
+    {"Key":"h1-ob-ash2","ContractID":"h1-ash-loan","Description":"Second payment","ResponsibleParty":"Them","ResponsiblePersonID":"p-ash","DueDate":"today-1m","Amount":100,"PaidAmount":60,"Status":"Partly done","SortOrder":2,"Notes":"Short $40, said he would add it to the next one."},
+    {"Key":"h1-ob-ash3","ContractID":"h1-ash-loan","Description":"Third payment, plus the $40","ResponsibleParty":"Them","ResponsiblePersonID":"p-ash","DueDate":"today+2","Amount":140,"SortOrder":3},
+    {"Key":"h1-ob-ash4","ContractID":"h1-ash-loan","Description":"Bring back the tile saw, clean","ResponsibleParty":"Them","ResponsiblePersonID":"p-ash","DueDate":"today+3m","SortOrder":4},
+    {"Key":"h1-ob-bemis1","ContractID":"h1-bemis","Description":"Deliver the finished catalog as a spreadsheet and a printout","ResponsibleParty":"Me","DueDate":"today+45","TaskID":"h-task-bemis","SortOrder":1},
+    {"Key":"h1-ob-bemis2","ContractID":"h1-bemis","Description":"Have the last twelve boxes out of the bank vault","ResponsibleParty":"Them","ResponsiblePersonID":"p-bemis","DueDate":"today-6","Status":"Late","SortOrder":2},
+    {"Key":"h1-ob-care","ContractID":"h1-caregiver","Description":"Send a note after each visit","ResponsibleParty":"Them","Frequency":"Weekly","Status":"Open","SortOrder":1}
+  ],
+  "ContractVersions": [
+    {"Key":"h1-v-roof1","ContractID":"h1-roof","VersionLabel":"Estimate and draft","VersionType":"Draft","ReceivedDate":"today-15m","FullText":"Remove shingles on north slope. Install new shingles, new flashing at chimney, two vents. $5,900.","SortOrder":1},
+    {"Key":"h1-v-roof2","ContractID":"h1-roof","VersionLabel":"Signed copy","VersionType":"Signed copy","ReceivedDate":"today-14m","EffectiveDate":"today-14m","PreviousVersionID":"h1-v-roof1","FullText":"Remove shingles on north slope. Install new shingles, new flashing at chimney, two vents. $5,900. Contractor guarantees workmanship for five years and will repair any leak within 14 days of notice.","AttachmentID":"h-file-roofcontract","ChangeSummary":"Added the five year guarantee we asked for.","MyDecision":"Accepted","DecidedDate":"today-14m","SortOrder":2},
+    {"Key":"h1-v-roof3","ContractID":"h1-roof","VersionLabel":"Extra decking","VersionType":"Change order","ReceivedDate":"today-13m","EffectiveDate":"today-13m","PriceChangeAmount":640,"AgreedHow":"Spoken only","ChangeSummary":"Rotten boards under the vents. He said the price on the driveway; I said go ahead.","SortOrder":3},
+    {"Key":"h1-v-gym","ContractID":"h1-gym","VersionLabel":"New member terms","VersionType":"New terms from them","ReceivedDate":"today-17","EffectiveDate":"today+13","OptOutByDate":"today+4","OptionsText":"Keep going, or write to say no and stay on the old terms until the year ends.","MyDecision":"Undecided","ChangeSummary":"Guest fee goes up to $15 and disputes go to an arbitrator.","SourceURL":"https://morlockfitness.example.com/terms"},
+    {"Key":"h1-v-int","ContractID":"h1-internet","VersionLabel":"Fair use update","VersionType":"New terms from them","ReceivedDate":"today-5m","EffectiveDate":"today-4m","MyDecision":"Accepted","DecidedDate":"today-5m","ChangeSummary":"Adds a line on running a business from home."}
+  ],
+  "ContractClauses": [
+    {"Key":"h1-cl-roof1","ContractID":"h1-roof","ClauseType":"Guarantee of the work","Quote":"Contractor guarantees workmanship for five years","ContractVersionID":"h1-v-roof2","PageText":"Page 2","FoundBy":"You","FoundCount":5,"FoundUnit":"Years","Status":"Confirmed","Concern":"Fine","PlainMeaning":"If the work itself fails in five years, they fix it."},
+    {"Key":"h1-cl-roof2","ContractID":"h1-roof","ClauseType":"Who fixes what","Quote":"will repair any leak within 14 days of notice","ContractVersionID":"h1-v-roof2","PageText":"Page 2","FoundBy":"You","FoundCount":14,"FoundUnit":"Days","Status":"Confirmed","Concern":"Fine"},
+    {"Key":"h1-cl-gym1","ContractID":"h1-gym","ClauseType":"Notice to cancel","Quote":"written notice received at the Club no fewer than thirty (30) days before the end of the Term","FoundBy":"Seymour","FoundCount":30,"FoundUnit":"Days","FillsField":"NoticeCount","Status":"Used","PageText":"Section 6","Concern":"Ask about it"},
+    {"Key":"h1-cl-gym2","ContractID":"h1-gym","ClauseType":"Automatic renewal","Quote":"shall renew for successive twelve (12) month terms","FoundBy":"Seymour","FoundCount":12,"FoundUnit":"Months","FillsField":"RenewalTermMonths","Status":"Used","PageText":"Section 6","Concern":"Red flag","PlainMeaning":"Miss the date and you owe another year."},
+    {"Key":"h1-cl-gym3","ContractID":"h1-gym","ClauseType":"Arbitration","Quote":"any claim shall be resolved by binding arbitration","ContractVersionID":"h1-v-gym","FoundBy":"Seymour","Status":"Found","PageText":"New terms, Section 11","Concern":"Red flag"},
+    {"Key":"h1-cl-sev","ContractID":"h1-severance","ClauseType":"Noncompete","Quote":"shall not perform dispatch services for a competing carrier within fifty miles for twelve months","FoundBy":"You","FoundCount":12,"FoundUnit":"Months","Status":"Confirmed","PageText":"Paragraph 4","Concern":"Ask about it"}
+  ],
+  "Signatures": [
+    {"Key":"h1-sig-roof1","DocumentName":"Roof repair contract","ContractID":"h1-roof","SignerPersonID":"p-rowan","SignedDate":"today-14m","SignedTimeText":"About 7 PM","Method":"Pen","PlaceText":"Our kitchen table","GotCopy":"Yes","AttachmentID":"h-file-roofcontract"},
+    {"Key":"h1-sig-roof2","DocumentName":"Roof repair contract","ContractID":"h1-roof","SignerText":"Madeline, salesperson for Usher & Sons","SignedAs":"For a business","OnBehalfOfOrganizationID":"h-org-usher","SignedDate":"today-14m","Method":"Pen","GotCopy":"Yes"},
+    {"Key":"h1-sig-solar","DocumentName":"Solar purchase agreement","ContractID":"h1-solar","SignerPersonID":"p-rowan","SignedDate":"today-244","SignedTimeText":"9:40 PM","Method":"Electronic","PlaceText":"His tablet, our kitchen","GotCopy":"Asked for it","WasRushed":true,"Notes":"Told the price was good only that night."},
+    {"Key":"h1-sig-camp","DocumentName":"Camp health form","ContractID":"h1-camp","SignerPersonID":"p-morgan","SignedAs":"Parent or guardian","OnBehalfOfPersonID":"p-elliott","SignedDate":"today-8m","Method":"Pen","GotCopy":"Yes"},
+    {"Key":"h1-sig-care","DocumentName":"Peaksville Home Helpers agreement","ContractID":"h1-caregiver","SignerPersonID":"p-rowan","SignedAs":"Agent under power of attorney","OnBehalfOfPersonID":"p-agatha","SignedDate":"today-6m","Method":"Pen","GotCopy":"Yes"},
+    {"Key":"h1-sig-elm","DocumentName":"Lease, 1428 Elm Street","ContractID":"h1-lease-elm","SignerPersonID":"p-rowan","SignedDate":"2013-07","Method":"Pen","PlaceText":"The boiler room office","GotCopy":"No"},
+    {"Key":"h1-sig-william","DocumentName":"William's will","EntityType":"EstateDocuments","EntityKey":"h3-doc-william","SignerPersonID":"p-william","SignedDate":"2009-10","Method":"Pen","WitnessText":"Two people from the law office","GotCopy":"Yes","Notes":"Only the month is on our copy."},
+    {"Key":"h1-sig-deed","DocumentName":"Transfer on death affidavit for Mom's house","EntityType":"EstateDocuments","EntityKey":"h3-doc-tod","SignerPersonID":"p-agatha","SignedDate":"today-10m","Method":"Pen","IsNotarized":true,"NotaryName":"G. Poole","NotaryStateKey":"state:US-OH","EstablishmentID":"h-est-webster","GotCopy":"Yes"},
+    {"Key":"h1-sig-cayuga","DocumentName":"Cayuga research agreement","ContractID":"h1-cayuga","SignerPersonID":"p-rowan","Status":"Viewed","Method":"Electronic"}
+  ],
+  "WaiverDetails": [
+    {"Key":"h1-w-trip","ContractID":"h1-trip","ActivityName":"Great Lakes Science Center field trip","ActivityStartDate":"today+20","ActivityEndDate":"today+20","ReturnFormByDate":"today+13","GivesUpInjuryClaims":"Not clear","CoversTheirCarelessness":"No","AllowsPhotos":"I said no","AllowsMedicalCare":"Emergency only","MedicalCostsFallOn":"Me","PickupNotes":"Back at school by 3:15. Morgan or Sam may pick up."},
+    {"Key":"h1-w-climb","ContractID":"h1-climb","ActivityName":"Indoor climbing","ActivityStartDate":"today-2m","ActivityEndDate":"today+10m","GivesUpInjuryClaims":"Yes","CoversTheirCarelessness":"Yes","AllowsPhotos":"Yes","AllowsMedicalCare":"Yes","MedicalCostsFallOn":"Me","WhatItGaveUp":"Any claim for falls, even if a rope was set wrong."},
+    {"Key":"h1-w-camp","ContractID":"h1-camp","ActivityName":"Camp Crystal Lake, two weeks","ActivityStartDate":"today-6m","ActivityEndDate":"today-5m","ReturnFormByDate":"today-7m","ReturnedDate":"today-7m","GivesUpInjuryClaims":"Partly","CoversTheirCarelessness":"Not clear","AllowsPhotos":"Yes","AllowsMedicalCare":"Yes","MedicalCostsFallOn":"Not stated","WhatItGaveUp":"Claims about lake swimming with a guard on duty."}
+  ],
+  "RecordPeople": [
+    {"Key":"h-rp-climb1","EntityType":"Contracts","EntityKey":"h1-climb","PersonID":"p-elliott","Role":"Covered"},
+    {"Key":"h-rp-climb2","EntityType":"Contracts","EntityKey":"h1-climb","PersonID":"p-newt","Role":"Covered"},
+    {"Key":"h-rp-sig","EntityType":"Signatures","EntityKey":"h1-sig-roof1","PersonID":"p-morgan","Role":"Witness"}
+  ],
+  "EmploymentTerms": [
+    {"Key":"h1-e-sev","ContractID":"h1-severance","PaperType":"Severance","PersonOrganizationID":"job-weyland","RestrictsText":"No dispatch work for another freight carrier","RestrictionMonths":12,"RestrictionAreaText":"Within 50 miles","RestrictionEndsDate":"2022-02-19","SignByDate":"2021-03-12","RevokeByDate":"2021-03-12","SeveranceAmount":6400,"SeveranceWeeks":8,"GivesUpClaims":"Yes","HealthCoverageUntilDate":"2021-04-30","ReviewWithText":"Does giving up claims cover the unpaid overtime?","ReviewedDate":"2021-03-03"},
+    {"Key":"h1-e-train","ContractID":"h1-training","PaperType":"Training repayment","PersonOrganizationID":"job-library","RepaymentText":"Half back if I leave in the second year","RepaymentAmount":600,"RepaymentEndsDate":"today+7m","GivesUpClaims":"No"}
+  ],
+  "FreelanceTerms": [
+    {"Key":"h1-f-bemis","ContractID":"h1-bemis","ScopeText":"List title, author, year and shelf for about 900 books; print shelf labels at 24 point.","NotIncludedText":"Repairs to bindings, appraisals, finding his glasses","RevisionsIncluded":1,"DeliveryDate":"today+45","RateType":"Per project","Rate":1350,"DepositPercent":33.33,"DepositReceivedDate":"today-46","PaymentTermsDays":14,"LateFeeFlat":15,"WhoOwnsWork":"Client owns it","IsCreditRequired":false,"MayShowInPortfolio":true,"ExpensesPaidBy":"Client","TaxFormExpected":"None"},
+    {"Key":"h1-f-cayuga","ContractID":"h1-cayuga","ScopeText":"Answer research questions about a small Ohio town in 1961, with sources.","NotIncludedText":"Script notes","RateType":"Hourly","Rate":45,"MaximumHours":30,"PaymentTermsDays":30,"LateFeePercent":1.5,"KillFee":200,"WhoOwnsWork":"Not stated","UsageText":"One pilot episode","IsCreditRequired":true,"ExpensesPaidBy":"Split","TaxFormExpected":"1099-NEC"}
+  ],
+  "Warranties": [
+    {"Key":"h1-war-roof","Name":"Roof workmanship, 5 years","WarrantyType":"Workmanship","EntityType":"Contracts","EntityKey":"h1-roof","ContractID":"h1-roof","ProviderOrganizationID":"h-org-usher","StartDate":"today-13m","EndDate":"today+47m","CoveredText":"Leaks from the way it was put on","NotCoveredText":"Storm damage and falling trees","HowToClaim":"Written notice; they have 14 days","TransfersToBuyer":"Not sure","AttachmentID":"h-file-roofcontract"},
+    {"Key":"h1-war-shingle","Name":"Shingle maker's warranty","WarrantyType":"Maker's warranty","EntityType":"Homes","EntityKey":"home-maple","StartDate":"today-13m","IsLifetime":true,"RegisterByDate":"today-10m","RegisteredDate":"today-11m","CoveredText":"Defects in the shingles, not how they were nailed","KeepValidText":"Installed to the maker's directions","TransfersToBuyer":"Yes"},
+    {"Key":"h1-war-ecto","Name":"Ecto starter battery, 3 years","WarrantyType":"Store guarantee","VehicleID":"car-ecto","SoldByOrganizationID":"org-acme","ProviderOrganizationID":"org-acme","StartDate":"today-16m","EndDate":"today+20m","CoveredText":"Free replacement","HowToClaim":"Bring the battery and receipt to any store","ServiceFee":0},
+    {"Key":"h1-war-furnace","Name":"Furnace service agreement","WarrantyType":"Service agreement","EntityType":"Homes","EntityKey":"home-maple","StartDate":"today-11m","EndDate":"today+22","ServiceFee":79,"CoveredText":"Yearly tune-up and priority calls","NotCoveredText":"Parts over $100","ClaimPhone":"440-555-0145"},
+    {"Key":"h1-war-window","Name":"Storm windows, 10 years","WarrantyType":"Maker's warranty","EntityType":"Homes","EntityKey":"home-maple","StartDate":"2019-10","EndDate":"2029-10","StoppedDate":"2023","StoppedReason":"Company closed"}
+  ],
+  "WarrantyClaims": [
+    {"Key":"h1-wc-roof1","WarrantyID":"h1-war-roof","ClaimDate":"today-5m","ProblemText":"Water stain on Elliott's ceiling after rain","Status":"Fixed","AnswerDueDate":"today-4m","AmountCovered":0,"PaidByMe":0,"ResolvedDate":"today-4m","CalendarEventID":"h-cal-patch","Notes":"One man, one tube of caulk, twenty minutes."},
+    {"Key":"h1-wc-roof2","WarrantyID":"h1-war-roof","ClaimDate":"today-38","ProblemText":"Same leak, bigger","Status":"Denied","AnswerDueDate":"today-24","DenialReason":"They say squirrels did it","SentDocumentID":"h2-doc-demand"},
+    {"Key":"h1-wc-battery","WarrantyID":"h1-war-ecto","ClaimDate":"today-9m","ProblemText":"Battery died in the hospital lot","Status":"Replaced","AmountCovered":189.99,"PaidByMe":0,"ResolvedDate":"today-9m"}
+  ],
+  "LegalMatters": [
+    {"Key":"h2-roof","Name":"Leaking roof, Usher & Sons","MatterType":"Contractor or home repair","Status":"Open","MyRole":"Bringing it","OpenedDate":"today-40","IncidentDate":"today-13m","DiscoveredDate":"today-5m","StateKey":"state:US-OH","CountyKey":"county:US-39085","FeeArrangement":"On my own","CourtOrganizationID":"h-org-municourt","FileByDate":"today+59m","FileByRule":"Six years from when a written contract was broken, by our count","FileBySourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2305.06","FileByCheckedDate":"today-40","StageKey":"demand-sent","NextStepText":"Fill in the small claims form and file it in person.","WantedOutcome":"The cost of having someone else fix it right, and the ceiling.","AmountClaimed":4819,"EntityType":"Contracts","EntityKey":"h1-roof","HomeID":"home-maple","ProjectID":"h-proj-roof","Description":"They reshingled the north slope last fall. It leaks at the chimney. They patched it once and now say it was squirrels."},
+    {"Key":"h2-deposit","Name":"Elm Street deposit","MatterType":"Landlord or tenant","Status":"Closed","MyRole":"Bringing it","OpenedDate":"2019-08-20","FiledDate":"2019-09-04","ClosedDate":"2020-06-12","IncidentDate":"2019-07-15","StateKey":"state:US-OH","FeeArrangement":"On my own","CourtOrganizationID":"h-org-municourt","CaseNumberLastFour":"0713","HomeID":"home-elm","AmountClaimed":1850,"EntityType":"Contracts","EntityKey":"h1-lease-elm","Description":"Krueger kept $925 for claw marks that were there when we moved in."},
+    {"Key":"h2-bite","Name":"Elliott and the dog bite","CoverName":"Elliott's appointment","MatterType":"Injury or accident","Status":"Settled","MyRole":"Parent or guardian","PersonID":"p-elliott","OpenedDate":"today-7m","IncidentDate":"today-7m","ClosedDate":"today-2m","StateKey":"state:US-OH","FeeArrangement":"On my own","PoliceOrganizationID":"h-org-police","PoliceReportNumber":"26-0921","PoliceReportDate":"today-7m","AmountClaimed":2100,"Description":"Cujo slipped his leash on the sidewalk. Four stitches in the left forearm."},
+    {"Key":"h2-estate","Name":"Dad's estate, court file","MatterType":"Estate or probate","Status":"Open","MyRole":"Executor","PersonID":"p-william","OpenedDate":"2024-07-08","FiledDate":"2024-07-08","StateKey":"state:US-OH","CountyKey":"county:US-39085","FeeArrangement":"Limited help","AttorneyPersonID":"h-p-webster","LawFirmOrganizationID":"h-org-webster","CourtOrganizationID":"h-org-probate","CaseNumberLastFour":"1950","StageKey":"final-report","NextStepText":"File the last report after Dana signs her receipt."},
+    {"Key":"h2-wages","Name":"Unpaid overtime at Weyland-Yutani","MatterType":"Workplace","Status":"Closed","MyRole":"Bringing it","OpenedDate":"2021-03-22","ClosedDate":"2021-11-30","IncidentDate":"2020-11","DiscoveredDate":"2021-02-26","StateKey":"state:US-OH","FeeArrangement":"On my own","PersonOrganizationID":"job-weyland","AmountClaimed":1318.5,"Description":"Eleven weeks of late dispatches paid as straight time."},
+    {"Key":"h2-tina","Name":"Tina's divorce","CoverName":"Helping Tina","MatterType":"Divorce or custody","Status":"Open","MyRole":"Helping someone","PersonID":"p-tina","OpenedDate":"today-9m","FiledDate":"today-8m","StateKey":"state:US-OH","CountyKey":"county:US-39085","FeeArrangement":"Free legal aid","CourtOrganizationID":"h-org-commonpleas","LawFirmOrganizationID":"h-org-norns","CaseNumberLastFour":"4C71","StageKey":"exchange-papers","NextStepText":"Copy the car title for her packet.","Notes":"We keep copies here because Dex still has a key to her place.","SafeContactText":"Text only, never the home phone."},
+    {"Key":"h2-order","Name":"Man who followed library staff","CoverName":"Appointment","MatterType":"Protective order","Status":"Open","MyRole":"Victim","OpenedDate":"today-10m","FiledDate":"today-10m","IncidentDate":"today-11m","StateKey":"state:US-OH","CourtOrganizationID":"h-org-commonpleas","FeeArrangement":"On my own","PoliceOrganizationID":"h-org-police","PoliceReportNumber":"26-0117","PoliceReportDate":"today-10m","PersonOrganizationID":"job-library","SafeAddressID":"h-addr-pobox","SafeContactText":"Call my cell after 5, not the desk.","Description":"Waited by the staff door three nights and followed me to the car."},
+    {"Key":"h2-ash","Name":"Ash's old case","CoverName":"Paperwork with Ash","MatterType":"Record sealing","Status":"Open","MyRole":"Helping someone","PersonID":"p-ash","OpenedDate":"today-3m","StateKey":"state:US-OH","FeeArrangement":"Free legal aid","LawFirmOrganizationID":"h-org-norns","NextStepText":"He needs the court's copy of the final judgment."},
+    {"Key":"h2-lena","Name":"Lena's citizenship papers","CoverName":"Helping Lena","MatterType":"Immigration","Status":"Open","MyRole":"Helping someone","PersonID":"h-p-lena","OpenedDate":"today-6m","FeeArrangement":"Free legal aid","LawFirmOrganizationID":"h-org-norns"},
+    {"Key":"h2-collect","Name":"Debt that isn't ours","MatterType":"Debt collection","Status":"Thinking about it","MyRole":"Not sure","OpenedDate":"today-9","StateKey":"state:US-OH","AmountClaimed":318.44,"Description":"A collector wants money for a William Castle in Toledo. Wrong William.","NextStepText":"Send the letter asking them to prove it."}
+  ],
+  "LegalMatterPeople": [
+    {"Key":"h2-lp-1","LegalMatterID":"h2-roof","Role":"Other side","PersonID":"h-p-usher","OrganizationID":"h-org-usher"},
+    {"Key":"h2-lp-2","LegalMatterID":"h2-roof","Role":"Expert","PersonID":"h-p-barrett","OrganizationID":"h-org-gable","WhatTheyKnow":"Took up two shingles and found the old flashing painted over.","WillingToSpeak":"Yes","StatementEvidenceID":"h2-ev-3"},
+    {"Key":"h2-lp-3","LegalMatterID":"h2-roof","Role":"Witness","PersonID":"p-sam","WhatTheyKnow":"Saw the crew leave at 2 PM the only day they came.","WillingToSpeak":"Maybe"},
+    {"Key":"h2-lp-4","LegalMatterID":"h2-deposit","Role":"Other side","OrganizationID":"h-org-krueger"},
+    {"Key":"h2-lp-5","LegalMatterID":"h2-deposit","Role":"Witness","PersonID":"p-tina","WhatTheyKnow":"Helped us clean on the last day.","WillingToSpeak":"Yes"},
+    {"Key":"h2-lp-6","LegalMatterID":"h2-bite","Role":"Other side","PersonID":"h-p-torrance"},
+    {"Key":"h2-lp-7","LegalMatterID":"h2-bite","Role":"Adjuster","NameText":"Mr. Pangborn","ContactText":"440-555-0146","OrganizationID":"org-umbrella"},
+    {"Key":"h2-lp-8","LegalMatterID":"h2-order","Role":"Other side","NameText":"R. Flagg","IsNoContact":true},
+    {"Key":"h2-lp-9","LegalMatterID":"h2-order","Role":"Witness","PersonID":"p-bemis","WhatTheyKnow":"Was in the reading room and saw him waiting.","WillingToSpeak":"Yes"},
+    {"Key":"h2-lp-10","LegalMatterID":"h2-tina","Role":"Other side","PersonID":"h-p-dex","ContactOnlyThroughText":"Only through her legal aid lawyer"},
+    {"Key":"h2-lp-11","LegalMatterID":"h2-tina","Role":"Child","PersonID":"h-p-iris"},
+    {"Key":"h2-lp-12","LegalMatterID":"h2-estate","Role":"My lawyer","PersonID":"h-p-webster","OrganizationID":"h-org-webster"}
+  ],
+  "MatterEvents": [
+    {"Key":"h2-me-1","LegalMatterID":"h2-roof","HappenedDate":"today-14m","Headline":"Signed the contract","EntityType":"Contracts","EntityKey":"h1-roof","IsKeyFact":true},
+    {"Key":"h2-me-2","LegalMatterID":"h2-roof","HappenedDate":"today-13m","Headline":"Crew did the north slope in one day","WhatHappened":"Four people, from 8 AM to about 2 PM. The chimney side took half an hour.","WitnessText":"Sam next door"},
+    {"Key":"h2-me-3","LegalMatterID":"h2-roof","HappenedDate":"today-5m","Headline":"First stain on Elliott's ceiling","WhatHappened":"Dinner plate size after two days of rain.","PlaceText":"Elliott's room, north wall","IsKeyFact":true,"EntityType":"Interactions","EntityKey":"h-int-roof1"},
+    {"Key":"h2-me-4","LegalMatterID":"h2-roof","HappenedDate":"today-4m","Headline":"One man came and caulked the chimney","EntityType":"WarrantyClaims","EntityKey":"h1-wc-roof1"},
+    {"Key":"h2-me-5","LegalMatterID":"h2-roof","HappenedDate":"today-74","Headline":"Dripping whenever it rained","UntilDate":"today-60","IsDateEstimated":true,"HowItAffectedMe":"Elliott slept in the office for two weeks."},
+    {"Key":"h2-me-6","LegalMatterID":"h2-roof","HappenedDate":"today-52","Headline":"Second roofer opened it up","WhatHappened":"Old flashing was never replaced. He took photos.","IsKeyFact":true},
+    {"Key":"h2-me-7","LegalMatterID":"h2-roof","HappenedDate":"today-20","Headline":"Roderick called and offered $900","WhatHappened":"Said squirrels, then said $900 to be done with it.","EntityType":"Interactions","EntityKey":"h-int-roof3"},
+    {"Key":"h2-me-8","LegalMatterID":"h2-deposit","HappenedDate":"2019-06-15","Headline":"Moved out and took photos of every room","IsKeyFact":true},
+    {"Key":"h2-me-9","LegalMatterID":"h2-order","HappenedDate":"today-11m","Headline":"He was waiting by the staff door","HappenedTimeText":"About 8:10 PM","WitnessText":"Henry Bemis","PlaceText":"Staff lot, Bookworm Lane","IsKeyFact":true},
+    {"Key":"h2-me-10","LegalMatterID":"h2-order","HappenedDate":"today-3m","Headline":"Drove past the house slowly, twice","HappenedTimeText":"Around 9 PM"},
+    {"Key":"h2-me-11","LegalMatterID":"h2-wages","HappenedDate":"2020-11","Headline":"First week over 40 hours paid flat","IsDateEstimated":true,"EntityType":"PersonOrganizations","EntityKey":"job-weyland"},
+    {"Key":"h2-me-12","LegalMatterID":"h2-bite","HappenedDate":"today-7m","Headline":"Cujo bit Elliott on the sidewalk","HappenedTimeText":"4:30 PM","WitnessText":"Two kids from school","IsKeyFact":true},
+    {"Key":"h2-me-13","LegalMatterID":"h2-tina","HappenedDate":"2023","Headline":"Dex moved out for the first time","IsDateEstimated":true,"IsLeftOut":true}
+  ],
+  "EvidenceItems": [
+    {"Key":"h2-ev-1","LegalMatterID":"h2-roof","EvidenceNumber":1,"Name":"Signed contract with the five year guarantee","EvidenceType":"Document","SortOrder":1,"MadeDate":"today-14m","AttachmentID":"h-file-roofcontract","EntityType":"Contracts","EntityKey":"h1-roof","MatterEventID":"h2-me-1","ShowsText":"They promised to fix any leak in 14 days.","HelpsOrHurts":"Helps","OriginalPlaceText":"Blue folder, office filing cabinet"},
+    {"Key":"h2-ev-2","LegalMatterID":"h2-roof","EvidenceNumber":2,"Name":"Ceiling stain, first day","EvidenceType":"Photo","SortOrder":2,"MadeDate":"today-5m","AttachmentID":"h-file-stain","MatterEventID":"h2-me-3","HowIGotIt":"I took it on my phone","ShowsText":"Size of the leak before it spread","HelpsOrHurts":"Helps"},
+    {"Key":"h2-ev-3","LegalMatterID":"h2-roof","EvidenceNumber":3,"Name":"Seven Gables estimate and letter","EvidenceType":"Estimate or expert report","SortOrder":3,"MadeDate":"today-50","AttachmentID":"h-file-gable","FromPersonID":"h-p-barrett","MatterEventID":"h2-me-6","ShowsText":"Old flashing left in place. $3,850 to do it right.","HelpsOrHurts":"Helps"},
+    {"Key":"h2-ev-4","LegalMatterID":"h2-roof","EvidenceNumber":4,"Name":"Text from Roderick about the extra decking","EvidenceType":"Message","SortOrder":4,"MadeDate":"today-13m","FromPersonID":"h-p-usher","ShowsText":"$640 for boards, agreed on the driveway","HelpsOrHurts":"Both","HowIGotIt":"Screenshot from my phone"},
+    {"Key":"h2-ev-5","LegalMatterID":"h2-roof","EvidenceNumber":5,"Name":"Doorbell video of the caulk visit","EvidenceType":"Video","SortOrder":5,"MadeDate":"today-4m","ShowsText":"He was on the roof 20 minutes.","HelpsOrHurts":"Helps","IsPrivate":true},
+    {"Key":"h2-ev-6","LegalMatterID":"h2-deposit","EvidenceNumber":1,"Name":"Move-out photos, all rooms","EvidenceType":"Photo","SortOrder":1,"MadeDate":"2019-06-15","ExhibitLabel":"Exhibit A","GivenToCourtDate":"2019-10-21","SharedWithOtherSideDate":"2019-10-10","HelpsOrHurts":"Helps"},
+    {"Key":"h2-ev-7","LegalMatterID":"h2-order","EvidenceNumber":1,"Name":"My notes from the three nights","EvidenceType":"Log","SortOrder":1,"MadeDate":"today-11m","ExhibitLabel":"Exhibit 1","GivenToCourtDate":"today-9m","HelpsOrHurts":"Helps","IsPrivate":true},
+    {"Key":"h2-ev-8","LegalMatterID":"h2-bite","EvidenceNumber":1,"Name":"Clinic record of the stitches","EvidenceType":"Medical record","SortOrder":1,"MadeDate":"today-7m","HelpsOrHurts":"Helps","IsPrivate":true}
+  ],
+  "LegalMatterDocuments": [
+    {"Key":"h2-ld-1","LegalMatterID":"h2-roof","Name":"Demand letter to Usher & Sons","DocumentType":"Letter","DocumentDate":"today-38","SentDocumentID":"h2-doc-demand","NeedsAnswer":true},
+    {"Key":"h2-ld-2","LegalMatterID":"h2-roof","Name":"Small claims form, half filled in","DocumentType":"Complaint or petition","DocumentDate":"today-2","Notes":"Court wants the company's exact legal name."},
+    {"Key":"h2-ld-3","LegalMatterID":"h2-deposit","Name":"Small claims complaint","DocumentType":"Complaint or petition","DocumentDate":"2019-09-04","FiledDate":"2019-09-04","FiledBy":"Me","ServeByDate":"2019-10-04"},
+    {"Key":"h2-ld-4","LegalMatterID":"h2-deposit","Name":"Judgment for $1,850","DocumentType":"Judgment","DocumentDate":"2019-10-21","FiledDate":"2019-10-21","FiledBy":"Court","ReceivedDate":"2019-10-26"},
+    {"Key":"h2-ld-5","LegalMatterID":"h2-estate","Name":"Letter naming Rowan to handle the estate","DocumentType":"Order","DocumentDate":"2024-07-24","FiledDate":"2024-07-24","FiledBy":"Court","ReceivedDate":"2024-07-29","AttachmentID":"h-file-authority"},
+    {"Key":"h2-ld-6","LegalMatterID":"h2-estate","Name":"Court letter asking for the final report","DocumentType":"Notice","DocumentDate":"today-20","ReceivedDate":"today-15","NeedsAnswer":true,"FiledBy":"Court"},
+    {"Key":"h2-ld-7","LegalMatterID":"h2-tina","Name":"Divorce complaint","DocumentType":"Complaint or petition","DocumentDate":"today-8m","FiledDate":"today-8m","FiledBy":"My lawyer","CourtPlaceText":"Docket entry 1"},
+    {"Key":"h2-ld-8","LegalMatterID":"h2-order","Name":"Protection order","DocumentType":"Order","DocumentDate":"today-9m","FiledDate":"today-9m","FiledBy":"Court","AttachmentID":"h-file-order"},
+    {"Key":"h2-ld-9","LegalMatterID":"h2-bite","Name":"Release from her insurance company","DocumentType":"Agreement","DocumentDate":"today-2m","ReceivedDate":"today-2m"}
+  ],
+  "PapersServed": [
+    {"Key":"h2-ps-1","LegalMatterID":"h2-deposit","LegalMatterDocumentID":"h2-ld-3","ServedOrganizationID":"h-org-krueger","Method":"Certified mail","AttemptedAt":"2019-09-06T10:00:00","Result":"Returned","Cost":6.8,"PlaceText":"Old office address"},
+    {"Key":"h2-ps-2","LegalMatterID":"h2-deposit","LegalMatterDocumentID":"h2-ld-3","ServedOrganizationID":"h-org-krueger","ServedText":"Front desk, signed F.K.","Method":"Sheriff or marshal","ServerText":"Deputy from Lake County","AttemptedAt":"2019-09-19T13:30:00","Result":"Served","ProofFiledDate":"2019-09-23","Cost":35},
+    {"Key":"h2-ps-3","LegalMatterID":"h2-tina","LegalMatterDocumentID":"h2-ld-7","ServedPersonID":"h-p-dex","Method":"Process server","ServerText":"Someone legal aid sent","AttemptedAt":"today-230 18:15","Result":"Not home"},
+    {"Key":"h2-ps-4","LegalMatterID":"h2-tina","LegalMatterDocumentID":"h2-ld-7","ServedPersonID":"h-p-dex","Method":"Process server","AttemptedAt":"today-226 07:05","Result":"Served","ProofFiledDate":"today-224","Cost":0}
+  ],
+  "MatterDeadlines": [
+    {"Key":"h2-dl-1","Name":"Usher's answer to our letter","DueDate":"today-24","LegalMatterID":"h2-roof","DeadlineType":"Their reply due","Status":"Missed","CountFromDate":"today-38","CountDays":14,"CountUnit":"Calendar days","RuleText":"The 14 days their contract gives","SentDocumentID":"h2-doc-demand","Notes":"He called four days late instead."},
+    {"Key":"h2-dl-2","Name":"File the small claims form","DueDate":"today+5","LegalMatterID":"h2-roof","DeadlineType":"Filing","DueTimeText":"4 PM, counter closes","RuleText":"Our own date, well inside the time limit","TaskID":"h-task-file","LegalMatterDocumentID":"h2-ld-2"},
+    {"Key":"h2-dl-3","Name":"Final report for Dad's estate","DueDate":"today+26","EstateID":"h3-estate","LegalMatterID":"h2-estate","DeadlineType":"Filing","CountFromDate":"today-20","RuleText":"The date on the court's letter","ConfirmedWithText":"Probate clerk, by phone","LegalMatterDocumentID":"h2-ld-6"},
+    {"Key":"h2-dl-4","Name":"Creditors' claims against Dad's estate end","DueDate":"2024-11-30","EstateID":"h3-estate","DeadlineType":"Creditor claims","Status":"Done","DoneDate":"2024-11-30","LegalTimeLimitID":"h-limit-creditors","CountFromDate":"2024-05-31","CountDays":6,"CountUnit":"Months","SourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2117.06","SourceCheckedDate":"2024-07-02"},
+    {"Key":"h2-dl-5","Name":"Swap money papers with Dex","DueDate":"today-12","LegalMatterID":"h2-tina","DeadlineType":"Evidence exchange","Status":"Moved","MovedToDeadlineID":"h2-dl-6","Notes":"His lawyer asked for more time."},
+    {"Key":"h2-dl-6","Name":"Swap money papers with Dex, new date","DueDate":"today+16","LegalMatterID":"h2-tina","DeadlineType":"Evidence exchange","RuleText":"Agreed by both lawyers"},
+    {"Key":"h2-dl-7","Name":"Lena: send the extra tax records","DueDate":"today+11","ImmigrationCaseID":"h2-im-1","DeadlineType":"Filing","RuleText":"The date on the letter"},
+    {"Key":"h2-dl-8","Name":"Ask Krueger's bank for the money","DueDate":"2020-01-15","LegalMatterID":"h2-deposit","DeadlineType":"Other","Status":"Not needed","Notes":"They started paying."}
+  ],
+  "CalendarEvents": [
+    {"Key":"h-cal-patch","CalendarID":"cal-me","Title":"Roofer coming to look at the leak","StartAt":"today-122 09:00","EndAt":"today-122 09:30","EventKind":"Service visit","EntityType":"LegalMatters","EntityKey":"h2-roof"},
+    {"Key":"h-cal-wills","CalendarID":"cal-me","Title":"Sign our wills at Webster & Stone","StartAt":"today+4 10:00","EndAt":"today+4 11:00","EventKind":"Appointment","EstablishmentID":"h-est-webster","EntityType":"EstateDocuments","EntityKey":"h3-doc-will-rowan","BringText":"Photo IDs. They supply the witnesses.","IsPrivate":true,"CoverTitle":"Appointment"},
+    {"Key":"h-cal-ticket","CalendarID":"cal-me","Title":"Traffic court, Ecto speeding ticket","StartAt":"today+17 09:00","EventKind":"Appointment","EstablishmentID":"h-est-court","EntityType":"FineTickets","EntityKey":"h2-t-speed","IsPrivate":true,"CoverTitle":"Appointment"},
+    {"Key":"h-cal-probate","CalendarID":"cal-me","Title":"Probate hearing on Dad's last report","StartAt":"today+40 13:30","EventKind":"Appointment","EstablishmentID":"h-est-probate","EntityType":"Estates","EntityKey":"h3-estate","IsPrivate":true,"CoverTitle":"Appointment"},
+    {"Key":"h-cal-jury","CalendarID":"cal-me","Title":"Jury duty","StartAt":"today-310 08:30","EventKind":"Other","EstablishmentID":"h-est-court"},
+    {"Key":"h-cal-trial19","CalendarID":"cal-me","Title":"Small claims hearing, Elm Street","StartAt":"2019-10-21T13:00:00","EventKind":"Appointment","EstablishmentID":"h-est-court","IsPrivate":true,"CoverTitle":"Appointment"},
+    {"Key":"h-cal-order","CalendarID":"cal-me","Title":"Hearing on the protection order","StartAt":"today-275 10:00","EventKind":"Appointment","IsPrivate":true,"CoverTitle":"Appointment","EntityType":"LegalMatters","EntityKey":"h2-order"},
+    {"Key":"h-cal-tina","CalendarID":"cal-me","Title":"Drive Tina to her hearing","StartAt":"today+31 09:30","EventKind":"Appointment","IsPrivate":true,"CoverTitle":"Helping Tina","ForPersonID":"p-tina"},
+    {"Key":"h-cal-lena","CalendarID":"cal-me","Title":"Lena's citizenship interview","StartAt":"today+52 11:00","EventKind":"Interview","IsPrivate":true,"CoverTitle":"Helping Lena","ForPersonID":"h-p-lena"},
+    {"Key":"h-cal-talk","CalendarID":"cal-me","Title":"Call with Roderick, last try","StartAt":"today+1 17:00","EventKind":"Appointment","EntityType":"NegotiationPlans","EntityKey":"h2-np-roof"},
+    {"Key":"h-cal-aid","CalendarID":"cal-me","Title":"Legal aid clinic, 15 minutes about small claims","StartAt":"today-33 16:20","EventKind":"Appointment","EntityType":"LegalMatters","EntityKey":"h2-roof"}
+  ],
+  "CourtDates": [
+    {"Key":"h2-cd-1","CalendarEventID":"h-cal-ticket","FineTicketID":"h2-t-speed","AppearanceType":"First appearance","HowToAppear":"In person","CheckInText":"Window 2, 15 minutes early","ParkingText":"Street parking fills by 8:30","WorkTold":"Not yet","WearText":"Work clothes, no costume pins","SayText":"Clean record since 2016. Ask about a class.","AskForText":"No points if I finish a driving class","ChildCareText":"Kids are at school","InterpreterStatus":"Not needed","AccessRequestStatus":"Not needed"},
+    {"Key":"h2-cd-2","CalendarEventID":"h-cal-probate","EstateID":"h3-estate","LegalMatterID":"h2-estate","AppearanceType":"Hearing","HowToAppear":"Not sure","BringListID":"h-list-probate","WorkTold":"Not yet"},
+    {"Key":"h2-cd-3","CalendarEventID":"h-cal-jury","JuryServiceID":"h2-j-rowan","AppearanceType":"Jury duty","WorkTold":"Yes","WentHow":"Went well","WhatWasDecided":"Picked for a two day trial about a fence."},
+    {"Key":"h2-cd-4","CalendarEventID":"h-cal-trial19","LegalMatterID":"h2-deposit","AppearanceType":"Trial","HowToAppear":"In person","CourtroomText":"Courtroom B","SayText":"Photos, lease, the date they missed","AskForText":"$1,850: the deposit and the same again by law","WentHow":"They didn't come","WhatWasDecided":"Judgment for us."},
+    {"Key":"h2-cd-5","CalendarEventID":"h-cal-order","LegalMatterID":"h2-order","AppearanceType":"Hearing","SafetyPlanText":"Waited in the clerk's office. Morgan walked me in and out.","WentHow":"Went well","WhatWasDecided":"Order granted for three years.","WorkTold":"Yes"},
+    {"Key":"h2-cd-6","CalendarEventID":"h-cal-tina","LegalMatterID":"h2-tina","AppearanceType":"Conference","IsRequired":false,"HowToAppear":"Video","ChildCarePersonID":"p-morgan","ChildCareText":"Iris stays with Newt"},
+    {"Key":"h2-cd-7","CalendarEventID":"h-cal-lena","ImmigrationCaseID":"h2-im-1","AppearanceType":"Agency interview","IsRequired":false,"InterpreterLanguageCode":"es","InterpreterStatus":"Not needed","AccessRequestStatus":"Ask","AccessRequestText":"Seat near the front, she is hard of hearing in one ear"}
+  ],
+  "Lists": [
+    {"Key":"h-list-probate","Name":"Probate hearing folder","ListType":"Checklist","ModuleCode":"H02","EntityType":"Estates","EntityKey":"h3-estate","DueDate":"today+39"}
+  ],
+  "ListItems": [
+    {"Key":"h-li-1","ListID":"h-list-probate","Text":"Signed receipts from everyone who got something","SortOrder":1},
+    {"Key":"h-li-2","ListID":"h-list-probate","Text":"Last bank statement of the estate account","SortOrder":2},
+    {"Key":"h-li-3","ListID":"h-list-probate","Text":"Two copies of the final report","SortOrder":3}
+  ],
+  "MatterOutcomes": [
+    {"Key":"h2-oc-1","LegalMatterID":"h2-deposit","OutcomeType":"Judgment because they didn't show","OutcomeDate":"2019-10-21","Summary":"Deposit back, doubled","InFavorOf":"Me","Amount":1850,"WhoPays":"They pay me","InstallmentText":"$300 or so when they felt like it","CollectStatus":"Paid","PaidInFullDate":"2020-05-29","CourtToldPaidDate":"2020-06-12"},
+    {"Key":"h2-oc-2","LegalMatterID":"h2-bite","OutcomeType":"Settlement","OutcomeDate":"today-2m","Summary":"$1,850 for Elliott, kept in his savings","InFavorOf":"Me","Amount":1850,"WhoPays":"They pay me","PaymentDueDate":"today+8","CollectStatus":"Asked for payment","ContractID":"h1-bite-settle","IsConfidential":false,"WhatItRequires":"No lawsuit about this bite"},
+    {"Key":"h2-oc-3","LegalMatterID":"h2-wages","OutcomeType":"Settlement","OutcomeDate":"2021-11-18","Summary":"Overtime paid in full, no penalty","InFavorOf":"Me","Amount":1318.5,"WhoPays":"They pay me","PaidInFullDate":"2021-11-30","CollectStatus":"Paid","TaxNotes":"Came on a W-2 as wages"},
+    {"Key":"h2-oc-4","LegalMatterID":"h2-order","OutcomeType":"Order","OutcomeDate":"today-9m","Summary":"Protection order for three years","InFavorOf":"Me","WhoPays":"Nobody","WhatItRequires":"He stays 500 feet from me, the house and the library"}
+  ],
+  "MatterMoney": [
+    {"Key":"h2-mm-1","LegalMatterID":"h2-roof","MoneyType":"Loss","Category":"Repair","Description":"Redo the chimney flashing, Seven Gables","Amount":3850,"MoneyDate":"today-50","HowSure":"Proven","AttachmentID":"h-file-gable"},
+    {"Key":"h2-mm-2","LegalMatterID":"h2-roof","MoneyType":"Loss","Category":"Property damage","Description":"Ceiling drywall and paint in Elliott's room","Amount":780,"HowSure":"Likely"},
+    {"Key":"h2-mm-3","LegalMatterID":"h2-roof","MoneyType":"Loss","Category":"Property damage","Description":"Dehumidifier","Amount":189,"MoneyDate":"today-68","HowSure":"Proven"},
+    {"Key":"h2-mm-4","LegalMatterID":"h2-roof","MoneyType":"Loss","Category":"Other","Description":"Mold behind the wall, if there is any","HowSure":"A guess","Status":"Counted"},
+    {"Key":"h2-mm-5","LegalMatterID":"h2-roof","MoneyType":"Could recover","Category":"Repair","Description":"Their offer","Amount":900,"Status":"Offered","ForMatterMoneyID":"h2-mm-1","PayerOrganizationID":"h-org-usher"},
+    {"Key":"h2-mm-6","LegalMatterID":"h2-deposit","MoneyType":"Loss","Category":"Deposit","Description":"Deposit they kept","Amount":925,"MoneyDate":"2019-07-15","HowSure":"Proven"},
+    {"Key":"h2-mm-7","LegalMatterID":"h2-deposit","MoneyType":"Could recover","Category":"Penalty by law","Description":"Same again under the deposit law","Amount":925,"Status":"Paid","LawCited":"Ohio Rev. Code 5321.16"},
+    {"Key":"h2-mm-8","LegalMatterID":"h2-deposit","MoneyType":"Received","Category":"Deposit","Description":"First payment","Amount":600,"MoneyDate":"2019-12-20","Status":"Paid","ForMatterMoneyID":"h2-mm-6","MatterOutcomeID":"h2-oc-1"},
+    {"Key":"h2-mm-9","LegalMatterID":"h2-deposit","MoneyType":"Received","Category":"Deposit","Description":"Second payment","Amount":325,"MoneyDate":"2020-02-28","Status":"Paid","ForMatterMoneyID":"h2-mm-6","MatterOutcomeID":"h2-oc-1"},
+    {"Key":"h2-mm-10","LegalMatterID":"h2-deposit","MoneyType":"Received","Category":"Penalty by law","Description":"The rest","Amount":925,"MoneyDate":"2020-05-29","Status":"Paid","MatterOutcomeID":"h2-oc-1"},
+    {"Key":"h2-mm-11","LegalMatterID":"h2-bite","MoneyType":"Loss","Category":"Medical","Description":"Urgent care and stitches, our part","Amount":212.4,"MoneyDate":"today-7m","HowSure":"Proven"},
+    {"Key":"h2-mm-12","LegalMatterID":"h2-bite","MoneyType":"Loss","Category":"Lost pay","Description":"Morgan's missed shift","Amount":432,"MoneyDate":"today-7m","HoursLost":12,"HourlyRate":36,"LeaveUsed":"Sick leave","HowSure":"Proven"},
+    {"Key":"h2-mm-13","LegalMatterID":"h2-bite","MoneyType":"I might owe","Category":"Payback to an insurer or hospital","Description":"Health plan may ask for its part back","HowSure":"A guess","Status":"Asked"},
+    {"Key":"h2-mm-14","LegalMatterID":"h2-wages","MoneyType":"Loss","Category":"Lost pay","Description":"Overtime, 73 hours","Amount":1318.5,"HowSure":"Proven","PersonOrganizationID":"job-weyland","MoneyDate":"2020-11","UntilDate":"2021-02"}
+  ],
+  "LegalFeeAgreements": [
+    {"Key":"h2-fa-1","EstatePlanID":"h3-plan-rowan","LawyerPersonID":"h-p-webster","FirmOrganizationID":"h-org-webster","BarCheckedDate":"today-30","FeeType":"Flat fee","FlatFee":1450,"RetainerPaid":725,"StartDate":"today-28","ScopeText":"Two wills, two money powers of attorney, two health care powers of attorney. Not a trust.","CostsText":"Notary and copies are included.","ContractID":"h1-webster","HowTheyUpdateMe":"Email from Grace"},
+    {"Key":"h2-fa-2","EstateID":"h3-estate","LegalMatterID":"h2-estate","LawyerPersonID":"h-p-webster","FirmOrganizationID":"h-org-webster","BarCheckedDate":"2024-06-20","FeeType":"Hourly","HourlyRate":260,"AssistantHourlyRate":115,"RetainerPaid":800,"RetainerMinimum":200,"BillingUnitMinutes":6,"StartDate":"2024-06-24","ScopeText":"Answers questions and checks the forms. I do the filing.","CostsText":"Copies at 25 cents a page"},
+    {"Key":"h2-fa-3","LegalMatterID":"h2-bite","FirmOrganizationID":"h-org-webster","FeeType":"Percent if I win","ContingencyPercent":33.33,"ContingencyTrialPercent":40,"FeeCountedOn":"Not sure","ScopeText":"What they quoted. We settled it ourselves.","EndDate":"today-5m"}
+  ],
+  "LegalTimeEntries": [
+    {"Key":"h2-te-1","WorkDate":"2024-06-24","Minutes":48,"Description":"First meeting about the estate","EstateID":"h3-estate","LegalFeeAgreementID":"h2-fa-2","WorkedByPersonID":"h-p-webster","HourlyRate":260,"Amount":208,"BillDate":"2024-07-01","IsPaid":true},
+    {"Key":"h2-te-2","WorkDate":"2024-10-10","Minutes":30,"Description":"Reviewed the list of property","EstateID":"h3-estate","LegalFeeAgreementID":"h2-fa-2","WorkedByPersonID":"h-p-poole","HourlyRate":115,"Amount":57.5,"BillDate":"2024-11-01","IsPaid":true},
+    {"Key":"h2-te-3","WorkDate":"today-19","Minutes":24,"Description":"Phone call about the last report","EstateID":"h3-estate","LegalFeeAgreementID":"h2-fa-2","WorkedByPersonID":"h-p-webster","HourlyRate":260,"Amount":130,"BillDate":"today-6","IsQuestioned":true,"Notes":"24 minutes at $260 is $104, not $130."},
+    {"Key":"h2-te-4","WorkDate":"2024-07-08","Minutes":150,"Description":"Filed Dad's will and forms at the court","EstateID":"h3-estate","Miles":18.4},
+    {"Key":"h2-te-5","WorkDate":"2024-07-20","Minutes":240,"Description":"Went through Dad's desk with Mom","EstateID":"h3-estate","Miles":9.6},
+    {"Key":"h2-te-6","WorkDate":"today-14","Minutes":75,"Description":"Tracked down the old stock certificate","EstateID":"h3-estate"},
+    {"Key":"h2-te-7","WorkDate":"today-2","Minutes":60,"Description":"Small claims form and photo index","LegalMatterID":"h2-roof"},
+    {"Key":"h2-te-8","WorkDate":"today-21","Minutes":60,"Description":"First draft of both wills","LegalFeeAgreementID":"h2-fa-1","WorkedByPersonID":"h-p-poole"}
+  ],
+  "LegalHelpRequests": [
+    {"Key":"h2-lh-1","LegalMatterID":"h2-roof","OrganizationID":"h-org-norns","HelpType":"Legal aid","Status":"Done","AskedDate":"today-45","WhatTheySaid":"Over income for a lawyer, but welcome at the walk-in clinic. Use the company's legal name from the state's business search.","CalendarEventID":"h-cal-aid","Cost":0,"IncomeLimitText":"Twice the poverty line","AreasServedText":"Lake and Geauga counties"},
+    {"Key":"h2-lh-2","LegalMatterID":"h2-roof","OrganizationID":"h-org-municourt","HelpType":"Court self-help","Status":"Left a message","AskedDate":"today-3","CallBackDate":"today+1","WhatTheyNeed":"Whether the form can be filed by mail"},
+    {"Key":"h2-lh-3","LegalMatterID":"h2-lena","OrganizationID":"h-org-norns","HelpType":"Accredited immigration helper","Status":"Accepted","AskedDate":"today-6m","Cost":50},
+    {"Key":"h2-lh-4","EstatePlanID":"h3-plan-mom","NameText":"Senior legal hotline","HelpType":"Bar association hotline","Status":"Done","AskedDate":"2024-09-03","WhatTheySaid":"A transfer on death paper can keep the house out of court."},
+    {"Key":"h2-lh-5","ContractID":"h1-solar","NameText":"County consumer line","HelpType":"Online question","Status":"Not a fit","AskedDate":"today-8m","WhatTheySaid":"Already canceled in time. Nothing to do."},
+    {"Key":"h2-lh-6","LegalMatterID":"h2-ash","OrganizationID":"h-org-norns","HelpType":"Law school clinic","Status":"Waitlist","AskedDate":"today-2m","CallBackDate":"today+7"}
+  ],
+  "FineTickets": [
+    {"Key":"h2-t-speed","TicketType":"Speeding","PersonID":"p-rowan","VehicleID":"car-ecto","IssuedByOrganizationID":"org-city","IssuedDate":"today-11","PlaceText":"Euclid Ave by the hardware store","StateKey":"state:US-OH","TicketLastFour":"0088","WhatItSays":"48 mph in a 35 zone","FineAmount":150,"LateAmount":210,"RespondByDate":"today+3","PayByDate":"today+17","Points":2,"ClassAllowed":"Not sure","Notes":"Not 88. That would have been a different problem."},
+    {"Key":"h2-t-park","TicketType":"Parking","PersonID":"p-morgan","VehicleID":"car-ecto","IssuedByOrganizationID":"org-city","IssuedDate":"today-5m","FineAmount":20,"LateAmount":40,"PayByDate":"today-4m","MyChoice":"Pay","Status":"Paid","PaidDate":"today-4m","PaidAmount":20,"PlaceText":"Hospital side street","WhatItSays":"Expired meter, 6 minutes"},
+    {"Key":"h2-t-toll","TicketType":"Toll","VehicleID":"car-ecto","IssuedDate":"today-3m","FineAmount":8.25,"LateAmount":33.25,"PayByDate":"today-2m","MyChoice":"Fight","Status":"Reduced","PaidDate":"today-1m","PaidAmount":8.25,"StateKey":"state:US-PA","Notes":"Bill went to our old address first."},
+    {"Key":"h2-t-grass","TicketType":"Code violation","HomeID":"home-maple","IssuedByOrganizationID":"org-city","IssuedDate":"today-6m","RespondByDate":"today-5m","MyChoice":"Fix and show proof","Status":"Dismissed","WhatItSays":"Car stored in the driveway with no current plate","Notes":"Christine. She is in the garage now."},
+    {"Key":"h2-t-warn","TicketType":"Equipment","PersonID":"p-morgan","VehicleID":"car-ecto","IssuedDate":"today-10m","Status":"Warning only","MyChoice":"Fix and show proof","WhatItSays":"Left brake light out","StateKey":"state:US-OH"},
+    {"Key":"h2-t-old","TicketType":"Other moving violation","PersonID":"p-rowan","IssuedDate":"2016","Status":"Paid","MyChoice":"Take a class","ClassText":"Defensive driving, one Saturday","ClassCost":65,"ClassDoneDate":"2016","StateKey":"state:US-OH","PointsEndDate":"2018","Points":2,"PaidAmount":130,"PaidDate":"2016","WhatItSays":"Rolled a stop sign"}
+  ],
+  "JuryServices": [
+    {"Key":"h2-j-rowan","CourtOrganizationID":"h-org-municourt","CourtLevel":"City","SummonsDate":"today-350","AnswerByDate":"today-336","ReportDate":"today-310","CallInDate":"today-311","Status":"Served","GroupText":"Group 5","JurorLastFour":"1129","CourtPayPerDay":20,"MilesEachWay":2.1,"ServedFromDate":"today-310","ServedUntilDate":"today-309","DaysServed":2,"AmountReceived":40,"ProofAttachmentID":"h-file-juryproof","NextEligibleDate":"today+14m"},
+    {"Key":"h2-j-morgan","PersonID":"p-morgan","CourtOrganizationID":"h-org-commonpleas","CourtLevel":"County","SummonsDate":"today-8","AnswerByDate":"today+6","ReportDate":"today+33","CallInDate":"today+32","Status":"Summoned","JurorLastFour":"0314","ExcuseReason":"Works nights; asking for a week off nights or a new date","SentDocumentID":"h2-doc-jury"},
+    {"Key":"h2-j-mom","PersonID":"p-agatha","CourtOrganizationID":"h-org-commonpleas","CourtLevel":"County","SummonsDate":"today-13m","Status":"Excused","ExcuseReason":"No safe way to drive there in winter"}
+  ],
+  "JuryJobNotices": [
+    {"Key":"h2-jj-1","JuryServiceID":"h2-j-rowan","PersonOrganizationID":"job-library","ToldDate":"today-345","PayRuleText":"Full pay up to 10 days; hand over the court's check","PaidDays":2,"MustTurnPayOver":true,"ProofSentDate":"today-305"},
+    {"Key":"h2-jj-2","JuryServiceID":"h2-j-rowan","PersonOrganizationID":"job-friends","ToldDate":"today-340","PayRuleText":"Volunteer post, no pay","PaidDays":0,"MustTurnPayOver":false}
+  ],
+  "ProtectiveOrders": [
+    {"Key":"h2-po-1","LegalMatterID":"h2-order","OrderType":"Temporary","MySide":"Protects me","Status":"Ended","IssuedDate":"today-10m","HearingDate":"today-275","ExpirationDate":"today-9m","CourtOrganizationID":"h-org-commonpleas","StateKey":"state:US-OH","ServedDate":"today-10m"},
+    {"Key":"h2-po-2","LegalMatterID":"h2-order","OrderType":"Final","MySide":"Protects me","Status":"In force","IssuedDate":"today-9m","ExpirationDate":"today+27m","CourtOrganizationID":"h-org-commonpleas","StateKey":"state:US-OH","DistanceText":"500 feet","PlacesCoveredText":"Home, the library, the kids' schools","WhatItBars":"No contact of any kind, no following, no messages through others","ServedDate":"today-9m","AttachmentID":"h-file-order"}
+  ],
+  "ProtectiveOrderReports": [
+    {"Key":"h2-pr-1","ProtectiveOrderID":"h2-po-2","HappenedDate":"today-3m","WhatHappened":"Drove past the house slowly, twice","ReportedToOrganizationID":"h-org-police","ReportNumber":"26-0934","MatterEventID":"h2-me-10"}
+  ],
+  "NameChanges": [
+    {"Key":"h2-nc-morgan","PersonID":"p-morgan","ChangeType":"Name","Reason":"Marriage","OldName":"Morgan Sturka","NewName":"Morgan Castle","StateKey":"state:US-OH","EffectiveDate":"2010-10-30","CertifiedCopiesOrdered":3,"Status":"Done"},
+    {"Key":"h2-nc-tina","PersonID":"p-tina","ChangeType":"Name","Reason":"Divorce","OldName":"Tina Streator","NewName":"Tina Marchetti","StateKey":"state:US-OH","CountyKey":"county:US-39085","LegalMatterID":"h2-tina","PublicNoticeNeeded":"No","Status":"Planning","Notes":"Goes in the final divorce order, so no second case."}
+  ],
+  "RecordClearings": [
+    {"Key":"h2-rc-1","PersonID":"p-ash","LegalMatterID":"h2-ash","CaseText":"Disorderly conduct, a fight at the hardware store in 2009","StateKey":"state:US-OH","CourtOrganizationID":"h-org-municourt","CaseLastFour":"1981","CaseLevel":"Misdemeanor","CaseResult":"Convicted","CaseEndedDate":"2010","MayQualifyDate":"2011","ClearingType":"Seal","Status":"Getting papers","IsFeeWaiverAsked":true,"RecordCheckedDate":"today-2m"},
+    {"Key":"h2-rc-2","PersonID":"p-ash","CaseText":"Traffic stop, charge dropped","CaseLevel":"Not sure","CaseResult":"Dropped or dismissed","ClearingType":"Not sure","Status":"Checking"}
+  ],
+  "ImmigrationCases": [
+    {"Key":"h2-im-1","PersonID":"h-p-lena","FormType":"N-400 Application for Naturalization","Status":"Asked for more evidence","LegalMatterID":"h2-lena","FiledDate":"today-5m","ReceiptNumberLastFour":"8812","StatusText":"Request for Additional Evidence Was Sent","StatusCheckedDate":"today-4","ResponseDueDate":"today+11","InterviewEventID":"h-cal-lena","TravelAdvice":"Ask before any trip","TravelAdviceFrom":"Legal aid's accredited helper, in October","RepresentativeType":"Accredited representative","RepresentativeOrganizationID":"h-org-norns","RepresentativeCheckedDate":"today-6m","NextStep":"Send five years of tax records"},
+    {"Key":"h2-im-2","PersonID":"h-p-lena","FormType":"I-90 Replace a permanent resident card","Status":"Approved","LegalMatterID":"h2-lena","FiledDate":"2022-03","DecisionDate":"2022-11","ReceiptNumberLastFour":"4410"}
+  ],
+  "FamilyCaseDetails": [
+    {"Key":"h2-fc-1","LegalMatterID":"h2-tina","CaseKind":"Divorce","OtherParentPersonID":"h-p-dex","MarriageDate":"2012-05","MarriagePlaceText":"Sandusky, Ohio","SeparationDate":"today-14m","LivedInStateSinceDate":"1983","HasAgreementBeforeMarriage":false,"HasSafetyConcern":true,"WhoDecidesText":"Tina for school, both for health","ParentingWishesText":"School nights with Tina, every other weekend with Dex","HandoffText":"At the library, inside","HomePlan":"Sell","HealthCoverageText":"Iris is on Dex's plan through work"}
+  ],
+  "DivisionItems": [
+    {"Key":"h2-di-1","LegalMatterID":"h2-tina","Name":"House on Willow Street","ItemKind":"Property","Value":214000,"ValueDate":"today-3m","OwedOnIt":151300,"WhoseIsIt":"Both","CameFrom":"Bought together","IWant":"Sell and split","TheyWant":"Me","MySharePercent":50},
+    {"Key":"h2-di-2","LegalMatterID":"h2-tina","Name":"2017 minivan","ItemKind":"Property","Value":9800,"OwedOnIt":0,"WhoseIsIt":"Mine","IWant":"Me","TheyWant":"Children","Notes":"Dex wants it to go to Iris. Iris is eleven."},
+    {"Key":"h2-di-3","LegalMatterID":"h2-tina","Name":"Joint credit card","ItemKind":"Debt","Value":3860,"WhoseIsIt":"Not agreed","HadBeforeMarriage":"No","IWant":"Them","TheyWant":"Sell and split"},
+    {"Key":"h2-di-4","LegalMatterID":"h2-tina","Name":"Dex's pay","ItemKind":"Income","Value":5100,"WhoseIsIt":"Theirs","Notes":"Monthly, from his stub"},
+    {"Key":"h2-di-5","LegalMatterID":"h2-tina","Name":"After-school care","ItemKind":"Monthly cost","Value":280,"WhoseIsIt":"Both"}
+  ],
+  "SupportOrders": [
+    {"Key":"h2-so-1","LegalMatterID":"h2-tina","PersonID":"p-tina","SupportType":"Child support","Direction":"I receive","OtherPersonID":"h-p-dex","ForPersonID":"h-p-iris","Amount":540,"Frequency":"Monthly","StartDate":"today-7m","EndDate":"today-3m","StartingPastDue":0,"EndsWhenText":"Replaced when his pay changed"},
+    {"Key":"h2-so-2","LegalMatterID":"h2-tina","PersonID":"p-tina","SupportType":"Child support","Direction":"I receive","OtherPersonID":"h-p-dex","ForPersonID":"h-p-iris","Amount":612,"Frequency":"Monthly","StartDate":"today-3m","EndsWhenText":"18 or high school graduation","ReviewDate":"today+33m","StartingPastDue":270,"Notes":"He was $270 behind when the new amount began."},
+    {"Key":"h2-so-3","LegalMatterID":"h2-tina","PersonID":"p-tina","SupportType":"Shared cost","Direction":"I receive","OtherPersonID":"h-p-dex","ForPersonID":"h-p-iris","SharePercent":60,"StartDate":"today-3m","Notes":"He pays 60% of doctor bills after insurance."}
+  ],
+  "InjuryDetails": [
+    {"Key":"h2-in-1","LegalMatterID":"h2-bite","InjuryDate":"today-7m","InjuryKind":"Dog bite","InjuryText":"Left forearm, four stitches","PlaceText":"Sidewalk on Maple Street","FirstTreatedDate":"today-7m","IsAmbulanceUsed":false,"HealthInsurerToldDate":"today-6m","PaybackOwedText":"Our health plan","DoneHealingDate":"today-5m","WhatICantDo":"No swimming or drums for three weeks","OtherSideInsurerOrganizationID":"org-umbrella","AdjusterRulesText":"Email only, no recorded call with Elliott"}
+  ],
+  "WorkplaceCaseDetails": [
+    {"Key":"h2-wk-1","LegalMatterID":"h2-wages","PersonOrganizationID":"job-weyland","ProblemType":"Overtime","FirstIncidentDate":"2020-11","LastIncidentDate":"2021-02-12","PolicyText":"Hours over 40 are paid at one and one half times the regular rate.","ToldPersonID":"p-gart","ToldDate":"2020-12-18","ToldMethod":"Email","CompanyAnswer":"Payroll will look into it.","WhatChangedAfter":"Laid off in February with nine others","AgencyFiledDate":"2021-04-06","AgencyLastFour":"3126","WagesOwed":1318.5,"IsStillEmployed":false}
+  ],
+  "NegotiationPlans": [
+    {"Key":"h2-np-roof","Topic":"Roof repair money","EntityType":"LegalMatters","EntityKey":"h2-roof","WithPersonID":"h-p-usher","WithOrganizationID":"h-org-usher","PlanType":"Settlement","TalkDate":"today+1","CalendarEventID":"h-cal-talk","WhatMattersMost":"A dry room for Elliott before spring rain","BestOutcome":"They pay all of it","BestAmount":4819,"BestFacts":"The guarantee, the second roofer's photos","LikelyAmount":3800,"LikelyLowAmount":3200,"LikelyHighAmount":4600,"LikelyFacts":"A judge may trim the ceiling repair","WalkAwayAmount":3200,"BestAlternative":"Small claims, a few weeks and a morning off","TheirLikelyView":"They say the leak is new","WhatICouldGive":"Two payments instead of one","CostToContinue":150,"Status":"Talking"},
+    {"Key":"h2-np-pay","Topic":"Pay raise at the library","EntityType":"PersonOrganizations","EntityKey":"job-library","WithOrganizationID":"org-serling","PlanType":"Negotiation","TalkDate":"today+6m","WhatMattersMost":"A later start twice a week","AmountsAre":"An hour","BestAmount":3,"LikelyAmount":1.5,"WalkAwayAmount":1,"BestAlternative":"Stay and ask again next year","Status":"Preparing"},
+    {"Key":"h2-np-solar","Topic":"Getting the solar deposit back","EntityType":"Contracts","EntityKey":"h1-solar","WithOrganizationID":"h-org-solaris","Status":"Agreed","BestAmount":500,"WalkAwayAmount":500,"TalkDate":"today-8m"}
+  ],
+  "NegotiationRounds": [
+    {"Key":"h2-nr-1","NegotiationPlanID":"h2-np-roof","OfferDate":"today-38","MadeBy":"Me","OfferText":"Pay for the repair, or redo it with new flashing","Amount":4819,"AnswerByDate":"today-24","Answer":"Expired","IsInWriting":true,"SentDocumentID":"h2-doc-demand"},
+    {"Key":"h2-nr-2","NegotiationPlanID":"h2-np-roof","OfferDate":"today-20","MadeBy":"Them","OfferText":"$900 and we call it even","Amount":900,"Answer":"Countered","InteractionID":"h-int-roof3"},
+    {"Key":"h2-nr-3","NegotiationPlanID":"h2-np-roof","OfferDate":"today-18","MadeBy":"Me","OfferText":"$3,800 in two payments","Amount":3800,"AnswerByDate":"today+2","IsInWriting":true,"InteractionID":"h-int-roof4"},
+    {"Key":"h2-nr-4","NegotiationPlanID":"h2-np-solar","OfferDate":"today-8m","MadeBy":"Them","OfferText":"Keep the deal and we'll take $2,000 off","Amount":2000,"Answer":"Refused","IsInWriting":false}
+  ],
+  "RecordsRequests": [
+    {"Key":"h2-rr-1","Subject":"Death certificates for Dad","RequestType":"Death certificate","PersonID":"p-william","EstateID":"h3-estate","AgencyOrganizationID":"h-org-vital","SentDate":"2024-06-06","SentMethod":"In person","ReceivedDate":"2024-06-06","Status":"Received","CopiesOrdered":10,"CopiesReceived":10,"CostPerCopy":25,"Fee":250,"CopyType":"Certified"},
+    {"Key":"h2-rr-2","Subject":"Two more death certificates, for the old stock","RequestType":"Death certificate","PersonID":"p-william","EstateID":"h3-estate","AgencyOrganizationID":"h-org-vital","SentDate":"today-13","SentMethod":"Mail","DueDate":"today+3","Status":"Sent","CopiesOrdered":2,"CostPerCopy":25,"Fee":50,"CopyType":"Certified"},
+    {"Key":"h2-rr-3","Subject":"Roof permit for 22 Maple Street","RequestType":"State public records","AgencyOrganizationID":"org-city","LegalMatterID":"h2-roof","SentDate":"today-30","SentMethod":"Email","AcknowledgedDate":"today-28","DueDate":"today-10","Status":"Received","ReceivedDate":"today-12","Fee":0,"WhatWasHeldBack":"Nothing. There was no permit.","AskedForText":"Any permit or inspection for a roof in the last two years"},
+    {"Key":"h2-rr-4","Subject":"Police report on the dog bite","RequestType":"Police report","PersonID":"p-elliott","AgencyOrganizationID":"h-org-police","LegalMatterID":"h2-bite","SentDate":"today-6m","SentMethod":"Online portal","Status":"Received","ReceivedDate":"today-6m","Fee":5,"TrackingNumber":"RR-1983"}
+  ],
+  "ShareLinks": [
+    {"Key":"h2-share","Name":"Estate papers for Danielle Webster","EntityType":"LegalMatters","EntityKey":"h2-estate","RecipientPersonID":"h-p-webster","CreatedOnDate":"today-19","ExpiresAt":"today+11 23:59","MaxOpens":10,"OpenCount":2,"LastOpenedAt":"today-7 08:52"}
+  ],
+  "ShareLinkOpens": [
+    {"Key":"h2-so-a","ShareLinkID":"h2-share","OpenedAt":"today-18 14:05","WhatWasOpened":"Final report draft","DeviceText":"Edge on Windows"},
+    {"Key":"h2-so-b","ShareLinkID":"h2-share","OpenedAt":"today-7 08:52","WhatWasOpened":"Court letter","AttachmentID":"h-file-authority","WasDownloaded":true,"DeviceText":"Safari on iPad"}
+  ],
+  "RecordMarks": [
+    {"Key":"h-mk-1","EntityType":"LegalMatters","EntityKey":"h2-order","IsLocked":true,"IsHiddenFromSearch":true,"IsHiddenFromHome":true,"BlurChoice":"Always","IsLeftOut":true,"StaysOnDevice":true,"IsQuiet":true},
+    {"Key":"h-mk-2","EntityType":"LegalMatters","EntityKey":"h2-roof","IsStarred":true,"IsPinned":true,"PinnedUntilDate":"today+5"},
+    {"Key":"h-mk-3","EntityType":"LegalMatters","EntityKey":"h2-ash","IsHiddenFromHome":true,"IsQuiet":true}
+  ],
+  "Attachments": [
+    {"Key":"h-file-roofcontract","Name":"Roof contract, signed","FileName":"roofcontract.pdf","DocumentType":"Contract","EntityType":"Contracts","EntityKey":"h1-roof","DocumentDate":"today-14m","PageCount":3,"CapturedFrom":"Scan","OriginalKept":"Yes","OrganizationID":"h-org-usher"},
+    {"Key":"h-file-stain","Name":"Ceiling stain, day one","FileName":"stain.pdf","DocumentType":"Photo","EntityType":"LegalMatters","EntityKey":"h2-roof","DocumentDate":"today-5m","CapturedFrom":"Upload"},
+    {"Key":"h-file-gable","Name":"Seven Gables estimate","FileName":"gable.pdf","DocumentType":"Letter","EntityType":"LegalMatters","EntityKey":"h2-roof","DocumentDate":"today-50","AmountShown":3850,"OrganizationID":"h-org-gable","CapturedFrom":"Email"},
+    {"Key":"h-file-authority","Name":"Court letter of authority","FileName":"authority.pdf","DocumentType":"Record","EntityType":"Estates","EntityKey":"h3-estate","DocumentDate":"2024-07-24","CapturedFrom":"Scan","PersonID":"p-william"},
+    {"Key":"h-file-order","Name":"Protection order","FileName":"order.pdf","DocumentType":"Record","EntityType":"LegalMatters","EntityKey":"h2-order","DocumentDate":"today-9m","IsSensitive":true},
+    {"Key":"h-file-juryproof","Name":"Proof of jury service","FileName":"juryproof.pdf","DocumentType":"Letter","EntityType":"JuryServices","EntityKey":"h2-j-rowan","DocumentDate":"today-309"},
+    {"Key":"h-file-willold","Name":"Rowan's 2012 will","FileName":"willold.pdf","DocumentType":"Will or directive","EntityType":"EstateDocuments","EntityKey":"h3-doc-old","DocumentDate":"2012-04","CapturedFrom":"Scan","OriginalKept":"Yes"},
+    {"Key":"h-file-mompoa","Name":"Mom's power of attorney","FileName":"mompoa.pdf","DocumentType":"Will or directive","EntityType":"EstateDocuments","EntityKey":"h3-doc-poa","DocumentDate":"2024-09-20","CapturedFrom":"Scan","PersonID":"p-agatha"},
+    {"Key":"h-file-receiptdana","Name":"Dana's signed receipt","FileName":"receiptdana.pdf","DocumentType":"Receipt","EntityType":"EstateDistributions","EntityKey":"h3-ds-3","DocumentDate":"today-9m","PersonID":"h-p-dana"}
+  ],
+  "SentDocuments": [
+    {"Key":"h2-doc-demand","Name":"Demand letter to Usher & Sons","TemplateID":"h-tpl-demand","EntityType":"LegalMatters","EntityKey":"h2-roof","RecipientPersonID":"h-p-usher","RecipientOrganizationID":"h-org-usher","Status":"No answer","SentDate":"today-38","SentMethod":"Certified mail","ReplyDueDate":"today-24","ReplyRule":"The contract gives them 14 days","FinalText":"The roof you repaired last fall leaks at the chimney. Please fix it or pay $4,819 by the date above."},
+    {"Key":"h1-doc-solar","Name":"Cancel the solar sale","TemplateID":"h-tpl-cancel","EntityType":"Contracts","EntityKey":"h1-solar","RecipientOrganizationID":"h-org-solaris","Status":"Answered","SentDate":"today-243","SentMethod":"Certified mail","RepliedDate":"today-7m","ReplySummary":"Void, deposit refunded"},
+    {"Key":"h1-doc-gym","Name":"Cancel Morgan's gym membership","TemplateID":"h-tpl-cancel","EntityType":"Contracts","EntityKey":"h1-gym","RecipientOrganizationID":"h-org-morlock","Status":"Draft"},
+    {"Key":"h2-doc-jury","Name":"Ask for a new jury date","EntityType":"JuryServices","EntityKey":"h2-j-morgan","RecipientOrganizationID":"h-org-commonpleas","Status":"Ready"}
+  ],
+  "Interactions": [
+    {"Key":"h-int-roof1","InteractionType":"Call","InteractionDate":"today-5m","Topic":"Told them about the leak","OrganizationID":"h-org-usher","EntityType":"LegalMatters","EntityKey":"h2-roof","RepresentativeName":"Madeline","PromisedText":"Someone will come out next week","Outcome":"Waiting on them","DurationMinutes":9},
+    {"Key":"h-int-roof2","InteractionType":"Call","InteractionDate":"today-60","Topic":"It's worse. Left a message","OrganizationID":"h-org-usher","EntityType":"LegalMatters","EntityKey":"h2-roof","Outcome":"No answer"},
+    {"Key":"h-int-roof3","InteractionType":"Call","InteractionDate":"today-20","Topic":"Offer of $900","ContactPersonID":"h-p-usher","OrganizationID":"h-org-usher","EntityType":"LegalMatters","EntityKey":"h2-roof","Outcome":"Waiting on me","OfferedText":"$900 and no more calls","DurationMinutes":6},
+    {"Key":"h-int-roof4","InteractionType":"Email","InteractionDate":"today-18","Topic":"Our answer: $3,800 in two payments","ContactPersonID":"h-p-usher","EntityType":"LegalMatters","EntityKey":"h2-roof","Outcome":"Waiting on them","FollowUpDate":"today+1"},
+    {"Key":"h-int-est1","InteractionType":"Call","InteractionDate":"today-13","Topic":"Old Cayuga Pictures shares in Dad's name","OrganizationID":"org-cayuga","EntityType":"Estates","EntityKey":"h3-estate","ReferenceNumber":"TR-5150","PromisedText":"Transfer forms by mail","PromisedByDate":"today-1","Outcome":"Waiting on them"},
+    {"Key":"h-int-mom","InteractionType":"Visit","InteractionDate":"today-25","Topic":"Talked with Mom about who should have the piano","ContactPersonID":"p-agatha","EntityType":"EstatePlans","EntityKey":"h3-plan-mom","Notes":"She laughed and told the story of moving it. Dana, if Dana wants it."}
+  ],
+  "Projects": [
+    {"Key":"h-proj-roof","Name":"Fix the north roof for good","ProjectKind":"Legal","Status":"In progress","HomeID":"home-maple","Budget":4200,"EntityType":"LegalMatters","EntityKey":"h2-roof","NextStepText":"File, then book Seven Gables"}
+  ],
+  "Tasks": [
+    {"Key":"h-task-file","Name":"File the small claims form at the court","DueDate":"today+5 15:00","ProjectID":"h-proj-roof","Priority":"High","EntityType":"LegalMatters","EntityKey":"h2-roof","ModuleCode":"H02","CanWait":false},
+    {"Key":"h-task-gym","Name":"Decide on Morgan's gym before the notice date","DueDate":"today+4 12:00","EntityType":"Contracts","EntityKey":"h1-gym","ModuleCode":"H01","AssignedToPersonID":"p-morgan"},
+    {"Key":"h-task-ticket","Name":"Answer the speeding ticket","DueDate":"today+3 12:00","EntityType":"FineTickets","EntityKey":"h2-t-speed","ModuleCode":"H02","Priority":"High","CanWait":false},
+    {"Key":"h-task-bemis","Name":"Finish shelf labels for Henry","DueDate":"today+38 12:00","EntityType":"Contracts","EntityKey":"h1-bemis","ModuleCode":"H01"},
+    {"Key":"h-task-dana","Name":"Ask Dana to sign for the camera","DueDate":"today+7 12:00","RelatedPersonID":"h-p-dana","EntityType":"Estates","EntityKey":"h3-estate","ModuleCode":"H03"},
+    {"Key":"h-task-trip","Name":"Send back Newt's field trip form","DueDate":"today+10 08:00","EntityType":"Contracts","EntityKey":"h1-trip","ModuleCode":"H01","AssignedToPersonID":"p-morgan"}
+  ],
+  "RecordCosts": [
+    {"Key":"h-cost-1","EntityType":"LegalMatters","EntityKey":"h2-roof","CostDate":"today-38","Amount":9.85,"CostKind":"Fee","Description":"Certified mail"},
+    {"Key":"h-cost-2","EntityType":"LegalMatters","EntityKey":"h2-roof","CostDate":"today-52","Amount":125,"CostKind":"Service","Description":"Second roofer's inspection"},
+    {"Key":"h-cost-3","EntityType":"LegalMatters","EntityKey":"h2-deposit","CostDate":"2019-09-04","Amount":60,"CostKind":"Fee","Description":"Filing fee"},
+    {"Key":"h-cost-4","EntityType":"Estates","EntityKey":"h3-estate","CostDate":"2024-07-08","Amount":145,"CostKind":"Fee","Description":"Court costs","PaidByPersonID":"p-rowan","IsReimbursable":true,"ReimbursedAt":"2024-09-03T12:00:00"},
+    {"Key":"h-cost-5","EntityType":"Estates","EntityKey":"h3-estate","CostDate":"today-13","Amount":50,"CostKind":"Fee","Description":"Two more death certificates","PaidByPersonID":"p-rowan","IsReimbursable":true},
+    {"Key":"h-cost-6","EntityType":"LegalFeeAgreements","EntityKey":"h2-fa-2","CostDate":"2024-11-05","Amount":300,"CostKind":"Service","Description":"Topped up the retainer","PaidByPersonID":"p-agatha"},
+    {"Key":"h-cost-7","EntityType":"LegalMatters","EntityKey":"h2-bite","CostDate":"today-7m","Amount":18.75,"CostKind":"Medical","Description":"Gauze and ointment"}
+  ],
+  "Notes": [
+    {"Key":"h-note-1","Name":"Ask at the clinic","EntityType":"LegalMatters","EntityKey":"h2-roof","Content":"Do I sue Roderick, the company, or both?","NoteKind":"Question","NoteDate":"today-35","AnsweredAt":"today-33 16:35","AnswerText":"The company that signed. Use its registered name."},
+    {"Key":"h-note-2","Name":"For Danielle","EntityType":"EstatePlans","EntityKey":"h3-plan-rowan","Content":"Can one guardian raise the kids and another handle the money?","NoteKind":"Question","NoteDate":"today-5","AskPersonID":"h-p-webster"},
+    {"Key":"h-note-3","Name":"For Danielle, too","EntityType":"EstatePlans","EntityKey":"h3-plan-rowan","Content":"What happens to Christine if we both die?","NoteKind":"Question","NoteDate":"today-5","AskPersonID":"h-p-webster"}
+  ],
+  "LifeChanges": [
+    {"Key":"h3-lc-dad","ChangeType":"A death","Name":"Dad","PersonID":"p-william","EventDate":"2024-05-31","Status":"Underway","Notes":"Almost done. The shares are the last thing."}
+  ],
+  "Estates": [
+    {"Key":"h3-estate","PersonID":"p-william","MyRole":"Executor","WithPersonID":"p-agatha","LifeChangeID":"h3-lc-dad","LegalMatterID":"h2-estate","StateKey":"state:US-OH","CountyKey":"county:US-39085","CourtPath":"Shorter process","CourtLimitAmount":100000,"LimitSourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2113.03","LimitCheckedDate":"2024-06-24","WillStatus":"Filed with court","OpenedDate":"2024-07-08","AuthorityDate":"2024-07-24","AuthorityCopiesText":"Four certified copies; two left in the blue folder","TaxIDLastFour":"5031","CreditorNoticeDate":"2024-08-01","CreditorClaimsEndDate":"2024-11-30","InventoryDueDate":"2024-10-24","InventoryFiledDate":"2024-10-15","FinalAccountDueDate":"today+26","MailForwardedDate":"2024-06-10","HomeSecuredDate":"2024-06-01","MyPayChoice":"Won't take a fee","AttorneyPersonID":"h-p-webster","Status":"Handing out","Notes":"Limit is higher when everything goes to the husband or wife. Old shares turned up this fall, so it opened again."}
+  ],
+  "EstatePlans": [
+    {"Key":"h3-plan-rowan","MyPart":"Mine","StateKey":"state:US-OH","RelationshipStatus":"Married","HasMinorChildren":true,"HasChildrenFromBefore":false,"HasSomeoneNeedingCare":true,"OwnsHome":true,"OwnsPropertyInOtherState":false,"OwnsBusiness":false,"WantsToKeepItPrivate":false,"Choice":"Will","ChoiceReason":"Two kids, one house, small accounts with names on them already.","LastReviewedDate":"today-28","NextReviewDate":"today+11m","ReviewReason":"A death","AttorneyPersonID":"h-p-webster","BookPrintedDate":"today-4m","BookKeptText":"Kitchen drawer under the phone; second copy at Sam's"},
+    {"Key":"h3-plan-morgan","PersonID":"p-morgan","MyPart":"Named in it","StateKey":"state:US-OH","RelationshipStatus":"Married","HasMinorChildren":true,"HasChildrenFromBefore":false,"OwnsHome":true,"Choice":"Will","LastReviewedDate":"today-28","NextReviewDate":"today+11m","AttorneyPersonID":"h-p-webster"},
+    {"Key":"h3-plan-mom","PersonID":"p-agatha","MyPart":"Helping","StateKey":"state:US-OH","RelationshipStatus":"Widowed","HasMinorChildren":false,"OwnsHome":true,"Choice":"Will","ChoiceReason":"With the house handled by its own paper.","LastReviewedDate":"today-11m","NextReviewDate":"today+6","ReviewReason":"Yearly","AttorneyPersonID":"h-p-webster","Notes":"She prefers one question at a time, after lunch."}
+  ],
+  "EstateDocuments": [
+    {"Key":"h3-doc-old","DocumentType":"Will","StatePlaceKey":"state:US-OH","Status":"Needs review","SignedDate":"2012-04","IsSigningComplete":true,"CreatedByMethod":"Online service","Cost":69,"AttachmentID":"h-file-willold","ReviewDate":"today+4","LooseEndText":"Written before Newt was born.","WitnessesNeeded":2,"NotaryNeeded":"No","RuleSourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2107.03","RuleCheckedDate":"today-28"},
+    {"Key":"h3-doc-will-rowan","DocumentType":"Will","StatePlaceKey":"state:US-OH","Status":"Drafting","AttorneyPersonID":"h-p-webster","CreatedByMethod":"Lawyer","ReplacesDocumentID":"h3-doc-old","ReviewDate":"today+3","LooseEndText":"Grace needs the spelling of Dana's middle name.","StartsWhen":"At death","WitnessesNeeded":2,"NotaryNeeded":"No","RuleSourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2107.03","RuleCheckedDate":"today-28"},
+    {"Key":"h3-doc-will-morgan","DocumentType":"Will","StatePlaceKey":"state:US-OH","PersonID":"p-morgan","Status":"Drafting","AttorneyPersonID":"h-p-webster","CreatedByMethod":"Lawyer","StartsWhen":"At death","WitnessesNeeded":2,"NotaryNeeded":"No","RuleSourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2107.03","RuleCheckedDate":"today-28"},
+    {"Key":"h3-doc-hc-rowan","DocumentType":"Health care power of attorney","StatePlaceKey":"state:US-OH","Status":"Need","WitnessesNeeded":2,"NotaryNeeded":"Not sure","StartsWhen":"Only if I can't decide","LooseEndText":"Two witnesses or a notary, as we read the rule. Ask Danielle."},
+    {"Key":"h3-doc-will-mom","DocumentType":"Will","StatePlaceKey":"state:US-OH","PersonID":"p-agatha","Status":"Signed","SignedDate":"2024-09-20","IsSigningComplete":true,"AttorneyPersonID":"h-p-webster","CreatedByMethod":"Lawyer","Cost":450,"ReviewDate":"today+9m","WitnessesNeeded":2,"NotaryNeeded":"No","RuleSourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2107.03","RuleCheckedDate":"today-28"},
+    {"Key":"h3-doc-poa","DocumentType":"Financial power of attorney","StatePlaceKey":"state:US-OH","PersonID":"p-agatha","Status":"Signed","SignedDate":"2024-09-20","IsSigningComplete":true,"NotaryNeeded":"Yes","StartsWhen":"Right away","InUseSinceDate":"today-6m","AttachmentID":"h-file-mompoa","CreatedByMethod":"Lawyer","Notes":"First used to sign for the morning helper."},
+    {"Key":"h3-doc-hc-mom","DocumentType":"Health care power of attorney","StatePlaceKey":"state:US-OH","PersonID":"p-agatha","Status":"Signed","SignedDate":"2024-09-20","IsSigningComplete":true,"StartsWhen":"Only if I can't decide","CreatedByMethod":"Free state form","FormURL":"https://www.caringinfo.org","Cost":0},
+    {"Key":"h3-doc-tod","DocumentType":"Transfer on death deed","StatePlaceKey":"state:US-OH","PersonID":"p-agatha","Name":"Transfer on death affidavit, 10 Peaksville Road","Status":"Signed","SignedDate":"today-10m","IsSigningComplete":true,"NotaryNeeded":"Yes","StartsWhen":"At death","RegisteredWithText":"Lake County Recorder","CreatedByMethod":"Lawyer","Cost":150},
+    {"Key":"h3-doc-william","DocumentType":"Will","StatePlaceKey":"state:US-OH","PersonID":"p-william","Status":"Signed","SignedDate":"2009-10","IsSigningComplete":true,"RegisteredWithText":"Filed with the probate court July 8, 2024","CreatedByMethod":"Lawyer"},
+    {"Key":"h3-doc-things","DocumentType":"List of special things","StatePlaceKey":"state:US-OH","Status":"Drafting","Name":"Who gets what, by hand","CreatedByMethod":"By hand"}
+  ],
+  "EstateDocumentPeople": [
+    {"Key":"h3-dp-1","EstateDocumentID":"h3-doc-will-rowan","Role":"Executor","PersonID":"p-morgan","Asked":"Said yes","AskedDate":"today-30"},
+    {"Key":"h3-dp-2","EstateDocumentID":"h3-doc-will-rowan","Role":"Executor","PersonID":"h-p-dana","ChoiceOrder":2,"Asked":"Asked","AskedDate":"today-10","Notes":"Wants to sleep on it."},
+    {"Key":"h3-dp-3","EstateDocumentID":"h3-doc-will-rowan","Role":"Digital executor","PersonID":"p-tina","Asked":"Not yet"},
+    {"Key":"h3-dp-4","EstateDocumentID":"h3-doc-will-morgan","Role":"Executor","PersonID":"p-rowan","Asked":"Said yes"},
+    {"Key":"h3-dp-5","EstateDocumentID":"h3-doc-hc-rowan","Role":"Health care agent","PersonID":"p-morgan","Asked":"Said yes"},
+    {"Key":"h3-dp-6","EstateDocumentID":"h3-doc-hc-mom","Role":"Health care agent","PersonID":"p-rowan","Asked":"Said yes","ActsWithOthers":"Alone","HasCopy":true},
+    {"Key":"h3-dp-7","EstateDocumentID":"h3-doc-hc-mom","Role":"Health care agent","PersonID":"h-p-dana","ChoiceOrder":2,"Asked":"Said yes","HasCopy":true},
+    {"Key":"h3-dp-8","EstateDocumentID":"h3-doc-poa","Role":"Financial agent","PersonID":"p-rowan","Asked":"Said yes","ActsWithOthers":"Either can act","HasCopy":true},
+    {"Key":"h3-dp-9","EstateDocumentID":"h3-doc-poa","Role":"Financial agent","PersonID":"h-p-dana","Asked":"Said yes","ActsWithOthers":"Either can act","HasCopy":false},
+    {"Key":"h3-dp-10","EstateDocumentID":"h3-doc-will-mom","Role":"Witness","NameText":"Someone from the law office","Asked":"Said yes","HasCopy":false},
+    {"Key":"h3-dp-11","EstateDocumentID":"h3-doc-poa","Role":"Notary","PersonID":"h-p-poole","Asked":"Said yes"},
+    {"Key":"h3-dp-12","EstateDocumentID":"h3-doc-william","Role":"Executor","PersonID":"p-rowan","Asked":"Said yes","HasCopy":true}
+  ],
+  "FileCopies": [
+    {"Key":"h3-fc-1","KeptWhere":"Fireproof box","EntityType":"EstateDocuments","EntityKey":"h3-doc-old","IsOriginal":true,"PlaceText":"Office closet, top shelf","LastSeenDate":"today-28","HowToGetIt":"Morgan knows where the key hangs."},
+    {"Key":"h3-fc-2","KeptWhere":"With an office","EntityType":"EstateDocuments","EntityKey":"h3-doc-will-mom","IsOriginal":true,"OwnerPersonID":"p-agatha","WithOrganizationID":"h-org-webster","GivenDate":"2024-09-20"},
+    {"Key":"h3-fc-3","KeptWhere":"With a person","EntityType":"EstateDocuments","EntityKey":"h3-doc-hc-mom","OwnerPersonID":"p-agatha","WithPersonID":"h-p-dana","GivenDate":"2024-10-05"},
+    {"Key":"h3-fc-4","KeptWhere":"With an office","EntityType":"EstateDocuments","EntityKey":"h3-doc-hc-mom","OwnerPersonID":"p-agatha","WithOrganizationID":"org-medbay","GivenDate":"2024-10-02"},
+    {"Key":"h3-fc-5","KeptWhere":"Other","Label":"Deed to the cemetery plot","OwnerPersonID":"p-agatha","IsMissing":true,"PlaceText":"Not in Dad's desk. Try the piano bench.","LastSeenDate":"2018"},
+    {"Key":"h3-fc-6","KeptWhere":"Filing cabinet","EntityType":"Contracts","EntityKey":"h1-roof","IsOriginal":true,"PlaceText":"Blue folder","LastSeenDate":"today-2"},
+    {"Key":"h3-fc-7","KeptWhere":"With a person","EntityType":"ProtectiveOrders","EntityKey":"h2-po-2","IsCertified":true,"WithPersonID":"p-morgan","GivenDate":"today-9m"}
+  ],
+  "Beneficiaries": [
+    {"Key":"h3-bn-1","AccountID":"acct-savings","PersonID":"p-morgan","SharePercent":100,"Relationship":"Spouse","CheckedDate":"today-28","IsConfirmedInWriting":true,"CheckAgainDate":"today+11m"},
+    {"Key":"h3-bn-2","AccountID":"acct-savings","BeneficiaryType":"Contingent","PersonID":"p-elliott","SharePercent":100,"Status":"Want to change","IsMinor":true,"ManagerPersonID":"h-p-dana","CheckedDate":"today-28","Notes":"From before Newt. Should be half and half."},
+    {"Key":"h3-bn-3","EntityType":"EstateDocuments","EntityKey":"h3-doc-tod","PersonID":"p-rowan","SharePercent":50,"CheckedDate":"today-10m"},
+    {"Key":"h3-bn-4","EntityType":"EstateDocuments","EntityKey":"h3-doc-tod","PersonID":"h-p-dana","SharePercent":50,"CheckedDate":"today-10m"},
+    {"Key":"h3-bn-5","EntityType":"EstateDocuments","EntityKey":"h3-doc-will-rowan","PersonID":"p-morgan","SharePercent":100,"Status":"Not sure","Notes":"Everything not named somewhere else."},
+    {"Key":"h3-bn-6","EntityType":"EstateDocuments","EntityKey":"h3-doc-will-rowan","BeneficiaryType":"Contingent","NameText":"Elliott and Newt, equally, held until 25","Status":"Not sure","IsMinor":true,"ManagerPersonID":"h-p-dana"}
+  ],
+  "GuardianChoices": [
+    {"Key":"h3-gc-1","ChildPersonID":"p-elliott","GuardianPersonID":"h-p-dana","Asked":"Said yes","AskedDate":"today-10","AskAgainDate":"today+3","EstateDocumentID":"h3-doc-will-rowan","WhyThisPerson":"They already spend summers with her.","CareLetterText":"Let him stay up for meteor showers."},
+    {"Key":"h3-gc-2","ChildPersonID":"p-newt","GuardianPersonID":"h-p-dana","Asked":"Said yes","AskedDate":"today-10","EstateDocumentID":"h3-doc-will-rowan","CareLetterText":"Night light on. Casey the doll goes wherever she goes. Check under the floor grate if she asks you to."},
+    {"Key":"h3-gc-3","ChildPersonID":"p-newt","GuardianPersonID":"p-tina","ChoiceOrder":2,"Asked":"Not yet","WhyThisPerson":"Iris and Newt are inseparable."},
+    {"Key":"h3-gc-4","ChildPersonID":"p-newt","GuardianPersonID":"p-sam","GuardianFor":"First few days","Asked":"Said yes","AskedDate":"today-4m","Notes":"Next door, has a key, and Dana is two hours away."},
+    {"Key":"h3-gc-5","ChildPersonID":"p-elliott","GuardianPersonID":"p-gart","GuardianFor":"Money","Asked":"Said no","AskedDate":"today-25","Notes":"Kind about it. Too much, he says."},
+    {"Key":"h3-gc-6","PetID":"pet-k9","GuardianPersonID":"p-sam","Asked":"Said yes","MoneySetAside":600,"MoneyFromText":"Rainy day savings"},
+    {"Key":"h3-gc-7","PetID":"pet-k9","GuardianOrganizationID":"h-org-rescue","ChoiceOrder":2,"Asked":"Asked","AskedDate":"today-20"},
+    {"Key":"h3-gc-8","PetID":"pet-jonesy","GuardianPersonID":"p-ripley","Asked":"Said yes","WhyThisPerson":"She went back for a cat once."}
+  ],
+  "LifeBookPages": [
+    {"Key":"h3-lb-1","Section":"Home","QuestionText":"How do I shut off the water?","AnswerText":"Red handle on the basement wall behind the paint shelves. Quarter turn.","EntityType":"Rooms","EntityKey":"room-basement","IsDone":true,"LastReviewedDate":"today-4m","SortOrder":1},
+    {"Key":"h3-lb-2","Section":"Bills and money","QuestionText":"Which bills pay themselves?","AnswerText":"Mortgage and internet. The rest I pay on the 3rd.","IsDone":true,"LastReviewedDate":"today-4m","SortOrder":2},
+    {"Key":"h3-lb-3","Section":"Phone and computer","QuestionText":"How does anyone get into the password manager?","AnswerText":"Emergency sheet in the fireproof box, sealed envelope.","IsDone":true,"SortOrder":3},
+    {"Key":"h3-lb-4","Section":"Car","QuestionText":"What is odd about Christine?","AnswerText":"Battery tender stays plugged in. She starts on the third try, or on her own.","EntityType":"Vehicles","EntityKey":"car-christine","IsDone":true,"SortOrder":4},
+    {"Key":"h3-lb-5","Section":"Pets","QuestionText":"What does Jonesy need at night?","EntityType":"Pets","EntityKey":"pet-jonesy","SortOrder":5},
+    {"Key":"h3-lb-6","Section":"Where things are","QuestionText":"Where are your important papers?","AnswerText":"Cedar chest. Will is with the lawyer.","PersonID":"p-agatha","IsDone":true,"LastReviewedDate":"today-25"},
+    {"Key":"h3-lb-7","Section":"Messages","QuestionText":"Is there anything you want us to know?","AnswerText":"She'd rather not talk about it.","PersonID":"p-agatha","IsPrinted":false}
+  ],
+  "AfterMeSteps": [
+    {"Key":"h3-am-1","StepType":"Call someone","StepText":"Call Dana. She takes the kids if you can't.","SortOrder":1,"Timing":"First hours","CallPersonID":"h-p-dana","IsOnCard":true,"HandledByPersonID":"p-morgan","LastReviewedDate":"today-4m"},
+    {"Key":"h3-am-2","StepType":"Take care of","StepText":"Sam feeds K-9 and Jonesy tonight.","SortOrder":2,"Timing":"First hours","CallPersonID":"p-sam","IsOnCard":true},
+    {"Key":"h3-am-3","StepType":"Call someone","StepText":"Call Morningside. Mom's plan is there too.","SortOrder":3,"Timing":"First two days","AppliesIf":"If I die","CallOrganizationID":"h-org-morningside","IsOnCard":true,"WhatToSay":"Cremation, no viewing."},
+    {"Key":"h3-am-4","StepType":"Don't do yet","StepText":"Don't close the checking account. Bills run through it.","SortOrder":4,"Timing":"First week","EntityType":"Accounts","EntityKey":"acct-checking","IsOnCard":true},
+    {"Key":"h3-am-5","StepType":"Keep paying","StepText":"Mortgage","SortOrder":5,"Timing":"First weeks","EntityType":"Accounts","EntityKey":"acct-mortgage","WhyText":"Falling behind costs more than waiting.","HowLongText":"Until you decide about the house"},
+    {"Key":"h3-am-6","StepType":"Stop","StepText":"Morgan's gym, if it's Morgan","SortOrder":6,"Timing":"First weeks","EntityType":"Contracts","EntityKey":"h1-gym","AppliesIf":"If I die","PersonID":"p-morgan"},
+    {"Key":"h3-am-7","StepType":"Tell an office","StepText":"Tell the library. Ask about the last check and unused leave.","SortOrder":7,"Timing":"First week","CallOrganizationID":"org-serling","EntityType":"PersonOrganizations","EntityKey":"job-library"},
+    {"Key":"h3-am-8","StepType":"Save a copy","StepText":"Copy the photos before closing anything online.","SortOrder":8,"Timing":"First months"}
+  ],
+  "CareWishes": [
+    {"Key":"h3-cw-1","WishType":"Life support","QuestionText":"If a machine had to breathe for me and I wasn't likely to recover","Answer":"Try it for a while","SortOrder":1,"InMyWords":"Two weeks, then let me go.","LastReviewedDate":"today-28"},
+    {"Key":"h3-cw-2","WishType":"Organ and body donation","QuestionText":"Would you donate your organs?","Answer":"Yes","SortOrder":2,"InMyWords":"Everything but the corneas. Fine, those too.","LastReviewedDate":"today-28"},
+    {"Key":"h3-cw-3","WishType":"What matters most","QuestionText":"What would make a day worth having?","SortOrder":3,"InMyWords":"Being read to."},
+    {"Key":"h3-cw-4","WishType":"CPR","QuestionText":"If my heart stopped","Answer":"Let my agent decide","SortOrder":1,"PersonID":"p-agatha","EstateDocumentID":"h3-doc-hc-mom","LastReviewedDate":"today-11m"},
+    {"Key":"h3-cw-5","WishType":"Hospital or home","QuestionText":"Where would you want to be at the end?","SortOrder":2,"PersonID":"p-agatha","InMyWords":"Home, with the window open.","LastReviewedDate":"today-25"},
+    {"Key":"h3-cw-6","WishType":"Food and water by tube","QuestionText":"If I couldn't eat or drink on my own","Answer":"Not sure","SortOrder":3,"PersonID":"p-agatha"}
+  ],
+  "KeepsakeWishes": [
+    {"Key":"h3-kw-1","ItemText":"Upright piano","PersonID":"p-agatha","ToPersonID":"h-p-dana","AskedFor":"Rowan, a little","Told":"Told them","GiveWhen":"After I'm gone","Story":"Four men, two flights and one missing banister in 1979.","EstateDocumentID":"h3-doc-will-mom","IsInSignedDocument":false},
+    {"Key":"h3-kw-2","ItemText":"First edition paperbacks, the shelf by the window","ToPersonID":"p-elliott","BackupPersonID":"p-newt","Told":"Not yet","GiveWhen":"On a day I choose","EstateDocumentID":"h3-doc-things"},
+    {"Key":"h3-kw-3","ItemText":"Dad's pocket watch","PersonID":"p-william","ToPersonID":"p-rowan","GivenDate":"2024-12-24","Told":"Told them","GiveWhen":"Now","IsInSignedDocument":true,"EstateDocumentID":"h3-doc-william","Story":"Stopped once at 11:59 and nobody would say why."},
+    {"Key":"h3-kw-4","ItemText":"Dad's film camera","PersonID":"p-william","ToPersonID":"h-p-dana","AskedFor":"Elliott","GivenDate":"today-5m","GiveWhen":"Now","Told":"Told them"},
+    {"Key":"h3-kw-5","ItemText":"Box of old fanzines","ToOrganizationID":"org-miskatonic","ToText":"Special collections, if they'll have them","Told":"Not yet","GiveWhen":"After I'm gone"}
+  ],
+  "ServiceWishes": [
+    {"Key":"h3-sw-rowan","BodyChoice":"Cremation","AshesText":"Chagrin River, on a clear night","ServiceType":"Celebration of life","ToneText":"Short, funny, everyone gets a book to take home","EstablishmentID":"est-library","FuneralHomeOrganizationID":"h-org-morningside","PrepaidStatus":"No","SpendingLimit":4000,"FlowersOrGifts":"Gifts to a charity","GiftOrganizationID":"org-pequod","NotWantedText":"No open casket. No organ music.","ToldPersonID":"p-morgan","LastReviewedDate":"today-28"},
+    {"Key":"h3-sw-mom","PersonID":"p-agatha","BodyChoice":"Cremation","ServiceType":"Private family time","FuneralHomeOrganizationID":"h-org-morningside","PlotText":"Beside Dad. Deed is missing.","PrepaidStatus":"Partly","PrepaidAmount":3915,"PrepaidDate":"2024-09-12","ContractID":"h1-funeral","ObituaryText":"Born in Ashtabula in 1952. Taught third grade for 31 years.","ToldPersonID":"p-rowan","LastReviewedDate":"today-11m"}
+  ],
+  "LaterLetters": [
+    {"Key":"h3-ll-1","Name":"For Newt, when she drives","FromPersonID":"p-rowan","ToPersonID":"p-newt","OpenWhenText":"The day you get your license","Content":"Check the back seat first. Always check the back seat.","GivenByPersonID":"p-morgan","WhereKeptText":"Fireproof box, green envelope","IsForEstate":false},
+    {"Key":"h3-ll-2","Name":"For Elliott, if I'm not here","FromPersonID":"p-rowan","ToPersonID":"p-elliott","OpenWhenText":"Whenever you want it","Content":"You were the best thing I ever cataloged.","IsForEstate":true,"GivenByPersonID":"h-p-dana"}
+  ],
+  "EstateItems": [
+    {"Key":"h3-ei-1","Name":"22 Maple Street","ItemKind":"Owned","PassesBy":"Joint owner","EstatePlanID":"h3-plan-rowan","EntityType":"Homes","EntityKey":"home-maple","Value":238000,"ValueDate":"today-2m","ValueFrom":"Price guide","OwnedPercent":50,"JointOwnerPersonID":"p-morgan"},
+    {"Key":"h3-ei-2","Name":"Rainy day savings","ItemKind":"Owned","PassesBy":"Named beneficiary","EstatePlanID":"h3-plan-rowan","EntityType":"Accounts","EntityKey":"acct-savings"},
+    {"Key":"h3-ei-3","Name":"Ecto","ItemKind":"Owned","PassesBy":"Will or state law","EstatePlanID":"h3-plan-rowan","EntityType":"Vehicles","EntityKey":"car-ecto","Value":16800,"ValueDate":"today-2m","ValueFrom":"Price guide"},
+    {"Key":"h3-ei-4","Name":"Mortgage","ItemKind":"Owed","PassesBy":"Not sure","EstatePlanID":"h3-plan-rowan","EntityType":"Accounts","EntityKey":"acct-mortgage","OwnedPercent":50},
+    {"Key":"h3-ei-5","Name":"Books and comics","ItemKind":"Owned","PassesBy":"Will or state law","EstatePlanID":"h3-plan-rowan","ValueFrom":"My estimate","Notes":"No idea what they are worth. Left blank on purpose."},
+    {"Key":"h3-ei-10","Name":"Dad's savings account","ItemKind":"Owned","PassesBy":"Will or state law","EstateID":"h3-estate","Value":11240.16,"ValueDate":"2024-05-31","ValueFrom":"Statement","Status":"Collected","AmountCollected":11263.02,"ClosedDate":"2024-08-14","IsSecured":true},
+    {"Key":"h3-ei-11","Name":"2009 pickup truck","ItemKind":"Owned","PassesBy":"Will or state law","EstateID":"h3-estate","Value":4200,"ValueDate":"2024-05-31","ValueFrom":"Price guide","Status":"Sold","AmountCollected":3900,"ClosedDate":"2024-10-19"},
+    {"Key":"h3-ei-12","Name":"10 Peaksville Road","ItemKind":"Owned","PassesBy":"Joint owner","EstateID":"h3-estate","EntityType":"Homes","EntityKey":"home-agatha","Value":189000,"ValueDate":"2024-05-31","ValueFrom":"My estimate","OwnedPercent":50,"JointOwnerPersonID":"p-agatha","Status":"Handed over","Notes":"Went to Mom by itself. Not part of what the court counts."},
+    {"Key":"h3-ei-13","Name":"Cayuga Pictures shares, found in a book","ItemKind":"Owned","PassesBy":"Will or state law","EstateID":"h3-estate","Value":2612.5,"ValueDate":"2024-05-31","ValueFrom":"My estimate","Status":"Asked","WhereText":"Between pages 90 and 91 of an old atlas","IsSecured":true},
+    {"Key":"h3-ei-14","Name":"Credit card balance","ItemKind":"Owed","PassesBy":"Not sure","EstateID":"h3-estate","Value":1184.2,"ValueDate":"2024-05-31","CreditorOrganizationID":"org-gringotts","ClaimReceivedDate":"2024-08-20","ClaimAnswerDueDate":"2024-09-19","ClaimAnsweredDate":"2024-09-03","ClaimDecision":"Accepted","AmountPaid":1184.2,"Status":"Paid","ClosedDate":"2024-12-04"},
+    {"Key":"h3-ei-15","Name":"Funeral bill","ItemKind":"Owed","PassesBy":"Not sure","EstateID":"h3-estate","Value":3475,"CreditorOrganizationID":"h-org-morningside","ClaimDecision":"Accepted","AmountPaid":3475,"Status":"Paid","ClosedDate":"2024-08-30"},
+    {"Key":"h3-ei-16","Name":"Bill from a clinic he never visited","ItemKind":"Owed","PassesBy":"Not sure","EstateID":"h3-estate","Value":862,"ClaimReceivedDate":"2025-01-22","ClaimAnswerDueDate":"2025-02-21","ClaimAnsweredDate":"2025-02-03","ClaimDecision":"Refused","Status":"Disputed","Notes":"Too late and not his. A different William Castle."}
+  ],
+  "EstateDistributions": [
+    {"Key":"h3-ds-1","EstateID":"h3-estate","Description":"First payment to Mom","ToPersonID":"p-agatha","Amount":5000,"IsEarly":true,"Status":"Given","GivenDate":"2024-09-15","Notes":"Early, with the lawyer's OK, for the furnace."},
+    {"Key":"h3-ds-2","EstateID":"h3-estate","Description":"Rest of the savings and the truck money","ToPersonID":"p-agatha","Amount":5358.82,"Status":"Given","GivenDate":"2024-12-20"},
+    {"Key":"h3-ds-3","EstateID":"h3-estate","Description":"The quilt Grandma made","ToPersonID":"h-p-dana","Status":"Given","GivenDate":"today-9m","ReceiptAttachmentID":"h-file-receiptdana"},
+    {"Key":"h3-ds-4","EstateID":"h3-estate","Description":"Film camera","ToPersonID":"h-p-dana","KeepsakeWishID":"h3-kw-4","Status":"Given","GivenDate":"today-5m","Notes":"No signed receipt yet."},
+    {"Key":"h3-ds-5","EstateID":"h3-estate","Description":"Pocket watch","ToPersonID":"p-rowan","KeepsakeWishID":"h3-kw-3","Status":"Given","GivenDate":"2024-12-24"},
+    {"Key":"h3-ds-6","EstateID":"h3-estate","Description":"Cayuga Pictures shares","ToPersonID":"p-agatha","EstateItemID":"h3-ei-13","SharePercent":100,"Status":"Planned"},
+    {"Key":"h3-ds-7","EstateID":"h3-estate","Description":"Fishing gear","ToPersonID":"p-bemis","Status":"Refused","Notes":"Touched, but he gets seasick."}
+  ],
+  "SurvivorMoneyLines": [
+    {"Key":"h3-sm-1","EstatePlanID":"h3-plan-rowan","LineType":"Income","Name":"Rowan's library pay","AmountBefore":3150,"AmountAfter":0,"ForPersonID":"p-rowan","HowSure":"Confirmed"},
+    {"Key":"h3-sm-2","EstatePlanID":"h3-plan-rowan","LineType":"Income","Name":"Morgan's take-home pay","AmountBefore":2310,"AmountAfter":2310,"ForPersonID":"p-morgan","Frequency":"Twice a month","HowSure":"Confirmed"},
+    {"Key":"h3-sm-3","EstatePlanID":"h3-plan-rowan","LineType":"Income","Name":"Social Security for the kids","AmountBefore":0,"AmountAfter":2100,"StartsAfterMonths":2,"HowSure":"A guess","SourceURL":"https://www.ssa.gov/survivor","CheckedDate":"today-28","Notes":"Ask before counting on it."},
+    {"Key":"h3-sm-4","EstatePlanID":"h3-plan-rowan","LineType":"Bill","Name":"Mortgage","AmountBefore":1012,"AmountAfter":1012,"AccountID":"acct-mortgage","HowSure":"Confirmed","DontRushText":"No need to pay it off or sell in the first year."},
+    {"Key":"h3-sm-5","EstatePlanID":"h3-plan-rowan","LineType":"Bill","Name":"Sitter on night shifts","AmountBefore":0,"AmountAfter":560,"HowSure":"Estimate"},
+    {"Key":"h3-sm-6","EstatePlanID":"h3-plan-rowan","LineType":"One-time cost","Name":"Service and cremation","AmountBefore":0,"AmountAfter":4000,"Frequency":"Once","HowSure":"Estimate"}
+  ],
+  "PlacesToTell": [
+    {"Key":"h3-pt-1","EstateID":"h3-estate","Name":"Social Security","PlaceType":"Government benefits","HowTo":"Call","WhatToDo":"Just tell","Status":"Done","DoneDate":"2024-06-05","Notes":"The funeral home had already told them."},
+    {"Key":"h3-pt-2","EstateID":"h3-estate","OrganizationID":"org-bedford","PlaceType":"Bank or card","HowTo":"In person","WhatToDo":"Collect","CertificateNeeded":true,"CertificateSentDate":"2024-06-18","CertificateReturnedDate":"2024-06-18","Status":"Done","DoneDate":"2024-08-14","AmountReceived":11263.02},
+    {"Key":"h3-pt-3","EstateID":"h3-estate","OrganizationID":"org-cayuga","PlaceType":"Investments","HowTo":"Letter","WhatToDo":"Transfer","CertificateNeeded":true,"Status":"Waiting on them","FollowUpDate":"today+1","WhatTheyNeed":"Certificate, court letter, a stamped signature from the bank","HandledByPersonID":"p-rowan"},
+    {"Key":"h3-pt-4","EstateID":"h3-estate","Name":"His old bowling league","PlaceType":"Club or membership","WhatToDo":"Just tell","Status":"Told","DoneDate":"2024-06-15"},
+    {"Key":"h3-pt-5","EstateID":"h3-estate","Name":"Library card","PlaceType":"Club or membership","WhatToDo":"Memorialize","Status":"Not needed","Notes":"I kept it."}
+  ],
+  "TrustedReleases": [
+    {"Key":"h3-tr-1","TrustedPersonID":"h-p-dana","SecondPersonID":"p-sam","IsOn":false,"CheckInEveryDays":30,"MissedNeeded":3,"WaitDays":14,"Status":"Off","AskedDate":"today-10","Notes":"Turn on when the service exists. Skip hospital weeks."}
+  ],
+  "TrustedReleasePages": [
+    {"Key":"h3-tp-1","TrustedReleaseID":"h3-tr-1","Label":"If something happens to me","ModuleCode":"H03"},
+    {"Key":"h3-tp-2","TrustedReleaseID":"h3-tr-1","Label":"Rowan's new will","EntityType":"EstateDocuments","EntityKey":"h3-doc-will-rowan"},
+    {"Key":"h3-tp-3","TrustedReleaseID":"h3-tr-1","Label":"Who takes K-9","EntityType":"GuardianChoices","EntityKey":"h3-gc-6"}
+  ],
+  "RecordTags": [
+    {"Key":"h-tag-1","EntityType":"Contracts","EntityKey":"h1-caregiver","TagID":"tag-mom"},
+    {"Key":"h-tag-2","EntityType":"LegalMatters","EntityKey":"h2-roof","TagID":"tag-important"}
+  ],
+  "GuideProgress": [
+    {"Key":"h-gp-1","GuideKey":"small-claims","StepKey":"send-demand","EntityType":"LegalMatters","EntityKey":"h2-roof","Status":"Done","DoneAt":"today-38 12:00"},
+    {"Key":"h-gp-2","GuideKey":"small-claims","StepKey":"fill-form","EntityType":"LegalMatters","EntityKey":"h2-roof","Status":"Doing"}
+  ]
+}

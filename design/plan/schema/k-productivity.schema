@@ -33,7 +33,10 @@ KeepUnreadDays INTEGER | Older unread posts leave by themselves; saved ones neve
 KeepOffline TEXT! =Text [Nothing, Text, Text and pictures, Everything] | What this source keeps for when you have no signal.
 FoldRepeats BOOLEAN! =true | One post when the same thing goes to its blog, newsletter and social feed.
 TranslateToLanguageCode TEXT | e.g. en. Offered only where the browser can translate.
-FollowedSinceDate DATE! =today
+FollowedSinceDate DATE =today | Empty when it came from an import that didn't say.
+StoppedDate DATE | When you switched it off, so coming back to it later makes sense.
+StoppedWhy TEXT [Too much, Not interested now, Quality dropped, Too upsetting, Costs too much, They stopped, Other]
+ServiceSubscriptionID -> ServiceSubscriptions | When you pay for it, so its report card can show what each read costs.
 WhyFollow TEXT | A reminder to yourself, shown on its report card.
 FoundThroughText TEXT | Who or what pointed you to it.
 RecommendedByPersonID -> People
@@ -55,7 +58,7 @@ use Feeds | One address a source publishes at: its blog, podcast, channel, newsl
 ~FeedType TEXT! =Articles [Articles, Podcast, Videos, Newsletter, Social, Forum, Photos, Calendar, Jobs, Products, Releases, Service status, Government, Weather, Web page, Saved by you, Other] | Decides the type of its posts and which view opens them.
 ~FeedFormat TEXT! =RSS [RSS, Atom, JSON Feed, iCal, API, Email, Web page, None]
 ~Status TEXT! =Following [Offered, Following, Paused, Stopped] | Offered = found on the site but not ticked yet, so you can add it later.
-~FeedURL TEXT! unique | What Seymour reads. A private address can hold a secret, so it is blurred and never shared or exported unless you say so.
+~FeedURL TEXT unique? | What Seymour reads. Empty for newsletters and for pages you save yourself. A private address can hold a secret, so it is blurred and never shared or exported unless you say so.
 ~FetchIntervalMinutes INTEGER | Empty = the source's choice.
 +FoundBy TEXT [You pasted it, Listed on the page, Usual address, Directory, Import, Starter pack]
 +Platform TEXT [None, YouTube, Vimeo, PeerTube, Twitch, Mastodon, Bluesky, Tumblr, Pixelfed, Reddit, Lemmy, Discourse, GitHub, Other]
@@ -78,6 +81,7 @@ use Feeds | One address a source publishes at: its blog, podcast, channel, newsl
 +UnsubscribeURL TEXT
 +PageSelector TEXT | Web pages without a feed: the part of the page to watch.
 +WatchID -> Watches | Web pages: the watch that looks for changes; each change arrives as a post.
++check FeedURL IS NOT NULL OR FeedFormat IN ('Email', 'None')
 +ChecksRunOn TEXT! =This device [This device, Always-on service]
 
 table FeedHealth | How each feed is doing on this device: last check, trouble, and the fix Seymour suggests.
@@ -107,6 +111,8 @@ use Posts | One thing a feed brought, or a page you saved: an article, episode, 
 @subtitle AuthorName
 -StartTime, EndTime, IsAllDay, LocationText, LocalityKey, Content, MediaURL, MediaType, MediaSizeBytes, DurationSeconds, SeasonNumber, EpisodeNumber, ReplyCount, ParentExternalID, Price, CurrencyCode, Salary, IsRead, IsSaved, AuthorHandle
 ~FeedID -> Feeds! | Pages you save by hand arrive through your own "Saved by you" feed. When a feed is deleted for good, saved posts move there first.
+~Name TEXT! | Its headline. A photo or social post without one is named by its first words.
+~ExternalID TEXT! | The publisher's own ID. For a page you saved it is the address; Seymour fills it in.
 ~OrganizationID -> Organizations | The one company, team or office it is about.
 +PostType TEXT! =Article [Article, Episode, Video, Short video, Live stream, Social post, Newsletter, Forum thread, Event, Job, Product, Release, Photo, Status update, Page change, Official notice, Link, Other]
 +PostKind TEXT [Regular, Trailer, Bonus, Repost, Reply, Quote, Poll, Live updates, Review, Press release, Sponsored]
@@ -130,6 +136,7 @@ use Posts | One thing a feed brought, or a page you saved: an article, episode, 
 +SavedAt DATETIME | On your reading list. Never cleaned up.
 +SavedBy TEXT [You, Rule, Import]
 +WhySaved TEXT
++SentByPersonID -> People | Who sent it to you, so you can tell them what you thought.
 +DoneAt DATETIME | A saved post you finished; it leaves the reading list and stays found.
 +HiddenAt DATETIME
 +HiddenBy TEXT [You, Rule, Mute]
@@ -180,7 +187,7 @@ table PostPeople | Who made a post or is in it: author, host, guest. The name is
 @title NameText
 PostID -> Posts!
 NameText TEXT!
-Role TEXT! =Author [Author, Host, Guest, Interviewed, Performer, Subject, Other]
+Role TEXT! =Author [Author, Photographer, Host, Guest, Interviewed, Performer, Subject, Other]
 PersonID -> People
 ProfileURL TEXT
 SortOrder INTEGER
@@ -215,7 +222,7 @@ Notes TEXT
 table ArticleDetails | What only an article or newsletter has.
 @home K01
 @part Posts
-@title Section
+@title PostID, Section
 PostID -> Posts! unique
 WordCount INTEGER | Reading time comes from it.
 Section TEXT | e.g. Opinion.
@@ -229,11 +236,11 @@ table VideoDetails | What only a video or stream has. Television shows the same 
 @home K01
 @also C10
 @part Posts
-@title Platform
+@title PostID, Platform
 @date StartsAt | Starts | 0 | Stream starts
 PostID -> Posts! unique
-Platform TEXT! [YouTube, Vimeo, PeerTube, Twitch, Internet Archive, Other]
-PlatformVideoID TEXT!
+Platform TEXT! =Other [YouTube, Vimeo, PeerTube, Twitch, Internet Archive, TikTok, Instagram, Facebook, The site itself, Other]
+PlatformVideoID TEXT | Its ID there, when it has one.
 DurationSeconds INTEGER
 StartsAt DATETIME | Premieres and live streams.
 PlaylistName TEXT
@@ -245,7 +252,7 @@ ViewCount INTEGER
 table ThreadDetails | What only a forum thread has, and where you stopped reading.
 @home K01
 @part Posts
-@title ForumName, BoardName
+@title PostID, BoardName
 PostID -> Posts! unique
 ForumName TEXT
 BoardName TEXT
@@ -276,9 +283,9 @@ unique PostID, ExternalID
 table SocialPostDetails | What only a social post has.
 @home K01
 @part Posts
-@title Network, AccountHandle
+@title PostID, Network
 PostID -> Posts! unique
-Network TEXT! [Mastodon, Bluesky, Tumblr, Pixelfed, PeerTube, Lemmy, Reddit, Micro.blog, Other]
+Network TEXT! [Mastodon, Bluesky, Tumblr, Pixelfed, PeerTube, Lemmy, Reddit, Micro.blog, Threads, Instagram, Facebook, X, LinkedIn, TikTok, Nextdoor, Other] | The last ones have no public feeds: posts from them are ones you saved yourself.
 AccountHandle TEXT!
 RepostedBy TEXT
 ConversationKey TEXT | The first post of the conversation.
@@ -336,6 +343,7 @@ SortOrder INTEGER
 table Mutes | Words, people, topics or dates you don't want to see, in one feed or everywhere, for good or for a while. Journal memories use the same list.
 @home K01
 @also K04 K07 C10
+@blur Phrase
 @title MuteType, Phrase, PersonID, TopicID, TagID
 @subtitle UntilDate
 @date UntilDate | Ends | 0 | Mute ends
@@ -473,6 +481,11 @@ extend CalendarEvents
 +TravelTimeFrom TEXT [You typed it, Your usual route, Estimated from distance]
 +SkipHolidays TEXT [No, Skip it, Move to the day before, Move to the day after] | For repeats that land on a legal holiday.
 +RepeatUntilDate DATE
++IsTimeSet BOOLEAN! =true | Off = the day is known, the time isn't yet.
++ArriveUntilAt DATETIME | When someone may come any time from the start until then, e.g. a repair window of 8 to noon.
++WhoCanceled TEXT [You, They did, Weather, Illness, Other]
++CanceledAt DATETIME | Shows whether a late cancellation fee is fair.
++MovedToEventID -> CalendarEvents | The new appointment, when this one was moved; the old date is kept.
 +IsTimeBlock BOOLEAN! =false | Time kept for a task; moving it moves the task's plan.
 +IsHeld BOOLEAN! =false | Offered to someone and held until they pick.
 +TimeOfferID -> TimeOffers
@@ -481,18 +494,23 @@ extend CalendarEvents
 +DidHappen TEXT [Yes, No, Moved, No-show]
 +ActualMinutes INTEGER | When it ran long or short.
 @date RepeatUntilDate | Ends | 14 | Last repeat
-table CalendarEventChanges | One date of a repeating event that was moved, changed or called off, without touching the rest.
+table CalendarEventChanges | One date of a repeating event that was moved, changed, called off or missed, or that has its own notes, without touching the rest.
 @home K02
 @part CalendarEvents
-@title OriginalStartAt, ChangeType
+@blur Notes Reason
+@title CalendarEventID, OriginalStartAt, ChangeType
 CalendarEventID -> CalendarEvents!
-OriginalStartAt DATETIME! | The date in the pattern this changes.
-ChangeType TEXT! [Canceled, Moved, Changed, Extra date]
+OriginalStartAt DATETIME! | The date in the pattern this changes, or the extra date itself.
+ChangeType TEXT! [Canceled, Moved, Changed, Extra date, Went as planned, You missed it]
+WhoCanceled TEXT [You, They did, Weather, Illness, Other]
 NewStartAt DATETIME
 NewEndAt DATETIME
 NewLocationText TEXT
+NewEstablishmentID -> Establishments
+ActualMinutes INTEGER | When that one ran long or short.
 CoveredByPersonID -> People | Who takes it that day (a swap, a pickup).
 Reason TEXT
+Notes TEXT | About that date only: what was covered, what to bring next time.
 unique CalendarEventID, OriginalStartAt
 table CalendarEventRepeats | Every coming date of a repeating event after its first, worked out on this device from the pattern, holidays and changes.
 @home K02
@@ -507,15 +525,16 @@ unique CalendarEventID, StartAt
 index StartAt
 use EventAttendees | Who else is on a calendar event and what they answered.
 @home K02
-@blur Email
+@blur Email Notes
 @part CalendarEvents
-@title PersonID, Email
+@title PersonID, NameText, OrganizationID, Email
 ~Response TEXT! =Needs action [Needs action, Accepted, Declined, Tentative]
 +NameText TEXT | When you don't have them in Contacts.
 +OrganizationID -> Organizations
 +Role TEXT [Host, Guest, Driver, Interviewer, Interpreter, Caregiver, Other]
 +Notes TEXT
 +unique? CalendarEventID, PersonID
++check PersonID IS NOT NULL OR NameText IS NOT NULL OR OrganizationID IS NOT NULL OR Email IS NOT NULL
 
 use Occasions | A yearly date worth remembering that isn't already on a person: an anniversary, a graduation, a holiday you celebrate, a memorial. Birthdays come from the person.
 @home K02
@@ -523,6 +542,11 @@ use Occasions | A yearly date worth remembering that isn't already on a person: 
 @also K07 D08 G02
 @subtitle OccasionDate, PersonID
 @date OccasionDate | Anniversary | 14 | Coming up
+~OccasionType TEXT! =Other [Birthday, Anniversary, Holiday, Graduation, Wedding, Baby, Adoption day, Work anniversary, Retirement, Reunion, Memorial, Other]
+~OccasionDate DATE | The day it first happened. When you know only the day and month, pick any year and untick the box below. For a date that moves, the next one.
+~MonthDay TEXT | MM-DD, worked out from the date for yearly ones.
++IsYearKnown BOOLEAN! =true | Off = no "12th anniversary", only the day.
++MovesRule TEXT | For a day that moves each year, such as the second Sunday in May: the pattern in calendar format (RRULE).
 +OtherPersonID -> People | The other half of an anniversary.
 +PetID -> Pets
 +IsYearly BOOLEAN! =true
@@ -584,22 +608,29 @@ DayNumber INTEGER! | 1 = the pattern's start date.
 ShiftNumber INTEGER! =1
 Label TEXT! =Shift | e.g. Day, Night, Off, With Dad.
 IsOff BOOLEAN! =false
+IsAllDay BOOLEAN! =false | The whole day, with no hours: a custody day, a day on call.
 StartTime TEXT | Local HH:MM.
 EndTime TEXT | Earlier than the start = ends the next day.
 UnpaidBreakMinutes INTEGER! =0
 WithPersonID -> People | Custody: who has the children.
 EstablishmentID -> Establishments | When you work at more than one place.
+PlaceText TEXT | Where the children are handed over, or a place with no page.
 RoleText TEXT
 Color TEXT
 unique ShiftPatternID, DayNumber, ShiftNumber
 check DayNumber >= 1
-check IsOff = 1 OR StartTime IS NOT NULL
+check IsOff = 1 OR IsAllDay = 1 OR StartTime IS NOT NULL
 
 use AvailabilityRules | The hours you're normally open for plans or calls, so "find a time" never offers 6 AM.
 @home K02
 @also K07
 @title DayOfWeek, StartTime
 @subtitle PersonID, UntilDate
+-check DayOfWeek BETWEEN 0 AND 6
+~DayOfWeek TEXT! [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Weekdays, Weekends, Every day]
+~StartTime TEXT! | Local HH:MM.
+~EndTime TEXT! | Earlier than the start = ends the next day.
+~TimeZone TEXT | Empty = yours, or theirs from their card.
 ~PersonID -> People | Empty = you. A friend's usual hours can go here too.
 +RuleType TEXT! =Open for plans [Open for plans, Calls only, Work hours, Never]
 +LifeArea TEXT [Work, Family, Health, Home, Friends, Learning, Fun, Errands, Rest, Volunteering, Travel, Other]
@@ -634,7 +665,7 @@ table Gatherings | A gathering you host, from a birthday dinner to a wedding: th
 @date RSVPByDate | Deadline | 3 | Replies due
 @money BudgetAmount | Planned
 EventID -> Events! unique
-GatheringType TEXT! =Dinner [Dinner, Party, Birthday, Shower, Wedding, Engagement, Anniversary, Graduation, Reunion, Memorial, Holiday meal, Cookout, Game night, Playdate, Open house, Other]
+GatheringType TEXT! =Dinner [Dinner, Party, Birthday, Shower, Wedding, Engagement, Anniversary, Graduation, Reunion, Memorial, Holiday meal, Cookout, Potluck, Game night, Sleepover, Playdate, Housewarming, Open house, Other]
 CalendarEventID -> CalendarEvents | The same evening on your calendar.
 ForPersonID -> People | Who it honors.
 OccasionID -> Occasions
@@ -659,12 +690,13 @@ use GatheringGuests | One invited person or household: replies, diets, seat, wha
 @also K07 F02 C01
 @part Events
 @title PersonID, GuestName, EventID
+-PlusOnes
 ~PersonID -> People
 ~RSVP TEXT! =Not invited yet [Not invited yet, Invited, Yes, No, Maybe]
 +GuestName TEXT | When they aren't in Contacts: "Dana's roommate".
 +PeopleGroupID -> PeopleGroups | A household invited together; one reply for all.
 +InvitedWithGuestID -> GatheringGuests | Whose plus-one this is.
-+AdultCount INTEGER! =1
++AdultCount INTEGER! =1 | This reply covers this many adults, counting them. 0 for a child invited alone.
 +ChildCount INTEGER! =0
 +DietNotes TEXT | Added to the diets and allergies already on the person.
 +MealChoice TEXT
@@ -690,8 +722,8 @@ EventID -> Events!
 Name TEXT! | e.g. Table 4.
 SeatCount INTEGER! =8
 Shape TEXT [Round, Long, Square, Head table, Bar]
-PositionX DECIMAL(6,2) | Where it stands on the plan, in feet.
-PositionY DECIMAL(6,2) | Where it sits on the seating chart.
+PositionX DECIMAL(6,2) | In feet, from the left of the plan.
+PositionY DECIMAL(6,2) | In feet, from the top of the plan.
 Notes TEXT
 SortOrder INTEGER
 check SeatCount > 0
@@ -706,6 +738,7 @@ Course TEXT [Snack, Starter, Main, Side, Dessert, Drink, Kids, Late night, Other
 RecipeID -> Recipes
 FoodID -> Foods
 Servings DECIMAL(8,2)
+MadeByPersonID -> People | Who is cooking or buying it.
 BroughtByGuestID -> GatheringGuests | Potluck.
 ServiceQuoteID -> ServiceQuotes | Or the caterer.
 ContainsText TEXT | Allergens in it, checked against every yes.
@@ -752,7 +785,7 @@ table ProjectSections | A stage or column of a project: the headings in its list
 ProjectID -> Projects!
 Name TEXT!
 SortOrder INTEGER! =0
-TasksHereAre TEXT [Not started, In progress, Waiting, Done] | Dropping a task here sets its status.
+TasksHereAre TEXT [Not started, In progress, On hold, Completed] | Dropping a task here sets its status.
 Color TEXT
 extend Projects
 +ParentProjectID -> Projects
@@ -785,11 +818,12 @@ table GoalCheckIns | How a goal stood on a date, in a number, a word or both.
 @home K03
 @also A01
 @part Goals
+@blur Note
 @title CheckInDate, Note
 GoalID -> Goals!
 CheckInDate DATE! =today
 Value DECIMAL(12,2)
-Feeling TEXT [On track, Slipping, Stuck, Ahead]
+Feeling TEXT [Ahead, On track, Slipping, Stuck, Not sure]
 Note TEXT
 unique GoalID, CheckInDate
 
@@ -803,6 +837,7 @@ extend Tasks
 +WaitingOnOrganizationID -> Organizations
 +AssignmentStatus TEXT [Asked, Agreed, Said no, Done] | When someone else is doing it.
 +AssignedAt DATETIME
++RepeatUntilDate DATE | The last day it repeats, e.g. when the neighbors are back or the pills run out.
 +DueOffsetDays INTEGER | Days before (-) or after the project's finish; the due date moves with it.
 +IsDateFixed BOOLEAN! =false | Stays put when the plan moves.
 +StuckAnswer TEXT [Do it now, Make it smaller, Hand it off, Delete it]
@@ -812,6 +847,10 @@ extend Tasks
 +ErrandStopID -> ErrandStops
 +SortKey TEXT | Your order in its list or column.
 @date SomedayReviewDate | FollowUp | 0 | Someday: still want to?
+@date RepeatUntilDate | Ends | 0 | Last time
+extend TaskCompletions
++Result TEXT! =Done [Done, Partly, Skipped this time] | Skipped moves a repeating task to its next date without pretending it was done. Counts of finished things leave it out.
++ForDueDate DATE | Which turn this was, when it was done early or late.
 extend TaskTemplates
 +MatchWords TEXT | Words that suggest this pattern for a scary task, e.g. taxes, resume, garage.
 +DateMeans TEXT! =Start date [Start date, Finish date] | What the date you pick stands for; steps count from it.
@@ -846,6 +885,7 @@ unique? DayPlanID, TaskID
 table FocusSessions | One stretch of time on a task or project: the one-tap timer, a focus session, or minutes typed in later.
 @home K03
 @also F06 B02 C02 G01
+@blur DistractionText
 @title StartedAt, TaskID, ProjectID
 @subtitle PersonID, Result
 @date StartedAt | Happened
@@ -868,7 +908,8 @@ use Habits | Something you do again and again, want to stop, or only want to cou
 @blur Name Why Cue
 @also F03 F06 F07 B02 K05
 @title Name
-@subtitle SinceDate, HabitType
+@subtitle PersonID, SinceDate, HabitType
++PersonID -> People | Whose habit it is; empty = yours. A child's brushing or piano practice goes here too.
 ~HabitType TEXT! =Build [Build, Break, Count] | Count = no target: glasses of water, laps, birds.
 ~Frequency TEXT! =Daily [Daily, Chosen weekdays, Times a week, Times a month, Every so many days]
 +WeekdaysText TEXT | For chosen weekdays: Mon, Wed, Fri.
@@ -908,6 +949,7 @@ index HabitID, TappedAt
 table HabitPauses | A break from a habit: illness, a trip, a rest. Those days don't count for or against you.
 @home K03
 @part Habits
+@blur Notes
 @title Reason, StartDate
 @date EndDate | Ends | 0 | Ready to start again?
 HabitID -> Habits!
@@ -919,9 +961,9 @@ table PeriodReviews | A look back you kept: the ten-minute weekly review, the mo
 @home K03
 @blur WentWell WasHardText
 @also K04 X
-@title PeriodStartDate
+@title ReviewType, PeriodStartDate
 @date PeriodStartDate | Happened
-PeriodStartDate DATE! unique
+PeriodStartDate DATE!
 StartedAt DATETIME
 FinishedAt DATETIME
 StepsDoneText TEXT | JSON of the steps ticked: inbox, overdue, calendar, waiting, someday, goals.
@@ -1049,6 +1091,7 @@ use JournalEntries | What you wrote, dated by the day it's about. Photos and sou
 +StartedFrom TEXT! =Blank [Blank, Draft of my day, Prompt, Voice, Scan, Import, A record]
 +JournalPromptID -> JournalPrompts
 +PromptText TEXT | The question as it was asked.
++ToldByPersonID -> People | Whose words these are, when they aren't yours: a parent's story, a child's letter.
 +StoryChapterID -> StoryChapters
 +IsHiddenTitle BOOLEAN! =false
 +IsHiddenFromMemories BOOLEAN! =false
@@ -1086,7 +1129,7 @@ table LaterLetters | A letter or recording for yourself or someone else, sealed 
 @title Name
 @subtitle OpenOnDate
 @date OpenOnDate | FollowUp | 0 | A letter opens today
-@blur Content
+@blur Content ReplyText
 Name TEXT! | On the envelope, e.g. For Mia, on graduation day.
 Content TEXT
 AttachmentID -> Attachments | A voice or video recording, or a scan of a handwritten letter.
@@ -1166,14 +1209,14 @@ WhyText TEXT
 ExpectText TEXT | What you think will happen.
 SurePercent INTEGER | How sure you were.
 WorstCaseText TEXT
-Reversible TEXT [Easily, With effort, No]
+Reversible TEXT [Easily, With effort, No, Not sure]
 LookBackDate DATE | Six months later unless you change it.
 WhatHappenedText TEXT
 Outcome TEXT [Better than expected, As expected, Worse than expected, Too soon to say]
 WouldChooseAgain TEXT [Yes, No, Not sure]
 LessonText TEXT
 JournalEntryID -> JournalEntries
-Status TEXT! =Thinking [Thinking, Decided, Looked back, Dropped]
+Status TEXT! =Thinking [Thinking, Decided, Changed my mind, Looked back, Dropped]
 check SurePercent IS NULL OR SurePercent BETWEEN 0 AND 100
 table DecisionOptions | One of the choices.
 @home K04
@@ -1214,7 +1257,7 @@ table DecisionScores | How one option does on one factor.
 @home K05
 @also K04
 @part Decisions
-@title Score
+@title DecisionFactorID, Score
 DecisionOptionID -> DecisionOptions!
 DecisionFactorID -> DecisionFactors!
 Score INTEGER! | 0 to 10.
@@ -1269,12 +1312,12 @@ unique ListID, Name
 table ListItemValues | What an item has in an added column.
 @home K05
 @part Lists
-@title ValueText
+@title ValueText, ValueNumber, ValueDate, PersonID
 @date ValueDate | Due | 1 | List date
 ListItemID -> ListItems!
 ListColumnID -> ListColumns!
-ValueText TEXT
-ValueNumber DECIMAL(18,6)
+ValueText TEXT | Text, a link or a choice.
+ValueNumber DECIMAL(18,6) | A number, money or a rating; yes or no is 1 or 0.
 ValueDate DATE
 PersonID -> People
 unique ListItemID, ListColumnID
@@ -1418,9 +1461,10 @@ EntityType TEXT | The case, application or enrollment it belongs to.
 EntityKey TEXT
 FormName TEXT | As printed, e.g. W-4.
 DueDate DATE
-Status TEXT! =Filling [Filling, Needs signature, Signed, Sent]
+Status TEXT! =Filling [Filling, Needs signature, Signed, Sent, Sent back to fix, Accepted]
 SignedDate DATE
 SignedByPersonID -> People
+SentBackWhy TEXT | What they said was missing or wrong.
 SentDocumentID -> SentDocuments
 table FilledFormFields | One blank on the form and what fills it. Full ID and account numbers are typed on the page only and never kept.
 @home K06
@@ -1442,6 +1486,7 @@ SortOrder INTEGER
 table PeopleGroups | Every group of people, once: a couple, household, team, club, book club, study group, neighborhood group, or friends splitting a trip. Who is in it, when it meets, dues, and how costs are shared.
 @home K07
 @also A03 I03 G02
+@blur Phone Email Notes
 @title Name
 @subtitle OrganizationID, GroupType
 Name TEXT!
@@ -1501,9 +1546,9 @@ PersonID -> People!
 Role TEXT! =Member [Member, Organizer, Leader, Host, Coach, Officer, Treasurer, Block captain, Key holder, Volunteer, Other]
 RoleText TEXT | e.g. Treasurer.
 JoinedDate DATE
-LeftDate DATE | They left; past meetings and trips keep them.
+LeftDate DATE | They left; past meetings and trips keep them. Someone who comes back gets a new row.
 SortOrder INTEGER
-unique PeopleGroupID, PersonID
+unique PeopleGroupID, PersonID where LeftDate IS NULL
 SharePercent DECIMAL(5,2)
 MonthlyIncome DECIMAL(12,2) | Only for a split by income.
 PreferredPayment TEXT [Cash, Payment app, Bank transfer, Check]
@@ -1548,6 +1593,8 @@ AnsweredAt DATETIME! =now
 unique PersonID, IdentityType, ValueText
 index ValueText
 
+extend People
++IsBirthYearKnown BOOLEAN! =true | Untick when you know the day but not the year: pick any year, and the age is never shown.
 extend Contacts
 @date NextDetailsCheckDate | FollowUp | 0 | Ask for current details
 +MetPlaceName TEXT
@@ -1562,6 +1609,7 @@ extend Contacts
 table EmergencyContacts | Who to call first, for you, a child, a parent or a pet, in order, with what they may do.
 @home K07
 @also F05 G02 G06 B01 I05 X
+@blur Notes
 @title ContactPersonID
 @part People
 ForPersonID -> People | Empty = you.
@@ -1589,7 +1637,7 @@ table PersonUpdates | News about someone: a new job, a baby, a loss, and the kin
 @date FollowUpDate | FollowUp | 0 | Check in with them
 PersonID -> People!
 UpdateDate DATE! =today
-UpdateType TEXT! [New job, Promotion, Lost a job, Moved, Baby, Engaged, Wedding, Separated, Loss, Illness, Recovery, Graduated, Retired, New pet, Trip, Award, Other]
+UpdateType TEXT! [New job, Promotion, Lost a job, Moved, Baby, Engaged, Wedding, Separated, Divorced, Loss, New school, Illness, Recovery, Graduated, Retired, New pet, Trip, Award, Other]
 Notes TEXT
 HeardFrom TEXT [They told me, Someone else, A feed, I saw it]
 PostID -> Posts | The article or post that said so.
@@ -1618,6 +1666,7 @@ CopiedFromCardListID -> CardLists
 table CardListEntries | One envelope: who it's to, whether the address is current, sent and received.
 @home K07
 @part CardLists
+@blur AddressedTo PersonalNote
 @title AddressedTo
 CardListID -> CardLists!
 PersonID -> People
@@ -1654,16 +1703,17 @@ use Dates | A date: who (a first name is enough), when, where, a friend who gets
 @home K07
 @also L04
 @title PersonName, PlaceName
-@subtitle PersonID, StartAt
+@subtitle PersonID, StartAt, Status
 @date StartAt | Appointment | 0 | Date
 @blur PersonName Notes HowItWent PlaceName ProfileURL HeadsUpText CheckInWords
++Status TEXT! =Planned [Planned, Went, You canceled, They canceled, Never showed up, Moved] | A canceled one stays, so you remember.
 +CalendarEventID -> CalendarEvents
 +EstablishmentID -> Establishments
 +EndsAt DATETIME
 +DateNumber INTEGER | First, second...
 +ProfileURL TEXT
 +VerifiedPerson TEXT [Yes, Video call first, Not yet] | You checked they are who they say.
-+GettingThere TEXT [My own way, Ride share, With a friend, They pick me up]
++GettingThere TEXT [My own way, Ride share, With a friend, They pick me up, Not decided]
 -CheckInPersonID
 +CheckInPlanID -> CheckInPlans | Who gets the plan, when you should be back and whether you checked in.
 +CheckInWords TEXT | The phrase that means "call me with an excuse".

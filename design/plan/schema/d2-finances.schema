@@ -7,18 +7,19 @@
 use InsurancePolicies | Every insurance policy you or your family have or had: health, car, home, life, pet, travel, phone. Service plans and home warranties are in Warranties. The line-by-line cover is in PolicyCoverages.
 @home D06
 @also F05 F01 G01 G05 G06 G03 H03 I01 A01 D02
-@title Name, PolicyType, ProviderOrganizationID
-@subtitle LastFour
+@title Name
+@subtitle PolicyType, ProviderOrganizationID, LastFour
 @date RenewalDate | Renews | 30 | Policy renews
 @date EndDate | Ends | 30 | Cover ends
 @date StartDate | Starts | 7 | Cover starts
 @date NextPremiumDueDate | Due | 7 | Premium due
 @date CancelByDate | CancelBy | 14 | Last day to stop the renewal
+@date ConvertByDate | Deadline | 90 | Last day to convert life insurance
 @money Premium | Price | StartDate
 @money CoverageAmount | Planned
 @blur LastFour
-~PolicyType TEXT! [Health, Dental, Vision, Medicare Advantage, Medicare Supplement, Medicare Part D, Auto, Motorcycle, Boat, RV, Homeowners, Condo, Renters, Landlord, Flood, Earthquake, Umbrella, Valuables, Life, Short-term disability, Long-term disability, Long-term care, Accident or critical illness, Pet, Travel, Phone or device, Identity theft, Roadside, Business, Final expense, Other]
-~Name TEXT | Your name for it, or the plan's name, e.g. Civic insurance or Silver 3000.
+~PolicyType TEXT! [Health, Dental, Vision, Medicare Advantage, Medicare Supplement, Medicare Part D, Auto, Motorcycle, Boat, RV, Homeowners, Condo, Mobile home, Renters, Landlord, Flood, Earthquake, Umbrella, Valuables, Life, Short-term disability, Long-term disability, Long-term care, Accident or critical illness, Pet, Travel, Phone or device, Identity theft, Roadside, Event, Business, Final expense, Other]
+~Name TEXT! | Your name for it, or the plan's name, e.g. Civic insurance or Silver 3000. Every card, claim and person on it shows this.
 ~LastFour TEXT | Last four of the policy number. Never the whole number.
 ~Status TEXT! =Active [Pending, Active, Lapsed, Canceled, Expired, Replaced]
 ~PremiumFrequency TEXT [Per paycheck, Monthly, Quarterly, Twice a year, Yearly, One-time]
@@ -28,9 +29,10 @@ use InsurancePolicies | Every insurance policy you or your family have or had: h
 ~CoverageAmount DECIMAL(14,2) | One headline number, e.g. a life insurance benefit or an umbrella limit.
 ~CurrencyCode TEXT =USD | Three letters, e.g. USD.
 ~StartDate DATE | The first day of cover with this company.
-~EndDate DATE | Filled when cover stops for good, or when a one-time policy such as travel ends.
+~EndDate DATE | Filled when cover stops for good, when a one-time policy such as travel ends, or when a life insurance term runs out.
++EndReason TEXT [Switched company, Costs too much, Not needed, Missed a payment, They dropped me, Job ended, Moved, Sold or gave it up, Aged off, Trip or term finished, Other] | Why it stopped. New insurers ask about gaps.
 -DocumentURL
-+SourceType TEXT [Bought directly, Through an agent, Job, Spouse's job, Parent's plan, Marketplace, Medicare, State program, School, Association, Credit card, Store, Other] | How you got it.
++SourceType TEXT [Bought directly, Through an agent, Job, Spouse's job, Parent's plan, COBRA from an old job, Marketplace, Medicare, State program, School, Association, Credit card, Store, Other] | How you got it.
 +PersonOrganizationID -> PersonOrganizations | The job it comes from. If the job ends, Seymour reminds you to replace the cover.
 +AgentPersonID -> People
 +AgentOrganizationID -> Organizations | The agency or broker.
@@ -42,6 +44,7 @@ use InsurancePolicies | Every insurance policy you or your family have or had: h
 +TaxCreditAmount DECIMAL(12,2) | Marketplace help taken in advance each month. It is settled on your tax return.
 +LifeType TEXT [Term, Whole, Universal, Variable, Group through work, Final expense]
 +TermYears INTEGER
++ConvertByDate DATE | Last day to turn term cover into permanent cover without a health exam.
 +CashValue DECIMAL(12,2) | As the company last stated it.
 +CashValueAsOfDate DATE
 +PolicyLoanBalance DECIMAL(12,2)
@@ -51,7 +54,7 @@ use InsurancePolicies | Every insurance policy you or your family have or had: h
 +PaysClaimsAs TEXT [Replacement cost, Actual cash value, Agreed value, Not sure] | Replacement cost buys a new one. Actual cash value takes off for age.
 +AnnualMilesDeclared INTEGER | The yearly miles the insurer has on file. Driving less can cost less.
 +NextPremiumDueDate DATE
-+IsAutoPay BOOLEAN
++PaidHow TEXT [Autopay, I pay each bill, Taken from a paycheck, Taken from Social Security, Through the mortgage payment, Paid in full, Someone else pays, Not sure] | Many home policies are paid by the lender from escrow, so no bill ever reaches you.
 +GracePeriodDays INTEGER | Days after a missed payment before cover stops.
 +PaidFromAccountID -> Accounts
 +RecurringTransactionID -> RecurringTransactions | The bill in your budget.
@@ -78,7 +81,9 @@ use InsuredPeople | Who is on a policy, in what role, and when their cover start
 @date CoverageEndDate | Ends | 90 | Someone's cover ends
 @date CoverageStartDate | Starts
 ~Role TEXT! =Insured [Policyholder, Insured, Spouse or partner, Dependent, Listed driver, Excluded driver, Extra insured]
-+CoverageStartDate DATE
+-unique PolicyID, PersonID, Role
++unique PolicyID, PersonID, Role, CoverageStartDate
++CoverageStartDate DATE | Someone who left and came back gets a second row with its own start.
 +CoverageEndDate DATE | Worked out from AgeOffAge and their birthday when that is filled; change it if the plan says the end of the month or year.
 +AgeOffAge INTEGER | The age a child leaves the plan. 26 for most health plans; dental and vision vary.
 +AgeOffRule TEXT [On the birthday, End of that month, End of that year, Not sure]
@@ -104,12 +109,12 @@ use InsuredAssets | What a policy covers that isn't a person: a home, car, pet, 
 +InsuredValue DECIMAL(14,2) | The amount it is listed for, such as dwelling cover or a scheduled ring.
 +IsScheduled BOOLEAN! =false | Listed by name with its own amount.
 +AppraisalDate DATE
-+CoverageStartDate DATE
++CoverageStartDate DATE | A car taken off and put back gets a second row with its own start.
 +CoverageEndDate DATE
 +VehicleUse TEXT [Commute, Pleasure, Business, Delivery or rideshare, Stored]
 +LenderOrganizationID -> Organizations | The lender named on the policy.
 +unique? PolicyID, HomeID
-+unique? PolicyID, VehicleID
++unique? PolicyID, VehicleID, CoverageStartDate
 +unique? PolicyID, PetID
 +unique? PolicyID, BelongingID
 +check AssetID IS NOT NULL OR HomeID IS NOT NULL OR VehicleID IS NOT NULL OR PetID IS NOT NULL OR BelongingID IS NOT NULL OR Name IS NOT NULL
@@ -118,7 +123,8 @@ use PolicyCoverages | One line of cover on a policy or a quote: what, how much, 
 @home D06
 @also F05 F01 G06 I01
 @part InsurancePolicies
-@title Coverage, CoverageType
+@title Coverage
+@subtitle CoverageType, CoverStatus
 @money LimitAmount | Planned
 ~InsurancePolicyID -> InsurancePolicies
 ~Coverage TEXT! | As the policy writes it.
@@ -128,7 +134,7 @@ use PolicyCoverages | One line of cover on a policy or a quote: what, how much, 
 +InsuranceQuoteID -> InsuranceQuotes
 +PolicyTermID -> PolicyTerms | The policy period it belongs to. Empty = the policy as it is now.
 +InsuredAssetID -> InsuredAssets | When it is for one car or item only.
-+CoverageType TEXT! =Other [Bodily injury liability, Property damage liability, Collision, Comprehensive, Uninsured motorist, Medical payments, Personal injury protection, Rental car, Towing and roadside, Gap, New car replacement, Dwelling, Other structures, Personal property, Special item limit, Loss of use, Personal liability, Guest medical, Water backup, Service line, Ordinance or law, Wind or hurricane, Flood, Earthquake, Scheduled item, Identity theft, Preventive care, Primary care visit, Specialist visit, Telehealth visit, Urgent care, Emergency room, Ambulance, Hospital stay, Outpatient surgery, Mental health visit, Physical therapy, Lab work, X-ray or scan, Maternity, Generic drugs, Preferred brand drugs, Other brand drugs, Specialty drugs, Medical equipment, Dental cleaning and exams, Dental fillings, Dental major work, Orthodontia, Eye exam, Glasses frames, Lenses, Contact lenses, Hearing aids, Death benefit, Accidental death, Disability income, Long-term care, Pet accident, Pet illness, Pet wellness, Trip cancellation, Trip interruption, Travel medical, Medical evacuation, Baggage, Trip delay, Mechanical breakdown, Accidental damage, Theft, Other]
++CoverageType TEXT! =Other [Bodily injury liability, Property damage liability, Collision, Comprehensive, Uninsured motorist, Medical payments, Personal injury protection, Rental car, Towing and roadside, Gap, New car replacement, Dwelling, Other structures, Personal property, Special item limit, Loss of use, Personal liability, Guest medical, Water backup, Service line, Ordinance or law, Wind or hurricane, Flood, Earthquake, Scheduled item, Identity theft, Preventive care, Primary care visit, Specialist visit, Telehealth visit, Urgent care, Emergency room, Ambulance, Hospital stay, Outpatient surgery, Mental health visit, Physical therapy, Lab work, X-ray or scan, Maternity, Generic drugs, Preferred brand drugs, Other brand drugs, Specialty drugs, Medical equipment, Home health or nursing facility, Chiropractor or acupuncture, Dental cleaning and exams, Dental fillings, Dental major work, Orthodontia, Eye exam, Glasses frames, Lenses, Contact lenses, Hearing aids, Death benefit, Accidental death, Disability income, Long-term care, Pet accident, Pet illness, Pet wellness, Trip cancellation, Trip interruption, Travel medical, Medical evacuation, Baggage, Trip delay, Mechanical breakdown, Accidental damage, Theft, Other]
 +CoverStatus TEXT! =Covered [Covered, Covered with limits, Optional and declined, Not covered, Not sure]
 +LimitAmount DECIMAL(14,2) | The limit as one number, so it can be compared and summed.
 +LimitAppliesTo TEXT [Each person, Each event, Each item, Each visit, Each day, Plan year, Policy period, Lifetime]
@@ -199,16 +205,18 @@ table PlanYearLimits | Each limit that fills up or starts over: deductibles, out
 @home D06
 @also F05 F01
 @part InsurancePolicies
-@title LimitType, PlanYearStartDate
+@title LimitType, PersonID, PetID, PlanYearStartDate
+@subtitle InsurancePolicyID, AppliesTo, CareType, NetworkSide
 @date PlanYearEndDate | Ends | 75 | Yearly benefits start over
 @money LimitAmount | Planned | PlanYearEndDate
 InsurancePolicyID -> InsurancePolicies!
 PlanYearStartDate DATE!
 PlanYearEndDate DATE
 LimitType TEXT! [Deductible, Out-of-pocket maximum, Yearly benefit maximum, Lifetime maximum, Visit limit, Allowance, Drug cost phase]
-CareType TEXT! =All [All, Medical, Pharmacy, Dental, Orthodontia, Vision, Hearing, Therapy, Physical therapy, Other]
-AppliesTo TEXT! =Person [Person, Family]
+CareType TEXT! =All [All, Medical, Pharmacy, Dental, Orthodontia, Vision, Hearing, Therapy, Physical therapy, Pet care, Other]
+AppliesTo TEXT! =Person [Person, Family, Pet]
 PersonID -> People | Empty with Person = you.
+PetID -> Pets | Pet insurance has its own yearly deductible and maximum for each pet.
 NetworkSide TEXT! =In network [In network, Out of network, Any]
 LimitAmount DECIMAL(12,2)
 LimitVisits INTEGER
@@ -217,7 +225,7 @@ StatedUsedVisits INTEGER
 StatedAsOfDate DATE
 CarriedOverAmount DECIMAL(12,2) | Some plans credit late-year costs or let unused dental money roll over.
 Notes TEXT
-unique InsurancePolicyID, PlanYearStartDate, LimitType, CareType, AppliesTo, PersonID, NetworkSide
+unique InsurancePolicyID, PlanYearStartDate, LimitType, CareType, AppliesTo, PersonID, PetID, NetworkSide
 check PlanYearEndDate >= PlanYearStartDate
 check LimitAmount IS NOT NULL OR LimitVisits IS NOT NULL
 
@@ -249,12 +257,16 @@ table InsuranceQuotes | A price for a policy or health plan you might choose, ty
 @date QuoteDate | Happened
 @money Premium | Price | QuoteDate
 DecisionID -> Decisions | The side-by-side it belongs to.
-PolicyType TEXT! [Health, Dental, Vision, Medicare Advantage, Medicare Supplement, Medicare Part D, Auto, Motorcycle, Boat, RV, Homeowners, Condo, Renters, Landlord, Flood, Earthquake, Umbrella, Valuables, Life, Disability, Long-term care, Pet, Travel, Phone or device, Other]
+PolicyType TEXT! [Health, Dental, Vision, Medicare Advantage, Medicare Supplement, Medicare Part D, Auto, Motorcycle, Boat, RV, Homeowners, Condo, Mobile home, Renters, Landlord, Flood, Earthquake, Umbrella, Valuables, Life, Short-term disability, Long-term disability, Long-term care, Accident or critical illness, Pet, Travel, Phone or device, Identity theft, Roadside, Event, Business, Final expense, Other]
 ProviderOrganizationID -> Organizations
 ProviderText TEXT | When the company has no page yet.
 PlanName TEXT
 AgentPersonID -> People
 CurrentPolicyID -> InsurancePolicies | The policy it would replace or renew.
+PersonID -> People | Who it would cover, for one person's policy. Empty = you or the household.
+HomeID -> Homes | What it would cover.
+VehicleID -> Vehicles
+PetID -> Pets
 PersonOrganizationID -> PersonOrganizations | The job offering it.
 QuoteDate DATE! =today
 ExpirationDate DATE
@@ -270,6 +282,8 @@ FamilyDeductible DECIMAL(12,2)
 OutOfPocketMax DECIMAL(12,2) | The most you pay in a year for covered care.
 FamilyOutOfPocketMax DECIMAL(12,2) | The most the whole family pays in a year.
 CoverageAmount DECIMAL(14,2)
+LifeType TEXT [Term, Whole, Universal, Variable, Group through work, Final expense]
+TermYears INTEGER | So a 20 year price is never set beside a 30 year one.
 HealthPlanType TEXT [HMO, PPO, EPO, POS, High deductible, Indemnity, Short-term, Other]
 MetalLevel TEXT [Catastrophic, Bronze, Silver, Gold, Platinum]
 IsHSAEligible BOOLEAN
@@ -307,6 +321,7 @@ QuantityLimitText TEXT
 CheckedWith TEXT [Plan's site, Called the plan, Called the office, Marketplace data, Printed list]
 CheckedDate DATE | Lists change, so check again before you enroll.
 oneof InsuranceQuoteID, InsurancePolicyID
+check DoctorID IS NOT NULL OR EstablishmentID IS NOT NULL OR PersonMedicationID IS NOT NULL OR CheckedText IS NOT NULL
 
 table HealthYearScenarios | A good, normal or bad health year: how much care you'd use. Seymour prices every plan with the same year.
 @home D06
@@ -392,7 +407,7 @@ table Incidents | Something that happened and may need a claim, a police report 
 @title IncidentType, Summary
 @subtitle PetID, Status, OccurredAt
 @date OccurredAt | Happened
-IncidentType TEXT! [Car accident, Hit while parked, Vehicle theft or break-in, Theft, Break-in, Fire or smoke, Water leak or burst pipe, Sewer backup, Flood, Wind or hail, Tree fell, Lightning or power surge, Vandalism, Injury, Illness, Dog bite, Damage I caused, Broken device, Appliance breakdown, Lost item, Trip problem, Pet accident or illness, Mover damage, Identity theft, Other]
+IncidentType TEXT! [Car accident, Hit while parked, Hit an animal, Cracked windshield or glass, Vehicle theft or break-in, Theft, Break-in, Fire or smoke, Water leak or burst pipe, Sewer backup, Flood, Wind or hail, Tree fell, Lightning or power surge, Vandalism, Injury, Illness, Dog bite, Damage I caused, Broken device, Appliance breakdown, Lost item, Trip problem, Pet accident or illness, Mover damage, Identity theft, Other]
 Summary TEXT
 OccurredAt DATETIME | Your best guess is fine.
 IsTimeEstimated BOOLEAN! =false
@@ -403,6 +418,7 @@ VehicleID -> Vehicles
 BelongingID -> Belongings
 PetID -> Pets
 TripID -> Trips
+PersonID -> People | Who was hurt or ill, or whose thing it was. Empty = you or nobody.
 DriverPersonID -> People | Who was driving your vehicle.
 LocationText TEXT | Street, crossing or mile marker.
 PlaceKey TEXT
@@ -418,7 +434,7 @@ PoliceOrganizationID -> Organizations
 PoliceReportNumber TEXT
 OfficerName TEXT
 StateReportDueDate DATE | Some states want a crash report from the driver within days.
-IsSafeNow BOOLEAN! =false
+IsSafeNow BOOLEAN | The first question while it is happening. Empty when you write it up later.
 EstimatedLoss DECIMAL(12,2)
 CoverAnswer TEXT [Likely covered, Maybe, Likely not covered, Less than the deductible, Not checked] | From "Am I covered for this?".
 Status TEXT! =Open [Open, Claim filed, Handled without a claim, Closed]
@@ -475,7 +491,7 @@ use InsuranceClaims | One claim with one insurer: yours, or someone else's that 
 -PaidAmount, Diary
 +ClaimType TEXT! =Other [Health, Dental, Vision, Prescription, Auto damage, Auto injury, Home, Renters, Flood, Liability, Life, Disability, Pet, Travel, Phone or device, Mover, Other]
 +IncidentID -> Incidents
-+OtherInsurerOrganizationID -> Organizations | The other side's insurer, when you claim from them.
++OtherInsurerOrganizationID -> Organizations | The other side's insurer, or the mover, airline or company you claim from directly.
 +PersonID -> People | The patient or insured person. Empty = you.
 +PetID -> Pets
 +VehicleID -> Vehicles
@@ -484,6 +500,7 @@ use InsuranceClaims | One claim with one insurer: yours, or someone else's that 
 +TripID -> Trips
 +DoctorID -> Doctors
 +ProviderOrganizationID -> Organizations | The clinic, vet or shop that did the work.
++ProviderEstablishmentID -> Establishments | The one clinic, vet or shop, when you know the place.
 +CalendarEventID -> CalendarEvents | The visit it is for.
 +PriorAuthorizationID -> PriorAuthorizations
 +FirstClaimID -> InsuranceClaims | With two health plans: the claim the first plan paid, before this one.
@@ -493,10 +510,10 @@ use InsuranceClaims | One claim with one insurer: yours, or someone else's that 
 +ProofDueDate DATE | Signed proof of loss. Flood policies usually give 60 days.
 +NextReplyDueDate DATE
 +NextStepText TEXT
-+DeductibleApplied DECIMAL(12,2)
++DeductibleApplied DECIMAL(12,2) | What they took off for your deductible.
 +HeldBackAmount DECIMAL(12,2) | Depreciation the insurer pays after you repair or replace.
 +ReplacementDueDate DATE
-+ApprovedAmount DECIMAL(12,2)
++ApprovedAmount DECIMAL(12,2) | The covered cost they agreed to, before your deductible comes off.
 +DenialReason TEXT
 +DenialCode TEXT | As printed on the letter or statement, e.g. CO-197.
 +DecisionDate DATE
@@ -507,7 +524,7 @@ use InsuranceClaims | One claim with one insurer: yours, or someone else's that 
 +DeductibleRecovered DECIMAL(12,2) | Paid back when the other insurer pays yours.
 +ClosedDate DATE
 +LegalMatterID -> LegalMatters
-+check InsurancePolicyID IS NOT NULL OR OtherInsurerOrganizationID IS NOT NULL
++check InsurancePolicyID IS NOT NULL OR OtherInsurerOrganizationID IS NOT NULL OR IncidentID IS NOT NULL
 @date RentalCarUntilDate | Ends | 3 | Rental car cover ends
 ~ClaimNumberLastFour TEXT | Last four only. Never the full number.
 
@@ -533,18 +550,19 @@ table ClaimEstimates | A repair or replacement estimate for a claim: the insurer
 @home D06
 @also G01 G06
 @part InsuranceClaims
-@title EstimateFrom, ProviderOrganizationID, ProviderText
+@title EstimateFrom, ProviderOrganizationID, ProviderEstablishmentID, ProviderText
 @date EstimateDate | Happened
 @money Amount | Planned | EstimateDate
 InsuranceClaimID -> InsuranceClaims!
 EstimateFrom TEXT! =My contractor or shop [The insurer, My contractor or shop, Public adjuster, Other]
 ProviderOrganizationID -> Organizations
+ProviderEstablishmentID -> Establishments
 ProviderText TEXT
 EstimateDate DATE
-Amount DECIMAL(12,2)!
+Amount DECIMAL(12,2) | Empty while you wait for it.
 WhatIsMissing TEXT | Work left out of it, to ask about.
 IsSupplement BOOLEAN! =false | Extra damage found after the first estimate.
-Status TEXT! =Received [Received, Sent to insurer, Agreed, Disputed, Chosen]
+Status TEXT! =Received [Asked for, Received, Sent to insurer, Agreed, Disputed, Chosen]
 
 table ClaimPayments | Money paid on a claim, to you or straight to a shop, lender or doctor.
 @home D06
@@ -563,14 +581,14 @@ CheckDepositByDate DATE
 Notes TEXT
 @date CheckDepositByDate | Expires | 14 | Deposit the claim check
 
-table BenefitStatements | The insurer's statement about one health, dental or vision claim (an EOB). It is not a bill: match it to the bill before you pay.
+table BenefitStatements | The insurer's statement about one health, dental, vision or pet claim (an EOB). It is not a bill: match it to the bill before you pay.
 @home D06
 @blur ProviderText
 @also F05 F01
 @part InsuranceClaims
 @title ProviderText, ServiceDate
 @date StatementDate | Happened
-@money YouOwe | Owed | StatementDate
+@money YouOwe | Price | StatementDate
 InsuranceClaimID -> InsuranceClaims!
 StatementDate DATE
 ServiceDate DATE
@@ -605,6 +623,7 @@ ProcedureCode TEXT | The code on the request, e.g. 97110.
 PersonMedicationID -> PersonMedications
 DoctorID -> Doctors | The doctor whose office asks.
 ProviderOrganizationID -> Organizations | Where the care will be.
+ProviderEstablishmentID -> Establishments
 AskedByText TEXT | Name of the person at the office.
 Status TEXT! =Need to ask [Need to ask, Office is sending it, Sent, More info needed, Approved, Partly approved, Denied, Expired, Not needed]
 IsUrgent BOOLEAN! =false
@@ -668,6 +687,9 @@ extend ListItems
 +PlannedPurchaseID -> PlannedPurchases
 +DiscountID -> Discounts | A coupon to use for it.
 
+extend Transactions
++OrderID -> Orders | The purchase this charge or refund belongs to. One order can have several: a deposit and a balance, or one charge a package.
+
 extend TransactionItems
 ~TransactionID -> Transactions | Empty for a cash purchase or an order not charged yet; then the purchase holds it.
 +OrderID -> Orders | The purchase or order it belongs to.
@@ -675,13 +697,14 @@ extend TransactionItems
 +SizeText TEXT
 +Color TEXT
 +IsReturnable BOOLEAN | No = final sale.
++CanceledDate DATE | The store ran out or you canceled this line before it came. It no longer counts toward the total.
 +check TransactionID IS NOT NULL OR OrderID IS NOT NULL
 
 use ProductPrices | A price you saw or paid, at one place on one day. Unit price, price history and "is this really a sale?" come from here.
 @home D08
 @also F02 F05
 @title ProductID, Price
-@subtitle PriceDate, OrganizationID
+@subtitle PriceDate, OrganizationID, EstablishmentID, StoreText
 @date PriceDate | Happened
 @money Price | Price | PriceDate
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
@@ -760,12 +783,12 @@ DecisionID -> Decisions
 BoughtItemID -> TransactionItems
 check CoolOffDays IS NULL OR CoolOffDays >= 0
 
-use Orders | One purchase: an online order, a store receipt, a phone order or something bought from a person. Its lines are TransactionItems; the card charges link back here, even when one order is charged in parts.
+use Orders | One purchase: an online order, a store receipt, a phone order or something bought from a person. Its lines are TransactionItems; each card charge and refund links here, even when one order is charged in parts.
 @home D08
 @blur OrderNumber ReceiptText
 @also G01 G03 D02 D09
-@title OrganizationID, SellerText, OrderDate
-@subtitle OrderNumber
+@title OrganizationID, SellerPersonID, SellerText, OrderDate
+@subtitle EstablishmentID, Status, OrderNumber
 @date OrderDate | Happened
 @date ReturnByDate | ReturnBy | 5 | Last day to return
 @date CancelByDate | CancelBy | 1 | Last day to cancel
@@ -773,7 +796,7 @@ use Orders | One purchase: an online order, a store receipt, a phone order or so
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
 -CustomerID, CartID, PlacedAt, CancelledAt
 ~OrderNumber TEXT
-~Status TEXT! =Completed [Ordered, Partly shipped, Shipped, Ready for pickup, Completed, Problem, Canceled, Returned]
+~Status TEXT! =Completed [Preordered, Ordered, Partly shipped, Shipped, Ready for pickup, Completed, Problem, Canceled, Returned]
 ~Subtotal DECIMAL(12,2)
 ~Total DECIMAL(12,2)
 ~DiscountID -> Discounts | The main coupon used.
@@ -825,8 +848,8 @@ use Returns | A return or exchange: how it goes back, by when, and whether the r
 @home D08
 @blur ReturnReference
 @also D01
-@title OrganizationID, OrderID, Status
-@subtitle SendByDate, ReturnMethod
+@title 'Return', OrderID, GiftID
+@subtitle Status, OrganizationID, SendByDate, ReturnMethod
 @date SendByDate | ReturnBy | 4 | Send the return
 @date RefundExpectedDate | FollowUp | 0 | Refund should be here
 @money RefundExpected | Owed | RefundExpectedDate
@@ -851,6 +874,7 @@ use Returns | A return or exchange: how it goes back, by when, and whether the r
 +RefundTransactionID -> Transactions
 +PurchaseProblemID -> PurchaseProblems
 +GiftID -> Gifts | A present you are returning or exchanging, with or without a receipt.
++ReplacementOrderID -> Orders | For an exchange: the order that replaced it.
 use ReturnItems | What goes back in one return.
 @home D08
 @part Returns
@@ -882,7 +906,7 @@ WhatHappened TEXT
 WhatIWant TEXT [Refund, Partial refund, Replacement, Repair, Cancel the charge, Store credit, Other]
 AmountWanted DECIMAL(12,2)
 StartedDate DATE! =today
-Stage TEXT! =Asked the seller [Asked the seller, Sent a letter, Went higher up, Disputed with card company, Complained to an agency, Small claims, Closed]
+Stage TEXT! =Asked the seller [Not asked yet, Asked the seller, Sent a letter, Went higher up, Disputed with card company, Complained to an agency, Small claims, Closed]
 SellerReplyDueDate DATE
 MoneyDisputeID -> MoneyDisputes | The dispute with the card company or bank, with its own deadlines.
 AgencyText TEXT [State attorney general, FTC, CFPB, FCC, State insurance office, Better Business Bureau, Local consumer office, Other]
@@ -891,6 +915,7 @@ Outcome TEXT [Full refund, Partial refund, Replacement, Repair, Credit, Lost, Ga
 AmountRecovered DECIMAL(12,2)
 ClosedDate DATE
 LegalMatterID -> LegalMatters
+WarrantyID -> Warranties | The promise they should keep.
 ScamCheckID -> ScamChecks
 
 use GiftCards | Gift cards, store credit and prepaid cards you can still spend. Last four only.
@@ -905,7 +930,7 @@ use GiftCards | Gift cards, store credit and prepaid cards you can still spend. 
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
 ~CodeLastFour TEXT | Last four only. Never the full number.
 ~InitialBalance DECIMAL(10,2)
-~Balance DECIMAL(10,2)! | What's left. Each use lowers it; correct it any time.
+~Balance DECIMAL(10,2) | What's left. Each use lowers it; correct it any time. Empty = not checked yet.
 ~ExpiresAt DATE | US gift card money lasts at least five years. Promotional cards can end sooner.
 -PurchasedByCustomerID
 +CardKind TEXT! =Gift card [Gift card, Store credit, Merchandise credit, Prepaid card, Promotional card, Travel credit]
@@ -990,9 +1015,10 @@ use Memberships | A club, pass or paid membership: warehouse store, auto club, m
 ~AutoRenew BOOLEAN! =false
 +Name TEXT!
 +OrganizationID -> Organizations
-+MembershipType TEXT! =Other [Warehouse store, Auto club, Museum, Zoo or aquarium, Garden, Park pass, Gym, Pool or recreation center, Cinema, Theater, Public radio or TV, Professional, Hobby club, Travel club, Shopping, Other]
++MembershipType TEXT! =Other [Warehouse store, Auto club, Museum, Zoo or aquarium, Garden, Park pass, Gym, Pool or recreation center, Cinema, Theater, Public radio or TV, Professional, Nonprofit or friends group, Hobby club, Travel club, Shopping, Other]
 +MemberLastFour TEXT | Last four only. Never the full number.
 +PricePaid DECIMAL(10,2) | What you pay each period, if it differs from the level's price.
++BillingInterval TEXT [Monthly, Quarterly, Twice a year, Yearly, Lifetime, One-time] | How often you pay it, when it has no level saved.
 +RenewalDate DATE
 +CancelByDate DATE
 +HowToCancel TEXT
@@ -1013,7 +1039,7 @@ use MemberBenefits | A perk you have through a membership, library card, old sch
 @subtitle PersonID, Status, ProofRenewDate
 @date ExpirationDate | Expires | 21 | Perk ends
 @date ProofRenewDate | Due | 21 | Prove you still qualify
-@money YearlyValue | Saved
+@money YearlyValue | Price
 ~MembershipPlanID -> MembershipPlans | A perk of this membership level.
 ~Description TEXT
 +BenefitType TEXT! =Discount [Discount, Free admission, Free item, Cash back, Free shipping, Streaming, Longer warranty, Purchase protection, Price protection, Rental car cover, Trip cover, Phone cover, Roadside help, Travel, Health or fitness, Legal or tax help, E-books and audiobooks, Movies and shows, Music, Magazines and newspapers, Courses, Languages, Research databases, Test prep, Family history, Museum and park passes, Tools and gear, Wi-Fi hotspots and laptops, Seeds, Makerspace, Printing, Study rooms, Homework help, Classes and events, Ask a librarian, Library access, Career services, Email, Job board, Mentors, Transcript, Other]
@@ -1101,7 +1127,8 @@ table StoreItemPlaces | Where one item sits in one store. Checking it off in the
 @home D08
 @also F02 G01
 @part StoreAisles
-@title ItemName, ProductID
+@title ItemName
+@subtitle StoreAisleID, EstablishmentID
 EstablishmentID -> Establishments!
 StoreAisleID -> StoreAisles
 ProductID -> Products
@@ -1135,11 +1162,12 @@ use GiftIdeas | A present you might give someone, saved whenever they mention it
 @blur Name
 @also K07 K02 G02 K05
 @title Name
-@subtitle Status, NeededByDate
+@subtitle ForPersonID, ForText, Status, NeededByDate
 @date NeededByDate | Due | 14 | Buy the gift by
 @money EstimatedPrice | Planned | NeededByDate
 ~CurrencyCode TEXT =USD | Three letters, e.g. USD.
 ~Status TEXT! =Idea [Idea, Chosen, Purchased, Given, Dropped]
++ForText TEXT | When they have no page, e.g. the mail carrier or a name drawn from a hat.
 +OccasionID -> Occasions
 +NeededByDate DATE | Leaves time for shipping and wrapping.
 +ProductID -> Products
@@ -1162,9 +1190,10 @@ use Gifts | A gift given or received: bought, wrapped, given, and whether the th
 ~Direction TEXT! =Given [Given, Received]
 ~Cost DECIMAL(10,2) | What you paid. For a gift you received, a rough value if you need one.
 ~CurrencyCode TEXT =USD | Three letters, e.g. USD.
-+Status TEXT! =Planned [Planned, Bought, Wrapped, Given, Received, Returned]
++Status TEXT! =Planned [Planned, Bought, Wrapped, Given, Received, Returned, Exchanged, Passed on]
 +GiftType TEXT! =Thing [Thing, Money, Gift card, Experience, Handmade, Donation in their name, Time or help, Other]
 +FromOrToText TEXT | A name with no page, e.g. the whole office.
++OurPersonID -> People | Who in your home got it or gave it, such as a child who owes the thank-you. Empty = you.
 +OrganizationID -> Organizations
 +TransactionItemID -> TransactionItems
 +OrderID -> Orders
@@ -1208,19 +1237,21 @@ use Donations | Everything you gave: cash, goods, stock, miles and payroll gifts
 @date DonationDate | Happened
 @date AcknowledgmentNeededDate | Deadline | 45 | Receipt letter needed for taxes
 @money Amount | Spent | DonationDate
+@money FairMarketValue | Price | DonationDate
+@money SiteTipAmount | Spent | DonationDate
 -DonorOrganizationID, FundID, ReceiptSentAt, ReceiptURL, InHonorOf, InKindDescription
 ~DonorPersonID -> People | Who gave it. Empty = you.
-~Amount DECIMAL(14,2)! | Dollars given. For goods, stock or miles, the value you'd claim.
+~Amount DECIMAL(14,2) | Dollars you gave. Leave it empty for goods, stock, crypto and miles: no money left your pocket, so their value goes below.
 ~Method TEXT! =Card [Cash, Check, Card, Bank transfer, Payment app, Payroll, Stock, Goods, Miles driven, Out-of-pocket costs, Retirement account transfer, Donor-advised fund grant, Crypto, Text, Store round-up, Other]
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
-~FairMarketValue DECIMAL(12,2) | What goods or stock would sell for that day.
+~FairMarketValue DECIMAL(12,2) | For goods, stock, crypto and miles: the value you'd claim. Empty until you have worked it out.
 ~TaxYear INTEGER | Usually the year you gave it. A check counts the day you mail it.
 ~Purpose TEXT | e.g. Food bank, flood relief.
 ~PledgeID -> Pledges | The recurring gift or promise it belongs to.
 +RecipientOrganizationID -> Organizations
 +RecipientPersonID -> People | Help to a person. Kind, but not deductible.
 +RecipientText TEXT
-+CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
++CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, History and culture, Human rights, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
 +GivingPlanShareID -> GivingPlanShares
 +TransactionID -> Transactions
 +VolunteerShiftID -> VolunteerShifts | For miles and costs while volunteering.
@@ -1230,6 +1261,7 @@ use Donations | Everything you gave: cash, goods, stock, miles and payroll gifts
 +CostBasis DECIMAL(12,2) | What the stock or goods cost you.
 +IsHeldOverAYear BOOLEAN | Stock held longer usually counts at full value.
 +ValueReceivedBack DECIMAL(12,2) | A dinner, tote or ticket you got. It comes off the deduction.
++SiteTipAmount DECIMAL(10,2) | Extra you gave the giving site itself. It is part of the charge, not part of the gift.
 +AcknowledgmentStatus TEXT! =Not needed [Not needed, Needed, Asked for it, Have it] | A written letter is required for any one gift of $250 or more.
 +AcknowledgmentNeededDate DATE | The day you plan to file your return.
 +AcknowledgmentDate DATE
@@ -1244,6 +1276,7 @@ use Donations | Everything you gave: cash, goods, stock, miles and payroll gifts
 +DonationPlaceID -> DonationPlaces | Where you dropped it off.
 +DecidedByPersonID -> People | Which family member chose it.
 +check RecipientOrganizationID IS NOT NULL OR RecipientPersonID IS NOT NULL OR RecipientText IS NOT NULL
++check Amount IS NOT NULL OR Method IN ('Goods', 'Stock', 'Crypto', 'Miles driven')
 table DonationItems | One thing in a bag or box you donated, with its condition and fair value for the receipt.
 @home D05
 @also G03 G04 D09
@@ -1279,7 +1312,7 @@ EIN TEXT | Its public tax number, on every receipt.
 TaxExemptStatus TEXT! =Not checked [Not checked, Tax exempt, Revoked, Not found, Government or school]
 IsGiftDeductible BOOLEAN
 DeductibilityText TEXT | As the IRS lists it, e.g. Public charity, 60 percent limit.
-CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
+CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, History and culture, Human rights, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
 CauseCode TEXT | The national category code, e.g. K31.
 RevokedDate DATE
 FilingYear INTEGER | Year of the newest public filing.
@@ -1308,7 +1341,8 @@ use Pledges | A gift that repeats or a promise you made: how often, how it's pai
 -DonorOrganizationID, FundID
 ~DonorPersonID -> People | Empty = you.
 ~Amount DECIMAL(14,2)! | Each time, or the whole promise when it's one-time.
-~Frequency TEXT! =Monthly [One-time, Per paycheck, Monthly, Quarterly, Yearly]
++TotalPromised DECIMAL(14,2) | For a promise paid in parts, the whole amount. What is left is worked out from the gifts.
+~Frequency TEXT! =Monthly [One-time, Weekly, Every two weeks, Per paycheck, Monthly, Quarterly, Twice a year, Yearly]
 ~Status TEXT! =Active [Active, Paused, Fulfilled, Canceled]
 +OrganizationID -> Organizations
 +OrganizationText TEXT
@@ -1352,7 +1386,7 @@ table GivingPlanShares | How the year's giving is split: by cause, by organizati
 @money Amount | Planned | DecideByDate
 GivingPlanID -> GivingPlans!
 Name TEXT! | e.g. Animals, or Maya's pick.
-CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
+CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, History and culture, Human rights, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
 OrganizationID -> Organizations
 DeciderPersonID -> People | Who chooses. Empty = you, or everyone.
 SharePercent DECIMAL(5,2)
@@ -1386,7 +1420,8 @@ table MatchRequests | One match you could ask for, asked for or got, for a gift 
 @home D05
 @also A01
 @part EmployerMatchPrograms
-@title Status, MatchAmount
+@title 'Match for', DonationID, VolunteerShiftID
+@subtitle Status, MatchAmount
 @date DeadlineDate | Deadline | 21 | Ask for the match
 @money MatchAmount | Planned | DeadlineDate
 EmployerMatchProgramID -> EmployerMatchPrograms!
@@ -1408,7 +1443,7 @@ use VolunteerOpportunities | A way to help with your time: a role a group needs 
 @subtitle Status, StartAt
 @date StartAt | Starts | 2 | Volunteering
 @date ApplyByDate | Deadline | 5 | Sign up by
-+CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
++CauseType TEXT [Animals, Arts, Children and youth, Civic, Disaster relief, Education, Environment, Health, Housing, History and culture, Human rights, Hunger, International, Libraries, Medical research, Neighbors, Parks, Public media, Seniors, Science, Other]
 +HelpType TEXT [Cooking or serving, Sorting or packing, Driving, Tutoring or mentoring, Building or repair, Outdoor work, Office or phones, Computer help, Animal care, Visiting people, Events, Translation, Professional skills, Usher or guide, Other]
 +Status TEXT! =Interested [Interested, Applied, Active, Paused, Done, Not for me]
 +RoleText TEXT | What you'd do.
@@ -1431,7 +1466,7 @@ use VolunteerOpportunities | A way to help with your time: a role a group needs 
 use VolunteerShifts | Each time you volunteered or signed up: hours, role, who can confirm it, and miles. Exports for school, court or awards.
 @home D05
 @also I03 A02 B01 K02 G02 H02
-@title OrganizationID, VolunteerOpportunityID, ShiftDate
+@title VolunteerOpportunityID, OrganizationID, OrganizationText, ShiftDate
 @subtitle PersonID, Status
 @date ShiftDate | Happened | 1 | Volunteer shift
 -VolunteerID
@@ -1513,8 +1548,10 @@ use FundraisingCampaigns | A fundraiser: yours for a walk, school or medical bil
 @subtitle Status, StartDate
 @date EndDate | Ends | 7 | Fundraiser ends
 @date StartDate | Starts
+@date RaisedSoFarDate | Happened
 @money GoalAmount | Planned | EndDate
 ~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
+~Status TEXT! =Active [Planned, Active, Completed, Canceled]
 +IsMine BOOLEAN! =true | You run it or raise for it.
 +CampaignType TEXT! =Other [Walk or run, School, Medical, Memorial, Team or club, Disaster, Community project, Birthday, Other]
 +BeneficiaryPersonID -> People
@@ -1525,6 +1562,8 @@ use FundraisingCampaigns | A fundraiser: yours for a walk, school or medical bil
 +CalendarEventID -> CalendarEvents
 +ProjectID -> Projects
 +TeamName TEXT
++RaisedSoFar DECIMAL(14,2) | The total the fundraiser page shows, when you don't list every donor. It beats the count from donors.
++RaisedSoFarDate DATE
 +ImageAttachmentID -> Attachments
 +ShareLinkID -> ShareLinks | The simple public page, later.
 +Notes TEXT
@@ -1532,7 +1571,7 @@ table FundraiserContributions | Money or help someone gave to your fundraiser, a
 @home D05
 @also K07
 @part FundraisingCampaigns
-@title DonorPersonID, DonorText, Amount
+@title DonorPersonID, DonorOrganizationID, DonorText, Amount
 @date ReceivedDate | Happened
 @date ThankByDate | Due | 0 | Thank a donor
 FundraisingCampaignID -> FundraisingCampaigns!

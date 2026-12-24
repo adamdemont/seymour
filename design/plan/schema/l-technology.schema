@@ -28,6 +28,7 @@ use HardwareModels | One exact model, however many of them you have: its maker, 
 +OtherModelNumbers TEXT | The same model under other numbers, as printed on the label, e.g. A2894, A3108.
 +ProductID -> Products | Recalls, price history and reviews.
 +SupportSource TEXT | Who says so, e.g. the maker's support page.
++SupportDateKind TEXT [Exact day, At least until, Estimate, Not posted] | How sure the support date is. Many makers promise a number of years; some post nothing.
 +SupportSourceURL TEXT
 +SupportCheckedDate DATE
 +SupportURL TEXT
@@ -44,7 +45,8 @@ use SpecDefinitions | The specs worth writing down for each kind of device, and 
 @home L01
 @reference
 @title Name
-+CompareRule TEXT! =Information only [Must match, Same or higher, Same or lower, Must be included, Information only] | How a fit check reads it.
++CompareRule TEXT! =Information only [Must match, Same or higher, Same or lower, Must be included, Information only] | How a fit check reads it: the part's number against the device's or case's. A charger's watts: same or higher. A card's length: same or lower.
+~DataType TEXT! =Text [Text, Number, Yes or no]
 +WhereToFind TEXT | Where to read it on each system or label.
 +IsForFitCheck BOOLEAN! =false
 +ShippedKey TEXT unique? | Names a built-in spec so updates find it.
@@ -73,8 +75,8 @@ unique HardwareItemID, SpecDefinitionID
 use ModelCompatibility | Whether two models work together: a dock with a laptop, a cartridge with a printer.
 @home L01
 @part HardwareModels
-@title HardwareModelID, CompatibleModelID
-~CompatibilityType TEXT [Accessory, Replacement part, Peripheral, Upgrade]
+@title HardwareModelID, 'with', CompatibleModelID
+~CompatibilityType TEXT [Accessory, Replacement part, Works beside it, Upgrade, Other]
 +Verdict TEXT! =Fits [Fits, Fits with an adapter, Partly works, Does not fit, Not sure]
 +Source TEXT [Maker, Store, You tried it, Someone else]
 +SourceURL TEXT
@@ -83,7 +85,7 @@ use ModelCompatibility | Whether two models work together: a dock with a laptop,
 table FitChecks | "Will this fit?" or "Will this run?" asked before you buy: the part or game, the device or build it's for, and the answer with its reason.
 @home L01
 @also D08 L03
-@title 'Fit check', PartName, PartModelID
+@title 'Fit check', PartName, PartModelID, ProductID, WorkID
 @subtitle PartKind
 @date CheckedDate | Happened
 PartName TEXT | When the part has no model page yet.
@@ -110,17 +112,19 @@ use HardwareItems | Every device: phones, computers, printers, routers, sensors,
 @title Name
 @subtitle HardwareModelID, Status
 @date SupportEndsDate | SupportEnds | 180 | Updates end
-@blur IMEI AssetTag ReturnTrackingNumber LocationText
+@blur IMEI SerialNumber AssetTag ReturnTrackingNumber LocationText
 -SerialNumber, NetworkID, EstablishmentID, AddressID, PurchaseDate, PurchasePrice, CurrencyCode, VendorOrganizationID, WarrantyEndDate, IPAddress, MACAddress, SubscriptionName, StorageFree, OnlineAccountID
 ~HardwareModelID -> HardwareModels | Leave empty until you know it; the support date and guides come with it.
 ~Name TEXT! | What you call it, e.g. Kitchen tablet.
-~Status TEXT! =In use [In use, Stored, Being repaired, Lost, Gone] | Follows its Belonging. Gone = sold, returned or recycled: no more update or security checks.
-~AssignedPersonID -> People | Who uses it. Empty = you.
+~Status TEXT! =In use [In use, Stored, Lent out, Being repaired, Lost, Stolen, Gone] | Follows its Belonging. Gone = sold, returned or recycled: no more update or security checks.
+~AssignedPersonID -> People | Who mostly uses it. Empty = you, or everyone when it's shared.
++IsShared BOOLEAN! =false | The whole household uses it: a TV, the family tablet, the router. Add names under People when only some do.
 ~ParentItemID -> HardwareItems | Installed in or attached to, e.g. a drive in the server.
 ~AssetTag TEXT | An employer's or school's sticker number.
 +HardwareCategoryID -> HardwareCategories!
 +BelongingID -> Belongings unique? | The same thing in your belongings. Seymour makes it unless this is someone else's device.
 +OwnerPersonID -> People | Only for a relative's or friend's device you help with.
++SerialNumber TEXT | Only for a device that isn't in your belongings, such as Mom's laptop: the last four is enough to know it by. Yours is on its Belonging.
 +PersonOrganizationID -> PersonOrganizations | The job it came with, so leaving that job asks for it back.
 +ServiceSubscriptionID -> ServiceSubscriptions | The service it came with or can't work without: internet, a protection plan.
 +StartedUsingDate DATE | Its age counts from here when the purchase date isn't known.
@@ -129,7 +133,7 @@ use HardwareItems | Every device: phones, computers, printers, routers, sensors,
 +ReplacementCharge DECIMAL(10,2) | What they bill if it isn't returned.
 +SavedPlaceID -> SavedPlaces | When it lives somewhere else, e.g. Mom's house, the office.
 +LocationText TEXT | Exactly where, e.g. behind the couch, top hinge of the back door.
-+IMEI TEXT | Phones: in full, blurred. The police and your carrier need it to report or block a stolen phone.
++IMEI TEXT | Phones: in full, blurred; a phone with two lines has two. The police and your carrier need it to report or block a stolen phone.
 +WorkingCondition TEXT! =Works [Works, Works with faults, Does not turn on, For parts, Not tested]
 +FaultsText TEXT | What's wrong or missing, and what was wrong the day you got it.
 +IsCollectible BOOLEAN! =false | Vintage or kept for its own sake.
@@ -165,7 +169,7 @@ use SmartDevices | What a smart home device or wearable adds: battery, hub, app,
 @date NextBatteryDate | Due | 7 | Change the battery
 @date BatteryChangedDate | Happened
 -HomeID, RoomID, Name, BrandID, Platform, IPAddress, MACAddress, ModelNumber, InstalledDate, AppName, Notes
-~DeviceType TEXT! [Thermostat, Camera, Doorbell, Lock, Light, Plug, Switch, Motion sensor, Door or window sensor, Leak sensor, Smoke or CO alarm, Temperature sensor, Speaker, Hub or bridge, Button or remote, TV or streamer, Appliance, Garage or gate, Blinds, Vacuum, Air quality, Watch, Fitness band, Ring, Earbuds, Glasses, Tracker tag, Scale, Other]
+~DeviceType TEXT! [Thermostat, Camera, Doorbell, Lock, Light, Plug, Switch, Motion sensor, Door or window sensor, Leak sensor, Smoke or CO alarm, Temperature sensor, Speaker, Hub or bridge, Button or remote, TV or streamer, Appliance, Garage or gate, Blinds, Vacuum, Sprinkler controller, Pet feeder, Air quality, Watch, Fitness band, Ring, Earbuds, Glasses, Tracker tag, Scale, Other]
 ~FirmwareVersion TEXT | As its settings page shows it.
 +HardwareItemID -> HardwareItems! unique
 +HubItemID -> HardwareItems | The hub, bridge or phone it can't work without.
@@ -253,6 +257,7 @@ Condition TEXT! =Works [Works, Worn, Broken, Not tested]
 StorageLocationID -> StorageLocations
 BelongingID -> Belongings | Only for one worth listing in your inventory.
 ProductID -> Products | To buy the same one again.
+ForHardwareItemID -> HardwareItems | The device it came with or is kept for. When that device goes, this can go too.
 KeepAtLeast INTEGER | Tells you to buy more below this.
 Notes TEXT
 check Quantity >= 0
@@ -323,7 +328,7 @@ extend RepairDecisions
 table DeviceReadings | One reading from a device: battery health, free space, temperature, a speed score. The trend shows it wearing out.
 @home L01
 @part HardwareItems
-@title ReadingType, Value
+@title ReadingType, Value, Unit
 @date ReadAt | Happened
 HardwareItemID -> HardwareItems!
 ReadAt DATETIME! =now
@@ -351,7 +356,7 @@ SignedOutDate DATE | All accounts, find-my-device turned off, removed from trust
 CodesMovedDate DATE | Passkeys and authenticator codes moved to another device first.
 CardsRemovedDate DATE | Payment cards, SIM and memory card out.
 ErasedDate DATE
-EraseMethod TEXT [Factory reset, Secure erase, Drive removed, Drive destroyed, Could not erase]
+EraseMethod TEXT [Factory reset, Secure erase, Drive removed, Drive destroyed, Nothing to erase, Could not erase]
 LeftDate DATE | The day it left your hands.
 Notes TEXT
 
@@ -392,6 +397,7 @@ SellerOrganizationID -> Organizations
 ProductURL TEXT
 Status TEXT! =Considering [Considering, Picked, Ordered, Arrived, Installed, Returned, Already had it]
 OrderedDate DATE
+OrderID -> Orders | The order it came in, so the money and the return are counted once.
 ReturnByDate DATE
 HardwareItemID -> HardwareItems | The part itself, once it's yours.
 FitNotes TEXT
@@ -416,6 +422,7 @@ PublisherOrganizationID -> Organizations
 IsOfficial BOOLEAN! =true
 LanguageCode TEXT =en | e.g. en, es.
 AttachmentID -> Attachments | The saved PDF. Its text is read on this device for search.
+PaperCopyLocationID -> StorageLocations | Where the printed one is.
 PageCount INTEGER
 CheckedDate DATE | When the link last opened.
 LinkStatus TEXT! =Not checked [Works, Moved, Gone, Not checked]
@@ -427,7 +434,7 @@ use BackupJobs | One copy of something that matters: what it covers, where it go
 @home L01
 @also L02 L04 K06
 @title Name
-@subtitle Status, LastRestoreTestDate
+@subtitle Status, LastSuccessAt
 @date NextCheckDate | Due | 0 | Check this backup
 @date NextRestoreTestDate | Due | 3 | Try restoring a file
 @date LastRestoreTestDate | Happened
@@ -468,7 +475,7 @@ use SoftwareProducts | Apps, programs, operating systems and languages, once eac
 @title Name
 @subtitle SoftwareType
 ~LicenseModel TEXT [Proprietary, Open source, Freeware, Freemium, Subscription]
-~SoftwareType TEXT! [Operating system, Application, Browser extension, Driver, Firmware, Library/Framework, Programming language, Database, Other]
+~SoftwareType TEXT! [Operating system, Application, Web app, Browser extension, Driver, Firmware, Library/Framework, Programming language, Database, Other]
 +MyStatus TEXT [Using, Used before, Considering, Avoiding, Reference only]
 +ForWhat TEXT | What you use it for.
 +PriceText TEXT | As posted, e.g. free, $5 a month.
@@ -503,7 +510,7 @@ use SoftwareVersions | Each version, when updates for it end, and what the next 
 use SoftwareCompatibility | Whether an app version works on a system version.
 @home L02
 @part SoftwareVersions
-@title SoftwareVersionID, PlatformVersionID
+@title SoftwareVersionID, 'on', PlatformVersionID
 +Verdict TEXT! =Works [Works, Works with problems, Does not work, Not sure]
 +Source TEXT [Maker, You tried it, Someone else]
 +SourceURL TEXT
@@ -536,6 +543,7 @@ use SoftwareIdentifiers | Where an app is published: its store or package name o
 @title Scheme, Value
 +PlatformProductID -> SoftwareProducts | The operating system it's for.
 +StoreURL TEXT
+~Scheme TEXT! [winget, Microsoft Store, Snap, Flathub, Homebrew, Chocolatey, apt, dnf, Mac App Store, Apple App Store, Google Play, F-Droid, Chrome Web Store, Firefox Add-ons, Steam, Docker image, npm, PyPI, Other]
 
 table SoftwareAlternatives | Another app that does the same job: what you'd gain, what you'd give up.
 @home L02
@@ -560,12 +568,13 @@ use SoftwareInstallations | One app or system on one device: version, who uses i
 @home L02
 @also L01
 @part HardwareItems
-@title SoftwareProductID, HardwareItemID
+@title SoftwareProductID, 'on', HardwareItemID
+@subtitle Status, SoftwareVersionID
 @date SupportEndsDate | SupportEnds | 180 | Updates end
 ~SoftwareVersionID -> SoftwareVersions | Leave empty if you don't know it.
 +SoftwareProductID -> SoftwareProducts!
 +OnlineAccountID -> OnlineAccounts | The account it's signed in with.
-+UsedByPersonID -> People
++UsedByPersonID -> People | On a shared device, whose copy or profile this is. Two people, or two versions side by side, are two rows.
 +UpdatedDate DATE
 +LastUsedDate DATE
 +SupportEndsDate DATE | Copied from the version; cleared when you remove or update it.
@@ -579,7 +588,7 @@ use SoftwareInstallations | One app or system on one device: version, who uses i
 @date NextPermissionReviewDate | Due | 0 | Review what this app can see
 +SwitchPlan TEXT [Same app there, Web version, Another app, Export first, Nothing matches, Done] | When you're moving to another system.
 +SwitchToProductID -> SoftwareProducts | What you'll use there instead.
-+unique HardwareItemID, SoftwareProductID where RemovedDate IS NULL
++index HardwareItemID, SoftwareProductID
 table AppPermissions | One thing an app can see or do on a device, and whether it needs to.
 @home L02
 @also L04
@@ -606,6 +615,7 @@ use SoftwareLicenses | What you bought and for how many devices. Where the key i
 @money Cost | Spent | PurchaseDate
 -CurrencyCode
 ~BillingFrequency TEXT [One-time, Monthly, Yearly, Other] | A repeating one belongs in Subscriptions; link it below and leave Cost empty.
+~LicenseType TEXT [Bought once, Subscription, Volume, Free, Trial, From work or school, Other]
 +OnlineAccountID -> OnlineAccounts | The account it was bought with.
 +ServiceSubscriptionID -> ServiceSubscriptions
 +ForVersionText TEXT | e.g. version 7 only.
@@ -622,9 +632,9 @@ use SoftwareLicenses | What you bought and for how many devices. Where the key i
 use ITServices | Every online or connection service, once: streaming, storage, email, internet, AI. Your plan with it is in Subscriptions.
 @home L02
 @also D02 L03 L04
-@title ProviderOrganizationID, Name
-@subtitle ServiceType
-~ServiceType TEXT [Internet, Mobile, TV and streaming, Music, Games, News, Cloud storage, Cloud hosting, Email, Office and productivity, AI assistant, Photos, Messaging and social, Domain registration, DNS, VPN, Backup, Security, Identity monitoring, Smart home, SaaS, Managed IT, Device protection, Support, Other]
+@title Name
+@subtitle ProviderOrganizationID, ServiceType
+~ServiceType TEXT [Internet, Mobile, TV and streaming, Music, Games, News, Cloud storage, Cloud hosting, Email, Office and productivity, AI assistant, Photos, Messaging and social, Domain registration, DNS, VPN, Backup, Security, Identity monitoring, Smart home, Business software, Work IT, Device protection, Support, Other]
 +StatusURL TEXT
 +SupportURL TEXT
 +CancelURL TEXT
@@ -778,7 +788,7 @@ IsFromLibrary BOOLEAN! =false | Copied from the built-in command examples.
 table AITools | Each AI tool you use: what it costs, what it keeps, whether it trains on what you type, and your setting.
 @home L02
 @also L04 D02
-@title SoftwareProductID, Name
+@title Name
 @subtitle KeepsWhatYouType
 @date NextReviewDate | Due | 0 | Check this AI tool's policy again
 Name TEXT!
@@ -787,6 +797,7 @@ ITServiceID -> ITServices
 OnlineAccountID -> OnlineAccounts
 ServiceSubscriptionID -> ServiceSubscriptions | Its cost.
 AIConnectionID -> AIConnections | If Seymour uses it too.
+PersonID -> People | Who uses it, if not you.
 UseFor TEXT
 NeverShare TEXT | Your own rule, e.g. no client names, no medical details.
 KeepsWhatYouType TEXT! =Not sure [No, For a while, Until you delete it, Not sure]
@@ -804,7 +815,7 @@ use ScreenTime | Weekly screen time, typed in or read from the phone's report, w
 @home L02
 @blur Hours Pickups
 @also F06 G02 F07
-@title WeekStartDate, Hours
+@title 'Week of', WeekStartDate, Hours, 'hours'
 @subtitle PersonID
 @date WeekStartDate | Happened
 ~WeekStartDate DATE! =today
@@ -819,10 +830,11 @@ use Domains | Your web addresses: renewal, who runs each part, and locks against
 @home L02
 @also L03
 @title Name
-@subtitle ExpirationDate
+@subtitle Status, ExpirationDate
 @date ExpirationDate | Renews | 45 | Domain renews
 @money RenewalCost | Planned | ExpirationDate
 +Relationship TEXT! =Mine [Mine, Work's, A client's, Watching]
++Status TEXT! =Active [Active, Letting it go, Ended, Moved to someone else] | Anything but Active stops the renewal reminders.
 +OnlineAccountID -> OnlineAccounts | The registrar login.
 +ServiceSubscriptionID -> ServiceSubscriptions
 +RenewalCost DECIMAL(8,2)
@@ -938,10 +950,12 @@ use Networks | Every network you use: home, guest, smart home, mobile, Bluetooth
 +AutoJoins BOOLEAN | Turn off for public networks.
 +VLANNumber INTEGER
 +GatewayAddress TEXT | The router's local address, e.g. 192.168.1.1.
-+DHCPRange TEXT | Addresses handed out by itself, e.g. .100 to .199.
++AutomaticFromAddress TEXT | The router hands out addresses by itself from here, e.g. 192.168.1.100,
++AutomaticUntilAddress TEXT | to here, e.g. 192.168.1.199. Fixed ones belong outside it.
 +DNSServers TEXT | e.g. 9.9.9.9.
 +IsIsolated BOOLEAN | Devices here can't reach your other networks.
 +JoinedDate DATE
++PasswordChangedDate DATE | So you can tell who still has the old one. Never the password.
 +LastUsedDate DATE
 +ForgetByDate DATE
 +TripID -> Trips | Where you joined it while away.
@@ -985,6 +999,7 @@ table NetworkDevices | One device on one network: its address, how it connects, 
 @title DeviceLabel, HardwareItemID, HostName, IPAddress
 @subtitle FirstSeenAt
 @date FirstSeenAt | Happened
+@date AllowedUntilDate | Ends | 0 | Visitor's device comes off
 @blur MACAddress IPAddress
 NetworkID -> Networks!
 HardwareItemID -> HardwareItems | Leave empty for a device you can't place yet.
@@ -1039,17 +1054,19 @@ JackType TEXT! =Ethernet [Ethernet, Coax, Phone, Fiber, Other]
 WhereText TEXT | e.g. behind the desk, left plate.
 WorkState TEXT! =Not tested [Yes, No, Not tested]
 Notes TEXT
-table NetworkLinks | One cable or wireless hop between two ends: a port or a jack on each side. The network map is drawn from these.
+table NetworkLinks | One cable or wireless hop between two ends: a port, a jack or a whole device on each side. The network map is drawn from these.
 @home L03
-@also G01
-@title LabelText, LinkType
-@subtitle Status
+@also G01 L01
+@title LabelText, FromPortID, FromJackID, FromItemID, 'to', ToPortID, ToJackID, ToItemID
+@subtitle LinkType, Status
 NetworkID -> Networks
 FromPortID -> DevicePorts
 FromJackID -> WallJacks
+FromItemID -> HardwareItems | The device, when you haven't listed its ports.
 ToPortID -> DevicePorts
 ToJackID -> WallJacks
-LinkType TEXT! =Patch cable [Patch cable, In the wall, Fiber, Coax, Powerline, Wireless hop, Other]
+ToItemID -> HardwareItems | Also shows what's on each TV or dock input.
+LinkType TEXT! =Patch cable [Patch cable, In the wall, Fiber, Coax, Video, USB, Audio, Powerline, Wireless hop, Other]
 CablesAndSpareID -> CablesAndSpares
 CableGrade TEXT [Cat 5, Cat 5e, Cat 6, Cat 6A, Cat 7, Cat 8, RG6, Fiber, Other]
 LengthFeet DECIMAL(6,1)
@@ -1058,14 +1075,15 @@ LabelText TEXT
 TestedDate DATE
 Status TEXT! =Works [Works, Slow, Broken, Unplugged, Planned]
 Notes TEXT
-atmostone FromPortID, FromJackID
-atmostone ToPortID, ToJackID
+atmostone FromPortID, FromJackID, FromItemID
+atmostone ToPortID, ToJackID, ToItemID
+check FromPortID IS NOT NULL OR FromJackID IS NOT NULL OR FromItemID IS NOT NULL
 
 table ConnectionTests | A speed test or signal check, with where, when and how you were connected. Compared with the plan you pay for.
 @home L03
 @also G01 D02 G04
-@title ConnectedBy, RoomID, SavedPlaceID
-@subtitle DownloadMbps
+@title ConnectedBy, RoomID, SavedPlaceID, EstablishmentID
+@subtitle TestedAt, DownloadMbps
 @date TestedAt | Happened
 TestedAt DATETIME! =now
 NetworkID -> Networks
@@ -1101,8 +1119,8 @@ table PhoneLines | Each phone line: who uses it, on which phone, what it costs, 
 @home L03
 @blur LineName
 @also L04 D02 G02 K07
-@title LineName, PersonID
-@subtitle Status, LocksCheckedDate
+@title LineName
+@subtitle PersonID, Status
 @date DevicePaymentEndDate | Ends | 30 | Phone paid off
 @date LocksCheckedDate | Happened
 LineName TEXT! | e.g. Mine, Mom's, Tablet.
@@ -1110,6 +1128,7 @@ PersonID -> People | Empty = you.
 PersonPhoneID -> PersonPhones | The number.
 ServiceSubscriptionID -> ServiceSubscriptions | The plan it's on.
 CarrierOrganizationID -> Organizations
+PersonOrganizationID -> PersonOrganizations | A work line: it ends, or needs moving to you, when the job does.
 HardwareItemID -> HardwareItems
 LineType TEXT! =Mobile [Mobile, Tablet or watch, Hotspot, Home phone, Internet phone number, Data only, Prepaid, Other]
 SIMType TEXT [Physical, eSIM, None]
@@ -1129,10 +1148,11 @@ LocksCheckedDate DATE
 FraudPhone TEXT | The carrier's fraud number, to call from another phone.
 IfItGoesDead TEXT | What you'll do in the first ten minutes.
 @money LineCost | Planned
+@money DevicePayment | Planned
 table DataUse | Data used on a line or internet plan in one bill period.
 @home L03
 @part ServiceSubscriptions
-@title PeriodStartDate, UsedGB
+@title PhoneLineID, ServiceSubscriptionID, PeriodStartDate, UsedGB, 'GB'
 @date PeriodStartDate | Happened
 ServiceSubscriptionID -> ServiceSubscriptions
 PhoneLineID -> PhoneLines
@@ -1279,16 +1299,16 @@ use OnlineAccounts | Every login you have: which email it uses, how you sign in,
 @blur Username LoginEmail Name RecoveryURL Notes LegacyWish
 -RecoveryEmail, MFAMethod
 ~OrganizationID -> Organizations
-~Status TEXT! =Active [Active, Not using, Closing, Closed, Locked out, Hacked]
+~Status TEXT! =Active [Active, Not using, Closing, Closed, Service shut down, Locked out, Hacked]
 ~LoginEmail TEXT | When it isn't one of your saved emails.
 ~PasswordManagerEntry TEXT | The name of the entry in your password manager. Never the password.
-~MFAEnabled BOOLEAN! =false | A second step is on. Ticks itself when a second step is listed under How you sign in.
+~MFAEnabled BOOLEAN | A second step is on. Empty = not checked. Ticks itself when a second step is listed under How you sign in.
 +Name TEXT! | e.g. Main Google account.
 +AccountKind TEXT! =Other [Email, Phone or device maker, Password manager, Bank or money, Government, Health, Work, School, Shopping, Streaming, Social, Messaging, Cloud storage, Games, Travel, Utility, Website or hosting, Home and smart devices, News, Other]
 +OwnerPersonID -> People | Whose it is. Empty = you.
 +WebsiteURL TEXT
 +DomainName TEXT | e.g. example.com, matched against breach lists on this device.
-+PersonEmailID -> PersonEmails | The email it uses.
++PersonEmailID -> PersonEmails | The email it uses. For an email account, the address it receives, so Seymour knows which login controls the codes sent there.
 +EmailAliasID -> EmailAliases
 +PersonOrganizationID -> PersonOrganizations | A work or school login that ends with the job.
 +SoftwareProductID -> SoftwareProducts
@@ -1401,7 +1421,7 @@ table EmailAliases | A separate address you gave to one company, so you can see 
 @home L04
 @also K07
 @title AliasAddress
-@subtitle GivenToText
+@subtitle GivenToOrganizationID, GivenToText, LeakStatus
 @date SpamSinceDate | Happened
 @blur AliasAddress
 AliasAddress TEXT! unique
@@ -1452,13 +1472,12 @@ DataBreachID -> DataBreaches!
 OnlineAccountID -> OnlineAccounts
 PersonEmailID -> PersonEmails
 PersonID -> People | Who it affects, if not you.
-MatchedOn TEXT! [Website, Company, Email, A letter you got, You said so]
+MatchedOn TEXT! [Website, Company, Email, A letter you got, Same password there, You said so] | Same password there = not breached itself, but it shared the password, so it needs changing too.
 Status TEXT! =New [New, Working on it, Done, Not affected]
 NoticeDate DATE
 ActByDate DATE
 PasswordChangedDate DATE
 TwoStepAddedDate DATE
-ReusedOnText TEXT | Other places that shared the password, to change too.
 MonitoringOffer TEXT | Who offers it and for how long.
 SignUpByDate DATE
 MonitoringEndDate DATE
@@ -1552,10 +1571,10 @@ NextPracticeDate DATE
 Notes TEXT
 
 extend ScamChecks
+@date ReceivedAt | Happened
++PersonID -> People | Who got it, if not you.
 +LinkURL TEXT | The address, saved as plain text so it can't be tapped.
-+DomainName TEXT
-+DomainRegisteredDate DATE
-+LooksLikeText TEXT | The real name it imitates.
++LooksLikeText TEXT | The real name it imitates, when that company has no page here.
 +OfficialListResult TEXT [On the official list, Not on it, No list for this]
 +FromPhoneText TEXT
 
@@ -1600,15 +1619,17 @@ use AdvisoryAffectedVersions
 @home L04
 @part SecurityAdvisories
 @title SoftwareVersionID
-table AdvisoryMatches | A flaw that may be on one of your devices or apps, and whether you've updated.
+table AdvisoryMatches | A flaw that may be on one of your devices, apps or websites, and whether you've updated.
 @home L04
 @also L01 L02
-@title SecurityAdvisoryID, HardwareItemID
+@title SecurityAdvisoryID, 'on', HardwareItemID, SelfHostedAppID, WebsiteID
 @subtitle Status, FixedDate
 @date UpdateByDate | Deadline | 1 | Update now
 @date FixedDate | Happened
 SecurityAdvisoryID -> SecurityAdvisories!
-HardwareItemID -> HardwareItems!
+HardwareItemID -> HardwareItems | The device,
+SelfHostedAppID -> SelfHostedApps | or an app you run on a rented server,
+WebsiteID -> Websites | or your site.
 SoftwareProductID -> SoftwareProducts | Empty = the device's own flaw.
 MatchedOn TEXT! [Exact version, Older version, Product name, Model]
 Confidence TEXT! =Possible [Possible, Likely, Certain]
@@ -1617,6 +1638,7 @@ UpdateByDate DATE
 FixedInVersionID -> SoftwareVersions
 FixedDate DATE
 TaskID -> Tasks
+check HardwareItemID IS NOT NULL OR SelfHostedAppID IS NOT NULL OR WebsiteID IS NOT NULL
 unique SecurityAdvisoryID, HardwareItemID, SoftwareProductID
 table TripDevices | Which devices come on a trip, what comes off them first, and what to check when you're back.
 @home L04

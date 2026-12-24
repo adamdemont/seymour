@@ -1,0 +1,7867 @@
+{
+"_about": "Productivity: the Castle family week by week. Everyone and everything here is made up.",
+"People": [
+{
+"Key": "k-p-vera",
+"FirstName": "Vera",
+"LastName": "Kovacs",
+"PersonKind": "Public figure",
+"Description": "Films the night sky over Lake Erie."
+},
+{
+"Key": "k-p-marsha",
+"FirstName": "Marsha",
+"LastName": "White",
+"PersonKind": "Private",
+"Description": "Works the ninth floor at the department store. Sits for the kids now and then.",
+"Birthdate": "1996-06-10",
+"IsBirthYearKnown": false
+},
+{
+"Key": "k-p-mila",
+"FirstName": "Mila",
+"LastName": "Quinones",
+"PersonKind": "Private",
+"Birthdate": "2011-09",
+"Description": "Elliott's best friend. Splits weeks between two homes."
+},
+{
+"Key": "k-p-tomas",
+"FirstName": "Tomas",
+"LastName": "Quinones",
+"PersonKind": "Private",
+"Description": "Mila's dad."
+},
+{
+"Key": "k-p-ines",
+"FirstName": "Ines",
+"LastName": "Moreno",
+"PersonKind": "Private",
+"Description": "Mila's mom."
+},
+{
+"Key": "k-p-lew",
+"FirstName": "Lew",
+"LastName": "Bookman",
+"PersonKind": "Private",
+"Description": "Sidewalk pitchman. Moved away without a word."
+},
+{
+"Key": "k-p-nora",
+"FirstName": "Nora",
+"LastName": "Raigan",
+"PersonKind": "Private",
+"Description": "Newt's piano teacher.",
+"Pronouns": "she/her"
+},
+{
+"Key": "k-p-ilse",
+"FirstName": "Ilse",
+"LastName": "Nielson",
+"PersonKind": "Private",
+"Description": "From the freight office. Now in Portland.",
+"TimeZone": "America/Los_Angeles",
+"PreferredLanguageCode": "de",
+"NamePronunciation": "IL-suh NEEL-sun"
+},
+{
+"Key": "k-p-jodie",
+"FirstName": "Jodie",
+"LastName": "Reyes",
+"PersonKind": "Public figure",
+"Description": "Covers City Hall for the Gazette."
+}
+],
+"Organizations": [
+{
+"Key": "k-org-gazette",
+"Name": "Willoughby Gazette",
+"OrganizationType": "Publisher",
+"WebsiteURL": "https://gazette.example.com",
+"MyStatus": "Using"
+},
+{
+"Key": "k-org-piano",
+"Name": "Raigan Piano Studio",
+"OrganizationType": "Company",
+"Phone": "440-555-0121",
+"MyStatus": "Using"
+},
+{
+"Key": "k-org-camp",
+"Name": "Camp Crystal Pond",
+"OrganizationType": "Company",
+"Phone": "440-555-0127",
+"MyStatus": "Considering"
+}
+],
+"Establishments": [
+{
+"Key": "k-est-post",
+"Name": "Willoughby Post Office",
+"EstablishmentType": "Office",
+"HoursText": "Mon to Fri 8:30 to 5, Sat 9 to noon"
+},
+{
+"Key": "k-est-piano",
+"Name": "Raigan Piano Studio",
+"EstablishmentType": "Other",
+"OrganizationID": "k-org-piano",
+"Phone": "440-555-0121",
+"ParkingNotes": "Two spots behind the building"
+}
+],
+"Addresses": [
+{
+"Key": "k-addr-mila-dad",
+"AddressLine1": "301 Cobbler Court",
+"CityText": "Willoughby",
+"StateKey": "state:US-OH",
+"PostalCodeText": "44094",
+"CountryKey": "country:US"
+},
+{
+"Key": "k-addr-ilse",
+"AddressLine1": "88 Fogbank Avenue",
+"CityText": "Portland",
+"StateKey": "state:US-OR",
+"CountryKey": "country:US",
+"TimeZone": "America/Los_Angeles"
+},
+{
+"Key": "k-addr-sam",
+"AddressLine1": "24 Maple Street",
+"CityText": "Willoughby",
+"StateKey": "state:US-OH",
+"PostalCodeText": "44094",
+"CountryKey": "country:US",
+"TimeZone": "America/New_York"
+}
+],
+"PersonAddresses": [
+{
+"Key": "k-pa-ilse-old",
+"PersonID": "k-p-ilse",
+"AddressID": "addr-elm",
+"AddressType": "Home",
+"ValidUntilDate": "today-7m"
+},
+{
+"Key": "k-pa-ilse",
+"PersonID": "k-p-ilse",
+"AddressID": "k-addr-ilse",
+"AddressType": "Home",
+"IsPrimary": true,
+"ValidFromDate": "today-7m"
+}
+],
+"PersonPhones": [
+{
+"Key": "k-ph-nora",
+"PersonID": "k-p-nora",
+"Phone": "440-555-0121",
+"PhoneType": "Work",
+"IsPrimary": true,
+"CanText": true
+},
+{
+"Key": "k-ph-marsha",
+"PersonID": "k-p-marsha",
+"Phone": "440-555-0122",
+"PhoneType": "Mobile",
+"IsPrimary": true,
+"CanText": true
+},
+{
+"Key": "k-ph-tomas",
+"PersonID": "k-p-tomas",
+"Phone": "440-555-0123",
+"PhoneType": "Mobile",
+"IsPrimary": true,
+"CanText": true
+}
+],
+"Contacts": [
+{
+"Key": "k-c-marsha",
+"PersonID": "k-p-marsha",
+"Relationship": "Professional",
+"HourlyRate": 17,
+"CanHelpWith": "Evening sitting",
+"PreferredMethod": "Text",
+"HowWeMet": "She sold us a gold thimble",
+"GetsHolidayCard": true
+},
+{
+"Key": "k-c-ilse",
+"PersonID": "k-p-ilse",
+"Relationship": "Friend",
+"ReachOutEveryDays": 60,
+"NextReachOutDate": "today+2",
+"PreferredMethod": "Video",
+"CallFromTime": "09:00",
+"CallUntilTime": "20:30",
+"MetPlaceName": "Weyland-Yutani break room",
+"DetailsCheckedDate": "today-6m",
+"NextDetailsCheckDate": "today+6m",
+"GetsHolidayCard": true,
+"Boundaries": "Don't ask about the merger"
+},
+{
+"Key": "k-c-lew",
+"PersonID": "k-p-lew",
+"Relationship": "Other",
+"ArchivedAt": "now-200d",
+"LetGoReason": "Lost touch"
+},
+{
+"Key": "k-c-nora",
+"PersonID": "k-p-nora",
+"Relationship": "Professional",
+"TeachingRole": "Instructor",
+"TeachesAt": "Raigan Piano Studio",
+"PreferredMethod": "Email"
+},
+{
+"Key": "k-c-tomas",
+"PersonID": "k-p-tomas",
+"Relationship": "Other",
+"HowWeMet": "Mila and Elliott, third grade",
+"NextDetailsCheckDate": "today+3"
+}
+],
+"PersonRelationships": [
+{
+"Key": "k-rel-mila1",
+"PersonID": "k-p-tomas",
+"RelatedPersonID": "k-p-mila",
+"RelationshipType": "Child"
+},
+{
+"Key": "k-rel-mila2",
+"PersonID": "k-p-ines",
+"RelatedPersonID": "k-p-mila",
+"RelationshipType": "Child"
+}
+],
+"Works": [
+{
+"Key": "k-w-pod",
+"WorkType": "Podcast series",
+"Name": "The Signpost Up Ahead",
+"Description": "Two sisters retell strange local history."
+},
+{
+"Key": "k-w-pod1",
+"WorkType": "Podcast episode",
+"Name": "The Train That Skipped Willoughby",
+"ReleaseDate": "today-15"
+},
+{
+"Key": "k-w-pod2",
+"WorkType": "Podcast episode",
+"Name": "A Clock That Runs Backward",
+"ReleaseDate": "today-8"
+},
+{
+"Key": "k-w-pod3",
+"WorkType": "Podcast episode",
+"Name": "The Lighthouse Keeper's Second Shadow",
+"ReleaseDate": "today-1"
+}
+],
+"Categories": [
+{
+"Key": "k-cat-local",
+"Name": "Local news",
+"CategoryLevel": "Category",
+"ModuleCode": "K01",
+"Color": "#2563eb",
+"SortOrder": 1
+},
+{
+"Key": "k-cat-sky",
+"Name": "Sky and space",
+"CategoryLevel": "Category",
+"ModuleCode": "K01",
+"Color": "#7c3aed",
+"SortOrder": 2
+},
+{
+"Key": "k-cat-fix",
+"Name": "Fixing things",
+"CategoryLevel": "Category",
+"ModuleCode": "K01",
+"Color": "#c2410c",
+"SortOrder": 3
+},
+{
+"Key": "k-cat-listen",
+"Name": "Listening",
+"CategoryLevel": "Category",
+"ModuleCode": "K01",
+"Color": "#15803d",
+"SortOrder": 4
+}
+],
+"ServiceSubscriptions": [
+{
+"Key": "k-sub-gazette",
+"Name": "Willoughby Gazette digital",
+"OrganizationID": "k-org-gazette",
+"SubscriptionType": "News and magazines",
+"Status": "Active",
+"Cost": 7.99,
+"CurrencyCode": "USD",
+"BillingFrequency": "Monthly",
+"StartDate": "today-14m",
+"RenewalDate": "today+18",
+"IsAutoRenew": true,
+"UsageLevel": "Daily"
+}
+],
+"Sources": [
+{
+"Key": "k-src-gazette",
+"Name": "Willoughby Gazette",
+"SourceKind": "Publication",
+"OrganizationID": "k-org-gazette",
+"WebsiteURL": "https://gazette.example.com",
+"CategoryID": "k-cat-local",
+"PlaceKey": "postal:US-44094",
+"FollowedSinceDate": "today-14m",
+"WhyFollow": "City Hall and snow days",
+"ServiceSubscriptionID": "k-sub-gazette",
+"NotifyMode": "In the daily page",
+"Priority": "More",
+"ReviewOnDate": "today+5",
+"KeepUnreadDays": 14,
+"SavedPlaceID": "place-home"
+},
+{
+"Key": "k-src-signpost",
+"Name": "The Signpost Up Ahead",
+"SourceKind": "Show",
+"WorkID": "k-w-pod",
+"WebsiteURL": "https://signpost.example.com",
+"CategoryID": "k-cat-listen",
+"FollowedSinceDate": "today-9m",
+"RecommendedByPersonID": "p-bemis",
+"FoundThroughText": "Henry, at the book sale",
+"NotifyMode": "Each new post",
+"KeepOffline": "Everything"
+},
+{
+"Key": "k-src-vera",
+"Name": "Vera Kovacs",
+"SourceKind": "Person",
+"PersonID": "k-p-vera",
+"WebsiteURL": "https://nightsky.example.com",
+"CategoryID": "k-cat-sky",
+"FollowedSinceDate": "today-5m",
+"WhyFollow": "Elliott wants a telescope",
+"FetchScope": "Latest few",
+"FetchLatestCount": 10,
+"KeepOffline": "Text and pictures"
+},
+{
+"Key": "k-src-forum",
+"Name": "Slow Repair Forum",
+"SourceKind": "Community",
+"WebsiteURL": "https://slowrepair.example.org",
+"CategoryID": "k-cat-fix",
+"FollowedSinceDate": "today-11m",
+"IsHiddenFromCounts": true,
+"CheckEveryMinutes": 360,
+"Priority": "Less"
+},
+{
+"Key": "k-src-library",
+"Name": "Serling Public Library",
+"SourceKind": "Government office",
+"OrganizationID": "org-serling",
+"EstablishmentID": "est-library",
+"WebsiteURL": "https://library.example.org",
+"CategoryID": "k-cat-local",
+"WhyFollow": "Work, and the story hour"
+},
+{
+"Key": "k-src-city",
+"Name": "City of Willoughby",
+"SourceKind": "Government office",
+"OrganizationID": "org-city",
+"WebsiteURL": "https://city.example.org",
+"CategoryID": "k-cat-local",
+"PlaceKey": "postal:US-44094"
+},
+{
+"Key": "k-src-acme",
+"Name": "Acme Hardware",
+"SourceKind": "Store",
+"OrganizationID": "org-acme",
+"WebsiteURL": "https://acme.example.com",
+"CategoryID": "k-cat-fix",
+"MutedUntilDate": "today+20",
+"StarterPackKey": "home-repair"
+},
+{
+"Key": "k-src-nebula",
+"Name": "Nebula Reader",
+"SourceKind": "Site",
+"WebsiteURL": "https://nebula.example.com",
+"Description": "Release notes for the reading app on the tablet"
+},
+{
+"Key": "k-src-monolith",
+"Name": "Monolith Broadband status",
+"SourceKind": "Service status",
+"OrganizationID": "org-monolith",
+"WebsiteURL": "https://monolith.example.com/status",
+"NotifyMode": "Each new post"
+},
+{
+"Key": "k-src-weyland",
+"Name": "Weyland Weekly",
+"SourceKind": "Company",
+"OrganizationID": "org-weyland",
+"IsOn": false,
+"FollowedSinceDate": "2015",
+"StoppedDate": "today-10m",
+"StoppedWhy": "Too upsetting",
+"WhyFollow": "I used to work there"
+},
+{
+"Key": "k-src-saved",
+"Name": "Saved by you",
+"SourceKind": "Saved by you",
+"FollowedSinceDate": "today-14m"
+}
+],
+"Watches": [
+{
+"Key": "k-watch-trash",
+"Name": "Trash and recycling page",
+"WatchType": "Page change",
+"EntityType": "Sources",
+"EntityKey": "k-src-city",
+"TargetURL": "https://city.example.org/trash",
+"CheckIntervalMinutes": 720,
+"PageSelector": "#schedule",
+"IgnoreText": "Last updated",
+"LastCheckedAt": "now-5h",
+"LastValue": "Pickup moves one day later after a legal holiday"
+}
+],
+"Feeds": [
+{
+"Key": "k-feed-gazette",
+"SourceID": "k-src-gazette",
+"Name": "Willoughby Gazette: all stories",
+"FeedType": "Articles",
+"FeedURL": "https://gazette.example.com/rss",
+"FoundBy": "Listed on the page",
+"FetchIntervalMinutes": 60,
+"OpenAs": "Full article"
+},
+{
+"Key": "k-feed-gazette-mail",
+"SourceID": "k-src-gazette",
+"Name": "Morning Dispatch",
+"FeedType": "Newsletter",
+"FeedFormat": "Email",
+"InboxAddress": "maple22@mail.example.com",
+"SenderEmail": "dispatch@gazette.example.com",
+"UnsubscribeURL": "https://gazette.example.com/unsubscribe",
+"KeepUnreadDays": 5
+},
+{
+"Key": "k-feed-signpost",
+"SourceID": "k-src-signpost",
+"Name": "The Signpost Up Ahead",
+"FeedType": "Podcast",
+"FeedURL": "https://signpost.example.com/feed.xml",
+"FoundBy": "Directory",
+"NotifyMode": "Each new post"
+},
+{
+"Key": "k-feed-signpost-extra",
+"SourceID": "k-src-signpost",
+"Name": "Signpost supporters",
+"FeedType": "Podcast",
+"FeedURL": "https://signpost.example.com/private/feed.xml",
+"FoundBy": "You pasted it",
+"IsPrivate": true
+},
+{
+"Key": "k-feed-vera-video",
+"SourceID": "k-src-vera",
+"Name": "Night Sky Over Lake Erie",
+"FeedType": "Videos",
+"FeedURL": "https://video.example.com/channel/nightsky.xml",
+"FeedFormat": "Atom",
+"Platform": "PeerTube",
+"PlatformAccount": "nightsky"
+},
+{
+"Key": "k-feed-vera-social",
+"SourceID": "k-src-vera",
+"Name": "Vera on Mastodon",
+"FeedType": "Social",
+"FeedURL": "https://social.example.org/@vera.rss",
+"Platform": "Mastodon",
+"PlatformAccount": "vera@social.example.org",
+"IncludeReposts": false
+},
+{
+"Key": "k-feed-vera-photos",
+"SourceID": "k-src-vera",
+"Name": "Vera, photos",
+"FeedType": "Photos",
+"FeedURL": "https://photos.example.org/vera.atom",
+"FeedFormat": "Atom",
+"Platform": "Pixelfed",
+"Status": "Offered"
+},
+{
+"Key": "k-feed-forum",
+"SourceID": "k-src-forum",
+"Name": "Slow Repair: kitchen and laundry",
+"FeedType": "Forum",
+"FeedURL": "https://slowrepair.example.org/c/kitchen.json",
+"FeedFormat": "JSON Feed",
+"Platform": "Discourse",
+"PreviousURLs": "https://slowrepair.example.org/kitchen.rss"
+},
+{
+"Key": "k-feed-library-cal",
+"SourceID": "k-src-library",
+"Name": "Library events",
+"FeedType": "Calendar",
+"FeedURL": "https://library.example.org/events.ics",
+"FeedFormat": "iCal"
+},
+{
+"Key": "k-feed-library-jobs",
+"SourceID": "k-src-library",
+"Name": "Library jobs",
+"FeedType": "Jobs",
+"FeedURL": "https://library.example.org/jobs.rss"
+},
+{
+"Key": "k-feed-city-notices",
+"SourceID": "k-src-city",
+"Name": "City notices",
+"FeedType": "Government",
+"FeedURL": "https://city.example.org/notices.rss"
+},
+{
+"Key": "k-feed-city-trash",
+"SourceID": "k-src-city",
+"Name": "Trash schedule page",
+"FeedType": "Web page",
+"FeedURL": "https://city.example.org/trash",
+"FeedFormat": "Web page",
+"PageSelector": "#schedule",
+"WatchID": "k-watch-trash"
+},
+{
+"Key": "k-feed-acme",
+"SourceID": "k-src-acme",
+"Name": "Acme weekly deals",
+"FeedType": "Products",
+"FeedURL": "https://acme.example.com/deals.rss"
+},
+{
+"Key": "k-feed-nebula",
+"SourceID": "k-src-nebula",
+"Name": "Nebula Reader releases",
+"FeedType": "Releases",
+"FeedURL": "https://nebula.example.com/releases.atom",
+"FeedFormat": "Atom"
+},
+{
+"Key": "k-feed-monolith",
+"SourceID": "k-src-monolith",
+"Name": "Monolith status",
+"FeedType": "Service status",
+"FeedURL": "https://monolith.example.com/status.rss"
+},
+{
+"Key": "k-feed-weyland",
+"SourceID": "k-src-weyland",
+"Name": "Weyland Weekly",
+"FeedType": "Articles",
+"FeedURL": "https://weyland.example.com/news.rss",
+"Status": "Stopped"
+},
+{
+"Key": "k-feed-saved",
+"SourceID": "k-src-saved",
+"Name": "Saved by you",
+"FeedType": "Saved by you",
+"FeedFormat": "None"
+}
+],
+"FeedHealth": [
+{
+"Key": "k-fh-gazette",
+"FeedID": "k-feed-gazette",
+"Health": "Fine",
+"LastFetchedAt": "now-1h",
+"LastSuccessAt": "now-1h",
+"NextFetchAt": "now+1h",
+"HttpETag": "W/\"a1b2\""
+},
+{
+"Key": "k-fh-forum",
+"FeedID": "k-feed-forum",
+"Health": "Moved",
+"LastFetchedAt": "now-6h",
+"LastSuccessAt": "now-3d",
+"FailuresInRow": 5,
+"LastError": "The forum moved to a new address.",
+"SuggestedFix": "Use the new address",
+"SuggestedURL": "https://forum.example.org/kitchen.json"
+},
+{
+"Key": "k-fh-acme",
+"FeedID": "k-feed-acme",
+"Health": "Too busy",
+"LastFetchedAt": "now-4h",
+"LastSuccessAt": "now-4h",
+"SuggestedFix": "Show only the best"
+},
+{
+"Key": "k-fh-signpost-extra",
+"FeedID": "k-feed-signpost-extra",
+"Health": "Needs sign-in",
+"LastFetchedAt": "now-9h",
+"FailuresInRow": 2,
+"LastError": "The show asks you to sign in again."
+}
+],
+"SoftwareProducts": [
+{
+"Key": "k-sw-nebula",
+"Name": "Nebula Reader",
+"SoftwareType": "Application"
+}
+],
+"SoftwareVersions": [
+{
+"Key": "k-swv-nebula",
+"SoftwareProductID": "k-sw-nebula",
+"VersionNumber": "4.2",
+"ReleaseDate": "today-6"
+}
+],
+"Products": [
+{
+"Key": "k-prod-humidifier",
+"Name": "Acme Whisper Humidifier, 1 gallon",
+"OrganizationID": "org-acme",
+"ProductType": "Appliance",
+"Status": "Watching",
+"TargetPrice": 35,
+"LowestPrice": 39.99,
+"CurrencyCode": "USD",
+"ProductURL": "https://acme.example.com/humidifier"
+}
+],
+"JobListings": [
+{
+"Key": "k-job-archivist",
+"JobTitle": "Local history archivist",
+"OrganizationID": "org-serling",
+"EstablishmentID": "est-library",
+"EmploymentType": "Part-time",
+"PayMin": 24,
+"PayMax": 27.5,
+"PayPeriod": "Hourly",
+"PostedDate": "today-4",
+"ClosesDate": "today+17",
+"ListingURL": "https://library.example.org/jobs/archivist"
+}
+],
+"Events": [
+{
+"Key": "k-ev-storyhour",
+"Name": "Spooky Story Hour",
+"EventType": "Reading",
+"StartTime": "today+9 18:30",
+"EndTime": "today+9 19:30",
+"EstablishmentID": "est-library",
+"HostOrganizationID": "org-serling",
+"IsFree": true,
+"AgeLimitText": "Ages 6 and up"
+},
+{
+"Key": "k-ev-hearing",
+"Name": "Public hearing: Depot Street bridge",
+"EventType": "Public hearing",
+"StartTime": "today+11 19:00",
+"EndTime": "today+11 21:00",
+"HostOrganizationID": "org-city",
+"PlaceName": "City Hall, council chamber",
+"IsFree": true
+},
+{
+"Key": "k-ev-newt",
+"Name": "Newt's birthday party",
+"EventType": "Gathering",
+"StartTime": "today+16 14:00",
+"EndTime": "today+16 16:30",
+"PlaceName": "22 Maple Street"
+},
+{
+"Key": "k-ev-dinner",
+"Name": "Potluck for the book club",
+"EventType": "Gathering",
+"StartTime": "today-34 18:00",
+"EndTime": "today-34 21:00",
+"Status": "Completed"
+},
+{
+"Key": "k-ev-reunion",
+"Name": "Castle family reunion",
+"EventType": "Gathering",
+"StartTime": "today+200 11:00",
+"EndTime": "today+200 18:00",
+"EstablishmentID": "est-park"
+},
+{
+"Key": "k-ev-remember",
+"Name": "An evening for William",
+"EventType": "Gathering",
+"StartTime": "today-90 17:00",
+"EndTime": "today-90 20:00",
+"Status": "Completed"
+}
+],
+"Stories": [
+{
+"Key": "k-story-bridge",
+"Name": "Depot Street bridge closing",
+"FirstPostedAt": "now-5d",
+"LastPostedAt": "now-9h",
+"IsFollowing": true,
+"Notes": "On the way to Mom's"
+},
+{
+"Key": "k-story-snow",
+"Name": "First big lake-effect snow",
+"FirstPostedAt": "now-3d",
+"LastPostedAt": "now-2d",
+"MatchedBy": "You"
+}
+],
+"FeedRules": [
+{
+"Key": "k-rule-bridge",
+"Name": "Anything about the bridge",
+"SourceID": "k-src-gazette",
+"MatchAll": false,
+"MatchCount": 3,
+"LastMatchedAt": "now-9h",
+"SortOrder": 1
+},
+{
+"Key": "k-rule-deals",
+"Name": "Only humidifier deals",
+"FeedID": "k-feed-acme",
+"PostType": "Product",
+"StopAfter": true,
+"UntilDate": "today+45",
+"MatchCount": 2,
+"LastMatchedAt": "now-2d",
+"SortOrder": 2
+},
+{
+"Key": "k-rule-jobs",
+"Name": "Library jobs to Job Search",
+"FeedID": "k-feed-library-jobs",
+"PostType": "Job",
+"MatchCount": 1,
+"SortOrder": 3
+}
+],
+"FeedRuleConditions": [
+{
+"Key": "k-rc-1",
+"FeedRuleID": "k-rule-bridge",
+"MatchField": "Title or text",
+"MatchType": "Contains",
+"Pattern": "Depot Street"
+},
+{
+"Key": "k-rc-2",
+"FeedRuleID": "k-rule-bridge",
+"MatchField": "Tag from the site",
+"MatchType": "Is",
+"Pattern": "roads",
+"SortOrder": 2
+},
+{
+"Key": "k-rc-3",
+"FeedRuleID": "k-rule-deals",
+"MatchField": "Title",
+"MatchType": "Does not contain",
+"Pattern": "humidifier"
+},
+{
+"Key": "k-rc-4",
+"FeedRuleID": "k-rule-jobs",
+"MatchField": "Title or text",
+"MatchType": "Contains",
+"Pattern": "librar",
+"IsWholeWord": false
+}
+],
+"FeedRuleActions": [
+{
+"Key": "k-ra-1",
+"FeedRuleID": "k-rule-bridge",
+"Action": "Tell me"
+},
+{
+"Key": "k-ra-2",
+"FeedRuleID": "k-rule-bridge",
+"Action": "Tag",
+"TagID": "tag-mom",
+"SortOrder": 2
+},
+{
+"Key": "k-ra-3",
+"FeedRuleID": "k-rule-deals",
+"Action": "Hide"
+},
+{
+"Key": "k-ra-4",
+"FeedRuleID": "k-rule-jobs",
+"Action": "Send to a module",
+"ModuleCode": "A04"
+}
+],
+"Posts": [
+{
+"Key": "k-post-bridge1",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:bridge1",
+"Name": "Depot Street bridge to close for repairs",
+"PostType": "Article",
+"PublishedAt": "now-5d",
+"AuthorName": "Jodie Reyes",
+"AuthorPersonID": "k-p-jodie",
+"StoryID": "k-story-bridge",
+"ReadAt": "now-5d",
+"OpenedAt": "now-5d",
+"Summary": "Expect ten weeks of detours starting next month.",
+"FeedRuleID": "k-rule-bridge",
+"PriorityScore": 8.4,
+"PriorityWhy": "You open most posts from this source.",
+"PostURL": "https://gazette.example.com/bridge1"
+},
+{
+"Key": "k-post-bridge2",
+"FeedID": "k-feed-city-notices",
+"ExternalID": "city-notices:bridge2",
+"Name": "Notice of public hearing: Depot Street bridge",
+"PostType": "Official notice",
+"PublishedAt": "now-4d",
+"StoryID": "k-story-bridge",
+"OrganizationID": "org-city",
+"EventID": "k-ev-hearing",
+"SavedAt": "now-4d",
+"SavedBy": "You",
+"WhySaved": "Ask about the detour for the school bus",
+"PostURL": "https://city.example.com/bridge2"
+},
+{
+"Key": "k-post-bridge3",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:bridge3",
+"Name": "Shop owners ask for a shorter bridge closing",
+"PostType": "Article",
+"PublishedAt": "now-9h",
+"AuthorName": "Jodie Reyes",
+"AuthorPersonID": "k-p-jodie",
+"StoryID": "k-story-bridge",
+"FeedRuleID": "k-rule-bridge",
+"EditedAt": "now-7h",
+"PriorityScore": 9.1,
+"PriorityWhy": "You follow this story.",
+"PostURL": "https://gazette.example.com/bridge3"
+},
+{
+"Key": "k-post-snow1",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:snow1",
+"Name": "Lake-effect snow could bring a foot by morning",
+"PostType": "Article",
+"PublishedAt": "now-3d",
+"AuthorName": "Staff",
+"StoryID": "k-story-snow",
+"ReadAt": "now-3d",
+"PostURL": "https://gazette.example.com/snow1"
+},
+{
+"Key": "k-post-snow2",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:snow2",
+"Name": "Live: school closings and road reports",
+"PostType": "Article",
+"PublishedAt": "now-2d",
+"PostKind": "Live updates",
+"StoryID": "k-story-snow",
+"ReadAt": "now-2d",
+"PostURL": "https://gazette.example.com/snow2"
+},
+{
+"Key": "k-post-diner",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:diner",
+"Name": "The Busy Bee Cafe turns sixty with sixty-cent coffee",
+"PostType": "Article",
+"PublishedAt": "now-31h",
+"AuthorName": "Pat Farrow",
+"SavedAt": "now-30h",
+"SavedBy": "You",
+"WhySaved": "Take Mom",
+"PostURL": "https://gazette.example.com/diner"
+},
+{
+"Key": "k-post-mannequin",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:mannequin",
+"Name": "Department store mannequins keep changing windows",
+"PostType": "Article",
+"PublishedAt": "now-26h",
+"AuthorName": "Pat Farrow",
+"PriorityScore": 5.2,
+"PostURL": "https://gazette.example.com/mannequin"
+},
+{
+"Key": "k-post-paywall",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:paywall",
+"Name": "Who owns the empty cinema on Erie Street?",
+"PostType": "Article",
+"PublishedAt": "now-50h",
+"AuthorName": "Jodie Reyes",
+"ProgressValue": 420,
+"ProgressAt": "now-20h",
+"OpenedAt": "now-21h",
+"PostURL": "https://gazette.example.com/paywall"
+},
+{
+"Key": "k-post-ad",
+"FeedID": "k-feed-gazette",
+"ExternalID": "gazette:ad",
+"Name": "Five porch lights your neighbors will envy",
+"PostType": "Article",
+"PublishedAt": "now-40h",
+"PostKind": "Sponsored",
+"HiddenAt": "now-40h",
+"HiddenBy": "You",
+"PostURL": "https://gazette.example.com/ad"
+},
+{
+"Key": "k-post-mail1",
+"FeedID": "k-feed-gazette-mail",
+"ExternalID": "gazette-mail:mail1",
+"Name": "Morning Dispatch: bridges, bagels and a missing owl",
+"PostType": "Newsletter",
+"PublishedAt": "now-7h",
+"PostURL": null
+},
+{
+"Key": "k-post-mail2",
+"FeedID": "k-feed-gazette-mail",
+"ExternalID": "gazette-mail:mail2",
+"Name": "Morning Dispatch: the snow is winning",
+"PostType": "Newsletter",
+"PublishedAt": "now-31h",
+"PostURL": null,
+"ReadAt": "now-30h"
+},
+{
+"Key": "k-post-ep1",
+"FeedID": "k-feed-signpost",
+"ExternalID": "signpost:ep1",
+"Name": "The Train That Skipped Willoughby",
+"PostType": "Episode",
+"PublishedAt": "now-15d",
+"WorkID": "k-w-pod1",
+"ReadAt": "now-13d",
+"PostURL": "https://signpost.example.com/ep1"
+},
+{
+"Key": "k-post-ep2",
+"FeedID": "k-feed-signpost",
+"ExternalID": "signpost:ep2",
+"Name": "A Clock That Runs Backward",
+"PostType": "Episode",
+"PublishedAt": "now-8d",
+"WorkID": "k-w-pod2",
+"OpenedAt": "now-2d",
+"PostURL": "https://signpost.example.com/ep2"
+},
+{
+"Key": "k-post-ep3",
+"FeedID": "k-feed-signpost",
+"ExternalID": "signpost:ep3",
+"Name": "The Lighthouse Keeper's Second Shadow",
+"PostType": "Episode",
+"PublishedAt": "now-20h",
+"WorkID": "k-w-pod3",
+"PriorityScore": 9.6,
+"PriorityWhy": "You finish every episode of this show.",
+"PostURL": "https://signpost.example.com/ep3"
+},
+{
+"Key": "k-post-trailer",
+"FeedID": "k-feed-signpost",
+"ExternalID": "signpost:trailer",
+"Name": "Next season: numbers stations",
+"PostType": "Episode",
+"PublishedAt": "now-3d",
+"PostKind": "Trailer",
+"HiddenAt": "now-3d",
+"HiddenBy": "Rule",
+"PostURL": "https://signpost.example.com/trailer"
+},
+{
+"Key": "k-post-jupiter",
+"FeedID": "k-feed-vera-video",
+"ExternalID": "vera-video:jupiter",
+"Name": "Finding Jupiter from a city sidewalk",
+"PostType": "Video",
+"PublishedAt": "now-6d",
+"AuthorName": "Vera Kovacs",
+"AuthorPersonID": "k-p-vera",
+"ReadAt": "now-5d",
+"SavedAt": "now-5d",
+"SavedBy": "You",
+"WhySaved": "Watch with Elliott",
+"DoneAt": "now-3d",
+"PostURL": "https://vera.example.com/jupiter"
+},
+{
+"Key": "k-post-stream",
+"FeedID": "k-feed-vera-video",
+"ExternalID": "vera-video:stream",
+"Name": "Live: tonight through the big telescope",
+"PostType": "Live stream",
+"PublishedAt": "now-14h",
+"AuthorPersonID": "k-p-vera",
+"PostURL": "https://vera.example.com/stream"
+},
+{
+"Key": "k-post-scopes",
+"FeedID": "k-feed-vera-video",
+"ExternalID": "vera-video:scopes",
+"Name": "Three first telescopes under $200, compared",
+"PostType": "Video",
+"PublishedAt": "now-12d",
+"AuthorPersonID": "k-p-vera",
+"PostKind": "Review",
+"SavedAt": "now-11d",
+"SavedBy": "You",
+"WhySaved": "Gift for Elliott",
+"ProgressValue": 515,
+"ProgressAt": "now-10d",
+"OpenedAt": "now-10d",
+"PostURL": "https://vera.example.com/scopes"
+},
+{
+"Key": "k-post-short",
+"FeedID": "k-feed-vera-video",
+"ExternalID": "vera-video:short",
+"Name": "Ten seconds of lake fog",
+"PostType": "Short video",
+"PublishedAt": "now-70h",
+"AuthorPersonID": "k-p-vera",
+"PostURL": "https://vera.example.com/short"
+},
+{
+"Key": "k-post-toot1",
+"FeedID": "k-feed-vera-social",
+"ExternalID": "vera-social:toot1",
+"Name": "Clouds until midnight, then a clear window. Bring gloves.",
+"PostType": "Social post",
+"PublishedAt": "now-11h",
+"AuthorName": "Vera Kovacs",
+"AuthorPersonID": "k-p-vera",
+"PostURL": "https://vera.example.com/toot1"
+},
+{
+"Key": "k-post-toot2",
+"FeedID": "k-feed-vera-social",
+"ExternalID": "vera-social:toot2",
+"Name": "New video: finding Jupiter from a city sidewalk",
+"PostType": "Social post",
+"PublishedAt": "now-6d",
+"AuthorPersonID": "k-p-vera",
+"MainPostID": "k-post-jupiter",
+"ReadAt": "now-5d",
+"PostURL": "https://vera.example.com/toot2"
+},
+{
+"Key": "k-post-toot3",
+"FeedID": "k-feed-vera-social",
+"ExternalID": "vera-social:toot3",
+"Name": "What is the strangest thing you have seen up there?",
+"PostType": "Social post",
+"PublishedAt": "now-60h",
+"PostKind": "Poll",
+"AuthorPersonID": "k-p-vera",
+"MutedAt": "now-50h",
+"PostURL": "https://vera.example.com/toot3"
+},
+{
+"Key": "k-post-thread1",
+"FeedID": "k-feed-forum",
+"ExternalID": "forum:thread1",
+"Name": "Dryer thumps like a heartbeat",
+"PostType": "Forum thread",
+"PublishedAt": "now-9d",
+"AuthorName": "tell_tale",
+"SavedAt": "now-8d",
+"SavedBy": "You",
+"WhySaved": "Ours does this too",
+"PostURL": "https://forum.example.com/thread1"
+},
+{
+"Key": "k-post-thread2",
+"FeedID": "k-feed-forum",
+"ExternalID": "forum:thread2",
+"Name": "Is a 30-year-old toaster worth rewiring?",
+"PostType": "Forum thread",
+"PublishedAt": "now-3d",
+"AuthorName": "bravelittle",
+"PostURL": "https://forum.example.com/thread2"
+},
+{
+"Key": "k-post-thread3",
+"FeedID": "k-feed-forum",
+"ExternalID": "forum:thread3",
+"Name": "Faucet drips only at night",
+"PostType": "Forum thread",
+"PublishedAt": "now-6d",
+"AuthorName": "nightshift_plumber",
+"ReadAt": "now-5d",
+"PostURL": "https://forum.example.com/thread3"
+},
+{
+"Key": "k-post-storyhour",
+"FeedID": "k-feed-library-cal",
+"ExternalID": "library-cal:storyhour",
+"Name": "Spooky Story Hour",
+"PostType": "Event",
+"PublishedAt": "now-7d",
+"EventID": "k-ev-storyhour",
+"OrganizationID": "org-serling",
+"PostURL": "https://library.example.com/storyhour"
+},
+{
+"Key": "k-post-booksale",
+"FeedID": "k-feed-library-cal",
+"ExternalID": "library-cal:booksale",
+"Name": "Winter book sale, volunteers needed",
+"PostType": "Event",
+"PublishedAt": "now-2d",
+"OrganizationID": "org-serling",
+"PostURL": "https://library.example.com/booksale"
+},
+{
+"Key": "k-post-job",
+"FeedID": "k-feed-library-jobs",
+"ExternalID": "library-jobs:job",
+"Name": "Local history archivist, part-time",
+"PostType": "Job",
+"PublishedAt": "now-4d",
+"JobListingID": "k-job-archivist",
+"OrganizationID": "org-serling",
+"FeedRuleID": "k-rule-jobs",
+"PostURL": "https://library.example.com/job"
+},
+{
+"Key": "k-post-leaf",
+"FeedID": "k-feed-city-notices",
+"ExternalID": "city-notices:leaf",
+"Name": "Last leaf pickup this week",
+"PostType": "Official notice",
+"PublishedAt": "now-6d",
+"OrganizationID": "org-city",
+"ReadAt": "now-6d",
+"PostURL": "https://city.example.com/leaf"
+},
+{
+"Key": "k-post-parking",
+"FeedID": "k-feed-city-notices",
+"ExternalID": "city-notices:parking",
+"Name": "Snow parking ban in effect until 7 AM",
+"PostType": "Official notice",
+"PublishedAt": "now-2d",
+"OrganizationID": "org-city",
+"ReadAt": "now-2d",
+"PostURL": "https://city.example.com/parking"
+},
+{
+"Key": "k-post-trash",
+"FeedID": "k-feed-city-trash",
+"ExternalID": "city-trash:trash",
+"Name": "Trash schedule page changed",
+"PostType": "Page change",
+"PublishedAt": "now-29h",
+"OrganizationID": "org-city",
+"PostURL": "https://city.example.org/trash"
+},
+{
+"Key": "k-post-humid",
+"FeedID": "k-feed-acme",
+"ExternalID": "acme:humid",
+"Name": "Whisper Humidifier, 1 gallon: $39.99",
+"PostType": "Product",
+"PublishedAt": "now-2d",
+"ProductID": "k-prod-humidifier",
+"OrganizationID": "org-acme",
+"FeedRuleID": "k-rule-deals",
+"PostURL": "https://acme.example.com/humid"
+},
+{
+"Key": "k-post-dynamite",
+"FeedID": "k-feed-acme",
+"ExternalID": "acme:dynamite",
+"Name": "Rocket roller skates: clearance",
+"PostType": "Product",
+"PublishedAt": "now-2d",
+"OrganizationID": "org-acme",
+"HiddenAt": "now-2d",
+"HiddenBy": "Rule",
+"FeedRuleID": "k-rule-deals",
+"PostURL": "https://acme.example.com/dynamite"
+},
+{
+"Key": "k-post-nebula42",
+"FeedID": "k-feed-nebula",
+"ExternalID": "nebula:nebula42",
+"Name": "Nebula Reader 4.2: night colors and a faster library",
+"PostType": "Release",
+"PublishedAt": "now-6d",
+"SoftwareVersionID": "k-swv-nebula",
+"PostURL": "https://nebula.example.com/nebula42"
+},
+{
+"Key": "k-post-outage",
+"FeedID": "k-feed-monolith",
+"ExternalID": "monolith:outage",
+"Name": "Outage in 44094 fixed",
+"PostType": "Status update",
+"PublishedAt": "now-33h",
+"OrganizationID": "org-monolith",
+"ReadAt": "now-32h",
+"PostURL": "https://monolith.example.com/outage"
+},
+{
+"Key": "k-post-outage2",
+"FeedID": "k-feed-monolith",
+"ExternalID": "monolith:outage2",
+"Name": "Planned work tomorrow, 1 to 4 AM",
+"PostType": "Status update",
+"PublishedAt": "now-3h",
+"OrganizationID": "org-monolith",
+"PostURL": "https://monolith.example.com/outage2"
+},
+{
+"Key": "k-post-weyland",
+"FeedID": "k-feed-weyland",
+"ExternalID": "weyland:weyland",
+"Name": "Building better loads",
+"PostType": "Article",
+"PublishedAt": "now-320d",
+"ReadAt": "now-319d",
+"OriginalSourceName": "Weyland Weekly",
+"SavedAt": "now-319d",
+"SavedBy": "You",
+"WhySaved": "My old team is in the picture",
+"RemovedAt": "now-100d",
+"PostURL": "https://weyland.example.com/weyland"
+},
+{
+"Key": "k-post-soup",
+"FeedID": "k-feed-saved",
+"ExternalID": "saved:soup",
+"Name": "Ten-minute tomato soup that tastes like an hour",
+"PostType": "Article",
+"PublishedAt": "now-18d",
+"PostURL": "https://kitchen.example.org/tomato-soup?utm_source=share",
+"NormalizedURL": "https://kitchen.example.org/tomato-soup",
+"SavedAt": "now-16d",
+"SavedBy": "You",
+"SentByPersonID": "p-ripley",
+"WhySaved": "Ripley swears by it",
+"DoneAt": "now-9d",
+"ReadAt": "now-9d"
+},
+{
+"Key": "k-post-attic",
+"FeedID": "k-feed-saved",
+"ExternalID": "saved:attic",
+"Name": "How to insulate an attic hatch",
+"PostType": "Article",
+"PublishedAt": "now-40d",
+"PostURL": "https://home.example.org/attic-hatch",
+"SavedAt": "now-12h",
+"SavedBy": "You"
+},
+{
+"Key": "k-post-threadsaved",
+"FeedID": "k-feed-saved",
+"ExternalID": "saved:threadsaved",
+"Name": "Neighbor photo: owl on the depot clock",
+"PostType": "Photo",
+"PublishedAt": "now-28h",
+"PostURL": "https://social.example.com/p/owl",
+"SavedAt": "now-27h",
+"SavedBy": "You",
+"IsSensitive": false
+},
+{
+"Key": "k-post-cicadas",
+"FeedID": "k-feed-saved",
+"ExternalID": "saved:cicadas",
+"Name": "Two broods, one summer: a cicada reading list",
+"PostType": "Link",
+"PublishedAt": "now-90d",
+"PostURL": "https://nature.example.org/cicadas",
+"SavedAt": "now-88d",
+"SavedBy": "Import"
+}
+],
+"PostBodies": [
+{
+"Key": "k-pb-bridge1",
+"PostID": "k-post-bridge1",
+"LanguageCode": "en",
+"Content": "The Depot Street bridge will close for about ten weeks while crews replace the deck.",
+"FullText": "The Depot Street bridge will close for about ten weeks while crews replace the deck, the city said. Drivers will be sent along Euclid Avenue. The school district is still working out two bus routes.",
+"FullTextFetchedAt": "now-5d",
+"CommentsURL": "https://gazette.example.com/bridge1#comments"
+},
+{
+"Key": "k-pb-soup",
+"PostID": "k-post-soup",
+"LanguageCode": "en",
+"FullText": "Warm the oil, soften one onion, add a 28-ounce can of tomatoes and a cup of stock, simmer ten minutes and blend.",
+"FullTextFetchedAt": "now-16d"
+},
+{
+"Key": "k-pb-scopes",
+"PostID": "k-post-scopes",
+"LanguageCode": "en",
+"Content": "A tabletop reflector, a small refractor and a pair of binoculars.",
+"TranscriptText": "Start with binoculars if you are not sure. The tabletop reflector shows the rings of Saturn.",
+"ShortVersion": "The tabletop reflector is the best first buy.",
+"ShortVersionBy": "Publisher"
+},
+{
+"Key": "k-pb-trash",
+"PostID": "k-post-trash",
+"LanguageCode": "en",
+"Content": "Before: Pickup moves one day later. After: Recycling moves to every other Friday."
+},
+{
+"Key": "k-pb-toot1",
+"PostID": "k-post-toot1",
+"LanguageCode": "en",
+"Content": "Clouds until midnight, then a clear window. Bring gloves.",
+"TranslatedText": "Nubes hasta la medianoche, luego un claro. Traigan guantes.",
+"TranslatedLanguageCode": "es"
+}
+],
+"PostLinks": [
+{
+"Key": "k-pl-1",
+"PostID": "k-post-bridge3",
+"URL": "https://city.example.org/notices/bridge2",
+"NormalizedURL": "https://city.example.org/notices/bridge2",
+"LinkText": "the city notice"
+},
+{
+"Key": "k-pl-2",
+"PostID": "k-post-toot2",
+"URL": "https://nightsky.example.com/jupiter",
+"NormalizedURL": "https://nightsky.example.com/jupiter",
+"LinkText": "New video"
+},
+{
+"Key": "k-pl-3",
+"PostID": "k-post-mail1",
+"URL": "https://gazette.example.com/bridge1",
+"NormalizedURL": "https://gazette.example.com/bridge1",
+"LinkText": "Read the story"
+}
+],
+"PostPeople": [
+{
+"Key": "k-pp-1",
+"PostID": "k-post-bridge1",
+"NameText": "Jodie Reyes",
+"Role": "Author",
+"PersonID": "k-p-jodie"
+},
+{
+"Key": "k-pp-2",
+"PostID": "k-post-bridge3",
+"NameText": "Jodie Reyes",
+"Role": "Author",
+"PersonID": "k-p-jodie"
+},
+{
+"Key": "k-pp-3",
+"PostID": "k-post-bridge3",
+"NameText": "Ash Williams",
+"Role": "Interviewed",
+"PersonID": "p-ash",
+"SortOrder": 2
+},
+{
+"Key": "k-pp-4",
+"PostID": "k-post-ep3",
+"NameText": "Delia Marsh",
+"Role": "Host"
+},
+{
+"Key": "k-pp-5",
+"PostID": "k-post-ep3",
+"NameText": "H. Bemis",
+"Role": "Guest",
+"SortOrder": 2
+},
+{
+"Key": "k-pp-6",
+"PostID": "k-post-diner",
+"NameText": "L. Ortega",
+"Role": "Photographer"
+}
+],
+"PostMatches": [
+{
+"Key": "k-pm-1",
+"PostID": "k-post-bridge1",
+"EntityType": "Organizations",
+"EntityKey": "org-city",
+"MatchedText": "the city",
+"MatchedOn": "Name",
+"Confidence": "Likely"
+},
+{
+"Key": "k-pm-2",
+"PostID": "k-post-diner",
+"EntityType": "Establishments",
+"EntityKey": "est-diner",
+"MatchedText": "The Busy Bee Cafe",
+"MatchedOn": "Name",
+"Confidence": "Certain"
+},
+{
+"Key": "k-pm-3",
+"PostID": "k-post-weyland",
+"EntityType": "Organizations",
+"EntityKey": "org-weyland",
+"MatchedText": "Weyland",
+"MatchedOn": "Name",
+"Confidence": "Certain"
+},
+{
+"Key": "k-pm-4",
+"PostID": "k-post-bridge3",
+"EntityType": "Organizations",
+"EntityKey": "org-acme",
+"MatchedText": "acme of bad planning",
+"MatchedOn": "Name",
+"Confidence": "Possible",
+"IsWrong": true
+}
+],
+"ArticleDetails": [
+{
+"Key": "k-ad-bridge1",
+"PostID": "k-post-bridge1",
+"WordCount": 640,
+"Section": "City",
+"CommentCount": 48
+},
+{
+"Key": "k-ad-bridge3",
+"PostID": "k-post-bridge3",
+"WordCount": 820,
+"Section": "City",
+"CommentCount": 17
+},
+{
+"Key": "k-ad-paywall",
+"PostID": "k-post-paywall",
+"WordCount": 2900,
+"Section": "Business",
+"IsPaywalled": true,
+"FreeCopyURL": "https://library.example.org/gazette",
+"OpenAs": "Full article"
+},
+{
+"Key": "k-ad-soup",
+"PostID": "k-post-soup",
+"WordCount": 410
+},
+{
+"Key": "k-ad-mail1",
+"PostID": "k-post-mail1",
+"WordCount": 950,
+"EditionText": "No. 312"
+}
+],
+"VideoDetails": [
+{
+"Key": "k-vd-jupiter",
+"PostID": "k-post-jupiter",
+"Platform": "PeerTube",
+"PlatformVideoID": "jup-01",
+"DurationSeconds": 742,
+"HasCaptions": true,
+"ViewCount": 5120
+},
+{
+"Key": "k-vd-scopes",
+"PostID": "k-post-scopes",
+"Platform": "PeerTube",
+"PlatformVideoID": "scope-03",
+"DurationSeconds": 1384,
+"HasCaptions": true,
+"ChaptersJSON": "[{\"at\":0,\"name\":\"Binoculars\"},{\"at\":420,\"name\":\"Refractor\"}]",
+"PlaylistName": "Start here",
+"ViewCount": 20410
+},
+{
+"Key": "k-vd-stream",
+"PostID": "k-post-stream",
+"Platform": "PeerTube",
+"PlatformVideoID": "live-22",
+"StartsAt": "today+1 21:00"
+},
+{
+"Key": "k-vd-short",
+"PostID": "k-post-short",
+"Platform": "The site itself",
+"DurationSeconds": 10
+}
+],
+"ThreadDetails": [
+{
+"Key": "k-td-thread1",
+"PostID": "k-post-thread1",
+"ForumName": "Slow Repair Forum",
+"BoardName": "Laundry",
+"ReplyCount": 14,
+"RepliesRead": 9,
+"LastActivityAt": "now-5h",
+"FollowedAt": "now-8d",
+"LastReadReplyID": "r9",
+"AmInIt": true
+},
+{
+"Key": "k-td-thread2",
+"PostID": "k-post-thread2",
+"ForumName": "Slow Repair Forum",
+"BoardName": "Kitchen",
+"ReplyCount": 31,
+"LastActivityAt": "now-2h"
+},
+{
+"Key": "k-td-thread3",
+"PostID": "k-post-thread3",
+"ForumName": "Slow Repair Forum",
+"BoardName": "Bathroom",
+"ReplyCount": 6,
+"RepliesRead": 6,
+"IsSolved": true,
+"AnswerReplyID": "r4",
+"LastActivityAt": "now-5d"
+}
+],
+"ThreadReplies": [
+{
+"Key": "k-tr-1",
+"PostID": "k-post-thread1",
+"ExternalID": "r1",
+"AuthorName": "gearhead_gert",
+"PostedAt": "now-8d",
+"Content": "Check the drum rollers. Flat spots thump.",
+"LikeCount": 12,
+"Position": 1
+},
+{
+"Key": "k-tr-2",
+"PostID": "k-post-thread1",
+"ExternalID": "r2",
+"AuthorName": "tell_tale",
+"PostedAt": "now-7d",
+"Content": "It is under the floorboards, I swear.",
+"LikeCount": 40,
+"Position": 2
+},
+{
+"Key": "k-tr-3",
+"PostID": "k-post-thread1",
+"ExternalID": "r3",
+"AuthorName": "rowan22",
+"PostedAt": "now-6d",
+"Content": "Mine too. Two rollers fixed most of it.",
+"LikeCount": 5,
+"Position": 3,
+"ParentExternalID": "r1"
+}
+],
+"SocialPostDetails": [
+{
+"Key": "k-sp-toot1",
+"PostID": "k-post-toot1",
+"Network": "Mastodon",
+"AccountHandle": "vera@social.example.org",
+"LikeCount": 88,
+"RepostCount": 12,
+"ReplyCount": 7,
+"TagWordsText": "#astronomy #LakeErie"
+},
+{
+"Key": "k-sp-toot2",
+"PostID": "k-post-toot2",
+"Network": "Mastodon",
+"AccountHandle": "vera@social.example.org",
+"LikeCount": 51,
+"HasPictureDescriptions": true
+},
+{
+"Key": "k-sp-toot3",
+"PostID": "k-post-toot3",
+"Network": "Mastodon",
+"AccountHandle": "vera@social.example.org",
+"ConversationKey": "toot3",
+"ReplyCount": 214,
+"ContentWarning": "Spooky stories in replies"
+},
+{
+"Key": "k-sp-threadsaved",
+"PostID": "k-post-threadsaved",
+"Network": "Nextdoor",
+"AccountHandle": "A neighbor on Depot Street",
+"LikeCount": 130
+}
+],
+"Mutes": [
+{
+"Key": "k-mute-1",
+"MuteType": "Word",
+"Phrase": "layoffs",
+"SourceID": "k-src-gazette",
+"UntilDate": "today+3",
+"HowToHide": "Fold to one line"
+},
+{
+"Key": "k-mute-2",
+"MuteType": "Person",
+"PersonID": "k-p-lew",
+"AppliesTo": "Memories",
+"HowToHide": "Hide"
+},
+{
+"Key": "k-mute-3",
+"MuteType": "Dates",
+"FromDate": "2024-05-20",
+"ThroughDate": "2024-06-10",
+"AppliesTo": "Memories",
+"HowToHide": "Hide"
+},
+{
+"Key": "k-mute-4",
+"MuteType": "Word",
+"Phrase": "finale",
+"FeedID": "k-feed-signpost",
+"HowToHide": "Hide"
+}
+],
+"Interests": [
+{
+"Key": "k-int-local",
+"Name": "Willoughby news",
+"IsFollowing": true,
+"CategoryID": "k-cat-local",
+"PicksPerDay": 4,
+"Priority": "More",
+"PlaceKey": "postal:US-44094",
+"Keywords": "Willoughby, Depot Street, Erie Street"
+},
+{
+"Key": "k-int-space",
+"Name": "Backyard astronomy",
+"IsFollowing": true,
+"CategoryID": "k-cat-sky",
+"Keywords": "telescope, planets, meteor shower"
+},
+{
+"Key": "k-int-repair",
+"Name": "Home repair",
+"IsFollowing": true,
+"CategoryID": "k-cat-fix",
+"PicksPerDay": 1,
+"Priority": "Less"
+}
+],
+"Digests": [
+{
+"Key": "k-dig-0",
+"DigestDate": "today",
+"OpenedAt": "now-1h"
+},
+{
+"Key": "k-dig-1",
+"DigestDate": "today-1",
+"OpenedAt": "now-26h",
+"FinishedAt": "now-25h"
+},
+{
+"Key": "k-dig-w",
+"DigestDate": "today-4",
+"DigestKind": "Weekly",
+"DeliveredBy": "Email",
+"SentAt": "now-4d"
+}
+],
+"DigestItems": [
+{
+"Key": "k-di-1",
+"DigestID": "k-dig-0",
+"PostID": "k-post-bridge3",
+"InterestID": "k-int-local",
+"SortOrder": 1,
+"WhyText": "You follow this story"
+},
+{
+"Key": "k-di-2",
+"DigestID": "k-dig-0",
+"PostID": "k-post-toot1",
+"InterestID": "k-int-space",
+"SortOrder": 2,
+"WhyText": "You open most posts from Vera"
+},
+{
+"Key": "k-di-3",
+"DigestID": "k-dig-0",
+"PostID": "k-post-thread2",
+"InterestID": "k-int-repair",
+"SortOrder": 3,
+"WhyText": "Popular in a forum you read"
+},
+{
+"Key": "k-di-4",
+"DigestID": "k-dig-1",
+"PostID": "k-post-snow2",
+"InterestID": "k-int-local",
+"SortOrder": 1,
+"WhyText": "Near home, posted that day",
+"Answer": "Opened"
+},
+{
+"Key": "k-di-5",
+"DigestID": "k-dig-1",
+"PostID": "k-post-mannequin",
+"InterestID": "k-int-local",
+"SortOrder": 2,
+"WhyText": "From a source you read daily",
+"Answer": "Skipped"
+},
+{
+"Key": "k-di-6",
+"DigestID": "k-dig-w",
+"PostID": "k-post-scopes",
+"InterestID": "k-int-space",
+"SortOrder": 1,
+"WhyText": "You saved it",
+"Answer": "Saved"
+}
+],
+"ReadingSessions": [
+{
+"Key": "k-rs-1",
+"PostID": "k-post-bridge1",
+"StartedAt": "now-5d",
+"Seconds": 210
+},
+{
+"Key": "k-rs-2",
+"PostID": "k-post-snow1",
+"StartedAt": "now-3d",
+"Seconds": 95
+},
+{
+"Key": "k-rs-3",
+"PostID": "k-post-paywall",
+"StartedAt": "now-21h",
+"Seconds": 330
+},
+{
+"Key": "k-rs-4",
+"PostID": "k-post-ep1",
+"StartedAt": "now-13d",
+"Seconds": 2640,
+"SessionType": "Listened"
+},
+{
+"Key": "k-rs-5",
+"PostID": "k-post-jupiter",
+"StartedAt": "now-5d",
+"Seconds": 742,
+"SessionType": "Watched"
+},
+{
+"Key": "k-rs-6",
+"PostID": "k-post-thread3",
+"StartedAt": "now-5d",
+"Seconds": 160
+},
+{
+"Key": "k-rs-7",
+"PostID": "k-post-soup",
+"StartedAt": "now-9d",
+"Seconds": 120
+}
+],
+"ReadingSignals": [
+{
+"Key": "k-sig-1",
+"SignalType": "Source",
+"SignalKey": "k-src-gazette",
+"Label": "Willoughby Gazette",
+"Weight": 2.4,
+"OpenCount": 61,
+"StarCount": 4,
+"SkipCount": 30,
+"WorkedOutAt": "now-3h"
+},
+{
+"Key": "k-sig-2",
+"SignalType": "Author",
+"SignalKey": "jodie reyes",
+"Label": "Jodie Reyes",
+"Weight": 1.8,
+"OpenCount": 22,
+"StarCount": 3,
+"SkipCount": 2,
+"WorkedOutAt": "now-3h",
+"YourSay": "More"
+},
+{
+"Key": "k-sig-3",
+"SignalType": "Word",
+"SignalKey": "mannequin",
+"Label": "mannequin",
+"Weight": -0.6,
+"OpenCount": 1,
+"StarCount": 0,
+"SkipCount": 7,
+"WorkedOutAt": "now-3h"
+},
+{
+"Key": "k-sig-4",
+"SignalType": "Length",
+"SignalKey": "under-5",
+"Label": "Under 5 minutes",
+"Weight": 0.9,
+"OpenCount": 80,
+"StarCount": 5,
+"SkipCount": 41,
+"WorkedOutAt": "now-3h",
+"YourSay": "Ignore this"
+}
+],
+"OfflineCopies": [
+{
+"Key": "k-oc-1",
+"EntityType": "Posts",
+"EntityKey": "k-post-scopes",
+"CopyKind": "Text",
+"KeptBecause": "Saved post",
+"Status": "Kept",
+"SizeBytes": 48200,
+"KeptAt": "now-11d"
+},
+{
+"Key": "k-oc-2",
+"EntityType": "Posts",
+"EntityKey": "k-post-ep3",
+"CopyKind": "Sound",
+"KeptBecause": "Source setting",
+"Status": "Downloading",
+"FileName": "signpost-03.mp3"
+},
+{
+"Key": "k-oc-3",
+"EntityType": "Attachments",
+"EntityKey": "k-att-insurance",
+"CopyKind": "File",
+"KeptBecause": "Emergency folder",
+"Status": "Kept",
+"SizeBytes": 812000,
+"KeptAt": "now-60d",
+"IsKept": true
+},
+{
+"Key": "k-oc-4",
+"EntityType": "Posts",
+"EntityKey": "k-post-attic",
+"CopyKind": "Page",
+"KeptBecause": "You asked",
+"Status": "Failed",
+"ErrorText": "No signal. Seymour will try again."
+}
+],
+"Highlights": [
+{
+"Key": "k-hl-1",
+"EntityType": "Posts",
+"EntityKey": "k-post-bridge1",
+"Quote": "Drivers will be sent along Euclid Avenue.",
+"Note": "Adds ten minutes to Mom's",
+"Color": "Yellow",
+"ColorMeaning": "Do something"
+},
+{
+"Key": "k-hl-2",
+"EntityType": "Posts",
+"EntityKey": "k-post-scopes",
+"Quote": "The tabletop reflector shows the rings of Saturn.",
+"Color": "Blue",
+"ReviewDueDate": "today+1",
+"ReviewGapDays": 7,
+"ReviewCount": 2
+},
+{
+"Key": "k-hl-3",
+"EntityType": "Works",
+"EntityKey": "k-w-pod1",
+"Quote": "Why would a timetable leave out one stop for thirty years?",
+"HighlightKind": "Question",
+"AtSeconds": 1204
+}
+],
+"WatchHits": [
+{
+"Key": "k-wh-trash",
+"WatchID": "k-watch-trash",
+"FoundAt": "now-29h",
+"Summary": "Recycling moves to every other Friday",
+"BeforeText": "Recycling: every Friday",
+"AfterText": "Recycling: every other Friday",
+"PostID": "k-post-trash",
+"URL": "https://city.example.org/trash",
+"DedupeKey": "trash-1"
+}
+],
+"Playlists": [
+{
+"Key": "k-pl-next",
+"Name": "Up next",
+"PlaylistKind": "Queue"
+}
+],
+"PlaylistItems": [
+{
+"Key": "k-pi-1",
+"PlaylistID": "k-pl-next",
+"SortOrder": 1,
+"PlayAs": "Listen",
+"PostID": "k-post-ep3",
+"WorkID": "k-w-pod3"
+},
+{
+"Key": "k-pi-2",
+"PlaylistID": "k-pl-next",
+"SortOrder": 2,
+"PlayAs": "Watch",
+"TitleText": "Three first telescopes under $200, compared",
+"PostID": "k-post-scopes"
+},
+{
+"Key": "k-pi-3",
+"PlaylistID": "k-pl-next",
+"SortOrder": 3,
+"PlayAs": "Read aloud",
+"TitleText": "Who owns the empty cinema on Erie Street?",
+"PostID": "k-post-paywall"
+}
+],
+"RecordMarks": [
+{
+"Key": "k-mark-p1",
+"EntityType": "Posts",
+"EntityKey": "k-post-ep3",
+"IsStarred": true,
+"StarredAt": "now-19h"
+}
+],
+"RecordTags": [
+{
+"Key": "k-rt-1",
+"EntityType": "Posts",
+"EntityKey": "k-post-bridge3",
+"TagID": "tag-mom",
+"AddedBy": "Rule"
+}
+],
+"RecordLinks": [
+{
+"Key": "k-rl-1",
+"FromEntityType": "Tasks",
+"FromEntityKey": "k-t-hearing",
+"ToEntityType": "Posts",
+"ToEntityKey": "k-post-bridge2",
+"RelationType": "From"
+}
+],
+"Calendars": [
+{
+"Key": "k-cal-work",
+"Name": "Library shifts",
+"Color": "#0891b2",
+"CalendarKind": "Mine",
+"PersonID": "p-rowan",
+"OrganizationID": "org-serling",
+"LifeArea": "Work",
+"DefaultReminderMinutes": 30
+},
+{
+"Key": "k-cal-morgan",
+"Name": "Morgan's nights",
+"Color": "#be123c",
+"CalendarKind": "Mine",
+"PersonID": "p-morgan",
+"LifeArea": "Work"
+},
+{
+"Key": "k-cal-school",
+"Name": "Hill Valley Elementary",
+"Color": "#a16207",
+"CalendarKind": "Subscribed",
+"OrganizationID": "org-sunnydale",
+"SourceURL": "https://hillvalley.example.org/calendar.ics",
+"CountsAsBusy": false
+},
+{
+"Key": "k-cal-agatha",
+"Name": "Mom's appointments",
+"Color": "#7c3aed",
+"CalendarKind": "Mine",
+"PersonID": "p-agatha",
+"LifeArea": "Health"
+},
+{
+"Key": "k-cal-library",
+"Name": "Library events",
+"Color": "#64748b",
+"CalendarKind": "Subscribed",
+"FeedID": "k-feed-library-cal",
+"CountsAsBusy": false,
+"IsHiddenFromHome": true
+}
+],
+"SavedRoutes": [
+{
+"Key": "k-route-mom",
+"Name": "Home to Mom's",
+"FromSavedPlaceID": "place-home",
+"ToSavedPlaceID": "place-mom",
+"Minutes": 14,
+"RouteKind": "Family visit"
+}
+],
+"CalendarEvents": [
+{
+"Key": "k-ce-staff",
+"CalendarID": "k-cal-work",
+"Title": "Staff meeting",
+"StartAt": "today-7 09:00",
+"EventKind": "Meeting",
+"DidHappen": "Yes",
+"ActualMinutes": 85,
+"EstablishmentID": "est-library",
+"EndAt": "today-7 10:00"
+},
+{
+"Key": "k-ce-eye",
+"CalendarID": "cal-me",
+"Title": "Eye exam",
+"StartAt": "today-6 10:30",
+"EventKind": "Appointment",
+"DidHappen": "Moved",
+"Status": "Canceled",
+"WhoCanceled": "They did",
+"CanceledAt": "now-7d",
+"MovedToEventID": "k-ce-eye2",
+"LifeArea": "Health",
+"EndAt": "today-6 11:15"
+},
+{
+"Key": "k-ce-lunchgart",
+"CalendarID": "cal-me",
+"Title": "Lunch with Gart",
+"StartAt": "today-6 12:15",
+"EventKind": "Social",
+"EstablishmentID": "est-diner",
+"DidHappen": "Yes",
+"ActualMinutes": 100,
+"LifeArea": "Friends",
+"EndAt": "today-6 13:15"
+},
+{
+"Key": "k-ce-game",
+"CalendarID": "cal-family",
+"Title": "Elliott's chess club match",
+"StartAt": "today-5 16:00",
+"EventKind": "Game",
+"EstablishmentID": "est-school",
+"DidHappen": "Yes",
+"EndAt": "today-5 18:00"
+},
+{
+"Key": "k-ce-datenight",
+"CalendarID": "cal-family",
+"Title": "Date night: Alien at the Orpheum",
+"StartAt": "today-5 19:30",
+"EventKind": "Social",
+"EstablishmentID": "est-cinema",
+"DidHappen": "Yes",
+"LifeArea": "Fun",
+"RecoverMinutes": 15,
+"EndAt": "today-5 22:00"
+},
+{
+"Key": "k-ce-furnace",
+"CalendarID": "cal-family",
+"Title": "Furnace tune-up",
+"StartAt": "today-4 08:00",
+"EventKind": "Service visit",
+"ArriveUntilAt": "today-4 12:00",
+"DidHappen": "No-show",
+"WhoCanceled": "They did",
+"LifeArea": "Home",
+"OutcomeNotes": "Nobody came. Called at 1."
+},
+{
+"Key": "k-ce-gym",
+"CalendarID": "cal-me",
+"Title": "Swim laps",
+"StartAt": "today-3 06:30",
+"EventKind": "Other",
+"LifeArea": "Health",
+"DidHappen": "No",
+"IsFlexible": true,
+"EndAt": "today-3 07:15"
+},
+{
+"Key": "k-ce-snowday",
+"CalendarID": "k-cal-school",
+"Title": "No school: snow",
+"StartAt": "today-2",
+"EventKind": "Class",
+"SchoolDayKind": "Delay or closing",
+"IsAllDay": true
+},
+{
+"Key": "k-ce-momheart",
+"CalendarID": "k-cal-agatha",
+"Title": "Heart checkup, Dr. McCoy",
+"StartAt": "today-2 09:20",
+"EventKind": "Appointment",
+"EstablishmentID": "est-medbay",
+"OrganizationID": "org-medbay",
+"ForPersonID": "p-agatha",
+"CoveredByPersonID": "p-rowan",
+"DidHappen": "Yes",
+"OutcomeNotes": "Blood pressure better. Come back in six months.",
+"BringText": "Pill bottles, reading glasses",
+"EndAt": "today-2 10:00"
+},
+{
+"Key": "k-ce-momeye",
+"CalendarID": "k-cal-agatha",
+"Title": "Cataract follow-up",
+"StartAt": "today-2 13:40",
+"EventKind": "Appointment",
+"ForPersonID": "p-agatha",
+"CoveredByPersonID": "p-morgan",
+"DidHappen": "Yes",
+"LocationText": "Vision center, second floor",
+"EndAt": "today-2 14:20"
+},
+{
+"Key": "k-ce-tasktime",
+"CalendarID": "cal-me",
+"Title": "Time for: sort the receipts drawer",
+"StartAt": "today-1 20:00",
+"EventKind": "Work",
+"IsTimeBlock": true,
+"EntityType": "Tasks",
+"EntityKey": "k-t-receipts",
+"DidHappen": "Yes",
+"ActualMinutes": 40,
+"LifeArea": "Home",
+"EndAt": "today-1 21:00"
+},
+{
+"Key": "k-ce-bookclub",
+"CalendarID": "cal-me",
+"Title": "Book club: A Wizard of Earthsea",
+"StartAt": "today-1 18:30",
+"EventKind": "Social",
+"LocationText": "Henry's place",
+"DidHappen": "Yes",
+"LifeArea": "Friends",
+"EndAt": "today-1 20:00"
+},
+{
+"Key": "k-ce-desk1",
+"CalendarID": "k-cal-work",
+"Title": "Desk shift",
+"StartAt": "today+0 09:00",
+"EventKind": "Work",
+"EstablishmentID": "est-library",
+"EntityType": "ShiftPatterns",
+"EntityKey": "k-shift-rowan",
+"EndAt": "today+0 17:30"
+},
+{
+"Key": "k-ce-dentist",
+"CalendarID": "cal-me",
+"Title": "Dentist: cleaning",
+"StartAt": "today+0 17:50",
+"EventKind": "Appointment",
+"EstablishmentID": "est-dentist",
+"TravelMinutes": 12,
+"GetReadyMinutes": 5,
+"LeaveByAt": "today 17:33",
+"TravelTimeFrom": "You typed it",
+"ConfirmationNumber": "LS-2214",
+"CancelByAt": "today-1 17:50",
+"CancelFee": 50,
+"LifeArea": "Health",
+"BringText": "Night guard",
+"EndAt": "today+0 18:35"
+},
+{
+"Key": "k-ce-night1",
+"CalendarID": "k-cal-morgan",
+"Title": "Night shift",
+"StartAt": "today+0 19:00",
+"EventKind": "Work",
+"EntityType": "ShiftPatterns",
+"EntityKey": "k-shift-morgan",
+"EndAt": "today+1 07:00"
+},
+{
+"Key": "k-ce-ptcall",
+"CalendarID": "cal-me",
+"Title": "Call with the school about bus routes",
+"StartAt": "today+1 12:10",
+"EventKind": "Meeting",
+"MeetingURL": "https://meet.example.com/hillvalley-bus",
+"OrganizationID": "org-sunnydale",
+"EndAt": "today+1 12:30"
+},
+{
+"Key": "k-ce-piano",
+"CalendarID": "cal-family",
+"Title": "Piano lesson",
+"StartAt": "today+1 16:15",
+"EventKind": "Class",
+"ForPersonID": "p-newt",
+"EstablishmentID": "k-est-piano",
+"OrganizationID": "k-org-piano",
+"RecurrenceRule": "FREQ=WEEKLY",
+"RepeatUntilDate": "today+5m",
+"SeriesKey": "piano",
+"SkipHolidays": "Skip it",
+"TravelMinutes": 10,
+"TravelMode": "Drive",
+"BringText": "Blue binder",
+"LifeArea": "Learning",
+"EndAt": "today+1 16:45"
+},
+{
+"Key": "k-ce-night2",
+"CalendarID": "k-cal-morgan",
+"Title": "Night shift",
+"StartAt": "today+1 19:00",
+"EventKind": "Work",
+"EndAt": "today+2 07:00"
+},
+{
+"Key": "k-ce-groc",
+"CalendarID": "cal-family",
+"Title": "Errands loop",
+"StartAt": "today+2 10:00",
+"EventKind": "Other",
+"LifeArea": "Errands",
+"IsFlexible": true,
+"EndAt": "today+2 11:45"
+},
+{
+"Key": "k-ce-ilse",
+"CalendarID": "cal-me",
+"Title": "Video call with Ilse",
+"StartAt": "today+2 13:00",
+"EventKind": "Social",
+"MeetingURL": "https://meet.example.com/ilse",
+"LifeArea": "Friends",
+"EndAt": "today+2 13:45"
+},
+{
+"Key": "k-ce-sleep",
+"CalendarID": "cal-family",
+"Title": "Mila sleeps over",
+"StartAt": "today+2 17:00",
+"EventKind": "Social",
+"Notes": "Mila is at her dad's this week. He drops off.",
+"EndAt": "today+2 23:59"
+},
+{
+"Key": "k-ce-mom",
+"CalendarID": "cal-family",
+"Title": "Dinner at Mom's",
+"StartAt": "today+3 17:30",
+"EventKind": "Family",
+"LocationText": "Mom's house",
+"TravelMinutes": 14,
+"TravelTimeFrom": "Your usual route",
+"FromSavedPlaceID": "place-home",
+"LeaveByAt": "today+3 17:16",
+"RecurrenceRule": "FREQ=WEEKLY",
+"SeriesKey": "mom-dinner",
+"EndAt": "today+3 19:30"
+},
+{
+"Key": "k-ce-late",
+"CalendarID": "k-cal-school",
+"Title": "Two-hour delay: staff training",
+"StartAt": "today+4",
+"EventKind": "Class",
+"SchoolDayKind": "Delay or closing",
+"IsAllDay": true
+},
+{
+"Key": "k-ce-hold1",
+"CalendarID": "cal-me",
+"Title": "Hold: lunch with Tina",
+"StartAt": "today+4 12:00",
+"EventKind": "Social",
+"Status": "Tentative",
+"IsHeld": true,
+"TimeOfferID": "k-offer-tina",
+"EndAt": "today+4 13:00"
+},
+{
+"Key": "k-ce-hold2",
+"CalendarID": "cal-me",
+"Title": "Hold: lunch with Tina",
+"StartAt": "today+6 12:30",
+"EventKind": "Social",
+"Status": "Tentative",
+"IsHeld": true,
+"TimeOfferID": "k-offer-tina",
+"EndAt": "today+6 13:30"
+},
+{
+"Key": "k-ce-eye2",
+"CalendarID": "cal-me",
+"Title": "Eye exam (moved)",
+"StartAt": "today+5 10:30",
+"EventKind": "Appointment",
+"LifeArea": "Health",
+"CancelByAt": "today+4 10:30",
+"CancelFee": 35,
+"EndAt": "today+5 11:15"
+},
+{
+"Key": "k-ce-furnace2",
+"CalendarID": "cal-family",
+"Title": "Furnace tune-up, second try",
+"StartAt": "today+5 08:00",
+"EventKind": "Service visit",
+"ArriveUntilAt": "today+5 10:00",
+"LifeArea": "Home",
+"CoveredByPersonID": "p-morgan",
+"Notes": "They waived the visit fee."
+},
+{
+"Key": "k-ce-vet",
+"CalendarID": "cal-family",
+"Title": "K-9: yearly shots",
+"StartAt": "today+6 15:30",
+"EventKind": "Appointment",
+"EstablishmentID": "est-vet",
+"EntityType": "Pets",
+"EntityKey": "pet-k9",
+"BringText": "Leash, stool sample",
+"EndAt": "today+6 16:00"
+},
+{
+"Key": "k-ce-counsel",
+"CalendarID": "cal-me",
+"Title": "Counseling",
+"StartAt": "today+6 17:00",
+"EventKind": "Appointment",
+"IsPrivate": true,
+"CoverTitle": "Appointment",
+"RecoverMinutes": 30,
+"LifeArea": "Health",
+"EndAt": "today+6 17:50"
+},
+{
+"Key": "k-ce-interview",
+"CalendarID": "cal-me",
+"Title": "Phone screen, archivist job",
+"StartAt": "today+7 11:00",
+"EventKind": "Interview",
+"Status": "Tentative",
+"OrganizationID": "org-serling",
+"LifeArea": "Work",
+"IsPrivate": true,
+"EndAt": "today+7 11:30"
+},
+{
+"Key": "k-ce-budget",
+"CalendarID": "cal-family",
+"Title": "Monthly money meeting",
+"StartAt": "today+7 20:15",
+"EventKind": "Family",
+"LifeArea": "Home",
+"EndAt": "today+7 21:00"
+},
+{
+"Key": "k-ce-story",
+"CalendarID": "k-cal-work",
+"Title": "Run Spooky Story Hour",
+"StartAt": "today+9 18:00",
+"EventKind": "Work",
+"EventID": "k-ev-storyhour",
+"EstablishmentID": "est-library",
+"GetReadyMinutes": 20,
+"EndAt": "today+9 20:00"
+},
+{
+"Key": "k-ce-tina2",
+"CalendarID": "cal-me",
+"Title": "Tina's birthday drinks",
+"StartAt": "today+9 20:00",
+"EventKind": "Social",
+"EstablishmentID": "est-bronze",
+"Status": "Tentative",
+"EndAt": "today+9 22:00"
+},
+{
+"Key": "k-ce-field",
+"CalendarID": "k-cal-school",
+"Title": "Field trip: science center",
+"StartAt": "today+8",
+"EventKind": "Class",
+"SchoolDayKind": "School event",
+"IsTimeSet": false,
+"Notes": "Time still to come from the teacher",
+"IsAllDay": true
+},
+{
+"Key": "k-ce-hearing",
+"CalendarID": "cal-me",
+"Title": "Public hearing: Depot Street bridge",
+"StartAt": "today+11 19:00",
+"EventKind": "Other",
+"EventID": "k-ev-hearing",
+"LocationText": "City Hall, council chamber",
+"LifeArea": "Volunteering",
+"EndAt": "today+11 21:00"
+},
+{
+"Key": "k-ce-friends",
+"CalendarID": "cal-me",
+"Title": "Friends of the Stop: board meeting",
+"StartAt": "today+10 18:30",
+"EventKind": "Meeting",
+"OrganizationID": "org-pequod",
+"LifeArea": "Volunteering",
+"BringText": "Treasurer's report",
+"EndAt": "today+10 19:45"
+},
+{
+"Key": "k-ce-car",
+"CalendarID": "cal-me",
+"Title": "Ecto: oil change",
+"StartAt": "today+12 08:00",
+"EventKind": "Service visit",
+"EstablishmentID": "est-garage",
+"EntityType": "Vehicles",
+"EntityKey": "car-ecto",
+"EndAt": "today+12 09:00"
+},
+{
+"Key": "k-ce-planetarium",
+"CalendarID": "cal-family",
+"Title": "Planetarium night with Elliott",
+"StartAt": "today+12 18:00",
+"EventKind": "Family",
+"LifeArea": "Fun",
+"EndAt": "today+12 20:00"
+},
+{
+"Key": "k-ce-party",
+"CalendarID": "cal-family",
+"Title": "Newt's birthday party",
+"StartAt": "today+16 14:00",
+"EventKind": "Birthday",
+"EventID": "k-ev-newt",
+"LifeArea": "Family",
+"EndAt": "today+16 16:30"
+},
+{
+"Key": "k-ce-dayoff",
+"CalendarID": "cal-me",
+"Title": "Day off, nothing planned",
+"StartAt": "today+13",
+"EventKind": "Other",
+"LifeArea": "Rest",
+"IsFlexible": true,
+"IsAllDay": true
+},
+{
+"Key": "k-ce-reunion",
+"CalendarID": "cal-family",
+"Title": "Castle family reunion",
+"StartAt": "today+200 11:00",
+"EventKind": "Family",
+"EventID": "k-ev-reunion",
+"EndAt": "today+200 18:00"
+},
+{
+"Key": "k-ce-swimclass",
+"CalendarID": "cal-family",
+"Title": "Swim class",
+"StartAt": "today-30 09:00",
+"EndAt": "today-30 09:45",
+"RecurrenceRule": "FREQ=WEEKLY;COUNT=8",
+"SeriesKey": "swim",
+"ForPersonID": "p-newt",
+"EventKind": "Class",
+"LifeArea": "Learning"
+},
+{
+"Key": "k-ce-recital",
+"CalendarID": "cal-family",
+"Title": "Newt's piano recital",
+"StartAt": "today+11 18:30",
+"EventKind": "Show",
+"ForPersonID": "p-newt",
+"EstablishmentID": "k-est-piano",
+"LifeArea": "Family",
+"CoveredByPersonID": "p-agatha",
+"Notes": "Same evening as the bridge hearing. Mom can take her if I speak early.",
+"EndAt": "today+11 19:30"
+}
+],
+"CalendarEventChanges": [
+{
+"Key": "k-chg-1",
+"CalendarEventID": "k-ce-piano",
+"OriginalStartAt": "today+8 16:15",
+"ChangeType": "Moved",
+"NewStartAt": "today+9 15:00",
+"NewEndAt": "today+9 15:30",
+"Reason": "Recital setup in the studio"
+},
+{
+"Key": "k-chg-2",
+"CalendarEventID": "k-ce-piano",
+"OriginalStartAt": "today+15 16:15",
+"ChangeType": "Changed",
+"CoveredByPersonID": "p-sam",
+"Reason": "Sam drives; we have the board meeting"
+},
+{
+"Key": "k-chg-3",
+"CalendarEventID": "k-ce-mom",
+"OriginalStartAt": "today+10 17:30",
+"ChangeType": "Canceled",
+"WhoCanceled": "They did",
+"Reason": "Mom has her card party"
+},
+{
+"Key": "k-chg-4",
+"CalendarEventID": "k-ce-mom",
+"OriginalStartAt": "today+3 17:30",
+"ChangeType": "Changed",
+"NewStartAt": "today+3 17:00",
+"NewEndAt": "today+3 19:00",
+"Notes": "Bring the casserole dish back"
+},
+{
+"Key": "k-chg-5",
+"CalendarEventID": "k-ce-swimclass",
+"OriginalStartAt": "today-9 09:00",
+"ChangeType": "You missed it",
+"Reason": "Fever",
+"Notes": "Make-up class offered on a weekday"
+},
+{
+"Key": "k-chg-6",
+"CalendarEventID": "k-ce-swimclass",
+"OriginalStartAt": "today-2 09:00",
+"ChangeType": "Went as planned",
+"ActualMinutes": 60,
+"Notes": "Floated on her back without help"
+}
+],
+"CalendarEventRepeats": [
+{
+"Key": "k-rep-p1",
+"CalendarEventID": "k-ce-piano",
+"StartAt": "today+8 16:15",
+"EndAt": "today+8 16:45"
+},
+{
+"Key": "k-rep-p2",
+"CalendarEventID": "k-ce-piano",
+"StartAt": "today+15 16:15",
+"EndAt": "today+15 16:45"
+},
+{
+"Key": "k-rep-p3",
+"CalendarEventID": "k-ce-piano",
+"StartAt": "today+22 16:15",
+"EndAt": "today+22 16:45"
+},
+{
+"Key": "k-rep-p4",
+"CalendarEventID": "k-ce-piano",
+"StartAt": "today+29 16:15",
+"EndAt": "today+29 16:45"
+},
+{
+"Key": "k-rep-m1",
+"CalendarEventID": "k-ce-mom",
+"StartAt": "today+10 17:30",
+"EndAt": "today+10 19:30"
+},
+{
+"Key": "k-rep-m2",
+"CalendarEventID": "k-ce-mom",
+"StartAt": "today+17 17:30",
+"EndAt": "today+17 19:30"
+},
+{
+"Key": "k-rep-m3",
+"CalendarEventID": "k-ce-mom",
+"StartAt": "today+24 17:30",
+"EndAt": "today+24 19:30"
+}
+],
+"EventAttendees": [
+{
+"Key": "k-at-1",
+"CalendarEventID": "k-ce-lunchgart",
+"PersonID": "p-gart",
+"Response": "Accepted"
+},
+{
+"Key": "k-at-2",
+"CalendarEventID": "k-ce-ilse",
+"PersonID": "k-p-ilse",
+"Response": "Accepted"
+},
+{
+"Key": "k-at-3",
+"CalendarEventID": "k-ce-momheart",
+"PersonID": "p-mccoy",
+"Role": "Host",
+"IsOrganizer": true
+},
+{
+"Key": "k-at-4",
+"CalendarEventID": "k-ce-momheart",
+"PersonID": "p-agatha",
+"Response": "Accepted"
+},
+{
+"Key": "k-at-5",
+"CalendarEventID": "k-ce-ptcall",
+"NameText": "Ms. Finch, transportation",
+"OrganizationID": "org-sunnydale",
+"Response": "Accepted",
+"IsOrganizer": true
+},
+{
+"Key": "k-at-6",
+"CalendarEventID": "k-ce-bookclub",
+"PersonID": "p-bemis",
+"Role": "Host",
+"Response": "Accepted",
+"Notes": "Has a new lamp and is very proud of it"
+},
+{
+"Key": "k-at-7",
+"CalendarEventID": "k-ce-bookclub",
+"PersonID": "p-tina",
+"Response": "Declined"
+},
+{
+"Key": "k-at-8",
+"CalendarEventID": "k-ce-furnace2",
+"OrganizationID": "org-acme",
+"Role": "Other",
+"Notes": "Different crew this time"
+}
+],
+"Occasions": [
+{
+"Key": "k-occ-wed",
+"Name": "Our anniversary",
+"OccasionType": "Anniversary",
+"OccasionDate": "2010-10-30",
+"PersonID": "p-rowan",
+"OtherPersonID": "p-morgan",
+"CardPlan": "Gift",
+"BudgetAmount": 120,
+"RemindDaysBefore": 21,
+"TraditionText": "Dinner at the Orpheum lobby bar, then whatever is playing"
+},
+{
+"Key": "k-occ-dad",
+"Name": "Remembering Dad",
+"OccasionType": "Memorial",
+"OccasionDate": "2024-05-31",
+"PersonID": "p-william",
+"IsQuiet": true,
+"CardPlan": "Visit",
+"TraditionText": "Bring Mom his terrible harmonica record"
+},
+{
+"Key": "k-occ-ripley",
+"Name": "Ripley and Jonesy adoption day",
+"OccasionType": "Adoption day",
+"OccasionDate": "2018-07-15",
+"PersonID": "p-ripley",
+"PetID": "pet-jonesy",
+"CardPlan": "Card"
+},
+{
+"Key": "k-occ-sam",
+"Name": "Sam and Rosie's anniversary",
+"OccasionType": "Anniversary",
+"OccasionDate": "2000-09-22",
+"PersonID": "p-sam",
+"IsYearKnown": false,
+"CardPlan": "Card",
+"Notes": "He told us the day, not the year"
+},
+{
+"Key": "k-occ-mothers",
+"Name": "Mother's Day",
+"OccasionType": "Holiday",
+"OccasionDate": "today+5m",
+"PersonID": "p-agatha",
+"MovesRule": "FREQ=YEARLY;BYMONTH=5;BYDAY=2SU",
+"IsYearKnown": false,
+"CardPlan": "Visit",
+"BudgetAmount": 40
+},
+{
+"Key": "k-occ-newt",
+"Name": "Newt's birthday party day",
+"OccasionType": "Birthday",
+"OccasionDate": "today+16",
+"PersonID": "p-newt",
+"CardPlan": "Party",
+"IsYearly": false
+}
+],
+"Countdowns": [
+{
+"Key": "k-cd-party",
+"Name": "Newt's party",
+"TargetDate": "today+16",
+"EntityType": "Events",
+"EntityKey": "k-ev-newt",
+"DateField": "StartTime",
+"CountAs": "Sleeps",
+"Color": "#a16207"
+},
+{
+"Key": "k-cd-paidoff",
+"Name": "Since the last car payment scare",
+"TargetDate": "today-11m",
+"Direction": "Since",
+"CountAs": "Months",
+"ShowOnHome": false
+},
+{
+"Key": "k-cd-stream",
+"Name": "Vera's live stream",
+"TargetDate": "today+1",
+"TargetAt": "today+1 21:00",
+"EntityType": "Posts",
+"EntityKey": "k-post-stream"
+},
+{
+"Key": "k-cd-reunion",
+"Name": "Family reunion",
+"TargetDate": "today+200",
+"CountAs": "Weeks"
+}
+],
+"ShiftPatterns": [
+{
+"Key": "k-shift-morgan",
+"Name": "Nights, 4 on 3 off",
+"PersonID": "p-morgan",
+"CalendarID": "k-cal-morgan",
+"CycleDays": 7,
+"StartDate": "today-28",
+"TimeZone": "America/New_York",
+"WrittenThroughDate": "today+56"
+},
+{
+"Key": "k-shift-rowan",
+"Name": "Library desk, two weeks",
+"PersonOrganizationID": "job-library",
+"CalendarID": "k-cal-work",
+"CycleDays": 14,
+"StartDate": "today-4m",
+"EndDate": "today+12",
+"SkipHolidays": true,
+"Notes": "New schedule starts after the holidays"
+},
+{
+"Key": "k-shift-mila",
+"Name": "Mila: dad's week, mom's week",
+"PatternType": "Custody",
+"PersonID": "k-p-mila",
+"CycleDays": 14,
+"StartDate": "today-5",
+"Notes": "So we know whom to call about sleepovers"
+}
+],
+"ShiftPatternDays": [
+{
+"Key": "k-spd-m1",
+"ShiftPatternID": "k-shift-morgan",
+"DayNumber": 1,
+"Label": "Night",
+"StartTime": "19:00",
+"EndTime": "07:00",
+"UnpaidBreakMinutes": 30
+},
+{
+"Key": "k-spd-m2",
+"ShiftPatternID": "k-shift-morgan",
+"DayNumber": 2,
+"Label": "Night",
+"StartTime": "19:00",
+"EndTime": "07:00",
+"UnpaidBreakMinutes": 30
+},
+{
+"Key": "k-spd-m3",
+"ShiftPatternID": "k-shift-morgan",
+"DayNumber": 3,
+"Label": "Night",
+"StartTime": "19:00",
+"EndTime": "07:00",
+"UnpaidBreakMinutes": 30
+},
+{
+"Key": "k-spd-m4",
+"ShiftPatternID": "k-shift-morgan",
+"DayNumber": 4,
+"Label": "Night",
+"StartTime": "19:00",
+"EndTime": "07:00",
+"UnpaidBreakMinutes": 30
+},
+{
+"Key": "k-spd-m5",
+"ShiftPatternID": "k-shift-morgan",
+"DayNumber": 5,
+"Label": "Off",
+"IsOff": true
+},
+{
+"Key": "k-spd-m6",
+"ShiftPatternID": "k-shift-morgan",
+"DayNumber": 6,
+"Label": "Off",
+"IsOff": true
+},
+{
+"Key": "k-spd-m7",
+"ShiftPatternID": "k-shift-morgan",
+"DayNumber": 7,
+"Label": "Off",
+"IsOff": true
+},
+{
+"Key": "k-spd-r1",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 1,
+"Label": "Desk",
+"StartTime": "09:00",
+"EndTime": "17:30",
+"UnpaidBreakMinutes": 60,
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r2",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 2,
+"Label": "Desk",
+"StartTime": "09:00",
+"EndTime": "17:30",
+"UnpaidBreakMinutes": 60,
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r3",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 3,
+"Label": "Desk",
+"StartTime": "09:00",
+"EndTime": "17:30",
+"UnpaidBreakMinutes": 60,
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r4",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 4,
+"Label": "Desk",
+"StartTime": "09:00",
+"EndTime": "17:30",
+"UnpaidBreakMinutes": 60,
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r8",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 8,
+"Label": "Desk",
+"StartTime": "09:00",
+"EndTime": "17:30",
+"UnpaidBreakMinutes": 60,
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r9",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 9,
+"Label": "Desk",
+"StartTime": "09:00",
+"EndTime": "17:30",
+"UnpaidBreakMinutes": 60,
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r10",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 10,
+"Label": "Desk",
+"StartTime": "09:00",
+"EndTime": "17:30",
+"UnpaidBreakMinutes": 60,
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r11a",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 11,
+"Label": "Desk, morning",
+"StartTime": "09:00",
+"EndTime": "13:00",
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-spd-r11b",
+"ShiftPatternID": "k-shift-rowan",
+"DayNumber": 11,
+"Label": "Homebound delivery",
+"ShiftNumber": 2,
+"StartTime": "14:00",
+"EndTime": "18:00",
+"RoleText": "Driver",
+"PlaceText": "Mentor route"
+},
+{
+"Key": "k-spd-k1",
+"ShiftPatternID": "k-shift-mila",
+"DayNumber": 1,
+"Label": "With Dad",
+"IsAllDay": true,
+"WithPersonID": "k-p-tomas",
+"PlaceText": "Handed over at the school door, 3:15"
+},
+{
+"Key": "k-spd-k8",
+"ShiftPatternID": "k-shift-mila",
+"DayNumber": 8,
+"Label": "With Mom",
+"IsAllDay": true,
+"WithPersonID": "k-p-ines"
+}
+],
+"AvailabilityRules": [
+{
+"Key": "k-av-1",
+"DayOfWeek": "Weekdays",
+"StartTime": "18:00",
+"EndTime": "21:00",
+"LifeArea": "Friends"
+},
+{
+"Key": "k-av-2",
+"DayOfWeek": "Saturday",
+"StartTime": "10:00",
+"EndTime": "20:00"
+},
+{
+"Key": "k-av-3",
+"DayOfWeek": "Weekdays",
+"StartTime": "12:00",
+"EndTime": "13:00",
+"RuleType": "Calls only"
+},
+{
+"Key": "k-av-4",
+"DayOfWeek": "Every day",
+"StartTime": "22:30",
+"EndTime": "06:30",
+"RuleType": "Never"
+},
+{
+"Key": "k-av-5",
+"DayOfWeek": "Weekends",
+"StartTime": "09:00",
+"EndTime": "20:30",
+"PersonID": "k-p-ilse",
+"TimeZone": "America/Los_Angeles",
+"RuleType": "Calls only",
+"UntilDate": "today+2m"
+}
+],
+"TimeOffers": [
+{
+"Key": "k-offer-tina",
+"Name": "Lunch with Tina",
+"PersonID": "p-tina",
+"UntilDate": "today+7",
+"SlotsText": "Any of these work? Noon or 12:30, near the library.",
+"SentAt": "now-2d",
+"AnswerByDate": "today+1",
+"Status": "Sent"
+},
+{
+"Key": "k-offer-ilse",
+"Name": "Call with Ilse",
+"PersonID": "k-p-ilse",
+"DurationMinutes": 45,
+"FromDate": "today-6",
+"TheirTimeZone": "America/Los_Angeles",
+"SlotsText": "10:00 AM or 5:00 PM your time",
+"SentAt": "now-6d",
+"Status": "Picked",
+"CalendarEventID": "k-ce-ilse"
+},
+{
+"Key": "k-offer-gart",
+"Name": "Coffee with Gart",
+"PersonID": "p-gart",
+"FromDate": "today-50",
+"Status": "None worked",
+"AnswerByDate": "today-40"
+}
+],
+"Recipes": [
+{
+"Key": "k-rec-cake",
+"Name": "Three-eyed monster cupcakes",
+"MealType": "Dessert",
+"Servings": 24,
+"PrepMinutes": 35,
+"CookMinutes": 20,
+"Effort": "Some work"
+},
+{
+"Key": "k-rec-chili",
+"Name": "Ghost pepper-free chili",
+"MealType": "Dinner",
+"Servings": 8,
+"PrepMinutes": 20,
+"CookMinutes": 75
+}
+],
+"PeopleGroups": [
+{
+"Key": "k-grp-castle",
+"Name": "Castle household",
+"GroupType": "Household",
+"MailingName": "The Castle Family",
+"AddressID": "addr-maple"
+},
+{
+"Key": "k-grp-gardner",
+"Name": "Gardner household",
+"GroupType": "Household",
+"MailingName": "The Gardners",
+"AddressID": "k-addr-sam"
+},
+{
+"Key": "k-grp-club",
+"Name": "Page Turners",
+"GroupType": "Book club",
+"OrganizationID": "org-serling",
+"MyStatus": "Member",
+"MyRole": "Host in the spring",
+"JoinedDate": "today-14m",
+"ReachOutEveryDays": 30,
+"MeetingRule": "FREQ=MONTHLY",
+"WhatToBring": "The book and a snack",
+"DuesAmount": 10,
+"DuesFrequency": "Yearly",
+"DuesDueDate": "today+8",
+"ContactPersonID": "p-bemis",
+"ChatText": "Group text"
+},
+{
+"Key": "k-grp-cabin",
+"Name": "Cabin weekend",
+"GroupType": "Splitting costs",
+"SplitMethod": "Evenly",
+"SettleEvery": "When done",
+"SettleByDate": "today+4",
+"Notes": "Tina paid the deposit; Ash still owes gas"
+},
+{
+"Key": "k-grp-couple",
+"Name": "Rowan and Morgan",
+"GroupType": "Couple",
+"MailingName": "Rowan and Morgan Castle"
+}
+],
+"PeopleGroupMembers": [
+{
+"Key": "k-pgm-h0",
+"PeopleGroupID": "k-grp-castle",
+"PersonID": "p-rowan",
+"Role": "Member",
+"SortOrder": 0
+},
+{
+"Key": "k-pgm-h1",
+"PeopleGroupID": "k-grp-castle",
+"PersonID": "p-morgan",
+"Role": "Member",
+"SortOrder": 1
+},
+{
+"Key": "k-pgm-h2",
+"PeopleGroupID": "k-grp-castle",
+"PersonID": "p-elliott",
+"Role": "Member",
+"SortOrder": 2
+},
+{
+"Key": "k-pgm-h3",
+"PeopleGroupID": "k-grp-castle",
+"PersonID": "p-newt",
+"Role": "Member",
+"SortOrder": 3
+},
+{
+"Key": "k-pgm-g1",
+"PeopleGroupID": "k-grp-gardner",
+"PersonID": "p-sam",
+"Role": "Member"
+},
+{
+"Key": "k-pgm-b1",
+"PeopleGroupID": "k-grp-club",
+"PersonID": "p-bemis",
+"Role": "Organizer",
+"JoinedDate": "2019"
+},
+{
+"Key": "k-pgm-b2",
+"PeopleGroupID": "k-grp-club",
+"PersonID": "p-rowan",
+"Role": "Member",
+"JoinedDate": "today-14m"
+},
+{
+"Key": "k-pgm-b3",
+"PeopleGroupID": "k-grp-club",
+"PersonID": "p-tina",
+"Role": "Member",
+"JoinedDate": "today-14m",
+"LeftDate": "today-8m"
+},
+{
+"Key": "k-pgm-b4",
+"PeopleGroupID": "k-grp-club",
+"PersonID": "p-tina",
+"Role": "Member",
+"JoinedDate": "today-1m"
+},
+{
+"Key": "k-pgm-b5",
+"PeopleGroupID": "k-grp-club",
+"PersonID": "p-ripley",
+"Role": "Member",
+"RoleText": "Snacks"
+},
+{
+"Key": "k-pgm-c1",
+"PeopleGroupID": "k-grp-cabin",
+"PersonID": "p-rowan",
+"Role": "Member",
+"SharePercent": 33.34,
+"PreferredPayment": "Bank transfer"
+},
+{
+"Key": "k-pgm-c2",
+"PeopleGroupID": "k-grp-cabin",
+"PersonID": "p-tina",
+"Role": "Member",
+"SharePercent": 33.33
+},
+{
+"Key": "k-pgm-c3",
+"PeopleGroupID": "k-grp-cabin",
+"PersonID": "p-ash",
+"Role": "Member",
+"SharePercent": 33.33,
+"PreferredPayment": "Cash"
+}
+],
+"Projects": [
+{
+"Key": "k-proj-party",
+"Name": "Plan Newt's party",
+"ProjectKind": "Event",
+"Status": "In progress",
+"DueDate": "today+16",
+"StartDate": "today-6",
+"Budget": 250,
+"LifeArea": "Family",
+"PlanDirection": "Backward",
+"EventID": "k-ev-newt",
+"ViewType": "List",
+"NextStepText": "Send the last two invitations"
+},
+{
+"Key": "k-proj-scan",
+"Name": "Go paperless",
+"Status": "In progress",
+"StartDate": "today-2m",
+"DueDate": "today+3m",
+"LifeArea": "Home",
+"GoalID": "k-goal-paper",
+"ViewType": "Board",
+"HomeID": "home-maple",
+"RoomID": "room-office"
+},
+{
+"Key": "k-proj-scope",
+"Name": "Pick a first telescope",
+"Status": "In progress",
+"StartDate": "today-20",
+"LifeArea": "Fun",
+"Budget": 200,
+"ViewType": "List"
+},
+{
+"Key": "k-proj-agatha",
+"Name": "Help Mom sort the house",
+"Status": "On hold",
+"PauseReason": "Waiting until her eyes heal",
+"LifeArea": "Family",
+"HomeID": "home-agatha",
+"ProjectKind": "Home",
+"SomedayReviewDate": "today+30"
+},
+{
+"Key": "k-proj-porch",
+"Name": "Screen in the back porch",
+"IsSomeday": true,
+"SomedayReviewDate": "today+6m",
+"ProjectKind": "Home",
+"HomeID": "home-maple",
+"Budget": 3500
+},
+{
+"Key": "k-proj-friends",
+"Name": "Year-end books for the Friends",
+"Status": "In progress",
+"DueDate": "today+10",
+"OrganizationID": "org-pequod",
+"ProjectKind": "Work",
+"LifeArea": "Volunteering"
+}
+],
+"Gatherings": [
+{
+"Key": "k-gath-newt",
+"EventID": "k-ev-newt",
+"GatheringType": "Birthday",
+"CalendarEventID": "k-ce-party",
+"ForPersonID": "p-newt",
+"OccasionID": "k-occ-newt",
+"HomeID": "home-maple",
+"Theme": "Friendly monsters under the bed",
+"GuestTarget": 14,
+"BudgetAmount": 250,
+"RSVPByDate": "today+6",
+"InviteText": "Come as your favorite monster. No scary ones, Newt says.",
+"ServeAt": "today+16 15:15",
+"ProjectID": "k-proj-party",
+"RainPlanText": "It is all indoors anyway; basement if it gets loud"
+},
+{
+"Key": "k-gath-dinner",
+"EventID": "k-ev-dinner",
+"GatheringType": "Potluck",
+"HomeID": "home-maple",
+"GuestTarget": 8,
+"WentWellText": "Labels on every dish",
+"NextTimeText": "More chairs, fewer desserts",
+"CleanUpText": "Tina washed, Henry dried"
+},
+{
+"Key": "k-gath-reunion",
+"EventID": "k-ev-reunion",
+"GatheringType": "Reunion",
+"GuestTarget": 40,
+"BudgetAmount": 600,
+"RSVPByDate": "today+4m",
+"RainPlanText": "Picnic shelter 2"
+},
+{
+"Key": "k-gath-remember",
+"EventID": "k-ev-remember",
+"GatheringType": "Memorial",
+"ForPersonID": "p-william",
+"OccasionID": "k-occ-dad",
+"AddressID": "addr-agatha",
+"WentWellText": "Everyone told one story"
+}
+],
+"EventTables": [
+{
+"Key": "k-tbl-1",
+"EventID": "k-ev-newt",
+"Name": "Kids table",
+"SeatCount": 10,
+"Shape": "Long",
+"PositionX": 4,
+"PositionY": 6
+},
+{
+"Key": "k-tbl-2",
+"EventID": "k-ev-newt",
+"Name": "Grown-ups by the window",
+"SeatCount": 6,
+"Shape": "Round",
+"PositionX": 18,
+"PositionY": 5
+},
+{
+"Key": "k-tbl-3",
+"EventID": "k-ev-reunion",
+"Name": "Shelter, table 1",
+"SeatCount": 10,
+"Shape": "Long"
+}
+],
+"GatheringGuests": [
+{
+"Key": "k-gg-1",
+"EventID": "k-ev-newt",
+"PersonID": "k-p-mila",
+"RSVP": "Yes",
+"AdultCount": 0,
+"ChildCount": 1,
+"InvitedAt": "now-6d",
+"InvitedBy": "Text",
+"RepliedAt": "now-5d",
+"ReplySource": "They told you",
+"EventTableID": "k-tbl-1",
+"SeatNumber": 2,
+"Notes": "Dad's week, so Tomas brings her"
+},
+{
+"Key": "k-gg-2",
+"EventID": "k-ev-newt",
+"PeopleGroupID": "k-grp-gardner",
+"RSVP": "Yes",
+"AdultCount": 2,
+"ChildCount": 3,
+"InvitedAt": "now-6d",
+"InvitedBy": "In person",
+"EventTableID": "k-tbl-1",
+"Bringing": "Balloons",
+"DietNotes": "One child: no peanuts"
+},
+{
+"Key": "k-gg-3",
+"EventID": "k-ev-newt",
+"PersonID": "p-agatha",
+"RSVP": "Yes",
+"GuestRole": "Helper",
+"EventTableID": "k-tbl-2",
+"AccessNeeds": "A chair with arms, away from the stairs"
+},
+{
+"Key": "k-gg-4",
+"EventID": "k-ev-newt",
+"GuestName": "Zelda from piano",
+"RSVP": "Invited",
+"AdultCount": 1,
+"ChildCount": 1,
+"InvitedAt": "now-3d",
+"InvitedBy": "Email"
+},
+{
+"Key": "k-gg-5",
+"EventID": "k-ev-newt",
+"PersonID": "k-p-marsha",
+"RSVP": "Maybe",
+"GuestRole": "Helper"
+},
+{
+"Key": "k-gg-5b",
+"EventID": "k-ev-newt",
+"GuestName": "Marsha's roommate",
+"InvitedWithGuestID": "k-gg-5",
+"RSVP": "Not invited yet"
+},
+{
+"Key": "k-gg-6",
+"EventID": "k-ev-dinner",
+"PersonID": "p-bemis",
+"RSVP": "Yes",
+"DidAttend": true,
+"Bringing": "Rolls",
+"ThankedAt": "now-32d"
+},
+{
+"Key": "k-gg-7",
+"EventID": "k-ev-dinner",
+"PersonID": "p-ash",
+"RSVP": "Yes",
+"DidAttend": false,
+"Notes": "Truck trouble, sent word at 5"
+},
+{
+"Key": "k-gg-8",
+"EventID": "k-ev-dinner",
+"PersonID": "p-tina",
+"RSVP": "No"
+},
+{
+"Key": "k-gg-9",
+"EventID": "k-ev-reunion",
+"PersonID": "p-agatha",
+"RSVP": "Not invited yet"
+}
+],
+"EventMenuItems": [
+{
+"Key": "k-menu-1",
+"EventID": "k-ev-newt",
+"Name": "Monster cupcakes",
+"Course": "Dessert",
+"RecipeID": "k-rec-cake",
+"Servings": 24,
+"MadeByPersonID": "p-morgan",
+"ContainsText": "Wheat, egg, milk",
+"StartCookingAt": "today+16 11:00",
+"ServeAt": "today+16 15:15",
+"EstimatedCost": 18,
+"Status": "Planned"
+},
+{
+"Key": "k-menu-2",
+"EventID": "k-ev-newt",
+"Name": "Eyeball grapes",
+"Course": "Kids",
+"Servings": 20,
+"MadeByPersonID": "p-elliott",
+"EstimatedCost": 9,
+"Status": "Idea",
+"SortOrder": 2
+},
+{
+"Key": "k-menu-3",
+"EventID": "k-ev-newt",
+"Name": "Peanut butter pinwheels",
+"Course": "Kids",
+"ContainsText": "Peanut, wheat",
+"Status": "Dropped"
+},
+{
+"Key": "k-menu-4",
+"EventID": "k-ev-dinner",
+"Name": "Chili",
+"Course": "Main",
+"RecipeID": "k-rec-chili",
+"Servings": 8,
+"MadeByPersonID": "p-rowan",
+"Status": "Made"
+},
+{
+"Key": "k-menu-5",
+"EventID": "k-ev-dinner",
+"Name": "Rolls",
+"Course": "Side",
+"BroughtByGuestID": "k-gg-6",
+"Status": "Made"
+}
+],
+"EventRunItems": [
+{
+"Key": "k-run-1",
+"EventID": "k-ev-newt",
+"Name": "Hang the paper bats",
+"StartsAt": "today+16 12:30",
+"OffsetMinutes": -90,
+"PersonID": "p-elliott",
+"SortOrder": 1
+},
+{
+"Key": "k-run-2",
+"EventID": "k-ev-newt",
+"Name": "Doors open, costume parade",
+"StartsAt": "today+16 14:00",
+"OffsetMinutes": 0,
+"PlaceText": "Living room",
+"SortOrder": 2
+},
+{
+"Key": "k-run-3",
+"EventID": "k-ev-newt",
+"Name": "Musical tombstones",
+"StartsAt": "today+16 14:30",
+"EndsAt": "today+16 15:00",
+"OffsetMinutes": 30,
+"PersonID": "p-morgan",
+"SortOrder": 3
+},
+{
+"Key": "k-run-4",
+"EventID": "k-ev-newt",
+"Name": "Cake and song",
+"StartsAt": "today+16 15:15",
+"OffsetMinutes": 75,
+"PersonID": "p-rowan",
+"SortOrder": 4
+}
+],
+"LifeEvents": [
+{
+"Key": "k-le-house",
+"PersonID": "p-rowan",
+"EventType": "Residence",
+"EventDate": "2019-06-15",
+"Name": "Moved to Maple Street",
+"IsMilestone": true,
+"EntityType": "Homes",
+"EntityKey": "home-maple",
+"StoryText": "The key stuck. Newt slept in a box marked KITCHEN."
+},
+{
+"Key": "k-le-lib",
+"PersonID": "p-rowan",
+"EventType": "Occupation",
+"EventDate": "2021-03-01",
+"Name": "First day at the library",
+"IsMilestone": true,
+"EntityType": "PersonOrganizations",
+"EntityKey": "job-library",
+"EstablishmentID": "est-library"
+},
+{
+"Key": "k-le-newtooth",
+"PersonID": "p-newt",
+"EventType": "Milestone",
+"EventDate": "today-2m",
+"Name": "Newt's first lost tooth of second grade",
+"IsMilestone": true,
+"PlaceName": "The Busy Bee Cafe",
+"EstablishmentID": "est-diner"
+},
+{
+"Key": "k-le-trip",
+"PersonID": "p-rowan",
+"EventType": "Travel",
+"EventDate": "2015-07",
+"Name": "Colorado, the long hallway",
+"IsMilestone": true,
+"EndDate": "2015-07",
+"IsApproximate": true,
+"PlaceName": "The Overlook Hotel",
+"EstablishmentID": "est-overlook"
+}
+],
+"Goals": [
+{
+"Key": "k-goal-books",
+"Name": "Read 24 books this year",
+"Status": "In progress",
+"StartDate": "today-10m",
+"TargetDate": "today+2m",
+"MeasureType": "Books",
+"TargetValue": 24,
+"CurrentValue": 17,
+"CountTable": "PersonWorks",
+"CountMethod": "Count",
+"CountFilters": "{\"Status\":\"Completed\"}",
+"Unit": "books",
+"LifeArea": "Learning",
+"CheckInEvery": "Monthly",
+"NextCheckInDate": "today+3"
+},
+{
+"Key": "k-goal-walk",
+"Name": "Walk a 5K without stopping",
+"Status": "In progress",
+"StartDate": "today-3m",
+"TargetDate": "today+4m",
+"MeasureType": "Miles",
+"Unit": "miles",
+"StartValue": 0.5,
+"TargetValue": 3.1,
+"CurrentValue": 2.2,
+"LifeArea": "Health",
+"CheckInEvery": "Weekly",
+"NextCheckInDate": "today-1"
+},
+{
+"Key": "k-goal-paper",
+"Name": "Get every paper in the house scanned",
+"Status": "In progress",
+"LifeArea": "Home",
+"Why": "So nobody has to look for the birth certificates again"
+},
+{
+"Key": "k-goal-paper1",
+"Name": "Scan the kitchen drawer",
+"Status": "Completed",
+"ParentGoalID": "k-goal-paper",
+"CompletedAt": "now-20d",
+"LessonsLearned": "Twenty minutes is enough"
+},
+{
+"Key": "k-goal-harmonica",
+"Name": "Learn one song on Dad's harmonica",
+"Status": "On hold",
+"LifeArea": "Fun"
+}
+],
+"GoalCheckIns": [
+{
+"Key": "k-gci-1",
+"GoalID": "k-goal-walk",
+"CheckInDate": "today-22",
+"Value": 1.4,
+"Feeling": "On track",
+"Note": "Cold helped"
+},
+{
+"Key": "k-gci-2",
+"GoalID": "k-goal-walk",
+"CheckInDate": "today-15",
+"Value": 1.9,
+"Feeling": "Ahead"
+},
+{
+"Key": "k-gci-3",
+"GoalID": "k-goal-walk",
+"CheckInDate": "today-8",
+"Value": 2.2,
+"Feeling": "Slipping",
+"Note": "Skipped two days for snow"
+},
+{
+"Key": "k-gci-4",
+"GoalID": "k-goal-books",
+"CheckInDate": "today-1m",
+"Value": 15,
+"Feeling": "On track"
+},
+{
+"Key": "k-gci-5",
+"GoalID": "k-goal-harmonica",
+"CheckInDate": "today-2m",
+"Feeling": "Not sure",
+"Note": "Jonesy leaves the room"
+}
+],
+"ProjectSections": [
+{
+"Key": "k-sec-1",
+"ProjectID": "k-proj-scan",
+"Name": "To sort",
+"SortOrder": 1,
+"TasksHereAre": "Not started"
+},
+{
+"Key": "k-sec-2",
+"ProjectID": "k-proj-scan",
+"Name": "Scanning",
+"SortOrder": 2,
+"TasksHereAre": "In progress",
+"Color": "#2563eb"
+},
+{
+"Key": "k-sec-3",
+"ProjectID": "k-proj-scan",
+"Name": "Waiting on someone",
+"SortOrder": 3,
+"TasksHereAre": "On hold"
+},
+{
+"Key": "k-sec-4",
+"ProjectID": "k-proj-scan",
+"Name": "Shredded or filed",
+"SortOrder": 4,
+"TasksHereAre": "Completed",
+"Color": "#15803d"
+},
+{
+"Key": "k-sec-5",
+"ProjectID": "k-proj-party",
+"Name": "Before",
+"SortOrder": 1,
+"TasksHereAre": "Not started"
+},
+{
+"Key": "k-sec-6",
+"ProjectID": "k-proj-party",
+"Name": "The day",
+"SortOrder": 2,
+"TasksHereAre": "Not started"
+}
+],
+"TaskTemplates": [
+{
+"Key": "k-tt-trip",
+"Name": "Before we travel",
+"TemplateKind": "Routine",
+"DateMeans": "Finish date",
+"Description": "From lights to litter box"
+},
+{
+"Key": "k-tt-garage",
+"Name": "Clean out the garage",
+"TemplateKind": "Project",
+"MatchWords": "garage, clean out, declutter",
+"IsBuiltIn": true
+},
+{
+"Key": "k-tt-spring",
+"Name": "Winter to spring house check",
+"TemplateKind": "Checklist",
+"IsYearly": true
+}
+],
+"TaskTemplateItems": [
+{
+"Key": "k-tti-1",
+"TaskTemplateID": "k-tt-trip",
+"Name": "Ask Sam to water plants",
+"DueOffsetDays": -10,
+"EstimateMinutes": 5,
+"SortOrder": 1
+},
+{
+"Key": "k-tti-2",
+"TaskTemplateID": "k-tt-trip",
+"Name": "Hold the mail",
+"DueOffsetDays": -4,
+"EstimateMinutes": 5,
+"SortOrder": 2,
+"LinkURL": "https://www.usps.com/manage/hold-mail.htm"
+},
+{
+"Key": "k-tti-3",
+"TaskTemplateID": "k-tt-trip",
+"Name": "Clean litter box and leave extra",
+"DueOffsetDays": 0,
+"AppliesWhen": "{\"hasPets\": true}",
+"SortOrder": 3
+},
+{
+"Key": "k-tti-4",
+"TaskTemplateID": "k-tt-garage",
+"Name": "Pick one shelf and set a 15-minute timer",
+"EnergyLevel": "Low",
+"EstimateMinutes": 15,
+"SortOrder": 1
+},
+{
+"Key": "k-tti-5",
+"TaskTemplateID": "k-tt-garage",
+"Name": "Make keep, give and toss piles",
+"BlockedByItemID": "k-tti-4",
+"EstimateMinutes": 60,
+"SortOrder": 2
+},
+{
+"Key": "k-tti-6",
+"TaskTemplateID": "k-tt-garage",
+"Name": "Drop off the give pile",
+"BlockedByItemID": "k-tti-5",
+"IsOptional": true,
+"SortOrder": 3
+},
+{
+"Key": "k-tti-7",
+"TaskTemplateID": "k-tt-spring",
+"Name": "Check the sump pump",
+"SectionName": "Basement",
+"DueOffsetDays": 0
+}
+],
+"ErrandRuns": [
+{
+"Key": "k-run-sat",
+"Name": "Saturday loop",
+"RunDate": "today+2",
+"LeaveAt": "today+2 10:00",
+"FromSavedPlaceID": "place-home",
+"BackToSavedPlaceID": "place-home",
+"VehicleID": "car-ecto",
+"EstimatedMiles": 11.5,
+"CalendarEventID": "k-ce-groc"
+},
+{
+"Key": "k-run-past",
+"Name": "Before the snow",
+"RunDate": "today-4",
+"TravelMode": "Drive",
+"VehicleID": "car-ecto",
+"ActualMiles": 9.2,
+"Status": "Done"
+}
+],
+"ErrandStops": [
+{
+"Key": "k-stop-1",
+"ErrandRunID": "k-run-sat",
+"SortOrder": 1,
+"EstablishmentID": "k-est-post",
+"ArriveAt": "today+2 10:12",
+"ClosesTime": "12:00",
+"WarningText": "Closes at noon on Saturday",
+"MinutesThere": 10
+},
+{
+"Key": "k-stop-2",
+"ErrandRunID": "k-run-sat",
+"SortOrder": 2,
+"EstablishmentID": "est-acme",
+"ArriveAt": "today+2 10:35",
+"ClosesTime": "18:00"
+},
+{
+"Key": "k-stop-3",
+"ErrandRunID": "k-run-sat",
+"SortOrder": 3,
+"EstablishmentID": "est-grocer",
+"ListID": "k-list-groc",
+"ArriveAt": "today+2 11:05",
+"MinutesThere": 35,
+"HasColdItems": true
+},
+{
+"Key": "k-stop-4",
+"ErrandRunID": "k-run-past",
+"SortOrder": 1,
+"EstablishmentID": "est-pharmacy",
+"DoneAt": "now-4d"
+},
+{
+"Key": "k-stop-5",
+"ErrandRunID": "k-run-past",
+"SortOrder": 2,
+"PlaceText": "Bottle drop behind the school",
+"SkippedReason": "Lot was not plowed"
+}
+],
+"Tasks": [
+{
+"Key": "k-t-hearing",
+"Name": "Write two questions for the bridge hearing",
+"DueDate": "today+10",
+"Priority": "Medium",
+"EstimateMinutes": 20,
+"LifeArea": "Volunteering",
+"CalendarEventID": "k-ce-hearing",
+"RelatedURL": "https://city.example.org/notices/bridge2"
+},
+{
+"Key": "k-t-receipts",
+"Name": "Sort the receipts drawer",
+"DueDate": "today-1",
+"DoOnDate": "today-1",
+"Status": "In progress",
+"ProjectID": "k-proj-scan",
+"ProjectSectionID": "k-sec-2",
+"EstimateMinutes": 60,
+"ActualMinutes": 40,
+"PostponedCount": 2,
+"OriginalDueDate": "today-15",
+"MinimumText": "Sort ten receipts",
+"LifeArea": "Home",
+"CalendarEventID": "k-ce-tasktime",
+"EnergyLevel": "Low"
+},
+{
+"Key": "k-t-taxbox",
+"Name": "Scan last year's tax folder",
+"DueDate": "today+20",
+"ProjectID": "k-proj-scan",
+"ProjectSectionID": "k-sec-1",
+"EstimateMinutes": 45,
+"Priority": "High",
+"LifeArea": "Home"
+},
+{
+"Key": "k-t-deedcopy",
+"Name": "Get a copy of the deed from the county",
+"Status": "On hold",
+"ProjectID": "k-proj-scan",
+"ProjectSectionID": "k-sec-3",
+"WaitingFor": "Recorder's office copy",
+"WaitingOnOrganizationID": "org-city",
+"WaitingSinceDate": "today-19",
+"NudgeOnDate": "today"
+},
+{
+"Key": "k-t-shred",
+"Name": "Shred statements past their date",
+"Status": "Completed",
+"CompletedAt": "now-6d",
+"ProjectID": "k-proj-scan",
+"ProjectSectionID": "k-sec-4",
+"ActualMinutes": 35
+},
+{
+"Key": "k-t-scopebuy",
+"Name": "Order the tabletop telescope",
+"DueDate": "today+30",
+"ProjectID": "k-proj-scope",
+"Priority": "High",
+"LifeArea": "Fun",
+"IsPrivate": true,
+"Description": "Before Elliott finds it himself"
+},
+{
+"Key": "k-t-scopeask",
+"Name": "Ask Vera's forum about finder scopes",
+"Status": "Completed",
+"CompletedAt": "now-9d",
+"ProjectID": "k-proj-scope"
+},
+{
+"Key": "k-t-scopetest",
+"Name": "Try binoculars from the library first",
+"ProjectID": "k-proj-scope",
+"Status": "In progress",
+"DueDate": "today+6",
+"EstimateMinutes": 30,
+"TimeOfDay": "Evening"
+},
+{
+"Key": "k-t-invites",
+"Name": "Send the last two invitations",
+"DueDate": "today",
+"HasDueTime": false,
+"Priority": "High",
+"ProjectID": "k-proj-party",
+"ProjectSectionID": "k-sec-5",
+"DueOffsetDays": -16,
+"EstimateMinutes": 10,
+"LifeArea": "Family"
+},
+{
+"Key": "k-t-cakestuff",
+"Name": "Buy cupcake liners and food coloring",
+"DueDate": "today+13",
+"ProjectID": "k-proj-party",
+"ProjectSectionID": "k-sec-5",
+"DueOffsetDays": -3,
+"EstablishmentID": "est-grocer",
+"LifeArea": "Family"
+},
+{
+"Key": "k-t-cakebake",
+"Name": "Bake 24 monster cupcakes",
+"DueDate": "today+15",
+"ProjectID": "k-proj-party",
+"ProjectSectionID": "k-sec-5",
+"DueOffsetDays": -1,
+"EstimateMinutes": 90,
+"AssignedToPersonID": "p-morgan",
+"AssignmentStatus": "Agreed",
+"AssignedAt": "now-3d"
+},
+{
+"Key": "k-t-chairs",
+"Name": "Borrow six folding chairs from Sam",
+"DueDate": "today+14",
+"ProjectID": "k-proj-party",
+"AssignedToPersonID": "p-elliott",
+"AssignmentStatus": "Asked",
+"AssignedAt": "now-1d",
+"WaitingOnID": "p-sam"
+},
+{
+"Key": "k-t-partyclean",
+"Name": "Sweep under the couch before guests do",
+"DueDate": "today+16 11:00",
+"HasDueTime": true,
+"ProjectID": "k-proj-party",
+"ProjectSectionID": "k-sec-6",
+"IsDateFixed": true
+},
+{
+"Key": "k-t-books1",
+"Name": "Match bank deposits to the ledger",
+"DueDate": "today+4",
+"ProjectID": "k-proj-friends",
+"Priority": "High",
+"EstimateMinutes": 75,
+"EnergyLevel": "High",
+"LifeArea": "Volunteering"
+},
+{
+"Key": "k-t-books2",
+"Name": "Write the treasurer's report",
+"DueDate": "today+9",
+"ProjectID": "k-proj-friends",
+"Priority": "High",
+"EstimateMinutes": 60,
+"LifeArea": "Volunteering"
+},
+{
+"Key": "k-t-books3",
+"Name": "Email the report to the board",
+"DueDate": "today+10 12:00",
+"HasDueTime": true,
+"ProjectID": "k-proj-friends",
+"EstimateMinutes": 5,
+"RelatedOrganizationID": "org-pequod"
+},
+{
+"Key": "k-t-momcall",
+"Name": "Call Mom",
+"DueDate": "today 19:30",
+"HasDueTime": true,
+"RecurrenceRule": "FREQ=DAILY;INTERVAL=3",
+"RepeatFrom": "Completion",
+"RelatedPersonID": "p-agatha",
+"EstimateMinutes": 15,
+"LifeArea": "Family",
+"LastCompletedAt": "now-3d",
+"CanWait": false
+},
+{
+"Key": "k-t-mompills",
+"Name": "Refill Mom's weekly pill box",
+"DueDate": "today+3",
+"Frequency": "Weekly",
+"RelatedPersonID": "p-agatha",
+"LifeArea": "Family",
+"CanWait": false,
+"Priority": "High",
+"SavedPlaceID": "place-mom",
+"EstimateMinutes": 10
+},
+{
+"Key": "k-t-mombill",
+"Name": "Pay Mom's water bill from her account",
+"DueDate": "today+1",
+"Priority": "High",
+"RelatedPersonID": "p-agatha",
+"LifeArea": "Family",
+"CanWait": false,
+"Description": "She reads me the amount; I use her login while she sits with me"
+},
+{
+"Key": "k-t-furnacecall",
+"Name": "Get the no-show visit fee waived",
+"Status": "Completed",
+"CompletedAt": "now-3d",
+"RelatedOrganizationID": "org-acme",
+"ActualMinutes": 25,
+"LifeArea": "Home"
+},
+{
+"Key": "k-t-filter",
+"Name": "Change the furnace filter",
+"DueDate": "today-6",
+"Frequency": "Quarterly",
+"RepeatFrom": "Completion",
+"HomeID": "home-maple",
+"EstimateMinutes": 10,
+"EnergyLevel": "Low",
+"LifeArea": "Home",
+"LastCompletedAt": "now-97d"
+},
+{
+"Key": "k-t-trashout",
+"Name": "Trash and recycling to the curb",
+"DueDate": "today+1 07:00",
+"HasDueTime": true,
+"Frequency": "Weekly",
+"RepeatFrom": "Due date",
+"AssignedToPersonID": "p-elliott",
+"AssignmentStatus": "Agreed",
+"LifeArea": "Home",
+"EstimateMinutes": 5
+},
+{
+"Key": "k-t-samplants",
+"Name": "Water Sam's plants",
+"DueDate": "today+1",
+"Frequency": "Daily",
+"RepeatUntilDate": "today+6",
+"RelatedPersonID": "p-sam",
+"LifeArea": "Friends",
+"Description": "The Gardners are back in a week. Ask the big fern nicely."
+},
+{
+"Key": "k-t-dryer",
+"Name": "Check the dryer drum rollers",
+"DueDate": "today+2",
+"DoOnDate": "today+2",
+"LifeArea": "Home",
+"EstimateMinutes": 40,
+"EnergyLevel": "Medium",
+"RelatedURL": "https://slowrepair.example.org/thread1",
+"MinimumText": "Just listen for which side thumps"
+},
+{
+"Key": "k-t-rollers",
+"Name": "Buy two drum rollers",
+"DueDate": "today+2",
+"EstablishmentID": "est-acme",
+"ErrandStopID": "k-stop-2",
+"LifeArea": "Errands",
+"EstimateMinutes": 10
+},
+{
+"Key": "k-t-returnlamp",
+"Name": "Return the lamp that flickers",
+"DueDate": "today+2",
+"EstablishmentID": "est-acme",
+"ErrandStopID": "k-stop-2",
+"LifeArea": "Errands",
+"Description": "Receipt is in Files. Last day is soon."
+},
+{
+"Key": "k-t-stamps",
+"Name": "Buy stamps and mail Ilse's package",
+"DueDate": "today+2",
+"EstablishmentID": "k-est-post",
+"ErrandStopID": "k-stop-1",
+"LifeArea": "Errands",
+"Priority": "High"
+},
+{
+"Key": "k-t-leadlight",
+"Name": "Replace the porch bulb",
+"DueDate": "today",
+"DoOnDate": "today",
+"EstimateMinutes": 5,
+"EnergyLevel": "Low",
+"LifeArea": "Home",
+"HomeID": "home-maple"
+},
+{
+"Key": "k-t-busform",
+"Name": "Sign the field trip form",
+"DueDate": "today+1",
+"Priority": "High",
+"LifeArea": "Family",
+"RelatedPersonID": "p-newt",
+"EstimateMinutes": 3,
+"CanWait": false,
+"EntityType": "FilledForms",
+"EntityKey": "k-form-trip"
+},
+{
+"Key": "k-t-eyeglasses",
+"Name": "Order new glasses after the exam",
+"StartDate": "today+5",
+"DueDate": "today+12",
+"LifeArea": "Health"
+},
+{
+"Key": "k-t-christine",
+"Name": "Start Christine and let her run ten minutes",
+"DueDate": "today-2",
+"Frequency": "Monthly",
+"EntityType": "Vehicles",
+"EntityKey": "car-christine",
+"RepeatFrom": "Completion",
+"EstimateMinutes": 15,
+"LifeArea": "Home",
+"SavedPlaceID": "place-home"
+},
+{
+"Key": "k-t-insurance",
+"Name": "Compare home insurance before it renews",
+"DueDate": "today+25",
+"Priority": "Medium",
+"LifeArea": "Home",
+"EnergyLevel": "High",
+"EstimateMinutes": 90,
+"Status": "In progress"
+},
+{
+"Key": "k-t-insurancea",
+"Name": "List what we would need to replace",
+"ParentTaskID": "k-t-insurance",
+"DueDate": "today+12",
+"EstimateMinutes": 45
+},
+{
+"Key": "k-t-insuranceb",
+"Name": "Get two quotes",
+"ParentTaskID": "k-t-insurance",
+"DueDate": "today+20",
+"EstimateMinutes": 40
+},
+{
+"Key": "k-t-resume",
+"Name": "Update résumé for the archivist job",
+"DueDate": "today+5",
+"Priority": "High",
+"IsPrivate": true,
+"LifeArea": "Work",
+"EstimateMinutes": 60,
+"EntityType": "JobListings",
+"EntityKey": "k-job-archivist",
+"ModuleCode": "A04"
+},
+{
+"Key": "k-t-storyprops",
+"Name": "Pack the story hour props",
+"DueDate": "today+8",
+"LifeArea": "Work",
+"EstimateMinutes": 25,
+"CalendarEventID": "k-ce-story"
+},
+{
+"Key": "k-t-closet",
+"Name": "Clean the hall closet",
+"DueDate": "today-9",
+"PostponedCount": 4,
+"OriginalDueDate": "today-2m",
+"StuckAnswer": "Make it smaller",
+"StuckAskedAt": "now-2d",
+"MinimumText": "Throw away one thing",
+"LifeArea": "Home"
+},
+{
+"Key": "k-t-ashgas",
+"Name": "Collect gas money from Ash",
+"Status": "On hold",
+"WaitingFor": "$32 for the cabin weekend",
+"WaitingOnID": "p-ash",
+"WaitingSinceDate": "today-12",
+"NudgeOnDate": "today+2",
+"LifeArea": "Friends"
+},
+{
+"Key": "k-t-gutter",
+"Name": "Ask three companies about the gutters",
+"Status": "Canceled",
+"LifeArea": "Home",
+"Description": "Sam and I did it ourselves"
+},
+{
+"Key": "k-t-italian",
+"Name": "Learn enough Italian to order dinner",
+"IsSomeday": true,
+"SomedayReviewDate": "today+10",
+"LifeArea": "Learning"
+},
+{
+"Key": "k-t-cabin",
+"Name": "Rent the lake cabin again",
+"IsSomeday": true,
+"SomedayReviewDate": "today+8m",
+"LifeArea": "Travel"
+},
+{
+"Key": "k-t-library",
+"Name": "Return library books",
+"Status": "Completed",
+"CompletedAt": "now-1d",
+"LifeArea": "Errands",
+"EstablishmentID": "est-library",
+"ActualMinutes": 5
+},
+{
+"Key": "k-t-cardnote",
+"Name": "Write to Ilse: her move and the merger",
+"Status": "Not started",
+"DueDate": "today+1",
+"RelatedPersonID": "k-p-ilse",
+"EnergyLevel": "Low",
+"LifeArea": "Friends"
+},
+{
+"Key": "k-t-thanksam",
+"Name": "Thank Sam for digging out the driveway",
+"DueDate": "today+2",
+"RelatedPersonID": "p-sam",
+"EstimateMinutes": 5,
+"EnergyLevel": "Low",
+"LifeArea": "Friends"
+},
+{
+"Key": "k-t-campform",
+"Name": "Find Elliott's last tetanus shot date",
+"DueDate": "today+7",
+"RelatedPersonID": "p-elliott",
+"EntityType": "FilledForms",
+"EntityKey": "k-form-camp",
+"LifeArea": "Family",
+"EstimateMinutes": 15
+},
+{
+"Key": "k-t-gazette",
+"Name": "Decide whether to keep paying for the Gazette",
+"DueDate": "today+5",
+"EntityType": "Sources",
+"EntityKey": "k-src-gazette",
+"LifeArea": "Home",
+"EstimateMinutes": 10
+}
+],
+"TaskDependencies": [
+{
+"Key": "k-dep-1",
+"TaskID": "k-t-cakebake",
+"BlockedByTaskID": "k-t-cakestuff"
+},
+{
+"Key": "k-dep-2",
+"TaskID": "k-t-books2",
+"BlockedByTaskID": "k-t-books1"
+},
+{
+"Key": "k-dep-3",
+"TaskID": "k-t-books3",
+"BlockedByTaskID": "k-t-books2"
+},
+{
+"Key": "k-dep-4",
+"TaskID": "k-t-dryer",
+"BlockedByTaskID": "k-t-rollers"
+},
+{
+"Key": "k-dep-5",
+"TaskID": "k-t-insuranceb",
+"BlockedByTaskID": "k-t-insurancea"
+}
+],
+"TaskCompletions": [
+{
+"Key": "k-tc-1",
+"TaskID": "k-t-filter",
+"CompletedAt": "now-97d",
+"MinutesSpent": 10,
+"Cost": 14.99,
+"CompletedByPersonID": "p-rowan",
+"ForDueDate": "today-100"
+},
+{
+"Key": "k-tc-2",
+"TaskID": "k-t-christine",
+"CompletedAt": "now-62d",
+"MinutesSpent": 15
+},
+{
+"Key": "k-tc-3",
+"TaskID": "k-t-christine",
+"CompletedAt": "now-31d",
+"Result": "Skipped this time",
+"Notes": "She started by herself on Tuesday"
+},
+{
+"Key": "k-tc-4",
+"TaskID": "k-t-momcall",
+"CompletedAt": "now-3d",
+"MinutesSpent": 22
+},
+{
+"Key": "k-tc-5",
+"TaskID": "k-t-trashout",
+"CompletedAt": "now-6d",
+"CompletedByPersonID": "p-elliott",
+"Notes": "After two reminders"
+},
+{
+"Key": "k-tc-6",
+"TaskID": "k-t-mompills",
+"CompletedAt": "now-4d",
+"Result": "Partly",
+"Notes": "One refill missing; pharmacy called"
+},
+{
+"Key": "k-tc-7",
+"TaskID": "k-t-shred",
+"CompletedAt": "now-6d",
+"MinutesSpent": 35
+}
+],
+"DayPlans": [
+{
+"Key": "k-day-0",
+"PlanDate": "today",
+"TaskLimit": 4,
+"AvailableMinutes": 95,
+"PlannedAt": "now-2h",
+"TopThree": "Invitations\nCall Mom\nTeeth"
+},
+{
+"Key": "k-day-1",
+"PlanDate": "today-1",
+"TaskLimit": 5,
+"AvailableMinutes": 150,
+"PlannedAt": "now-27h",
+"ReflectionText": "Too many small things"
+},
+{
+"Key": "k-day-2",
+"PlanDate": "today-2",
+"DayMode": "Slow",
+"Reason": "Snow day, everyone home",
+"TaskLimit": 2
+}
+],
+"DayPlanItems": [
+{
+"Key": "k-dpi-1",
+"DayPlanID": "k-day-0",
+"TaskID": "k-t-invites",
+"SortOrder": 1,
+"PlannedMinutes": 10
+},
+{
+"Key": "k-dpi-2",
+"DayPlanID": "k-day-0",
+"TaskID": "k-t-leadlight",
+"SortOrder": 2,
+"PlannedMinutes": 5,
+"AddedBy": "Seymour",
+"WhyText": "Five minutes, due today"
+},
+{
+"Key": "k-dpi-3",
+"DayPlanID": "k-day-0",
+"HabitID": "k-hab-walk",
+"SortOrder": 3,
+"PlannedMinutes": 25
+},
+{
+"Key": "k-dpi-4",
+"DayPlanID": "k-day-0",
+"CalendarEventID": "k-ce-dentist",
+"SortOrder": 4
+},
+{
+"Key": "k-dpi-5",
+"DayPlanID": "k-day-0",
+"TaskID": "k-t-momcall",
+"SortOrder": 5,
+"PlannedMinutes": 15
+},
+{
+"Key": "k-dpi-6",
+"DayPlanID": "k-day-1",
+"TaskID": "k-t-receipts",
+"Result": "Partly",
+"AddedBy": "Carried over",
+"SortOrder": 1
+},
+{
+"Key": "k-dpi-7",
+"DayPlanID": "k-day-1",
+"TaskID": "k-t-library",
+"Result": "Done",
+"SortOrder": 2
+},
+{
+"Key": "k-dpi-8",
+"DayPlanID": "k-day-2",
+"TaskID": "k-t-closet",
+"Result": "Dropped"
+}
+],
+"FocusSessions": [
+{
+"Key": "k-fs-1",
+"StartedAt": "today-1 20:03",
+"EndedAt": "today-1 20:48",
+"TaskID": "k-t-receipts",
+"PlannedMinutes": 45,
+"PausedMinutes": 5,
+"FocusMinutes": 40,
+"Result": "Got pulled away",
+"DistractionText": "Look up toaster thread. Buy cat food.",
+"CalendarEventID": "k-ce-tasktime"
+},
+{
+"Key": "k-fs-2",
+"StartedAt": "today-6 21:00",
+"EndedAt": "today-6 21:35",
+"TaskID": "k-t-shred",
+"FocusMinutes": 35,
+"Result": "Finished it"
+},
+{
+"Key": "k-fs-3",
+"StartedAt": "today-9 19:00",
+"EndedAt": "today-9 19:50",
+"ProjectID": "k-proj-friends",
+"PlannedMinutes": 50,
+"FocusMinutes": 50,
+"Result": "Made progress",
+"WhatIDid": "Deposits through spring"
+}
+],
+"Habits": [
+{
+"Key": "k-hab-walk",
+"Name": "Walk 25 minutes",
+"HabitType": "Build",
+"Frequency": "Times a week",
+"TargetPerPeriod": 4,
+"LifeArea": "Health",
+"GoalID": "k-goal-walk",
+"StartDate": "today-3m",
+"MinimumText": "To the mailbox and back",
+"ReminderTime": "17:45",
+"CountTable": "Workouts",
+"CountFilters": "{\"WorkoutType\":\"Walking\"}",
+"SupportPersonID": "p-morgan",
+"Color": "#15803d"
+},
+{
+"Key": "k-hab-read",
+"Name": "Read before bed",
+"HabitType": "Build",
+"Frequency": "Daily",
+"StartDate": "today-8m",
+"LifeArea": "Learning",
+"Cue": "Phone goes in the drawer",
+"GoalID": "k-goal-books"
+},
+{
+"Key": "k-hab-soda",
+"Name": "No soda",
+"HabitType": "Break",
+"Frequency": "Daily",
+"SinceDate": "today-11",
+"SavedPerDay": 2.25,
+"Why": "Dentist gave me the look",
+"LifeArea": "Health"
+},
+{
+"Key": "k-hab-water",
+"Name": "Glasses of water",
+"HabitType": "Count",
+"Frequency": "Daily",
+"TargetPerPeriod": 8,
+"Unit": "glasses",
+"LifeArea": "Health"
+},
+{
+"Key": "k-hab-piano",
+"Name": "Practice piano",
+"PersonID": "p-newt",
+"HabitType": "Build",
+"Frequency": "Chosen weekdays",
+"WeekdaysText": "Mon, Tue, Wed, Thu",
+"MinimumText": "One scale",
+"StartDate": "today-4m",
+"LifeArea": "Learning"
+},
+{
+"Key": "k-hab-birds",
+"Name": "Birds at the feeder",
+"HabitType": "Count",
+"Frequency": "Daily",
+"Unit": "birds",
+"ShowStreak": false,
+"ShowOnHome": false
+}
+],
+"HabitCheckIns": [
+{
+"Key": "k-hc-read-30",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-30",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-30",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-30",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-30",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-30",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-30",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-30",
+"Amount": 7,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-29",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-29",
+"CountedFrom": "Other records"
+},
+{
+"Key": "k-hc-read-29",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-29",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-29",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-29",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-29",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-29",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-29",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-29",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-28",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-28",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-28",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-28",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-28",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-28",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-28",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-28",
+"Amount": 6,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-27",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-27",
+"CountedFrom": "Other records"
+},
+{
+"Key": "k-hc-read-27",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-27",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-27",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-27",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-27",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-27",
+"Amount": 4,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-26",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-26",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-26",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-26",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-26",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-26",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-25",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-25",
+"CountedFrom": "Other records"
+},
+{
+"Key": "k-hc-read-25",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-25",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-25",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-25",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-25",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-25",
+"Amount": 5,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-24",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-24",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-24",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-24",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-24",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-24",
+"Status": "Slipped"
+},
+{
+"Key": "k-hc-piano-24",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-24",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-24",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-24",
+"Amount": 9,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-23",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-23",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-23",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-23",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-23",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-23",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-23",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-23",
+"Amount": 7,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-22",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-22",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-22",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-22",
+"Status": "Missed"
+},
+{
+"Key": "k-hc-soda-22",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-22",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-22",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-22",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-22",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-22",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-21",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-21",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-21",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-21",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-21",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-21",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-21",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-21",
+"Amount": 6,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-20",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-20",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-20",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-20",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-20",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-20",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-20",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-20",
+"Amount": 4,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-19",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-19",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-19",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-19",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-19",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-19",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-18",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-18",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-18",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-18",
+"Status": "Skipped"
+},
+{
+"Key": "k-hc-soda-18",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-18",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-18",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-18",
+"Amount": 5,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-17",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-17",
+"CountedFrom": "Other records"
+},
+{
+"Key": "k-hc-read-17",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-17",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-17",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-17",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-17",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-17",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-17",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-17",
+"Amount": 9,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-16",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-16",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-16",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-16",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-16",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-16",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-16",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-16",
+"Amount": 7,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-15",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-15",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-15",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-15",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-15",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-15",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-15",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-15",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-14",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-14",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-14",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-14",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-14",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-14",
+"Status": "Rest",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-14",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-14",
+"Amount": 6,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-13",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-13",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-13",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-13",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-13",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-13",
+"Amount": 4,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-12",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-12",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-12",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-12",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-12",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-12",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-11",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-11",
+"CountedFrom": "Other records"
+},
+{
+"Key": "k-hc-read-11",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-11",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-11",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-11",
+"Status": "Slipped",
+"Notes": "Movie night"
+},
+{
+"Key": "k-hc-water-11",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-11",
+"Amount": 5,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-10",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-10",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-10",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-10",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-10",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-10",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-10",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-10",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-10",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-10",
+"Amount": 9,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-soda-9",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-9",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-9",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-9",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-9",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-9",
+"Amount": 7,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-8",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-8",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-8",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-8",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-8",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-8",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-8",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-8",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-8",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-8",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-7",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-7",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-7",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-7",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-7",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-7",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-7",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-7",
+"Amount": 6,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-6",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-6",
+"CountedFrom": "You",
+"Status": "Partly",
+"Notes": "Mailbox version"
+},
+{
+"Key": "k-hc-read-6",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-6",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-6",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-6",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-6",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-6",
+"Amount": 4,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-5",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-5",
+"Status": "Skipped"
+},
+{
+"Key": "k-hc-soda-5",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-5",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-5",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-5",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-4",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-4",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-4",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-4",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-4",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-4",
+"Status": "Done"
+},
+{
+"Key": "k-hc-water-4",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-4",
+"Amount": 5,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-3",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-3",
+"CountedFrom": "Other records"
+},
+{
+"Key": "k-hc-read-3",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-3",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-3",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-3",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-3",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-3",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-3",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-3",
+"Amount": 9,
+"Status": "Done",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-read-2",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-2",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-2",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-2",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-2",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-2",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-2",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-2",
+"Amount": 7,
+"Status": "Partly",
+"CountedFrom": "You"
+},
+{
+"Key": "k-hc-walk-1",
+"HabitID": "k-hab-walk",
+"CheckInDate": "today-1",
+"CountedFrom": "Other records"
+},
+{
+"Key": "k-hc-read-1",
+"HabitID": "k-hab-read",
+"CheckInDate": "today-1",
+"Status": "Done"
+},
+{
+"Key": "k-hc-soda-1",
+"HabitID": "k-hab-soda",
+"CheckInDate": "today-1",
+"Status": "Done"
+},
+{
+"Key": "k-hc-piano-1",
+"HabitID": "k-hab-piano",
+"CheckInDate": "today-1",
+"Status": "Done",
+"Amount": 15
+},
+{
+"Key": "k-hc-water-1",
+"HabitID": "k-hab-water",
+"CheckInDate": "today-1",
+"Amount": 8,
+"Status": "Done",
+"CountedFrom": "You"
+}
+],
+"HabitTaps": [
+{
+"Key": "k-tap-1",
+"HabitID": "k-hab-water",
+"TappedAt": "now-6h",
+"Amount": 1
+},
+{
+"Key": "k-tap-2",
+"HabitID": "k-hab-water",
+"TappedAt": "now-4h",
+"Amount": 2
+},
+{
+"Key": "k-tap-3",
+"HabitID": "k-hab-water",
+"TappedAt": "now-239m",
+"Amount": -1,
+"Notes": "Tapped twice by mistake"
+},
+{
+"Key": "k-tap-4",
+"HabitID": "k-hab-birds",
+"TappedAt": "now-25h",
+"Amount": 7,
+"Notes": "One was very large and did not blink"
+}
+],
+"HabitPauses": [
+{
+"Key": "k-hp-1",
+"HabitID": "k-hab-walk",
+"StartDate": "today-16",
+"EndDate": "today-13",
+"Reason": "Illness",
+"Notes": "Everyone had the cold"
+},
+{
+"Key": "k-hp-2",
+"HabitID": "k-hab-birds",
+"StartDate": "today-1",
+"Reason": "Busy"
+}
+],
+"PeriodReviews": [
+{
+"Key": "k-pr-1",
+"PeriodStartDate": "today-10",
+"ReviewType": "Weekly",
+"PeriodEndDate": "today-4",
+"StartedAt": "now-4d",
+"FinishedAt": "now-4d",
+"WentWell": "Mom's two appointments, one day, no tears",
+"WasHardText": "Snow and the no-show",
+"NextFocusText": "Party invitations",
+"TasksFinished": 11,
+"TasksMoved": 5,
+"TasksDropped": 1,
+"OverdueLeft": 4,
+"LoadFeeling": "Too much",
+"JournalEntryID": "k-je-week"
+},
+{
+"Key": "k-pr-2",
+"PeriodStartDate": "today-17",
+"ReviewType": "Weekly",
+"PeriodEndDate": "today-11",
+"FinishedAt": "now-11d",
+"TasksFinished": 14,
+"TasksMoved": 2,
+"OverdueLeft": 2,
+"LoadFeeling": "About right"
+},
+{
+"Key": "k-pr-3",
+"PeriodStartDate": "today-1m",
+"ReviewType": "Money: monthly",
+"PeriodEndDate": "today-1",
+"MeetingDate": "today+7",
+"CalendarEventID": "k-ce-budget",
+"MoneyIn": 7240.5,
+"MoneyOut": 6388.12,
+"Saved": 400,
+"DebtPaid": 1120,
+"Decisions": "Telescope comes out of the fun money"
+},
+{
+"Key": "k-pr-4",
+"PeriodStartDate": "today-17",
+"ReviewType": "Money: weekly",
+"LoadFeeling": "Light",
+"Decisions": "Cook the freezer before shopping"
+}
+],
+"RecordReminders": [
+{
+"Key": "k-rem-1",
+"EntityType": "CalendarEvents",
+"EntityKey": "k-ce-dentist",
+"Label": "Leave for the dentist",
+"RemindAt": "today 17:20",
+"Priority": "Important"
+},
+{
+"Key": "k-rem-2",
+"EntityType": "Tasks",
+"EntityKey": "k-t-returnlamp",
+"Label": "Bring the lamp and the receipt",
+"PlaceTrigger": "Arriving",
+"EstablishmentID": "est-acme",
+"RadiusFeet": 500
+},
+{
+"Key": "k-rem-3",
+"EntityType": "Tasks",
+"EntityKey": "k-t-mombill",
+"Label": "Water bill is due",
+"DateField": "DueDate",
+"MinutesBefore": 1440,
+"RemindAt": "today 18:00",
+"SnoozeCount": 1,
+"SnoozedUntil": "today 20:00"
+},
+{
+"Key": "k-rem-4",
+"EntityType": "LaterLetters",
+"EntityKey": "k-letter-self",
+"Label": "Your sealed letter opens",
+"RemindAt": "today+3 08:00",
+"DateField": "OpenOnDate"
+}
+],
+"RecordPeople": [
+{
+"Key": "k-rp-1",
+"EntityType": "Tasks",
+"EntityKey": "k-t-insurance",
+"PersonID": "p-morgan",
+"Role": "Responsible"
+},
+{
+"Key": "k-rp-2",
+"EntityType": "Interactions",
+"EntityKey": "k-int-ev-5",
+"PersonID": "p-newt",
+"Role": "With"
+},
+{
+"Key": "k-rp-3",
+"EntityType": "CalendarEvents",
+"EntityKey": "k-ce-datenight",
+"PersonID": "p-morgan",
+"Role": "With"
+},
+{
+"Key": "k-rp-4",
+"EntityType": "JournalEntries",
+"EntityKey": "k-je-newt",
+"PersonID": "p-newt",
+"Role": "Subject"
+},
+{
+"Key": "k-rp-c1",
+"EntityType": "RecordCosts",
+"EntityKey": "k-cost-1",
+"PersonID": "p-rowan",
+"Role": "Owes",
+"ShareAmount": 100,
+"IsSettled": true
+},
+{
+"Key": "k-rp-c2",
+"EntityType": "RecordCosts",
+"EntityKey": "k-cost-1",
+"PersonID": "p-ash",
+"Role": "Owes",
+"ShareAmount": 100,
+"IsSettled": false
+},
+{
+"Key": "k-rp-c3",
+"EntityType": "RecordCosts",
+"EntityKey": "k-cost-1",
+"PersonID": "p-tina",
+"Role": "Owes",
+"ShareAmount": 100,
+"IsSettled": true
+}
+],
+"Trips": [
+{
+"Key": "k-trip-cabin",
+"Name": "Cabin weekend at the lake",
+"Status": "Completed",
+"StartDate": "today-15",
+"EndDate": "today-13",
+"TripKind": "Trip"
+}
+],
+"Journals": [
+{
+"Key": "k-jr-daily",
+"Name": "Daily",
+"JournalType": "Daily",
+"Color": "#2563eb",
+"PromptKind": "Reflective",
+"ReminderTime": "21:30",
+"SortOrder": 1
+},
+{
+"Key": "k-jr-line",
+"Name": "One line a day",
+"JournalType": "One line a day",
+"SortOrder": 2,
+"FontStyle": "Typewriter"
+},
+{
+"Key": "k-jr-newt",
+"Name": "For Newt",
+"JournalType": "Baby or child",
+"PersonID": "p-newt",
+"StarterText": "Dear Newt,",
+"Color": "#a16207",
+"FontStyle": "Handwritten"
+},
+{
+"Key": "k-jr-dreams",
+"Name": "Dreams",
+"JournalType": "Dreams",
+"IsLocked": true,
+"HideTitles": true,
+"IsHiddenFromMemories": true
+},
+{
+"Key": "k-jr-mom",
+"Name": "Mom's stories",
+"JournalType": "Life story",
+"PersonID": "p-agatha"
+},
+{
+"Key": "k-jr-decide",
+"Name": "Big decisions",
+"JournalType": "Decisions"
+},
+{
+"Key": "k-jr-cabin",
+"Name": "Cabin weekends",
+"JournalType": "Travel",
+"TripID": "k-trip-cabin",
+"IsArchived": true
+}
+],
+"MoodLog": [
+{
+"Key": "k-mood-1",
+"LoggedAt": "now-27h",
+"Mood": 3,
+"Energy": 2
+},
+{
+"Key": "k-mood-2",
+"LoggedAt": "now-3d",
+"Mood": 4,
+"Energy": 3
+},
+{
+"Key": "k-mood-3",
+"LoggedAt": "now-9d",
+"Mood": 2,
+"Energy": 2,
+"IsLowDay": true
+}
+],
+"LifeStories": [
+{
+"Key": "k-ls-mom",
+"Name": "Agatha Castle, in her own words",
+"PersonID": "p-agatha",
+"DedicationText": "For Elliott and Newt",
+"PagesStyle": "Large print"
+},
+{
+"Key": "k-ls-me",
+"Name": "The parts I remember",
+"PagesStyle": "Classic"
+}
+],
+"StoryChapters": [
+{
+"Key": "k-sc-1",
+"LifeStoryID": "k-ls-mom",
+"Name": "The house on Peaksville Road",
+"SortOrder": 1,
+"FromDate": "1971",
+"UntilDate": "1984",
+"Status": "Writing"
+},
+{
+"Key": "k-sc-2",
+"LifeStoryID": "k-ls-mom",
+"Name": "Meeting William",
+"SortOrder": 2,
+"FromDate": "1970",
+"Status": "Done"
+},
+{
+"Key": "k-sc-3",
+"LifeStoryID": "k-ls-mom",
+"Name": "Work and children",
+"SortOrder": 3,
+"FromDate": "1984",
+"Status": "Not started"
+},
+{
+"Key": "k-sc-4",
+"LifeStoryID": "k-ls-mom",
+"Name": "The hospital years",
+"SortOrder": 4,
+"Status": "Skipped",
+"AboutText": "She would rather not"
+},
+{
+"Key": "k-sc-5",
+"LifeStoryID": "k-ls-me",
+"Name": "Elm Street",
+"SortOrder": 1,
+"FromDate": "2013-08",
+"UntilDate": "2019-06-15",
+"Status": "Writing"
+}
+],
+"JournalPrompts": [
+{
+"Key": "k-jp-1",
+"PromptText": "What did you notice today that nobody else did?",
+"PromptKind": "Reflective",
+"TimesUsed": 2,
+"LastShownDate": "today-1"
+},
+{
+"Key": "k-jp-2",
+"PromptText": "If your pet kept a diary, what is today's entry?",
+"PromptKind": "Funny",
+"TimesUsed": 1,
+"LastShownDate": "today-6",
+"IsFavorite": true
+},
+{
+"Key": "k-jp-3",
+"PromptText": "What was in your kitchen when you were ten?",
+"PromptKind": "Interview",
+"ForAge": "Older relatives",
+"StoryChapterID": "k-sc-1",
+"IsBuiltIn": false
+},
+{
+"Key": "k-jp-4",
+"PromptText": "How did you and Dad meet?",
+"PromptKind": "Interview",
+"ForAge": "Older relatives",
+"StoryChapterID": "k-sc-2",
+"IsBuiltIn": false,
+"TimesUsed": 1
+},
+{
+"Key": "k-jp-5",
+"PromptText": "Name three things that went right.",
+"PromptKind": "Gratitude",
+"IsOn": false
+}
+],
+"JournalEntries": [
+{
+"Key": "k-je-yest",
+"JournalID": "k-jr-daily",
+"EntryDate": "today-1",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "A drawer full of 2014",
+"Content": "Forty minutes with the receipts. Found a movie stub, a dry cleaning ticket and a note from Dad about the car. Book club liked the sea better than the wizard.",
+"WrittenAt": "now-22h",
+"MoodLogID": "k-mood-1",
+"PlaceName": "Maple Street",
+"SavedPlaceID": "place-home",
+"WeatherText": "28 °F, light snow",
+"TemperatureF": 28,
+"StartedFrom": "Draft of my day",
+"WordCount": 33
+},
+{
+"Key": "k-je-snow",
+"JournalID": "k-jr-daily",
+"EntryDate": "today-2",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "Snow day",
+"Content": "School closed. Newt built a door in the snow and would not say where it goes.",
+"WrittenAt": "now-2d",
+"MoodLogID": "k-mood-2",
+"WeatherText": "22 °F, heavy snow",
+"TemperatureF": 22
+},
+{
+"Key": "k-je-week",
+"JournalID": "k-jr-daily",
+"EntryDate": "today-4",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "The week",
+"Content": "Finished eleven things. Moved five.",
+"StartedFrom": "A record",
+"WrittenAt": "now-4d"
+},
+{
+"Key": "k-je-hard",
+"JournalID": "k-jr-daily",
+"EntryDate": "today-9",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "A hard one",
+"Content": "Long day. {{private:1}} Went to bed early.",
+"WrittenAt": "now-8d",
+"MoodLogID": "k-mood-3",
+"IsHiddenFromMemories": true
+},
+{
+"Key": "k-je-today",
+"JournalID": "k-jr-daily",
+"EntryDate": "today",
+"TimeZone": "America/New_York",
+"Status": "Draft",
+"Content": "Teeth today. Wish me luck.",
+"StartedFrom": "Voice"
+},
+{
+"Key": "k-je-line1",
+"JournalID": "k-jr-line",
+"EntryDate": "today",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Content": "Dentist, then Mom",
+"EntryKind": "One line"
+},
+{
+"Key": "k-je-line2",
+"JournalID": "k-jr-line",
+"EntryDate": "today-1y",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Content": "Jonesy got on top of the refrigerator and stayed",
+"EntryKind": "One line"
+},
+{
+"Key": "k-je-line3",
+"JournalID": "k-jr-line",
+"EntryDate": "today-2y",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Content": "First snow. Elliott measured it twice",
+"EntryKind": "One line"
+},
+{
+"Key": "k-je-newt",
+"JournalID": "k-jr-newt",
+"EntryDate": "today-2m",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "The tooth",
+"Content": "Dear Newt, you lost a tooth in a grilled cheese and asked if the diner gets to keep it.",
+"EstablishmentID": "est-diner"
+},
+{
+"Key": "k-je-dream",
+"JournalID": "k-jr-dreams",
+"EntryDate": "today-5",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "The elevator again",
+"Content": "A floor between nine and ten. Everyone was very polite.",
+"EntryKind": "Dream",
+"IsHiddenTitle": true,
+"IsHiddenFromMemories": true
+},
+{
+"Key": "k-je-mom1",
+"JournalID": "k-jr-mom",
+"EntryDate": "today-40",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "How they met",
+"Content": "He was fixing the jukebox at the Busy Bee and it only played one song. I told him that was the best repair I had ever seen.",
+"EntryKind": "Story",
+"ToldByPersonID": "p-agatha",
+"StoryChapterID": "k-sc-2",
+"JournalPromptID": "k-jp-4",
+"PromptText": "How did you and Dad meet?",
+"StartedFrom": "Prompt"
+},
+{
+"Key": "k-je-mom2",
+"JournalID": "k-jr-mom",
+"EntryDate": "today-12",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "The kitchen",
+"Content": "Yellow. Everything was yellow. The phone cord reached the back step.",
+"EntryKind": "Story",
+"ToldByPersonID": "p-agatha",
+"StoryChapterID": "k-sc-1",
+"StartedFrom": "Scan"
+},
+{
+"Key": "k-je-cabin",
+"JournalID": "k-jr-cabin",
+"EntryDate": "today-14",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "Lake, no signal",
+"Content": "The loons laughed first.",
+"EntryKind": "Photo memories",
+"TripID": "k-trip-cabin",
+"PlaceName": "The lake cabin"
+},
+{
+"Key": "k-je-move",
+"JournalID": "k-jr-decide",
+"EntryDate": "2019-05-02",
+"TimeZone": "America/New_York",
+"Status": "Final",
+"Name": "Should we buy on Maple Street?",
+"Content": "It looks ordinary. That is what worries me.",
+"StartedFrom": "Import"
+}
+],
+"PrivatePassages": [
+{
+"Key": "k-priv-1",
+"JournalEntryID": "k-je-hard",
+"MarkerKey": "1",
+"Content": "I miss him most when something breaks.",
+"HowHidden": "Lock"
+},
+{
+"Key": "k-priv-2",
+"JournalEntryID": "k-je-dream",
+"MarkerKey": "1",
+"Content": "The operator had my old boss's voice."
+}
+],
+"LaterLetters": [
+{
+"Key": "k-letter-self",
+"Name": "To me, one year on",
+"Content": "Did the porch get its screens? Is the telescope still out?",
+"OpenOnDate": "today+3",
+"SealedAt": "now-362d"
+},
+{
+"Key": "k-letter-newt",
+"Name": "For Newt, on graduation day",
+"Content": "You once built a door out of snow.",
+"ToPersonID": "p-newt",
+"OpenWhenText": "The day she finishes high school",
+"SealedAt": "now-60d",
+"JournalEntryID": "k-je-newt"
+},
+{
+"Key": "k-letter-estate",
+"Name": "For whoever finds this",
+"ToText": "Whoever ends up with the harmonica",
+"Content": "It sticks on the low G.",
+"OpenWhenText": "When I am gone",
+"IsForEstate": true
+},
+{
+"Key": "k-letter-dad",
+"Name": "From Dad, for my fortieth",
+"FromPersonID": "p-william",
+"OpenOnDate": "2024-10-02",
+"OpenWhenText": "Fortieth birthday",
+"SealedAt": "2024-02-10",
+"OpenedAt": "2024-06-02",
+"SealBrokenAt": "2024-06-02",
+"ReplyText": "I could not wait, Dad. You would have opened it too."
+}
+],
+"LaterQuestions": [
+{
+"Key": "k-lq-1",
+"QuestionText": "Will Elliott still want the telescope?",
+"AskOnDate": "today+4m",
+"MyGuess": "Yes, until the first cold night",
+"AskAgainInMonths": 6
+},
+{
+"Key": "k-lq-2",
+"QuestionText": "Is the library still the right job?",
+"AskOnDate": "today",
+"AskedDate": "today-1y",
+"MyGuess": "Yes, but fewer nights"
+},
+{
+"Key": "k-lq-3",
+"QuestionText": "Did the bridge ever close?",
+"AskOnDate": "today-20",
+"AskedDate": "today-3m",
+"AnswerText": "Not yet. Next month, they say.",
+"AnsweredAt": "now-20d",
+"JournalEntryID": "k-je-week"
+}
+],
+"Decisions": [
+{
+"Key": "k-dec-scope",
+"Name": "Which first telescope?",
+"Method": "Scores",
+"SituationText": "Elliott wants one. It has to fit in the hall closet.",
+"DecideByDate": "today+20"
+},
+{
+"Key": "k-dec-job",
+"Name": "Apply for the archivist job?",
+"Method": "Pros and cons",
+"DecideByDate": "today+6",
+"EntityType": "JobListings",
+"EntityKey": "k-job-archivist",
+"SituationText": "Fewer hours, quieter, no weekends",
+"Reversible": "Not sure"
+},
+{
+"Key": "k-dec-house",
+"Name": "Buy on Maple Street?",
+"Method": "Just decide",
+"Status": "Looked back",
+"DecidedDate": "2019-05-20",
+"WhyText": "Walkable, near Mom",
+"ExpectText": "We will miss the city within a year",
+"SurePercent": 80,
+"LookBackDate": "2019-11-20",
+"WhatHappenedText": "We never missed it",
+"Outcome": "Better than expected",
+"WouldChooseAgain": "Yes",
+"LessonText": "I overrate noise",
+"JournalEntryID": "k-je-move",
+"Reversible": "With effort",
+"EntityType": "Homes",
+"EntityKey": "home-maple",
+"ChosenOptionID": "k-do-h1"
+},
+{
+"Key": "k-dec-dog",
+"Name": "Get a second dog?",
+"Status": "Changed my mind",
+"DecidedDate": "today-3m",
+"WhyText": "K-9 is lonely",
+"WhatHappenedText": "Jonesy voted no",
+"LookBackDate": "today+3m",
+"SurePercent": 60,
+"ChosenOptionID": "k-do-d1"
+}
+],
+"DecisionOptions": [
+{
+"Key": "k-do-t1",
+"DecisionID": "k-dec-scope",
+"Name": "Tabletop reflector",
+"SortOrder": 1,
+"Cost": 199
+},
+{
+"Key": "k-do-t2",
+"DecisionID": "k-dec-scope",
+"Name": "Small refractor",
+"SortOrder": 2,
+"Cost": 149
+},
+{
+"Key": "k-do-t3",
+"DecisionID": "k-dec-scope",
+"Name": "Good binoculars",
+"SortOrder": 3,
+"Cost": 89
+},
+{
+"Key": "k-do-t4",
+"DecisionID": "k-dec-scope",
+"Name": "Big one from the yard sale",
+"SortOrder": 4,
+"Cost": 60,
+"RuledOutText": "Does not fit in the closet, and it hums"
+},
+{
+"Key": "k-do-j1",
+"DecisionID": "k-dec-job",
+"Name": "Apply",
+"SortOrder": 1,
+"EntityType": "JobListings",
+"EntityKey": "k-job-archivist"
+},
+{
+"Key": "k-do-j2",
+"DecisionID": "k-dec-job",
+"Name": "Stay put",
+"SortOrder": 2
+},
+{
+"Key": "k-do-h1",
+"DecisionID": "k-dec-house",
+"Name": "Buy it",
+"SortOrder": 1
+},
+{
+"Key": "k-do-h2",
+"DecisionID": "k-dec-house",
+"Name": "Rent another year",
+"SortOrder": 2
+},
+{
+"Key": "k-do-d1",
+"DecisionID": "k-dec-dog",
+"Name": "Not now",
+"SortOrder": 1
+}
+],
+"DecisionPoints": [
+{
+"Key": "k-dp-1",
+"DecisionOptionID": "k-do-j1",
+"IsPro": true,
+"PointText": "Old maps all day",
+"Weight": 4
+},
+{
+"Key": "k-dp-2",
+"DecisionOptionID": "k-do-j1",
+"IsPro": false,
+"PointText": "About nine fewer paid hours a week",
+"Weight": 5
+},
+{
+"Key": "k-dp-3",
+"DecisionOptionID": "k-do-j2",
+"IsPro": true,
+"PointText": "Health plan stays as it is",
+"Weight": 5
+},
+{
+"Key": "k-dp-4",
+"DecisionOptionID": "k-do-j2",
+"IsPro": false,
+"PointText": "Saturday desk shifts",
+"Weight": 3
+}
+],
+"DecisionFactors": [
+{
+"Key": "k-df-1",
+"DecisionID": "k-dec-scope",
+"Name": "What you can see",
+"Weight": 5
+},
+{
+"Key": "k-df-2",
+"DecisionID": "k-dec-scope",
+"Name": "Easy for a teenager to set up",
+"Weight": 4
+},
+{
+"Key": "k-df-3",
+"DecisionID": "k-dec-scope",
+"Name": "Fits in the closet",
+"Weight": 3,
+"IsMust": true
+}
+],
+"DecisionScores": [
+{
+"Key": "k-ds-t1-1",
+"DecisionOptionID": "k-do-t1",
+"DecisionFactorID": "k-df-1",
+"Score": 9
+},
+{
+"Key": "k-ds-t1-2",
+"DecisionOptionID": "k-do-t1",
+"DecisionFactorID": "k-df-2",
+"Score": 8
+},
+{
+"Key": "k-ds-t1-3",
+"DecisionOptionID": "k-do-t1",
+"DecisionFactorID": "k-df-3",
+"Score": 7
+},
+{
+"Key": "k-ds-t2-1",
+"DecisionOptionID": "k-do-t2",
+"DecisionFactorID": "k-df-1",
+"Score": 6
+},
+{
+"Key": "k-ds-t2-2",
+"DecisionOptionID": "k-do-t2",
+"DecisionFactorID": "k-df-2",
+"Score": 6
+},
+{
+"Key": "k-ds-t2-3",
+"DecisionOptionID": "k-do-t2",
+"DecisionFactorID": "k-df-3",
+"Score": 8
+},
+{
+"Key": "k-ds-t3-1",
+"DecisionOptionID": "k-do-t3",
+"DecisionFactorID": "k-df-1",
+"Score": 4
+},
+{
+"Key": "k-ds-t3-2",
+"DecisionOptionID": "k-do-t3",
+"DecisionFactorID": "k-df-2",
+"Score": 10
+},
+{
+"Key": "k-ds-t3-3",
+"DecisionOptionID": "k-do-t3",
+"DecisionFactorID": "k-df-3",
+"Score": 10
+},
+{
+"Key": "k-ds-t4-1",
+"DecisionOptionID": "k-do-t4",
+"DecisionFactorID": "k-df-1",
+"Score": 9
+},
+{
+"Key": "k-ds-t4-2",
+"DecisionOptionID": "k-do-t4",
+"DecisionFactorID": "k-df-2",
+"Score": 2
+},
+{
+"Key": "k-ds-t4-3",
+"DecisionOptionID": "k-do-t4",
+"DecisionFactorID": "k-df-3",
+"Score": 0,
+"Note": "Stood it in the closet. No."
+}
+],
+"Notes": [
+{
+"Key": "k-note-heart",
+"Name": "Ask Dr. McCoy",
+"Content": "Does the new pill go with grapefruit?",
+"NoteKind": "Question",
+"AskPersonID": "p-mccoy",
+"AnsweredAt": "now-2d",
+"AnswerText": "No grapefruit.",
+"EntityType": "CalendarEvents",
+"EntityKey": "k-ce-momheart"
+},
+{
+"Key": "k-note-eye",
+"Name": "Ask at the eye exam",
+"Content": "Are the night headlights normal?",
+"NoteKind": "Question",
+"EntityType": "CalendarEvents",
+"EntityKey": "k-ce-eye2"
+},
+{
+"Key": "k-note-hearing",
+"Name": "Bridge hearing",
+"Content": "- [ ] Bus detour times\n- [ ] Who pays for the footpath",
+"EntityType": "Projects",
+"EntityKey": "k-proj-friends",
+"IsPinned": true
+},
+{
+"Key": "k-note-idea",
+"Name": "Display idea",
+"Content": "A shelf of books last checked out in 1959",
+"NoteKind": "Idea"
+}
+],
+"Lists": [
+{
+"Key": "k-list-groc",
+"Name": "Soylent Market",
+"ListType": "Groceries",
+"EstablishmentID": "est-grocer",
+"GroupItemsBy": "Section",
+"DueDate": "today+2",
+"ResetEvery": "Each use",
+"TimesUsed": 38,
+"LastUsedAt": "now-5d",
+"BudgetAmount": 140
+},
+{
+"Key": "k-list-pack",
+"Name": "Cabin packing",
+"ListType": "Packing",
+"IsTemplate": true,
+"TimesUsed": 3,
+"LastUsedAt": "now-16d",
+"ResetEvery": "Each use"
+},
+{
+"Key": "k-list-pack2",
+"Name": "Cabin packing, this trip",
+"ListType": "Packing",
+"CopiedFromListID": "k-list-pack",
+"EntityType": "Trips",
+"EntityKey": "k-trip-cabin"
+},
+{
+"Key": "k-list-tz",
+"Name": "Top Twilight Zone episodes",
+"ListType": "Ranking",
+"NumberStyle": "Numbers",
+"SortBy": "Rank",
+"IsOrdered": true
+},
+{
+"Key": "k-list-mom",
+"Name": "Next time I see Mom",
+"ListType": "Other",
+"ForPersonID": "p-agatha",
+"NumberStyle": "Bullets"
+},
+{
+"Key": "k-list-rainy",
+"Name": "Rainy day jar",
+"ListType": "Bucket list"
+},
+{
+"Key": "k-list-scopes",
+"Name": "Telescopes compared",
+"ListType": "Wishlist",
+"BudgetAmount": 200
+},
+{
+"Key": "k-list-return",
+"Name": "Things to give back",
+"ListType": "Checklist",
+"GroupItemsBy": "Person"
+},
+{
+"Key": "k-list-smart",
+"Name": "Quick reads",
+"ListType": "Reading list",
+"SavedViewID": "k-sv-short",
+"MaxItems": 10
+}
+],
+"SavedViews": [
+{
+"Key": "k-sv-short",
+"Name": "Saved and under five minutes",
+"TableName": "Posts",
+"Filters": "{\"SavedAt\":\"filled\",\"DoneAt\":\"empty\"}",
+"Sort": "PublishedAt desc",
+"ViewType": "Cards"
+}
+],
+"ListItems": [
+{
+"Key": "k-li-g1",
+"ListID": "k-list-groc",
+"Text": "Milk",
+"SortOrder": 1,
+"SectionName": "Dairy",
+"Quantity": 1,
+"EstimatedPrice": 3.79,
+"Purpose": "Buy",
+"IsChecked": false,
+"Unit": "gallon"
+},
+{
+"Key": "k-li-g2",
+"ListID": "k-list-groc",
+"Text": "Eggs",
+"SortOrder": 2,
+"SectionName": "Dairy",
+"Quantity": 12,
+"EstimatedPrice": 3.29,
+"Purpose": "Buy",
+"IsChecked": false
+},
+{
+"Key": "k-li-g3",
+"ListID": "k-list-groc",
+"Text": "Cat food",
+"SortOrder": 3,
+"SectionName": "Pets",
+"Quantity": 8,
+"EstimatedPrice": 9.6,
+"Purpose": "Buy",
+"IsChecked": false,
+"Unit": "cans"
+},
+{
+"Key": "k-li-g4",
+"ListID": "k-list-groc",
+"Text": "Bananas",
+"SortOrder": 4,
+"SectionName": "Produce",
+"Quantity": 6,
+"EstimatedPrice": 1.8,
+"Purpose": "Buy",
+"IsChecked": true,
+"CheckedAt": "now-3h"
+},
+{
+"Key": "k-li-g5",
+"ListID": "k-list-groc",
+"Text": "Canned tomatoes",
+"SortOrder": 5,
+"SectionName": "Canned",
+"Quantity": 2,
+"EstimatedPrice": 3.0,
+"Purpose": "Buy",
+"IsChecked": false,
+"Unit": "cans"
+},
+{
+"Key": "k-li-g6",
+"ListID": "k-list-groc",
+"Text": "Green food coloring",
+"SortOrder": 6,
+"SectionName": "Baking",
+"Quantity": 1,
+"EstimatedPrice": 2.49,
+"Purpose": "Buy",
+"IsChecked": false
+},
+{
+"Key": "k-li-g7",
+"ListID": "k-list-groc",
+"Text": "Soylent Green? Ask what is in it",
+"SortOrder": 7,
+"SectionName": "Aisle 9",
+"IsSkippedThisTime": true
+},
+{
+"Key": "k-li-p1",
+"ListID": "k-list-pack",
+"Text": "Flashlights and spare batteries",
+"SortOrder": 1,
+"Purpose": "Pack"
+},
+{
+"Key": "k-li-q1",
+"ListID": "k-list-pack2",
+"Text": "Flashlights and spare batteries",
+"SortOrder": 1,
+"Purpose": "Pack",
+"IsChecked": true,
+"AfterUse": "Used it"
+},
+{
+"Key": "k-li-p2",
+"ListID": "k-list-pack",
+"Text": "Wool socks",
+"SortOrder": 2,
+"Purpose": "Pack"
+},
+{
+"Key": "k-li-q2",
+"ListID": "k-list-pack2",
+"Text": "Wool socks",
+"SortOrder": 2,
+"Purpose": "Pack",
+"IsChecked": true,
+"AfterUse": "Used it"
+},
+{
+"Key": "k-li-p3",
+"ListID": "k-list-pack",
+"Text": "Leash and dog bowl",
+"SortOrder": 3,
+"Purpose": "Pack"
+},
+{
+"Key": "k-li-q3",
+"ListID": "k-list-pack2",
+"Text": "Leash and dog bowl",
+"SortOrder": 3,
+"Purpose": "Pack",
+"IsChecked": true,
+"AfterUse": "Used it"
+},
+{
+"Key": "k-li-p4",
+"ListID": "k-list-pack",
+"Text": "Board game with all its pieces",
+"SortOrder": 4,
+"Purpose": "Pack"
+},
+{
+"Key": "k-li-q4",
+"ListID": "k-list-pack2",
+"Text": "Board game with all its pieces",
+"SortOrder": 4,
+"Purpose": "Pack",
+"IsChecked": true,
+"AfterUse": "Didn't use it"
+},
+{
+"Key": "k-li-z1",
+"ListID": "k-list-tz",
+"Text": "Time Enough at Last",
+"SortOrder": 1,
+"RankPosition": 1,
+"RankScore": 1530,
+"EntityType": "Works",
+"EntityKey": "w-tz"
+},
+{
+"Key": "k-li-z2",
+"ListID": "k-list-tz",
+"Text": "The Monsters Are Due on Maple Street",
+"SortOrder": 2,
+"RankPosition": 2,
+"RankScore": 1512
+},
+{
+"Key": "k-li-z3",
+"ListID": "k-list-tz",
+"Text": "Walking Distance",
+"SortOrder": 3,
+"RankPosition": 3,
+"RankScore": 1490
+},
+{
+"Key": "k-li-z4",
+"ListID": "k-list-tz",
+"Text": "A Stop at Willoughby",
+"SortOrder": 4,
+"RankPosition": 4,
+"RankScore": 1478
+},
+{
+"Key": "k-li-z5",
+"ListID": "k-list-tz",
+"Text": "Living Doll",
+"SortOrder": 5,
+"RankPosition": 5,
+"RankScore": 1455
+},
+{
+"Key": "k-li-m1",
+"ListID": "k-list-mom",
+"Text": "Return the casserole dish",
+"SortOrder": 1,
+"Purpose": "Return",
+"ForPersonID": "p-agatha"
+},
+{
+"Key": "k-li-m2",
+"ListID": "k-list-mom",
+"Text": "Ask how she met Dad's brother",
+"SortOrder": 2,
+"Purpose": "Ask"
+},
+{
+"Key": "k-li-m3",
+"ListID": "k-list-mom",
+"Text": "Tell her about the bridge detour",
+"SortOrder": 3,
+"Purpose": "Tell",
+"FromPostID": "k-post-bridge3"
+},
+{
+"Key": "k-li-r1",
+"ListID": "k-list-rainy",
+"Text": "Museum of unexplained taxidermy",
+"SortOrder": 1,
+"MinutesNeeded": 120,
+"MoodText": "Fun",
+"WherePlace": "Out",
+"PriceLevel": "$",
+"TimesPicked": 1,
+"LastPickedAt": "now-45d"
+},
+{
+"Key": "k-li-r2",
+"ListID": "k-list-rainy",
+"Text": "Blanket fort, one scary story each",
+"SortOrder": 2,
+"MinutesNeeded": 60,
+"MoodText": "Cozy",
+"WherePlace": "Home",
+"PriceLevel": "Free"
+},
+{
+"Key": "k-li-r3",
+"ListID": "k-list-rainy",
+"Text": "Bake something green",
+"SortOrder": 3,
+"MoodText": "Fun",
+"WherePlace": "Home"
+},
+{
+"Key": "k-li-b1",
+"ListID": "k-list-return",
+"Text": "Drill",
+"SortOrder": 1,
+"Purpose": "Return",
+"ForPersonID": "p-sam",
+"DueDate": "today+4"
+},
+{
+"Key": "k-li-b2",
+"ListID": "k-list-return",
+"Text": "Folding table",
+"SortOrder": 2,
+"Purpose": "Return",
+"ForPersonName": "Someone from the block party"
+},
+{
+"Key": "k-li-s1",
+"ListID": "k-list-scopes",
+"Text": "Tabletop reflector",
+"SortOrder": 1,
+"EntityType": "DecisionOptions",
+"EntityKey": "k-do-t1"
+},
+{
+"Key": "k-li-s2",
+"ListID": "k-list-scopes",
+"Text": "Small refractor",
+"SortOrder": 2,
+"EntityType": "DecisionOptions",
+"EntityKey": "k-do-t2"
+},
+{
+"Key": "k-li-s3",
+"ListID": "k-list-scopes",
+"Text": "Good binoculars",
+"SortOrder": 3,
+"EntityType": "DecisionOptions",
+"EntityKey": "k-do-t3"
+}
+],
+"ListComparisons": [
+{
+"Key": "k-cmp-1",
+"ListID": "k-list-tz",
+"WinnerItemID": "k-li-z1",
+"LoserItemID": "k-li-z2",
+"AnsweredAt": "now-20d"
+},
+{
+"Key": "k-cmp-2",
+"ListID": "k-list-tz",
+"WinnerItemID": "k-li-z3",
+"LoserItemID": "k-li-z4",
+"AnsweredAt": "now-20d"
+},
+{
+"Key": "k-cmp-3",
+"ListID": "k-list-tz",
+"WinnerItemID": "k-li-z1",
+"LoserItemID": "k-li-z5",
+"AnsweredAt": "now-19d"
+}
+],
+"ListColumns": [
+{
+"Key": "k-lc-price",
+"ListID": "k-list-scopes",
+"Name": "Price",
+"ColumnType": "Money",
+"SortOrder": 1,
+"ShowTotal": "Average"
+},
+{
+"Key": "k-lc-stars",
+"ListID": "k-list-scopes",
+"Name": "Reviews say",
+"ColumnType": "Rating",
+"SortOrder": 2
+},
+{
+"Key": "k-lc-case",
+"ListID": "k-list-scopes",
+"Name": "Comes with a case",
+"ColumnType": "Yes or no",
+"SortOrder": 3
+},
+{
+"Key": "k-lc-seen",
+"ListID": "k-list-scopes",
+"Name": "Last checked",
+"ColumnType": "Date",
+"SortOrder": 4
+},
+{
+"Key": "k-lc-who",
+"ListID": "k-list-scopes",
+"Name": "Suggested by",
+"ColumnType": "Person",
+"SortOrder": 5
+},
+{
+"Key": "k-lc-kind",
+"ListID": "k-list-scopes",
+"Name": "Best for",
+"ColumnType": "Choice",
+"SortOrder": 6,
+"ChoicesText": "Moon and planets\nBirds and stars\nEverything"
+}
+],
+"ListItemValues": [
+{
+"Key": "k-lv-1",
+"ListItemID": "k-li-s1",
+"ListColumnID": "k-lc-price",
+"ValueNumber": 199
+},
+{
+"Key": "k-lv-2",
+"ListItemID": "k-li-s2",
+"ListColumnID": "k-lc-price",
+"ValueNumber": 149
+},
+{
+"Key": "k-lv-3",
+"ListItemID": "k-li-s3",
+"ListColumnID": "k-lc-price",
+"ValueNumber": 89
+},
+{
+"Key": "k-lv-4",
+"ListItemID": "k-li-s1",
+"ListColumnID": "k-lc-stars",
+"ValueNumber": 4.5
+},
+{
+"Key": "k-lv-5",
+"ListItemID": "k-li-s1",
+"ListColumnID": "k-lc-case",
+"ValueNumber": 0
+},
+{
+"Key": "k-lv-6",
+"ListItemID": "k-li-s1",
+"ListColumnID": "k-lc-seen",
+"ValueDate": "today-3"
+},
+{
+"Key": "k-lv-7",
+"ListItemID": "k-li-s1",
+"ListColumnID": "k-lc-who",
+"PersonID": "k-p-vera"
+},
+{
+"Key": "k-lv-8",
+"ListItemID": "k-li-s3",
+"ListColumnID": "k-lc-kind",
+"ValueText": "Birds and stars"
+}
+],
+"QuickFacts": [
+{
+"Key": "k-qf-filter",
+"Label": "Furnace filter",
+"FactKind": "Size",
+"ValueText": "16 x 25 x 1",
+"EntityType": "Homes",
+"EntityKey": "home-maple",
+"IsPinned": true,
+"CopyCount": 6,
+"LastCopiedAt": "now-97d"
+},
+{
+"Key": "k-qf-plate",
+"Label": "Ecto's plate",
+"FactKind": "Car",
+"EntityType": "Vehicles",
+"EntityKey": "car-ecto",
+"ReadsField": "LicensePlate",
+"IsPinned": true
+},
+{
+"Key": "k-qf-lug",
+"Label": "Lug nuts",
+"FactKind": "Torque",
+"ValueText": "89",
+"Unit": "ft-lb",
+"EntityType": "Vehicles",
+"EntityKey": "car-ecto",
+"PageText": "412"
+},
+{
+"Key": "k-qf-wifi",
+"Label": "Home network name",
+"FactKind": "Network name",
+"ValueText": "TheMonstersAreDue",
+"IsPinned": true
+},
+{
+"Key": "k-qf-bemis",
+"Label": "Coffee order",
+"FactKind": "Order",
+"ValueText": "Black, two sugars, in a mug he can see",
+"PersonID": "p-bemis",
+"EstablishmentID": "est-diner",
+"LearnedDate": "today-3m"
+},
+{
+"Key": "k-qf-newtc",
+"Label": "Favorite color",
+"FactKind": "Favorite",
+"ValueText": "Green, but only swamp green",
+"PersonID": "p-newt",
+"CheckAgainDate": "today+2",
+"LearnedDate": "today-1y"
+},
+{
+"Key": "k-qf-tinad",
+"Label": "Cilantro",
+"FactKind": "Dislike",
+"ValueText": "Tastes like soap to her",
+"PersonID": "p-tina",
+"Feeling": "Never again"
+},
+{
+"Key": "k-qf-gart",
+"Label": "His sister is ill",
+"FactKind": "What's going on",
+"ValueText": "Ask gently",
+"PersonID": "p-gart",
+"IsPrivate": true
+}
+],
+"FileFolders": [
+{
+"Key": "k-fold-house",
+"Name": "House"
+},
+{
+"Key": "k-fold-manuals",
+"Name": "Manuals",
+"ParentFolderID": "k-fold-house"
+},
+{
+"Key": "k-fold-mom",
+"Name": "Mom's papers"
+},
+{
+"Key": "k-fold-school",
+"Name": "School"
+}
+],
+"StorageLocations": [
+{
+"Key": "k-stor-box",
+"Name": "Fireproof box",
+"LocationType": "Safe",
+"HomeID": "home-maple",
+"RoomID": "room-office"
+},
+{
+"Key": "k-stor-drawer",
+"Name": "Kitchen junk drawer",
+"LocationType": "Drawer",
+"HomeID": "home-maple",
+"RoomID": "room-kitchen"
+},
+{
+"Key": "k-stor-cab",
+"Name": "Gray filing cabinet",
+"LocationType": "Cabinet",
+"HomeID": "home-maple",
+"RoomID": "room-office"
+}
+],
+"RetentionRules": [
+{
+"Key": "k-ret-tax",
+"DocumentKind": "Tax return and proof",
+"WhyText": "The IRS usually has three years to look at a return",
+"DocumentType": "Tax form",
+"KeepYears": 3,
+"CountsFrom": "Tax filing date",
+"PublisherName": "IRS",
+"SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+"CheckedDate": "today-3m"
+},
+{
+"Key": "k-ret-home",
+"DocumentKind": "Home improvement receipts",
+"WhyText": "They can lower the tax when you sell",
+"DocumentType": "Receipt",
+"KeepYears": 3,
+"CountsFrom": "When sold or paid off",
+"PublisherName": "IRS",
+"SourceURL": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+"CheckedDate": "today-3m"
+},
+{
+"Key": "k-ret-birth",
+"DocumentKind": "Birth and marriage certificates",
+"WhyText": "Offices ask for the paper itself",
+"CountsFrom": "Keep for good",
+"KeepPaperOriginal": true
+},
+{
+"Key": "k-ret-bank",
+"DocumentKind": "Bank statements",
+"WhyText": "Our own choice; the bank keeps copies online",
+"DocumentType": "Statement",
+"KeepYears": 1,
+"IsBuiltIn": false,
+"IsYourChange": true
+},
+{
+"Key": "k-ret-manual",
+"DocumentKind": "Manuals",
+"WhyText": "Useless once the thing is gone",
+"DocumentType": "Manual",
+"CountsFrom": "Until replaced"
+}
+],
+"PaperDrawers": [
+{
+"Key": "k-drw-kitchen",
+"Name": "Kitchen junk drawer",
+"StorageLocationID": "k-stor-drawer",
+"RoomID": "room-kitchen",
+"SheetGuess": 120,
+"Status": "Done",
+"ShredCount": 64,
+"MinutesSpent": 85,
+"FinishedDate": "today-20",
+"SortOrder": 1
+},
+{
+"Key": "k-drw-office",
+"Name": "Receipts drawer",
+"StorageLocationID": "k-stor-cab",
+"RoomID": "room-office",
+"WhatIsInIt": "Receipts back to 2014, one house key",
+"SheetGuess": 300,
+"Status": "Sorting",
+"PlannedDate": "today+3",
+"MinutesSpent": 40,
+"SortOrder": 2
+},
+{
+"Key": "k-drw-mom",
+"Name": "Mom's hall cabinet",
+"WhatIsInIt": "Bills, letters, Dad's service manuals for jukeboxes",
+"Status": "Not started",
+"KeepOnPaperText": "His letters",
+"SortOrder": 3
+}
+],
+"Attachments": [
+{
+"Key": "k-att-insurance",
+"Name": "Home insurance policy",
+"FileName": "home-policy.pdf",
+"DocumentType": "Policy",
+"MediaType": "application/pdf",
+"SizeBytes": 812000,
+"PageCount": 22,
+"OrganizationID": "org-umbrella",
+"DocumentDate": "today-11m",
+"ExpirationDate": "today+25",
+"InEmergencyFolder": true,
+"EntityType": "Homes",
+"EntityKey": "home-maple",
+"FolderID": "k-fold-house",
+"FiledStatus": "Filed",
+"CapturedFrom": "Email",
+"ReceivedBy": "Email",
+"ReceivedDate": "today-11m",
+"ReplacesAttachmentID": "k-att-policyold",
+"VersionNumber": 2
+},
+{
+"Key": "k-att-birth",
+"Name": "Newt's birth certificate",
+"FileName": "rebecca-birth.pdf",
+"DocumentType": "Record",
+"MediaType": "application/pdf",
+"SizeBytes": 640000,
+"PageCount": 1,
+"PersonID": "p-newt",
+"DocumentDate": "2017-02-01",
+"RetentionRuleID": "k-ret-birth",
+"OriginalKept": "Yes",
+"StorageLocationID": "k-stor-box",
+"IsSensitive": true,
+"CapturedFrom": "Scan"
+},
+{
+"Key": "k-att-birthsafe",
+"Name": "Newt's birth certificate, safe to share",
+"FileName": "rebecca-birth-shared.pdf",
+"DocumentType": "Record",
+"MediaType": "application/pdf",
+"SizeBytes": 590000,
+"PersonID": "p-newt",
+"RedactedFromAttachmentID": "k-att-birth",
+"RedactionNote": "Parents' birthplaces and the certificate number",
+"CapturedFrom": "Made in Seymour"
+},
+{
+"Key": "k-att-taxes",
+"Name": "Tax return, last year",
+"FileName": "tax-return.pdf",
+"DocumentType": "Tax form",
+"MediaType": "application/pdf",
+"SizeBytes": 2300000,
+"PageCount": 31,
+"TaxYear": "year-1",
+"DocumentDate": "today-8m",
+"RetentionRuleID": "k-ret-tax",
+"KeepUntilDate": "today+28m",
+"IsSigned": true,
+"SignedDate": "today-8m"
+},
+{
+"Key": "k-att-lampreceipt",
+"Name": "Receipt: flickering lamp",
+"FileName": "acme-lamp.jpg",
+"DocumentType": "Receipt",
+"MediaType": "image/jpeg",
+"SizeBytes": 210000,
+"AmountShown": 34.99,
+"DocumentDate": "today-26",
+"OrganizationID": "org-acme",
+"CapturedFrom": "Scan",
+"EntityType": "Tasks",
+"EntityKey": "k-t-returnlamp",
+"FullText": "ACME HARDWARE LAMP 34.99 RETURNS 30 DAYS"
+},
+{
+"Key": "k-att-manual",
+"Name": "Dryer manual",
+"FileName": "dryer-manual.pdf",
+"DocumentType": "Manual",
+"MediaType": "application/pdf",
+"SizeBytes": 5400000,
+"PageCount": 48,
+"FolderID": "k-fold-manuals",
+"RetentionRuleID": "k-ret-manual",
+"SourceURL": "https://manuals.example.com/dryer",
+"CapturedFrom": "Web",
+"LastOpenedAt": "now-7d"
+},
+{
+"Key": "k-att-blankform",
+"Name": "Field trip form, blank",
+"FileName": "trip-form.pdf",
+"DocumentType": "School",
+"MediaType": "application/pdf",
+"SizeBytes": 98000,
+"PageCount": 2,
+"OrganizationID": "org-sunnydale",
+"PersonID": "p-newt",
+"ReceivedDate": "today-3",
+"ReceivedFromText": "Backpack mail",
+"ReceivedBy": "In person",
+"WhatIDidText": "Started filling it in",
+"FolderID": "k-fold-school"
+},
+{
+"Key": "k-att-oldstate",
+"Name": "Checking statement",
+"FileName": "statement.pdf",
+"DocumentType": "Statement",
+"MediaType": "application/pdf",
+"SizeBytes": 120000,
+"DocumentDate": "today-16m",
+"OrganizationID": "org-bedford",
+"RetentionRuleID": "k-ret-bank",
+"KeepUntilDate": "today-4m",
+"OriginalKept": "Shredded",
+"ShreddedDate": "today-6",
+"PaperDrawerID": "k-drw-kitchen"
+},
+{
+"Key": "k-att-snowdoor",
+"Name": "The door in the snow",
+"FileName": "snow-door.jpg",
+"DocumentType": "Photo",
+"MediaType": "image/jpeg",
+"SizeBytes": 3100000,
+"TakenAt": "now-2d",
+"PictureText": "A door shape carved in a snowbank, slightly open",
+"HasPhotoLocation": false,
+"EntityType": "JournalEntries",
+"EntityKey": "k-je-snow"
+},
+{
+"Key": "k-att-momvoice",
+"Name": "How they met, recording",
+"FileName": "met-william.m4a",
+"DocumentType": "Audio",
+"MediaType": "audio/mp4",
+"SizeBytes": 9800000,
+"DurationSeconds": 611,
+"TakenAt": "now-40d",
+"PersonID": "p-agatha",
+"EntityType": "JournalEntries",
+"EntityKey": "k-je-mom1"
+},
+{
+"Key": "k-att-waiting",
+"Name": "Scan 0042",
+"FileName": "scan-0042.pdf",
+"DocumentType": "Other",
+"MediaType": "application/pdf",
+"SizeBytes": 300000,
+"FiledStatus": "Suggested",
+"SuggestedFields": "{\"DocumentType\":\"Bill\",\"OrganizationID\":\"org-city\",\"AmountShown\":61.2}",
+"PaperDrawerID": "k-drw-office",
+"CapturedFrom": "Scan"
+},
+{
+"Key": "k-att-policyold",
+"Name": "Home insurance policy, the year before",
+"FileName": "home-policy-old.pdf",
+"DocumentType": "Policy",
+"MediaType": "application/pdf",
+"SizeBytes": 790000,
+"DocumentDate": "today-23m",
+"VersionNumber": 1
+}
+],
+"RecordFiles": [
+{
+"Key": "k-rf-1",
+"AttachmentID": "k-att-insurance",
+"EntityType": "Tasks",
+"EntityKey": "k-t-insurance",
+"Role": "Copy"
+},
+{
+"Key": "k-rf-2",
+"AttachmentID": "k-att-snowdoor",
+"EntityType": "People",
+"EntityKey": "p-newt",
+"Role": "Photo",
+"Caption": "She would not say where it goes"
+}
+],
+"LibraryExports": [
+{
+"Key": "k-exp-1",
+"ExportKind": "Full export",
+"FileName": "seymour-backup.seymour",
+"ExportedAt": "now-50d",
+"FormatVersion": "2",
+"RecordCount": 4120,
+"SizeBytes": 88000000,
+"KeptAtText": "Blue USB drive",
+"TestedAt": "now-49d",
+"NextDueDate": "today+4"
+}
+],
+"FileCopies": [
+{
+"Key": "k-copy-1",
+"KeptWhere": "Fireproof box",
+"Label": "Birth certificate, original",
+"AttachmentID": "k-att-birth",
+"StorageLocationID": "k-stor-box",
+"IsOriginal": true,
+"CopiedDate": "2017-02-01"
+},
+{
+"Key": "k-copy-2",
+"KeptWhere": "USB drive",
+"Label": "Backup on the blue drive",
+"LibraryExportID": "k-exp-1",
+"IsEncrypted": true,
+"CopiedDate": "today-50",
+"CheckAgainDate": "today+4"
+},
+{
+"Key": "k-copy-3",
+"KeptWhere": "With a person",
+"Label": "Policy copy at Mom's",
+"AttachmentID": "k-att-insurance",
+"WithPersonID": "p-agatha",
+"CopiedDate": "today-10m"
+},
+{
+"Key": "k-copy-4",
+"KeptWhere": "With an office",
+"Label": "Safe-to-share birth certificate",
+"AttachmentID": "k-att-birthsafe",
+"WithOrganizationID": "org-sunnydale",
+"GivenDate": "today-4m"
+}
+],
+"FilledForms": [
+{
+"Key": "k-form-trip",
+"Name": "Science center field trip",
+"PersonID": "p-newt",
+"OrganizationID": "org-sunnydale",
+"BlankAttachmentID": "k-att-blankform",
+"DueDate": "today+1",
+"Status": "Needs signature",
+"EntityType": "CalendarEvents",
+"EntityKey": "k-ce-field",
+"FormName": "Trip permission"
+},
+{
+"Key": "k-form-camp",
+"Name": "Camp Crystal Pond health form",
+"PersonID": "p-elliott",
+"OrganizationID": "k-org-camp",
+"DueDate": "today+40",
+"Status": "Sent back to fix",
+"SignedDate": "today-9",
+"SignedByPersonID": "p-morgan",
+"SentBackWhy": "Needs the date of the last tetanus shot"
+},
+{
+"Key": "k-form-gym",
+"Name": "Swim class waiver",
+"PersonID": "p-newt",
+"Status": "Accepted",
+"SignedDate": "today-31",
+"SignedByPersonID": "p-rowan"
+}
+],
+"FilledFormFields": [
+{
+"Key": "k-ff-1",
+"FilledFormID": "k-form-trip",
+"FieldLabel": "Child's name",
+"SortOrder": 1,
+"PageNumber": 1,
+"FillsFromTable": "People",
+"FillsFromField": "FirstName",
+"ValueText": "Rebecca Castle"
+},
+{
+"Key": "k-ff-2",
+"FilledFormID": "k-form-trip",
+"FieldLabel": "Emergency phone",
+"SortOrder": 2,
+"PageNumber": 1,
+"FillsFromTable": "PersonPhones",
+"FillsFromField": "Phone",
+"ValueText": "440-555-0102"
+},
+{
+"Key": "k-ff-3",
+"FilledFormID": "k-form-trip",
+"FieldLabel": "Parent signature",
+"SortOrder": 3,
+"PageNumber": 1,
+"IsMissing": true
+},
+{
+"Key": "k-ff-4",
+"FilledFormID": "k-form-camp",
+"FieldLabel": "Insurance member number",
+"SortOrder": 1,
+"PageNumber": 1,
+"IsTypedOnPageOnly": true
+},
+{
+"Key": "k-ff-5",
+"FilledFormID": "k-form-camp",
+"FieldLabel": "Last tetanus shot",
+"SortOrder": 2,
+"PageNumber": 1,
+"IsMissing": true
+}
+],
+"Captures": [
+{
+"Key": "k-cap-1",
+"CapturedAt": "now-2h",
+"CaptureType": "Typed",
+"RawText": "Call the camp about the health form tomorrow",
+"GuessTable": "Tasks",
+"GuessModuleCode": "K03"
+},
+{
+"Key": "k-cap-2",
+"CapturedAt": "now-30h",
+"CaptureType": "Scan",
+"AttachmentID": "k-att-waiting",
+"Status": "Waiting"
+}
+],
+"ShareCards": [
+{
+"Key": "k-card-work",
+"Name": "Library card",
+"FieldsShown": "[\"ph-1\", \"em-1\"]",
+"DisplayName": "Rowan Castle",
+"Headline": "Reference librarian, Serling Public Library",
+"IsDefault": true,
+"TimesShared": 9,
+"LastSharedAt": "now-13d",
+"PersonOrganizationID": "job-library"
+},
+{
+"Key": "k-card-hood",
+"Name": "For neighbors",
+"FieldsShown": "[\"ph-1\", \"pa-1\"]",
+"DisplayName": "Rowan, number 22",
+"NoteText": "Text any time. Knock if the lights go out."
+},
+{
+"Key": "k-card-sitter",
+"Name": "Marsha, for the Gardners",
+"FieldsShown": "[\"k-ph-marsha\"]",
+"PersonID": "k-p-marsha",
+"TimesShared": 1
+}
+],
+"PersonIdentities": [
+{
+"Key": "k-pid-1",
+"PersonID": "k-p-vera",
+"IdentityType": "Handle",
+"ValueText": "vera@social.example.org",
+"Platform": "Mastodon",
+"SourceID": "k-src-vera"
+},
+{
+"Key": "k-pid-2",
+"PersonID": "k-p-jodie",
+"IdentityType": "Byline",
+"ValueText": "jodie reyes",
+"SourceID": "k-src-gazette"
+},
+{
+"Key": "k-pid-3",
+"PersonID": "p-bemis",
+"IdentityType": "Host or guest",
+"ValueText": "h. bemis",
+"SourceID": "k-src-signpost"
+},
+{
+"Key": "k-pid-4",
+"PersonID": "p-ash",
+"IdentityType": "Byline",
+"ValueText": "ash williams",
+"Answer": "No"
+}
+],
+"EmergencyContacts": [
+{
+"Key": "k-ec-1",
+"ContactPersonID": "p-morgan",
+"CallOrder": 1,
+"CanDecideMedical": true,
+"KnowsMedicines": true,
+"CanPickUp": true
+},
+{
+"Key": "k-ec-2",
+"ContactPersonID": "p-sam",
+"CallOrder": 2,
+"AgreedDate": "today-1y",
+"Notes": "Has a key"
+},
+{
+"Key": "k-ec-3",
+"ContactPersonID": "p-morgan",
+"CallOrder": 1,
+"ForPersonID": "p-newt",
+"CanDecideMedical": true,
+"CanPickUp": true
+},
+{
+"Key": "k-ec-4",
+"ContactPersonID": "p-sam",
+"CallOrder": 2,
+"ForPersonID": "p-newt",
+"CanPickUp": true
+},
+{
+"Key": "k-ec-5",
+"ContactPersonID": "p-rowan",
+"CallOrder": 1,
+"ForPersonID": "p-agatha",
+"CanDecideMedical": true,
+"KnowsMedicines": true
+},
+{
+"Key": "k-ec-6",
+"ContactPersonID": "k-p-ilse",
+"CallOrder": 3,
+"IsOutOfArea": true,
+"AgreedDate": "today-6m"
+},
+{
+"Key": "k-ec-7",
+"ContactPersonID": "p-sam",
+"CallOrder": 1,
+"ForPetID": "pet-k9",
+"Notes": "K-9 will go with him. Jonesy will not."
+}
+],
+"Interactions": [
+{
+"Key": "k-int-ev-1",
+"InteractionType": "Call",
+"InteractionDate": "today-4",
+"OrganizationID": "org-acme",
+"Topic": "Nobody came for the furnace",
+"Outcome": "Waiting on them",
+"RepresentativeName": "Dale at the desk",
+"ReferenceNumber": "HVAC-1187",
+"PromisedText": "New visit, no charge",
+"PromisedByDate": "today+5",
+"EntityType": "CalendarEvents",
+"EntityKey": "k-ce-furnace",
+"StartedAt": "today-4 13:05",
+"DurationMinutes": 18,
+"Direction": "I reached out",
+"FollowUpDate": "today+1"
+},
+{
+"Key": "k-int-ev-2",
+"InteractionType": "Coffee",
+"InteractionDate": "today-6",
+"ContactPersonID": "p-gart",
+"Topic": "The archivist job",
+"Notes": "He thinks I should apply. He bought his cabin at last.",
+"CalendarEventID": "k-ce-lunchgart",
+"Direction": "Both",
+"RememberNextTime": "Ask about his sister",
+"MyPromiseText": "Send him the job posting",
+"Outcome": "Advice"
+},
+{
+"Key": "k-int-ev-3",
+"InteractionType": "Call",
+"InteractionDate": "today-33",
+"ContactPersonID": "p-bemis",
+"Notes": "New glasses, two pairs",
+"Direction": "They did",
+"DurationMinutes": 40,
+"Outcome": "Just caught up"
+},
+{
+"Key": "k-int-ev-4",
+"InteractionType": "Text",
+"InteractionDate": "today-2",
+"ContactPersonID": "p-tina",
+"Topic": "Lunch",
+"Outcome": "Waiting on them",
+"Direction": "I reached out"
+},
+{
+"Key": "k-int-ev-5",
+"InteractionType": "Call",
+"InteractionDate": "today-3",
+"ContactPersonID": "p-agatha",
+"Direction": "I reached out",
+"DurationMinutes": 22,
+"Outcome": "Just caught up"
+},
+{
+"Key": "k-int-ev-6",
+"InteractionType": "Call",
+"InteractionDate": "today-19",
+"OrganizationID": "org-city",
+"Topic": "Copy of the deed",
+"ReferenceNumber": "R-2044",
+"PromisedText": "Two to three weeks by mail",
+"PromisedByDate": "today+2",
+"Outcome": "Waiting on them",
+"EntityType": "Tasks",
+"EntityKey": "k-t-deedcopy"
+},
+{
+"Key": "k-int-ev-7",
+"InteractionType": "Video call",
+"InteractionDate": "today-61",
+"ContactPersonID": "k-p-ilse",
+"Notes": "Unpacked everything but the lamps",
+"Direction": "Both",
+"Outcome": "Just caught up"
+},
+{
+"Key": "k-int-ev-8",
+"InteractionType": "Email",
+"InteractionDate": "today-17",
+"ContactPersonID": "p-ripley",
+"Topic": "Sent me the soup recipe",
+"Direction": "They did",
+"EntityType": "Posts",
+"EntityKey": "k-post-soup"
+}
+],
+"RecordCosts": [
+{
+"Key": "k-cost-1",
+"EntityType": "Trips",
+"EntityKey": "k-trip-cabin",
+"CostDate": "today-16",
+"Amount": 300,
+"CostKind": "Travel",
+"Description": "Cabin deposit, split three ways",
+"PaidByPersonID": "p-tina",
+"PeopleGroupID": "k-grp-cabin",
+"SplitMethod": "Evenly"
+},
+{
+"Key": "k-cost-2",
+"EntityType": "Events",
+"EntityKey": "k-ev-newt",
+"CostDate": "today-3",
+"Amount": 22.4,
+"CostKind": "Supplies",
+"Description": "Paper bats and plates"
+},
+{
+"Key": "k-cost-3",
+"EntityType": "Events",
+"EntityKey": "k-ev-dinner",
+"CostDate": "today-5",
+"Amount": -12,
+"CostKind": "Refund",
+"Description": "Returned the extra plates a month later"
+}
+],
+"PersonUpdates": [
+{
+"Key": "k-pu-1",
+"PersonID": "p-gart",
+"UpdateType": "Illness",
+"UpdateDate": "today-6",
+"Notes": "His sister, not him",
+"HeardFrom": "They told me",
+"InteractionID": "k-int-ev-2",
+"IsSensitive": true,
+"NextStepText": "Call, no card",
+"FollowUpDate": "today+1"
+},
+{
+"Key": "k-pu-2",
+"PersonID": "k-p-ilse",
+"UpdateType": "Moved",
+"UpdateDate": "today-7m",
+"NextStepText": "Send something for the new house",
+"HeardFrom": "They told me",
+"TaskID": "k-t-stamps"
+},
+{
+"Key": "k-pu-3",
+"PersonID": "p-ash",
+"UpdateType": "Award",
+"UpdateDate": "today-1",
+"HeardFrom": "A feed",
+"PostID": "k-post-bridge3",
+"Notes": "Quoted in the paper, and correct",
+"RespondedAt": "now-8h"
+},
+{
+"Key": "k-pu-4",
+"PersonID": "k-p-tomas",
+"UpdateType": "Divorced",
+"UpdateDate": "today-2y",
+"HeardFrom": "Someone else",
+"IsSensitive": true
+}
+],
+"MailItems": [
+{
+"Key": "k-mail-ilse",
+"Direction": "Sent",
+"MailType": "Package",
+"PersonID": "k-p-ilse",
+"Description": "House present: a lamp that does not flicker",
+"Carrier": "USPS",
+"Status": "Draft",
+"PostageCost": 11.85,
+"TaskID": "k-t-stamps",
+"AddressID": "k-addr-ilse",
+"InsuredAmount": 50
+},
+{
+"Key": "k-mail-scope",
+"Direction": "Received",
+"MailType": "Package",
+"FromName": "Night sky shop",
+"Description": "Star chart",
+"Carrier": "UPS",
+"Status": "In transit",
+"ExpectedDate": "today+2",
+"ForPersonID": "p-elliott"
+},
+{
+"Key": "k-mail-hold",
+"Direction": "Received",
+"MailType": "Package",
+"Description": "Boots for Morgan",
+"Carrier": "USPS",
+"Status": "Ready for pickup",
+"PickupPlaceText": "Willoughby Post Office",
+"HoldUntilDate": "today+3",
+"ForPersonID": "p-morgan",
+"SignatureNeeded": true
+},
+{
+"Key": "k-mail-letter",
+"Direction": "Received",
+"MailType": "Letter",
+"PersonID": "p-bemis",
+"Description": "Four pages about a library",
+"Status": "Delivered",
+"DeliveredDate": "today-8",
+"RespondByDate": "today+4",
+"LetterType": "Personal"
+},
+{
+"Key": "k-mail-cardsam",
+"Direction": "Received",
+"MailType": "Card",
+"PersonID": "p-sam",
+"Description": "Their yearly card",
+"Status": "Delivered",
+"DeliveredDate": "today-5"
+},
+{
+"Key": "k-mail-cardback",
+"Direction": "Sent",
+"MailType": "Card",
+"PersonID": "k-p-ilse",
+"Description": "Card to the old address",
+"Status": "Returned",
+"SentDate": "today-13m",
+"PostageCost": 0.78
+},
+{
+"Key": "k-mail-cardsent",
+"Direction": "Sent",
+"MailType": "Card",
+"PersonID": "p-sam",
+"Description": "Yearly card, walked over",
+"Status": "Delivered",
+"SentDate": "today-3"
+}
+],
+"CardLists": [
+{
+"Key": "k-cl-now",
+"Name": "Yearly cards",
+"CardYear": "year",
+"MailByDate": "today+4",
+"ReturnAddressID": "addr-maple",
+"MessageText": "Another year in another dimension. Love, the Castles",
+"LabelFormat": "30 per sheet",
+"CopiedFromCardListID": "k-cl-last"
+},
+{
+"Key": "k-cl-last",
+"Name": "Yearly cards, last year",
+"CardYear": "year-1",
+"MailByDate": "today-12m"
+},
+{
+"Key": "k-cl-party",
+"Name": "Newt's party invitations",
+"EventID": "k-ev-newt",
+"MailByDate": "today-2",
+"LabelFormat": "Envelope"
+}
+],
+"CardListEntries": [
+{
+"Key": "k-cle-1",
+"CardListID": "k-cl-now",
+"AddressedTo": "The Gardners",
+"PeopleGroupID": "k-grp-gardner",
+"AddressID": "k-addr-sam",
+"Plan": "Hand it over",
+"SentDate": "today-3",
+"SentMailItemID": "k-mail-cardsent",
+"ReceivedDate": "today-5",
+"ReceivedMailItemID": "k-mail-cardsam",
+"PersonalNote": "Thank you for the plants"
+},
+{
+"Key": "k-cle-2",
+"CardListID": "k-cl-now",
+"AddressedTo": "Ilse Nielson",
+"PersonID": "k-p-ilse",
+"AddressID": "k-addr-ilse",
+"AddressConfirmedDate": "today-6m"
+},
+{
+"Key": "k-cle-3",
+"CardListID": "k-cl-now",
+"AddressedTo": "Henry Bemis",
+"PersonID": "p-bemis",
+"PersonalNote": "Write it large"
+},
+{
+"Key": "k-cle-4",
+"CardListID": "k-cl-now",
+"AddressedTo": "Lew Bookman",
+"PersonID": "k-p-lew",
+"Plan": "Skip this year"
+},
+{
+"Key": "k-cle-5",
+"CardListID": "k-cl-last",
+"AddressedTo": "Ilse Nielson",
+"PersonID": "k-p-ilse",
+"AddressID": "addr-elm",
+"SentDate": "today-13m",
+"SentMailItemID": "k-mail-cardback",
+"WasReturned": true
+},
+{
+"Key": "k-cle-6",
+"CardListID": "k-cl-party",
+"AddressedTo": "Zelda and family",
+"PersonID": "k-p-nora",
+"Plan": "E-card",
+"SentDate": "today-3"
+}
+],
+"DetailChecks": [
+{
+"Key": "k-dc-1",
+"PersonID": "k-p-ilse",
+"AskedDate": "today-6m",
+"Status": "Accepted",
+"AnswerJSON": "{\"AddressLine1\":\"88 Fogbank Avenue\",\"CityText\":\"Portland\"}",
+"AnsweredAt": "now-181d"
+},
+{
+"Key": "k-dc-2",
+"PersonID": "k-p-tomas",
+"AskedDate": "today-5",
+"Status": "Asked",
+"FollowUpDate": "today+2"
+},
+{
+"Key": "k-dc-3",
+"PersonID": "p-ripley",
+"AskedDate": "today-2m",
+"Status": "No answer",
+"AskedBy": "Email"
+}
+],
+"Dates": [
+{
+"Key": "k-date-1",
+"PersonName": "Morgan",
+"StartAt": "2009-05-02",
+"PersonID": "p-morgan",
+"MetVia": "Friends",
+"PlaceName": "The Busy Bee Cafe",
+"EstablishmentID": "est-diner",
+"DateNumber": 1,
+"Status": "Went",
+"HowItWent": "Talked until they stacked the chairs",
+"Rating": 5,
+"SeeAgain": "Yes",
+"Cost": 18.5
+},
+{
+"Key": "k-date-2",
+"PersonName": "Someone named Paul",
+"StartAt": "2008-11-14",
+"MetVia": "App",
+"PlaceName": "Bowling alley",
+"Status": "Never showed up",
+"VerifiedPerson": "Not yet"
+},
+{
+"Key": "k-date-3",
+"PersonName": "Morgan",
+"StartAt": "today-5 19:30",
+"PersonID": "p-morgan",
+"CalendarEventID": "k-ce-datenight",
+"EstablishmentID": "est-cinema",
+"Status": "Went",
+"Rating": 4,
+"SeeAgain": "Yes",
+"Cost": 41
+},
+{
+"Key": "k-date-4",
+"PersonName": "Morgan",
+"StartAt": "today+20 19:00",
+"PersonID": "p-morgan",
+"GettingThere": "Not decided"
+}
+],
+"Favors": [
+{
+"Key": "k-fav-1",
+"Direction": "They helped me",
+"PersonID": "p-sam",
+"HelpDate": "today-4",
+"HelpType": "Yard work",
+"WhatText": "Dug out our driveway",
+"Status": "Done",
+"ThankByDate": "today+2"
+},
+{
+"Key": "k-fav-2",
+"Direction": "I helped them",
+"PersonID": "p-gart",
+"WhatText": "Send him the job posting",
+"HelpType": "Job lead",
+"Status": "Promised",
+"DueDate": "today+1",
+"InteractionID": "k-int-ev-2"
+}
+]
+}

@@ -11,7 +11,7 @@ extend Trips
 @date EndDate | Ends | 1 | Home again
 @date DecideByDate | Deadline | 7 | Decide on this trip
 @money EstimatedCost | Planned | StartDate
-~Status TEXT! =Planning [Idea, Planning, Booked, In progress, Completed, Canceled] | Idea = on your bucket list.
+~Status TEXT! =Planning [Idea, Planning, Booked, In progress, Completed, Postponed, Canceled] | Idea = on your bucket list. Postponed keeps everything until you pick new dates.
 ~EstimatedCost DECIMAL(12,2) | The most you want to spend, in your own currency.
 ~CurrencyCode TEXT | The main currency you'll pay in there, e.g. EUR.
 +TripKind TEXT! =Trip [Trip, Road trip, Day out, Night out, Staycation, Cruise, Visit to family, Other] | A day out or a staycation uses the same planner.
@@ -33,13 +33,13 @@ extend Trips
 +LessonsLearned TEXT | What you'd do differently.
 +WouldRepeat TEXT [Yes, Maybe, No]
 +BestPart TEXT
++CalledOffReason TEXT [Weather, Illness, Money, Work, Family, Travel company canceled, Changed our minds, Other] | Why it was canceled or put off; a claim or refund may depend on it.
 +check SeasonFromMonth IS NULL OR SeasonFromMonth BETWEEN 1 AND 12
 +check SeasonUntilMonth IS NULL OR SeasonUntilMonth BETWEEN 1 AND 12
-+check EndDate IS NULL OR StartDate IS NULL OR EndDate >= StartDate
++check EndDate IS NULL OR StartDate IS NULL OR substr(EndDate, 1, length(StartDate)) >= substr(StartDate, 1, length(EndDate))
 
-use TripTravelers | Each person or pet on a trip, the days they join, and the help they asked an airline or hotel for.
+use TripTravelers | Each person or pet on a trip, the days they join, and who to call for them.
 @home I01
-@blur HelpNeeded HelpDetails
 @also G02 G05 K07
 @part Trips
 @title PersonID, PetID
@@ -50,11 +50,25 @@ use TripTravelers | Each person or pet on a trip, the days they join, and the he
 ~Role TEXT! =Traveler [Organizer, Traveler, Child, Pet, Maybe, Other, Not going]
 +JoinsDate DATE | When they join, if not for the whole trip.
 +LeavesDate DATE
-+HelpNeeded TEXT [None, Wheelchair, Boarding early, Hearing or vision, Quiet space, Car seat, Service animal, Pet in cabin, Pet in cargo, Special meal, Other]
-+HelpDetails TEXT
-+HelpRequestedDate DATE | Airlines usually want 48 hours.
-+IsHelpConfirmed BOOLEAN! =false
 +EmergencyPersonID -> People | Who to call for this traveler.
++Notes TEXT
+
+table TravelerHelp | One kind of help a traveler needs from an airline, hotel or station, asked for and confirmed one booking at a time: a wheelchair, a car seat, a pet in the cabin.
+@home I01
+@also F05 G02 G05
+@part TripTravelers
+@title HelpType, TripTravelerID
+@subtitle Status, ReservationID
+@date AskByDate | Deadline | 3 | Ask for travel help
+@blur HelpType Details
+TripTravelerID -> TripTravelers!
+HelpType TEXT! [Wheelchair, Boarding early, Help with hearing, Help with vision, Quiet space, Car seat, Crib, Service animal, Pet in cabin, Pet in cargo, Special meal, Oxygen or medical device, Child flying alone, Step-free room, Other]
+ReservationID -> Reservations | The flight, stay or train it's for. Empty = the whole trip.
+Details TEXT | What to tell them, e.g. Can walk short distances, not stairs.
+AskByDate DATE | Airlines usually want 48 hours.
+AskedDate DATE
+Status TEXT! =To ask [To ask, Asked, Confirmed, Refused, Not needed]
+Notes TEXT
 
 use TripDestinations | Each stop on a trip, in order, with the dates you're there and its time zone.
 @home I01
@@ -67,6 +81,8 @@ use TripDestinations | Each stop on a trip, in order, with the dates you're ther
 ~SortOrder INTEGER! =0
 ~PlaceKey TEXT | A places key from data.adamdemont.com, e.g. locality:gn4174757 or country:IT.
 +Name TEXT! | e.g. Rome.
++StopKind TEXT! =Stay [Stay, Day stop, Passing through] | Passing through (a layover) doesn't count as a place you've been.
++StateKey TEXT | A places key, e.g. state:US-CO. Colors your map of states.
 +CountryKey TEXT | Entry rules, advisories and emergency numbers come from this, e.g. country:IT.
 +TimeZone TEXT | IANA, e.g. Europe/Rome.
 +CurrencyCode TEXT | Three letters, e.g. USD.
@@ -75,12 +91,13 @@ use TripDestinations | Each stop on a trip, in order, with the dates you're ther
 +Latitude DECIMAL(9,6)
 +Longitude DECIMAL(9,6)
 +Notes TEXT
++check DepartureDate IS NULL OR ArrivalDate IS NULL OR substr(DepartureDate, 1, length(ArrivalDate)) >= substr(ArrivalDate, 1, length(DepartureDate))
 
 table TripRequirements | One thing each traveler needs in order to go: a passport valid long enough, a visa, a permit, a vaccine, a pet certificate.
 @home I01
 @also E05 F05 G05 K06
 @part Trips
-@title RequirementType, PersonID, PetID
+@title RequirementType, Details, PersonID, PetID
 @date NeededByDate | Deadline | 30 | Needed for the trip
 @date StartByDate | Due | 7 | Start this now
 @money Fee | Planned | NeededByDate
@@ -88,13 +105,16 @@ TripID -> Trips!
 TripDestinationID -> TripDestinations | The country that asks for it.
 PersonID -> People
 PetID -> Pets
-RequirementType TEXT! [Passport, Visa, Travel authorization, ID for flying, Driving permit, Vaccine, Medicine supply, Medicine letter, Health form, Child consent letter, Child ID, Pet health certificate, Return ticket, Travel insurance, Park or trail permit, Other]
+RequirementType TEXT! [Passport, Visa, Travel authorization, ID for flying, Driving permit, Vaccine, Medicine supply, Medicine letter, Health form, Child consent letter, Child ID, Pet health certificate, Return ticket, Travel insurance, Park or trail permit, Vehicle rule, Other] | Vehicle rule: snow tires, chains, a city sticker, permission to take the car abroad.
+Details TEXT | Which one, e.g. Yellow fever, or Snow tires or chains.
 Status TEXT! =Not checked [Not checked, Not needed, Needed, Applied, Ready, Problem] | Colors: gray, gray, orange, blue, green, red.
 RuleText TEXT | What the rule says, e.g. Valid six months past the day you leave.
 ValidUntilNeededDate DATE | The document must still be good on this day.
 PersonDocumentID -> PersonDocuments | The document that meets it; its expiration date is checked for you.
 VaccinationID -> Vaccinations
 PersonMedicationID -> PersonMedications | Checks that the supply lasts until you're home.
+PermitID -> Permits | The park or trail permit.
+VehicleID -> Vehicles | For a vehicle rule.
 AttachmentID -> Attachments | The letter, form or certificate.
 ProcessingDays INTEGER | How long the office says it takes.
 StartByDate DATE | Worked out from the needed date and processing time.
@@ -130,7 +150,7 @@ use Reservations | Anything booked or being considered: flights, stays, cars, tr
 @money BalanceDue | Owed | BalanceDueDate
 @blur ConfirmationCode
 -DocumentURL
-~ReservationType TEXT! [Flight, Lodging, Car rental, Train, Bus, Ferry, Cruise, Tour, Restaurant, Activity, Event ticket, Campsite, Parking, Ride or transfer, Spa, Other]
+~ReservationType TEXT! [Flight, Lodging, Car rental, Train, Bus, Ferry, Cruise, Tour, Restaurant, Activity, Class or lesson, Gear rental, Event ticket, Campsite, Parking, Ride or transfer, Spa, Pet boarding, Other]
 ~Status TEXT! =Confirmed [Considering, On hold, Waitlisted, Pending, Confirmed, Changed, Canceled, Completed, No-show] | Considering = a choice you're comparing.
 ~Cost DECIMAL(12,2) | The full price with every tax and fee, in your own currency.
 ~CurrencyCode TEXT | The currency they charge in, when it isn't yours.
@@ -159,6 +179,7 @@ use Reservations | Anything booked or being considered: flights, stays, cars, tr
 +BalanceDueDate DATE
 +PaidWith TEXT [Card, Cash, Points, Points and cash, Voucher or credit, Someone else paid, Other]
 +AccountID -> Accounts | The card used; its travel cover may apply.
++GiftCardID -> GiftCards | The voucher, credit or gift card used.
 +LoyaltyMembershipID -> LoyaltyMemberships
 +PointsPrice INTEGER | What it costs in points.
 +PointsFees DECIMAL(10,2) | Taxes and fees you still pay in cash when using points.
@@ -167,18 +188,20 @@ use Reservations | Anything booked or being considered: flights, stays, cars, tr
 +CanceledDate DATE
 +RefundExpected DECIMAL(12,2)
 +RefundDueDate DATE
++RefundReceived DECIMAL(12,2) | What really came back; it can be less than you expected.
 +RefundReceivedDate DATE
 +ChosenOverReservationID -> Reservations | The booking this one replaced.
 +Rank INTEGER | Your order when comparing choices.
 +index TripID, StartAt
 +index Status, CancellationDeadline
 +check PartySize IS NULL OR PartySize > 0
++check EndAt IS NULL OR StartAt IS NULL OR EndAt >= StartAt
 
 table LodgingDetails | A place to stay in full: every fee, the distance, beds, access and check-in, so choices compare fairly.
 @home I01
 @blur CheckInSteps RoomNumberText
 @part Reservations
-@title RoomType
+@title LodgingType, RoomType, ReservationID
 ReservationID -> Reservations! unique
 LodgingType TEXT [Hotel, Motel, Vacation rental, Hostel, Bed and breakfast, Resort, Campground, RV park, Friends or family, Ship, Other]
 RoomType TEXT | e.g. Two queens, garden view.
@@ -196,12 +219,16 @@ MinutesByTransit INTEGER
 CheckInFromTime TEXT | Local time, HH:MM.
 CheckOutByTime TEXT
 CheckInSteps TEXT | How to get in. Never write a door or lock code here.
+LateArrivalText TEXT | What to do if you get in after the desk closes.
+CheckOutSteps TEXT | e.g. Start the dishwasher, bag the trash.
+HostPersonID -> People | The friend or relative you're staying with.
 Bedrooms INTEGER
 BedText TEXT | e.g. 1 king, 1 sofa bed.
 SleepsCount INTEGER
 Bathrooms DECIMAL(3,1)
 HasKitchen BOOLEAN
 HasLaundry BOOLEAN
+HasPool BOOLEAN
 HasWifi BOOLEAN
 HasBreakfast BOOLEAN
 HasAirConditioning BOOLEAN
@@ -217,7 +244,7 @@ table CarRentalDetails | The car you rented: rules, fuel, miles and the conditio
 @home I01
 @also G06 D06
 @part Reservations
-@title CarClass
+@title CarClass, VehicleText, ReservationID
 ReservationID -> Reservations! unique
 CarClass TEXT | e.g. Compact, SUV, Van.
 VehicleText TEXT | Make, model and color you were given.
@@ -226,33 +253,41 @@ ExtraMileFee DECIMAL(6,2)
 FuelRule TEXT [Return full, Return same level, Prepaid, Charge to a set level, Other]
 CoverageChoice TEXT [Rental company's, My own policy, My card's, Travel insurance, None, Not decided]
 TollPlan TEXT [My own tag, Rental company's, Cash or by plate, Not decided]
+ExtrasText TEXT | e.g. Snow tires, ski rack, child seat.
+ExtrasCost DECIMAL(8,2)
 ExtraDriverFee DECIMAL(8,2)
 YoungDriverFee DECIMAL(8,2)
 OdometerOut INTEGER | Miles at pickup.
 OdometerIn INTEGER | Miles at return.
-FuelLevelOut TEXT [Empty, One quarter, Half, Three quarters, Full]
+FuelLevelOut TEXT [Empty, One quarter, Half, Three quarters, Full] | At pickup.
+FuelLevelIn TEXT [Empty, One quarter, Half, Three quarters, Full] | At return.
 DamageNotedAtPickup TEXT | What was already scratched. Take photos.
 ReturnedAt DATETIME
 ReceiptChecked BOOLEAN! =false | The final charge matches what you agreed to.
 
 use ReservationTravelers
 @home I01
-@blur TicketNumber SeatText
+@blur TicketNumber SeatText NameOnTicket
 @part Reservations
 @title PersonID
 +SeatText TEXT | Train, bus, ferry or show seat.
 +TicketNumber TEXT | The airline ticket number, for refunds and missing miles.
 +MealChoice TEXT
++NameOnTicket TEXT | Exactly as booked. It must match the ID they'll show.
++Price DECIMAL(10,2) | This person's own price, when it differs, e.g. a child fare.
++Status TEXT! =Going [Going, Not sure, Dropped out]
 
 
 use FlightSegments | Each leg of a flight, with terminals, gates and what really happened. Delays and tight connections are worked out from it.
 @home I01
+@blur AirlineConfirmationCode
 @also K02
 @part Reservations
 @title FlightNumber, DepartureAirportID, ArrivalAirportID
 @date DepartureAt | Starts | 1 | Flight leaves
 @date CheckInOpensAt | Due | 0 | Check-in opens
-~Status TEXT [Scheduled, Delayed, Departed, Arrived, Canceled]
+~SortOrder INTEGER! =0
+~Status TEXT [Scheduled, Delayed, Departed, Arrived, Diverted, Missed, Canceled]
 ~CabinClass TEXT [Economy, Premium economy, Business, First]
 -Seats
 ~DepartureAt DATETIME! | Scheduled time.
@@ -266,6 +301,10 @@ use FlightSegments | Each leg of a flight, with terminals, gates and what really
 +AircraftText TEXT
 +CheckInOpensAt DATETIME
 +BoardingAt DATETIME
++NewDepartureAt DATETIME | The latest time they give when it's running late. Your next connection is checked against it.
++NewArrivalAt DATETIME
++AirlineConfirmationCode TEXT | The airline's own code, when you booked on another site.
++ReplacesSegmentID -> FlightSegments | The canceled or missed flight this one replaced.
 +ActualDepartureAt DATETIME
 +ActualArrivalAt DATETIME
 +DelayReason TEXT
@@ -284,9 +323,10 @@ table SegmentSeats | Each traveler's seat, bags and boarding group on one flight
 @part FlightSegments
 @title Seat, PersonID
 @money BagFee | Planned
+@money SeatFee | Planned
 FlightSegmentID -> FlightSegments!
 PersonID -> People!
-Seat TEXT | e.g. 12A.
+Seat TEXT | e.g. 12A, or Lap child.
 BoardingGroup TEXT
 CheckedBags INTEGER! =0
 CarryOnBags INTEGER! =1
@@ -315,9 +355,9 @@ FlightSegmentID -> FlightSegments
 TripID -> Trips
 PersonID -> People
 OrganizationID -> Organizations | The airline, railroad or hotel.
-DisruptionType TEXT! [Delay, Cancellation, Bumped from flight, Missed connection, Lost bag, Late bag, Damaged bag, Seat downgrade, Room not as booked, Overbooked, Other]
+DisruptionType TEXT! [Delay, Cancellation, Bumped from flight, Missed connection, Lost bag, Late bag, Damaged bag, Seat downgrade, Room not as booked, Overbooked, Road closed, Surprise charge, We had to cancel, Other] | Surprise charge: a rental damage bill or a fee you never agreed to.
 HappenedAt DATETIME! =now
-CauseGiven TEXT [Weather, Air traffic control, Crew, Mechanical, Airport or security, Late aircraft, None given, Other] | Ask for it in writing; it decides what they owe.
+CauseGiven TEXT [Weather, Air traffic control, Crew, Mechanical, Airport or security, Late aircraft, Illness or family emergency, None given, Other] | Ask for it in writing; it decides what they owe.
 DelayMinutes INTEGER
 OfferedText TEXT | What they offered at the counter.
 RemedyChosen TEXT [Refund, New flight, Voucher or credit, Cash, Hotel and meals, Bag expenses, Nothing yet]
@@ -337,7 +377,8 @@ InsuranceClaimID -> InsuranceClaims
 SentDocumentID -> SentDocuments
 Status TEXT! =Open [Open, Asked, Filed, Paid, Refused, Complaint made, Closed]
 Notes TEXT
-oneof ReservationID, FlightSegmentID
+atmostone ReservationID, FlightSegmentID
+check ReservationID IS NOT NULL OR FlightSegmentID IS NOT NULL OR TripID IS NOT NULL
 
 use ItineraryItems | One stop or activity in a trip or day out, in order, with travel time to it.
 @home I01
@@ -345,12 +386,13 @@ use ItineraryItems | One stop or activity in a trip or day out, in order, with t
 @part Trips
 @title Name
 @date StartAt | Starts | 0 | On your plan
+@date PlanDate | Starts | 0 | On your plan
 @money Cost | Planned | StartAt
 ~ItemType TEXT =Activity [Activity, Sightseeing, Museum, Outdoors, Shopping, Meal, Transport, Fuel, Charging, Rest stop, Overnight, Meeting, Free time, Show or game, Errand, Other]
 ~Cost DECIMAL(10,2) | In your own currency.
 ~CurrencyCode TEXT | The currency they charge in, when it isn't yours.
 ~URL TEXT | Tickets or details.
-+PlanDate DATE | The day, when there's no set time.
++PlanDate DATE | The day, only when there's no set time.
 +TripDestinationID -> TripDestinations
 +Status TEXT! =Planned [Idea, Planned, Done, Skipped]
 +IsFixed BOOLEAN! =false | Can't be moved when you drag the day around.
@@ -386,7 +428,7 @@ table TripCoverages | What you're already covered for on a trip, from a policy o
 @part Trips
 @title CoverageType
 TripID -> Trips!
-CoverageType TEXT! [Trip cancellation, Trip delay, Medical care away, Medical evacuation, Lost or late bags, Rental car damage, Rental car liability, Accident, Pet care, Other]
+CoverageType TEXT! [Trip cancellation, Trip delay, Medical care away, Medical evacuation, Lost or late bags, Rental car damage, Rental car liability, Roadside help, Accident, Pet care, Other]
 InsurancePolicyID -> InsurancePolicies
 PolicyCoverageID -> PolicyCoverages | The exact line of the policy.
 AccountID -> Accounts | The card that includes it.
@@ -400,7 +442,7 @@ ClaimPhone TEXT
 IsEnough TEXT! =Not checked [Yes, No, Not checked]
 CheckedDate DATE
 SourceURL TEXT
-check InsurancePolicyID IS NOT NULL OR AccountID IS NOT NULL OR IsEnough <> 'Yes'
+check InsurancePolicyID IS NOT NULL OR AccountID IS NOT NULL OR MemberBenefitID IS NOT NULL OR IsEnough <> 'Yes'
 
 extend LoyaltyPrograms
 @also I01
@@ -433,6 +475,7 @@ table GroupPolls | A question for a group: which dates work, which cabin, where 
 EntityType TEXT | What it's about: a trip, an event, a group.
 EntityKey TEXT
 Question TEXT!
+AskedByPersonID -> People | Empty means you.
 PollType TEXT! =Choice [Dates, Choice, Place, Yes or no]
 AllowsMany BOOLEAN! =true
 Status TEXT! =Open [Open, Decided, Dropped]
@@ -450,6 +493,7 @@ UntilDate DATE
 StartAt DATETIME
 EstablishmentID -> Establishments
 ReservationID -> Reservations
+EventID -> Events
 CostPerPerson DECIMAL(10,2)
 IsChosen BOOLEAN! =false
 SortOrder INTEGER
@@ -532,6 +576,8 @@ use TransitPasses | Transit passes, bike share, toll tags and parking permits: b
 +ReducedFareReason TEXT [Age 65 or over, Disability, Student, Youth, Income, Employer pays, Other]
 +ReducedFareUntilDate DATE
 +EmployerPays DECIMAL(8,2) | A commuter benefit from work, each month.
++AccountID -> Accounts | The card or bank account it reloads from.
++Status TEXT! =Active [Active, Paused, Lost, Ended]
 +AccountURL TEXT
 +WhereItWorks TEXT | Areas, roads or states it covers.
 ~CardLastFour TEXT | Last four only. Never the full number.
@@ -653,20 +699,20 @@ table OpeningHours | When a place is open, day by day, including holiday hours, 
 @part Establishments
 @title HoursKind, DayOfWeek, SpecificDate
 EstablishmentID -> Establishments!
-HoursKind TEXT! =Open [Open, Closed, Happy hour, Free entry, Reduced price, Quiet or sensory hours, Senior hours, Least busy, Busiest, Last entry, Kitchen open, Drive-through, Phone line, Special event, Other]
-DayOfWeek TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+HoursKind TEXT! =Open [Open, Closed, Happy hour, Free entry, Reduced price, Quiet or sensory hours, Senior hours, Least busy, Busiest, Last entry, Kitchen open, Drive-through, Phone line, By appointment, Special event, Other]
+DayOfWeek TEXT [Every day, Weekdays, Weekends, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday] | A row for one day beats Every day, Weekdays or Weekends.
 WeekOfMonth TEXT! =Every [Every, First, Second, Third, Fourth, Last] | e.g. Free entry on the First Sunday.
 SpecificDate DATE | A holiday or one-off day; beats the weekly row.
-StartTime TEXT | Local time, HH:MM.
+StartTime TEXT | Local time, HH:MM. Open all day is 00:00 to 24:00.
 EndTime TEXT | Before the start time means it runs past midnight.
-FromDate DATE | Season start, if the hours change by season.
+FromDate DATE | Season start, if the hours change by season. With Closed and no day, it's shut the whole time.
 UntilDate DATE
 Price DECIMAL(8,2) | For a reduced price or special.
 Who TEXT | If it's only for some, e.g. county residents.
 Details TEXT
 SetBy TEXT! =You [You, The place, Open data]
 CheckedDate DATE
-check DayOfWeek IS NOT NULL OR SpecificDate IS NOT NULL
+check DayOfWeek IS NOT NULL OR SpecificDate IS NOT NULL OR FromDate IS NOT NULL
 index EstablishmentID, DayOfWeek
 
 table PlaceFeatures | One thing a place has or lacks that matters to you: a changing table, shade, step-free entrance, quiet corner, leash rule.
@@ -770,6 +816,7 @@ WeatherLimitID -> WeatherLimits | The weather it needs.
 RepeatAfterDays INTEGER | Don't suggest again sooner than this.
 SnoozedUntilDate DATE
 WhatToBring TEXT
+WantedByPersonID -> People | Whose idea it was; empty means you.
 SourceURL TEXT
 FreeOpportunityID -> FreeOpportunities
 Status TEXT! =Want to do [Want to do, Done, Do again, Not for us]
@@ -845,6 +892,7 @@ WeHoldTheirKey BOOLEAN! =false
 WelcomedDate DATE
 MayNeedHelp BOOLEAN! =false | Check on them in heat, cold or an outage.
 HelpText TEXT | e.g. Uses oxygen, can't manage stairs.
+MayShareNumber BOOLEAN! =false | They said their phone may go on a street list or welcome sheet.
 CarText TEXT | So you know whose car it is.
 Notes TEXT
 
@@ -886,6 +934,7 @@ use LocalServices | A plumber, sitter, mechanic, vet or other pro you trust: who
 +WouldUseAgain TEXT [Yes, Maybe, No]
 +HasEmergencyHours BOOLEAN! =false
 +HoursText TEXT
++AskForName TEXT | Who to ask for, when they aren't in your contacts.
 +RateText TEXT | e.g. $95 a visit, $80 an hour.
 +PaymentTaken TEXT [Any, Card, Cash or check, App only, Invoice]
 +LicenseLookupURL TEXT
@@ -924,11 +973,16 @@ HolidayRule TEXT! =Not sure [One day later, One day earlier, Skipped, No change,
 SetOutByTime TEXT | Local time, HH:MM.
 WhereText TEXT | e.g. Curb, alley, not before 6 PM the day before.
 WhatIsTaken TEXT
+NeedsBooking BOOLEAN! =false | You have to call or sign up first, as with many bulk pickups.
+SeasonFromMonth INTEGER | First month it runs (1 to 12); empty = all year.
+SeasonUntilMonth INTEGER | Last month it runs (1 to 12).
 OrganizationID -> Organizations
 AssignedToPersonID -> People | Whose job it is.
 SourceURL TEXT
 CheckedDate DATE
 oneof HomeID, SavedPlaceID
+check SeasonFromMonth IS NULL OR SeasonFromMonth BETWEEN 1 AND 12
+check SeasonUntilMonth IS NULL OR SeasonUntilMonth BETWEEN 1 AND 12
 
 table LocalNotices | Something happening around you or at a park, trail or water you follow: road work, a closure, a boil-water notice, fire limits, a swim advisory, a flyer, a planned project. Typed, photographed or from an official feed.
 @home I03
@@ -1026,7 +1080,7 @@ table LocalAlertSystems | How your area warns people: sirens, county text alerts
 @title Name
 @subtitle NextTestDate, OrganizationID
 @date NextTestDate | Starts | 0 | Siren test
-PlaceKey TEXT!
+PlaceKey TEXT | The county or city it covers.
 SavedPlaceID -> SavedPlaces
 Name TEXT!
 SystemKind TEXT! [Outdoor siren, County or city alerts, Phone emergency alerts, Weather radio, School or campus, Workplace, Utility, Other]
@@ -1040,12 +1094,13 @@ SignedUpContactText TEXT | Which phone or email gets it, e.g. my cell.
 OrganizationID -> Organizations
 SourceURL TEXT
 CheckedDate DATE
+check PlaceKey IS NOT NULL OR SavedPlaceID IS NOT NULL
 
 table SignUpSlots | A thing to bring or a job to fill for a party, cleanup, class or team, and how many people it needs. Who took it is on its people list.
 @home I03
 @also K02 G02 C08
 @title SlotName
-@subtitle PersonID, NeededAt
+@subtitle SlotKind, PersonID, NeededAt
 @date NeededAt | Due | 1 | Your sign-up
 EntityType TEXT! | The event, group or project it's for.
 EntityKey TEXT!
@@ -1264,9 +1319,19 @@ AudioAttachmentID -> Attachments
 DirectionsToNext TEXT
 ClueText TEXT | For a hunt.
 AnswerText TEXT
-FoundAt DATETIME
-FoundByPersonID -> People
 index WalkingTourID, SortOrder
+
+table WalkingTourFinds | Who found a stop on a hunt, and when. Two children can each tick the same one, and the hunt can be done again next year.
+@home I04
+@also G02
+@part WalkingTourStops
+@title WalkingTourStopID, PersonID
+@date FoundAt | Happened
+WalkingTourStopID -> WalkingTourStops!
+PersonID -> People! | Who found it.
+FoundAt DATETIME! =now
+VisitID -> Visits | The day out it happened on.
+AnswerGiven TEXT | What they guessed.
 
 table GraveRecords | A grave you found or are looking for: whose it is, where in the cemetery, the words on it and its condition.
 @home I04
@@ -1286,6 +1351,8 @@ Inscription TEXT | Copy it as written, line by line.
 Condition TEXT [Good, Worn, Broken, Leaning, Missing, Unmarked]
 FoundDate DATE
 NextCareDate DATE
+CareEveryMonths INTEGER | Sets the next care date again after each visit, e.g. 12.
+LastCareDate DATE
 PhotoAttachmentID -> Attachments
 GenealogySourceID -> GenealogySources
 RecordURL TEXT | The page on a grave site.
@@ -1391,6 +1458,7 @@ use WeatherAlerts | Official watches, warnings and advisories.
 +OnsetAt DATETIME | When the weather itself starts.
 +EndsAt DATETIME | When it should be over; can be later than the alert.
 +ReplacesAlertID -> WeatherAlerts | The earlier version it updates.
++Status TEXT! =Active [Active, Replaced, Canceled, Ended] | Forecasters sometimes cancel one early.
 +WhatChanged TEXT | Compared with the version before.
 +index HazardType, ExpiresAt
 
@@ -1425,6 +1493,7 @@ BreaksQuietAt TEXT! =Warning [Never, Watch, Warning, Emergency] | This level and
 MinimumMagnitude DECIMAL(3,1) | For earthquakes.
 WithinMiles INTEGER | For earthquakes and fires.
 unique? SavedPlaceID, HazardType
+unique HazardType where SavedPlaceID IS NULL
 
 table WeatherDays | One day's weather at a place: high, low, rain, snow, air and pollen. Yours from the yard, or the official record. Journals and patterns read it.
 @home I05
@@ -1439,6 +1508,7 @@ LowF DECIMAL(5,1)
 RainInches DECIMAL(5,2)
 SnowInches DECIMAL(5,1)
 SnowDepthInches DECIMAL(5,1)
+IceInches DECIMAL(4,2) | Ice built up on branches and wires.
 MaxGustMph DECIMAL(5,1)
 HumidityPercent INTEGER
 PressureInHg DECIMAL(5,2) | Average for the day.
@@ -1449,7 +1519,7 @@ TreePollen TEXT [None, Low, Medium, High, Very high]
 GrassPollen TEXT [None, Low, Medium, High, Very high]
 WeedPollen TEXT [None, Low, Medium, High, Very high]
 Conditions TEXT
-SpecialEvent TEXT [First frost, Last frost, First snow, Hail, Flooding, Ice, Fog, Rainbow, Aurora, Heat wave, Other]
+SpecialEvent TEXT [First frost, Last frost, First snow, Hail, Flooding, Ice, Fog, Thunderstorm, Strong wind, Tornado, Smoke, Rainbow, Aurora, Heat wave, Cold snap, Other]
 Notes TEXT
 unique SavedPlaceID, LogDate, Source
 index LogDate
@@ -1467,6 +1537,7 @@ HighF DECIMAL(5,1)
 LowF DECIMAL(5,1)
 RainChancePercent INTEGER
 RainInches DECIMAL(5,2)
+SnowInches DECIMAL(5,1)
 Conditions TEXT
 unique SavedPlaceID, Provider, TargetDate, DaysAhead
 
@@ -1622,6 +1693,8 @@ ReportedAt DATETIME
 ReferenceNumber TEXT | The report reference the company gave you.
 ExpectedBackAt DATETIME
 CauseText TEXT
+ToldByText TEXT | Who gave the time it should be back, e.g. the company's text message.
+WhoElseIsOut TEXT [Whole street, Some houses, Only us, Not sure] | Only us usually means your own breaker, wiring or account. The company will ask.
 WeatherAlertID -> WeatherAlerts
 FridgeStayedShut BOOLEAN | A closed fridge keeps food cold about 4 hours.
 FreezerFill TEXT [Full, Half full, Mostly empty] | A full freezer holds about 48 hours, half full about 24.
