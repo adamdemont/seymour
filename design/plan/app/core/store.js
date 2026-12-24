@@ -1,0 +1,177 @@
+// The library in memory: every table, one write function, and everything that must happen with a write (names, dates,
+// amounts, search, history, undo, rules). The live app will keep the same steps around SQLite; here rows sit in Maps.
+import { registryRows, titleOf } from './registry.js';
+import { clock, today, toDay, fromDay, asDay } from './dates.js';
+
+const QUIET = new Set(['RecordChanges', 'ChangeBatches', 'RuleRuns', 'Notifications', 'Logs', 'RecordMarks', 'ModuleSettings', 'Settings', 'Rules', 'RuleActions', 'RecentSearches', 'OutsideRequests']);
+export class Problem extends Error { constructor(field, message) { super(message); this.field = field; } }
+export const uuid = () => (globalThis.crypto?.randomUUID?.() ?? `k-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`);
+
+export class Store {
+  constructor(tables) {
+    this.tables = tables instanceof Map ? tables : new Map(tables.map((t) => [t.name, t]));
+    for (const t of this.tables.values()) t.byName ??= new Map(t.columns.map((c) => [c.name, c]));
+    this.data = new Map([...this.tables.keys()].map((n) => [n, { rows: new Map(), keys: new Map(), next: 1 }]));
+    this.dates = new Map(); this.money = new Map(); this.records = new Map(); this.search = new Map();
+    this.listeners = new Set(); this.after = []; this.batch = null; this.who = 'You'; this.recording = true;
+    // Which columns of which tables point at a table: the "See more" panel and safe deletes read this.
+    this.incoming = new Map();
+    for (const t of this.tables.values()) for (const c of t.columns) if (c.references) { if (!this.incoming.has(c.references)) this.incoming.set(c.references, []); this.incoming.get(c.references).push({ table: t.name, col: c.name }); }
+    this.poly = [...this.tables.values()].flatMap((t) => t.columns.filter((c) => /EntityType$/.test(c.name) && t.byName.has(c.name.replace(/Type$/, 'Key'))).map((c) => ({ table: t.name, type: c.name, key: c.name.replace(/Type$/, 'Key') })));
+  }
+  t(n) { const t = this.tables.get(n); if (!t) throw new Error(`No table ${n}`); return t; }
+  get(n, id) { return id === null || id === undefined ? null : this.data.get(n).rows.get(id) ?? null; }
+  byKey(n, key) { const d = this.data.get(n); return d ? d.rows.get(d.keys.get(key)) ?? null : null; }
+  all(n, { trashed = false } = {}) { const out = []; for (const r of this.data.get(n).rows.values()) if (trashed || !r.TrashedAt) out.push(r); return out; }
+  where(n, f, o) { return this.all(n, o).filter(typeof f === 'function' ? f : (r) => Object.entries(f).every(([k, v]) => (r[k] ?? null) === (v ?? null))); }
+  one(n, f) { return this.where(n, f)[0] ?? null; }
+  me() { return this.one('People', { IsMe: 1 }); }
+  title(n, row) { if (!row) return ''; const t = this.t(n); return titleOf(t, row, this.tables, (a, b) => this.get(a, b)) || `Untitled (${asDay(row.CreatedAt) ?? 'new'})`; }
+  titleByKey(type, key) { return this.records.get(`${type}|${key}`)?.Title ?? null; }
+
+  /** Turns a typed-in value into what the column stores, or throws a Problem the form can show. */
+  clean(t, c, v) {
+    if (v === undefined || v === null || v === '') return null;
+    if (c.references) { const id = typeof v === 'object' ? v.ID : typeof v === 'string' && !/^\d+$/.test(v) ? this.byKey(c.references, v)?.ID : Number(v); if (!id || !this.get(c.references, id)) throw new Problem(c.name, `Pick a ${c.references} row that exists (${String(v)}).`); return id; }
+    if (c.type === 'BOOLEAN') return v === true || v === 1 || v === '1' || v === 'true' || v === 'Yes' ? 1 : 0;
+    if (c.type === 'DATETIME') { const n = typeof v === 'number' ? v : /^\d{4}-\d\d-\d\d$/.test(v) ? fromDay(v) : Date.parse(v); if (!Number.isFinite(n)) throw new Problem(c.name, 'Use a date and time.'); return n; }
+    if (c.type === 'DATE') { const s = typeof v === 'number' ? toDay(v) : String(v).trim(); if (!/^\d{4}(-\d\d(-\d\d)?)?$/.test(s)) throw new Problem(c.name, 'Use a year, a month or a day, such as 1985, 1985-09 or 1985-09-09.'); return s; }
+    if (c.type === 'INTEGER' || c.type === 'REAL' || /^DECIMAL/.test(c.type)) { const n = Number(String(v).replace(/[$,\s]/g, '')); if (!Number.isFinite(n)) throw new Problem(c.name, 'Use a number.'); if (c.type === 'INTEGER') return Math.round(n); const d = /,\s*(\d+)\)/.exec(c.type); return d ? Number(n.toFixed(Number(d[1]))) : n; }
+    const s = String(v);
+    if (/LastFour$/.test(c.name) && s.length > 4) throw new Problem(c.name, 'Only the last four characters, never the whole number.');
+    if (c.options && !c.options.includes(s)) throw new Problem(c.name, `Pick one of: ${c.options.join(', ')}. "${s}" isn't on the list.`);
+    return s;
+  }
+  defaults(t) {
+    const o = {};
+    for (const c of t.columns) if (c.default !== undefined) o[c.name] = c.default === 'today' ? today() : c.default === 'now' ? clock.now() : c.type === 'BOOLEAN' ? (c.default === 'true' ? 1 : 0) : /^(INTEGER|REAL|DECIMAL)/.test(c.type) ? Number(c.default) : c.default;
+    return o;
+  }
+  /** Adds or changes one row. */
+  save(n, input, { id = null, key = null } = {}) {
+    const t = this.t(n); const d = this.data.get(n); const old = id ? d.rows.get(id) : null;
+    const row = old ? { ...old } : { ID: d.next, Key: key ?? uuid(), TrashedAt: null, CreatedAt: clock.now(), ...Object.fromEntries(t.columns.map((c) => [c.name, null])), ...this.defaults(t) };
+    for (const [k, v] of Object.entries(input)) {
+      if (k === 'TrashedAt' || k === 'CreatedAt') { row[k] = v; continue; }
+      const c = t.byName.get(k); if (!c) throw new Problem(k, `${n} has no field ${k}.`);
+      row[k] = this.clean(t, c, v);
+    }
+    for (const c of t.columns) if (c.required && (row[c.name] === null || row[c.name] === '')) throw new Problem(c.name, 'This one is needed.');
+    for (const o of t.oneOf) if (o.filter((c) => row[c] !== null).length !== 1) throw new Problem(o[0], `Fill exactly one of ${o.join(', ')}.`);
+    for (const o of t.atMostOne) if (o.filter((c) => row[c] !== null).length > 1) throw new Problem(o[0], `Fill only one of ${o.join(', ')}.`);
+    for (const chk of t.checks) { const m = /^(\w+ IS NOT NULL(?: OR \w+ IS NOT NULL)+)$/.exec(chk); if (m) { const cs = chk.split(' OR ').map((x) => x.split(' ')[0]); if (!cs.some((c) => row[c] !== null)) throw new Problem(cs[0], `Fill at least one of ${cs.join(', ')}.`); } }
+    for (const u of [...t.unique, ...t.uniqueWhenPresent, ...t.columns.filter((c) => c.unique || c.uniqueWhenPresent).map((c) => [c.name])]) if (u.every((c) => row[c] !== null) && [...d.rows.values()].some((r) => r.ID !== row.ID && u.every((c) => r[c] === row[c]))) throw new Problem(u[0], 'That one is already in the list.');
+    row.UpdatedAt = clock.now();
+    if (!old) d.next = row.ID + 1;
+    d.rows.set(row.ID, row); d.keys.set(row.Key, row.ID);
+    this.index(t, row);
+    if (old && this.incoming.has(n)) this.retitle(n, row, old);
+    this.track(n, old, row);
+    for (const f of this.after) f(n, row, old, this);
+    this.changed(n, row, old);
+    return row;
+  }
+  index(t, row) {
+    const k = `${t.name}|${row.Key}`; const r = registryRows(t, row, this.tables, (a, b) => this.get(a, b));
+    this.records.set(k, r.record); this.dates.set(k, r.dates); this.money.set(k, r.money);
+    if (r.search) this.search.set(k, `${r.search.Title ?? ''} ${r.search.Body}`.toLowerCase()); else this.search.delete(k);
+  }
+  /** A renamed company, person or place renames every row named after it. */
+  retitle(n, row, old, depth = 0) {
+    if (depth > 3 || (this.title(n, row) === (titleOf(this.t(n), old, this.tables, (a, b) => this.get(a, b)) ?? ''))) return;
+    for (const { table, col } of this.incoming.get(n) ?? []) { const t = this.t(table); if (!(t.meta.title ?? []).includes(col)) continue; for (const r of this.data.get(table).rows.values()) if (r[col] === row.ID) { this.index(t, r); } }
+  }
+  /** Everything inside f becomes one step you can undo. */
+  group(label, kind, f, who = 'You') {
+    if (this.batch) return f(this.batch);
+    const was = this.who; this.who = who; this.batch = { Label: label, BatchKind: kind, changes: [] };
+    try { const out = f(this.batch); this.keep(this.batch); return out; } catch (e) { const b = this.batch; this.batch = null; this.restore(b.changes); throw e; } finally { this.batch = null; this.who = was; }
+  }
+  track(n, old, row) {
+    if (!this.recording || QUIET.has(n)) return;
+    const change = { table: n, id: row.ID, old, row: { ...row } };
+    if (this.batch) this.batch.changes.push(change); else this.keep({ Label: `${old ? (row.TrashedAt && !old.TrashedAt ? 'Moved to the Trash' : 'Changed') : 'Added'}: ${this.title(n, row)}`, BatchKind: old ? (row.TrashedAt && !old.TrashedAt ? 'Delete' : 'Edit') : 'Edit', changes: [change] });
+  }
+  keep(b) {
+    if (!b.changes.length) return;
+    const rec = this.recording; this.recording = false;
+    const opts = this.t('ChangeBatches').byName.get('BatchKind').options; const batch = this.save('ChangeBatches', { Label: b.Label, BatchKind: opts.includes(b.BatchKind) ? b.BatchKind : 'Edit', RowCount: b.changes.length });
+    for (const c of b.changes) {
+      const base = { ChangeBatchID: batch.ID, EntityType: c.table, EntityKey: c.row.Key, ChangedBy: this.who };
+      if (!c.old) { this.save('RecordChanges', { ...base, ChangeType: 'Added' }); continue; }
+      for (const k of Object.keys(c.row)) if (!['UpdatedAt', 'ID', 'Key'].includes(k) && c.old[k] !== c.row[k]) this.save('RecordChanges', { ...base, ChangeType: k === 'TrashedAt' ? (c.row.TrashedAt ? 'Trashed' : 'Restored') : 'Changed', FieldName: k, OldValue: c.old[k] === null ? null : String(c.old[k]), NewValue: c.row[k] === null ? null : String(c.row[k]) });
+    }
+    this.undoable ??= new Map(); this.undoable.set(batch.ID, b.changes); b.id = batch.ID; this.lastBatch = batch.ID; this.recording = rec;
+  }
+  restore(changes) {
+    for (const c of [...changes].reverse()) {
+      const d = this.data.get(c.table); const t = this.t(c.table);
+      if (c.old) { d.rows.set(c.id, c.old); this.index(t, c.old); } else { const r = d.rows.get(c.id); if (r) { d.rows.delete(c.id); d.keys.delete(r.Key); const k = `${c.table}|${r.Key}`; for (const m of [this.records, this.dates, this.money, this.search]) m.delete(k); } }
+    }
+  }
+  undo(batchId = this.lastBatch) {
+    const b = this.get('ChangeBatches', batchId); const ch = this.undoable?.get(batchId); if (!b || !ch || b.UndoneAt) return false;
+    this.restore(ch); const rec = this.recording; this.recording = false; this.save('ChangeBatches', { UndoneAt: clock.now() }, { id: batchId });
+    for (const r of this.where('RuleRuns', { ChangeBatchID: batchId })) this.save('RuleRuns', { Status: 'Undone' }, { id: r.ID });
+    this.recording = rec; this.changed(null); return true;
+  }
+  trash(n, id) { return this.save(n, { TrashedAt: clock.now() }, { id }); }
+  untrash(n, id) { return this.save(n, { TrashedAt: null }, { id }); }
+  changed(...a) { if (!this.quiet) for (const f of this.listeners) f(...a); }
+
+  /** Everything connected to a row: what it points to, what points to it, and what was linked by hand. */
+  related(n, row) {
+    const out = []; const seen = new Set([`${n}|${row.Key}`]);
+    const add = (table, r, how, why) => { const k = `${table}|${r.Key}`; if (!r || r.TrashedAt || seen.has(k)) return; seen.add(k); out.push({ table, row: r, how, why }); };
+    const t = this.t(n);
+    for (const c of t.columns) if (c.references && row[c.name]) { const r = this.get(c.references, row[c.name]); if (r) add(c.references, r, 'from', c.name); }
+    for (const { table, col } of this.incoming.get(n) ?? []) { if (QUIET.has(table)) continue; for (const r of this.data.get(table).rows.values()) if (r[col] === row.ID && !r.TrashedAt) add(table, r, 'to', col); }
+    for (const { table, type, key } of this.poly) {
+      if (['RecordChanges', 'RuleRuns', 'RecordMarks', 'GapChecks', 'RecordTags'].includes(table)) continue;
+      for (const r of this.data.get(table).rows.values()) if (r[type] === n && r[key] === row.Key && !r.TrashedAt) {
+        if (table === 'RecordLinks') { const o = type.startsWith('From') ? [r.ToEntityType, r.ToEntityKey] : [r.FromEntityType, r.FromEntityKey]; const x = this.byKey(...o); if (x) add(o[0], x, 'link', r.RelationType); } else if (table === 'RecordPeople') { const x = this.get('People', r.PersonID); if (x) add('People', x, 'link', r.Role); } else add(table, r, 'about', type);
+      }
+    }
+    if (row.EntityType && row.EntityKey) { const x = this.byKey(row.EntityType, row.EntityKey); if (x) add(row.EntityType, x, 'from', 'about'); }
+    if (n === 'People') for (const r of this.data.get('RecordPeople').rows.values()) if (r.PersonID === row.ID && !r.TrashedAt) { const x = this.byKey(r.EntityType, r.EntityKey); if (x) add(r.EntityType, x, 'link', r.Role); }
+    return out;
+  }
+  find(text, limit = 60) {
+    const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return [];
+    const out = [];
+    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 }); }
+    return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
+  }
+  dump() { return Object.fromEntries([...this.data].filter(([, d]) => d.rows.size).map(([n, d]) => [n, [...d.rows.values()]])); }
+  load(o) {
+    this.recording = false; this.quiet = true;
+    for (const [n, rows] of Object.entries(o)) { const d = this.data.get(n); if (!d) continue; for (const r of rows) { d.rows.set(r.ID, r); d.keys.set(r.Key, r.ID); d.next = Math.max(d.next, r.ID + 1); } }
+    for (const [n, d] of this.data) for (const r of d.rows.values()) this.index(this.t(n), r);
+    this.recording = true; this.quiet = false;
+  }
+}
+/** Loads sample rows: { Table: [{ Key, Field: value or "@key" }] }. Dates may be written as today+3, now-2h, year-1. */
+export function loadSample(store, files, onError = (m) => { throw new Error(m); }) {
+  store.recording = false; store.quiet = true;
+  const rows = files.flatMap((f) => Object.entries(f).filter(([n]) => n[0] !== '_').flatMap(([n, l]) => l.map((r) => ({ n, r }))));
+  const later = [];
+  const rel = (v) => {
+    if (typeof v !== 'string') return v; let m;
+    if ((m = /^today(?:([+-]\d+)([dmy])?)?$/.exec(v))) { if (!m[1]) return today(); const d = new Date(fromDay(today(), 12)); const n = Number(m[1]); if (m[2] === 'm') { const k = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(k, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); } else if (m[2] === 'y') d.setFullYear(d.getFullYear() + n); else d.setDate(d.getDate() + n); return toDay(d.getTime()); }
+    if ((m = /^today([+-]\d+)?[dD]? (\d\d):(\d\d)$/.exec(v))) { const d = new Date(clock.now()); d.setDate(d.getDate() + Number(m[1] ?? 0)); d.setHours(Number(m[2]), Number(m[3]), 0, 0); return d.getTime(); }
+    if ((m = /^now(?:([+-]\d+)([mhd]))?$/.exec(v))) return clock.now() + (m[1] ? Number(m[1]) * { m: 6e4, h: 36e5, d: 864e5 }[m[2]] : 0);
+    if ((m = /^year([+-]\d+)?$/.exec(v))) return new Date(clock.now()).getFullYear() + Number(m[1] ?? 0);
+    return v;
+  };
+  for (const { n, r } of rows) {
+    const t = store.tables.get(n); if (!t) { onError(`no table ${n}`); continue; }
+    try {
+      const { Key, ...rest } = r; const out = {}; const wait = {};
+      for (const [k, v0] of Object.entries(rest)) { const c = t.byName.get(k); if (!c) { onError(`${n} ${Key}: no field ${k}`); continue; } const v = rel(v0); if (c.references) { const kk = String(v).replace(/^@/, ''); const hit = store.byKey(c.references, kk); if (hit) out[k] = hit.ID; else if (c.required) throw new Error(`${k}: ${kk} not found yet in ${c.references}`); else wait[k] = kk; } else out[k] = v; }
+      const row = store.save(n, out, { key: Key }); if (Object.keys(wait).length) later.push({ n, row, wait });
+    } catch (e) { onError(`${n} ${r.Key}: ${e.message}`, { n, r }); }
+  }
+  for (const { n, row, wait } of later) for (const [k, kk] of Object.entries(wait)) { const hit = store.byKey(store.t(n).byName.get(k).references, kk); if (!hit) onError(`${n} ${row.Key}.${k}: no row "${kk}" in ${store.t(n).byName.get(k).references}`); else store.save(n, { [k]: hit.ID }, { id: row.ID }); }
+  for (const [n, d] of store.data) for (const r of d.rows.values()) store.index(store.t(n), r);
+  store.recording = true; store.quiet = false;
+}

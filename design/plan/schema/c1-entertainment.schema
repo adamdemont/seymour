@@ -1,0 +1,1872 @@
+# Entertainment, part 1: every work (book, film, show, song, game, play, podcast) and your life with it;
+# games, hobbies, literature, movies, music. c2 adds podcasts, radio, sports, stand-up, TV guide, theater and Events.
+#
+# How the pieces fit, for anyone linking here:
+#   Works        what it is (facts anyone would agree on)
+#   PersonWorks  your shelf entry for it: want to, in progress, rating, why (one per person, or per pair or group)
+#   WorkRuns     each time through it, with dates (a reread, a rewatch, one night at the theater)
+#   WorkSittings one sitting inside a run: minutes, pages, the recap
+#   WorkCopies   a copy you have, on a shelf (links to its Belonging) or in a store account
+#   PeopleGroups (Contacts) is any pair, family, club or game group you do it with; PeopleGroupID points there
+#   GamePlays    each time a game is played (games use this instead of WorkSittings)
+
+# ------------------------------------------------------------ works
+use Works | One row for each book, film, show, season, episode, album, song, podcast, play or game, whoever made it. Details for its kind sit in their own table.
+@home C04
+@also C01 C03 C05 C06 C07 C09 C10 C11
+@title Name
+@subtitle WorkType, ReleaseDate
+~WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
+~WorkType TEXT! [Movie, Short film, TV Series, TV Season, TV Episode, Online video, Book, Book series, Short story, Essay, Poem, Poetry collection, Comic series, Comic issue, Graphic novel, Magazine, Magazine issue, Newspaper, Newsletter, Journal, Album, Song, Classical work, Podcast series, Podcast episode, Radio show, Video game, Tabletop game, Stand-up special, Play, Musical, Opera, Dance, Script, Artwork, Photograph, Other]
+-ReleaseYear, IMDbSlug, CreativeStatus, WordCount, FileURL
+~ReleaseDate DATE | First release anywhere, as exact as known: 1985, 1985-07 or 1985-07-03. Other dates sit in Releases.
+~Description TEXT | A short summary without spoilers.
+~LanguageCode TEXT | The language it was made in, e.g. en.
++SortName TEXT | For shelves, e.g. Hobbit, The.
++TaglineText TEXT
++IsMine BOOLEAN! =false | You made it. Its drafts and submissions show in Hobbies.
++EndDate DATE | Last episode or issue, for something that ran for years.
++FactsCheckedAt DATETIME | When its public facts were last fetched.
++index WorkType, ReleaseDate
++index SortName
+
+use WorkParts | What belongs inside what, in order: a series and its books, an album and its songs, a season and its episodes. Game expansions are relations.
+@home C03
+@also C04 C05 C06 C10 C01
+@part Works
+@title ChildWorkID, Position
+~Position DECIMAL(7,2) | Its number; 2.5 fits between 2 and 3.
++StoryPosition DECIMAL(7,2) | Its place in story order, when that differs.
++PositionLabel TEXT | As printed, e.g. Part 1, B-side, Annual 3.
++IsOptional BOOLEAN! =false | A side story you can skip.
+use WorkRelations | How two works are connected: sequel, adaptation, cover, sample, expansion.
+@home C04
+@also C01 C03 C05 C10
+@part Works
+@title RelationType, RelatedWorkID
+~RelationType TEXT! [Sequel, Prequel, Adaptation, Remake, Reboot, Spin-off, Expansion, Standalone expansion, Soundtrack, Translation, Cover, Remix, Sample, Homage, Parody, Reference, Inspired by, Compared to, Easter Egg, Quotation, Lyric mention] | Read as "this work is the ... of the other one".
++AnnouncedDate DATE | For an adaptation on its way.
++Note TEXT
++SourceURL TEXT
+use WorkReleases | Every dated release: theaters, streaming, disc, a new edition, a console version, a tour cast album.
+@home C04
+@also C01 C03 C05 C10 K02
+@part Works
+@title WorkID, ReleaseType
+@date ReleaseDate | Starts | 7 | Comes out
+~ReleaseType TEXT! [Release, Announced, Theatrical, Limited theatrical, Premiere, Festival, Streaming, Digital, Physical, Early access, Demo, Expansion, New edition, Paperback, Audiobook, Translation, Single, Vinyl, TV Premiere, TV Finale, Season premiere, Season finale, Re-release, Other]
++GamingPlatformID -> GamingPlatforms | For one console's version.
++DateIsEstimate BOOLEAN! =false | A season or year announced, not a day.
++PreorderFromDate DATE
+use Genres
+@home C04
+@also C01 C03 C05 C06 C09 C11
+@reference
+@title Name
+use WorkGenres
+@home C04
+@part Works
+@title GenreID
+use Franchises | A world that spans many works: films, shows, books and games together.
+@home C04
+@also C01 C03 C10
+@title Name
+~WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
+use WorkFranchises | A work's place in a franchise, by release and by story.
+@home C04
+@part Franchises
+@title WorkID
++ReleaseOrder DECIMAL(7,2) | Empty = by release date.
++StoryOrder DECIMAL(7,2)
++StoryTimeText TEXT | When it happens in the story, e.g. Ten years earlier.
++IsOptional BOOLEAN! =false
++WatchBeforeWorkID -> Works | See this first, or it won't make sense.
+use Characters
+@home C03
+@also C04 C10 C01
+@title Name
+use WorkCharacters
+@home C03
+@also C10 C04
+@part Works
+@title CharacterID, PersonID
+~PerformanceType TEXT [Live action, Voice, Motion capture]
+use WorkCredits | Who made it and who is in it. Each person opens a page of everything they did.
+@home C04
+@also C01 C03 C05 C06 C09 C10 C11
+@part Works
+@title CreditRole, PersonID, OrganizationID, CreditedAs
+~CreditRole TEXT! [Actor, Voice actor, Director, Writer, Screenwriter, Playwright, Producer, Executive producer, Creator, Showrunner, Cinematographer, Editor, Composer, Conductor, Author, Illustrator, Penciller, Colorist, Cover artist, Translator, Narrator, Primary artist, Featured artist, Songwriter, Lyricist, Music producer, Instrumentalist, Singer, Recording engineer, Mixing engineer, Host, Guest, Comedian, Poet, Choreographer, Set designer, Costume designer, Lighting designer, Game designer, Other]
++CharacterText TEXT | The part they play, e.g. Dorothy.
++InstrumentText TEXT | e.g. Bass guitar.
++BookEditionID -> BookEditions | When it is only this edition's narrator or translator.
++Note TEXT
+use WorkCompanies
+@home C04
+@also C01 C03 C05 C10
+@part Works
+@title OrganizationID, Role
+~Role TEXT! [Studio, Production company, Distributor, Network, Publisher, Imprint, Record label, Developer, Game publisher, Podcast network, Other]
+use WorkAvailability | Where a work can be had: your services, the library, free sites, a store. Check again now and then; it changes.
+@home C04
+@also C03 C05 C10 C09 C01
+@part Works
+@title OrganizationID, AvailabilityType
+@date EndDate | Ends | 14 | Leaving this service
+@date StartDate | Starts | 3 | Arrives on this service
+~CurrencyCode TEXT | Three letters, e.g. USD.
+~OrganizationID -> Organizations! | The service, store, library or site.
+~AvailabilityType TEXT! [Subscription, Free, Free with ads, Public domain, Open lending, Library, Rent, Buy new, Buy used, Theatrical, Broadcast]
++Format TEXT [E-book, Audiobook, Print, Video, Disc, Download, Stream, Web page]
++LibraryCardID -> LibraryCards | The card that gets you in.
++WaitDays INTEGER | The library's estimated wait.
++LowestPrice DECIMAL(8,2) | Lowest ever, when the source says.
++CheckedDate DATE =today | When someone last looked.
++CheckedBy TEXT! =You [You, Free lookup]
++IsWrong BOOLEAN! =false | You looked and it wasn't there.
+table WorkLocations | Where it was filmed, recorded or set, so you can stand there.
+@home C04
+@also C03 C05 C10 I01 I04
+@part Works
+@title PlaceName, SceneText
+WorkID -> Works!
+LocationType TEXT! =Filmed at [Filmed at, Set in, Recorded at, Written at]
+PlaceName TEXT! | e.g. Griffith Observatory.
+PlaceKey TEXT | The city, as a places key.
+Latitude DECIMAL(9,6)
+Longitude DECIMAL(9,6)
+EstablishmentID -> Establishments
+SavedPlaceID -> SavedPlaces | Once you save it for a trip.
+VisitID -> Visits | The day you went.
+SceneText TEXT | What happens there.
+VisitAccess TEXT [Yes, From outside, By tour, No, Unknown]
+SourceURL TEXT
+unique WorkID, LocationType, PlaceName
+
+# ------------------------------------------------------------ you and a work
+use PersonWorks | Your shelf entry for any work: want to, in progress, finished or dropped, your rating, why you added it and where you are.
+@home C04
+@also C01 C03 C05 C06 C07 C09 C10 C11
+@title WorkID
+@subtitle Status, PersonID, PeopleGroupID
+@date FinishByDate | Due | 7 | Finish by
+@date PausedUntilDate | FollowUp | 0 | Pick it up again
+@money TargetPrice | Planned
+~PersonID -> People | Whose shelf. Empty = yours; a child or partner can have their own.
++PeopleGroupID -> PeopleGroups | Watching or reading as a pair or group, with its own place, so nobody gets ahead.
+~Status TEXT! =Want to [Want to, In progress, On hold, Completed, Repeating, Dropped] | Shown in each module's own words: Want to read, Playing, Seen.
+~Rating INTEGER | 1 to 10, shown as stars and half stars: 7 is three and a half.
+-StartedDate, FinishedDate, TimesCompleted, OwnedFormat, Platform, Store, HasBackup, Format, Access, RenewalDate, SeenIn
+~ProgressWorkID -> Works | The part you are on: an episode, a book in the series, an issue.
+~ProgressValue DECIMAL(8,2) | How far, in the unit below.
++ProgressUnit TEXT [Page, Percent, Minutes, Chapter, Episode, Track]
++ProgressAt DATETIME | When you last moved on.
+~IsFavorite BOOLEAN! =false | Loved it.
+~Review TEXT | Yours alone. Nothing is posted anywhere.
++AddedDate DATE! =today
++WhyAdded TEXT | So you remember what caught your eye.
++SortOrder INTEGER | Your own order.
++Priority TEXT [Next up, Soon, Someday]
++RecommendedByPersonID -> People
++RecommendedByText TEXT | A podcast, a shop clerk, an article.
++FoundInEntityType TEXT | The saved post, episode or book that mentioned it.
++FoundInEntityKey TEXT
++ToldThemAt DATETIME | You told them what you thought.
++Pace TEXT [Slow, Medium, Fast]
++EnergyNeeded TEXT [Light, Medium, Deep] | How much of you it takes.
++BookEditionID -> BookEditions | The edition you chose.
+~GamingPlatformID -> GamingPlatforms | Where you play it.
++ServiceOrganizationID -> Organizations | Where you watch, read or listen to it.
++ServiceSubscriptionID -> ServiceSubscriptions | For a magazine, paper or show you pay for.
++ProductID -> Products | Its price history while you wait for a sale.
++TargetPrice DECIMAL(8,2) | Tell me when it costs this or less.
++FinishByDate DATE | Before the film opens, the club meets or it leaves the service.
++PausedUntilDate DATE
++StoppedReason TEXT [Not for me, Lost interest, Too long, Bad ending ahead, Lost access, Too intense, Wrong time, Other]
++StoppedText TEXT | Why you stopped, in your words.
++IsHiddenFromPicks BOOLEAN! =false | Never suggest it again.
++WaitForAll BOOLEAN! =false | Wait until the season or series is complete.
+~RemindNew BOOLEAN | Tell me about the next book, episode or issue.
++ImportedMinutes INTEGER | Time a store or tracker counted before Seymour, e.g. from Steam.
++ImportedAsOfDate DATE | Plays logged after this date are added on top.
++ImportID -> Imports
++unique WorkID where PersonID IS NULL AND PeopleGroupID IS NULL
++unique? PeopleGroupID, WorkID
++atmostone PersonID, PeopleGroupID
++index Status, SortOrder
++CalendarEventID -> CalendarEvents | Time you set aside to watch, read or play it.
+
+table WorkRuns | One time through a work: a read or reread, a viewing, a listen, a play-through. Dates, format, company and what you thought that time.
+@home C04
+@also C03 C05 C06 C09 C10 C11 C01 K04
+@title WorkID, FinishedDate
+@subtitle Status, SeenIn
+@date FinishedDate | Happened
+@money TicketCost | Spent | FinishedDate
+WorkID -> Works!
+PersonID -> People | Empty = you.
+PeopleGroupID -> PeopleGroups
+Status TEXT! =Finished [In progress, Finished, Stopped]
+StartedDate DATE
+FinishedDate DATE | The day you saw it, for a film. A year alone is fine; empty means you don't know when.
+Rating INTEGER | 1 to 10, for this time.
+Thoughts TEXT | What struck you this time.
+Format TEXT [Hardcover, Paperback, E-book, Audiobook, Magazine, Web page, Stream, Disc, Download, Broadcast, Film projection, Vinyl, CD, Cassette, Live, Console, PC, Other]
+SeenIn TEXT [Theater, Home, Drive-in, Festival, Someone's home, Outdoors, School, Plane, Live venue, Other]
+FilmFormat TEXT [Standard, IMAX, Dolby Cinema, 3D, 70mm, 35mm, 4DX, ScreenX, Laser, Other]
+BookEditionID -> BookEditions
+WorkCopyID -> WorkCopies | Your own copy.
+LibraryLoanID -> LibraryLoans
+ServiceOrganizationID -> Organizations | The service it played on.
+GamingPlatformID -> GamingPlatforms
+EstablishmentID -> Establishments | The theater, cinema or club.
+EventID -> Events | The showing or performance.
+CalendarEventID -> CalendarEvents
+VisitID -> Visits
+AttachmentID -> Attachments | Ticket or program photo.
+SeatText TEXT | e.g. Row F, seat 11.
+TicketCost DECIMAL(8,2) | Your ticket alone. Skip it when the ticket is on a saved event.
+CaptionsUsed TEXT [None, Subtitles, Open captions, Caption device, Audio description, Dub]
+PlaybackSpeed DECIMAL(3,2) | 1.25 for an audiobook a quarter faster.
+IsReadAloud BOOLEAN! =false
+StopText TEXT | Where and why you stopped.
+CompletionLevel TEXT [Main story, Main plus extras, Everything] | Games.
+ImportID -> Imports
+SourceRowText TEXT | Its ID in the file it came from, so importing twice adds nothing.
+atmostone PersonID, PeopleGroupID
+check Rating IS NULL OR Rating BETWEEN 1 AND 10
+check EventID IS NULL OR TicketCost IS NULL
+check FinishedDate IS NULL OR StartedDate IS NULL OR substr(FinishedDate, 1, min(length(FinishedDate), length(StartedDate))) >= substr(StartedDate, 1, min(length(FinishedDate), length(StartedDate)))
+unique? ImportID, SourceRowText
+index WorkID, FinishedDate
+
+table WorkSittings | One sitting with a book, audiobook, show or album: how long, how far, and a few lines to pick up from.
+@home C03
+@also C04 C05 C10 G02
+@title WorkRunID, SatAt
+@subtitle PlaceName
+@date SatAt | Happened
+WorkRunID -> WorkRuns!
+SatAt DATETIME! =now
+Minutes INTEGER
+FromValue DECIMAL(8,2)
+ToValue DECIMAL(8,2) | Where you stopped.
+Unit TEXT =Page [Page, Percent, Minutes, Chapter, Episode, Track]
+RecapText TEXT | Three lines for next time. Shown when you open it again.
+Feeling TEXT [Loved it, Liked it, So-so, Bored, Upset by it]
+ReadByPersonID -> People | Who read aloud to a child.
+CountsForSchool BOOLEAN! =false | Goes on the reading sheet.
+SignedByPersonID -> People | The grown-up who signs the sheet.
+PlaceName TEXT
+GroupMeetingID -> GroupMeetings
+check Minutes IS NULL OR Minutes > 0
+
+table WorkMoods | How a work feels, in your words or Seymour's short list. Used to pick by mood and to look back at the year.
+@home C03
+@also C01 C04 C05 C09 C10
+@part Works
+@title Mood
+WorkID -> Works!
+Mood TEXT! [Cozy, Funny, Hopeful, Romantic, Adventurous, Exciting, Tense, Scary, Dark, Sad, Reflective, Informative, Strange, Relaxing, Nostalgic, Angry]
+unique WorkID, Mood
+
+table StoryNotes | Your own notes on a work: who's who, places, a timeline, themes, shots, clues. Each can stay hidden until a reader reaches the chapter.
+@home C03
+@also C04 C10 C11 B02
+@title Name, NoteKind
+WorkID -> Works!
+NoteKind TEXT! =Person [Person, Place, Timeline, Word, Theme, Shot, Scene, Clue, Question, Prediction, Other]
+Name TEXT!
+Body TEXT
+CharacterID -> Characters
+RelatedStoryNoteID -> StoryNotes | e.g. whose sister she is.
+RelationText TEXT | e.g. Sister of.
+StoryDateText TEXT | When it happens in the story.
+SortOrder DECIMAL(9,2)
+AtSeconds INTEGER | The moment in a film or episode.
+RevealWorkID -> Works | The book or episode that gives it away.
+RevealAtValue DECIMAL(8,2) | Hidden from anyone who hasn't reached this point.
+RevealUnit TEXT [Page, Percent, Minutes, Chapter, Episode]
+AttachmentID -> Attachments | A still, map or family tree.
+CourseID -> Courses | When it is for a class.
+
+table WorkSuggestions | Something to read, watch, play or hear next, why, and what you said, so a "no" is never asked again.
+@home C03
+@also C04 C01 C05 C10
+@title WorkID, TitleText
+@subtitle SuggestedAt, Verdict
+@date SuggestedAt | Happened
+WorkID -> Works
+TitleText TEXT | As suggested, before it is matched to a work.
+Source TEXT! =From my shelf [From my shelf, Next in series, Same creator, My AI account, Friend]
+Explanation TEXT! | Because you gave these two nine out of ten.
+BasedOnWorkID -> Works
+AIRequestID -> AIRequests
+ForPersonID -> People
+SuggestedAt DATETIME! =now
+Verdict TEXT! =New [New, Added, Not now, Never, Already did]
+AnsweredAt DATETIME
+check WorkID IS NOT NULL OR TitleText IS NOT NULL
+
+table ContentTopics | A subject some people want to know about before they start: animal harm, flashing lights, loss of a parent. Yours to add to.
+@home C04
+@also C01 C03 C09 C10 C11
+@title Name
+Name TEXT! unique
+TopicGroup TEXT [Violence, Fear, Loss, Health, Relationships, Language, Substances, Sexual content, Animals, Lights and sound, Other]
+IsBuiltIn BOOLEAN! =false
+table AvoidedTopics | A topic you or someone at home would rather avoid, or be told about first.
+@home C04
+@also C03 C10 C11 G02 F06
+@title ContentTopicID, PersonID
+@subtitle UntilDate
+ContentTopicID -> ContentTopics!
+PersonID -> People | Empty = you.
+Wish TEXT! =Tell me first [Tell me first, Skip it]
+UntilDate DATE | For now, e.g. while grieving.
+Notes TEXT
+@date UntilDate | Ends | 0 | Stop avoiding this topic
+unique? PersonID, ContentTopicID
+unique ContentTopicID where PersonID IS NULL
+table WorkContentNotes | What is in a work that someone may want to know first, where in it, and who says so.
+@home C04
+@also C01 C03 C09 C10 C11
+@part Works
+@title ContentTopicID, Severity
+WorkID -> Works!
+ContentTopicID -> ContentTopics!
+Severity TEXT [Mentioned, Mild, Strong, Central to the story]
+WhereText TEXT | e.g. Chapter 12, or minutes 41 to 44.
+Source TEXT! =You [You, Rating board, A friend, Review site, Publisher]
+SourceURL TEXT
+Note TEXT
+unique WorkID, ContentTopicID, Source
+
+table ChildApprovals | What each child may watch, read, play, hear or install: yes, with limits, together, not yet or no, and why.
+@home C04
+@also C01 C03 C06 C10 G02
+@title WorkID, PersonID
+@subtitle Decision
+@date AskAgainDate | FollowUp | 0 | Look at this again
+PersonID -> People! | The child.
+WorkID -> Works | The show, book or game,
+Decision TEXT! [Asked for, Yes, With limits, With a grown-up, Not yet, No]
+Reason TEXT
+DecidedByPersonID -> People
+DecidedDate DATE! =today
+AskAgainDate DATE | A birthday, or after the school year.
+ReviewURL TEXT | The parent review you read.
+unique? PersonID, WorkID
+unique? PersonID, SoftwareProductID
+check WorkID IS NOT NULL OR SoftwareProductID IS NOT NULL
+SoftwareProductID -> SoftwareProducts
+LimitText TEXT | e.g. weekends, chat off, no spending.
+MinutesPerDay INTEGER
+ChatSetting TEXT [Off, Friends only, On, Has none]
+PurchaseSetting TEXT [Blocked, Ask a parent, Allowed, Has none]
+@also L02
+@blur Reason LimitText
+table WorkAccess | Which version works for your household: captions, audio description, a dub, on which service or disc.
+@home C04
+@also C10 C11 C03
+@part Works
+@title WorkID, ServiceOrganizationID, WorkCopyID
+WorkID -> Works!
+ServiceOrganizationID -> Organizations
+WorkCopyID -> WorkCopies
+VersionText TEXT | e.g. Extended cut.
+HasClosedCaptions BOOLEAN
+CaptionQuality TEXT [Good, Usable, Bad, Out of sync]
+HasAudioDescription BOOLEAN
+SubtitleLanguages TEXT | e.g. English, Spanish.
+DubLanguageCode TEXT
+DubQuality TEXT [Good, Usable, Bad]
+HasFlashingLights BOOLEAN
+WorksForUs TEXT [Yes, Mostly, No]
+CheckedDate DATE =today
+Notes TEXT
+check ServiceOrganizationID IS NOT NULL OR WorkCopyID IS NOT NULL OR VersionText IS NOT NULL
+
+use FollowedCreators | Authors, artists, bands, directors, comedians, studios and labels you follow. Their new work and dates come to you, in date order.
+@home C05
+@also C01 C03 C04 C06 C09 C10 C11 K01
+@title CreatorPersonID, CreatorOrganizationID
+~Role TEXT! [Author, Artist, Actor, Director, Writer, Composer, Songwriter, Music producer, Comedian, Host, Playwright, Musician, Band, Record label, Studio, Network, Publisher, Game designer, Game studio, Theater company, Other] | What you follow them for.
++FollowedSinceDate DATE =today
++TellAboutNewWork BOOLEAN! =true
++TellAboutShows BOOLEAN! =true | Dates near your saved places.
++MaxMiles INTEGER | How far you'd go to see them.
++FeedID -> Feeds | Their news, blog or video feed.
++LastSeenReleaseDate DATE | The newest release you have been told about.
++CheckedAt DATETIME
++Notes TEXT
++unique? CreatorPersonID, Role
++unique? CreatorOrganizationID, Role
+
+# ------------------------------------------------------------ copies, editions, lending
+table WorkCopies | A copy you have: a book on a shelf, a disc, a cartridge, a record, or a download in a store account. A physical copy is also a Belonging, which holds its place, price and value.
+@home C04
+@also C01 C03 C05 G03
+@title WorkID, Format, EditionText
+@subtitle StoreOrganizationID, Status
+@money PricePaid | Spent | GotDate
+@date GotDate | Happened
+WorkID -> Works!
+Form TEXT! =Physical [Physical, Digital]
+Format TEXT [Hardcover, Paperback, Mass market, E-book, Audiobook, Comic issue, Trade paperback, Sheet, DVD, Blu-ray, 4K Blu-ray, VHS, Digital video, Cartridge, Game disc, Digital game, Board or card game, Vinyl LP, 7-inch Single, 12-inch Single, CD, Cassette, Digital music, Other]
+BelongingID -> Belongings | The thing itself: room, box, purchase price, value, receipt, photos.
+BookEditionID -> BookEditions
+MusicReleaseID -> MusicReleases | The pressing.
+GamingPlatformID -> GamingPlatforms
+StoreOrganizationID -> Organizations | The store that holds a digital copy, e.g. Steam or Kindle.
+OnlineAccountID -> OnlineAccounts | The account it is in.
+AccountPersonID -> People | Whose account or shelf, if not yours.
+ProductID -> Products
+Barcode TEXT | As scanned: UPC, EAN or ISBN.
+EditionText TEXT | e.g. Director's cut, Game of the Year.
+RegionCode TEXT | For discs, e.g. Region 1, Region A, Free.
+DigitalCodeStatus TEXT [Unused, Used, None]
+MediaCondition TEXT [Mint, Near mint, Very good plus, Very good, Good, Fair, Poor] | The disc, record or pages.
+SleeveCondition TEXT [Mint, Near mint, Very good plus, Very good, Good, Fair, Poor, None] | The cover, box or jacket.
+IsComplete BOOLEAN | All pieces, manual and box.
+MissingText TEXT | e.g. Two red cubes.
+IsSigned BOOLEAN! =false
+InscriptionText TEXT | Who wrote in it, and what.
+IsInstalled BOOLEAN
+HowGot TEXT [Bought, Gift, Free giveaway, Bundle, Trade, Subscription claim, Inherited, Came with a device, Other]
+GiftID -> Gifts
+GotDate DATE | For a digital copy. A physical copy keeps it on the Belonging.
+PricePaid DECIMAL(10,2) | Digital copies only, or its share of a bundle; a physical copy's price is on its Belonging, so it is counted once.
+TransactionID -> Transactions
+ImportID -> Imports
+Status TEXT! =Have it [Have it, Ordered, Lost, Sold, Given away, Access ended]
+Notes TEXT
+check BelongingID IS NULL OR (PricePaid IS NULL AND GotDate IS NULL)
+check Form = 'Digital' OR OnlineAccountID IS NULL
+index Barcode
+
+use BookEditions | One edition or recording of a book: format, publisher, translator, narrator, pages. Compare them before you borrow.
+@home C03
+@part Works
+@title Format, Edition, ISBN13
+@date PublicationDate | Starts | 7 | Edition comes out
+~LanguageCode TEXT | e.g. en, es.
+~ISBN13 TEXT unique? | 13 digits, no dashes.
+~Format TEXT! [Hardcover, Paperback, Mass market, Large print, E-book, Audiobook, Braille, Graphic novel, Board book, Other]
++ISBN10 TEXT | 10 digits, no dashes.
++TranslatorName TEXT | When they have no page yet.
++NarratorName TEXT
++EditorName TEXT
++IsAbridged BOOLEAN! =false
++IsIllustrated BOOLEAN
++ExtrasText TEXT | Notes, introduction, maps.
++SampleText TEXT | The first lines, typed from the sample, to compare translations.
++SampleURL TEXT
++AudioURL TEXT | A free public-domain recording that plays in Seymour.
++ReadOnlineURL TEXT
++MyVerdict TEXT [My pick, Fine, Avoid]
++Notes TEXT
+table MusicReleases | One pressing or release of an album: label, catalog number, country, year. Records are bought and valued by these.
+@home C05
+@also C02
+@part Works
+@title Format, CatalogNumber
+WorkID -> Works!
+Format TEXT! [Vinyl LP, 7-inch Single, 12-inch Single, 10-inch, CD, Cassette, 8-track, SACD, Digital, Box set, Other]
+LabelOrganizationID -> Organizations
+CatalogNumber TEXT | On the spine or label.
+Barcode TEXT | The number under the barcode.
+ReleaseDate DATE
+CountryKey TEXT | Where it was pressed, as a places key.
+DiscCount INTEGER
+SpeedRPM TEXT [33, 45, 78]
+VinylColor TEXT
+IsReissue BOOLEAN
+IsLimited BOOLEAN
+RunoutText TEXT | Letters scratched near the label, to tell pressings apart.
+SourceURL TEXT
+Notes TEXT
+index Barcode
+
+use LibraryCards
+@home C03
+@blur CardLastFour
+@also C04 C01 B03 K06
+@title Name
+@subtitle PersonID, ExpiresDate
+@date ExpiresDate | Expires | 30 | Library card expires
++EstablishmentID -> Establishments | Your usual branch.
++MaxHolds INTEGER | The most you can have on hold at once.
++OnlineAccountID -> OnlineAccounts
++FinesOwed DECIMAL(8,2)
++FinesAsOfDate DATE
+@money FinesOwed | Owed | FinesAsOfDate
+~CardLastFour TEXT | Last four only. Never the full number.
+use LibraryLoans | Something borrowed from a library or on hold: a book, film, game, tool or museum pass, with its place in line.
+@home C03
+@also C04 C01 C05 C02
+@title Title
+@subtitle Status, LibraryCardID
+@date DueDate | Due | 3 | Library loan due
+@date PickupByDate | Deadline | 2 | Pick up your hold
+@date HoldPauseUntilDate | Ends | 0 | Hold starts again
+~Format TEXT! =Book [Book, E-book, Audiobook, Movie, Music, Magazine, Game, Museum pass, Wi-Fi Hotspot, Tool, Instrument, Laptop, Other]
+~Status TEXT! =Checked out [On hold, Hold paused, Ready for pickup, Checked out, Returned, Canceled, Lost]
++PersonID -> People | Who it is for. Empty = you.
++BookEditionID -> BookEditions
++PickupEstablishmentID -> Establishments
++HoldPosition INTEGER | Your place in line.
++HoldPositionDate DATE | When you last checked it.
++CopiesCount INTEGER | Copies the library has.
++EstimatedReadyDate DATE
++PickupByDate DATE
++HoldPauseUntilDate DATE
++MaxRenewals INTEGER
++SomeoneWaiting BOOLEAN | Others are waiting, so it can't be renewed.
++ProjectID -> Projects | A tool or book borrowed for this project.
++ItemCount INTEGER! =1 | For a stack of picture books logged as one.
++FeeCharged DECIMAL(8,2) | Late or lost fee.
++FeePaidDate DATE
+@money FeeCharged | Spent | FeePaidDate
+
+use Playlists | Your playlists and listening queues as plain lists. They outlive any service, and export as a file.
+@home C05
+@also C06 C07 I01
+@title Name
+@subtitle PlaylistKind
++PlaylistKind TEXT! =Playlist [Playlist, Queue, Setlist, Mix, Practice]
++EventID -> Events | The show it gets you ready for.
++TripID -> Trips
++ProjectID -> Projects
++ServiceOrganizationID -> Organizations | Where it came from.
++ServiceURL TEXT
++ImportID -> Imports
++ForPersonID -> People | Made for someone.
+use PlaylistItems
+@home C05
+@also C06
+@part Playlists
+@title TitleText, WorkID
+~SortOrder INTEGER! =0
+-MediaFileID
++TitleText TEXT | As the service wrote it, kept even if it is never matched.
++ArtistText TEXT
++AlbumText TEXT
++ISRC TEXT | The recording's code, to find it on another service.
++LinkURL TEXT
++AttachmentID -> Attachments | Your own recording.
++AddedDate DATE
++Note TEXT
++check WorkID IS NOT NULL OR TitleText IS NOT NULL
+
+# ------------------------------------------------------------ meeting to do it together
+table GroupMeetings | One meeting of a group: a book club, study group, game night, band or the family. Who hosts, what to do by then, and what was decided.
+@home K07
+@also C01 K02
+@title PeopleGroupID, MeetingAt
+@subtitle Status
+@date MeetingAt | Appointment | 7 | Meeting
+PeopleGroupID -> PeopleGroups!
+MeetingAt DATETIME!
+CalendarEventID -> CalendarEvents | On your calendar.
+EventID -> Events | When it has guests, answers and snacks.
+WorkID -> Works | What it is about.
+HostPersonID -> People
+PlaceText TEXT | When it isn't on the calendar event yet.
+DueThroughText TEXT | e.g. Read to the end of Part 2.
+DueThroughValue DECIMAL(8,2) | The page or chapter, so your pace can be worked out.
+DueThroughUnit TEXT [Page, Percent, Chapter]
+SnackPersonID -> People
+AgendaText TEXT
+OutcomeText TEXT | What was said and decided.
+Status TEXT! =Planned [Planned, Held, Skipped, Moved]
+NotesByPersonID -> People
+@also G02 K03
+
+# ------------------------------------------------------------ games
+use VideoGameDetails | What a video game is: age rating, how it is played, and how long it usually takes.
+@home C01
+@part Works
+@title WorkID
+~ESRBRating TEXT [E, E10+, T, M, AO, RP, Not rated]
++RatingReasons TEXT | As printed, e.g. Mild cartoon violence, in-game purchases.
++HasOnlinePlay BOOLEAN
++HasInGamePurchases BOOLEAN
++NeedsOnline BOOLEAN | Won't start without a connection.
++NeedsSubscription BOOLEAN | For online play.
++MaxLocalPlayers INTEGER
++MaxOnlinePlayers INTEGER
++MainHours DECIMAL(6,1) | Typical hours for the main story.
++EverythingHours DECIMAL(6,1) | Typical hours to do it all.
++HoursSource TEXT | Where those hours come from.
++SessionMinutes INTEGER | A good short session.
++CanPauseAnytime BOOLEAN
++SupportEndsDate DATE | Its servers shut down.
+@date SupportEndsDate | SupportEnds | 60 | Online play ends
+use TabletopGameDetails | What a board, card, dice or role-playing game needs: players, time, age, and how it is scored.
+@home C01
+@part Works
+@title WorkID
+~GameType TEXT [Board, Card, Dice, Role-playing, Miniatures, Party, Tile, Word, Trivia, Lawn, Other]
++BestPlayers INTEGER
++ScoringType TEXT [Highest wins, Lowest wins, Win or lose, Together against the game, Teams, No score]
++PlaysWithStandardDeck BOOLEAN! =false
++PieceCount INTEGER
++SetupMinutes INTEGER
++SpaceNeeded TEXT [Lap, Small table, Big table, Floor, Outdoors]
++LanguageNeeded TEXT [None, Some, A lot] | How much reading.
++check MinPlayers IS NULL OR MaxPlayers IS NULL OR MaxPlayers >= MinPlayers
+use GamingPlatforms
+@home C01
+@also L01
+@title Name
+@reference
+~Generation INTEGER | e.g. 9 for the ninth console generation.
++FamilyText TEXT | Older games it also plays.
+use WorkPlatforms
+@home C01
+@part Works
+@title GamingPlatformID
++PerformanceNote TEXT | e.g. Runs best here.
+use GamePlays | Each time a game is played: a board game night or an hour on the console. Who played, who won, how long.
+@home C01
+@also G02 K04
+@title WorkID, PlayedDate
+@subtitle Result
+@date PlayedDate | Happened
+-Players, Winner, Scores, PlaceName
+~PlayedDate DATE! =today
++StartedAt DATETIME
++EndedAt DATETIME
++IsRunning BOOLEAN! =false | The timer or scoreboard is open.
++GamingPlatformID -> GamingPlatforms
++WorkCopyID -> WorkCopies
++GameSaveID -> GameSaves
++EventID -> Events | The game night.
++VisitID -> Visits | The café, club or friend's house.
++PlaceText TEXT
++PeopleGroupID -> PeopleGroups
++GameCampaignID -> GameCampaigns
++SessionNumber INTEGER | In a campaign.
++RecapText TEXT | What happened, for next time.
++Result TEXT [Won together, Lost together, Winner, Tie, Not finished, Just played] | For games played as one side.
++DifficultyText TEXT
++RoundCount INTEGER
++TurnSeconds INTEGER | The turn timer, if you used one.
++Rating INTEGER | 1 to 10, how much fun.
++CountsForStats BOOLEAN! =true | Off for a learning game.
++ImportID -> Imports
++check Rating IS NULL OR Rating BETWEEN 1 AND 10
++index WorkID, PlayedDate
+table GamePlayPlayers | One player in one play: turn order, team, score and whether they won. Win rates per person come from here.
+@home C01
+@also K07 G02
+@part GamePlays
+@title PersonID, PlayerName
+GamePlayID -> GamePlays!
+PersonID -> People
+IsMe BOOLEAN! =false
+PlayerName TEXT | A guest with no page.
+TurnOrder INTEGER
+TeamName TEXT
+RoleText TEXT | Faction, color or character.
+Score DECIMAL(12,2)
+PlaceNumber INTEGER | 1 = first. Ties share a number.
+IsWinner BOOLEAN! =false
+IsNewToGame BOOLEAN! =false
+SortOrder INTEGER
+check IsMe = 1 OR PersonID IS NOT NULL OR PlayerName IS NOT NULL
+unique? GamePlayID, PersonID
+unique GamePlayID where IsMe = 1
+index PersonID, IsWinner
+table GameScores | The scoreboard, round by round. The total goes on the player when the game ends.
+@home C01
+@part GamePlayPlayers
+@title RoundNumber, Points
+GamePlayPlayerID -> GamePlayPlayers!
+RoundNumber INTEGER! =1
+Points DECIMAL(12,2)!
+Label TEXT | A scoring category, e.g. Longest road.
+unique GamePlayPlayerID, RoundNumber, Label
+unique GamePlayPlayerID, RoundNumber where Label IS NULL
+table Puzzles | A jigsaw you own or a crossword, sudoku or word game you do every day.
+@home C01
+@also G03
+@title Name
+@subtitle Status, BrandID
+Name TEXT! | e.g. Lighthouse, 1,000 pieces.
+PuzzleType TEXT! =Jigsaw [Jigsaw, Crossword, Word game, Sudoku, Number, Logic, 3D or mechanical, Other]
+BelongingID -> Belongings
+BrandID -> Brands
+PieceCount INTEGER
+MissingPieces INTEGER | Known missing.
+MissingText TEXT | e.g. Sky, top left; one edge.
+IsDaily BOOLEAN! =false | A new one each day, so a streak counts.
+PuzzleURL TEXT
+PublicationWorkID -> Works | The paper or magazine it is in.
+Difficulty TEXT [Easy, Medium, Hard]
+Status TEXT! =Have it [Have it, Want it, Swapped or given away, Stopped]
+Notes TEXT
+table PuzzleSolves | One time through a puzzle, or one day's word game.
+@home C01
+@title PuzzleID, SolvedDate
+@subtitle PersonID, Result
+@date SolvedDate | Happened
+PuzzleID -> Puzzles!
+PersonID -> People | Empty = you.
+SolvedDate DATE! =today
+StartedDate DATE | For a jigsaw that takes a week.
+Minutes INTEGER
+Result TEXT! =Solved [Solved, Solved with hints, Not solved, Still going]
+GuessCount INTEGER
+HintCount INTEGER
+PuzzleNumber TEXT | The day's number or date.
+MissingFound INTEGER | Pieces missing this time.
+Notes TEXT
+check Minutes IS NULL OR Minutes > 0
+unique? PuzzleID, PersonID, PuzzleNumber
+unique PuzzleID, PuzzleNumber where PersonID IS NULL AND PuzzleNumber IS NOT NULL
+index PuzzleID, SolvedDate
+
+table GameCampaigns | A role-playing or long-running game with the same group: its world, sessions and what is still open.
+@home C01
+@also K04
+@title Name
+@subtitle Status, StartedDate
+@date StartedDate | Happened
+Name TEXT!
+WorkID -> Works | The game or rule system.
+PeopleGroupID -> PeopleGroups
+LeaderPersonID -> People | Who runs the game. Empty = you or nobody.
+MyRole TEXT! =Player [Player, Game master, Both, Solo]
+SettingText TEXT
+Status TEXT! =Playing [Planning, Playing, On break, Finished, Dropped]
+StartedDate DATE
+EndedDate DATE
+WhereWeAre TEXT | One paragraph to catch up.
+Notes TEXT
+table CampaignEntries | A character, quest, place, item, group or clue in a campaign, linked to each other.
+@home C01
+@part GameCampaigns
+@title Name
+@subtitle EntryType, Status
+GameCampaignID -> GameCampaigns!
+EntryType TEXT! =Character [Character, Quest, Place, Item, Group, Clue, House rule, Lore, Other]
+Name TEXT!
+ParentEntryID -> CampaignEntries | The place inside a place, the quest it belongs to, who carries it.
+PlayedByPersonID -> People | For a player's character.
+IsMine BOOLEAN! =false
+ClassText TEXT | e.g. Level 5 ranger.
+StatsText TEXT | Numbers you need at the table.
+Status TEXT =Active [Active, Open, Done, Failed, Dead, Lost, Hidden]
+Body TEXT
+IsSecret BOOLEAN! =false | Hidden when you show the screen to players.
+FirstSeenGamePlayID -> GamePlays
+AttachmentID -> Attachments | Portrait, map or character sheet.
+SortOrder INTEGER
+
+table GameRequirements | What a game asks of a computer, as posted by its maker or store.
+@home C01
+@also L01
+@part Works
+@title Level, SystemName
+WorkID -> Works!
+Level TEXT! [Minimum, Recommended]
+SystemName TEXT! =Windows [Windows, macOS, Linux, Steam Deck, Other]
+SystemVersionText TEXT | e.g. Windows 10, 64-bit.
+ProcessorText TEXT
+GraphicsText TEXT
+MemoryGB DECIMAL(6,1)
+VideoMemoryGB DECIMAL(6,1)
+StorageGB DECIMAL(8,1)
+NeedsSSD BOOLEAN
+OtherText TEXT | e.g. Controller, DirectX 12.
+SourceURL TEXT
+CheckedDate DATE =today
+unique WorkID, Level, SystemName
+table GameSaves | Where a saved game lives, whether it is backed up, and what you were doing when you stopped.
+@home C01
+@also L01
+@title WorkID, SlotName
+@subtitle GamingPlatformID, SavedAt
+@date SavedAt | Happened
+WorkID -> Works!
+WorkCopyID -> WorkCopies
+PersonID -> People | Whose save. Empty = you.
+SlotName TEXT | e.g. Slot 2, Stardew farm.
+GamingPlatformID -> GamingPlatforms
+HardwareItemID -> HardwareItems | The console, computer or handheld it is on.
+KeptIn TEXT! =On the device [On the device, Store cloud, My cloud folder, Memory card, Cartridge, Several places, Unknown]
+FolderText TEXT | The folder it is in.
+SavedAt DATETIME =now
+PercentDone DECIMAL(5,2)
+WhereIWas TEXT | e.g. Just beat the second boss, heading north.
+NextGoalText TEXT
+ControlsText TEXT | The buttons you always forget.
+IsBackedUp BOOLEAN! =false
+BackedUpAt DATETIME
+BackupJobID -> BackupJobs
+BackupAttachmentID -> Attachments
+IsCurrent BOOLEAN! =true
+
+table Tournaments | A bracket or league for family, friends or the office, for any game or sport.
+@home C01
+@also C08 K02
+@title Name
+@subtitle Status, StartDate
+@date StartDate | Starts | 3 | Tournament starts
+Name TEXT!
+WorkID -> Works | The game.
+ActivityText TEXT | When it isn't a game in your library, e.g. Ping-pong.
+PeopleGroupID -> PeopleGroups
+EventID -> Events
+FormatType TEXT! =Single elimination [Single elimination, Double elimination, Everyone plays everyone, League season, Swiss rounds, Best score]
+StartDate DATE
+EndDate DATE
+PointsForWin DECIMAL(5,2)! =3
+PointsForTie DECIMAL(5,2)! =1
+PointsForLoss DECIMAL(5,2)! =0
+BestOf INTEGER! =1 | Games in a match.
+TieBreakText TEXT | e.g. Head to head, then points scored.
+PrizeText TEXT
+RulesText TEXT
+Status TEXT! =Setting up [Setting up, Underway, Finished, Canceled]
+table TournamentEntrants | A player or team in a tournament. Standings are counted from the matches.
+@home C01
+@part Tournaments
+@title EntrantName, PersonID
+TournamentID -> Tournaments!
+PersonID -> People
+EntrantName TEXT | A team, or a player with no page.
+SeedNumber INTEGER
+WithdrewDate DATE
+FinalPlace INTEGER | 1 = first.
+Notes TEXT
+check PersonID IS NOT NULL OR EntrantName IS NOT NULL
+table TournamentTeamMembers | Who is on a team in a tournament.
+@home C01
+@part TournamentEntrants
+@title PersonID
+TournamentEntrantID -> TournamentEntrants!
+PersonID -> People!
+IsCaptain BOOLEAN! =false
+unique TournamentEntrantID, PersonID
+table TournamentMatches | One match: who plays whom, when, the score, and where the winner goes next.
+@home C01
+@also K02
+@part Tournaments
+@title RoundNumber, EntrantAID, EntrantBID
+@date ScheduledAt | Starts | 1 | Match
+TournamentID -> Tournaments!
+RoundNumber INTEGER! =1
+MatchNumber INTEGER
+BracketSide TEXT =Main [Main, Second chance, Final, Third place]
+EntrantAID -> TournamentEntrants | Empty until the earlier match is played.
+EntrantBID -> TournamentEntrants
+IsBye BOOLEAN! =false
+ScheduledAt DATETIME
+CalendarEventID -> CalendarEvents
+EstablishmentID -> Establishments
+ScoreA DECIMAL(10,2)
+ScoreB DECIMAL(10,2)
+WinnerEntrantID -> TournamentEntrants
+Status TEXT! =Waiting [Waiting, Scheduled, Played, Tie, Forfeit, Canceled]
+WinnerToMatchID -> TournamentMatches
+LoserToMatchID -> TournamentMatches | Double elimination.
+GamePlayID -> GamePlays | The full scoreboard, when kept.
+Notes TEXT
+check EntrantAID IS NULL OR EntrantBID IS NULL OR EntrantAID <> EntrantBID
+
+# ------------------------------------------------------------ hobbies
+# content HobbyIdeas | Hobbies to try, with what each asks of you and a free first step. Ships with Seymour. Ships as a content file, not a table.
+#   Name TEXT!
+#   Description TEXT
+#   StartCost TEXT [Free, Under $25, $25 to $100, $100 to $300, Over $300]
+#   SpaceNeeded TEXT [None, Lap, A table, A room, Outdoors]
+#   NoiseLevel TEXT [Silent, Quiet, Some, Loud]
+#   SocialLevel TEXT [Alone, Either, With others]
+#   EnergyLevel TEXT [Low, Medium, High]
+#   MinutesAtATime INTEGER
+#   FirstStepText TEXT | Something free to do today.
+#   GuideKey TEXT
+#   TopicID -> Topics
+
+table Hobbies | A hobby you have, want to try or are winding down, and which tools it uses.
+@home C02
+@also C05 B02
+@title Name
+@subtitle Status
+@money YearlyBudget | Planned
+Name TEXT! | e.g. Quilting.
+HobbyIdeaKey TEXT
+HobbyType TEXT! =Making [Making, Collecting, Music, Art, Photography, Writing, Games, Outdoors, Language, Cooking, Technology, Movement, Other]
+PersonID -> People | Whose. Empty = you.
+Status TEXT! =Active [Want to try, Trying, Active, Resting, Winding down, Done]
+StartedDate DATE
+EndedDate DATE
+InterestID -> Interests | Matches classes, events and articles.
+SkillID -> Skills
+UsesProjects BOOLEAN! =true
+UsesSupplies BOOLEAN! =true
+UsesPatterns BOOLEAN! =false
+UsesCollection BOOLEAN! =false
+UsesPractice BOOLEAN! =false
+UsesGear BOOLEAN! =false
+UsesEvents BOOLEAN! =false
+YearlyBudget DECIMAL(10,2)
+HourlyRate DECIMAL(8,2) | What your time is worth when you price a piece.
+WhyText TEXT | What you like about it.
+SortOrder INTEGER
+Notes TEXT
+
+use CraftProjects | The making side of a project: craft, pattern, size, who it is for and where you left off. Name, dates, steps and status are on the Project.
+@home C02
+@also K03
+@title ProjectID
+@subtitle Stage, Craft
+-Name, Status, StartedDate, FinishedDate, PhotoURL
++ProjectID -> Projects! unique
++HobbyID -> Hobbies
+~Craft TEXT [Knitting, Crochet, Sewing, Quilting, Embroidery, Weaving, Woodworking, 3D printing, Laser or CNC, Painting, Drawing, Pottery, Jewelry, Paper, Model building, Electronics, Leather, Candle or soap, Photography, Writing, Music, Other]
++Stage TEXT! =Idea [Idea, Planned, Ready, In progress, Finishing touches, Finished, Unraveled, Given up] | The project's own status follows this.
++PatternID -> Patterns
+~PatternURL TEXT | When it isn't saved as a pattern.
+~Designer TEXT | When there is no pattern page.
++PatternPageText TEXT | Your place, e.g. Page 4, row 27.
++ChangesText TEXT | What you changed from the pattern.
+~ForPersonID -> People | Who gets it.
++OccasionID -> Occasions
++GiftID -> Gifts
++EstimateHours DECIMAL(7,1)
++HourlyRate DECIMAL(8,2) | Only when it differs from the hobby's.
++QuantityMade INTEGER! =1
++ScaleText TEXT | e.g. 1:48.
++LessonsLearned TEXT
++BelongingID -> Belongings | The finished piece, if you keep it.
++ShowInGallery BOOLEAN! =false
++GalleryCaption TEXT
++GalleryOrder INTEGER
+use SupplyStash | Craft supplies you have: yarn, fabric, wood, filament, paint. How much is left, color and lot, and where it is.
+@home C02
+@also G03 G01 D08
+@title Name, Color
+@subtitle SupplyType, Quantity, Unit
+@money Cost | Spent | BoughtDate
+@date UseByDate | Expires | 30 | Supply goes bad
+~DyeLot TEXT | On the label; match it when you buy more.
+~SupplyType TEXT [Yarn, Thread or floss, Fabric, Wood, Filament, Resin, Paint, Ink or dye, Glue, Finish or solvent, Beads, Clay, Paper, Leather, Hardware, Electronics, Film, Batting or stuffing, Other]
+~Quantity DECIMAL(10,2) | How much is left.
+~Unit TEXT [skeins, balls, yards, meters, inches, fat quarters, board feet, sheets, pieces, spools, grams, ounces, pounds, fluid ounces, milliliters, gallons, rolls, Other]
+-StorageLocation, Brand
++QuantityBought DECIMAL(10,2)
++LowAt DECIMAL(10,2) | Tell me when this little is left.
++HobbyID -> Hobbies
++BrandID -> Brands
++ProductID -> Products
++ColorCode TEXT | The maker's number, e.g. DMC 310.
++ColorHex TEXT | e.g. #2F5D8A.
++WidthInches DECIMAL(8,2)
++LengthInches DECIMAL(8,2)
++ThicknessInches DECIMAL(6,3)
++YardsPerUnit DECIMAL(9,2) | On the yarn or thread label.
++StorageLocationID -> StorageLocations
++BoughtDate DATE
++BoughtAtEstablishmentID -> Establishments
++SellerOrganizationID -> Organizations
++TransactionID -> Transactions
++OpenedDate DATE
++UseByDate DATE | Glue, resin and dye go bad.
++FromProjectID -> Projects | Left over from this one.
++PetsAndKidsSafe TEXT [Yes, Keep away, Unknown]
++Status TEXT! =Have it [Have it, On order, Used up, Letting go, Gave away, Sold]
++Notes TEXT
++index SupplyType, Status
+table ProjectSupplies | What a project needs and what it used: from your stash, or still to buy.
+@home C02
+@also G01 D08
+@part Projects
+@title Name, SupplyStashID
+ProjectID -> Projects!
+SupplyStashID -> SupplyStash | Set aside from your stash.
+PatternNeedID -> PatternNeeds
+Name TEXT | When it isn't in your stash.
+QuantityNeeded DECIMAL(10,2)
+QuantityUsed DECIMAL(10,2)
+Unit TEXT
+Cost DECIMAL(10,2) | For what was used. Empty = worked out from the stash's cost for each unit.
+SubstituteForText TEXT | What the pattern asked for.
+Status TEXT! =Needed [Needed, Set aside, To buy, Bought, Used, Returned to stash]
+ListItemID -> ListItems | On this shopping list.
+SortOrder INTEGER
+check SupplyStashID IS NOT NULL OR Name IS NOT NULL
+table MaterialSafety | Air, fire, storage and disposal notes for a glue, finish, solvent, dye or cleaner you keep.
+@home C02
+@also G01 G03 F05
+@title Name
+@date CheckedDate | Happened
+Name TEXT! | As on the label.
+SupplyStashID -> SupplyStash
+BelongingID -> Belongings
+ProductID -> Products
+MainIngredients TEXT
+PubChemID TEXT | The public safety record for the main ingredient.
+AirText TEXT | Fan, open window, or respirator and which kind.
+GlovesText TEXT | Gloves, goggles, sleeves.
+FireRisk TEXT [None, Can burn, Burns easily, Rags can catch fire by themselves]
+StorageText TEXT
+KeepApartFrom TEXT | What it must never touch.
+DisposalText TEXT | e.g. Household hazardous waste day; never down the drain.
+FirstAidText TEXT | Poison Control is 1-800-222-1222.
+KidsAndPetsText TEXT
+SheetAttachmentID -> Attachments | The maker's safety data sheet.
+SourceURL TEXT
+CheckedDate DATE =today
+
+table Patterns | A pattern, plan, kit or tutorial you can make from, with its files, sizes and rights.
+@home C02
+@also K06
+@title Name
+@subtitle Craft, Difficulty
+@money PricePaid | Spent | GotDate
+Name TEXT!
+HobbyID -> Hobbies
+Craft TEXT [Knitting, Crochet, Sewing, Quilting, Embroidery, Weaving, Woodworking, 3D printing, Laser or CNC, Painting, Drawing, Pottery, Jewelry, Paper, Model building, Electronics, Leather, Candle or soap, Other]
+DesignerPersonID -> People
+DesignerName TEXT
+OrganizationID -> Organizations | The publisher or shop.
+WorkID -> Works | The book or magazine it is in.
+PageText TEXT
+SourceURL TEXT
+BelongingID -> Belongings | A paper pattern or kit you own.
+AttachmentID -> Attachments | The main file.
+Difficulty TEXT [Beginner, Easy, Medium, Hard]
+SizesText TEXT | Sizes it comes in.
+FinishedSizeText TEXT
+GaugeText TEXT | e.g. 20 stitches and 28 rows in 4 inches.
+EstimateHours DECIMAL(7,1)
+Status TEXT! =Want to make [Want to make, Making, Made, Maybe, Not for me]
+GotDate DATE
+PricePaid DECIMAL(8,2)
+MaySell TEXT [Yes, With credit, Limited, No, Unknown] | Whether you may sell what you make from it.
+AlterationNotes TEXT | Fixes and changes that worked.
+table PatternNeeds | A material or tool a pattern asks for. Compared with your stash and gear to answer "can I make this now?"
+@home C02
+@part Patterns
+@title Name
+PatternID -> Patterns!
+NeedType TEXT! =Material [Material, Tool]
+Name TEXT!
+SupplyType TEXT [Yarn, Thread or floss, Fabric, Wood, Filament, Resin, Paint, Ink or dye, Glue, Finish or solvent, Beads, Clay, Paper, Leather, Hardware, Electronics, Film, Batting or stuffing, Other]
+YarnWeight TEXT [Lace, Fingering, Sport, DK, Worsted, Aran, Bulky, Super bulky, Not yarn]
+SizeText TEXT | The size this amount is for; empty = any.
+Quantity DECIMAL(10,2)
+Unit TEXT [skeins, balls, yards, meters, inches, fat quarters, board feet, sheets, pieces, spools, grams, ounces, pounds, fluid ounces, milliliters, gallons, rolls, Other]
+ColorText TEXT
+ColorHex TEXT
+SubstituteText TEXT | What works instead.
+HobbyGearID -> HobbyGear | The tool of yours that does it.
+IsOptional BOOLEAN! =false
+SortOrder INTEGER
+table ProjectCounters | A big-button counter for rows, repeats, laps or steps.
+@home C02
+@part Projects
+@title Name
+ProjectID -> Projects!
+Name TEXT! =Rows
+CurrentCount INTEGER! =0
+TargetCount INTEGER
+StepSize INTEGER! =1 | How much one tap adds.
+ResetsAt INTEGER | Starts over, e.g. a 12-row repeat.
+ParentCounterID -> ProjectCounters | Goes up by one when this one starts over.
+KeepScreenOn BOOLEAN! =true
+LastCountedAt DATETIME
+SortOrder INTEGER
+check StepSize > 0
+table CounterAlerts | "Decrease every 8 rows": what to tell you, and at which counts.
+@home C02
+@part ProjectCounters
+@title Message
+ProjectCounterID -> ProjectCounters!
+Message TEXT!
+EveryCount INTEGER | Empty = just once, at the start count.
+StartAtCount INTEGER! =1
+StopAtCount INTEGER
+IsOn BOOLEAN! =true
+check EveryCount IS NULL OR EveryCount > 0
+
+table HobbyGear | Gear used for a hobby, sport or exercise (a machine, lens, tool, instrument, running shoes, a bike) and how it is set up, with its uses or miles. The thing itself is a Belonging.
+@home C02
+@also C05 G03
+@title BelongingID, GearType
+@subtitle LastWashedDate
+BelongingID -> Belongings! unique
+HobbyID -> Hobbies
+GearType TEXT! =Hand tool [Machine, Hand tool, Power tool, Camera, Lens, Light, Instrument, Amplifier or pedal, Printer, Needles or hooks, Kiln or oven, Computer, Case or bag, Running shoes, Walking shoes, Hiking boots, Bike, Bike tires, Bike chain, Other]
+SizeText TEXT | e.g. US 7, 40-inch cable; 50mm f/1.8; 10-inch blade.
+SettingsText TEXT | Settings that work.
+PartsText TEXT | Blade, needle, bulb or battery it takes.
+UsesCount INTEGER | Hours or uses so far, for service by use.
+ManualAttachmentID -> Attachments
+SafetyText TEXT
+Notes TEXT
+PersonID -> People
+StartMiles DECIMAL(8,1)
+MaxMiles DECIMAL(8,1) | Many shoe makers say 300 to 500 miles.
+StartedDate DATE
+IsUsual BOOLEAN! =false | Added to new runs by itself.
+RetiredDate DATE
+@date StartedDate | Happened
+table InstrumentDetails | A musical instrument: strings, tuning, setup. Serial number, price and value are on its Belonging.
+@home C05
+@also C02
+@part HobbyGear
+@title InstrumentType
+HobbyGearID -> HobbyGear! unique
+InstrumentType TEXT! [Acoustic guitar, Electric guitar, Bass, Ukulele, Piano, Keyboard, Violin, Viola, Cello, Drums, Percussion, Flute, Clarinet, Saxophone, Trumpet, Trombone, Voice gear, Banjo, Mandolin, Harmonica, Other]
+YearMadeDate DATE | A year is fine.
+StringCount INTEGER
+StringSetText TEXT | Brand and gauge.
+ReedOrPartText TEXT | Reed strength, sticks, valve oil.
+InstrumentTuningID -> InstrumentTunings | How it is tuned now.
+SetupText TEXT | Action, neck relief, capo.
+HumidityMin INTEGER | Percent.
+HumidityMax INTEGER
+IsRented BOOLEAN! =false
+RentalContractID -> Contracts
+BodyText TEXT | Woods, finish, repairs.
+table InstrumentTunings | A tuning the tuner can listen for.
+@home C05
+@title Name
+Name TEXT! | e.g. Drop D.
+InstrumentType TEXT! | e.g. Guitar.
+NotesText TEXT! | Low to high, e.g. D2 A2 D3 G3 B3 E4.
+ReferenceHz DECIMAL(6,2)! =440
+IsBuiltIn BOOLEAN! =false
+unique InstrumentType, Name
+
+table PracticePieces | A song, scene or drawing you are learning: how far along, the speed you've reached and what trips you.
+@home C05
+@also C02 B02
+@title Name, WorkID
+@subtitle Status
+@date ReadyByDate | Due | 14 | Piece ready by
+Name TEXT!
+WorkID -> Works
+SheetMusicID -> SheetMusic
+HobbyID -> Hobbies
+PersonID -> People | Whose practice. Empty = you.
+Status TEXT! =Learning [Want to learn, Learning, Can play it, Polished, Resting, Dropped]
+TargetTempoBPM INTEGER | Beats a minute.
+KeyText TEXT | The key you play it in, e.g. G, capo 2.
+ReadyByDate DATE | A recital or gig.
+EventID -> Events
+TeacherPersonID -> People
+Notes TEXT
+table PracticeSpots | A few bars, a line or a move that keeps tripping you.
+@home C05
+@part PracticePieces
+@title PlaceText
+PracticePieceID -> PracticePieces!
+PlaceText TEXT! | e.g. Bars 17 to 20.
+ProblemText TEXT
+FixText TEXT | What helped.
+TempoReachedBPM INTEGER | Beats a minute you could play cleanly.
+Status TEXT! =Working on it [Working on it, Better, Fixed]
+FixedDate DATE
+use PracticeSessions | Time practiced: what you worked on, how it went, and a recording to compare with later.
+@home C02
+@also C05 B02
+@title Skill, PracticeDate
+@subtitle PersonID
+@date PracticeDate | Happened
+~Minutes INTEGER
+~PracticeDate DATE! =today
+~Skill TEXT! | e.g. Guitar, Spanish, Figure drawing.
++HobbyID -> Hobbies
++SkillID -> Skills
++PersonID -> People | Empty = you.
++PracticePieceID -> PracticePieces
++CourseID -> Courses | The class it is for.
++HobbyGearID -> HobbyGear
++FocusText TEXT | What you worked on.
++TempoReachedBPM INTEGER | Beats a minute you could play cleanly.
++RecordingAttachmentID -> Attachments | A recording or photo.
++NextTimeText TEXT
++TeacherPersonID -> People
++IsLesson BOOLEAN! =false
++LessonCost DECIMAL(8,2)
+@money LessonCost | Spent | PracticeDate
+
+table Palettes | A set of colors, picked by hand or from a photo.
+@home C02
+@title Name
+@subtitle HomeID
+Name TEXT!
+AttachmentID -> Attachments | The photo it came from.
+ProjectID -> Projects
+HomeID -> Homes | For paint and rooms.
+Notes TEXT
+table PaletteColors | One color in a palette, and the closest supply you have.
+@home C02
+@part Palettes
+@title ColorName, Hex
+PaletteID -> Palettes!
+Hex TEXT! | e.g. #2F5D8A.
+ColorName TEXT
+SupplyStashID -> SupplyStash | The closest thing you have.
+MakerCode TEXT | The nearest thread, yarn or paint number.
+SharePercent INTEGER
+SortOrder INTEGER
+
+table PhotoShoots | A planned photo outing: where, what light, what to bring, and the pictures after.
+@home C02
+@also I05 I01
+@title Name
+@subtitle Status, ShootDate
+@date ShootDate | Starts | 2 | Photo shoot
+Name TEXT!
+ShootType TEXT [Landscape, Night sky, Portrait, Wildlife, Street, Event, Product, Architecture, Seascape, Other]
+SavedPlaceID -> SavedPlaces
+EstablishmentID -> Establishments
+TripID -> Trips
+CalendarEventID -> CalendarEvents
+ProjectID -> Projects
+ShootDate DATE
+LightWanted TEXT [Golden hour morning, Golden hour evening, Blue hour, Midday, Night, Full moon, No moon, Overcast, Fog, Any]
+TideWanted TEXT [Low, High, Rising, Falling, Any]
+MaxCloudPercent INTEGER
+BestStartAt DATETIME | Worked out for that place and day.
+BestEndAt DATETIME
+FacingText TEXT | e.g. Sun sets behind the pier.
+GearListID -> Lists
+SubjectPersonID -> People
+PermitID -> Permits
+PermissionText TEXT | Model or property release.
+Status TEXT! =Idea [Idea, Planned, Done, Rained out]
+Notes TEXT
+
+# ------------------------------------------------------------ collections
+use Collections | A collection of cards, coins, stamps, comics, records, figures or anything else.
+@home C02
+@also C05 C03 G03 D06 D07
+@title Name
+@subtitle PersonID, CollectionType
+~CollectionType TEXT [Trading cards, Coins, Paper money, Stamps, Comics, Records, Books, Games, Toys and figures, Dolls, Model kits, Antiques, Art, Memorabilia, Autographs, Rocks and fossils, Glass and china, Pins and patches, Other]
++HobbyID -> Hobbies
++PersonID -> People | Whose. Empty = you.
++InsurancePolicyID -> InsurancePolicies
++InsuredLimit DECIMAL(12,2) | The most the policy pays for this kind of thing. Seymour warns you when the value passes it.
++AssetID -> Assets | Its line in net worth.
++StorageText TEXT | How it is kept: sleeves, humidity, out of the sun.
++WhoGetsIt TEXT | Or put it in Heirlooms.
++Notes TEXT
+table CollectionSets | A set or series to complete, such as a card set, a coin series or a comic run.
+@home C02
+@also C03
+@title Name
+@subtitle OrganizationID
+Name TEXT!
+CollectionID -> Collections
+OrganizationID -> Organizations | Who issued it.
+WorkID -> Works | A comic or book series.
+IssuedDate DATE
+TotalCount INTEGER | As the maker says.
+SetCode TEXT
+SourceKey TEXT | Its ID at the free source, to refresh the checklist.
+SourceURL TEXT
+IsGoal BOOLEAN! =true | You want to finish it.
+Notes TEXT
+table CollectionSetItems | One line of a set's checklist. You have it when an item points here; two or more are spares to trade.
+@home C02
+@part CollectionSets
+@title ItemNumber, Name
+CollectionSetID -> CollectionSets!
+ItemNumber TEXT
+Name TEXT!
+VariantText TEXT | e.g. Foil, Denver mint.
+RarityText TEXT
+IsWanted BOOLEAN! =true | Off for a variant you don't collect.
+ImageURL TEXT
+TypicalValue DECIMAL(10,2)
+TypicalValueDate DATE
+SortOrder INTEGER
+unique CollectionSetID, ItemNumber, VariantText
+use CollectibleItems | One collected item, or one you want: grade, set, and what it means to you. Place, price and photos sit on its Belonging.
+@home C02
+@also C05 C03 G03
+@title Name, Year
+@subtitle Status, Grade
+@money MaxPrice | Planned
+-StorageLocation, PhotoURL, Category
+~BrandID -> Brands
+~Condition TEXT [New, Like new, Very good, Good, Fair, Poor, For parts]
+~Status TEXT! =Keeping [Keeping, Wanted, Ordered, For trade, For sale, Listed, Traded, Sold, Gifted, Lost] | Wanted: on the want list, not owned yet.
+~MaxPrice DECIMAL(10,2) | The most you'd pay for a wanted item.
++BelongingID -> Belongings | The thing itself. Empty while it is only wanted.
++WorkCopyID -> WorkCopies | For a record, comic, book or game.
++WorkID -> Works | For a wanted record or comic.
++MusicReleaseID -> MusicReleases
++CollectionSetItemID -> CollectionSetItems | Its line on a checklist.
++ProductID -> Products
++CertNumber TEXT | The grader's certificate, in full, to look up on their site.
++GradedDate DATE
++GradingCost DECIMAL(8,2)
++FlawsText TEXT
++StoryText TEXT | Where it came from and why it matters.
++WantPriority TEXT [Must have, Nice to have]
++MinCondition TEXT [Any, Good, Very good, Like new, New] | The worst you'd accept.
++IsReplacementWanted BOOLEAN! =false | You have one and want a better one.
++index Status, CollectionID
++TradedAwayItemID -> CollectibleItems | What you gave for it, when it was a trade.
+use Listings | Something you have up for sale: a collectible, a belonging or a piece you made.
+-MarketplaceID
+@home C02
+@also G03
+@title Title, CollectibleItemID, BelongingID, ProjectID, VehicleID
+@subtitle Status, ListPrice
+@date EndsAt | Ends | 1 | Listing ends
+@money ListPrice | Price
+~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
+~Status TEXT! =Draft [Draft, Active, Ended, Sold, Canceled]
+~CollectibleItemID -> CollectibleItems
++MarketplaceOrganizationID -> Organizations | Empty = by word of mouth.
++BelongingID -> Belongings
++ProjectID -> Projects | A piece you made.
++DescriptionText TEXT
++LowestOffer DECIMAL(10,2) | The least you'd take.
++PickupOnly BOOLEAN! =false
++check CollectibleItemID IS NOT NULL OR BelongingID IS NOT NULL OR ProjectID IS NOT NULL
++FeePercent DECIMAL(5,2) | What the site takes.
++FixedFee DECIMAL(10,2)
++PayoutDays INTEGER | How long until the money reaches you.
+use ItemSales | Something you sold: price, fees, shipping and what you cleared.
+@home C02
+@blur OrderNumber
+@also G03 D09 D02
+@title 'Sold', CollectibleItemID, BelongingID, ProjectID, SaleDate
+@date SaleDate | Happened
+@money SalePrice | Earned | SaleDate
+~CurrencyCode TEXT! =USD | Three letters, e.g. USD.
+~SalePrice DECIMAL(10,2) | Empty when you don't remember, or it was a trade.
+~CollectibleItemID -> CollectibleItems
+~OrderNumber TEXT | The marketplace's order number.
++BelongingID -> Belongings
++ProjectID -> Projects | A piece you made.
++BuyerPersonID -> People
++EventID -> Events | The craft fair or show.
++IncomeSourceID -> IncomeSources
++SalesTaxCollected DECIMAL(8,2)
++CostBasis DECIMAL(10,2) | What it cost you, copied at the sale so taxes don't change later.
++IsHobbyIncome BOOLEAN | Hobby or business: it changes the tax form.
++Notes TEXT
++check CollectibleItemID IS NOT NULL OR BelongingID IS NOT NULL OR ProjectID IS NOT NULL
++MarketplaceOrganizationID -> Organizations
+
+table Commissions | Something you were asked to make for pay: the request, deposit, due date and balance.
+@home C02
+@also D09 D02
+@title Name
+@subtitle Status, CustomerPersonID
+@date DueDate | Due | 14 | Commission due
+@money DepositAmount | Earned | DepositPaidDate
+@money BalancePaidAmount | Earned | BalancePaidDate
+@money Price | Planned
+Name TEXT! | e.g. Baby quilt, blues.
+CustomerPersonID -> People
+CustomerName TEXT
+CustomerOrganizationID -> Organizations
+ClientID -> Clients | When you invoice them.
+InvoiceID -> Invoices
+ProjectID -> Projects
+RequestedDate DATE! =today
+DetailsText TEXT | Size, colors, wording, as they asked.
+QuotedDate DATE
+Price DECIMAL(10,2) | Agreed.
+DepositAmount DECIMAL(10,2)
+DepositPaidDate DATE
+DepositTransactionID -> Transactions
+BalancePaidAmount DECIMAL(10,2)
+BalancePaidDate DATE
+BalanceTransactionID -> Transactions
+RefundedAmount DECIMAL(10,2)
+DueDate DATE
+DeliveredDate DATE
+DeliveryMethod TEXT [Pickup, Ship, Deliver, Digital]
+ShippingCost DECIMAL(8,2)
+Status TEXT! =Asked [Asked, Quoted, Accepted, Making, Ready, Delivered, Paid, Declined, Canceled]
+IncomeSourceID -> IncomeSources
+MayShowPublicly TEXT [Yes, No, Ask]
+Notes TEXT
+index Status, DueDate
+
+# ------------------------------------------------------------ your own creative work
+table CreativeWorks | Your own story, song, picture or script: stage, word goal, deadline and who holds the rights. The work itself is a Work marked as yours.
+@home C02
+@also C09 C11 C05
+@title WorkID
+@subtitle Stage
+@date DeadlineDate | Deadline | 14 | Finish this piece
+WorkID -> Works! unique
+HobbyID -> Hobbies
+ProjectID -> Projects
+Stage TEXT! =Idea [Idea, Drafting, Revising, Finished, Submitted, Published, Shelved]
+TargetWords INTEGER
+DeadlineDate DATE
+PitchText TEXT | One or two sentences about it.
+FormText TEXT | e.g. Flash fiction, watercolor 9 by 12.
+CollaboratorsText TEXT | People go in Credits.
+RightsStatus TEXT! =All mine [All mine, Some licensed, Sold, Shared, Public domain, Open license]
+RightsText TEXT
+RegisteredDate DATE | Registered with the Copyright Office.
+RegistrationNumber TEXT | The public registration number.
+Notes TEXT
+table CreativeDrafts | A version of your piece: the file, the word count, and what changed.
+@home C02
+@part CreativeWorks
+@title VersionText, DraftDate
+@date DraftDate | Happened
+CreativeWorkID -> CreativeWorks!
+VersionText TEXT! | e.g. Draft 3.
+DraftDate DATE! =today
+WordCount INTEGER
+AttachmentID -> Attachments
+Body TEXT | Or keep a short piece right here.
+ChangedText TEXT
+FeedbackFromPersonID -> People
+FeedbackText TEXT
+use CreativeSubmissions | Where you sent a piece or applied to perform, what it cost, the answer and which rights you gave.
+@home C02
+@also C09 C11 C05
+@title WorkID, OrganizationID
+@subtitle Status
+@date SubmittedDate | Happened
+@date ExpectedReplyDate | FollowUp | 0 | Ask about your submission
+@date CallClosesDate | Deadline | 7 | Submissions close
+@date RightsReturnDate | Ends | 30 | Rights come back to you
+@money Fee | Spent | SubmittedDate
+@money PaymentAmount | Earned | PaymentDate
+~Status TEXT! =Planned [Planned, Sent, Shortlisted, Accepted, Declined, No answer, Withdrawn]
++CreativeDraftID -> CreativeDrafts | The version you sent.
++EventID -> Events | The contest, show or festival.
++CallClosesDate DATE
++ExpectedReplyDate DATE
++AllowsOtherSubmissions BOOLEAN | You may send it elsewhere at the same time.
++ReplyText TEXT
++PaymentDate DATE
++PublishedDate DATE
++PublishedURL TEXT
++RightsGivenText TEXT | e.g. First North American rights.
++RightsReturnDate DATE
++ContractID -> Contracts
++TransactionID -> Transactions
+
+# ------------------------------------------------------------ books, magazines, comics
+use BookDetails
+@home C03
+@part Works
+@title WorkID
+~AgeGroup TEXT [Children, Middle grade, Young adult, Adult]
++ContentRatingText TEXT | e.g. Ages 8 to 12.
++SubjectsText TEXT
++DeweyNumber TEXT | To find it on the library shelf.
++ReadingLevelText TEXT | As the school uses it, e.g. Level M.
++PublicDomainUS BOOLEAN | Free to read in the United States.
+use MagazineDetails
+@home C03
+@part Works
+@title WorkID
+-ISSN
+~Frequency TEXT [Daily, Weekly, Every two weeks, Monthly, Every two months, Quarterly, Twice a year, Yearly, Irregular]
++PublisherOrganizationID -> Organizations
++CoverPrice DECIMAL(6,2)
+use ComicDetails
+@home C03
+@part Works
+@title IssueNumber
++VolumeFormat TEXT [Single issue, Trade paperback, Hardcover, Manga volume, Omnibus, Digital chapter]
++CollectsText TEXT | e.g. Issues 1 to 6.
++Barcode TEXT | The number under the barcode.
++CoverPrice DECIMAL(6,2)
++ReadingDirection TEXT [Left to right, Right to left, Scroll]
+use PoemDetails
+@home C03
+@part Works
+@title WorkID
+~Form TEXT [Sonnet, Haiku, Free verse, Ode, Elegy, Limerick, Ballad, Other]
+table PullListSeries | A comic or manga series the shop holds for you each month.
+@home C03
+@also C02
+@title WorkID
+@subtitle Status
+WorkID -> Works! | The series.
+EstablishmentID -> Establishments | The shop.
+ServiceOrganizationID -> Organizations | Or the site you read it on.
+StartsAtIssue TEXT
+StoppedAtIssue TEXT
+CopiesCount INTEGER! =1
+CoverChoice TEXT | e.g. Cover A.
+UsualPrice DECIMAL(6,2)
+DiscountPercent DECIMAL(5,2)
+Status TEXT! =On my list [On my list, Paused, Stopped, Series ended]
+AddedDate DATE =today
+StoppedDate DATE
+Notes TEXT
+table Challenges | A light, time-boxed challenge, alone or with friends: 24 books, 30 days without soda, no-spend days, miles in May, the library's summer sheet.
+@home K03
+@also C04 C01 C05 K03 G02
+@title Name
+@subtitle PersonID, EndDate
+@date EndDate | Due | 14 | Challenge ends
+Name TEXT!
+GoalID -> Goals | Its progress on your Goals page.
+PersonID -> People | Whose. Empty = you.
+PeopleGroupID -> PeopleGroups
+WorkType TEXT [Book, Movie, TV Series, Album, Video game, Tabletop game, Comic issue, Play, Any] | For reading and watching.
+CountWhat TEXT! =Days [Titles, Pages, Minutes, Days, Prompts, Miles, Workouts, Steps, Check-ins, Dollars]
+TargetCount DECIMAL(12,1) | How many of them.
+StartDate DATE! =today
+EndDate DATE
+OrganizationID -> Organizations | The library or school that runs it.
+RulesURL TEXT
+RewardText TEXT
+FinishedDate DATE
+Notes TEXT
+check TargetCount IS NULL OR TargetCount > 0
+check EndDate IS NULL OR EndDate >= StartDate
+ChallengeKind TEXT! =Other [Habit, Movement, Money, Reading and watching, Outdoors, Other]
+Status TEXT! =Active [Planned, Active, Finished, Stopped, Missed]
+IsTeamTotal BOOLEAN! =true | Everyone adds to one total.
+ShareLinkID -> ShareLinks
+@date StartDate | Starts | 3 | Challenge starts
+@also F03 K07
+MoneyStyle TEXT [No-spend days, No-spend category, 52 weeks, Round up, Fixed amount, Pantry first, Custom]
+CategoryID -> Categories
+TargetAmount DECIMAL(12,2)
+StepAmount DECIMAL(10,2) | 52 weeks: how much it grows each week.
+RoundUpTo DECIMAL(6,2) | e.g. 1 rounds $3.40 up to $4.
+SavingsGoalID -> SavingsGoals
+AllowedText TEXT | What doesn't break it, e.g. groceries and gas.
+@money TargetAmount | Planned | EndDate
+@also D02
+HabitID -> Habits
+RewardDoneAt DATETIME
+@also F06
+table ChallengeEntries | One day, amount or themed square of a challenge, and what filled it.
+@home C03
+@part Challenges
+@title PromptText
+ChallengeID -> Challenges!
+PromptText TEXT | For a themed square, e.g. a book set in another country.
+WorkID -> Works | What you plan to use.
+WorkRunID -> WorkRuns | What filled it.
+SortOrder INTEGER
+EntryDate DATE
+Amount DECIMAL(12,2) | Miles, minutes, dollars saved, or how many.
+Result TEXT [Kept, Slipped, Skipped]
+SavingsGoalEntryID -> SavingsGoalEntries
+PersonID -> People | Whose entry; empty = you.
+Notes TEXT
+ImportID -> Imports | From a friend's file.
+@date EntryDate | Happened
+@also F03
+@also D02
+
+# ------------------------------------------------------------ film and TV
+use MovieDetails
+@home C04
+@part Works
+@title WorkID
+~CurrencyCode TEXT | Three letters, e.g. USD.
++RatingReasons TEXT | As printed, e.g. Some scary images.
++CreditsScene TEXT [None, Middle, End, Both]
++IsBlackAndWhite BOOLEAN
++IsSilent BOOLEAN
++PublicDomainUS BOOLEAN
++ParentGuideURL TEXT
+use TVSeriesDetails
+@home C10
+@part Works
+@title WorkID
++RatingReasons TEXT
++ShowType TEXT [Scripted, Limited series, Reality, Documentary, Talk show, News, Game show, Animation, Kids, Anthology, Other]
+use TVEpisodeDetails
+@home C10
+@part Works
+@title WorkID
+~ProductionCode TEXT | The studio's own episode number.
++SeasonNumber INTEGER
++EpisodeNumber INTEGER
++IntroEndsAtSeconds INTEGER
+table CinemaDetails | What a movie theater offers: screens, formats, prices, seats and access.
+@home C04
+@also I02
+@title EstablishmentID
+EstablishmentID -> Establishments! unique
+ScreenCount INTEGER
+HasIMAX BOOLEAN
+HasDolbyCinema BOOLEAN
+Has3D BOOLEAN
+Has70mm BOOLEAN
+Has35mm BOOLEAN
+Has4DX BOOLEAN
+HasRecliners BOOLEAN
+HasReservedSeats BOOLEAN
+HasFood BOOLEAN | A meal, not just popcorn.
+AllowsOutsideFood BOOLEAN
+HasOpenCaptionShows BOOLEAN
+HasCaptionDevices BOOLEAN
+HasAudioDescription BOOLEAN
+HasHearingLoop BOOLEAN
+HasSensoryFriendly BOOLEAN
+WheelchairText TEXT | Which screens, and the best spots.
+UsualPrice DECIMAL(6,2)
+PremiumPrice DECIMAL(6,2)
+DiscountDay TEXT [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+DiscountDayPrice DECIMAL(6,2)
+MatineeUntilTime TEXT | 24-hour, e.g. 17:00.
+MatineePrice DECIMAL(6,2)
+MembershipID -> Memberships | Your membership there. Its price and renewal live in Shopping.
+MembershipFilmsPerMonth INTEGER | Tickets it covers.
+PreviewMinutes INTEGER | Ads and trailers before the film starts.
+BestScreenText TEXT
+CheckedDate DATE =today
+table Marathons | Several films or episodes back to back, with breaks and meals, and a real end time.
+@home C04
+@also C10
+@title Name
+@subtitle StartAt
+@date StartAt | Starts | 1 | Marathon
+Name TEXT!
+StartAt DATETIME
+CalendarEventID -> CalendarEvents
+EventID -> Events
+PeopleGroupID -> PeopleGroups
+MustEndAt DATETIME | Work tomorrow.
+BreakMinutes INTEGER! =10 | Between films, unless you add your own.
+SkipCredits BOOLEAN! =false
+Notes TEXT
+table MarathonItems | One film, break or meal in a marathon, in order.
+@home C04
+@part Marathons
+@title ItemType, WorkID
+MarathonID -> Marathons!
+SortOrder INTEGER! =0
+ItemType TEXT! =Watch [Watch, Break, Meal, Other]
+WorkID -> Works
+Label TEXT | e.g. Pizza arrives.
+Minutes INTEGER | Empty = the work's run time.
+RecipeID -> Recipes
+WasSkipped BOOLEAN! =false
+check ItemType <> 'Watch' OR WorkID IS NOT NULL
+
+use Awards
+@home C04
+@also C03 C05 C01 C11
+@reference
+@title Name
+~WikipediaSlug TEXT | The end of its Wikipedia address, e.g. Solar_eclipse.
+use AwardCategories
+@home C04
+@part Awards
+@title Name
++IsForPeople BOOLEAN | The nominee is a person, not a work.
++SortOrder INTEGER
+table AwardCeremonies | One year of an award: when nominees are named, voting closes and winners are read out.
+@home C04
+@also C03 C05 C11 K02
+@title AwardID, Year
+@subtitle CeremonyDate
+@date CeremonyDate | Starts | 14 | Award night
+@date NomineesDate | Starts | 3 | Nominees named
+AwardID -> Awards!
+Year INTEGER! | As the award counts it.
+EditionText TEXT | e.g. 98th.
+NomineesDate DATE
+CeremonyDate DATE
+EventID -> Events
+WatchURL TEXT
+unique AwardID, Year
+use AwardNominations
+@home C04
+@also C03 C05 C11
+@part Awards
+@title WorkID, PersonID, Year
++AwardCeremonyID -> AwardCeremonies
++OrganizationID -> Organizations | A band or studio.
++NomineeText TEXT | As announced.
++index AwardCategoryID, Year
+table AwardPicks | Your guess and your favorite in each category, and your friends', for the ballot.
+@home C04
+@part AwardNominations
+@title PickType, PersonID
+AwardNominationID -> AwardNominations!
+PersonID -> People | Empty = you.
+VoterName TEXT
+PeopleGroupID -> PeopleGroups
+PickType TEXT! =Will win [Will win, Should win]
+Points INTEGER! =1
+PickedAt DATETIME! =now
+unique? AwardNominationID, PersonID, PickType
+unique AwardNominationID, PickType where PersonID IS NULL AND VoterName IS NULL
+
+# ------------------------------------------------------------ music
+use AlbumDetails
+@home C05
+@part Works
+@title WorkID
+~UPC TEXT | The number under the barcode.
+~AlbumType TEXT [Studio, Live, EP, Single, Compilation, Soundtrack, Cast recording, Remix, Mixtape, Box set]
+use SongDetails
+@home C05
+@part Works
+@title WorkID
+~BPM INTEGER | Beats a minute.
+~ISRC TEXT unique? | The code for one recording, e.g. USRC17607839.
+~MusicalKey TEXT | e.g. A minor.
++ISWC TEXT | The composition's code.
++ChordsURL TEXT
++MeaningURL TEXT | A page about what it means.
+table EventSetlistItems | The songs played at a show, in order, so a concert stays findable by song.
+@home C05
+@also C06 C09
+@part Events
+@title Position, TitleText, WorkID
+EventID -> Events!
+PerformerPersonID -> People | When there was more than one act.
+PerformerOrganizationID -> Organizations
+Position INTEGER!
+WorkID -> Works
+TitleText TEXT | As written down that night.
+IsEncore BOOLEAN! =false
+IsCover BOOLEAN! =false
+IsDebut BOOLEAN! =false | First time played live.
+WasHighlight BOOLEAN! =false
+Note TEXT | e.g. Acoustic, with the opener on vocals.
+SourceURL TEXT
+check WorkID IS NOT NULL OR TitleText IS NOT NULL
+table EventSpots | Places to know at a festival, fair or convention: meeting point, stage, water, first aid, where you parked.
+@home C05
+@also C01 I02 I01
+@part Events
+@title Name, SpotType
+EventID -> Events!
+SpotType TEXT! =Meeting point [Meeting point, Stage, Water, Restroom, First aid, Food, Lockers, Parking, Campsite, Gate, Charging, Other]
+Name TEXT!
+WhereText TEXT | e.g. Left of the big wheel.
+Latitude DECIMAL(9,6)
+Longitude DECIMAL(9,6)
+MeetAtTime TEXT | e.g. On the hour, or 21:00.
+AttachmentID -> Attachments | A photo or the map.
+table SoundExposures | A loud night: how loud, how long, whether you wore earplugs and how your ears felt after.
+@home C05
+@also F05
+@title HeardDate, EventID
+@subtitle EstablishmentID
+@date HeardDate | Happened
+HeardDate DATE! =today
+EventID -> Events
+EstablishmentID -> Establishments
+SourceText TEXT | e.g. Lawn mower, headphones on the train.
+LoudestDecibels INTEGER | From a phone app; a guide, not a measurement.
+Minutes INTEGER
+WoreProtection TEXT [Yes, Part of the time, No, Forgot them]
+RingingAfter TEXT [None, A few hours, Next day, Longer]
+Notes TEXT
+check LoudestDecibels IS NULL OR LoudestDecibels BETWEEN 0 AND 200
+table Listens | Your listening history, one row for each play, from your own export files.
+@home C05
+@also C06
+@part Works
+@title TrackText, ArtistText
+ListenedAt DATETIME!
+TrackText TEXT!
+ArtistText TEXT
+AlbumText TEXT
+WorkID -> Works | Once matched.
+ArtistPersonID -> People
+ArtistOrganizationID -> Organizations
+SecondsPlayed INTEGER
+ServiceName TEXT | e.g. Spotify.
+WasSkipped BOOLEAN
+IsLeftOut BOOLEAN! =false | Kids' songs, rain sounds: not in your year.
+ImportID -> Imports
+unique ListenedAt, TrackText, ServiceName
+index ArtistText, ListenedAt
+table SheetMusic | Sheet music, tabs and chord charts you have, or free public-domain scores.
+@home C05
+@also K06 C02
+@title Name
+@subtitle ScoreType
+Name TEXT!
+WorkID -> Works
+ComposerPersonID -> People
+ComposerText TEXT
+ArrangedByText TEXT
+ScoreType TEXT! =Sheet music [Sheet music, Tab, Chord chart, Lead sheet, Method book, Lyrics I wrote, Other]
+InstrumentText TEXT | e.g. Piano, alto sax.
+KeyText TEXT
+Difficulty TEXT [Beginner, Easy, Medium, Hard, Very hard]
+PageCount INTEGER
+AttachmentID -> Attachments
+BelongingID -> Belongings | The paper copy.
+SourceURL TEXT
+RightsStatus TEXT [Public domain, Bought, Mine, Lent, Unknown]
+PerformanceNotes TEXT
+
+# ------------------------------------------------------------ columns on tables others own
+extend Establishments
+@also C01 C02 C03 C04
++SpecialtyType TEXT [Arcade, Game café, Game store, Bookstore, Used bookstore, Comic shop, Record store, Instrument shop, Craft store, Yarn or fabric shop, Makerspace, Art studio, Camera shop, Hobby shop, Other]
+
+extend PeopleGroups
+@also C01 C02 C03 C04 C05 C10
++UsualDayText TEXT | e.g. First Tuesday.
++UsualTime TEXT | 24-hour, e.g. 19:00.
++UsualEstablishmentID -> Establishments
++MeetsWhere TEXT [Homes in turn, A set place, Online, Varies]
++MeetingURL TEXT | The video link.
++IsActive BOOLEAN! =true
+extend PeopleGroupMembers
++HostOrder INTEGER | Whose turn to host or pick next.
+extend GroupPolls
+@also C01 C03 C04 C10
++PeopleGroupID -> PeopleGroups
++GroupMeetingID -> GroupMeetings
++ListID -> Lists | The shared list the choices came from.
++PickKind TEXT [Watch, Play, Read, Listen] | For "what shall we play tonight?"
++PeopleCount INTEGER | How many are playing or watching.
++MaxMinutes INTEGER
++Mood TEXT [Cozy, Funny, Hopeful, Romantic, Adventurous, Exciting, Tense, Scary, Dark, Sad, Reflective, Informative, Strange, Relaxing, Nostalgic, Angry]
++EnergyNeeded TEXT [Light, Medium, Deep]
++MaxAgeRating TEXT | The highest rating that suits everyone, e.g. PG.
++OnlyOwned BOOLEAN! =false | Only what you have or can get free now.
+extend GroupPollOptions
++WorkID -> Works | The film, game or book.
++SuggestedByPersonID -> People
++ReasonText TEXT | e.g. Fits 4 players, not played since March.
+extend GroupPollVotes
++RankNumber INTEGER | 1 = first choice.
++IsVeto BOOLEAN! =false | Please no: takes it off the table.
+extend BelongingLoans
+@also C01 C03 C04 C05
++WorkID -> Works | The book, game or film, even when a friend's copy isn't one of your belongings.
++MissingBack TEXT | Pieces or parts that didn't come back.
+extend FocusSessions
++PersonID -> People | Who did the work, on a shared project. Empty = you.
+
+# ------------------------------------------------------------ outside sources
+source openlibrary | Open Library books, editions and series | https://openlibrary.org/developers/api | none | Open data (CC0 for most records) | free | A title, author or ISBN
+source gutendex | Project Gutenberg catalog | https://gutendex.com | none | Public domain books in the United States (verify) | free | A title or author
+source librivox | LibriVox public-domain audiobooks | https://librivox.org/api/info | none | Public domain | free | A title or author
+source internet-archive | Internet Archive: public-domain films, books and concerts | https://archive.org/advancedsearch.php | none | Each item's own license | free | A title
+source musicbrainz | MusicBrainz artists, releases and credits | https://musicbrainz.org/ws/2 | none | CC0 core data | free | An artist, album or song name
+source listenbrainz | ListenBrainz listening history | https://api.listenbrainz.org | none | CC0 | free | Your ListenBrainz user name, if you connect it
+source discogs | Discogs record releases by barcode | https://api.discogs.com | key | Discogs API terms (verify) | free | A barcode or catalog number
+source ticketmaster | Ticketmaster events | https://app.ticketmaster.com/discovery/v2 | key | Ticketmaster API terms (verify) | free | An artist name and a city
+source steam | Steam library and play time | https://api.steampowered.com | key | Steam Web API terms | free | Your public Steam ID
+source isthereanydeal | IsThereAnyDeal game prices | https://api.isthereanydeal.com | key | API terms, link back (verify) | free | Game titles
+source gamerpower | GamerPower free game giveaways | https://www.gamerpower.com/api-read | none | Link back | free | Nothing about you
+source scryfall | Scryfall Magic card sets | https://scryfall.com/docs/api | none | Scryfall API terms (verify) | free | A set code
+source google-books | Google Books by ISBN | https://www.googleapis.com/books/v1 | key | Google Books API terms | free | An ISBN
+source pubchem | PubChem chemical safety summaries | https://pubchem.ncbi.nlm.nih.gov/rest/pug_view | none | Public domain | free | A chemical name
+source noaa-tides | NOAA tides and currents | https://api.tidesandcurrents.noaa.gov/api/prod | none | Public domain | free | A tide station

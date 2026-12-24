@@ -1,0 +1,1655 @@
+# Technology: Hardware (L01), Software (L02), Networks (L03), Security (L04).
+# Any device in your care (yours, borrowed, rented, your employer's) is a Belonging first: who it belongs to, room, price,
+# serial, warranty, condition, return date and sale are there. HardwareItems adds what only a device has. A relative's device
+# you help with has no Belonging, so it stays out of your inventory, insurance lists and net worth.
+# Shared with other areas, so not repeated here: Warranties (h); MaintenanceLogs, ServiceQuotes, RepairDecisions,
+# DeclutterItems, ComparablePrices, InventoryItems (g); ServiceSubscriptions, CreditFreezes, MoneyDisputes, PaymentPlaces (d1).
+# Nothing here stores a password, network key, recovery code, key file or sign-in seed: only that it exists and where it is.
+
+# ------------------------------------------------------------ L01 hardware: kinds, models, specs
+use HardwareCategories | Kinds of device: phone, laptop, printer, router, sensor. Ships as a list you can add to.
+@home L01
+@reference
+@title Name
++TypicalLifeYears DECIMAL(4,1) | How long this kind usually lasts, from the source named in Description.
++TypicalWatts DECIMAL(8,1) | While in use, when the label is missing.
++TypicalStandbyWatts DECIMAL(6,1)
++Icon TEXT
++SortOrder INTEGER
++unique Name
+
+use HardwareModels | One exact model, however many of them you have: its maker, support date, guides and what it draws.
+@home L01
+@also G03 D08
+@title ManufacturerOrganizationID, Name
+@subtitle ModelNumber
+~ManufacturerOrganizationID -> Organizations | Leave empty for no-name gear.
+-ManualURL
++OtherModelNumbers TEXT | The same model under other numbers, as printed on the label, e.g. A2894, A3108.
++ProductID -> Products | Recalls, price history and reviews.
++SupportSource TEXT | Who says so, e.g. the maker's support page.
++SupportSourceURL TEXT
++SupportCheckedDate DATE
++SupportURL TEXT
++DriversURL TEXT
++PartsURL TEXT
++LaunchPrice DECIMAL(10,2)
++DiscontinuedDate DATE
++WattsInUse DECIMAL(8,1)
++WattsStandby DECIMAL(6,1)
++ResetSteps TEXT | How to restart and how to reset this model, in order.
++MakerResetURL TEXT
+
+use SpecDefinitions | The specs worth writing down for each kind of device, and how to compare them.
+@home L01
+@reference
+@title Name
++CompareRule TEXT! =Information only [Must match, Same or higher, Same or lower, Must be included, Information only] | How a fit check reads it.
++WhereToFind TEXT | Where to read it on each system or label.
++IsForFitCheck BOOLEAN! =false
++ShippedKey TEXT unique? | Names a built-in spec so updates find it.
+
+use ModelSpecs
+@home L01
+@part HardwareModels
+@title SpecDefinitionID, Value
++ValueNumber DECIMAL(14,3) | The number alone, in the spec's unit, for comparing.
++SourceURL TEXT
++CheckedDate DATE
+
+table DeviceSpecs | What this one device really has, when it differs from the model: memory you added, the drive you picked.
+@home L01
+@part HardwareItems
+@title SpecDefinitionID, Value
+HardwareItemID -> HardwareItems!
+SpecDefinitionID -> SpecDefinitions!
+Value TEXT!
+ValueNumber DECIMAL(14,3)
+ReadFrom TEXT! =You typed it [You typed it, Label, Maker's page, System report, Helper app]
+ReadAt DATETIME
+Notes TEXT
+unique HardwareItemID, SpecDefinitionID
+
+use ModelCompatibility | Whether two models work together: a dock with a laptop, a cartridge with a printer.
+@home L01
+@part HardwareModels
+@title HardwareModelID, CompatibleModelID
+~CompatibilityType TEXT [Accessory, Replacement part, Peripheral, Upgrade]
++Verdict TEXT! =Fits [Fits, Fits with an adapter, Partly works, Does not fit, Not sure]
++Source TEXT [Maker, Store, You tried it, Someone else]
++SourceURL TEXT
++CheckedDate DATE
+
+table FitChecks | "Will this fit?" or "Will this run?" asked before you buy: the part or game, the device or build it's for, and the answer with its reason.
+@home L01
+@also D08 L03
+@title 'Fit check', PartName, PartModelID
+@subtitle PartKind
+@date CheckedDate | Happened
+PartName TEXT | When the part has no model page yet.
+PartModelID -> HardwareModels
+ProductID -> Products | The listing you're looking at.
+HardwareItemID -> HardwareItems | The device it's for,
+HardwareBuildID -> HardwareBuilds | or the computer you're planning.
+PartKind TEXT! =Other [Memory, Drive, Cable, Charger, Battery, Monitor, Case, Graphics card, Processor, Dock or hub, Ink or toner, Mount or stand, Network gear, Game or app, Other]
+Verdict TEXT! =Not sure [Fits, Fits with an adapter, Partly works, Does not fit, Should run well, Should run at low settings, Runs well, Runs with problems, Won't run, Not sure]
+ReasonText TEXT | Which spec matched and which didn't.
+MissingText TEXT | Specs still to look up.
+CheckedDate DATE! =today
+SourceURL TEXT
+check PartName IS NOT NULL OR PartModelID IS NOT NULL OR ProductID IS NOT NULL OR WorkID IS NOT NULL
+atmostone HardwareItemID, HardwareBuildID
+WorkID -> Works
+SettingsText TEXT | Settings that worked.
+@also C01
+
+# ------------------------------------------------------------ L01 hardware: the devices
+use HardwareItems | Every device: phones, computers, printers, routers, sensors, watches. What's in your care is also a Belonging, where the price, room, warranty and return date live.
+@home L01
+@also G03 G01 G02 A01 L03 L04 C01
+@title Name
+@subtitle HardwareModelID, Status
+@date SupportEndsDate | SupportEnds | 180 | Updates end
+@blur IMEI AssetTag ReturnTrackingNumber LocationText
+-SerialNumber, NetworkID, EstablishmentID, AddressID, PurchaseDate, PurchasePrice, CurrencyCode, VendorOrganizationID, WarrantyEndDate, IPAddress, MACAddress, SubscriptionName, StorageFree, OnlineAccountID
+~HardwareModelID -> HardwareModels | Leave empty until you know it; the support date and guides come with it.
+~Name TEXT! | What you call it, e.g. Kitchen tablet.
+~Status TEXT! =In use [In use, Stored, Being repaired, Lost, Gone] | Follows its Belonging. Gone = sold, returned or recycled: no more update or security checks.
+~AssignedPersonID -> People | Who uses it. Empty = you.
+~ParentItemID -> HardwareItems | Installed in or attached to, e.g. a drive in the server.
+~AssetTag TEXT | An employer's or school's sticker number.
++HardwareCategoryID -> HardwareCategories!
++BelongingID -> Belongings unique? | The same thing in your belongings. Seymour makes it unless this is someone else's device.
++OwnerPersonID -> People | Only for a relative's or friend's device you help with.
++PersonOrganizationID -> PersonOrganizations | The job it came with, so leaving that job asks for it back.
++ServiceSubscriptionID -> ServiceSubscriptions | The service it came with or can't work without: internet, a protection plan.
++StartedUsingDate DATE | Its age counts from here when the purchase date isn't known.
++ReturnHow TEXT | Borrowed, rented or work devices: the box, label, address or person to hand it to.
++ReturnTrackingNumber TEXT
++ReplacementCharge DECIMAL(10,2) | What they bill if it isn't returned.
++SavedPlaceID -> SavedPlaces | When it lives somewhere else, e.g. Mom's house, the office.
++LocationText TEXT | Exactly where, e.g. behind the couch, top hinge of the back door.
++IMEI TEXT | Phones: in full, blurred. The police and your carrier need it to report or block a stolen phone.
++WorkingCondition TEXT! =Works [Works, Works with faults, Does not turn on, For parts, Not tested]
++FaultsText TEXT | What's wrong or missing, and what was wrong the day you got it.
++IsCollectible BOOLEAN! =false | Vintage or kept for its own sake.
++HasOriginalBox BOOLEAN
++SupportEndsDate DATE | The earlier of the model's date and its system's date. Seymour copies it here and clears it when the device is gone.
++ReplacesItemID -> HardwareItems | The older device this one took over from.
++WattsInUse DECIMAL(8,1) | Leave empty to use the model's.
++WattsStandby DECIMAL(6,1)
++HoursPerDay DECIMAL(4,1) | Hours a day in use.
++DaysPerYear INTEGER =365
++WattsReadFrom TEXT [Label, Plug-in meter, Maker's page, Estimate]
++PoweredByItemID -> HardwareItems | The battery backup or power strip it's plugged into.
++ServerRole TEXT | For a home server: files, media, backups, virtual machines.
++FindDevice TEXT! =Not checked [On, Off, Not offered, Not checked] | The maker's find-my-device feature.
++StorageEncrypted TEXT! =Not checked [Yes, No, Not offered, Not checked]
++ScreenLock TEXT! =Not checked [Face or fingerprint, Code only, None, Not offered, Not checked] | Never the code.
++AutoUpdates TEXT! =Not checked [On, Off, Not offered, Not checked]
++RemoteHelpAppID -> SoftwareProducts | How you help from afar. Never the access code.
++RemoteHelpNotes TEXT | Who starts it and how they know it's really you.
++InputNotes TEXT | TVs and printers: which input or tray is which, picture settings, quirks.
++check WattsInUse IS NULL OR WattsInUse >= 0
++check HoursPerDay IS NULL OR HoursPerDay BETWEEN 0 AND 24
++check DaysPerYear IS NULL OR DaysPerYear BETWEEN 0 AND 366
++check ReplacesItemID IS NULL OR ReplacesItemID <> ID
++check ParentItemID IS NULL OR ParentItemID <> ID
++index Status, HardwareCategoryID
+
+use SmartDevices | What a smart home device or wearable adds: battery, hub, app, and what stops working without it.
+@home L01
+@also G01 L03 F03
+@part HardwareItems
+@title HardwareItemID
+@date NextBatteryDate | Due | 7 | Change the battery
+@date BatteryChangedDate | Happened
+-HomeID, RoomID, Name, BrandID, Platform, IPAddress, MACAddress, ModelNumber, InstalledDate, AppName, Notes
+~DeviceType TEXT! [Thermostat, Camera, Doorbell, Lock, Light, Plug, Switch, Motion sensor, Door or window sensor, Leak sensor, Smoke or CO alarm, Temperature sensor, Speaker, Hub or bridge, Button or remote, TV or streamer, Appliance, Garage or gate, Blinds, Vacuum, Air quality, Watch, Fitness band, Ring, Earbuds, Glasses, Tracker tag, Scale, Other]
+~FirmwareVersion TEXT | As its settings page shows it.
++HardwareItemID -> HardwareItems! unique
++HubItemID -> HardwareItems | The hub, bridge or phone it can't work without.
++HubSoftwareID -> SoftwareProducts | The system that runs it, e.g. Home Assistant, Google Home.
++ControlAppID -> SoftwareProducts | The app that sets it up.
++OnlineAccountID -> OnlineAccounts | The account it's tied to.
++NetworkID -> Networks
++Radio TEXT [Wi-Fi, Zigbee, Z-Wave, Thread, Bluetooth, Matter over Wi-Fi, Matter over Thread, Wired, Infrared, Other]
++PowerSource TEXT [Battery, Rechargeable, Plugged in, Hard-wired, Solar, Hub powered]
++BatteryType TEXT | e.g. CR2032, AA lithium.
++BatteryQuantity INTEGER
++BatteryPercent INTEGER
++BatteryReadAt DATETIME
++BatteryChangedDate DATE
++BatteryLifeMonths INTEGER | Worked out from your past changes when there are two or more.
++NextBatteryDate DATE | BatteryChangedDate plus BatteryLifeMonths, or sooner when it reads low.
++LastSeenAt DATETIME | When it last reported.
++FirmwareUpdatedDate DATE
++WorksWithoutInternet TEXT! =Not sure [Yes, Partly, No, Not sure]
++IfItFails TEXT | What stops, and the manual way to do it, e.g. use the key, wall switch still works.
++IsSafetyDevice BOOLEAN! =false | Smoke, CO, leak, lock, medical. A dead battery goes to the top of Home.
++HasCamera BOOLEAN! =false
++HasMicrophone BOOLEAN! =false
++SharesLocation BOOLEAN! =false
++ServiceSubscriptionID -> ServiceSubscriptions | A plan it needs, e.g. video history.
++check HubItemID IS NULL OR HubItemID <> HardwareItemID
++check BatteryPercent IS NULL OR BatteryPercent BETWEEN 0 AND 100
+
+table DriveDetails | A drive, inside a machine or on a shelf: size, what's on it, and its place in a server's storage pool.
+@home L01
+@part HardwareItems
+@title HardwareItemID
+@date NextCheckDate | Due | 3 | Check this drive
+HardwareItemID -> HardwareItems! unique
+DriveType TEXT! [Hard drive, SSD, NVMe SSD, Memory card, USB stick, Tape, Disc, Other]
+CapacityGB INTEGER
+BayLabel TEXT | e.g. Bay 3.
+PoolName TEXT | Drives with the same name work as one.
+Redundancy TEXT [None, Mirror, One drive can fail, Two drives can fail, Hot spare]
+Health TEXT! =Not checked [Good, Watch, Failing, Failed, Not checked]
+IsEncrypted BOOLEAN! =false
+ContentsText TEXT
+LastCheckedDate DATE
+NextCheckDate DATE
+
+table DevicePorts | The ports on a device: what each is, how fast, and what it can power. Fit checks and the wiring map read it.
+@home L03
+@also L01
+@part HardwareItems
+@title HardwareItemID, PortName
+HardwareItemID -> HardwareItems!
+PortName TEXT! | As labeled, e.g. LAN 3, USB-C left.
+Connector TEXT! [Ethernet, SFP, Fiber, Coax, Phone jack, USB-A, USB-B, USB-C, Micro-USB, Lightning, MagSafe, HDMI, Mini HDMI, DisplayPort, Mini DisplayPort, DVI, VGA, 3.5 mm audio, Optical audio, SD card, Barrel power, Wall power, Other]
+MaxMbps DECIMAL(10,1)
+MaxWatts DECIMAL(7,1) | What it can give or take.
+PowerDirection TEXT [Gives, Takes, Both, None]
+CarriesVideo BOOLEAN
+IsWorking BOOLEAN! =true
+NetworkID -> Networks | The network this port serves (its VLAN on a managed switch).
+SortOrder INTEGER
+Notes TEXT
+unique HardwareItemID, PortName
+
+table CablesAndSpares | Cables, chargers, adapters and extras: what each can really do, how many you have and which drawer.
+@home L01
+@also G03 L03
+@title Name
+@subtitle SpareKind
+Name TEXT!
+SpareKind TEXT! [Cable, Charger, Adapter, Battery pack, Dock or hub, Memory card, Remote, Mount, Case, Other]
+Quantity INTEGER! =1
+ConnectorOne TEXT [Ethernet, SFP, Fiber, Coax, Phone jack, USB-A, USB-B, USB-C, Micro-USB, Lightning, MagSafe, HDMI, Mini HDMI, DisplayPort, Mini DisplayPort, DVI, VGA, 3.5 mm audio, Optical audio, SD card, Barrel power, Wall power, Other]
+ConnectorTwo TEXT [Ethernet, SFP, Fiber, Coax, Phone jack, USB-A, USB-B, USB-C, Micro-USB, Lightning, MagSafe, HDMI, Mini HDMI, DisplayPort, Mini DisplayPort, DVI, VGA, 3.5 mm audio, Optical audio, SD card, Barrel power, Wall power, Other]
+MaxWatts DECIMAL(7,1)
+Volts DECIMAL(5,1) | For barrel chargers: the wrong voltage can ruin a device.
+Amps DECIMAL(5,2)
+MaxMbps DECIMAL(10,1)
+CableGrade TEXT [Cat 5, Cat 5e, Cat 6, Cat 6A, Cat 7, Cat 8, USB 2.0, USB 3, USB4, Thunderbolt 3, Thunderbolt 4, Thunderbolt 5, HDMI 1.4, HDMI 2.0, HDMI 2.1, Other]
+CarriesData BOOLEAN | Some cables only charge.
+CarriesVideo BOOLEAN
+LengthFeet DECIMAL(6,1)
+Color TEXT
+LabelText TEXT | What you wrote on it.
+Condition TEXT! =Works [Works, Worn, Broken, Not tested]
+StorageLocationID -> StorageLocations
+BelongingID -> Belongings | Only for one worth listing in your inventory.
+ProductID -> Products | To buy the same one again.
+KeepAtLeast INTEGER | Tells you to buy more below this.
+Notes TEXT
+check Quantity >= 0
+table PartsAndRefills | The exact part, filter, bulb, battery, ink or refill a home, device, appliance, car or pet item takes: its number, what's on hand, what not to buy, and when it was changed.
+@home L01
+@also D08 G01 G03 G06 C02
+@title PartName, PartNumber
+@subtitle VehicleID, Status, ReplacedDate
+@date NextDueDate | Due | 14 | Replace this part
+@date ReplacedDate | Happened
+@money Price | Price | ReplacedDate
+HardwareItemID -> HardwareItems | The device it's for,
+BelongingID -> Belongings | or the appliance, tool or other thing,
+VehicleID -> Vehicles | or the vehicle,
+HomeID -> Homes | or the house itself: a furnace filter, a porch bulb.
+PartKind TEXT! [Ink or toner, Bulb, Filter, Battery, Blade or razor, Bag, Belt, Brush, Wiper, Fluid, Refill, Cartridge, Seal or hose, Cable, Paint, Repair part, Accessory, Upgrade, Other]
+PartName TEXT!
+PartNumber TEXT
+SizeText TEXT | e.g. 16 x 25 x 1, A19 E26, CR2032.
+FitsText TEXT | e.g. black, high yield; or left hinge.
+Status TEXT! =On hand [Needed, Looking, Ordered, On hand, Installed, Can't find]
+QuantityOnHand INTEGER! =0 | How many you have now.
+KeepAtLeast INTEGER | Tells you to buy more below this.
+LevelPercent INTEGER | Ink or toner left, when the printer says.
+ReplacedDate DATE
+LastsText TEXT | As the maker says, e.g. about 2,000 pages.
+NextDueDate DATE
+Price DECIMAL(10,2) | Last price paid or seen.
+ProductID -> Products
+SellerOrganizationID -> Organizations
+PartURL TEXT
+AlsoFitsText TEXT | Other brands or numbers that work, and ones that don't.
+ReplaceEveryDays INTEGER
+MaintenanceLogID -> MaintenanceLogs | The repair it was for or used in.
+StorageLocationID -> StorageLocations
+Notes TEXT
+check HardwareItemID IS NOT NULL OR BelongingID IS NOT NULL OR VehicleID IS NOT NULL OR HomeID IS NOT NULL OR PetID IS NOT NULL
+check LevelPercent IS NULL OR LevelPercent BETWEEN 0 AND 100
+DoNotBuy TEXT | Ones that looked right and weren't.
+PetID -> Pets
+RoomID -> Rooms
+QuantityNeeded DECIMAL(8,2) | How many it takes at a time.
+MaintenanceScheduleID -> MaintenanceSchedules | When a home upkeep job already reminds you.
+@also G05 F04
+
+# Repairs, quotes and "is it worth fixing?" are Home's lists. These columns let a device use them, yours or a relative's.
+extend MaintenanceLogs
+@also L01
+-check HomeID IS NOT NULL OR BelongingID IS NOT NULL OR ApplianceID IS NOT NULL
++HardwareItemID -> HardwareItems | A device: phone, computer, printer.
++SupportTicketID -> SupportTickets | The problem it was meant to fix.
++EstablishmentID -> Establishments | The shop or repair café.
++ReadyByDate DATE
++WasErasedFirst BOOLEAN | Backed up and signed out before it left your hands.
++check HomeID IS NOT NULL OR BelongingID IS NOT NULL OR ApplianceID IS NOT NULL OR HardwareItemID IS NOT NULL OR VehicleID IS NOT NULL
+@date ReadyByDate | Due | 1 | Repair ready
+extend ServiceQuotes
+@also L01
++HardwareItemID -> HardwareItems
+extend RepairDecisions
+@also L01
+-oneof BelongingID, VehicleID
++oneof BelongingID, VehicleID, HardwareItemID
++HardwareItemID -> HardwareItems | A device. Its support date and battery readings show beside the numbers.
++ReplaceByDate DATE
+@date ReplaceByDate | Due | 60 | Plan to replace
+
+table DeviceReadings | One reading from a device: battery health, free space, temperature, a speed score. The trend shows it wearing out.
+@home L01
+@part HardwareItems
+@title ReadingType, Value
+@date ReadAt | Happened
+HardwareItemID -> HardwareItems!
+ReadAt DATETIME! =now
+ReadingType TEXT! [Battery health, Battery cycles, Free storage, Total storage, Memory in use, Processor temperature, Graphics temperature, Drive temperature, Drive health, Drive hours, Processor score, Graphics score, Drive read speed, Drive write speed, Startup time, Pages printed, Battery runtime, Other]
+Value DECIMAL(14,2)!
+Unit TEXT | e.g. percent, GB, °F, points, MB per second.
+Conditions TEXT [Idle, Everyday use, Full load, After restart, Not noted]
+TestName TEXT | The exact test and version. Scores compare only within one test.
+SoftwareVersionID -> SoftwareVersions | The system version that day.
+RoomTempF DECIMAL(5,1)
+ReadFrom TEXT! =You typed it [You typed it, Helper app, Imported]
+Notes TEXT
+index HardwareItemID, ReadingType, ReadAt
+
+table DeviceRetirements | The safe part of letting a device go: backed up, signed out, cards out, erased. Where it went is in Declutter.
+@home L01
+@also L04 G03
+@part HardwareItems
+@title HardwareItemID
+@date LeftDate | Happened
+HardwareItemID -> HardwareItems! unique
+DeclutterItemID -> DeclutterItems | Sell, give, donate or recycle: the place, the price and the receipt.
+BackedUpDate DATE
+SignedOutDate DATE | All accounts, find-my-device turned off, removed from trusted devices.
+CodesMovedDate DATE | Passkeys and authenticator codes moved to another device first.
+CardsRemovedDate DATE | Payment cards, SIM and memory card out.
+ErasedDate DATE
+EraseMethod TEXT [Factory reset, Secure erase, Drive removed, Drive destroyed, Could not erase]
+LeftDate DATE | The day it left your hands.
+Notes TEXT
+
+# ------------------------------------------------------------ L01 building a computer
+table HardwareBuilds | A computer you're planning or putting together: purpose, budget and parts.
+@home L01
+@also D08 C01
+@title Name
+@subtitle Status, TargetDate
+@date TargetDate | Due | 14 | Build finished
+@money Budget | Planned | TargetDate
+Name TEXT!
+Purpose TEXT [Everyday, Gaming, Work, Video or photo, Home server, Media, Learning, Other]
+Status TEXT! =Planning [Planning, Buying, Building, Testing, Done, Dropped]
+Budget DECIMAL(10,2)
+TargetDate DATE
+ProjectID -> Projects
+ForPersonID -> People
+HardwareItemID -> HardwareItems | The finished computer.
+AssemblyNotes TEXT
+table HardwareBuildParts | One part of a build: what you picked, the price, and whether it arrived.
+@home L01
+@part HardwareBuilds
+@title PartRole, PartName, HardwareModelID
+@money Price | Planned | OrderedDate
+@date ReturnByDate | ReturnBy | 5 | Last day to return this part
+HardwareBuildID -> HardwareBuilds!
+PartRole TEXT! [Processor, Cooler, Motherboard, Memory, Drive, Graphics card, Case, Power supply, Fan, Monitor, Keyboard, Mouse, Operating system, Network card, Other]
+PartName TEXT
+HardwareModelID -> HardwareModels
+ProductID -> Products
+SoftwareProductID -> SoftwareProducts | When the part is the operating system.
+Quantity INTEGER! =1
+Price DECIMAL(10,2) | For one.
+RebateAmount DECIMAL(10,2)
+WattsNeeded DECIMAL(7,1) | Added up and compared with the power supply.
+SellerOrganizationID -> Organizations
+ProductURL TEXT
+Status TEXT! =Considering [Considering, Picked, Ordered, Arrived, Installed, Returned, Already had it]
+OrderedDate DATE
+ReturnByDate DATE
+HardwareItemID -> HardwareItems | The part itself, once it's yours.
+FitNotes TEXT
+check PartName IS NOT NULL OR HardwareModelID IS NOT NULL OR ProductID IS NOT NULL OR SoftwareProductID IS NOT NULL
+
+# ------------------------------------------------------------ L01 guides
+table UserGuides | The official guide or help page for a model, app or appliance, once. Add the PDF and it opens and searches offline.
+@home L01
+@also L02 G01 G03 G06 K06
+@title Name
+@subtitle GuideType
+Name TEXT!
+GuideType TEXT! =User guide [User guide, Quick start, Help page, Service manual, Repair guide, Parts list, Safety sheet, Release notes, Video, Wiring or setup diagram, My own steps]
+HardwareModelID -> HardwareModels | Every device of this model shares the guide.
+SoftwareProductID -> SoftwareProducts
+SoftwareVersionID -> SoftwareVersions | When the steps are for one version.
+ProductID -> Products | Anything else you buy: a mower, an oven.
+EntityType TEXT | Or one record: an appliance, a car, a home system.
+EntityKey TEXT
+GuideURL TEXT
+PublisherOrganizationID -> Organizations
+IsOfficial BOOLEAN! =true
+LanguageCode TEXT =en | e.g. en, es.
+AttachmentID -> Attachments | The saved PDF. Its text is read on this device for search.
+PageCount INTEGER
+CheckedDate DATE | When the link last opened.
+LinkStatus TEXT! =Not checked [Works, Moved, Gone, Not checked]
+Notes TEXT | What the guide forgot to say.
+check HardwareModelID IS NOT NULL OR SoftwareProductID IS NOT NULL OR ProductID IS NOT NULL OR EntityKey IS NOT NULL OR GuideType = 'My own steps'
+
+# ------------------------------------------------------------ L01 backups
+use BackupJobs | One copy of something that matters: what it covers, where it goes, when it last worked, and when you last got a file back from it.
+@home L01
+@also L02 L04 K06
+@title Name
+@subtitle Status, LastRestoreTestDate
+@date NextCheckDate | Due | 0 | Check this backup
+@date NextRestoreTestDate | Due | 3 | Try restoring a file
+@date LastRestoreTestDate | Happened
+-oneof SourceItemID, SourceSubscriptionID
+-oneof DestinationItemID, DestinationSubscriptionID
+~Status TEXT! =Not checked [OK, Warning, Failing, Paused, Not checked]
+~Frequency TEXT [Continuous, Hourly, Daily, Weekly, Monthly, When I remember]
++SourceAccountID -> OnlineAccounts | When what's backed up lives online, such as a photo library.
++DestinationAccountID -> OnlineAccounts | A cloud account, free or paid.
++SoftwareProductID -> SoftwareProducts | The program that makes it.
++CopyType TEXT! =Backup [Backup, Sync only, Whole-disk image, Export file] | Sync is not a backup: a deleted file is deleted everywhere.
++IsOffsite BOOLEAN! =false | Survives a fire or theft at home.
++IsUsuallyUnplugged BOOLEAN! =false | Safe from ransomware.
++KeepsVersionsDays INTEGER | How far back you can go.
++SizeGB DECIMAL(12,2)
++RestoreTestResult TEXT [Worked, Partly, Failed]
++RestoreSteps TEXT
++NextCheckDate DATE
++NextRestoreTestDate DATE
++LastProblem TEXT
++atmostone SourceItemID, SourceSubscriptionID, SourceAccountID
++atmostone DestinationItemID, DestinationSubscriptionID, DestinationAccountID
+table BackupContents | What one backup covers, so Seymour can say what has no copy at all.
+@home L01
+@part BackupJobs
+@title ContentType, Description
+BackupJobID -> BackupJobs!
+ContentType TEXT! [Whole device, Photos and videos, Documents, Messages, Contacts, Calendar, Email, Passwords vault, Music, Game saves, Website, Server app, Seymour library, Other]
+Description TEXT
+EntityType TEXT | One record it covers: a website, a hosted app, a game.
+EntityKey TEXT
+IsIncluded BOOLEAN! =true | Off = left out on purpose or by a setting.
+
+# ------------------------------------------------------------ L02 software: products and versions
+use SoftwareProducts | Apps, programs, operating systems and languages, once each: what they cost, what they keep and where to get help.
+@home L02
+@also L01 G02
+@title Name
+@subtitle SoftwareType
+~LicenseModel TEXT [Proprietary, Open source, Freeware, Freemium, Subscription]
+~SoftwareType TEXT! [Operating system, Application, Browser extension, Driver, Firmware, Library/Framework, Programming language, Database, Other]
++MyStatus TEXT [Using, Used before, Considering, Avoiding, Reference only]
++ForWhat TEXT | What you use it for.
++PriceText TEXT | As posted, e.g. free, $5 a month.
++HasFreeTier BOOLEAN
++HasInAppPurchases BOOLEAN
++HasAds BOOLEAN
++AgeRating TEXT | As the store posts it, e.g. 9+, Teen.
++HasStrangerChat BOOLEAN | Strangers can message.
++DataKeptWhere TEXT [On the device, On their servers, Both, Your choice, Not stated]
++IsEndToEndEncrypted BOOLEAN
++SharesDataWithOthers TEXT [No, Yes, Not stated] | As their privacy label says.
++WorksOffline BOOLEAN
++ExportFormats TEXT | What you can take out, e.g. CSV, JSON.
++PrivacyURL TEXT
++StatusURL TEXT
++ReleaseFeedID -> Feeds | Release notes land in your feeds.
++FactsSourceURL TEXT
++FactsCheckedDate DATE
++ShippedKey TEXT unique? | Names a built-in entry, e.g. windows, ios, so updates find it.
+
+use SoftwareVersions | Each version, when updates for it end, and what the next one needs.
+@home L02
+@title SoftwareProductID, VersionNumber
++CodeName TEXT
++ExtendedSupportEndDate DATE | Paid or limited updates after that.
++DownloadGB DECIMAL(6,2)
++ChangesText TEXT | What's new, in a few lines.
++IsSecurityUpdate BOOLEAN! =false
++KnownProblems TEXT
++SupportSourceURL TEXT
++SupportCheckedDate DATE
+use SoftwareCompatibility | Whether an app version works on a system version.
+@home L02
+@part SoftwareVersions
+@title SoftwareVersionID, PlatformVersionID
++Verdict TEXT! =Works [Works, Works with problems, Does not work, Not sure]
++Source TEXT [Maker, You tried it, Someone else]
++SourceURL TEXT
++CheckedDate DATE
+use ModelSoftware | Which system versions a device model ships with, can take, and stops at.
+@home L02
+@also L01
+@part HardwareModels
+@title HardwareModelID, SoftwareVersionID
+~Relationship TEXT [Ships with, Supported, Last supported]
++SourceURL TEXT
++CheckedDate DATE
+table SoftwareRequirements | What a version needs to run, line by line, so your device's specs can be checked against it.
+@home L02
+@also L01
+@part SoftwareVersions
+@title RequirementText
+SoftwareVersionID -> SoftwareVersions!
+SpecDefinitionID -> SpecDefinitions | The spec it's compared with.
+RequirementText TEXT! | As posted, e.g. 4 GB memory.
+MinimumNumber DECIMAL(14,3)
+RecommendedNumber DECIMAL(14,3)
+IsRequired BOOLEAN! =true
+SourceURL TEXT
+CheckedDate DATE
+
+use SoftwareIdentifiers | Where an app is published: its store or package name on each system. The reinstall list is built from it.
+@home L02
+@part SoftwareProducts
+@title Scheme, Value
++PlatformProductID -> SoftwareProducts | The operating system it's for.
++StoreURL TEXT
+
+table SoftwareAlternatives | Another app that does the same job: what you'd gain, what you'd give up.
+@home L02
+@also D04
+@title AlternativeProductID, 'instead of', SoftwareProductID
+@subtitle MyVerdict
+SoftwareProductID -> SoftwareProducts!
+AlternativeProductID -> SoftwareProducts!
+IsFree BOOLEAN
+IsOpenSource BOOLEAN
+GiveUpText TEXT | What you'd lose.
+GainText TEXT
+OpensYourFiles TEXT [Yes, With an export first, No, Not sure]
+MyVerdict TEXT [Try it, Switched, Not for me]
+TriedDate DATE
+SourceURL TEXT
+CheckedDate DATE
+unique SoftwareProductID, AlternativeProductID
+check SoftwareProductID <> AlternativeProductID
+
+use SoftwareInstallations | One app or system on one device: version, who uses it, and whether to put it back after a reset.
+@home L02
+@also L01
+@part HardwareItems
+@title SoftwareProductID, HardwareItemID
+@date SupportEndsDate | SupportEnds | 180 | Updates end
+~SoftwareVersionID -> SoftwareVersions | Leave empty if you don't know it.
++SoftwareProductID -> SoftwareProducts!
++OnlineAccountID -> OnlineAccounts | The account it's signed in with.
++UsedByPersonID -> People
++UpdatedDate DATE
++LastUsedDate DATE
++SupportEndsDate DATE | Copied from the version; cleared when you remove or update it.
++Status TEXT! =Installed [Installed, Turned off, Removed]
++RemovedDate DATE
++Reinstall TEXT! =Yes [Yes, Maybe, No] | Belongs on the reinstall list.
++InstallOrder INTEGER
++SetupNotes TEXT | Settings, plug-ins and files to bring back.
++PermissionsReviewedDate DATE
++NextPermissionReviewDate DATE
+@date NextPermissionReviewDate | Due | 0 | Review what this app can see
++SwitchPlan TEXT [Same app there, Web version, Another app, Export first, Nothing matches, Done] | When you're moving to another system.
++SwitchToProductID -> SoftwareProducts | What you'll use there instead.
++unique HardwareItemID, SoftwareProductID where RemovedDate IS NULL
+table AppPermissions | One thing an app can see or do on a device, and whether it needs to.
+@home L02
+@also L04
+@part SoftwareInstallations
+@title PermissionType, Access
+SoftwareInstallationID -> SoftwareInstallations!
+PermissionType TEXT! [Location, Camera, Microphone, Photos, Contacts, Calendar, Files, Health data, Motion and fitness, Bluetooth, Local network, Notifications, Tracking across apps, Screen recording, Screen reading and control, Draw over other apps, Text messages, Phone calls, Background use, Mobile data, Administrator, Other]
+Access TEXT! =Allowed [Always allowed, Allowed, While using, Ask each time, Selected items only, Blocked]
+Needed TEXT! =Not sure [Yes, No, Not sure]
+WantedAccess TEXT [Always allowed, Allowed, While using, Ask each time, Selected items only, Blocked]
+ReviewedDate DATE
+ChangedDate DATE
+unique SoftwareInstallationID, PermissionType
+
+use SoftwareLicenses | What you bought and for how many devices. Where the key is, never the key.
+@home L02
+@blur LicenseKeyLastFour KeyKeptWhere
+@also D02 K06
+@title SoftwareProductID, LicenseType
+@subtitle PurchaseDate, OrganizationID
+@date ExpirationDate | Expires | 30 | License ends
+@date UpdatesUntilDate | SupportEnds | 30 | Free updates end
+@date PurchaseDate | Happened
+@money Cost | Spent | PurchaseDate
+-CurrencyCode
+~BillingFrequency TEXT [One-time, Monthly, Yearly, Other] | A repeating one belongs in Subscriptions; link it below and leave Cost empty.
++OnlineAccountID -> OnlineAccounts | The account it was bought with.
++ServiceSubscriptionID -> ServiceSubscriptions
++ForVersionText TEXT | e.g. version 7 only.
++UpdatesUntilDate DATE
++KeyKeptWhere TEXT [Password manager, In the account, Email receipt, On paper, On the device, Lost]
++PasswordManagerEntry TEXT | The name of the entry. Never the key.
++StorageLocationID -> StorageLocations
++AttachmentID -> Attachments | The receipt.
++OrganizationID -> Organizations | The employer or school that provides it.
++MovesToNewDevice TEXT [Yes, After signing out the old one, No, Not sure]
+~LicenseKeyLastFour TEXT | Last four only. Never the full number.
+
+# ------------------------------------------------------------ L02 services, trials, data, status
+use ITServices | Every online or connection service, once: streaming, storage, email, internet, AI. Your plan with it is in Subscriptions.
+@home L02
+@also D02 L03 L04
+@title ProviderOrganizationID, Name
+@subtitle ServiceType
+~ServiceType TEXT [Internet, Mobile, TV and streaming, Music, Games, News, Cloud storage, Cloud hosting, Email, Office and productivity, AI assistant, Photos, Messaging and social, Domain registration, DNS, VPN, Backup, Security, Identity monitoring, Smart home, SaaS, Managed IT, Device protection, Support, Other]
++StatusURL TEXT
++SupportURL TEXT
++CancelURL TEXT
++CancelSteps TEXT
++ExportURL TEXT | Where to download your data.
++ExportSteps TEXT
++StatusPageFormat TEXT [Standard status page, Feed, Web page only, None]
++FactsCheckedDate DATE
+
+# The plan itself is Finances'; these are the parts Technology needs.
+extend ServiceSubscriptions
+@also L02 L03
++SoftwareProductID -> SoftwareProducts | The app it pays for.
++OnlineAccountID -> OnlineAccounts | The login it belongs to.
++ChargesAfterTrial BOOLEAN | It charges by itself when the trial ends.
++UploadPaidMbps DECIMAL(8,1)
+
+# Local's Outages already logs internet and phone cuts at home; these columns let the same list hold a service, a site or a slow line.
+extend Outages
+@also L02 L04
+~OutageKind TEXT! =Power [Power, Water, Gas, Internet, Phone, Heat or air, Mobile, Online service, My website]
+@date CreditExpectedDate | FollowUp | 0 | Outage credit due
++Problem TEXT! =Down [Down, Slow, Drops in and out, Sign-in fails, No signal, Certificate error, Other]
++ServiceName TEXT | When the service has no page yet.
++ServiceSubscriptionID -> ServiceSubscriptions | The plan that failed.
++ITServiceID -> ITServices | The service that was down.
++NetworkID -> Networks
++WebsiteID -> Websites | Your own site.
++WhoseProblem TEXT! =Unknown [Theirs, Mine, Power cut, Weather, Unknown]
++FoundBy TEXT! =You [You, Status page, Website watch, Provider]
++InteractionID -> Interactions | The call about it, with its reference number.
++WorkaroundText TEXT | e.g. used the phone's hotspot.
++CreditAsked DECIMAL(8,2)
++CreditExpectedDate DATE
+@money CreditAsked | Owed | StartedAt
+
+use DataExports | Getting your data out of a big service: when you last did, where the file is, and when to do it again.
+@home L02
+@also L04 K06
+@title Platform
+@subtitle Status, LastExportDate
+@date NextExportDate | Due | 0 | Download your data again
+@date DownloadUntilDate | Deadline | 2 | Download link ends
+@date LastExportDate | Happened
++ITServiceID -> ITServices
++RequestedDate DATE
++DownloadUntilDate DATE | The link in their email usually ends in days.
++Status TEXT! =To do [To do, Asked, Ready, Saved]
++IncludesText TEXT | e.g. photos, mail, contacts.
++StoredOnItemID -> HardwareItems | The drive it's on.
++AttachmentID -> Attachments
++OpenedDate DATE | When you last opened it to be sure.
+
+use SupportTickets | A problem, bug report or feature request: what you asked, what they said, how it ended. Your household's tech help too.
+@home L02
+@also L01 L03 G02
+@title Name
+@subtitle Status, OpenedAt
+@date FollowUpDate | FollowUp | 0 | Check on this
+@date OpenedAt | Happened
+~Status TEXT! =Open [Open, In progress, Waiting, Resolved, Closed, Won't fix]
++TicketType TEXT! =Problem [Problem, Bug report, Feature request, Question, Service trouble]
++MyRole TEXT! =I asked [I asked, I'm helping, I follow it]
++SymptomKey TEXT | The troubleshooter it came from, e.g. slow, hot, no-sound.
++TriedText TEXT | What was tried and what changed.
++TicketURL TEXT
++RepositoryID -> Repositories
++NetworkID -> Networks
++OnlineAccountID -> OnlineAccounts
++ReplyText TEXT
++RepliedAt DATETIME
++FollowUpDate DATE
++FixedInVersionID -> SoftwareVersions
+
+# ------------------------------------------------------------ L02 tips, settings, updates
+table AppShortcuts | A keyboard shortcut or gesture for an app or system, shipped or yours.
+@home L02
+@also B03
+@title ActionText, Keys
+SoftwareProductID -> SoftwareProducts!
+ActionText TEXT! | What it does.
+Keys TEXT! | e.g. Ctrl+Shift+V.
+PlatformProductID -> SoftwareProducts | The system these keys are for.
+GroupName TEXT | e.g. Editing.
+IsMine BOOLEAN! =true | Off for ones that came with Seymour.
+IsLearning BOOLEAN! =false | Shown on your practice list.
+Notes TEXT
+table SettingChanges | A setting you changed: where, from what to what, and why, so you can repeat it or undo it.
+@home L02
+@also L01 L03 L04
+@title SettingPath, NewValue
+@subtitle Status, ChangedDate
+@date ChangedDate | Happened
+SettingPath TEXT! | e.g. Settings > Display > Night Shift.
+SoftwareProductID -> SoftwareProducts
+HardwareItemID -> HardwareItems
+OnlineAccountID -> OnlineAccounts
+NetworkID -> Networks
+Reason TEXT! =Preference [Preference, Accessibility, Privacy, Security, Battery, Speed, Fix a problem, Children, Work, Other]
+WhyText TEXT
+OldValue TEXT
+NewValue TEXT! | Never a password or code.
+ChangedDate DATE! =today
+Status TEXT! =In place [In place, Undone, Reset by an update]
+RepeatOnNewDevice BOOLEAN! =true
+GuideKey TEXT | The built-in page that suggested it.
+table UpgradePlans | One system or big app update on one device: can it take it, is it backed up, and how to go back.
+@home L02
+@also L01
+@title HardwareItemID, ToVersionID
+@subtitle FinishedAt, Verdict
+@date PlannedDate | Due | 2 | Planned update
+@date GoBackUntilDate | Deadline | 3 | Last day to go back
+@date FinishedAt | Happened
+HardwareItemID -> HardwareItems!
+FromVersionID -> SoftwareVersions
+ToVersionID -> SoftwareVersions!
+Verdict TEXT! =Not checked [Ready, Ready after a fix, Wait, Can't take it, Not checked]
+VerdictReason TEXT | The requirement that failed, or the app that may break.
+Decision TEXT! =Undecided [Undecided, Update, Wait, Skip this one]
+PlannedDate DATE
+TaskID -> Tasks
+MinutesNeeded INTEGER
+FreeSpaceNeededGB DECIMAL(7,1)
+BackupJobID -> BackupJobs | The backup you're counting on.
+BackedUpAt DATETIME
+ReadyChecks TEXT | JSON of the before-you-start list: charger, space, time, files closed.
+HowToGoBack TEXT
+GoBackUntilDate DATE
+FinishedAt DATETIME
+Result TEXT [Went fine, Small problems, Went back, Failed]
+ResultNotes TEXT
+table Snippets | Code, commands, scripts and prompts you reuse, copied in one tap. Never paste a key or password.
+@home L02
+@also B03
+@title Title
+@subtitle SnippetType
+Title TEXT!
+SnippetType TEXT! =Text [Code, Command, Script, AI prompt, Text]
+Body TEXT!
+Explanation TEXT | What it does, part by part.
+LanguageProductID -> SoftwareProducts | The programming language or tool.
+PlatformProductID -> SoftwareProducts | The system it runs on.
+IsRisky BOOLEAN! =false | Deletes or changes things; Seymour warns before copying.
+RepositoryID -> Repositories
+SourceURL TEXT
+UseCount INTEGER! =0
+LastUsedAt DATETIME
+IsFromLibrary BOOLEAN! =false | Copied from the built-in command examples.
+
+table AITools | Each AI tool you use: what it costs, what it keeps, whether it trains on what you type, and your setting.
+@home L02
+@also L04 D02
+@title SoftwareProductID, Name
+@subtitle KeepsWhatYouType
+@date NextReviewDate | Due | 0 | Check this AI tool's policy again
+Name TEXT!
+SoftwareProductID -> SoftwareProducts
+ITServiceID -> ITServices
+OnlineAccountID -> OnlineAccounts
+ServiceSubscriptionID -> ServiceSubscriptions | Its cost.
+AIConnectionID -> AIConnections | If Seymour uses it too.
+UseFor TEXT
+NeverShare TEXT | Your own rule, e.g. no client names, no medical details.
+KeepsWhatYouType TEXT! =Not sure [No, For a while, Until you delete it, Not sure]
+KeepDays INTEGER
+TrainsOnIt TEXT! =Not sure [No, Yes, Unless you opt out, Only if you opt in, Not sure]
+MyTrainingSetting TEXT! =Not checked [Opted out, Opted in, Not offered, Not checked]
+SettingChangedDate DATE
+OptOutURL TEXT
+PolicyURL TEXT
+PolicyCheckedDate DATE
+NextReviewDate DATE
+WorkAllows TEXT [Yes, With limits, No, Not sure] | Your employer's or school's rule.
+
+use ScreenTime | Weekly screen time, typed in or read from the phone's report, with a target.
+@home L02
+@blur Hours Pickups
+@also F06 G02 F07
+@title WeekStartDate, Hours
+@subtitle PersonID
+@date WeekStartDate | Happened
+~WeekStartDate DATE! =today
+-TopApp, Device
++TopSoftwareProductID -> SoftwareProducts
++HardwareItemID -> HardwareItems | Empty = all devices together.
+-unique? PersonID, WeekStartDate
++index PersonID, WeekStartDate
+
+# ------------------------------------------------------------ L02 websites, code, hosted apps
+use Domains | Your web addresses: renewal, who runs each part, and locks against theft.
+@home L02
+@also L03
+@title Name
+@subtitle ExpirationDate
+@date ExpirationDate | Renews | 45 | Domain renews
+@money RenewalCost | Planned | ExpirationDate
++Relationship TEXT! =Mine [Mine, Work's, A client's, Watching]
++OnlineAccountID -> OnlineAccounts | The registrar login.
++ServiceSubscriptionID -> ServiceSubscriptions
++RenewalCost DECIMAL(8,2)
++IsTransferLocked BOOLEAN
++HasWhoisPrivacy BOOLEAN
++HasDNSSEC BOOLEAN
++SendsMail BOOLEAN! =false | Off means it should publish "no mail comes from here".
++WebsiteCertificateEndDate DATE | Read from the site's certificate at the last check.
++CheckedAt DATETIME
++ContactPersonID -> People | Who to call when it breaks.
+@date WebsiteCertificateEndDate | Expires | 14 | Site certificate ends
+table DomainRecords | Each public record of a domain and when it was first and last seen, so a change stands out.
+@home L03
+@blur RecordValue
+@also L02
+@part Domains
+@title RecordType, HostName, RecordValue
+@date FirstSeenAt | Happened
+DomainID -> Domains!
+RecordType TEXT! [A, AAAA, CNAME, MX, TXT, NS, SOA, CAA, SRV, DS, Certificate, Registration, Other]
+HostName TEXT! =@
+RecordValue TEXT! | Where it points.
+Priority INTEGER
+SecondsToLive INTEGER | How long others keep the old answer, in seconds.
+UsedFor TEXT [Website, Receiving mail, Allowed mail senders (SPF), Mail signature (DKIM), Mail policy (DMARC), Ownership check, Security, Other]
+FirstSeenAt DATETIME! =now
+LastSeenAt DATETIME! =now
+GoneAt DATETIME | When it stopped appearing.
+WasExpected TEXT! =Not reviewed [Yes, No, Not reviewed]
+Notes TEXT
+unique DomainID, RecordType, HostName, RecordValue
+use Websites | Sites you run: where each is hosted, its code, its certificate and who to call.
+@home L02
+@title Name
+@subtitle Status, LaunchedDate
+@date CertificateEndDate | Expires | 14 | Site certificate ends
+@date LaunchedDate | Happened
+~Status TEXT! =In development [Planned, In development, Live, Paused, Retired]
++HostOrganizationID -> Organizations
++OnlineAccountID -> OnlineAccounts | The hosting login.
++AdminURL TEXT
++BuiltWithProductID -> SoftwareProducts | e.g. WordPress.
++CertificateIssuer TEXT
++CertificateEndDate DATE
++IsCertificateAutoRenewed BOOLEAN! =true
++ContactPersonID -> People | Who to call.
++ForOrganizationID -> Organizations | Whose site it is, if not yours.
++LastStatus TEXT [Up, Down, Slow, Not checked]
++LastCheckedAt DATETIME
+use Repositories | Code projects you own, help with or follow.
+@home L02
+@also K01
+@title Name
++Relationship TEXT! =Following [Mine, Contributing, Following, Starred]
++ReleaseFeedID -> Feeds
++LicenseText TEXT
++LatestVersionID -> SoftwareVersions | The newest release seen.
++LastReleaseDate DATE
++IsArchived BOOLEAN! =false | No longer maintained.
++HardwareItemID -> HardwareItems | Where your local copy is.
+table SelfHostedApps | An app you run yourself: its machine, address, version, backup and how to update it.
+@home L02
+@blur LocalURL PublicURL
+@also L03 L01
+@title Name
+@subtitle Status, NextUpdateDate
+@date NextUpdateDate | Due | 0 | Update this app
+Name TEXT!
+SoftwareProductID -> SoftwareProducts
+SoftwareVersionID -> SoftwareVersions
+HardwareItemID -> HardwareItems | The machine it runs on.
+HostingSubscriptionID -> ServiceSubscriptions | Or the rented server.
+RunsAs TEXT [Container, Virtual machine, Installed directly, Appliance app, Other]
+LocalURL TEXT | e.g. http://192.168.1.20:8096
+PublicURL TEXT
+DomainID -> Domains
+PortNumber INTEGER
+NetworkID -> Networks
+ReachableFrom TEXT! =Home only [Home only, Through VPN, Internet]
+DependsOnID -> SelfHostedApps | What must start first, e.g. a database.
+OnlineAccountID -> OnlineAccounts | Its admin sign-in. Never the password.
+DataPath TEXT
+BackupJobID -> BackupJobs
+Status TEXT! =Running [Running, Stopped, Testing, Retired]
+UpdatedDate DATE
+NextUpdateDate DATE
+UpdateNotes TEXT | Steps, and what broke last time.
+StartedDate DATE
+check DependsOnID IS NULL OR DependsOnID <> ID
+
+# ------------------------------------------------------------ L03 networks
+use Networks | Every network you use: home, guest, smart home, mobile, Bluetooth, VPN, work, school, public. Never the password.
+@home L03
+@also G01 L04 I01
+@title Name
+@subtitle NetworkType
+@date ForgetByDate | Due | 0 | Forget this network
+@blur SSID GatewayAddress RulesText Notes
+~Subnet TEXT | e.g. 192.168.1.0/24.
+~SSID TEXT | The network name you see when you connect.
+-AddressID, NetworkType
++NetworkType TEXT! [Home, Guest, Smart home, Mobile, Bluetooth, VPN, Work, School, Public, Family or friend's, Other]
++ConnectsBy TEXT [Wired, Wi-Fi, Wired and Wi-Fi, Mobile, Bluetooth, Zigbee, Z-Wave, Thread, VPN, Other]
++Status TEXT! =Using [Using, Used before, Forgotten]
++ParentNetworkID -> Networks | The network it's part of or runs over.
++HomeID -> Homes
++SavedPlaceID -> SavedPlaces
++PersonOrganizationID -> PersonOrganizations | The job whose network it is.
++OrganizationID -> Organizations | Who runs it: a school, library, hotel or employer.
++OwnerPersonID -> People | Whose it is, e.g. Mom's Wi-Fi.
++Security TEXT! =Not sure [WPA3, WPA2 and WPA3, WPA2, Older (WPA or WEP), Open, Open with a sign-in page, Encrypted tunnel, Not sure]
++IsHidden BOOLEAN! =false
++AutoJoins BOOLEAN | Turn off for public networks.
++VLANNumber INTEGER
++GatewayAddress TEXT | The router's local address, e.g. 192.168.1.1.
++DHCPRange TEXT | Addresses handed out by itself, e.g. .100 to .199.
++DNSServers TEXT | e.g. 9.9.9.9.
++IsIsolated BOOLEAN | Devices here can't reach your other networks.
++JoinedDate DATE
++LastUsedDate DATE
++ForgetByDate DATE
++TripID -> Trips | Where you joined it while away.
++RulesText TEXT | Work or school rules for using it.
++check ParentNetworkID IS NULL OR ParentNetworkID <> ID
++check VLANNumber IS NULL OR VLANNumber BETWEEN 1 AND 4094
+
+table NetworkEquipment | What a modem, router, switch or extender adds: care dates, safety switches and what it can handle. Whether you own or rent it is on its Belonging.
+@home L03
+@blur AdminAddress
+@also L01 L04
+@part HardwareItems
+@title HardwareItemID, EquipmentRole
+@date NextCareDate | Due | 0 | Router care
+@date LastRestartDate | Happened
+HardwareItemID -> HardwareItems! unique
+NetworkID -> Networks
+EquipmentRole TEXT! [Modem, Router, Modem and router in one, Fiber box, Mesh point, Extender, Access point, Switch, Firewall, Patch panel, Hotspot, Smart home hub, Network storage, Other]
+FirmwareVersion TEXT | As its settings page shows it.
+FirmwareCheckedDate DATE
+UpdatesItself TEXT! =Not checked [Yes, No, Not checked]
+LastRestartDate DATE
+CareEveryDays INTEGER =90
+NextCareDate DATE
+AdminAddress TEXT | Where you open its settings, e.g. 192.168.1.1. Never the password.
+AdminAppID -> SoftwareProducts
+OnlineAccountID -> OnlineAccounts
+AdminSignInChanged TEXT! =Not checked [Yes, Still the factory one, Not checked]
+GuestNetwork TEXT! =Not checked [On, Off, Not offered, Not checked]
+RemoteAdmin TEXT! =Not checked [Off, On, Not checked]
+PushButtonJoin TEXT! =Not checked [Off, On, Not offered, Not checked] | WPS, best off.
+AutomaticPortOpening TEXT! =Not checked [Off, On, Not offered, Not checked] | UPnP, best off unless a game needs it.
+WiFiGeneration TEXT [Wi-Fi 4, Wi-Fi 5, Wi-Fi 6, Wi-Fi 6E, Wi-Fi 7, Wi-Fi 8, None]
+MaxMbps DECIMAL(10,1) | The most it can pass.
+IsApprovedByProvider BOOLEAN | On the provider's list, for your own modem.
+PlacementNotes TEXT
+
+table NetworkDevices | One device on one network: its address, how it connects, and whether you know what it is.
+@home L03
+@also L01 L04
+@title DeviceLabel, HardwareItemID, HostName, IPAddress
+@subtitle FirstSeenAt
+@date FirstSeenAt | Happened
+@blur MACAddress IPAddress
+NetworkID -> Networks!
+HardwareItemID -> HardwareItems | Leave empty for a device you can't place yet.
+SelfHostedAppID -> SelfHostedApps | A virtual machine or container with its own address.
+DeviceLabel TEXT | As the router shows it.
+HostName TEXT
+IPAddress TEXT | Its address on your network, e.g. 192.168.1.20.
+MACAddress TEXT | The hardware address, e.g. A4:5E:60:12:34:56.
+MakerGuess TEXT | From the first half of its hardware address.
+ConnectsBy TEXT [Wired, Wi-Fi 2.4 GHz, Wi-Fi 5 GHz, Wi-Fi 6 GHz, Bluetooth, Zigbee, Z-Wave, Thread, VPN, Not sure]
+IsAddressReserved BOOLEAN! =false | Always gets the same address.
+Trust TEXT! =Known [Known, Guest, Checking, Unknown, Blocked]
+WhoseID -> People | A guest's or family member's.
+FirstSeenAt DATETIME
+LastSeenAt DATETIME
+AllowedUntilDate DATE | A visitor's device.
+InternetAccess TEXT [Full, Scheduled, None]
+WhatIFound TEXT | How you worked out what it is.
+AddedFrom TEXT! =You [You, Router list, Import]
+check HardwareItemID IS NOT NULL OR SelfHostedAppID IS NOT NULL OR DeviceLabel IS NOT NULL OR HostName IS NOT NULL OR MACAddress IS NOT NULL OR IPAddress IS NOT NULL
+unique? NetworkID, MACAddress
+index NetworkID, IPAddress
+
+table PortForwards | A door you opened on your router: what it's for, where it leads, and when to close it.
+@home L03
+@blur AllowedFrom OutsidePort
+@also L04
+@title Name
+@date ReviewDate | Due | 0 | Still need this open port?
+NetworkID -> Networks!
+Name TEXT!
+OutsidePort TEXT! | One number or a range, e.g. 27015-27020.
+InsidePort TEXT | The port on your device.
+Protocol TEXT! =TCP [TCP, UDP, Both]
+NetworkDeviceID -> NetworkDevices
+SelfHostedAppID -> SelfHostedApps
+AllowedFrom TEXT! =Anywhere [Anywhere, Certain addresses, One country]
+Reason TEXT
+IsOpen BOOLEAN! =true
+OpenedDate DATE
+ReviewDate DATE
+
+table WallJacks | A network, cable or phone jack in the wall: its label, room and whether it works.
+@home L03
+@also G01
+@title Label, RoomID
+@subtitle HomeID, JackType
+HomeID -> Homes!
+RoomID -> Rooms
+Label TEXT! | What's written on the plate or what you call it.
+JackType TEXT! =Ethernet [Ethernet, Coax, Phone, Fiber, Other]
+WhereText TEXT | e.g. behind the desk, left plate.
+WorkState TEXT! =Not tested [Yes, No, Not tested]
+Notes TEXT
+table NetworkLinks | One cable or wireless hop between two ends: a port or a jack on each side. The network map is drawn from these.
+@home L03
+@also G01
+@title LabelText, LinkType
+@subtitle Status
+NetworkID -> Networks
+FromPortID -> DevicePorts
+FromJackID -> WallJacks
+ToPortID -> DevicePorts
+ToJackID -> WallJacks
+LinkType TEXT! =Patch cable [Patch cable, In the wall, Fiber, Coax, Powerline, Wireless hop, Other]
+CablesAndSpareID -> CablesAndSpares
+CableGrade TEXT [Cat 5, Cat 5e, Cat 6, Cat 6A, Cat 7, Cat 8, RG6, Fiber, Other]
+LengthFeet DECIMAL(6,1)
+MeasuredMbps DECIMAL(10,1) | The speed the two ends agreed on.
+LabelText TEXT
+TestedDate DATE
+Status TEXT! =Works [Works, Slow, Broken, Unplugged, Planned]
+Notes TEXT
+atmostone FromPortID, FromJackID
+atmostone ToPortID, ToJackID
+
+table ConnectionTests | A speed test or signal check, with where, when and how you were connected. Compared with the plan you pay for.
+@home L03
+@also G01 D02 G04
+@title ConnectedBy, RoomID, SavedPlaceID
+@subtitle DownloadMbps
+@date TestedAt | Happened
+TestedAt DATETIME! =now
+NetworkID -> Networks
+ServiceSubscriptionID -> ServiceSubscriptions
+PhoneLineID -> PhoneLines
+CarrierOrganizationID -> Organizations | For a carrier you don't have, e.g. a friend's phone.
+HardwareItemID -> HardwareItems | The device you tested on.
+RoomID -> Rooms
+SavedPlaceID -> SavedPlaces
+EstablishmentID -> Establishments
+SpotText TEXT | Where in the room, e.g. by the window.
+MapX DECIMAL(5,2) | Percent across the room plan.
+MapY DECIMAL(5,2) | Percent down the room plan.
+ConnectedBy TEXT! [Wired, Wi-Fi 2.4 GHz, Wi-Fi 5 GHz, Wi-Fi 6 GHz, Wi-Fi, 5G, 4G LTE, Older mobile, Satellite, Other]
+DownloadMbps DECIMAL(10,1)
+UploadMbps DECIMAL(10,1)
+PingMs DECIMAL(8,1) | Thousandths of a second; under 50 feels quick.
+JitterMs DECIMAL(8,1) | Thousandths of a second; under 30 is steady for calls.
+PacketLossPercent DECIMAL(5,2)
+SignalDBM INTEGER | Closer to zero is stronger, e.g. -55.
+Bars INTEGER | Signal bars, 0 to 5.
+Indoors BOOLEAN
+CallQuality TEXT [Clear, Breaks up, Drops, No calls]
+TestTool TEXT | The site or app you used.
+HouseWas TEXT [Quiet, Normal, Busy] | How many others were online.
+IsAfterChange BOOLEAN! =false | Ran right after you moved, restarted or replaced something.
+Notes TEXT
+check DownloadMbps IS NOT NULL OR SignalDBM IS NOT NULL OR Bars IS NOT NULL OR CallQuality IS NOT NULL
+check Bars IS NULL OR Bars BETWEEN 0 AND 5
+index NetworkID, TestedAt
+
+table PhoneLines | Each phone line: who uses it, on which phone, what it costs, and the locks that keep it yours.
+@home L03
+@blur LineName
+@also L04 D02 G02 K07
+@title LineName, PersonID
+@subtitle Status, LocksCheckedDate
+@date DevicePaymentEndDate | Ends | 30 | Phone paid off
+@date LocksCheckedDate | Happened
+LineName TEXT! | e.g. Mine, Mom's, Tablet.
+PersonID -> People | Empty = you.
+PersonPhoneID -> PersonPhones | The number.
+ServiceSubscriptionID -> ServiceSubscriptions | The plan it's on.
+CarrierOrganizationID -> Organizations
+HardwareItemID -> HardwareItems
+LineType TEXT! =Mobile [Mobile, Tablet or watch, Hotspot, Home phone, Internet phone number, Data only, Prepaid, Other]
+SIMType TEXT [Physical, eSIM, None]
+Status TEXT! =Active [Active, Suspended, Moving to another carrier, Canceled]
+LineCost DECIMAL(8,2) | This line's part of the monthly bill.
+DevicePayment DECIMAL(8,2) | Monthly payment for the phone.
+DevicePaymentEndDate DATE
+PhoneUnlocked TEXT! =Not checked [Yes, No, Not checked] | Free to use on another carrier.
+DataAllowanceGB DECIMAL(8,1) | Empty = unlimited.
+SlowsAfterGB DECIMAL(8,1)
+HotspotGB DECIMAL(8,1)
+RoamingNotes TEXT
+TransferLock TEXT! =Not checked [On, Off, Not offered, Not checked] | Stops someone moving your number to a new carrier.
+SIMChangeLock TEXT! =Not checked [On, Off, Not offered, Not checked] | Stops a swap to a new SIM.
+CarrierCodeSet TEXT! =Not checked [Yes, No, Not checked] | That an account code is set. Never the code.
+LocksCheckedDate DATE
+FraudPhone TEXT | The carrier's fraud number, to call from another phone.
+IfItGoesDead TEXT | What you'll do in the first ten minutes.
+@money LineCost | Planned
+table DataUse | Data used on a line or internet plan in one bill period.
+@home L03
+@part ServiceSubscriptions
+@title PeriodStartDate, UsedGB
+@date PeriodStartDate | Happened
+ServiceSubscriptionID -> ServiceSubscriptions
+PhoneLineID -> PhoneLines
+PeriodStartDate DATE!
+PeriodEndDate DATE
+UsedGB DECIMAL(10,2)!
+HotspotGB DECIMAL(8,2)
+OverageCost DECIMAL(8,2)
+@money OverageCost | Spent | PeriodStartDate
+check ServiceSubscriptionID IS NOT NULL OR PhoneLineID IS NOT NULL
+
+table ServicePlanOptions | An internet or phone plan you could switch to, with the real price after the promo, at one address.
+@home L03
+@also G01 G04 D02
+@title OrganizationID, PlanName
+@subtitle HomeID, OfferEndDate
+@date OfferEndDate | Ends | 7 | Plan offer ends
+@money MonthlyPrice | Price | CheckedDate
+ServiceKind TEXT! [Home internet, Mobile, Mobile home internet, TV, Home phone, Bundle, Other]
+OrganizationID -> Organizations!
+PlanName TEXT!
+HomeID -> Homes | The address it was checked for, now or new.
+ConnectionType TEXT [Fiber, Cable, DSL, Fixed wireless, 5G home, 4G home, Satellite, Mobile]
+RunsOnNetworkOfID -> Organizations | For a low-cost carrier: whose towers it uses.
+LowerPriority TEXT [Yes, No, Not stated] | Slowed first when towers are busy.
+MonthlyPrice DECIMAL(8,2)
+PromoMonths INTEGER
+PriceAfterPromo DECIMAL(8,2)
+EquipmentFee DECIMAL(8,2)
+OtherMonthlyFees DECIMAL(8,2)
+SetupFee DECIMAL(8,2)
+ContractMonths INTEGER
+EarlyEndFee DECIMAL(8,2)
+DownloadMbps DECIMAL(10,1)
+UploadMbps DECIMAL(10,1)
+DataGB DECIMAL(10,1) | Empty = no cap.
+LineCount INTEGER
+CoverageNotes TEXT | What the official map and your own tests say at your places.
+IsLowIncomePlan BOOLEAN! =false
+QualifiesBy TEXT | e.g. SNAP, Medicaid, free school lunch.
+OfferEndDate DATE
+PlanURL TEXT
+CheckedDate DATE! =today
+Verdict TEXT! =Looking [Looking, Best so far, Picked, Ruled out, Not at my address]
+ReplacesSubscriptionID -> ServiceSubscriptions
+Notes TEXT
+
+table RemoteAccess | A way into a network or machine from outside: what it's for, where it ends, who has it, and when its key ends. Never the key.
+@home L03
+@blur KeyName EndsAtText
+@also L04 A01
+@title Name
+@subtitle KeyEndDate, AccessType
+@date KeyEndDate | Expires | 14 | Access key ends
+@date NextReviewDate | Due | 0 | Still need this way in?
+Name TEXT!
+AccessType TEXT! [VPN, Remote desktop, Secure shell (SSH), Remote help app, Web portal, File access, Other]
+Purpose TEXT
+NetworkID -> Networks | The VPN or network it opens.
+ToHardwareItemID -> HardwareItems | The machine it reaches.
+EndsAtText TEXT | Where the tunnel comes out, e.g. home, work, Amsterdam.
+SoftwareProductID -> SoftwareProducts
+ServiceSubscriptionID -> ServiceSubscriptions
+OnlineAccountID -> OnlineAccounts
+PersonOrganizationID -> PersonOrganizations
+KeyName TEXT | What the key or certificate is called, so you know which to replace.
+KeyKeptWhere TEXT | e.g. laptop's key store. Never the key.
+KeyEndDate DATE
+HasTwoStep BOOLEAN
+SendsEverything TEXT [All traffic, Only that network, Not sure]
+IsOn BOOLEAN! =true
+LastUsedDate DATE
+NextReviewDate DATE
+Notes TEXT
+
+table OpenDoorChecks | A check of your own connection from outside: each open door found, or none. Only for your own address, only when you ask.
+@home L03
+@also L04
+@title PortNumber, Verdict
+@date CheckedAt | Happened
+NetworkID -> Networks!
+CheckedAt DATETIME! =now
+PortNumber INTEGER | Empty = nothing was open.
+ServiceGuess TEXT
+PortForwardID -> PortForwards | The rule that explains it.
+Verdict TEXT! =New [New, Expected, Close it, Closed, Nothing open]
+Notes TEXT
+
+table ChildAccessRules | One limit for a child on a device, account or your router: filter, hours, bedtime, approvals. Where it's set and whether it's on.
+@home L03
+@blur Details
+@also G02 L02 F07
+@title RuleType, PersonID
+@date ReviewDate | Due | 0 | Still the right rule?
+PersonID -> People!
+RuleType TEXT! [Content filter, Safe search, Daily time limit, Device bedtime, Homework hours, App approval, Purchase approval, Contact limits, Location sharing, Other]
+SetOn TEXT! [Router, Phone or tablet, Computer, Game console, TV, Account or app]
+NetworkID -> Networks
+HardwareItemID -> HardwareItems
+SoftwareProductID -> SoftwareProducts
+OnlineAccountID -> OnlineAccounts
+FromTime TEXT | 24-hour, e.g. 21:00.
+UntilTime TEXT
+DaysText TEXT | e.g. Sun-Thu.
+MinutesPerDay INTEGER
+Details TEXT
+IsOn BOOLEAN! =false
+SetDate DATE
+ReviewDate DATE
+
+table TripConnections | How you'll be online on a trip: roaming, a travel SIM, a pocket hotspot. Cost, dates and which phone.
+@home L03
+@also I01
+@title ConnectionType, PlanName
+@subtitle Status, InstallByDate
+@date InstallByDate | Due | 2 | Set this up before you leave
+@date ValidUntilDate | Expires | 1 | Travel data ends
+@money Price | Planned | ValidFromDate
+TripID -> Trips!
+ConnectionType TEXT! [Home plan roaming, Travel eSIM, Travel SIM card, Pocket hotspot, Hotel or public Wi-Fi, Offline]
+OrganizationID -> Organizations
+PlanName TEXT
+CountryKey TEXT | A places key.
+PhoneLineID -> PhoneLines
+HardwareItemID -> HardwareItems
+DataGB DECIMAL(8,1)
+Price DECIMAL(8,2)
+IncludesCalls BOOLEAN
+PhoneIsUnlocked TEXT [Yes, No, Not checked]
+InstallByDate DATE
+ValidFromDate DATE
+ValidUntilDate DATE
+Status TEXT! =Considering [Considering, Bought, Installed, Working, Finished, Refunded]
+Notes TEXT | Offline maps saved, home line's data switched off, codes sent by text still arrive.
+
+# ------------------------------------------------------------ L04 accounts and how they connect
+use OnlineAccounts | Every login you have: which email it uses, how you sign in, whether you could get back in, and how much depends on it. Never passwords.
+@home L04
+@also L02 D01 E04 H03 A03 K07
+@title Name
+@subtitle Username
+@date NextReviewDate | Due | 0 | Check this account
+@date CloseByDate | Due | 7 | Close this account
+@blur Username LoginEmail Name RecoveryURL Notes LegacyWish
+-RecoveryEmail, MFAMethod
+~OrganizationID -> Organizations
+~Status TEXT! =Active [Active, Not using, Closing, Closed, Locked out, Hacked]
+~LoginEmail TEXT | When it isn't one of your saved emails.
+~PasswordManagerEntry TEXT | The name of the entry in your password manager. Never the password.
+~MFAEnabled BOOLEAN! =false | A second step is on. Ticks itself when a second step is listed under How you sign in.
++Name TEXT! | e.g. Main Google account.
++AccountKind TEXT! =Other [Email, Phone or device maker, Password manager, Bank or money, Government, Health, Work, School, Shopping, Streaming, Social, Messaging, Cloud storage, Games, Travel, Utility, Website or hosting, Home and smart devices, News, Other]
++OwnerPersonID -> People | Whose it is. Empty = you.
++WebsiteURL TEXT
++DomainName TEXT | e.g. example.com, matched against breach lists on this device.
++PersonEmailID -> PersonEmails | The email it uses.
++EmailAliasID -> EmailAliases
++PersonOrganizationID -> PersonOrganizations | A work or school login that ends with the job.
++SoftwareProductID -> SoftwareProducts
++Importance TEXT! =Everyday [Unlocks others, Money, Identity, Work, Everyday, Throwaway]
++IsRecoverySet TEXT! =Not checked [Yes, Out of date, No, Not checked]
++RecoveryCheckedDate DATE
++RecoveryURL TEXT | The official page for getting back in.
++PasswordReuse TEXT! =Not sure [Only used here, Used elsewhere too, No password, Not sure]
++OffersTwoStep TEXT [Yes, Text codes only, No]
++OffersPasskey BOOLEAN
++SignInHelpURL TEXT
++OfferCheckedDate DATE
++OpenedDate DATE
++LastUsedDate DATE
++CloseByDate DATE
++CloseURL TEXT | The site's own deletion page.
++CloseDifficulty TEXT [Easy, Medium, Hard, Not possible]
++BeforeClosing TEXT | What to save or move first.
++ClosedDate DATE
++NextReviewDate DATE
++index Status, Importance
+
+table AccountSignInMethods | Each way into an account and each way back in. Seymour follows these links to show which accounts unlock the others.
+@home L04
+@blur MethodType Notes
+@part OnlineAccounts
+@title MethodType, Purpose
+OnlineAccountID -> OnlineAccounts!
+Purpose TEXT! =Sign in [Sign in, Second step, Recovery]
+MethodType TEXT! [Password, Passkey, Authenticator app, Security key, Text or call code, Email code or link, Sign in with another account, App prompt on a device, Backup codes, Recovery person, ID check, Other]
+ThroughAccountID -> OnlineAccounts | The email or account that lets you in, e.g. Sign in with Google.
+PersonEmailID -> PersonEmails | Where an email code goes.
+PhoneLineID -> PhoneLines | Where a text code goes.
+HardwareItemID -> HardwareItems | The device holding the passkey, prompt or authenticator.
+SoftwareProductID -> SoftwareProducts | The authenticator or password manager.
+RecoveryItemID -> RecoveryItems | The security key, or where the backup codes are.
+RecoveryPersonID -> People
+IsOn BOOLEAN! =true
+AddedDate DATE
+TestedDate DATE | When it last really worked.
+Notes TEXT
+check ThroughAccountID IS NULL OR ThroughAccountID <> OnlineAccountID
+index ThroughAccountID, Purpose
+
+table AccountDevices | Which devices are signed in to an account, so a lost phone or an old laptop has a sign-out list.
+@home L04
+@also L01
+@part OnlineAccounts
+@title OnlineAccountID, HardwareItemID
+OnlineAccountID -> OnlineAccounts!
+HardwareItemID -> HardwareItems!
+Role TEXT! =Signed in [Main account, Signed in, Gets sign-in codes, Purchases]
+IsSignedIn BOOLEAN! =true
+SeenDate DATE
+SignedOutDate DATE
+unique OnlineAccountID, HardwareItemID, Role
+
+table RecoveryItems | Security keys, printed backup codes and recovery sheets: where each is and who knows. Never what's on them.
+@home L04
+@blur WhereText Name
+@also H03 G03
+@title Name
+@subtitle Status, NextCheckDate
+@date NextCheckDate | Due | 0 | Is it still there?
+Name TEXT! | e.g. Blue security key, Google backup codes.
+ItemType TEXT! [Security key, Backup codes on paper, Backup codes in a manager, Recovery sheet, Password manager emergency kit, Authenticator copy, Drive or backup key, Safe key, Trusted phone, Other]
+StorageLocationID -> StorageLocations
+WhereText TEXT | e.g. fire safe, top shelf. Leave out anything a thief could use.
+HeldByPersonID -> People | Who has it, if not you.
+TellPersonID -> People | Who should know if something happens to you.
+OnlineAccountID -> OnlineAccounts | When it belongs to one account.
+BackupJobID -> BackupJobs | When it opens a backup.
+HardwareItemID -> HardwareItems
+HasSpare BOOLEAN! =false
+CodesLeft INTEGER | How many unused, not what they are.
+MadeDate DATE
+CheckedDate DATE
+NextCheckDate DATE
+Status TEXT! =In place [In place, Moved, Used up, Lost, Replaced]
+check CodesLeft IS NULL OR CodesLeft >= 0
+
+table AccessGrants | Who or what else can get in: family plans, shared logins, connected apps, shared locations, ex-partners and old roommates.
+@home L04
+@blur HolderText SeesText Notes
+@also L02 G02 H03
+@title PersonID, SoftwareProductID, HolderText, AccessType
+@subtitle GivenDate, OrganizationID
+@date ReviewDate | Due | 0 | Should they still have access?
+@date GivenDate | Happened
+PersonID -> People
+SoftwareProductID -> SoftwareProducts | A connected app.
+OrganizationID -> Organizations
+HolderText TEXT | A name you don't recognize, as shown.
+AccessType TEXT! [Family plan member, Knows the sign-in, Connected app, Shared folder or album, Shared location, Administrator, Can approve purchases, Recovery contact, Smart home access, Network access, Delegate, Other]
+OnlineAccountID -> OnlineAccounts
+ServiceSubscriptionID -> ServiceSubscriptions
+HardwareItemID -> HardwareItems | A lock, camera or computer.
+NetworkID -> Networks
+SeesText TEXT | e.g. my calendar, all photos, where I am.
+GivenDate DATE
+ReviewDate DATE
+Decision TEXT! =Not reviewed [Keep, Remove, Removed, Not reviewed]
+RemovedDate DATE
+SignInChangedAfter BOOLEAN | You changed the shared password after they left.
+PaysShareAmount DECIMAL(8,2) | Their part of the cost each month.
+Notes TEXT
+check PersonID IS NOT NULL OR SoftwareProductID IS NOT NULL OR OrganizationID IS NOT NULL OR HolderText IS NOT NULL
+
+table EmailAliases | A separate address you gave to one company, so you can see who leaked it and switch it off.
+@home L04
+@also K07
+@title AliasAddress
+@subtitle GivenToText
+@date SpamSinceDate | Happened
+@blur AliasAddress
+AliasAddress TEXT! unique
+ForwardsToID -> PersonEmails
+MadeWithID -> SoftwareProducts | The alias service, or your mail app for plus addresses.
+GivenToOrganizationID -> Organizations
+GivenToText TEXT
+CreatedDate DATE
+Status TEXT! =On [On, Off, Deleted]
+LeakStatus TEXT! =Clean [Clean, Gets spam, Sold or leaked]
+SpamSinceDate DATE
+SpamCount INTEGER! =0 | Tap once for each.
+EvidenceText TEXT | Who wrote to it that shouldn't know it.
+Notes TEXT
+
+# ------------------------------------------------------------ L04 breaches, incidents, locks
+table DataBreaches | A known breach at a company, from public lists or a letter you got. The public list is checked on this device.
+@home L04
+@also D03
+@reference
+@title Name
+@date BreachDate | Happened
+BreachKey TEXT unique? | The public list's name for it.
+Name TEXT!
+OrganizationID -> Organizations
+DomainName TEXT
+BreachDate DATE
+ListedDate DATE
+PeopleAffected INTEGER
+TakenText TEXT | What got out, e.g. email addresses, passwords, birthdates.
+TookPasswords BOOLEAN! =false
+TookIDNumbers BOOLEAN! =false
+TookPaymentDetails BOOLEAN! =false
+IsConfirmed BOOLEAN! =true
+Summary TEXT
+SourceName TEXT
+SourceURL TEXT
+table BreachMatches | A breach that touches one of your accounts, emails or a family member, and what you changed.
+@home L04
+@also D03 G02
+@title DataBreachID, OnlineAccountID
+@subtitle PersonID, Status, NoticeDate
+@date ActByDate | Deadline | 3 | Act on this breach
+@date SignUpByDate | Deadline | 14 | Last day for free monitoring
+@date MonitoringEndDate | Ends | 14 | Free monitoring ends
+@date NoticeDate | Happened
+DataBreachID -> DataBreaches!
+OnlineAccountID -> OnlineAccounts
+PersonEmailID -> PersonEmails
+PersonID -> People | Who it affects, if not you.
+MatchedOn TEXT! [Website, Company, Email, A letter you got, You said so]
+Status TEXT! =New [New, Working on it, Done, Not affected]
+NoticeDate DATE
+ActByDate DATE
+PasswordChangedDate DATE
+TwoStepAddedDate DATE
+ReusedOnText TEXT | Other places that shared the password, to change too.
+MonitoringOffer TEXT | Who offers it and for how long.
+SignUpByDate DATE
+MonitoringEndDate DATE
+IdentityLocksDone BOOLEAN! =false
+AttachmentID -> Attachments | The letter.
+TaskID -> Tasks
+unique? DataBreachID, OnlineAccountID
+
+table SecurityIncidents | Something went wrong: a clicked link, a shared code, a hacked account, a lost phone. What happened, what they got, who was told, and how it ended.
+@home L04
+@blur WhatHappened WhatTheyGot PoliceReportNumber ReportNumberLastFour LastSeenText Lesson
+@also D01 D03 L01 H02 D06
+@title IncidentType, Name
+@subtitle PersonID, Status, NoticedAt
+@date NoticedAt | Happened
+@date FollowUpDate | FollowUp | 0 | Check on this
+IncidentType TEXT! [Clicked a link, Opened a file, Shared a code, Shared a password, Gave remote access, Sent money, Account hacked, Lost device, Stolen device, Phone number taken over, Virus or pop-up, Identity used, Unknown charge, Other]
+Name TEXT
+PersonID -> People | Who it happened to, if not you.
+HappenedAt DATETIME
+NoticedAt DATETIME! =now
+HardwareItemID -> HardwareItems
+OnlineAccountID -> OnlineAccounts
+PhoneLineID -> PhoneLines
+ScamCheckID -> ScamChecks | The message or call that started it.
+WhatHappened TEXT
+WhatTheyGot TEXT | e.g. name and email; a sign-in code. Never the code itself.
+MoneyDisputeID -> MoneyDisputes | Money lost, the bank and its deadlines are kept there.
+LastSeenText TEXT | Lost devices: where and when.
+LastSeenPlaceKey TEXT
+LockedAt DATETIME
+ErasedAt DATETIME
+CarrierToldAt DATETIME
+ReportedAt DATETIME | The official identity theft or fraud report.
+ReportNumberLastFour TEXT | Last four only. Never the full number.
+PoliceReportNumber TEXT | Your carrier, bank and insurer will ask for it.
+InsuranceClaimID -> InsuranceClaims
+Status TEXT! =Acting now [Acting now, Waiting on others, Resolved, Not resolved]
+FollowUpDate DATE
+ResolvedDate DATE
+Lesson TEXT | What would have stopped it.
+
+table IdentityLocks | Each lock on your identity: credit bureaus, bank screening files, tax identity, job checks, government logins, home title alerts, phone transfer. Set, lifted for now, or still to do. Never a sign-in or code.
+@home L04
+@blur Notes
+@also D03 D09 E04 G01
+@title LockName, PersonID
+@subtitle Status, LiftedUntilDate
+@date LiftedUntilDate | Deadline | 1 | Put this lock back
+@date NextCheckDate | Due | 0 | Is this lock still on?
+LockName TEXT!
+LockKind TEXT! =Other [Credit bureau, Phone transfer, Tax return, Social Security earnings, Employment check, Government login, Mail preview, Property records alert, Medical records, Other]
+PersonID -> People | A child's identity can be locked too. Empty = you.
+OrganizationID -> Organizations
+PhoneLineID -> PhoneLines
+Status TEXT! =To do [To do, Asked, On, Lifted, Fraud alert only, Not offered, Not for me] | On = frozen or locked. Lifted = thawed for a while.
+SetDate DATE
+LiftedUntilDate DATE
+LiftedForText TEXT | e.g. apartment application.
+RenewsYearly BOOLEAN! =false | A new code comes each year. Never write it here.
+NextCheckDate DATE
+CodeKeptItemID -> RecoveryItems | Where the unlock code is kept.
+LockURL TEXT
+Phone TEXT
+Notes TEXT
+Bureau TEXT [Equifax, Experian, TransUnion, ChexSystems, NCTUE, Innovis] | For a credit or bank screening freeze.
+LoanQuoteID -> LoanQuotes | The application it was lifted for.
+FraudAlertEndDate DATE
+@date FraudAlertEndDate | Expires | 14 | Fraud alert ends
+@also G02
+@blur LiftedForText
+
+table FamilySafetyPlans | What your family agreed: that a code word exists, who to call back, and rules about money and links. Never the word.
+@home L04
+@blur CallBackRule Notes
+@also G02
+@title Name
+@subtitle HomeID, NextPracticeDate
+@date NextPracticeDate | Due | 0 | Practice the family safety plan
+Name TEXT! ="Our family"
+HomeID -> Homes
+CodeWordSetDate DATE | That you all agreed on one, said out loud, never typed.
+CodeWordChangedDate DATE
+CallBackRule TEXT | e.g. hang up and call the number we already have.
+MoneyRule TEXT | e.g. nobody sends money the same day.
+LinkRule TEXT
+SharingRule TEXT | What we post about kids, trips and birthdays.
+HelperPersonID -> People | Who grandparents can call before they act.
+AgreedDate DATE
+NextPracticeDate DATE
+Notes TEXT
+
+extend ScamChecks
++LinkURL TEXT | The address, saved as plain text so it can't be tapped.
++DomainName TEXT
++DomainRegisteredDate DATE
++LooksLikeText TEXT | The real name it imitates.
++OfficialListResult TEXT [On the official list, Not on it, No list for this]
++FromPhoneText TEXT
+
+use OptOuts | Ways to stop data brokers, junk mail, credit offers and sales calls: what's done, what to check again.
+@home L04
+@blur ListingURL Notes
+@also E05 K07
+@title Name
+@subtitle PersonID, Status, SubmittedDate
+@date RenewDate | Renews | 14 | Opt out again
+@date RecheckDate | Due | 0 | Did they really remove you?
+@date SubmittedDate | Happened
+~OptOutType TEXT! =Data broker [Data broker, People search site, Junk mail, Credit offers, Phone calls, Catalogs, Email, One request for many, Advertising, Other]
+~Status TEXT! =To do [To do, Sent, Done, They refused, Came back, Renew, Not listed]
++OrganizationID -> Organizations
++PersonID -> People | Who it's for, if not you.
++Priority INTEGER | 1 first: the sites others copy from.
++StateKey TEXT | When only one state's residents can use it.
++SubmittedDate DATE
++RecheckDate DATE
++AsksFor TEXT | What they want to see, and what you can black out.
++EmailAliasID -> EmailAliases | The address you used, so they don't learn your real one.
++ListingURL TEXT | The page about you.
++SentDocumentID -> SentDocuments
++ShippedKey TEXT unique?
+
+# ------------------------------------------------------------ L04 flaws and trips
+use SecurityAdvisories | Flaws reported by official sources, with the ones known to be under attack marked.
+@home L04
+@also L01 L02
+@reference
+@title CVEID, Name
+@date PublishedDate | Happened
+~CVEID TEXT unique? | The public ID, e.g. CVE-2027-1234.
++IsUnderAttack BOOLEAN! =false
++AddedToAttackListDate DATE
++VendorName TEXT
++ProductName TEXT
++WhatToDo TEXT
++UsedByRansomware BOOLEAN! =false
+use AdvisoryAffectedVersions
+@home L04
+@part SecurityAdvisories
+@title SoftwareVersionID
+table AdvisoryMatches | A flaw that may be on one of your devices or apps, and whether you've updated.
+@home L04
+@also L01 L02
+@title SecurityAdvisoryID, HardwareItemID
+@subtitle Status, FixedDate
+@date UpdateByDate | Deadline | 1 | Update now
+@date FixedDate | Happened
+SecurityAdvisoryID -> SecurityAdvisories!
+HardwareItemID -> HardwareItems!
+SoftwareProductID -> SoftwareProducts | Empty = the device's own flaw.
+MatchedOn TEXT! [Exact version, Older version, Product name, Model]
+Confidence TEXT! =Possible [Possible, Likely, Certain]
+Status TEXT! =New [New, Updating, Fixed, Not affected, No fix yet, Stopped using it]
+UpdateByDate DATE
+FixedInVersionID -> SoftwareVersions
+FixedDate DATE
+TaskID -> Tasks
+unique SecurityAdvisoryID, HardwareItemID, SoftwareProductID
+table TripDevices | Which devices come on a trip, what comes off them first, and what to check when you're back.
+@home L04
+@also I01 L01
+@part Trips
+@title HardwareItemID, Decision
+TripID -> Trips!
+HardwareItemID -> HardwareItems!
+Decision TEXT! =Deciding [Deciding, Take it, Leave it home, Take a spare instead]
+SpareItemID -> HardwareItems
+RemoveText TEXT | Apps, accounts and files to take off first.
+BackedUpDate DATE
+UpdatedDate DATE
+IsEncryptionOn BOOLEAN
+IsFingerprintOff BOOLEAN | Off at the border means a code is needed.
+TurnOffAtBorder BOOLEAN! =true
+CheckedAfterDate DATE | Looked over, codes changed and accounts put back after the trip.
+Notes TEXT
+unique TripID, HardwareItemID
+
+# ------------------------------------------------------------ outside sources
+source endoflife | endoflife.date support dates | https://endoflife.date/api | none | MIT | free | The product's name
+source cisa-kev | CISA list of flaws under attack | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | none | CC0 | free | Nothing about you; the whole list is downloaded and matched here
+source cisa-gov-domains | Official .gov domain list (CISA) | https://github.com/cisagov/dotgov-data | none | CC0 | free | Nothing; the whole list is downloaded
+source hibp-breaches | Have I Been Pwned breach list | https://haveibeenpwned.com/api/v3/breaches | none | CC BY 4.0 | free | Nothing about you; the whole list is downloaded and matched here
+source hibp-passwords | Pwned Passwords range check | https://api.pwnedpasswords.com | none | Free to use | free | The first five characters of a scrambled copy (a hash), never the password
+source twofactor-directory | 2FA Directory | https://2fa.directory | none | MIT (verify) | free | Nothing; the whole list is downloaded
+source justdeleteme | JustDeleteMe deletion pages | https://github.com/jdm-contrib/jdm | none | MIT | free | Nothing; the whole list is downloaded
+source rdap | Domain registration lookup (RDAP) | https://rdap.org | none | Public registry facts, not stored in bulk (verify) | free | The domain name you check
+source dns-lookup | Public DNS over HTTPS | https://cloudflare-dns.com/dns-query | none | Public facts | free | The domain name you look up
+source cert-log | Public certificate logs (crt.sh) | https://crt.sh | none | Public facts (verify) | free | Your own domain name
+source github-public | GitHub public projects | https://api.github.com | none | Each project's own license | free, 60 requests an hour | The project you follow
+source status-pages | Services' own public status pages | | none | Read live, not kept | free | Which service you check
+source tldr-pages | tldr command examples | https://github.com/tldr-pages/tldr | none | CC BY 4.0 | free | Nothing; ships with Seymour
+source ftc-alerts | FTC consumer alerts | https://consumer.ftc.gov/consumer-alerts | none | Public domain | free | Nothing
+source hardware-makers | IEEE list of device makers | https://standards-oui.ieee.org | none | Public registry | free | Nothing; matched on this device

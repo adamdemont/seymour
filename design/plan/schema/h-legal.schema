@@ -1,0 +1,1667 @@
+# Legal: H01 Contracts, H02 Legal matters, H03 Estate plan.
+# Seymour shows the law, its source and the date it was checked. It never says what to do about it.
+# Numbers the courts, agencies and companies use are kept as the last four only; police report and public docket numbers are kept whole and blurred.
+
+# ------------------------------------------------------------ outside sources
+source ftc-cooling-off | FTC Cooling-Off Rule page | https://consumer.ftc.gov | none (link only) | Public domain | free | Nothing until you tap it
+source lsc-legal-aid | Legal Services Corporation: find legal aid | https://www.lsc.gov | none (link only) | Public domain | free | Nothing until you tap it
+source lawhelp | LawHelp.org legal aid and self-help guides | https://www.lawhelp.org | none (link only) | Link only | free | Nothing until you tap it
+source aba-freelegal | ABA Free Legal Answers and lawyer referral directory | https://www.americanbar.org | none (link only) | Link only | free | Nothing until you tap it
+source state-courts | Your state court's self-help, forms and case search pages | https://www.ncsc.org | none (link only) | Link only | free | Nothing until you tap it
+source uscis | USCIS case status, forms and processing times | https://www.uscis.gov | none (link only) | Public domain | free | Nothing; you type the receipt number on their page
+source doj-accredited | Department of Justice list of recognized immigration helpers | https://www.justice.gov/eoir | none (link only) | Public domain | free | Nothing until you tap it
+source ovc-help | Office for Victims of Crime: state compensation and help | https://ovc.ojp.gov | none (link only) | Public domain | free | Nothing until you tap it
+source labor-agencies | EEOC, Department of Labor, OSHA and NLRB filing pages | https://www.usa.gov/labor-laws | none (link only) | Public domain | free | Nothing until you tap it
+source caringinfo | CaringInfo state advance directive forms | https://www.caringinfo.org | none (link only) | Link only | free | Nothing until you tap it
+source usagov-death | USA.gov: who to notify when someone dies | https://www.usa.gov | none (link only) | Public domain | free | Nothing until you tap it
+source ssa-survivors | Social Security survivor benefits | https://www.ssa.gov | none (link only) | Public domain | free | Nothing until you tap it
+
+# ------------------------------------------------------------ H01 contracts
+use Contracts | Anything you agreed to or are about to: a lease, gym, phone plan, car, contractor, job, side work, waiver or a deal with a friend.
+@home H01
+@blur Summary Notes
+@money SetupFee | Planned | SignedDate
+@money NewPaymentAmount | Planned | PriceChangeDate
+@also D02 G01 A01 K06 L03
+@title Name, OtherPartyOrganizationID, OtherPartyPersonID
+@subtitle ContractType
+@date CancelByDate | CancelBy | 14 | Last day to give notice
+@date ExpirationDate | Ends | 45 | Contract ends
+@date EffectiveDate | Starts | 3 | Contract starts
+@date SignedDate | Happened
+@date CancelRightEndsDate | CancelBy | 3 | Right to cancel ends
+@date DecideByDate | Deadline | 3 | Decide by
+@date PriceChangeDate | Due | 21 | Price changes
+@date EndedDate | Happened
+@money PaymentAmount | Planned | EffectiveDate
+@money Value | Planned | EffectiveDate
+@money DepositAmount | Planned | SignedDate
+@money EarlyEndFee | Planned
+-DocumentURL, CurrencyCode, RenewalNoticeDays
+~ContractType TEXT! =Other [Lease or rental, Home purchase, Phone or internet, Gym or club, Car purchase, Car lease, Loan, Contractor or repair, Service, Subscription, Employment, Freelance or side work, Confidentiality, Event or vendor, School or child care, Waiver or permission slip, Warranty or service plan, Personal agreement, Terms of service, HOA or condo, Timeshare, Purchase or sale, License, Settlement, Other]
+~Status TEXT! =Considering [Considering, Draft, Waiting for signatures, Active, Notice given, Ended, Canceled, Declined] | Only Active and Notice given count in yearly cost.
+~EffectiveDate DATE | When it starts. Leave empty if you don't know.
+~ExpirationDate DATE | When the current term ends. After a renewal, move it to the new end.
+~Value DECIMAL(14,2) | The whole price when it is one amount, such as a roof or a car. Leave empty for monthly costs.
+~GoverningLaw TEXT | Whose law it says applies, e.g. State of Florida.
+~Summary TEXT | What it is for, in a sentence.
+~SignedDate DATE | Several deadlines count from this day.
+~CancelHow TEXT | What it says you must do, e.g. certified letter to the main office.
++OtherPartyPersonID -> People | When the other side is a person, not a company.
++OtherPartyText TEXT | When you only know a name.
++PersonID -> People | Whose contract it is, e.g. your child or a parent. Empty means you.
++TermType TEXT [Fixed term, Month to month, No end date, One-time] 
++RenewalTermMonths INTEGER | How long it renews for, if it renews by itself.
++NoticeCount INTEGER | How much notice it asks for, e.g. 60.
++NoticeUnit TEXT =Days [Days, Business days, Weeks, Months]
++NoticeRule TEXT [They must receive it by then, You must send it by then, Not stated] | "Receive" means mailing earlier; Seymour adds mail time.
++NoticeMethod TEXT [Certified mail, Mail, Email, Online form, Phone, In person, Not stated]
++NoticeAddressID -> Addresses | Where the contract says notices go.
++NoticeEmail TEXT
++CancelByDate DATE | Worked out from the end date and the notice, kept so Home and reminders can see it. You can type over it.
++IsCancelByTyped BOOLEAN! =false | True when you typed the date yourself, so Seymour won't change it.
++RenewalDecision TEXT [Undecided, Keep, Renegotiate, Leave] | Your answer for this renewal; cleared after each one.
++DecideByDate DATE | An offer or draft that waits for your answer.
++NoticeSentDate DATE
++NoticeSentDocumentID -> SentDocuments | The letter you sent and its proof.
++EndedDate DATE | When it truly ended.
++EndReason TEXT [Finished, I canceled, They canceled, Replaced, Moved, Broken, Other]
++MoneyDirection TEXT! =I pay [I pay, They pay me, Both, No money]
++PaymentAmount DECIMAL(12,2) | Each regular payment.
++PaymentFrequency TEXT [Weekly, Every two weeks, Monthly, Quarterly, Twice a year, Yearly, Per use]
++SetupFee DECIMAL(10,2)
++DepositAmount DECIMAL(10,2) | A deposit you paid or took.
++DepositReturnedDate DATE
++EarlyEndFee DECIMAL(10,2) | What leaving early costs.
++EarlyEndFeeText TEXT | When the fee is a formula, e.g. two months' rent.
++LateFeeText TEXT
++PriceChangeDate DATE | When an intro price ends or a raise starts.
++NewPaymentAmount DECIMAL(12,2) | The payment from that date.
++PriceIncreaseText TEXT | How much it may go up, e.g. 5% a year.
++RecurringTransactionID -> RecurringTransactions | The bill in Budgeting; when linked, its amount is the one counted.
++EntityType TEXT | What it covers: a lease record, a car, a job, a membership, a home project.
++EntityKey TEXT
++HomeID -> Homes | A lease's rent, deposit and notice date live on the lease; this page holds the paper, clauses and signatures.
++EstablishmentID -> Establishments | The branch, gym or office you deal with.
++ProjectID -> Projects
++LegalMatterID -> LegalMatters | The dispute it is part of.
++SignedWhere TEXT [At my home, Their place of business, Temporary place such as a fair or hotel, Online, Phone, Mail, Other] | Some rights to cancel depend on this.
++CancelRightID -> Rights | The rule that may let you change your mind.
++CancelRightEndsDate DATE | Counted from the signing date by that rule. Check the rule's page.
++CancelRightCheckedDate DATE | When you or Seymour last checked the rule's source.
++ArbitrationRule TEXT [Yes, No, Not checked] | Whether disputes go to an arbitrator instead of a court.
++ArbitrationOptOutByDate DATE | Some contracts let you opt out for a short time after signing.
++IsPersonalGuarantee BOOLEAN! =false | You promised to pay with your own money, or for someone else.
++CopiedFromTemplateID -> Templates | The starter it was made from.
+@date ArbitrationOptOutByDate | Deadline | 7 | Last day to opt out of arbitration
+@date DepositReturnedDate | Happened
+@date NoticeSentDate | Happened
++check NoticeCount IS NULL OR NoticeCount >= 0
+
++index Status, ExpirationDate
+
+use ContractParties | Everyone on a contract beyond the main other side: roommates, cosigners, agents, guarantors.
+@home H01
+@blur NameText
+@also K07
+@part Contracts
+@title PersonID, OrganizationID, NameText, Role
+-oneof PersonID, OrganizationID
+~Role TEXT! =Party [Party, Signer, Cosigner, Guarantor, Witness, Agent or broker, Receives notices, Emergency contact, Other]
++NameText TEXT | When you only know a name.
++SideOf TEXT [Mine, Theirs, Neutral]
++SharePercent DECIMAL(5,2) | Their part of the cost, such as rent.
++AddedDate DATE
++LeftDate DATE | e.g. a roommate who moved out and was released.
++IsReleased BOOLEAN! =false | Released in writing from what they owed.
++check PersonID IS NOT NULL OR OrganizationID IS NOT NULL OR NameText IS NOT NULL
++check SharePercent IS NULL OR SharePercent BETWEEN 0 AND 100
+
+use ContractObligations | What each side promised, as a checklist: work, payments, repairs, things to return.
+@home H01
+@money PaidAmount | Planned | DoneDate
+@also K03
+@part Contracts
+@title Description
+@date DueDate | Due | 5 | Promise due
+@date DoneDate | Happened
+@money Amount | Planned | DueDate
+~ResponsibleParty TEXT! =Them [Me, Them, Both]
+~Status TEXT! =Open [Open, Done, Late, Broken, Waived]
++ResponsiblePersonID -> People | The one person who has to do it.
++Frequency TEXT =Once [Once, Weekly, Monthly, Quarterly, Yearly, As needed]
++DueText TEXT | When it has no date, e.g. within 14 days of moving out.
++DoneDate DATE
++PaidAmount DECIMAL(12,2) | For a loan or a deposit paid back in parts, one row per payment.
++TransactionID -> Transactions
++TaskID -> Tasks | The task made from it.
++ContractClauseID -> ContractClauses | The words it comes from.
++ProofAttachmentID -> Attachments
++SortOrder INTEGER
+
+use Signatures | Every signature: what you signed, where, when, how and who saw it.
+@home H01
+@also K06 G02 F05
+@title DocumentName, SignerPersonID
+@subtitle Status, SignedAt
+@date SignedAt | Happened
+-EnvelopeID
+~ContractID -> Contracts
+~Status TEXT! =Signed [Asked, Viewed, Signed, Declined, Withdrawn]
++DocumentName TEXT! | What the paper was called.
++EntityType TEXT | When it isn't a contract: an estate paper, a medical consent, a school form.
++EntityKey TEXT
++SignedAs TEXT! =Me [Me, Parent or guardian, Agent under power of attorney, For a business, Witness, Cosigner]
++OnBehalfOfPersonID -> People | e.g. your child.
++OnBehalfOfOrganizationID -> Organizations
++Method TEXT [Pen, Electronic, Clicked "I agree", Spoken, Initials only]
++EstablishmentID -> Establishments
++PlaceText TEXT | Where, as you remember it.
++WitnessText TEXT | Names of anyone who saw it; link people you know under People.
++IsNotarized BOOLEAN! =false
++NotaryName TEXT
++NotaryStateKey TEXT | The state on the notary's stamp, e.g. state:US-FL.
++GotCopy TEXT [Yes, No, Asked for it]
++AttachmentID -> Attachments | The signed copy.
++WasRushed BOOLEAN! =false | You were hurried or couldn't read it all.
++Notes TEXT
+
+table ContractVersions | Each version of the words: draft, final, amendment, or new terms a company sent.
+@home H01
+@also K06 K01
+@part Contracts
+@title VersionLabel, VersionType
+@date EffectiveDate | Starts | 14 | New terms start
+@date OptOutByDate | Deadline | 7 | Last day to say no to new terms
+@date ReceivedDate | Happened
+ContractID -> Contracts!
+VersionLabel TEXT! | e.g. Draft 2, Final, July 2026 terms.
+VersionType TEXT! =Draft [Draft, Final, Signed copy, Amendment, Renewal, New terms from them]
+ReceivedDate DATE =today
+EffectiveDate DATE
+FullText TEXT | The words, read on this device from your scan, PDF or paste.
+AttachmentID -> Attachments
+PreviousVersionID -> ContractVersions | What it is compared with.
+SourceURL TEXT
+FromPostID -> Posts | The notice as it came in through Feeds.
+OptOutByDate DATE
+OptionsText TEXT | What they say you can do: accept, opt out, cancel without a fee.
+MyDecision TEXT [Undecided, Accepted, Opted out, Canceled, Asked for changes]
+DecidedDate DATE
+ChangeSummary TEXT | Your words about what changed.
+SortOrder INTEGER
+
+table ContractClauses | Words in a contract worth finding again: dates, fees, renewal, arbitration, penalties. Found on this device or marked by you.
+@home H01
+@part Contracts
+@title ClauseType, Quote
+@money FoundAmount | Planned
+ContractID -> Contracts!
+ContractVersionID -> ContractVersions
+ClauseType TEXT! [Start date, End date, Notice to cancel, Automatic renewal, Price or payment, Price increase, Fee, Penalty, Deposit, Early ending, Arbitration, Class action waiver, Liability waiver, Personal guarantee, Data and privacy, Who fixes what, Noncompete, Confidentiality, Ownership of work, Changes to terms, Right to enter, Other]
+Quote TEXT! | The exact words.
+PageText TEXT | Page or section, e.g. Section 12.
+StartPosition INTEGER | Where the words begin in the version's text.
+EndPosition INTEGER
+FoundBy TEXT! =Seymour [Seymour, You, AI]
+FoundDate DATE | A date read from the words.
+FoundAmount DECIMAL(12,2)
+FoundCount INTEGER | A number of days or months read from the words.
+FoundUnit TEXT [Days, Business days, Weeks, Months, Years, Percent]
+FillsField TEXT | The contract field it would fill, e.g. ExpirationDate.
+Status TEXT! =Found [Found, Confirmed, Wrong, Used] | Nothing is filled in until you confirm it.
+Concern TEXT [Fine, Ask about it, Red flag]
+PlainMeaning TEXT | In plain words, yours or from your own AI account.
+AIRequestID -> AIRequests | What was sent, with names removed.
+Notes TEXT
+check EndPosition IS NULL OR StartPosition IS NULL OR EndPosition >= StartPosition
+
+table WaiverDetails | What a waiver or permission slip was for and what it gave up.
+@home H01
+@also G02 I01 F03
+@part Contracts
+@title ActivityName
+@date ActivityStartDate | Starts | 3 | Activity starts
+@date ActivityEndDate | Ends
+@date ReturnFormByDate | Deadline | 3 | Form due back
+ContractID -> Contracts! unique
+ActivityName TEXT! | e.g. Summer camp, climbing gym, field trip.
+ActivityStartDate DATE
+ActivityEndDate DATE
+ReturnFormByDate DATE
+CalendarEventID -> CalendarEvents
+TripID -> Trips
+GivesUpInjuryClaims TEXT [Yes, No, Partly, Not clear]
+CoversTheirCarelessness TEXT [Yes, No, Not clear] | Whether it says "negligence". What holds up differs by state.
+AllowsPhotos TEXT [Yes, No, I said no]
+AllowsMedicalCare TEXT [Yes, Emergency only, No]
+MedicalCostsFallOn TEXT [Me, Them, Not stated]
+WhatItGaveUp TEXT | In your words.
+WithdrawnDate DATE | When you took back your permission.
+PickupNotes TEXT | Who may pick up; link people under People.
+
+table EmploymentTerms | The parts of a job paper that follow you: limits on where you can work, secrets, pay when you leave.
+@home H01
+@also A01 A04
+@part Contracts
+@title PaperType, PersonOrganizationID
+@date SignByDate | Deadline | 5 | Sign or answer by
+@date RevokeByDate | CancelBy | 2 | Last day to take it back
+@date RestrictionEndsDate | Ends | 30 | Limits on your work end
+@date HealthCoverageUntilDate | Ends | 30 | Job health coverage ends
+@money SeveranceAmount | Planned | SignByDate
+ContractID -> Contracts! unique
+PaperType TEXT! [Offer letter, Employment contract, Noncompete, Nonsolicitation, Confidentiality, Invention assignment, Arbitration, Bonus or stock, Training repayment, Severance, Handbook, Other]
+PersonOrganizationID -> PersonOrganizations | The job.
+JobOfferID -> JobOffers
+RestrictsText TEXT | What it stops you from doing.
+RestrictionMonths INTEGER | How long after you leave.
+RestrictionAreaText TEXT | Where it applies, e.g. within 25 miles.
+RestrictionEndsDate DATE | Counted from your last day, kept so reminders can see it.
+StateRightID -> Rights | The state rule on this kind of limit.
+SignByDate DATE | How long you were given to think it over.
+RevokeByDate DATE | Some severance agreements can be taken back for a few days.
+SeveranceAmount DECIMAL(12,2)
+SeveranceWeeks DECIMAL(5,1)
+GivesUpClaims TEXT [Yes, No, Not clear]
+HealthCoverageUntilDate DATE
+RepaymentText TEXT | Money you'd owe back if you leave early.
+ReviewWithText TEXT | What to have a lawyer look at.
+ReviewedByPersonID -> People
+ReviewedDate DATE
+
+table FreelanceTerms | Side work: what you'll deliver, the deposit, late fees and who owns the work.
+@home H01
+@money LateFeeFlat | Price
+@also A01 D09
+@part Contracts
+@title ScopeText
+@date DeliveryDate | Deadline | 7 | Work due
+@date DepositReceivedDate | Happened
+@money Rate | Price
+@money KillFee | Planned
+ContractID -> Contracts! unique
+ClientID -> Clients | Invoices and payments sit on the client.
+ScopeText TEXT! | Exactly what you will do.
+NotIncludedText TEXT | What costs extra.
+RevisionsIncluded INTEGER
+DeliveryDate DATE
+RateType TEXT [Hourly, Per project, Per item, Monthly retainer, Percent]
+Rate DECIMAL(10,2)
+MaximumHours DECIMAL(7,2)
+DepositPercent DECIMAL(5,2)
+DepositReceivedDate DATE | Empty = don't start yet, if that's your rule.
+PaymentTermsDays INTEGER | Days after the invoice.
+LateFeePercent DECIMAL(5,2) | Each month.
+LateFeeFlat DECIMAL(10,2)
+KillFee DECIMAL(10,2) | What they pay if they stop the job.
+WhoOwnsWork TEXT [I do until paid, Client owns it, Client may use it, Shared, Not stated]
+UsageText TEXT | How they may use it, where and for how long.
+IsCreditRequired BOOLEAN
+MayShowInPortfolio BOOLEAN
+ExpensesPaidBy TEXT [Me, Client, Split]
+TaxFormExpected TEXT [1099-NEC, 1099-K, None, Not sure]
+
+table NegotiationPlans | Before you talk: what you'd love, what is likely, when you'd walk away, and why.
+@home H02
+@blur WhatMattersMost WalkAwayOutcome WalkAwayAmount BestAlternative WhatICouldGive Notes LikelyOutcome
+@money LikelyLowAmount | Planned
+@money LikelyHighAmount | Planned
+@money CostToContinue | Planned
+@also H01 G06 G01
+@title Topic
+@subtitle Status, TalkDate
+@date TalkDate | Appointment | 3 | Talk or mediation
+@money BestAmount | Planned
+@money LikelyAmount | Planned
+@money WalkAwayAmount | Planned
+Topic TEXT! | e.g. Rent for next year, repair settlement.
+EntityType TEXT | The contract, legal matter, car or home. Job offers have their own list of asks in Jobs.
+EntityKey TEXT
+PlanType TEXT! =Negotiation [Negotiation, Mediation, Settlement]
+TalkDate DATE
+CalendarEventID -> CalendarEvents
+WhatMattersMost TEXT | Not always money: time, an apology, a reference.
+BestOutcome TEXT
+BestAmount DECIMAL(12,2)
+BestFacts TEXT | What backs it up.
+LikelyOutcome TEXT
+LikelyAmount DECIMAL(12,2)
+LikelyLowAmount DECIMAL(12,2)
+LikelyHighAmount DECIMAL(12,2)
+LikelyFacts TEXT
+WalkAwayOutcome TEXT
+WalkAwayAmount DECIMAL(12,2)
+WalkAwayFacts TEXT
+BestAlternative TEXT | What you'll do if there is no deal.
+TheirLikelyView TEXT
+WhatICouldGive TEXT | What you could give that costs you little.
+MediatorPersonID -> People
+CostToContinue DECIMAL(12,2) | What going on would likely cost in fees and time.
+TaxNotes TEXT | Some settlement money is taxed and some isn't; questions for a tax preparer.
+Status TEXT! =Preparing [Preparing, Talking, Agreed, No deal, Paused]
+Notes TEXT
+
+table NegotiationRounds | Each offer and answer, in order.
+@home H02
+@also H01
+@part NegotiationPlans
+@title OfferText
+@date OfferDate | Happened
+@date AnswerByDate | Deadline | 2 | Offer ends
+@money Amount | Planned | OfferDate
+NegotiationPlanID -> NegotiationPlans!
+OfferDate DATE! =today
+MadeBy TEXT! =Me [Me, Them, Mediator]
+OfferText TEXT!
+Amount DECIMAL(12,2)
+AnswerByDate DATE
+Answer TEXT! =Waiting [Waiting, Accepted, Refused, Countered, Expired]
+AnswerText TEXT
+IsInWriting BOOLEAN! =false
+InteractionID -> Interactions | The call or email where it happened.
+SentDocumentID -> SentDocuments
+
+table Warranties | A promise that comes with a thing or a job: the maker's warranty, a store or contractor's guarantee, a service agreement, a card's extra months. Paid protection plans are in Insurance.
+@home G03
+@also H01 D06 G01 G06 L01 D08
+@title Name, BelongingID, VehicleID
+@subtitle WarrantyType
+@date EndDate | Expires | 30 | Warranty ends
+@date RegisterByDate | Deadline | 7 | Register it by
+@money ServiceFee | Price
+Name TEXT! | e.g. Refrigerator compressor, 10 years. One item can have several.
+WarrantyType TEXT! =Maker's warranty [Maker's warranty, Store guarantee, Workmanship, Service agreement, Card protection, Dental or medical device, Other]
+BelongingID -> Belongings | The item shows its nearest end date from here.
+VehicleID -> Vehicles
+EntityType TEXT | Anything else it covers: an appliance, a home project, a repair, a part, a dental crown.
+EntityKey TEXT
+ProviderOrganizationID -> Organizations | Who fixes it or pays.
+ProviderPersonID -> People | A contractor who works alone.
+SoldByOrganizationID -> Organizations
+ContractID -> Contracts | The agreement, when you signed one.
+CardPerkID -> CardPerks | The card benefit that adds time.
+StartDate DATE
+EndDate DATE | Empty for lifetime coverage.
+IsLifetime BOOLEAN! =false
+MileageLimit INTEGER | It also ends at this many miles.
+CoveredText TEXT | What it covers.
+NotCoveredText TEXT | What it leaves out.
+KeepValidText TEXT | What you must do, e.g. yearly service with receipts.
+HowToClaim TEXT | Steps, and what they ask for.
+ClaimPhone TEXT
+ClaimURL TEXT
+ServiceFee DECIMAL(8,2) | What each visit costs you.
+RegisterByDate DATE
+RegisteredDate DATE
+TransfersToBuyer TEXT [Yes, No, For a fee, Not sure] | If you sell the item.
+TransactionItemID -> TransactionItems | The receipt line that proves the date.
+AttachmentID -> Attachments
+Notes TEXT
+check EndDate IS NULL OR IsLifetime = 0
+
+table WarrantyClaims | One time you asked for a repair, replacement or refund under a warranty. Claims on a paid plan are insurance claims.
+@home G03
+@blur ClaimLastFour
+@also H01 D06
+@part Warranties
+@title ProblemText
+@date ClaimDate | Happened
+@date AnswerDueDate | FollowUp | 0 | Warranty answer due
+@money PaidByMe | Spent | ClaimDate
+@money AmountCovered | Saved | ClaimDate
+WarrantyID -> Warranties!
+ClaimDate DATE! =today
+ProblemText TEXT!
+Status TEXT! =Asked [Asked, Approved, In repair, Fixed, Replaced, Refunded, Denied, Dropped]
+ClaimLastFour TEXT | Last four only. Never the full number.
+AnswerDueDate DATE
+PaidByMe DECIMAL(10,2)
+AmountCovered DECIMAL(10,2)
+DenialReason TEXT | A denial can open an appeal.
+SentDocumentID -> SentDocuments
+ResolvedDate DATE
+Notes TEXT
+
+# ------------------------------------------------------------ H02 legal matters
+use LegalMatters | Any problem with a legal side: a dispute, ticket, claim, divorce, injury, workplace or court case. One page holds its people, dates, papers and money.
+@home H02
+@also E05 G02 D06
+@title Name
+@subtitle MatterType, Status
+@date FileByDate | Deadline | 60 | Last day to file
+@date OpenedDate | Happened
+@date ClosedDate | Happened
+@money AmountClaimed | Planned | OpenedDate
+@blur Description CoverName Name SafeContactText NextStepText WantedOutcome CaseNumberLastFour PoliceReportNumber Notes MatterType SafeAddressID
+-CourtCaseNumber, OtherParty
+~MatterType TEXT! =Dispute [Dispute, Small claims, Consumer problem, Debt collection, Landlord or tenant, Eviction, Divorce or custody, Support, Injury or accident, Workplace, Traffic or fines, Criminal charge, Crime victim, Protective order, Name or gender marker change, Record sealing, Immigration, Benefits appeal, Contract, Property or neighbor, Estate or probate, Guardianship, Copyright or trademark, Privacy or identity theft, Government agency, Other]
+~Status TEXT! =Open [Thinking about it, Open, On hold, Settled, Closed]
+~MyRole TEXT [Bringing it, Answering it, Victim, Witness, Helping someone, Parent or guardian, Executor, Other, Not sure]
+~FeeArrangement TEXT [Free legal aid, Hourly, Flat fee, Percent if I win, Limited help, On my own, Other]
++CoverName TEXT | A plain name for the calendar, Home, notifications, file names and shared devices, e.g. "Appointment".
++PersonID -> People | Whose matter it is, e.g. your child or a parent. Empty means you.
++CourtOrganizationID -> Organizations
++CourtCaseID -> CourtCases | The public docket, when the case is on one.
++CaseNumberLastFour TEXT | Last four only. Never the full number.
++StateKey TEXT | The state whose rules apply, e.g. state:US-FL.
++CountyKey TEXT
++IncidentDate DATE | When it began. Time limits often count from here.
++FileByDate DATE | The time limit to sue or file. Confirm it with a lawyer or the court.
++LegalTimeLimitID -> LegalTimeLimits | The typical time limit it was counted from.
++FileByRule TEXT | The rule behind that date, in words.
++FileBySourceURL TEXT
++FileByCheckedDate DATE
++StageKey TEXT | Where you are in the usual steps for this kind of case.
++NextStepText TEXT
++WantedOutcome TEXT
++AmountClaimed DECIMAL(12,2)
++EntityType TEXT | What it is about: a contract, purchase, bill, pet, listing, account.
++EntityKey TEXT
++HomeID -> Homes
++VehicleID -> Vehicles
++PersonOrganizationID -> PersonOrganizations | The job involved.
++InsuranceClaimID -> InsuranceClaims
++IncidentID -> Incidents | The crash, theft or accident it grew from; photos and the police report sit there.
++PoliceOrganizationID -> Organizations | Fill these in only when no incident is linked.
++PoliceReportNumber TEXT | To ask the police for a copy.
++PoliceReportDate DATE
++SafeContactText TEXT | How and when it is safe to reach you about this.
++SafeAddressID -> Addresses | The address papers show instead of your home: a P.O. box, your lawyer or your state's address program.
++BenefitCaseID -> BenefitCases
++ParentMatterID -> LegalMatters | An appeal or a related case.
++ProjectID -> Projects
++Notes TEXT
+@date IncidentDate | Happened
++index Status, MatterType
+
+table LegalMatterPeople | Everyone in a matter: the other side, lawyers, witnesses, the judge, adjusters, helpers.
+@home H02
+@blur NameText WhatTheyKnow Notes ContactOnlyThroughText
+@also K07 E01
+@part LegalMatters
+@title PersonID, OrganizationID, NameText, Role
+LegalMatterID -> LegalMatters!
+PersonID -> People
+OrganizationID -> Organizations
+NameText TEXT | When you only know a name or a badge.
+Role TEXT! [Other side, Their lawyer, My lawyer, Judge, Mediator, Witness, Child, Adjuster, Police officer, Caseworker, Victim advocate, Interpreter, Expert, Court clerk, Family member, Other]
+IsNoContact BOOLEAN! =false | Don't contact them; Seymour hides call and message buttons and pauses stay-in-touch reminders.
+ContactOnlyThroughText TEXT | e.g. Only through my lawyer.
+WhatTheyKnow TEXT | For a witness, what they saw or heard.
+WillingToSpeak TEXT [Yes, Maybe, No, Not asked]
+StatementEvidenceID -> EvidenceItems | Their written statement.
+Notes TEXT
+check PersonID IS NOT NULL OR OrganizationID IS NOT NULL OR NameText IS NOT NULL
+
+table MatterEvents | One line on a case's timeline: what happened and when. The full first-hand account is an incident report linked to it.
+@home H02
+@also A01 E05 G02
+@part LegalMatters
+@title Headline
+@date HappenedDate | Happened
+@blur WhatHappened Headline PlaceText WitnessText HowItAffectedMe
+LegalMatterID -> LegalMatters!
+HappenedDate DATE! | A year or month is fine when you don't know the day.
+HappenedTimeText TEXT | e.g. About 3 PM.
+IsDateEstimated BOOLEAN! =false
+Headline TEXT!
+WhatHappened TEXT | Facts first: who, what, where.
+IncidentReportID -> IncidentReports | What you wrote down at the time: exact words, places, names.
+EntityType TEXT | Another record that shows it: a call, visit, hours log, problem log, message, bill.
+EntityKey TEXT
+PlaceText TEXT
+WitnessText TEXT | Names; link people you know under People.
+HowItAffectedMe TEXT
+IsKeyFact BOOLEAN! =false
+IsLeftOut BOOLEAN! =false | Kept, but not in the exported timeline.
+index LegalMatterID, HappenedDate
+
+table EvidenceItems | Numbered proof: photos, messages, receipts, recordings, objects and statements.
+@home H02
+@blur Name ShowsText HowIGotIt OriginalPlaceText
+@also K06 A01 G01
+@part LegalMatters
+@title EvidenceNumber, Name
+@date MadeDate | Happened
+LegalMatterID -> LegalMatters!
+EvidenceNumber INTEGER | Stays the same once you share it.
+ExhibitLabel TEXT | What the court calls it, e.g. Exhibit B.
+Name TEXT!
+EvidenceType TEXT! [Photo, Video, Message, Email, Receipt, Document, Recording, Statement, Object, Web page, Log, Other]
+MadeDate DATE | When the photo, message or paper was made.
+ShowsText TEXT | What it proves.
+AttachmentID -> Attachments
+EntityType TEXT | A record that is the proof: a transaction, a call, a mileage entry.
+EntityKey TEXT
+MatterEventID -> MatterEvents | The moment it backs up.
+FromPersonID -> People
+HowIGotIt TEXT | e.g. I took it on my phone.
+OriginalPlaceText TEXT | Where the original is. Keep it unedited.
+StorageLocationID -> StorageLocations
+IsOriginalKept BOOLEAN! =true
+HelpsOrHurts TEXT [Helps, Hurts, Both, Not sure]
+SharedWithOtherSideDate DATE
+GivenToLawyerDate DATE
+GivenToCourtDate DATE
+IsPrivate BOOLEAN! =false | Holds things to cover before sharing.
+SortOrder INTEGER
+unique? LegalMatterID, EvidenceNumber
+
+use LegalMatterDocuments | The papers of a case: filings, orders, letters and forms, with who filed them and when.
+@home H02
+@blur Name Notes
+@also K06
+@part LegalMatters
+@title Name, DocumentType
+@date DocumentDate | Happened
+@date ServeByDate | Deadline | 14 | Papers must be served by
+-FileURL
+~DocumentType TEXT [Complaint or petition, Answer, Motion, Order, Judgment, Notice, Summons, Subpoena, Letter, Agreement, Form, Statement, Report, Transcript, Bill, Other]
++AttachmentID -> Attachments
++SentDocumentID -> SentDocuments | When you made it in Seymour.
++CourtPlaceText TEXT | Docket entry or page, as the court lists it.
++NeedsAnswer BOOLEAN! =false
++ServeByDate DATE | When the other side has to be served by.
++Notes TEXT
+
+table PapersServed | Each try at serving papers, by you or on you, with the proof.
+@home H02
+@blur PlaceText ServerText
+@part LegalMatters
+@title Method, Result
+@date AttemptedAt | Happened
+@money Cost | Spent | AttemptedAt
+LegalMatterID -> LegalMatters!
+LegalMatterDocumentID -> LegalMatterDocuments
+ServedPersonID -> People
+ServedOrganizationID -> Organizations
+Direction TEXT! =By me [By me, On me]
+Method TEXT! [Sheriff or marshal, Process server, Another adult, Certified mail, Regular mail, Posted on the door, Published, Email, Accepted by them, Other]
+ServerText TEXT | Who served them. Usually it can't be you.
+AttemptedAt DATETIME! =now
+PlaceText TEXT
+Result TEXT! =Waiting [Waiting, Served, Not home, Refused, Wrong address, Returned]
+ProofAttachmentID -> Attachments
+ProofFiledDate DATE
+Cost DECIMAL(8,2)
+
+use MatterDeadlines | A date you can't miss, how it was counted, and proof that you met it.
+@home H02
+@blur Name Notes
+@date DoneDate | Happened
+@also K02 K03
+@title Name
+@subtitle DeadlineType
+@date DueDate | Deadline | 14 | Legal deadline
+-DueAt, Location
+~LegalMatterID -> LegalMatters
+~DeadlineType TEXT [Answer, Filing, Hearing, Appeal, Payment, Agency complaint, Serving papers, Evidence exchange, Mediation, Notice, Tax return, Creditor claims, Renewal, Other]
+~Status TEXT! =Upcoming [Upcoming, Done, Missed, Moved, Not needed]
++EstateID -> Estates
++ImmigrationCaseID -> ImmigrationCases
++DueDate DATE!
++DueTimeText TEXT | e.g. 5 PM, or midnight for online filing.
++TimeZone TEXT | The court's time zone.
++CountFromDate DATE | The day the clock started, e.g. the day you were served.
++CountDays INTEGER
++CountUnit TEXT [Calendar days, Business days, Months, Years]
++LegalTimeLimitID -> LegalTimeLimits
++RuleText TEXT | The rule, or "the date on the letter".
++SourceURL TEXT
++SourceCheckedDate DATE
++ConfirmedWithText TEXT | e.g. Clerk's office, by phone.
++MovedToDeadlineID -> MatterDeadlines | The new date, when it was postponed.
++DoneDate DATE
++DoneMethod TEXT [In person, Online, Certified mail, Mail, Fax, Email, By my lawyer]
++SentDocumentID -> SentDocuments
++ProofAttachmentID -> Attachments | Stamped copy, receipt or mail proof.
++TaskID -> Tasks
++check LegalMatterID IS NOT NULL OR EstateID IS NOT NULL OR ImmigrationCaseID IS NOT NULL
++index Status, DueDate
+
+table CourtDates | The details of a court day or hearing. The date and place are on the calendar event.
+@home H02
+@blur SayText AskForText SafetyPlanText WhatWasDecided CourtroomText VideoLinkURL AccessRequestText ChildCareText
+@also K02 I01
+@title AppearanceType, CalendarEventID
+CalendarEventID -> CalendarEvents! unique
+LegalMatterID -> LegalMatters
+FineTicketID -> FineTickets
+JuryServiceID -> JuryServices
+ImmigrationCaseID -> ImmigrationCases
+AppearanceType TEXT! =Hearing [Hearing, Trial, First appearance, Mediation, Deposition, Conference, Jury duty, Agency interview, Other]
+HowToAppear TEXT! =In person [In person, Video, Phone, Not sure]
+IsRequired BOOLEAN! =true | You must be there yourself.
+VideoLinkURL TEXT
+CourtroomText TEXT
+JudgePersonID -> People
+CheckInText TEXT | Where to go first, and how early.
+BringListID -> Lists | Papers in order, copies, ID, snacks, medicine.
+WearText TEXT
+SayText TEXT | Your main points, short.
+AskForText TEXT | Exactly what you want the judge to order.
+ChildCareText TEXT | Who has the kids; many courts have limited space for children.
+ChildCarePersonID -> People
+ParkingText TEXT
+WorkTold TEXT [Yes, Not yet, Not needed]
+InterpreterLanguageCode TEXT
+InterpreterStatus TEXT [Not needed, Ask for one, Asked, Confirmed]
+AccessRequestText TEXT | Ramp, captions, breaks.
+AccessRequestStatus TEXT [Not needed, Ask, Asked, Confirmed]
+SafetyPlanText TEXT | A separate waiting area, someone to walk with you.
+WentHow TEXT [Went well, Mixed, Badly, Postponed, They didn't come, I missed it]
+WhatWasDecided TEXT
+NextCourtDateID -> CourtDates
+check LegalMatterID IS NOT NULL OR FineTicketID IS NOT NULL OR JuryServiceID IS NOT NULL OR ImmigrationCaseID IS NOT NULL
+
+table MatterOutcomes | How it ended, or part of it: a settlement, judgment, order or dismissal, and whether it was paid.
+@home H02
+@blur Summary WhatItRequires
+@part LegalMatters
+@title OutcomeType, Summary
+@date OutcomeDate | Happened
+@date AppealByDate | Deadline | 14 | Last day to appeal
+@date PaymentDueDate | Due | 7 | Payment due
+@date JudgmentExpiresDate | Expires | 180 | Judgment runs out
+@money Amount | Planned | OutcomeDate
+LegalMatterID -> LegalMatters!
+OutcomeType TEXT! [Settlement, Judgment, Order, Dismissed, Withdrawn, Plea or diversion, Agency decision, Agreement, Other]
+OutcomeDate DATE
+Summary TEXT!
+InFavorOf TEXT [Me, Other side, Both, Neither]
+Amount DECIMAL(12,2)
+WhoPays TEXT [They pay me, I pay them, Nobody]
+PaymentDueDate DATE
+InstallmentText TEXT | e.g. $200 on the 1st for 10 months.
+InterestPercent DECIMAL(6,3) | Yearly interest on an unpaid judgment, set by the state or the order.
+JudgmentExpiresDate DATE | Judgments end unless renewed.
+CollectStatus TEXT [Not started, Asked for payment, Payment plan, Wage or bank levy asked, Lien recorded, Paid, Can't collect]
+AppealByDate DATE
+IsConfidential BOOLEAN! =false
+WhatItRequires TEXT | Things to do or stop doing.
+TaxNotes TEXT
+ContractID -> Contracts | The settlement agreement and its promises.
+AttachmentID -> Attachments
+
+table MatterMoney | Losses and money that could come back. What you spend is in costs on the matter; together they make the running total.
+@home H02
+@money HourlyRate | Price
+@also D02
+@part LegalMatters
+@title Description
+@date ApplyByDate | Deadline | 21 | Apply for this money by
+@date MoneyDate | Happened
+@money Amount | Planned | MoneyDate
+LegalMatterID -> LegalMatters!
+MoneyType TEXT! =Loss [Loss, Could recover, Received, I might owe]
+Category TEXT! =Other [Medical, Future medical, Lost pay, Property damage, Money taken, Deposit, Repair, Moving, Pain and stress, Penalty by law, Interest, Fees and costs, Support, Crime victim fund, Insurance, Other]
+Description TEXT!
+Amount DECIMAL(12,2)!
+MoneyDate DATE
+UntilDate DATE | For something that lasted, such as missed work.
+HoursLost DECIMAL(7,2)
+HourlyRate DECIMAL(10,2)
+PersonOrganizationID -> PersonOrganizations | The job whose pay you lost.
+LeaveUsed TEXT [None, Sick leave, Vacation, Other paid leave]
+PayerOrganizationID -> Organizations | The fund, insurer or company it would come from.
+ApplyByDate DATE
+AppliedDate DATE
+Status TEXT! =Counted [Counted, Asked, Offered, Approved, Paid, Denied, Left out]
+HowSure TEXT [Proven, Likely, A guess]
+LawCited TEXT | When a law sets the amount.
+EntityType TEXT | The bill, repair, order or claim behind it.
+EntityKey TEXT
+AttachmentID -> Attachments
+TransactionID -> Transactions | When it was paid.
+
+table LegalFeeAgreements | What you agreed to pay a lawyer or mediator, and for what.
+@home H02
+@money HourlyRate | Price
+@money AssistantHourlyRate | Price
+@money RetainerMinimum | Planned
+@also D02 H03
+@title LawyerPersonID, FirmOrganizationID, FeeType
+@subtitle StartDate
+@date StartDate | Starts
+@date EndDate | Ends
+@money RetainerPaid | Spent | StartDate
+@money FlatFee | Planned | StartDate
+LegalMatterID -> LegalMatters
+EstateID -> Estates
+LawyerPersonID -> People
+FirmOrganizationID -> Organizations
+BarCheckedDate DATE | When you looked up their license with the state bar.
+FeeType TEXT! [Hourly, Flat fee, Percent if I win, Free, Limited help, Monthly plan, Other]
+ScopeText TEXT | What is included and what isn't.
+HourlyRate DECIMAL(10,2)
+AssistantHourlyRate DECIMAL(10,2)
+FlatFee DECIMAL(12,2)
+ContingencyPercent DECIMAL(5,2)
+ContingencyTrialPercent DECIMAL(5,2) | If it goes to trial.
+CostsText TEXT | Who pays filing fees, experts and copies, win or lose.
+RetainerPaid DECIMAL(12,2)
+RetainerMinimum DECIMAL(12,2) | They ask for more when it drops below this.
+BillingUnitMinutes INTEGER | The smallest piece of time billed, e.g. 6.
+StartDate DATE
+EndDate DATE
+ContractID -> Contracts | The signed fee agreement.
+HowTheyUpdateMe TEXT | How often, and by phone, email or portal.
+check ContingencyPercent IS NULL OR ContingencyPercent BETWEEN 0 AND 100
+
+table LegalTimeEntries | Time spent on a matter or an estate: a lawyer's billed time, or your own hours.
+@home H02
+@blur Description Notes
+@money HourlyRate | Price
+@also H03
+@title WorkDate, Description
+@date WorkDate | Happened
+@money Amount | Planned | WorkDate
+LegalMatterID -> LegalMatters
+EstateID -> Estates
+LegalFeeAgreementID -> LegalFeeAgreements | Empty for your own time.
+WorkedByPersonID -> People | Empty means you.
+WorkDate DATE! =today
+Minutes INTEGER!
+Description TEXT!
+HourlyRate DECIMAL(10,2)
+Amount DECIMAL(10,2) | As billed, when a bill lists it.
+Miles DECIMAL(7,1)
+BillDate DATE | The bill it appeared on.
+IsQuestioned BOOLEAN! =false | Ask about this charge.
+IsPaid BOOLEAN! =false
+TransactionID -> Transactions
+Notes TEXT
+check Minutes >= 0
+check LegalMatterID IS NOT NULL OR EstateID IS NOT NULL
+
+table LegalHelpRequests | Places you asked for free or low-cost legal help, and what they said.
+@home H02
+@blur WhatTheyNeed WhatTheySaid
+@also H01 D04 I03
+@title OrganizationID, NameText
+@subtitle Status, AskedDate
+@date CallBackDate | FollowUp | 0 | Legal help follow-up
+@date AskedDate | Happened
+@money Cost | Price
+LegalMatterID -> LegalMatters
+ContractID -> Contracts | When you only want a contract read.
+OrganizationID -> Organizations
+NameText TEXT | When it isn't in your organizations yet.
+HelpType TEXT! [Legal aid, Court self-help, Law school clinic, Lawyer referral, Bar association hotline, Mediation center, Union, Victim advocate, Accredited immigration helper, Law library, Online question, Limited help lawyer, Other]
+Status TEXT! =To call [To call, Left a message, Applied, Waitlist, Accepted, Appointment set, Denied, Not a fit, Done]
+AskedDate DATE
+CallBackDate DATE
+IncomeLimitText TEXT
+AreasServedText TEXT
+Cost DECIMAL(8,2) | e.g. a small first-visit fee.
+WhatTheyNeed TEXT | Papers they asked for.
+WhatTheySaid TEXT
+CalendarEventID -> CalendarEvents
+SourceURL TEXT
+check OrganizationID IS NOT NULL OR NameText IS NOT NULL
+
+table FineTickets | A ticket, fine or violation notice: pay, fight or take a class, by when, and what it does to your points.
+@home H02
+@blur TicketLastFour WhatItSays PlaceText Notes
+@money LateAmount | Planned | RespondByDate
+@money ClassCost | Planned | ClassDueDate
+@date PaidDate | Happened
+@date ClassDoneDate | Happened
+@also G06 G01
+@title TicketType, IssuedDate
+@subtitle Status, PersonID
+@date RespondByDate | Deadline | 10 | Answer the ticket by
+@date PayByDate | Due | 7 | Fine due
+@date ClassDueDate | Deadline | 14 | Finish the class by
+@date PointsEndDate | Ends | 0 | Points come off
+@date IssuedDate | Happened
+@money FineAmount | Owed | PayByDate
+@money PaidAmount | Spent | PaidDate
+TicketType TEXT! [Speeding, Red light or stop sign, Phone while driving, Seat belt, Equipment, No insurance or registration, Parking, Toll, Camera ticket, Other moving violation, Code violation, Permit or license, Boating, Fishing or hunting, Transit, Other]
+PersonID -> People | Who got it. Empty means you.
+VehicleID -> Vehicles
+HomeID -> Homes | For a code violation. Association fines are in Association notices.
+IssuedByOrganizationID -> Organizations
+IssuedDate DATE
+PlaceText TEXT
+StateKey TEXT | An out-of-state ticket can still count at home.
+TicketLastFour TEXT | Last four only. Never the full number.
+WhatItSays TEXT | e.g. 48 mph in a 35 zone.
+FineAmount DECIMAL(10,2)
+LateAmount DECIMAL(10,2) | What it becomes after the date.
+RespondByDate DATE
+PayByDate DATE
+MyChoice TEXT! =Undecided [Undecided, Pay, Fight, Take a class, Ask for a lower fine, Payment plan, Fix and show proof]
+IsCourtRequired BOOLEAN! =false
+Points INTEGER | Points it would add.
+PointsEndDate DATE | When they stop counting.
+ClassAllowed TEXT [Yes, No, Not sure]
+ClassText TEXT | The approved class you picked.
+ClassCost DECIMAL(8,2)
+ClassDueDate DATE
+ClassDoneDate DATE | Many states let you do this only every so often.
+CertificateSentDate DATE
+Status TEXT! =Open [Open, Waiting for court, Paid, Dismissed, Reduced, Guilty, Appealing, Closed]
+PaidDate DATE
+PaidAmount DECIMAL(10,2)
+TransactionID -> Transactions
+LegalMatterID -> LegalMatters | When it turns into a bigger case.
+RenewalHoldText TEXT | If it blocks your license, tag or registration.
+Notes TEXT
+index VehicleID, IssuedDate
+
+table JuryServices | A jury summons: when, where, postponing, and what your job and the court pay.
+@home H02
+@blur JurorLastFour ExcuseReason
+@date PostponedToDate | Appointment | 7 | Jury duty, new date
+@also A01 E05
+@title 'Jury duty', CourtOrganizationID, ReportDate
+@subtitle PersonID, Status, PostponedToDate
+@date AnswerByDate | Deadline | 7 | Answer the summons by
+@date ReportDate | Appointment | 7 | Jury duty
+@date CallInDate | Due | 0 | Check if you're needed
+@date NextEligibleDate | Ends | 0 | Can be called again
+@money CourtPayPerDay | Planned
+@money AmountReceived | Earned | ServedUntilDate
+PersonID -> People | Empty means you.
+CourtOrganizationID -> Organizations
+CourtLevel TEXT [Federal, State, County, City, Not sure]
+SummonsDate DATE
+AnswerByDate DATE | Return the questionnaire.
+ReportDate DATE
+CallInDate DATE | The evening before, on many courts' phone line or site.
+GroupText TEXT | Your group, as the summons says.
+JurorLastFour TEXT | Last four only. Never the full number.
+Status TEXT! =Summoned [Summoned, Answered, Asked to postpone, Postponed, Asked to be excused, Excused, On call, Serving, Not picked, Served]
+PostponedToDate DATE
+ExcuseReason TEXT
+SentDocumentID -> SentDocuments | Your postponement or excuse letter.
+RightID -> Rights | Your state's rule on jobs and jury duty.
+CourtPayPerDay DECIMAL(8,2)
+MilesEachWay DECIMAL(6,1)
+MileageRate DECIMAL(6,3)
+ServedFromDate DATE
+ServedUntilDate DATE
+DaysServed INTEGER
+AmountReceived DECIMAL(8,2)
+ProofAttachmentID -> Attachments | The clerk's proof of service for work.
+NextEligibleDate DATE | You can often say no to a new summons until then.
+Notes TEXT
+
+table JuryJobNotices | One job you told about jury duty and what it pays while you serve. Two jobs, two rows.
+@home H02
+@also A01
+@part JuryServices
+@title PersonOrganizationID
+@date ToldDate | Happened
+JuryServiceID -> JuryServices!
+PersonOrganizationID -> PersonOrganizations!
+ToldDate DATE
+PayRuleText TEXT | What the handbook says about pay and leave.
+PaidDays INTEGER | Days the job pays you while you serve.
+MustTurnPayOver BOOLEAN | Some employers ask for the court's pay when they keep paying you.
+WorkTimeOffID -> WorkTimeOff | The leave entry.
+ProofSentDate DATE
+unique JuryServiceID, PersonOrganizationID
+
+table ProtectiveOrders | A protective or no-contact order: who it protects, what it bars, and when it ends.
+@home H02
+@blur OrderType DistanceText PlacesCoveredText WhatItBars Notes
+@also G02 F06
+@part LegalMatters
+@title OrderType
+@date ExpirationDate | Expires | 60 | Order ends
+@date HearingDate | Deadline | 7 | Hearing on the order
+LegalMatterID -> LegalMatters!
+OrderType TEXT! [Emergency, Temporary, Final, No contact from a criminal case, Workplace, Other]
+MySide TEXT! =Protects me [Protects me, Protects my child, Against me, Helping someone]
+Status TEXT! =Asked for [Asked for, In force, Denied, Ended, Renewed]
+IssuedDate DATE
+HearingDate DATE
+ExpirationDate DATE
+CourtOrganizationID -> Organizations
+StateKey TEXT
+DistanceText TEXT | e.g. 500 feet.
+PlacesCoveredText TEXT | Home, work, school. The other person may read the order: leave out an address you keep secret.
+WhatItBars TEXT
+ServedDate DATE | It usually has to be served before police can act on it.
+AttachmentID -> Attachments
+Notes TEXT
+
+table ProtectiveOrderReports | A time the order was broken and who you told.
+@home H02
+@blur WhatHappened ReportNumber
+@part ProtectiveOrders
+@title WhatHappened
+@date HappenedDate | Happened
+ProtectiveOrderID -> ProtectiveOrders!
+HappenedDate DATE! =today
+WhatHappened TEXT!
+ReportedToOrganizationID -> Organizations
+ReportNumber TEXT | The police report number, to ask for a copy.
+MatterEventID -> MatterEvents
+
+table NameChanges | A new name, a new gender marker or both, from the paperwork to the last account updated.
+@home H02
+@money CourtFee | Planned
+@also K07 E04
+@title 'Name change', NewName
+@subtitle PersonID, Status, EffectiveDate
+@date EffectiveDate | Happened
+@date HearingDate | Appointment | 7 | Name change hearing
+@blur OldName NewName Reason ChangeType Notes
+PersonID -> People | Empty means you.
+ChangeType TEXT! [Name, Gender marker, Both]
+Reason TEXT [Marriage, Divorce, Court order, Adoption, Correction, Other]
+OldName TEXT
+NewName TEXT
+StateKey TEXT
+CountyKey TEXT
+LegalMatterID -> LegalMatters | The court case, when there is one.
+HearingDate DATE
+PublicNoticeNeeded TEXT [Yes, No, Can ask to skip it, Not sure]
+CourtFee DECIMAL(8,2)
+IsFeeWaiverAsked BOOLEAN! =false
+EffectiveDate DATE | The date on the order or certificate.
+CertifiedCopiesOrdered INTEGER
+AttachmentID -> Attachments
+Status TEXT! =Planning [Planning, Filed, Approved, Updating, Done, Stopped]
+Notes TEXT
+
+table RecordClearings | An old case you may be able to seal or clear: the facts, when you might qualify, and each step.
+@home H02
+@also E05 A04
+@title CaseText
+@subtitle PersonID, Status, FiledDate
+@date MayQualifyDate | Starts | 30 | You may qualify
+@date FiledDate | Happened
+@money Fee | Planned | FiledDate
+@blur CaseText CaseLastFour CaseLevel CaseResult RemovedFromText Notes
+PersonID -> People | Empty means you.
+LegalMatterID -> LegalMatters
+CaseText TEXT! | The case or charge in your words.
+StateKey TEXT
+CourtOrganizationID -> Organizations
+CaseLastFour TEXT | Last four only. Never the full number.
+CaseLevel TEXT [Arrest only, Infraction, Misdemeanor, Felony, Juvenile, Not sure]
+CaseResult TEXT [Dropped or dismissed, Not guilty, Diversion finished, Convicted, Not sure]
+CaseEndedDate DATE | When the sentence, probation and payments were finished.
+WaitYears DECIMAL(4,1) | The wait your state lists.
+MayQualifyDate DATE | Counted from those two. Confirm with the court or a clinic.
+RuleSourceURL TEXT
+RuleCheckedDate DATE
+ClearingType TEXT [Seal, Expunge, Set aside, Pardon, Automatic, Other, Not sure]
+Status TEXT! =Checking [Checking, Can't yet, Getting papers, Filed, Hearing set, Granted, Denied]
+Fee DECIMAL(8,2)
+IsFeeWaiverAsked BOOLEAN! =false
+FiledDate DATE
+DecisionDate DATE
+RecordCheckedDate DATE | When you last looked at your own record to be sure.
+RemovedFromText TEXT | Background check companies you told, and what they said.
+AttachmentID -> Attachments
+Notes TEXT
+
+use ImmigrationCases | One immigration application or petition: form, dates, status and who is helping. The full receipt number stays with you.
+@home H02
+@blur FormType Status ReceiptNumberLastFour StatusText CategoryText StayExpiresDate TravelAdvice NextStep PriorityDate Notes
+@also E05 I01
+@title FormType, PersonID
+@subtitle Status, FiledDate
+@date ResponseDueDate | Deadline | 30 | Answer to the agency due
+@date FiledDate | Happened
+@date StatusCheckedDate | Happened
+@date StayExpiresDate | Expires | 180 | Permission to stay ends
+@money Fee | Planned | FiledDate
+-ReceiptNumber, BiometricsAt, InterviewAt
+~Status TEXT! =Preparing [Preparing, Filed, Fingerprints, Asked for more evidence, Interview, Approved, Denied, Appealing, Withdrawn] 
++ReceiptNumberLastFour TEXT | Last four only. Never the full number.
++LegalMatterID -> LegalMatters
++PetitionerPersonID -> People | The family member who filed for you.
++PetitionerOrganizationID -> Organizations | Or the employer.
++CategoryText TEXT | e.g. F2A, EB-3.
++StatusText TEXT | The official words, copied from the status page.
++StatusCheckedDate DATE
++ResponseDueDate DATE | The date on a request for evidence.
++BiometricsEventID -> CalendarEvents
++InterviewEventID -> CalendarEvents
++StayExpiresDate DATE | The date on the arrival record or approval.
++StayDocumentID -> PersonDocuments | The card or visa it leads to or depends on.
++TravelAdvice TEXT [Can travel, Only with a travel document, Ask before any trip, Don't travel] | As your lawyer or accredited helper told you.
++TravelAdviceFrom TEXT | Who told you, and when.
++TravelDocumentID -> PersonDocuments
++RepresentativeType TEXT [None, Lawyer, Accredited representative]
++RepresentativeOrganizationID -> Organizations
++RepresentativeCheckedDate DATE | When you found them on the official list. A notary is not a lawyer.
++Fee DECIMAL(10,2)
++IsFeeWaiverAsked BOOLEAN! =false
++DecisionDate DATE
++ParentCaseID -> ImmigrationCases | The petition this one depends on.
++Notes TEXT
+
+table FamilyCaseDetails | Divorce, custody and support facts the forms ask for.
+@home H02
+@blur HasSafetyConcern ParentingWishesText HandoffText WhoDecidesText RelocationText HomePlan Notes
+@date MarriageDate | Happened
+@also G02
+@part LegalMatters
+@title CaseKind
+@date SeparationDate | Happened
+@date MayFileDate | Starts | 14 | Residency time met
+LegalMatterID -> LegalMatters! unique
+CaseKind TEXT! [Divorce, Legal separation, Custody, Child support, Spousal support, Parentage, Adoption, Guardianship, Change an order, Other]
+OtherParentPersonID -> People
+MarriageDate DATE
+MarriagePlaceText TEXT
+SeparationDate DATE
+LivedInStateSinceDate DATE
+MayFileDate DATE | When the state's residency time is met.
+HasAgreementBeforeMarriage BOOLEAN | A prenup or postnup.
+HasSafetyConcern BOOLEAN! =false | Mediation and shared drop-offs may not be right; see crime victim help.
+WhoDecidesText TEXT | School, health and other big choices.
+ParentingWishesText TEXT | What works for the children, day by day.
+HandoffText TEXT | Where and how.
+RelocationText TEXT | Rules about moving away with the children.
+HomePlan TEXT [Sell, I keep it, They keep it, Shared for now, Undecided]
+HealthCoverageText TEXT
+Notes TEXT
+
+table DivisionItems | Something to divide or show in a divorce: a home, account, car, debt, income or monthly cost, with what each side wants.
+@home H02
+@blur IWant TheyWant Notes
+@money OwedOnIt | Planned | ValueDate
+@also D07
+@part LegalMatters
+@title Name
+@money Value | Planned | ValueDate
+LegalMatterID -> LegalMatters!
+Name TEXT!
+ItemKind TEXT! =Property [Property, Debt, Income, Monthly cost]
+EntityType TEXT | The account, home, car, loan or bill in your library.
+EntityKey TEXT
+Value DECIMAL(14,2) | Only when nothing is linked, or for the value on a set date.
+ValueDate DATE
+OwedOnIt DECIMAL(14,2)
+WhoseIsIt TEXT [Mine, Theirs, Both, Not agreed]
+HadBeforeMarriage TEXT [Yes, No, Partly, Not sure]
+CameFrom TEXT [Bought together, Before marriage, Gift, Inheritance, Not sure]
+IWant TEXT [Me, Them, Sell and split, Children, Undecided]
+TheyWant TEXT [Me, Them, Sell and split, Children, Unknown]
+FinalTo TEXT [Me, Them, Sell and split, Children]
+MySharePercent DECIMAL(5,2)
+ProofAttachmentID -> Attachments
+TransferDoneDate DATE | Title, deed or account truly moved.
+Notes TEXT
+check MySharePercent IS NULL OR MySharePercent BETWEEN 0 AND 100
+
+table SupportOrders | Child or spousal support: the amount, dates and who pays. What was paid comes from your transactions. A new amount is a new row.
+@home H02
+@blur OtherPersonID ForPersonID Notes
+@money StartingPastDue | Planned | StartDate
+@also G02 D02
+@title SupportType, ForPersonID
+@subtitle StartDate, OrganizationID
+@date StartDate | Starts
+@date EndDate | Ends | 60 | Support ends
+@date ReviewDate | FollowUp | 14 | Ask about a review
+@money Amount | Planned | StartDate
+LegalMatterID -> LegalMatters
+SupportType TEXT! [Child support, Spousal support, Medical support, Shared cost]
+Direction TEXT! [I pay, I receive]
+OtherPersonID -> People
+ForPersonID -> People | The child.
+OrganizationID -> Organizations | The state office it goes through.
+Amount DECIMAL(10,2)!
+Frequency TEXT! =Monthly [Weekly, Every two weeks, Twice a month, Monthly]
+SharePercent DECIMAL(5,2) | For shared costs such as school or doctor bills.
+StartDate DATE
+EndDate DATE
+EndsWhenText TEXT | e.g. 18 or high school graduation.
+ReviewDate DATE
+RecurringTransactionID -> RecurringTransactions
+IncomeSourceID -> IncomeSources
+StartingPastDue DECIMAL(10,2) | Owed when you began tracking.
+IsCourtOrdered BOOLEAN! =true
+AttachmentID -> Attachments
+Notes TEXT
+
+table InjuryDetails | An injury or accident: what happened, treatment so far and what you can't do.
+@home H02
+@blur InjuryText InjuryKind WhatICantDo WorkRestrictionText InjuryDate
+@also F05 G06 D06
+@part LegalMatters
+@title InjuryText
+@date InjuryDate | Happened
+@date EmployerToldDate | Happened
+LegalMatterID -> LegalMatters! unique
+InjuryDate DATE!
+InjuryKind TEXT! [Car crash, Fall, At work, Dog bite, Product, Medical care, Assault, Bike or walking, Other]
+InjuryText TEXT! | What was hurt.
+PlaceText TEXT
+MedicalConditionID -> MedicalConditions | Treatment, visits, medicines and bills come from Medical.
+VehicleID -> Vehicles
+ProductID -> Products
+FirstTreatedDate DATE
+IsAmbulanceUsed BOOLEAN
+WorkRestrictionText TEXT
+IsWorkersComp BOOLEAN! =false
+EmployerToldDate DATE | Most states set a short time to report a work injury.
+HealthInsurerToldDate DATE | They may ask to be paid back from a settlement.
+PaybackOwedText TEXT | Who may ask for part of a settlement: insurers, Medicare, hospitals.
+DoneHealingDate DATE | When the doctor says you're as healed as you'll get.
+WhatICantDo TEXT
+OtherSideInsurerOrganizationID -> Organizations
+AdjusterRulesText TEXT | e.g. Not giving a recorded statement until I've had advice.
+
+table WorkplaceCaseDetails | A problem at work: the kind, the policy it breaks, who you told and the agency that handles it.
+@home H02
+@blur ProblemType CompanyAnswer WhatChangedAfter Notes AgencyLastFour
+@money WagesOwed | Planned
+@also A01
+@part LegalMatters
+@title ProblemType, PersonOrganizationID
+@date LastIncidentDate | Happened
+@date AgencyFiledDate | Happened
+@date RightToSueDate | Happened
+LegalMatterID -> LegalMatters! unique
+PersonOrganizationID -> PersonOrganizations
+ProblemType TEXT! [Unpaid wages, Overtime, Tips, Discrimination, Harassment, Punished for speaking up, Medical or family leave, Accommodation refused, Unsafe work, Wrongly called a contractor, Fired, Benefits, Union activity, Other]
+FirstIncidentDate DATE
+LastIncidentDate DATE | Filing time often counts from the latest one.
+PolicyText TEXT | The company rule, copied word for word.
+PolicyAttachmentID -> Attachments
+ToldPersonID -> People | Manager or HR, the first time you reported it. Each later report is on its incident.
+ToldDate DATE
+ToldMethod TEXT [Email, Letter, In person, Phone, HR portal, Hotline]
+CompanyAnswer TEXT
+WhatChangedAfter TEXT | Hours, duties, reviews, discipline.
+UnionOrganizationID -> Organizations
+GrievanceDate DATE
+AgencyOrganizationID -> Organizations
+AgencyFiledDate DATE
+AgencyLastFour TEXT | Last four only. Never the full number.
+RightToSueDate DATE | The date on the letter; a short clock starts when you get it.
+WagesOwed DECIMAL(10,2) | Your own count of unpaid pay.
+IsStillEmployed BOOLEAN
+Notes TEXT
+
+use RecordsRequests | A request for public records, your own file, a court record or a birth, marriage or death certificate, with the reply date.
+@home E04
+@blur Subject AskedForText TrackingNumber Notes
+@money FeeLimit | Planned
+@money CostPerCopy | Price
+@also H02 H03 K06 G02 F05
+@title Subject
+@subtitle PersonID, Status, SentDate
+@date DueDate | Deadline | 0 | Records reply due
+@date ExtendedDueDate | Deadline | 0 | Extended reply date
+@date SentDate | Happened
+@money Fee | Spent | SentDate
+-CurrencyCode
+~RequestType TEXT =State public records [Federal public records (FOIA), State public records, My own federal file (Privacy Act), Birth certificate, Death certificate, Marriage or divorce record, Court record, Police report, Medical records, School records, Other]
+~Status TEXT! =Drafting [Drafting, Sent, Acknowledged, More time asked, Partly received, Received, Denied, Appealing, Closed]
++PersonID -> People | Who the record is about.
++LegalMatterID -> LegalMatters
++EstateID -> Estates | Death certificates for an estate.
++SentDocumentID -> SentDocuments
++SentMethod TEXT [Online portal, Email, Mail, In person, Fax]
++PortalURL TEXT
++ReplyRule TEXT | The law behind the reply date.
++RuleSourceURL TEXT
++AcknowledgedDate DATE
++ExtendedDueDate DATE
++ReceivedDate DATE
++FeeLimit DECIMAL(8,2) | The most you agreed to pay without a call.
++IsFeeWaiverAsked BOOLEAN! =false
++CopiesOrdered INTEGER
++CopiesReceived INTEGER
++CostPerCopy DECIMAL(8,2)
++CopyType TEXT [Certified, Certified without cause of death, Plain copy, Digital]
++WhatWasHeldBack TEXT
++Notes TEXT
+-TrackingNumberLastFour
++TrackingNumber TEXT | The office's request number, to ask where it stands.
+
+table ShareLinkOpens | Each time a shared link was opened, and what was looked at.
+@home X
+@also H02 K06
+@part ShareLinks
+@title OpenedAt
+@date OpenedAt | Happened
+ShareLinkID -> ShareLinks!
+OpenedAt DATETIME! =now
+WhatWasOpened TEXT | The file or page.
+AttachmentID -> Attachments
+WasDownloaded BOOLEAN! =false
+DeviceText TEXT | e.g. Chrome on Windows.
+
+extend RecordMarks
++IsHiddenFromSearch BOOLEAN! =false | Search, recent items and suggestions skip it.
++IsHiddenFromHome BOOLEAN! =false | Home, the shared calendar and notifications skip it, or show its plain cover name.
+
+# ------------------------------------------------------------ H03 estate plan
+table EstatePlans | One person's plan at a glance: the facts that decide what is needed, and when it was last looked over. Yours, or a parent's you help with.
+@home H03
+@blur LeavingOut Choice ChoiceReason Notes
+@also G02
+@title 'Estate plan', PersonID
+@date NextReviewDate | Due | 14 | Look over your plan
+@date LastReviewedDate | Happened
+PersonID -> People unique? | Whose plan. Empty means you.
+MyPart TEXT! =Mine [Mine, Helping, Named in it]
+StateKey TEXT | The state you live in; signing rules and court limits follow it.
+RelationshipStatus TEXT [Single, Married, Partner not married, Separated, Divorced, Widowed]
+HasMinorChildren BOOLEAN
+HasChildrenFromBefore BOOLEAN | Children from an earlier relationship.
+HasSomeoneNeedingCare BOOLEAN | Someone who depends on you or gets benefits that count what they own.
+OwnsHome BOOLEAN
+OwnsPropertyInOtherState BOOLEAN
+OwnsBusiness BOOLEAN
+WantsToKeepItPrivate BOOLEAN | A will usually becomes a public record.
+LeavingOut TEXT | Someone who may expect a share and won't get one.
+Choice TEXT [Will, Living trust, Both, None yet, Not sure]
+ChoiceReason TEXT
+LastReviewedDate DATE
+NextReviewDate DATE
+ReviewReason TEXT [Yearly, Marriage, New child, Divorce, Move to another state, Big purchase, A death, Illness, Other]
+BookPrintedDate DATE | When you last printed "If something happens to me".
+BookKeptText TEXT | Where the printed book is.
+AttorneyPersonID -> People
+Notes TEXT
+
+use EstateDocuments | Each paper in a plan: whether it is done, who it names and which state's rules it follows. Where the original and copies are is in its list of copies.
+@home H03
+@blur Notes LooseEndText
+@also F05 G05
+@title DocumentType, PersonID
+@subtitle Status
+@date ReviewDate | Due | 14 | Look over this document
+@date SignedDate | Happened
+-DocumentType, WhereKept, AgentPersonID, BackupAgentPersonID
++DocumentType TEXT! [Will, Change to a will, Living trust, Special needs trust, Pet trust, Financial power of attorney, Health care power of attorney, Advance directive, Medical order such as POLST, Health information release, Naming a guardian for children, Funeral wishes, Letter of instruction, List of special things, Transfer on death deed, Other]
+~Status TEXT! =Need [Need, Drafting, Signed, Needs review, Replaced, Not needed]
++IsSigningComplete BOOLEAN! =false | Every signature, witness and notary stamp your state asks for is there.
++WitnessesNeeded INTEGER | By your state's rule.
++NotaryNeeded TEXT [Yes, No, Recommended, Not sure]
++RuleSourceURL TEXT
++RuleCheckedDate DATE
++FormURL TEXT | The free official form.
++StartsWhen TEXT [Right away, Only if I can't decide, At death, Other]
++RegisteredWithText TEXT | A state registry or a court that keeps it.
++LooseEndText TEXT | e.g. The trust is signed but the house isn't in it yet.
++ReplacesDocumentID -> EstateDocuments
++AttachmentID -> Attachments
++CreatedByMethod TEXT [Lawyer, Free state form, Online service, By hand, Not sure]
++Cost DECIMAL(10,2)
+@money Cost | Spent | SignedDate
+
+table EstateDocumentPeople | Who a document names or who signed it: executor, trustee, agents, backups, witnesses.
+@home H03
+@blur NameText Notes
+@also K07
+@part EstateDocuments
+@title PersonID, OrganizationID, NameText, Role
+EstateDocumentID -> EstateDocuments!
+PersonID -> People
+OrganizationID -> Organizations | A bank or trust company.
+NameText TEXT
+Role TEXT! [Executor, Trustee, Financial agent, Health care agent, May see health information, Witness, Notary, Pet caretaker, Other]
+ChoiceOrder INTEGER! =1 | 1 = first choice, 2 = backup.
+ActsWithOthers TEXT [Alone, Must agree with the others, Either can act]
+Asked TEXT! =Not yet [Not yet, Asked, Said yes, Said no]
+AskedDate DATE
+HasCopy BOOLEAN! =false
+Notes TEXT
+check PersonID IS NOT NULL OR OrganizationID IS NOT NULL OR NameText IS NOT NULL
+
+extend FileCopies
+@also E04 H01
++EntityType TEXT | Any other paper: a will, contract, deed, car title or policy, even with no scan.
++EntityKey TEXT
++Label TEXT | e.g. Civic title. Needed only when nothing is linked.
++OwnerPersonID -> People | Whose paper. Empty means yours.
++IsCertified BOOLEAN! =false
++WithOrganizationID -> Organizations | A lawyer, court, bank box or hospital that has it.
++HowToGetIt TEXT | Who may open it and what to bring. Say who has the key, never a code.
++GivenDate DATE
++ReturnedDate DATE
++LastSeenDate DATE | When you last saw it with your own eyes.
++IsMissing BOOLEAN! =false
+-check AttachmentID IS NOT NULL OR PersonDocumentID IS NOT NULL OR LibraryExportID IS NOT NULL
++check AttachmentID IS NOT NULL OR PersonDocumentID IS NOT NULL OR LibraryExportID IS NOT NULL OR EntityKey IS NOT NULL OR Label IS NOT NULL
+
+extend Beneficiaries
+@also A01 G06
+-oneof AccountID, InsurancePolicyID
++EntityType TEXT | Anything else with a named heir: a deed, car title, work benefit or pension.
++EntityKey TEXT
++TrustDocumentID -> EstateDocuments | When a trust is named.
++Status TEXT! =On file [On file, Change sent, Want to change, Not sure]
++IsMinor BOOLEAN! =false | Money left to a child often needs an adult or trust to hold it.
++ManagerPersonID -> People | The adult who would hold it for a child.
++SpouseConsent TEXT [Not needed, Needed, Signed, Not sure] | Some retirement plans need it to name anyone else.
++FormAttachmentID -> Attachments
++Notes TEXT
++check (AccountID IS NOT NULL) + (InsurancePolicyID IS NOT NULL) + (EntityKey IS NOT NULL) = 1
+
+table GuardianChoices | Who would raise a child or take a pet: first choice, backups and whether they said yes.
+@home H03
+@blur WhyThisPerson WhoNotText CareLetterText Notes
+@also G02 G05
+@title GuardianPersonID, GuardianOrganizationID, ChildPersonID, PetID
+@subtitle AskedDate
+@date AskedDate | Happened
+@date AskAgainDate | FollowUp | 0 | Check in with the guardian
+ChildPersonID -> People | A child, or an adult who depends on you.
+PetID -> Pets
+GuardianPersonID -> People
+GuardianOrganizationID -> Organizations | e.g. a rescue that agreed to take a pet.
+ChoiceOrder INTEGER! =1 | 1 = first choice, 2 = backup.
+GuardianFor TEXT =Everything [Everything, Daily care, Money, First few days]
+Asked TEXT! =Not yet [Not yet, Asked, Said yes, Said no]
+AskedDate DATE
+AskAgainDate DATE
+IsNamedInWriting BOOLEAN! =false | Only a signed document counts in court.
+EstateDocumentID -> EstateDocuments
+WhyThisPerson TEXT
+WhoNotText TEXT | Someone who should not have them, and why.
+CareLetterText TEXT | Routines, comforts, fears, people to keep in their life.
+SentDocumentID -> SentDocuments | The finished care letter.
+MoneySetAside DECIMAL(10,2) | For their care, e.g. a pet fund.
+MoneyFromText TEXT
+Notes TEXT
+@money MoneySetAside | Planned
+oneof ChildPersonID, PetID
+check GuardianPersonID IS NOT NULL OR GuardianOrganizationID IS NOT NULL
+
+table LifeBookPages | "If something happens to me": each answer in the guided book, beside what Seymour fills in from your records.
+@home H03
+@blur AnswerText
+@also G01
+@title QuestionText
+@subtitle PersonID
+@date LastReviewedDate | Happened
+PersonID -> People | Whose book. Empty means yours.
+Section TEXT! [People to call, Where things are, Home, Bills and money, Work, Children, Pets, Car, Health, Phone and computer, Wishes, Messages, Other]
+QuestionKey TEXT
+QuestionText TEXT! | e.g. How do I shut off the water?
+AnswerText TEXT | Never a password or code. Say where to find it.
+EntityType TEXT | The record that holds the answer.
+EntityKey TEXT
+AttachmentID -> Attachments
+IsPrinted BOOLEAN! =true
+IsDone BOOLEAN! =false
+LastReviewedDate DATE
+SortOrder INTEGER
+
+table AfterMeSteps | What to do and in what order if you die or can't act: who to call, which bills to keep, what to stop, pass on or leave alone.
+@home H03
+@blur StepText WhatToSay
+@also L04 D02 K07
+@title StepText
+@subtitle PersonID, StepType
+@date LastReviewedDate | Happened
+PersonID -> People | Whose steps. Empty means yours.
+StepType TEXT! [Call someone, Tell an office, Keep paying, Stop, Close, Transfer, Memorialize, Save a copy, Collect money, Take care of, Don't do yet, Other]
+Timing TEXT! =First weeks [First hours, First two days, First week, First weeks, First months, Later]
+SortOrder INTEGER
+StepText TEXT!
+AppliesIf TEXT! =Either [If I die, If I can't act, Either]
+CallPersonID -> People
+CallOrganizationID -> Organizations
+EntityType TEXT | The bill, account, subscription, online account or policy.
+EntityKey TEXT
+HandledByPersonID -> People | Who should do it.
+WhyText TEXT | e.g. Keep the electric on so pipes don't freeze.
+WhatToSay TEXT
+HowLongText TEXT | e.g. Until the house is sold.
+IsOnCard BOOLEAN! =false | Prints on the first 48 hours card.
+LastReviewedDate DATE
+index Timing, SortOrder
+
+table CareWishes | Care you would or wouldn't want, question by question, to share with family and doctors.
+@home H03
+@blur Answer InMyWords
+@also F05
+@title QuestionText
+@subtitle PersonID, WishType
+@date LastReviewedDate | Happened
+PersonID -> People | Empty means you.
+QuestionKey TEXT
+QuestionText TEXT! | e.g. If a machine had to breathe for me and I wasn't likely to recover.
+WishType TEXT! [Life support, Food and water by tube, CPR, Hospital or home, Pain relief, Memory loss, Organ and body donation, Who should be there, What matters most, Other]
+Answer TEXT [Yes, No, Try it for a while, Let my agent decide, Not sure]
+InMyWords TEXT
+EstateDocumentID -> EstateDocuments | The signed directive that says so. This page alone may not count.
+LastReviewedDate DATE
+SortOrder INTEGER
+
+table KeepsakeWishes | A special thing, who it is for and the story behind it.
+@home H03
+@blur ItemText Story ToText
+@also G03 G02
+@title ItemText, BelongingID
+@subtitle PersonID, GivenDate
+@date GivenDate | Happened
+PersonID -> People | Whose thing. Empty means yours.
+BelongingID -> Belongings
+ItemText TEXT | When it isn't in Belongings.
+ToPersonID -> People
+ToOrganizationID -> Organizations | A museum, library or charity.
+ToText TEXT
+BackupPersonID -> People
+Story TEXT | For a thing that isn't in Belongings; otherwise its story is on the thing itself.
+StoryAttachmentID -> Attachments | A photo, or you telling it.
+AskedFor TEXT | Others who said they'd like it.
+Told TEXT [Not yet, Told them, They'd rather not]
+IsInSignedDocument BOOLEAN! =false
+EstateDocumentID -> EstateDocuments
+GiveWhen TEXT [After I'm gone, Now, On a day I choose]
+GivenDate DATE | When you handed it over.
+SortOrder INTEGER
+check BelongingID IS NOT NULL OR ItemText IS NOT NULL
+check ToPersonID IS NOT NULL OR ToOrganizationID IS NOT NULL OR ToText IS NOT NULL OR AskedFor IS NOT NULL
+
+table ServiceWishes | Your funeral, memorial or no service at all: what you want and what is already paid.
+@home H03
+@blur AshesText NotWantedText ObituaryText Notes
+@title 'Service wishes', PersonID
+@subtitle EstablishmentID, ServiceType
+@date LastReviewedDate | Happened
+@money PrepaidAmount | Planned | PrepaidDate
+@money SpendingLimit | Planned
+PersonID -> People unique? | Whose wishes. Empty means yours.
+BodyChoice TEXT [Burial, Cremation, Green burial, Water cremation, Donation to science, Family decides, Other]
+AshesText TEXT | Where ashes should go.
+ServiceType TEXT [Funeral, Memorial later, Graveside, Celebration of life, Private family time, No service, Family decides, Other]
+ToneText TEXT | Quiet, funny, outdoors.
+EstablishmentID -> Establishments | Where.
+FuneralHomeOrganizationID -> Organizations
+CemeteryEstablishmentID -> Establishments
+PlotText TEXT | Section and plot, and who holds the deed.
+PlotAttachmentID -> Attachments
+PrepaidStatus TEXT [No, Partly, Fully]
+PrepaidAmount DECIMAL(10,2)
+PrepaidDate DATE
+ContractID -> Contracts | The prepaid plan: what it covers and if it can move.
+InsurancePolicyID -> InsurancePolicies
+SpendingLimit DECIMAL(10,2)
+ClothingText TEXT
+FlowersOrGifts TEXT [Flowers, Gifts to a charity, Either, Neither]
+GiftOrganizationID -> Organizations
+ObituaryText TEXT | A draft, or facts to include.
+ObituaryPhotoAttachmentID -> Attachments
+MarkerText TEXT | Words for a stone or plaque.
+NotWantedText TEXT
+ToldPersonID -> People | Who knows these wishes.
+EstateDocumentID -> EstateDocuments
+LastReviewedDate DATE
+Notes TEXT
+
+extend LaterLetters
++GivenByPersonID -> People | Who will hand it over if you can't.
++WhereKeptText TEXT | Where the handwritten original is.
++IsHandedOverNow BOOLEAN! =false | Meant to be given now, not later.
+
+table EstateItems | What someone owns and owes as an estate sees it, and how each part passes. A quick estimate while living; the working list when settling.
+@home H03
+@blur Name WhereText Notes
+@also D07
+@title Name
+@subtitle Status, ClaimAnswerDueDate
+@date ClaimAnswerDueDate | Deadline | 7 | Answer this creditor by
+@money Value | Planned | ValueDate
+@money AmountPaid | Planned | ClosedDate
+EstatePlanID -> EstatePlans | While planning.
+EstateID -> Estates | While settling.
+ItemKind TEXT! =Owned [Owned, Owed]
+Name TEXT!
+EntityType TEXT | The account, home, car, policy or debt in your library; its newest value is used.
+EntityKey TEXT
+Value DECIMAL(14,2) | Type one when nothing is linked. For a settled estate, the value on the date of death.
+ValueDate DATE
+ValueFrom TEXT [Statement, Appraisal, Price guide, My estimate]
+OwnedPercent DECIMAL(5,2) =100
+PassesBy TEXT! =Not sure [Named beneficiary, Joint owner, Trust, Will or state law, Spouse or family allowance, Not sure] | Only what passes by will or state law usually needs the court.
+JointOwnerPersonID -> People
+TrustDocumentID -> EstateDocuments
+Status TEXT! =Listed [Listed, Asked, Found, Valued, Collected, Sold, Handed over, Paid, Disputed, Written off]
+WhereText TEXT
+IsSecured BOOLEAN! =false | Locked, insured and safe.
+CreditorOrganizationID -> Organizations
+ClaimReceivedDate DATE
+ClaimAnswerDueDate DATE
+ClaimDecision TEXT [Not decided, Accepted, Partly accepted, Refused]
+AmountPaid DECIMAL(14,2)
+TransactionID -> Transactions
+ClosedDate DATE
+Notes TEXT
+oneof EstatePlanID, EstateID
+check OwnedPercent IS NULL OR OwnedPercent BETWEEN 0 AND 100
+
+table SurvivorMoneyLines | Money coming in and going out for the people left behind, before and after.
+@home H03
+@also D02 E06
+@part EstatePlans
+@title Name
+@money AmountAfter | Planned
+@money AmountBefore | Planned
+EstatePlanID -> EstatePlans!
+LineType TEXT! [Income, Bill, One-time money, One-time cost]
+Name TEXT!
+AmountBefore DECIMAL(12,2) | Empty = use the linked record's amount.
+AmountAfter DECIMAL(12,2)
+Frequency TEXT =Monthly [Weekly, Every two weeks, Monthly, Quarterly, Yearly, Once]
+RecurringTransactionID -> RecurringTransactions
+IncomeSourceID -> IncomeSources
+InsurancePolicyID -> InsurancePolicies
+AccountID -> Accounts
+ForPersonID -> People | Who gets it or pays it.
+StartsAfterMonths INTEGER | e.g. 2 when a benefit takes two months to begin.
+EndsAfterMonths INTEGER
+HowSure TEXT [Confirmed, Estimate, A guess]
+DontRushText TEXT | A choice that can wait, e.g. selling the house.
+SourceURL TEXT
+CheckedDate DATE
+Notes TEXT
+
+table Estates | An estate you are settling or helping with: who died, the court path, and the dates that matter.
+@home H03
+@blur TaxIDLastFour Notes
+@money CourtLimitAmount | Planned
+@date AuthorityDate | Happened
+@also G02 D09
+@title 'Estate of', PersonID
+@subtitle Status, AuthorityDate
+@date CreditorClaimsEndDate | Deadline | 0 | Creditor claim time ends
+@date InventoryDueDate | Deadline | 21 | List of property due
+@date FinalAccountDueDate | Deadline | 30 | Final report due
+@date OpenedDate | Happened
+@date ClosedDate | Happened
+PersonID -> People! | The person who died. Their date is on their page.
+MyRole TEXT! =Helping family [Executor, Administrator, Trustee, Surviving spouse, Heir, Helping family, Other]
+WithPersonID -> People | Someone acting with you.
+LifeChangeID -> LifeChanges | The step-by-step page.
+LegalMatterID -> LegalMatters | The court case, its papers and hearings.
+StateKey TEXT
+CountyKey TEXT
+CourtPath TEXT! =Not sure [Not sure, No court needed, Small estate form, Shorter process, Full process]
+CourtLimitAmount DECIMAL(12,2) | The state's small estate limit, as you read it.
+LimitSourceURL TEXT
+LimitCheckedDate DATE
+WillStatus TEXT [Found, Not found, Filed with court, No will]
+OpenedDate DATE
+AuthorityDate DATE | When the court gave you authority to act.
+AuthorityCopiesText TEXT | Banks often want a recent certified copy.
+TaxIDLastFour TEXT | The estate's own tax number.
+AccountID -> Accounts | The estate's bank account. Never mix it with yours.
+CreditorNoticeDate DATE
+CreditorClaimsEndDate DATE | Paying heirs before this can come back to you.
+InventoryDueDate DATE
+FinalAccountDueDate DATE
+MailForwardedDate DATE
+HomeSecuredDate DATE
+MyPayChoice TEXT [Will take a fee, Won't take a fee, Undecided]
+AttorneyPersonID -> People
+Status TEXT! =First steps [First steps, Open, Paying debts, Handing out, Closed]
+ClosedDate DATE
+Notes TEXT
+
+table EstateDistributions | What each heir was given, when, and their signed receipt.
+@home H03
+@also D05
+@part Estates
+@title ToPersonID, ToOrganizationID, Description
+@date GivenDate | Happened
+@money Amount | Planned | GivenDate
+EstateID -> Estates!
+EstateItemID -> EstateItems
+KeepsakeWishID -> KeepsakeWishes | A thing left to them by the list.
+ToPersonID -> People
+ToOrganizationID -> Organizations
+Description TEXT!
+SharePercent DECIMAL(5,2)
+Amount DECIMAL(14,2)
+IsEarly BOOLEAN! =false | Given before all debts were settled.
+Status TEXT! =Planned [Planned, Offered, Given, Refused, Disputed]
+GivenDate DATE
+ReceiptAttachmentID -> Attachments
+TransactionID -> Transactions
+Notes TEXT
+check ToPersonID IS NOT NULL OR ToOrganizationID IS NOT NULL
+
+table TrustedReleases | Lets a person you trust open chosen pages if you stop answering check-ins. Off until the always-on service exists.
+@home H03
+@blur TrustedPersonID SecondPersonID Notes
+@also G02 L04
+@title 'Trusted access', TrustedPersonID
+@subtitle Status, NextCheckInDate
+@date NextCheckInDate | Due | 1 | Say you're OK
+TrustedPersonID -> People!
+SecondPersonID -> People | Must agree before anything opens.
+IsOn BOOLEAN! =false
+CheckInEveryDays INTEGER! =30
+MissedNeeded INTEGER! =3 | How many missed check-ins before the wait begins.
+WaitDays INTEGER! =14 | Time for you to say stop.
+NextCheckInDate DATE
+LastCheckInAt DATETIME
+MissedCount INTEGER! =0
+Status TEXT! =Off [Off, Watching, Missed some, Waiting, Released, Stopped by you]
+PausedUntilDate DATE | e.g. a long trip or hospital stay.
+AskedDate DATE | When they agreed to do this.
+LastTestedDate DATE
+ReleasedAt DATETIME
+SharedKeyReady BOOLEAN! =false | Their device has its half, set up in person.
+Notes TEXT
+check CheckInEveryDays > 0 AND MissedNeeded > 0 AND WaitDays >= 0
+
+table TrustedReleasePages | What opens for them, and nothing else.
+@home H03
+@part TrustedReleases
+@title Label
+TrustedReleaseID -> TrustedReleases!
+Label TEXT!
+ModuleCode TEXT | A whole module, or
+EntityType TEXT | one record.
+EntityKey TEXT
+check ModuleCode IS NOT NULL OR EntityKey IS NOT NULL
