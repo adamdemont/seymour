@@ -524,7 +524,9 @@
    "SourceType": "Through an agent",
    "PaidHow": "Autopay",
    "PaidFromAccountID": "acct-card",
-   "Notes": "Starts paying after the car or home liability limit runs out."
+   "Notes": "Starts paying after the car or home liability limit runs out.",
+   "RequiredAutoLimit": 250000,
+   "RequiredHomeLimit": 300000
   },
   {
    "Key": "d2-pol-life-rowan",
@@ -546,7 +548,8 @@
    "PaidFromAccountID": "acct-checking",
    "NextPremiumDueDate": "today+9",
    "GracePeriodDays": 31,
-   "MemberPhone": "800-555-0123"
+   "MemberPhone": "800-555-0123",
+   "RateClass": "Preferred, no tobacco"
   },
   {
    "Key": "d2-pol-life-morgan",
@@ -639,7 +642,8 @@
    "SourceType": "Through an agent",
    "PaidHow": "Autopay",
    "MemberPhone": "800-555-0125",
-   "Notes": "Mom's policy, from her own bank account. I help with the paperwork."
+   "Notes": "Mom's policy, from her own bank account. I help with the paperwork.",
+   "PaidByPersonID": "p-agatha"
   },
   {
    "Key": "d2-pol-mom-partd",
@@ -818,13 +822,15 @@
    "Key": "d2-ip-a-rowan",
    "PolicyID": "d2-pol-auto",
    "PersonID": "p-rowan",
-   "Role": "Policyholder"
+   "Role": "Policyholder",
+   "MainVehicleID": "car-ecto"
   },
   {
    "Key": "d2-ip-a-morgan",
    "PolicyID": "d2-pol-auto",
    "PersonID": "p-morgan",
-   "Role": "Listed driver"
+   "Role": "Listed driver",
+   "MainVehicleID": "car-christine"
   },
   {
    "Key": "d2-ip-a-elliott",
@@ -908,7 +914,9 @@
    "PolicyID": "d2-pol-home",
    "HomeID": "home-maple",
    "InsuredValue": 312000,
-   "LenderOrganizationID": "org-bedford"
+   "LenderOrganizationID": "org-bedford",
+   "RebuildCost": 348000,
+   "RebuildCostDate": "2024-06"
   },
   {
    "Key": "d2-ia-ring",
@@ -1149,7 +1157,8 @@
    "LimitAmount": 1500,
    "LimitAppliesTo": "Each event",
    "CoverStatus": "Covered with limits",
-   "PageText": "p. 4, Section I"
+   "PageText": "p. 4, Section I",
+   "LimitItemKind": "Jewelry"
   },
   {
    "Key": "d2-cov-m-4",
@@ -1226,6 +1235,26 @@
    "Coverage": "Collision",
    "CoverageType": "Collision",
    "Deductible": 500
+  },
+  {
+   "Key": "d2-cov-m-7",
+   "InsurancePolicyID": "d2-pol-home",
+   "Coverage": "Personal liability",
+   "CoverageType": "Personal liability",
+   "LimitAmount": 300000,
+   "LimitAppliesTo": "Each event",
+   "PageText": "p. 18, Section II"
+  },
+  {
+   "Key": "d2-cov-m-8",
+   "InsurancePolicyID": "d2-pol-home",
+   "Coverage": "Comics and cards",
+   "CoverageType": "Special item limit",
+   "LimitItemKind": "Collectible",
+   "LimitAmount": 2500,
+   "LimitAppliesTo": "Each event",
+   "CoverStatus": "Covered with limits",
+   "PageText": "p. 5, Section I"
   }
  ],
  "InsuranceCards": [
@@ -1604,7 +1633,24 @@
    "CoverageAmount": 250000,
    "Premium": 29.1,
    "PremiumFrequency": "Monthly",
-   "Status": "Expired"
+   "Status": "Expired",
+   "RateClass": "Preferred, no tobacco"
+  },
+  {
+   "Key": "d2-quote-home-hitch",
+   "PolicyType": "Homeowners",
+   "ProviderText": "Hitch-Hiker Auto Club partner",
+   "PlanName": "Club Home",
+   "CurrentPolicyID": "d2-pol-home",
+   "QuoteDate": "today-1",
+   "ExpirationDate": "today+29",
+   "Premium": 1590,
+   "PremiumFrequency": "Yearly",
+   "Deductible": 1000,
+   "CoverageAmount": 350000,
+   "BundledQuoteID": "d2-quote-auto-hitch",
+   "DiscountsIncluded": "Home and car together",
+   "Status": "Comparing"
   }
  ],
  "PlanChecks": [
@@ -1757,7 +1803,8 @@
    "OfficialURL": "https://www.medicare.gov",
    "CompletedDate": "2026-12-02",
    "BenefitProgramID": "e6-prog-medicare",
-   "BenefitCaseID": "e6-case-medicare"
+   "BenefitCaseID": "e6-case-medicare",
+   "EnrollmentRuleID": "d2-er-yearly"
   },
   {
    "Key": "d2-enr-mom-next",
@@ -1769,7 +1816,8 @@
    "OldPolicyID": "d2-pol-mom-partd",
    "Status": "Coming up",
    "OfficialURL": "https://www.medicare.gov",
-   "CounselorPhone": "440-555-0148"
+   "CounselorPhone": "440-555-0148",
+   "EnrollmentRuleID": "d2-er-yearly"
   },
   {
    "Key": "d2-enr-cobra",
@@ -1781,7 +1829,8 @@
    "PersonOrganizationID": "job-weyland",
    "NewPolicyID": "d2-pol-cobra",
    "Status": "Enrolled",
-   "CompletedDate": "2021-03-04"
+   "CompletedDate": "2021-03-04",
+   "EnrollmentRuleID": "d2-er-cobra"
   },
   {
    "Key": "d2-enr-65",
@@ -1790,7 +1839,8 @@
    "EndDate": "2050-01-31",
    "DateSource": "Worked out from a birthday",
    "Status": "Coming up",
-   "PenaltyNote": "A late Part B start can add a penalty that lasts."
+   "PenaltyNote": "A late Part B start can add a penalty that lasts.",
+   "EnrollmentRuleID": "d2-er-first"
   }
  ],
  "LifeInsuranceNeeds": [
@@ -2009,7 +2059,10 @@
    "ClosedDate": "today-300",
    "FaultText": "Does not apply",
    "ProofSentDate": "today-380",
-   "RepairsFinishedDate": "today-312"
+   "RepairsFinishedDate": "today-312",
+   "AwayFromHomeFromDate": "today-398",
+   "AwayFromHomeUntilDate": "today-394",
+   "UsualFoodPerWeek": 210
   },
   {
    "Key": "d2-clm-k9",
@@ -2067,7 +2120,8 @@
    "DenialReason": "No approval before the scan. Overturned: the office had one, with a typo in it.",
    "DenialCode": "CO-197",
    "DecisionDate": "today-7m",
-   "AppealByDate": "today-1m"
+   "AppealByDate": "today-1m",
+   "DenialCodeID": "d2-dc-co-197"
   },
   {
    "Key": "d2-clm-move",
@@ -2257,7 +2311,9 @@
    "DeductibleAmount": 388.4,
    "YouOwe": 388.4,
    "MatchStatus": "Asked about it",
-   "Notes": "Two X-rays listed. He had one."
+   "Notes": "Two X-rays listed. He had one.",
+   "ReasonCode": "PR-1",
+   "DenialCodeID": "d2-dc-pr-1"
   },
   {
    "Key": "d2-eob-wrist-2",
@@ -2288,7 +2344,10 @@
    "CoinsuranceAmount": 88,
    "YouOwe": 1588,
    "MatchStatus": "Matches the bill",
-   "Notes": "After the appeal."
+   "Notes": "After the appeal.",
+   "ReasonCode": "PR-1",
+   "ReasonText": "Deductible amount",
+   "DenialCodeID": "d2-dc-pr-1"
   },
   {
    "Key": "d2-eob-k9",
@@ -2360,7 +2419,9 @@
    "Status": "Denied",
    "RequestedDate": "today-34",
    "DecidedDate": "today-23",
-   "DenialReason": "Try the generic for 30 days first."
+   "DenialReason": "Try the generic for 30 days first.",
+   "AppealByDate": "today+42",
+   "DenialCode": "Step therapy"
   }
  ],
  "Appeals": [
@@ -2380,7 +2441,9 @@
    "Argument": "The approval was given before the scan. The claim shows one digit wrong.",
    "Status": "Won",
    "FiledDate": "today-200",
-   "DecisionDate": "today-165"
+   "DecisionDate": "today-165",
+   "LegalTimeLimitID": "d2-ltl-appeal-health",
+   "DenialCodeID": "d2-dc-co-197"
   }
  ],
  "Attachments": [
@@ -2774,6 +2837,18 @@
    "StoreText": "The Orpheum Cinema",
    "ExpirationDate": "today-20",
    "Status": "Expired"
+  },
+  {
+   "Key": "d2-cpn-app",
+   "Name": "25 percent off, up to $20",
+   "DiscountType": "Percent",
+   "Value": 25,
+   "MaximumOff": 20,
+   "OfferKind": "App offer",
+   "OrganizationID": "d2-org-outer",
+   "ExpirationDate": "today+9",
+   "MinimumOrderAmount": 40,
+   "WhereItIsText": "The store app, under Offers"
   }
  ],
  "Orders": [
@@ -2913,7 +2988,8 @@
    "PaidFromAccountID": "acct-card",
    "ReturnPolicyDays": 90,
    "ReceiptStatus": "Emailed",
-   "ShippingAddressID": "addr-maple"
+   "ShippingAddressID": "addr-maple",
+   "ServiceSubscriptionID": "d2-sub-filters"
   },
   {
    "Key": "d2-ord-lamp",
@@ -3155,6 +3231,20 @@
    "Amount": 75,
    "PayeeName": "Frankenstein Light and Gas rebate",
    "PayeeOrganizationID": "d1-org-power"
+  },
+  {
+   "Key": "d2-txn-paperboy",
+   "AccountID": "acct-checking",
+   "TransactionDate": "today-3",
+   "PayeeName": "Check to the paper carrier",
+   "Amount": -20
+  },
+  {
+   "Key": "d2-txn-share",
+   "AccountID": "acct-checking",
+   "TransactionDate": "today-4",
+   "PayeeName": "Check from Agatha, her share of the telescope",
+   "Amount": 40
   }
  ],
  "TransactionItems": [
@@ -3275,7 +3365,8 @@
    "Name": "Data Dog kibble",
    "UnitPrice": 42.99,
    "Amount": 42.99,
-   "IsTaxed": true
+   "IsTaxed": true,
+   "StoreItemNumber": "0042199"
   },
   {
    "Key": "d2-item-bananas",
@@ -3303,7 +3394,8 @@
    "ProductID": "d2-prod-filter",
    "Name": "Furnace filters, 3 pack",
    "UnitPrice": 41.97,
-   "Amount": 41.97
+   "Amount": 41.97,
+   "StoreItemNumber": "AF-1625-3"
   },
   {
    "Key": "d2-item-lamp",
@@ -3673,7 +3765,8 @@
    "MoneyDisputeID": "d2-dispute-drone",
    "AgencyText": "FTC",
    "AgencyFiledDate": "today-18",
-   "ScamCheckID": "d2-scam-drone"
+   "ScamCheckID": "d2-scam-drone",
+   "GovernmentCaseID": "d2-gov-drone"
   },
   {
    "Key": "d2-prob-filters",
@@ -3755,6 +3848,17 @@
    "InitialBalance": 40,
    "Balance": 0,
    "Status": "Used up"
+  },
+  {
+   "Key": "d2-gc-settle",
+   "AcceptedText": "Anywhere cards are taken",
+   "CardKind": "Prepaid card",
+   "CodeLastFour": "1971",
+   "InitialBalance": 22.18,
+   "Balance": 4.6,
+   "BalanceCheckedDate": "today-3m",
+   "ExpiresAt": "today+7m",
+   "KeptAtText": "Rowan's wallet"
   }
  ],
  "GiftCardUses": [
@@ -3883,6 +3987,17 @@
    "IsOnSale": true,
    "PriceDate": "today-230 12:00",
    "PriceType": "Seen"
+  },
+  {
+   "Key": "d2-pp-oat-deal",
+   "ProductID": "d2-prod-oat",
+   "EstablishmentID": "est-grocer",
+   "Price": 3.79,
+   "PriceDate": "today-9 18:00",
+   "PriceType": "Seen",
+   "IsOnSale": true,
+   "DealQuantity": 3,
+   "DealPrice": 9
   }
  ],
  "DecisionOptions": [
@@ -4015,7 +4130,8 @@
    "TriedFirst": "Looked at used",
    "UsesPerYear": 100,
    "WantedByDate": "today+60",
-   "WaitForSaleUntilDate": "today+30"
+   "WaitForSaleUntilDate": "today+30",
+   "BuyingGuideID": "d2-bg-small-appliance-or-vacuum"
   },
   {
    "Key": "d2-want-synth",
@@ -4047,7 +4163,8 @@
    "EstimatedCost": 1650,
    "PlanOrder": 2,
    "WantedByDate": "today+10m",
-   "SaleMonthsText": "May, July, November"
+   "SaleMonthsText": "May, July, November",
+   "BuyingGuideID": "d2-bg-refrigerator"
   },
   {
    "Key": "d2-want-wrap",
@@ -4479,6 +4596,29 @@
    "Status": "Received",
    "Reaction": "Loved it",
    "ThankYouMethod": "Not needed"
+  },
+  {
+   "Key": "d2-gift-paperboy",
+   "Direction": "Given",
+   "FromOrToText": "The paper carrier",
+   "Description": "Holiday tip in a card",
+   "GiftType": "Money",
+   "GiftDate": "today-3",
+   "Cost": 20,
+   "Status": "Given",
+   "TransactionID": "d2-txn-paperboy",
+   "ThankYouMethod": "Not needed"
+  },
+  {
+   "Key": "d2-gift-dice",
+   "Direction": "Given",
+   "PersonID": "p-newt",
+   "Description": "Glow in the dark dinosaur",
+   "GiftType": "Stocking stuffer",
+   "GiftDate": "today+1",
+   "Cost": 4,
+   "Status": "Wrapped",
+   "WrappedDate": "today-1"
   }
  ],
  "GiftClaims": [
@@ -4499,7 +4639,10 @@
    "ShareAmount": 40,
    "GiftID": "d2-gift-scope",
    "ShowOnItsWay": true,
-   "RevealDate": "today+8"
+   "RevealDate": "today+8",
+   "SharePaidDate": "today-4",
+   "SharePaidHow": "Check",
+   "TransactionID": "d2-txn-share"
   },
   {
    "Key": "d2-claim-3",
@@ -4520,7 +4663,9 @@
    "LastYearPersonID": "p-tina",
    "SpendLimit": 150,
    "ToldDate": "today-20",
-   "WishText": "Anything about trains"
+   "WishText": "Anything about trains",
+   "SwapYear": 2027,
+   "GiftID": "d2-gift-scope"
   },
   {
    "Key": "d2-swap-morgan",
@@ -4530,14 +4675,17 @@
    "GivesToPersonID": "p-tina",
    "SpendLimit": 150,
    "ToldDate": "today-20",
-   "WishText": "Old paperbacks, warm socks"
+   "WishText": "Old paperbacks, warm socks",
+   "SwapYear": 2027,
+   "GiftID": "d2-gift-lamp"
   },
   {
    "Key": "d2-swap-elliott",
    "OccasionID": "d2-occ-swap",
    "PersonID": "p-elliott",
    "GivesToPersonID": "p-morgan",
-   "SpendLimit": 25
+   "SpendLimit": 25,
+   "SwapYear": 2027
   },
   {
    "Key": "d2-swap-tina",
@@ -4545,7 +4693,17 @@
    "PersonID": "p-tina",
    "GivesToPersonID": "p-rowan",
    "SpendLimit": 150,
-   "WishText": "Not another candle"
+   "WishText": "Not another candle",
+   "SwapYear": 2027,
+   "NotOwnHousehold": true
+  },
+  {
+   "Key": "d2-swap-rowan-26",
+   "OccasionID": "d2-occ-swap",
+   "SwapYear": 2026,
+   "PersonID": "p-rowan",
+   "GivesToPersonID": "p-tina",
+   "SpendLimit": 150
   }
  ],
  "RecordPeople": [
@@ -4845,6 +5003,14 @@
    "HoursText": "Any time we are open",
    "GivesReceipt": false,
    "CheckedDate": "today-5m"
+  },
+  {
+   "Key": "d2-place-glasses",
+   "Name": "Second Sight, glasses by mail",
+   "TakesByMail": true,
+   "MailToText": "PO Box 22, Willoughby, OH 44094",
+   "GivesReceipt": false,
+   "CheckedDate": "today-2m"
   }
  ],
  "DonationPlaceItems": [
@@ -4879,6 +5045,13 @@
    "ItemType": "Books",
    "Answer": "Good condition only",
    "RuleText": "No textbooks. Cookbooks always welcome, unless in Kanamit."
+  },
+  {
+   "Key": "d2-dpi-glasses",
+   "DonationPlaceID": "d2-place-glasses",
+   "ItemType": "Glasses",
+   "Answer": "Takes it",
+   "RuleText": "Pad them well. Cases are welcome."
   }
  ],
  "Donations": [
@@ -4892,7 +5065,8 @@
    "TransactionID": "d2-txn-food",
    "AcknowledgmentStatus": "Have it",
    "AcknowledgmentDate": "today-10m",
-   "TaxYear": 2026
+   "TaxYear": 2026,
+   "PaidFromAccountID": "acct-card"
   },
   {
    "Key": "d2-don-rescue",
@@ -5027,6 +5201,34 @@
    "Method": "Store round-up",
    "CauseType": "Hunger",
    "TaxYear": 2026
+  },
+  {
+   "Key": "d2-don-ira",
+   "RecipientOrganizationID": "d2-org-foodbank",
+   "DonorPersonID": "p-agatha",
+   "Amount": 500,
+   "DonationDate": "2025-12-05",
+   "Method": "Retirement account transfer",
+   "PaidFromAccountID": "d1-acct-mom-ira",
+   "CauseType": "Hunger",
+   "IsTaxDeductible": false,
+   "AcknowledgmentStatus": "Have it",
+   "TaxYear": 2025,
+   "Purpose": "Sent straight from her IRA",
+   "AcknowledgmentDate": "2026-01-12",
+   "AccountWithdrawalID": "d2-aw-ira"
+  },
+  {
+   "Key": "d2-don-car",
+   "RecipientOrganizationID": "d2-org-rescue",
+   "Method": "Goods",
+   "DonationDate": "today-8m",
+   "FairMarketValue": 900,
+   "TaxDocumentID": "d2-tax-1098c",
+   "CauseType": "Animals",
+   "Purpose": "The old hatchback that quit on the hill",
+   "AcknowledgmentStatus": "Have it",
+   "TaxYear": 2026
   }
  ],
  "DonationItems": [
@@ -5038,7 +5240,8 @@
    "ItemType": "Furniture",
    "Condition": "Good",
    "LowValue": 15,
-   "HighValue": 40
+   "HighValue": 40,
+   "DonationValueGuideID": "d2-dv-bookshelf"
   },
   {
    "Key": "d2-di-2",
@@ -5079,6 +5282,21 @@
    "ClaimedValue": 48,
    "ValueSource": "Similar items for sale",
    "OriginalCost": 210
+  },
+  {
+   "Key": "d2-di-car",
+   "DonationID": "d2-don-car",
+   "Name": "2006 hatchback, not running",
+   "ItemType": "Vehicle",
+   "Condition": "Poor",
+   "LowValue": 600,
+   "HighValue": 1500,
+   "ClaimedValue": 900,
+   "ValueSource": "Similar items for sale",
+   "SoldForAmount": 900,
+   "AcquiredHow": "Bought",
+   "AcquiredDate": "2012",
+   "OriginalCost": 6200
   }
  ],
  "SentDocuments": [
@@ -5356,7 +5574,9 @@
    "EndDate": "today+9",
    "Status": "Active",
    "StoryText": "One page at a time, with the lights on.",
-   "FeesKept": 0.74
+   "FeesKept": 0.74,
+   "UnitName": "book",
+   "UnitsDone": 11
   },
   {
    "Key": "d2-fund-lamp",
@@ -5382,6 +5602,17 @@
    "EndDate": "today-14m",
    "Status": "Canceled",
    "Notes": "Called off for the storm. Gifts already sent stayed with the rescue."
+  },
+  {
+   "Key": "d2-fund-wreath",
+   "Name": "Wreaths for the band trip",
+   "OrganizationID": "d2-org-readathon",
+   "CampaignType": "School",
+   "BeneficiaryPersonID": "p-elliott",
+   "GoalAmount": 150,
+   "StartDate": "today-40",
+   "EndDate": "today-10",
+   "Status": "Completed"
   }
  ],
  "FundraiserContributions": [
@@ -5427,6 +5658,28 @@
    "Amount": 15,
    "ReceivedDate": "today-3",
    "PaidThrough": "Fundraiser page"
+  },
+  {
+   "Key": "d2-fc-6",
+   "FundraisingCampaignID": "d2-fund-read",
+   "DonorPersonID": "p-tina",
+   "Status": "Promised",
+   "AmountPerUnit": 1,
+   "MostTheyGive": 20,
+   "AskedDate": "today-11"
+  },
+  {
+   "Key": "d2-fc-7",
+   "FundraisingCampaignID": "d2-fund-wreath",
+   "DonorPersonID": "p-bemis",
+   "Amount": 36,
+   "ReceivedDate": "today-30",
+   "PaidThrough": "Cash",
+   "OrderText": "2 wreaths, 1 poinsettia",
+   "DeliveredDate": "today-12",
+   "HandedInDate": "today-11",
+   "ThankedDate": "today-12",
+   "ThankedHow": "In person"
   }
  ],
  "LoyaltyPrograms": [
@@ -5512,7 +5765,8 @@
    "YearlyValue": 90,
    "Status": "Using",
    "LastUsedDate": "today-2m",
-   "CheckedDate": "today-2m"
+   "CheckedDate": "today-2m",
+   "LibraryCardID": "c1-lc-rowan"
   },
   {
    "Key": "d2-mb-films",
@@ -5524,7 +5778,8 @@
    "LimitText": "Six films a month",
    "YearlyValue": 72,
    "Status": "Have it",
-   "CheckedDate": "today-1m"
+   "CheckedDate": "today-1m",
+   "ReplacesSubscriptionID": "c2-sub-nostromo"
   },
   {
    "Key": "d2-mb-tools",
@@ -5573,7 +5828,8 @@
    "UseAtText": "The Orpheum Cinema",
    "ProofNeeded": "School ID",
    "ProofRenewDate": "today+9m",
-   "Status": "To check"
+   "Status": "To check",
+   "MaximumAge": 18
   },
   {
    "Key": "d2-mb-alumni",
@@ -5595,6 +5851,21 @@
    "ProofNeeded": "Gym receipts",
    "ExpirationDate": "today+7",
    "Status": "Have it"
+  },
+  {
+   "Key": "d2-mb-parks",
+   "PersonID": "p-agatha",
+   "Name": "Senior park pass, for life",
+   "PublicPerkID": "d2-pk-senior-life",
+   "BenefitType": "Museum and park passes",
+   "SourceType": "Senior",
+   "MinimumAge": 62,
+   "CostOnce": 80,
+   "YearlyValue": 60,
+   "ProofNeeded": "Photo ID that shows her age",
+   "Status": "Have it",
+   "StartDate": "2018-05",
+   "HowToUse": "Everyone in her car gets in with her"
   }
  ],
  "FreeOpportunities": [
@@ -5658,7 +5929,10 @@
    "EstimatedValue": 5,
    "Status": "Planning",
    "SignupEmailID": "em-1",
-   "NeedsCard": false
+   "NeedsCard": false,
+   "BirthdayWindow": "Birthday week",
+   "JoinDaysBefore": 7,
+   "MaximumAge": 12
   },
   {
    "Key": "d2-free-sample",
@@ -5701,6 +5975,29 @@
    "MonthlySaving": 9.99,
    "WhatIsMissing": "No cloud albums",
    "Status": "Found"
+  },
+  {
+   "Key": "d2-free-bookday",
+   "Name": "Birthday book at the Night Owl",
+   "OpportunityType": "Birthday",
+   "ForPersonID": "p-morgan",
+   "BirthdayWindow": "Days around it",
+   "DaysBefore": 7,
+   "DaysAfter": 14,
+   "MinimumAge": 18,
+   "EstimatedValue": 10,
+   "Status": "Found",
+   "BirthdayWindowText": "A week before to two weeks after"
+  },
+  {
+   "Key": "d2-free-parks4",
+   "Name": "Park pass for 4th graders",
+   "OpportunityType": "Other",
+   "PublicPerkID": "d2-pk-grade4",
+   "ForPersonID": "p-newt",
+   "Status": "Found",
+   "URL": "https://everykidoutdoors.gov",
+   "CheckedDate": "today"
   }
  ],
  "FreeEntries": [
@@ -5722,6 +6019,13 @@
    "FreeOpportunityID": "d2-free-giveaway",
    "EnteredAt": "today-2 21:05",
    "EntryMethod": "Online"
+  },
+  {
+   "Key": "d2-fe-4",
+   "FreeOpportunityID": "d2-free-giveaway",
+   "PersonID": "p-morgan",
+   "EnteredAt": "today-3 07:40",
+   "EntryMethod": "Phone call"
   }
  ],
  "SettlementDetails": [
@@ -5815,7 +6119,8 @@
    "LowerPriceSeenDate": "today-230",
    "PriceProtectedUntilDate": "today-228",
    "AmountExpected": 30,
-   "Status": "Missed"
+   "Status": "Missed",
+   "StorePolicyID": "d2-sp-outer"
   },
   {
    "Key": "d2-reb-bulbs",
@@ -5853,6 +6158,19 @@
    "ReceivedAs": "Prepaid card",
    "GiftCardID": "d2-gc-rebate",
    "Status": "Paid"
+  },
+  {
+   "Key": "d2-reb-doll",
+   "Name": "Doll came down a week later",
+   "RebateType": "Card benefit",
+   "OrderID": "d2-ord-doll",
+   "TransactionItemID": "d2-item-doll",
+   "CardPerkID": "d1-perk-return",
+   "PricePaid": 34.99,
+   "LowerPriceSeen": 27.99,
+   "LowerPriceSeenDate": "today-2",
+   "AmountExpected": 7,
+   "Status": "Checking if I qualify"
   }
  ],
  "LostAccountSearches": [
@@ -5867,7 +6185,8 @@
    "Result": "Paid",
    "AmountFound": 41.2,
    "HolderText": "An old electric company deposit",
-   "ClaimFiledDate": "today-2m"
+   "ClaimFiledDate": "today-2m",
+   "GovernmentServiceID": "d2-svc-unclaimed-oh"
   },
   {
    "Key": "d2-lost-dad",
@@ -5945,7 +6264,8 @@
    "WonDate": "today-5m",
    "FreeOpportunityID": "d2-free-settle-old",
    "OrganizationID": "d2-org-duel",
-   "TaxFormExpected": "Not sure"
+   "TaxFormExpected": "Not sure",
+   "GiftCardID": "d2-gc-settle"
   },
   {
    "Key": "d2-win-poster",
@@ -6002,6 +6322,184 @@
    "Amount": 1186,
    "CostKind": "Medical",
    "Description": "Sock surgery"
+  },
+  {
+   "Key": "d2-rc-hotel",
+   "EntityType": "InsuranceClaims",
+   "EntityKey": "d2-clm-pipe",
+   "CostDate": "today-394",
+   "Amount": 436,
+   "Description": "Four nights at a hotel while the basement dried",
+   "IsReimbursable": true
+  }
+ ],
+ "ServiceSubscriptions": [
+  {
+   "Key": "d2-sub-filters",
+   "Name": "Furnace filters, every 3 months",
+   "OrganizationID": "org-acme",
+   "SubscriptionType": "Boxes and supplies",
+   "Status": "Active",
+   "StartDate": "today-9m",
+   "RenewalDate": "today+80",
+   "Cost": 45.01,
+   "BillingFrequency": "Quarterly",
+   "IsAutoRenew": true,
+   "HomeID": "home-maple",
+   "NoticeDays": 5
+  }
+ ],
+ "StorePolicies": [
+  {
+   "Key": "d2-sp-outer",
+   "OrganizationID": "d2-org-outer",
+   "AppliesTo": "Everything",
+   "ReturnDays": 30,
+   "CountsFrom": "The day you bought it",
+   "WithoutReceipt": "They look it up",
+   "PriceAdjustmentDays": 14,
+   "PriceMatchAnswer": "Some stores only",
+   "PriceMatchText": "Same model, in stock, from a store in town",
+   "HolidayFromDate": "2026-11-01",
+   "HolidayUntilDate": "2026-12-24",
+   "HolidayReturnByDate": "2027-01-15",
+   "CheckedDate": "today-20"
+  },
+  {
+   "Key": "d2-sp-outer-tech",
+   "OrganizationID": "d2-org-outer",
+   "AppliesTo": "Electronics",
+   "ReturnDays": 15,
+   "CountsFrom": "The day you bought it",
+   "MemberReturnDays": 60,
+   "RestockingPercent": 15,
+   "OpenedText": "Opened software can only be swapped for the same one",
+   "WithoutReceipt": "No returns",
+   "CheckedDate": "today-20"
+  },
+  {
+   "Key": "d2-sp-arkham",
+   "OrganizationID": "d2-org-arkham",
+   "AppliesTo": "Everything",
+   "ReturnDays": 30,
+   "CountsFrom": "The day it arrived",
+   "ReturnShippingText": "Free label, or drop it off without a box",
+   "WithoutReceipt": "Store credit",
+   "PriceMatchAnswer": "No",
+   "PolicyURL": "https://arkham-outfitters.example.com/returns",
+   "CheckedDate": "today-19"
+  },
+  {
+   "Key": "d2-sp-club",
+   "OrganizationID": "d2-org-bigtrouble",
+   "AppliesTo": "Everything",
+   "MembershipPlanID": "d2-mp-club-basic",
+   "WithoutReceipt": "They look it up",
+   "OpenedText": "Fine",
+   "CheckedDate": "today-2m"
+  }
+ ],
+ "GovernmentCases": [
+  {
+   "Key": "d2-gov-drone",
+   "Name": "Complaint about Magrathea Discount Outlet",
+   "CaseType": "Complaint",
+   "AgencyText": "State attorney general",
+   "GovernmentServiceID": "e4-svc-ftc",
+   "AboutOrganizationID": "d2-org-magrathea",
+   "SentDate": "today-14",
+   "SentMethod": "Online",
+   "CaseNumberLastFour": "1979",
+   "Status": "Sent",
+   "AmountExpected": 39.99
+  }
+ ],
+ "GovernmentServices": [
+  {
+   "Key": "d2-svc-unclaimed-oh",
+   "Task": "Look for unclaimed money in Ohio",
+   "Level": "State",
+   "PlaceKey": "state:US-OH",
+   "TaskURL": "https://unclaimed.org",
+   "CanDoOnline": true,
+   "Fee": 0,
+   "WhatToBring": "Your name, old names and old addresses",
+   "LookAlikeWarning": "Letters that offer to find it for a fee. The state search is free."
+  }
+ ],
+ "TaxDocuments": [
+  {
+   "Key": "d2-tax-1098c",
+   "TaxYear": 2026,
+   "DocumentType": "1098-C",
+   "IssuerOrganizationID": "d2-org-rescue",
+   "Status": "Received"
+  }
+ ],
+ "VolunteerTimes": [
+  {
+   "Key": "d2-vt-1",
+   "VolunteerOpportunityID": "d2-vol-sort",
+   "DayOfWeek": "Saturday",
+   "StartTime": "09:00",
+   "EndTime": "12:00",
+   "SpotsOpen": 4,
+   "IsMine": true
+  },
+  {
+   "Key": "d2-vt-2",
+   "VolunteerOpportunityID": "d2-vol-sort",
+   "DayOfWeek": "Wednesday",
+   "StartTime": "17:30",
+   "EndTime": "19:30",
+   "SpotsOpen": 6
+  },
+  {
+   "Key": "d2-vt-3",
+   "VolunteerOpportunityID": "d2-vol-teach",
+   "DayOfWeek": "Tuesday",
+   "WeekOfMonth": "Second",
+   "StartTime": "18:30",
+   "EndTime": "20:00",
+   "FromDate": "2027-01-01",
+   "UntilDate": "2027-05-31"
+  }
+ ],
+ "AccountWithdrawals": [
+  {
+   "Key": "d2-aw-ira",
+   "AccountID": "d1-acct-mom-ira",
+   "WithdrawalDate": "2025-12-05",
+   "Amount": 500,
+   "Reason": "Straight to a charity",
+   "TaxYear": 2025,
+   "IsPenaltyDue": false
+  }
+ ],
+ "Facts": [
+  {
+   "Key": "d2-fact-duel-complaints",
+   "FactKey": "insurer-complaints",
+   "Label": "Complaint index, Duel Casualty",
+   "EntityType": "Organizations",
+   "EntityKey": "d2-org-duel",
+   "AsOfDate": "2025",
+   "SourceName": "Typed in by you from the official page",
+   "SourceURL": "https://content.naic.org/cis_consumer_information.htm",
+   "ValueNumber": 2.4,
+   "ValueText": "2.4",
+   "Unit": "1.00 = usual for its size"
+  },
+  {
+   "Key": "d2-fact-duel-strength",
+   "FactKey": "insurer-strength",
+   "Label": "Financial strength, Duel Casualty",
+   "EntityType": "Organizations",
+   "EntityKey": "d2-org-duel",
+   "AsOfDate": "2025",
+   "SourceName": "Typed in by you from the official page",
+   "SourceURL": "https://content.naic.org/cis_consumer_information.htm",
+   "ValueText": "B"
   }
  ]
 }

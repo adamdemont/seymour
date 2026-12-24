@@ -8,11 +8,11 @@ table HealthProfiles | The health basics for one person: blood type, who to call
 @basic PersonID BloodType PreferredHospitalID PreferredPharmacyID OrganDonor EmergencyNotes
 @list BloodType PreferredHospitalID ReviewDueDate
 @group Where to go: PreferredUrgentCareID AdvanceDirectiveID
-@group Talking with this person: CareLanguageCode NeedsInterpreter CommunicationText
+@group Talking with this person: CareLanguageCode NeedsInterpreter CommunicationText MedicineFormText
 @group Dentists and surgeons ask: RoutineBloodThinner AntibioticBeforeDental
-@group Tobacco and alcohol: TobaccoUse TobaccoKind TobaccoQuitDate PacksPerDay TobaccoYears AlcoholUse
+@group Tobacco and alcohol: TobaccoUse TobaccoKind TobaccoQuitDate PacksPerDay TobaccoYears AlcoholUse CaffeineLasts
 @group Cycle: CycleStage TypicalCycleDays TypicalPeriodDays
-@group Keeping it right: SexAtBirth BloodTypeSource PillBoxFilledUntilDate ReviewDueDate
+@group Keeping it right: SexAtBirth BloodTypeSource PillBoxFilledUntilDate ReviewDueDate BirthDueDate
 @label CommunicationText | How to talk with them
 @label RoutineBloodThinner | Takes a blood thinner every day
 @label AntibioticBeforeDental | Needs an antibiotic before dental work
@@ -22,6 +22,9 @@ table HealthProfiles | The health basics for one person: blood type, who to call
 @label BloodTypeSource | How you know the blood type
 @label NeedsInterpreter | Needs an interpreter
 @date PillBoxFilledUntilDate | Due | 1 | Fill the pill box
+@label MedicineFormText | How they take medicine
+@label CaffeineLasts | Caffeine stays in me
+@label BirthDueDate | Was due on
 @home F05
 @also F01 G02 H03
 @title 'Health profile', PersonID
@@ -39,6 +42,7 @@ PreferredUrgentCareID -> Establishments | For things that can't wait but aren't 
 CareLanguageCode TEXT | Language to use for medical talks, e.g. es.
 NeedsInterpreter BOOLEAN! =false
 CommunicationText TEXT | How best to talk with this person: hearing, speech, memory, calm voice.
+MedicineFormText TEXT [Swallows pills, Pills cut or crushed, Liquid or chewable only, Someone gives them, Not sure] | How this person takes medicine, so you can ask for the right form at the pharmacy. Some pills must never be crushed; ask first.
 AdvanceDirectiveID -> EstateDocuments | The signed directive.
 TobaccoUse TEXT [Never, Used to, Now, Rather not say] | Some screenings depend on it.
 TobaccoKind TEXT [Cigarettes, Cigars or pipe, Vape, Chewing or pouches, More than one] | Lung screening guidelines count cigarettes only.
@@ -55,6 +59,8 @@ EmergencyNotes TEXT | What a stranger helping should know first.
 ReviewDueDate DATE | Once a year is enough.
 unique? PersonID
 PillBoxFilledUntilDate DATE | The last day with pills already set out in the weekly organizer. Tells whoever fills it when to do it again.
+CaffeineLasts TEXT [The usual time, Longer than most, Shorter than most, Not sure] | Half is usually gone in about five hours, and people differ a lot. It lasts longer in pregnancy and with some medicines.
+BirthDueDate DATE | For a baby who came early: the date they were due. Naps, growth and milestones count from it until about age two.
 
 use Anatomy | The body map: regions, joints and muscles, for symptoms, spots, sore places and exercises.
 @basic Name BodySystem ParentID
@@ -73,7 +79,7 @@ use Anatomy | The body map: regions, joints and muscles, for symptoms, spots, so
 ~ParentID -> Anatomy | The larger part it belongs to, e.g. knee is part of leg.
 
 use Doctors | A clinician: dentist, doctor, therapist, pharmacist or vet. Name and phone are on their People page.
-@basic PersonID Specialty EstablishmentID Credentials AcceptingNewPatients
+@basic PersonID Specialty EstablishmentID Credentials AcceptingNewPatients FocusText
 @list Specialty EstablishmentID AcceptingNewPatients
 @label PersonID | Name
 @label NPI | Provider number (NPI)
@@ -81,6 +87,7 @@ use Doctors | A clinician: dentist, doctor, therapist, pharmacist or vet. Name a
 @label OrganizationID | Practice or health system
 @label EstablishmentID | Main office
 @label ListingCheckedDate | Listing last checked
+@label FocusText | Focuses on
 @home F05
 @also F01 F06 G05 K07
 @title PersonID
@@ -88,6 +95,7 @@ use Doctors | A clinician: dentist, doctor, therapist, pharmacist or vet. Name a
 ~Specialty TEXT [Primary care, Pediatrics, Internal medicine, Obstetrics and gynecology, Midwife, Dentist, Orthodontist, Oral surgeon, Periodontist, Endodontist, Dental hygienist, Optometrist, Ophthalmologist, Audiologist, Ear nose and throat, Dermatologist, Allergist, Cardiologist, Endocrinologist, Gastroenterologist, Neurologist, Oncologist, Rheumatologist, Pulmonologist, Kidney, Urologist, Orthopedist, Surgeon, Sleep medicine, Psychiatrist, Psychologist, Therapist, Physical therapist, Occupational therapist, Speech therapist, Dietitian, Pharmacist, Chiropractor, Nurse practitioner, Physician assistant, Vet, Other]
 ~NPI TEXT unique? | The public 10-digit provider number; it finds the official listing.
 +Credentials TEXT | e.g. MD, DDS, LCSW.
++FocusText TEXT | What they are known for or work with most, e.g. grief, children, sleep trouble, talk therapy (CBT). Helps you pick between two.
 +OrganizationID -> Organizations | The practice or health system.
 +LanguagesText TEXT | e.g. English, Spanish.
 +ListingCheckedDate DATE | When the public listing was last read.
@@ -95,10 +103,10 @@ use Doctors | A clinician: dentist, doctor, therapist, pharmacist or vet. Name a
 ~AcceptingNewPatients BOOLEAN | As the office told you. Listings are often out of date, so call.
 
 use PatientDoctors | The care team: who sees whom, and offices you are thinking about. Works for a named clinician or a whole office.
-@basic CareRole DoctorID EstablishmentID PersonID TreatsText Status VisitEveryMonths
+@basic CareRole DoctorID EstablishmentID OrganizationID PersonID TreatsText Status VisitEveryMonths
 @list PersonID Status TreatsText CostPerSession
 @group Cost: CostPerSession TakesInsurance HasSlidingScale PriceNotes
-@group Booking and portal: PortalURL OnlineAccountID NoticeHoursToCancel VisitEveryWeeks WaitWeeks IsTelehealth
+@group Booking and portal: PortalURL OnlineAccountID NoticeHoursToCancel VisitEveryWeeks WaitWeeks WaitListSinceDate IsTelehealth
 @group Start and end: IsPrimary StartDate EndDate StoppedWhy EndReason ReferredByDoctorID
 @label TreatsText | What they help with
 @label CareRole | Role on the care team
@@ -114,15 +122,18 @@ use PatientDoctors | The care team: who sees whom, and offices you are thinking 
 @label DoctorID | Clinician
 @label HasSlidingScale | Fees by income
 @label ReferredByDoctorID | Who sent you there
+@label OrganizationID | Online service or company
+@label WaitListSinceDate | On their waiting list since
 @home F05
 @blur CareRole TreatsText EndReason Notes
 @also F01 F06 G02 G05
-@title DoctorID, EstablishmentID, CareRole
+@title DoctorID, EstablishmentID, OrganizationID, CareRole
 @subtitle PersonID, Status
 @money CostPerSession | Price
 ~DoctorID -> Doctors
 ~CostPerSession DECIMAL(8,2) | What you pay each time, after insurance.
 +EstablishmentID -> Establishments | The office where this person is seen, or a clinic, lab or pharmacy with no one clinician.
++OrganizationID -> Organizations | A service with no one office or clinician yet, e.g. an online counseling company or a mail-order pharmacy.
 +CareRole TEXT! =Specialist [Primary care, Specialist, Dentist, Orthodontist, Eye care, Hearing, Therapist, Psychiatrist, Physical therapist, Dietitian, Pharmacy, Lab, Urgent care, Hospital, Medical supplies, Case manager, School nurse, Support group, Home care, Vet, Other]
 +StoppedWhy TEXT [We moved, They moved or retired, Insurance changed, Cost, Finished care, Not a good fit, Other]
 +Status TEXT! =Current [Considering, Waiting list, Current, Past, Not a fit]
@@ -138,10 +149,11 @@ use PatientDoctors | The care team: who sees whom, and offices you are thinking 
 +VisitEveryWeeks INTEGER | Instead of months, for therapy, braces or allergy shots.
 +NoticeHoursToCancel INTEGER | Cancel later than this and they may charge you, e.g. 24.
 +WaitWeeks INTEGER | How long for a first visit, as they told you.
++WaitListSinceDate DATE | The day they put you on the list. With the weeks they quoted, Seymour can say when to call and ask.
 +TreatsText TEXT | What they help this person with.
 +Notes TEXT
 +unique? PersonID, DoctorID, CareRole, StartDate
-+check DoctorID IS NOT NULL OR EstablishmentID IS NOT NULL
++check DoctorID IS NOT NULL OR EstablishmentID IS NOT NULL OR OrganizationID IS NOT NULL
 ~PortalURL TEXT | The sign-in page, so it's one tap away.
 
 use MedicalFacilities | The health side of a place: walk-ins, emergency care, sliding fees, records office.
@@ -150,7 +162,7 @@ use MedicalFacilities | The health side of a place: walk-ins, emergency care, sl
 @group What it costs: HasSlidingScale IsFreeCare AcceptsMedicaid FinancialHelpURL BillingPhone
 @group Reaching a nurse: NurseLinePhone TelehealthURL
 @group Getting your records: RecordsOfficePhone RecordsOfficeFax RecordsOfficeEmail RecordsRequestURL
-@group What they offer: HasEmergencyServices HasDentalCare DrugTakeBack
+@group What they offer: HasEmergencyServices HasDentalCare DrugTakeBack DeliversMedicines
 @label EstablishmentID | Place
 @label TelehealthURL | Video visit page
 @label FinancialHelpURL | Help paying the bill
@@ -160,6 +172,7 @@ use MedicalFacilities | The health side of a place: walk-ins, emergency care, sl
 @label DrugTakeBack | Takes back old medicines
 @label IsFreeCare | Free care
 @label IsOpenLate | Open late
+@label DeliversMedicines | Delivers medicines
 @home F05
 @also F01 F06 I03 G05
 @title EstablishmentID
@@ -180,6 +193,7 @@ use MedicalFacilities | The health side of a place: walk-ins, emergency care, sl
 +BillingPhone TEXT
 +FinancialHelpURL TEXT | Nonprofit hospitals must have a written policy.
 +DrugTakeBack BOOLEAN | Takes old medicines.
++DeliversMedicines BOOLEAN | A pharmacy that brings or mails them to you.
 +SourceURL TEXT
 +CheckedDate DATE
 ~AcceptsWalkIns BOOLEAN | No appointment needed.
@@ -189,7 +203,7 @@ use MedicalFacilities | The health side of a place: walk-ins, emergency care, sl
 use Appointments | The health part of one calendar event: reason, prep, what they said. Time, place, travel, confirmation number and cancel-by are on the event.
 @basic AppointmentType DoctorID PersonID CalendarEventID Reason PrepText WhatTheySaid FollowUpDate Status
 @list PersonID Status CalendarEventID FollowUpDate
-@group Getting ready: IsPaperworkDone WhatChanged ComfortPlanID IsFasting StopEatingAt StopDrinkingAt ArriveEarlyMinutes NeedsDriver IsTelehealth WantsEarlierSlot
+@group Getting ready: IsPaperworkDone WhatChanged ComfortPlanID IsFasting StopEatingAt StopDrinkingAt ArriveEarlyMinutes NeedsDriver InterpreterStatus IsTelehealth WantsEarlierSlot
 @group What it's about: MedicalConditionID PreventiveCareID SurgeryID PregnancyID VisitAge PatientDoctorID ReferredByDoctorID
 @group Paying: InsurancePolicyID PriorAuthorizationID WorkBenefitID ExpectedCost
 @group After the visit: HasVisitSummary IsPortalChecked FollowUpAppointmentID SentDocumentID Notes
@@ -221,6 +235,7 @@ use Appointments | The health part of one calendar event: reason, prep, what the
 @done FollowUpAppointmentID for FollowUpDate
 @done Status = Canceled, Rescheduled for FollowUpDate
 @date StopDrinkingAt | Starts | 1 | Stop drinking
+@label InterpreterStatus | Interpreter or captions
 @home F05
 @blur AppointmentType Reason Notes WhatTheySaid WhatChanged PrepText PregnancyID
 @also F01 F06 F07 G02 G05 K02
@@ -245,6 +260,7 @@ use Appointments | The health part of one calendar event: reason, prep, what the
 +StopEatingAt DATETIME | The office gives this time.
 +StopDrinkingAt DATETIME | Water may have its own, later cutoff. The office gives this time.
 +ArriveEarlyMinutes INTEGER | e.g. 15, for forms.
++InterpreterStatus TEXT [Not needed, Need to ask, Asked for, Confirmed] | An interpreter, sign language or live captions for this visit. Ask when you book; most offices must arrange it at no charge.
 +IsTelehealth BOOLEAN! =false | The video link is on the event.
 +NeedsDriver BOOLEAN! =false | You can't drive yourself home. Add the driver under people.
 +PatientDoctorID -> PatientDoctors
@@ -308,6 +324,7 @@ check AppointmentID IS NOT NULL OR SurgeryID IS NOT NULL
 table ComfortPlans | What makes care easier for one person: worries, what helps, a stop signal. Prints as a card for the office.
 @basic PlanFor PersonID WorriesText HelpsText StopSignalText PleaseDoText
 @list DoctorID LastSharedDate WorkedWell
+@group Before you go: PreVisitMedicationID CopingToolID SupportPersonID
 @label WorriesText | What's hard
 @label HelpsText | What helps
 @label StopSignalText | Signal to stop
@@ -322,10 +339,14 @@ table ComfortPlans | What makes care easier for one person: worries, what helps,
 @label DoctorID | Clinician
 @home F01
 @blur HelpsText PleaseDoText PleaseDontText NumbingNotes WorriesText SensoryNotes StopSignalText
-@also F05 F04 F06 G02
+@also F05 F04 F06 G02 G05
 @title PlanFor, PersonID
+@subtitle PetID, WorkedWell
+@label PreVisitMedicationID | Medicine to take before
+@label CopingToolID | Calming exercise
+@label PetID | Pet
 PersonID -> People
-PlanFor TEXT! =Any visit [Dental, Medical, Needles, Scans, Haircut, Any visit]
+PlanFor TEXT! =Any visit [Dental, Medical, Needles, Eye care, Scans, Haircut, Vet or groomer, Any visit]
 DoctorID -> Doctors | Leave empty to use it anywhere.
 WorriesText TEXT | What is hard about these visits.
 HelpsText TEXT | e.g. headphones, breaks, being told each step, a morning slot.
@@ -337,13 +358,17 @@ SupportPersonID -> People | Who comes along.
 SensoryNotes TEXT | Light, sound, touch, taste.
 LastSharedDate DATE | When you last handed it over.
 WorkedWell TEXT [Yes, Partly, No, Not tried]
+PetID -> Pets | For a pet who fears the vet: the same card works.
+PreVisitMedicationID -> PersonMedications | Something a clinician prescribed to take before visits. Ask if you will need a driver.
+CopingToolID -> CopingTools | One exercise that works in the chair, such as slow breathing.
+atmostone PersonID, PetID
 
 table Surgeries | A surgery, procedure or hospital stay, past or planned: who, where, instructions, time off and recovery.
 @basic Name SurgeryType PersonID SurgeryDate Status SurgeonDoctorID EstablishmentID MedicalConditionID
 @list PersonID Status SurgeryDate SurgeonDoctorID
 @group The hospital stay: AdmittedAt DischargedAt HospitalStatus DischargedTo
 @group The body part: AnatomyID BodySide AnesthesiaType AnesthesiaNotes
-@group Before you decide: AlternativesText QuestionsAnswered EstimatedCost
+@group Before you decide: CodeText AlternativesText QuestionsAnswered EstimatedCost
 @group Time off and help: WorkTimeOffID LeavePaperworkText ProjectID
 @group Recovery: RestrictionsText RestrictionsUntilDate WarningSignsText AfterHoursPhone ExpectedRecoveryDays OutcomeText
 @label RestrictionsText | What not to do
@@ -364,6 +389,7 @@ table Surgeries | A surgery, procedure or hospital stay, past or planned: who, w
 @label BodySide | Which side
 @done Status = Done, Canceled for SurgeryDate
 @done Status = Canceled for RestrictionsUntilDate
+@label CodeText | Procedure code (CPT)
 @home F05
 @blur AnesthesiaNotes WarningSignsText AlternativesText Name OutcomeText Notes RestrictionsText
 @also F01 G02 A01 G05
@@ -376,6 +402,7 @@ PersonID -> People
 PetID -> Pets
 Name TEXT! | e.g. Right knee replacement, wisdom teeth.
 SurgeryType TEXT! =Surgery [Surgery, Procedure, Hospital stay, Emergency visit, Birth, Dental surgery, Other]
+CodeText TEXT | The procedure code on the estimate or approval letter, e.g. 66984. It lets you ask two places for the same price.
 Status TEXT! =Done [Suggested, Deciding, Planned, Done, Canceled]
 SurgeryDate DATE | The year alone is fine for old ones.
 AdmittedAt DATETIME | When you went in.
@@ -409,7 +436,7 @@ atmostone PersonID, PetID
 use MedicalConditions | A diagnosis, injury or disability for one person or pet. Allergies have their own table.
 @basic Name PersonID Status ConditionType DiagnosedDate ManagedByDoctorID Notes
 @list PersonID Status ManagedByDoctorID DiagnosedDate
-@group More about it: PlainName Severity AnatomyID BodySide CodeText
+@group More about it: PlainName Severity AnatomyID BodySide CodeText StageText
 @group When: OnsetDate ResolvedDate DiagnosedByDoctorID
 @group Keeping an eye on it: TrackerKind ReviewEveryMonths ReviewDueDate
 @group Who sees it: OnEmergencyCard TellDentist IsPrivate
@@ -426,8 +453,9 @@ use MedicalConditions | A diagnosis, injury or disability for one person or pet.
 @label IsPrivate | Keep private
 @label BodySide | Which side
 @done Status = Resolved, Ruled out
+@label StageText | Stage, class or type
 @home F05
-@blur Name PlainName CodeText Severity Notes DiagnosedDate
+@blur Name PlainName CodeText Severity Notes DiagnosedDate StageText
 @also F01 F02 F06 G02 G05
 @title Name
 @subtitle Status
@@ -440,7 +468,8 @@ use MedicalConditions | A diagnosis, injury or disability for one person or pet.
 ~Status TEXT! =Active [Checking, Active, Managed, In remission, Resolved, Ruled out]
 +PlainName TEXT | What you call it.
 +CodeText TEXT | ICD-10 code, if it's on your paperwork.
-+TrackerKind TEXT [None, Diabetes, Asthma, Migraine, Heart, Blood pressure, Autoimmune, Epilepsy, Kidney, Pain, Sleep apnea, Other] | Picks which charts and logs its page shows.
++StageText TEXT | Its stage, class or type, as the doctor wrote it, e.g. stage 3a, type 2, 24 events an hour. Trials and insurers ask.
++TrackerKind TEXT [None, Diabetes, Asthma, COPD, Migraine, Heart, Blood pressure, Stroke, Autoimmune, Epilepsy, Kidney, Thyroid, Cancer, Digestive, Arthritis, Pain, Skin, Eyes, Memory, Insomnia, Sleep apnea, Depression or anxiety, Bipolar, ADHD, Menopause, Other] | Picks which charts and logs its page shows. Sleep and light plans also read it, to say "ask your doctor first" when it matters.
 +BodySide TEXT [Left, Right, Both, Middle]
 +ManagedByDoctorID -> Doctors
 +OnsetDate DATE | When you first noticed.
@@ -455,6 +484,7 @@ use MedicalConditions | A diagnosis, injury or disability for one person or pet.
 table ConditionPlanSteps | One line of a written action plan from a clinician: what it looks like and what the plan says to do.
 @basic MedicalConditionID Zone WhenText DoText PersonMedicationID CallPhone
 @list Zone DoText
+@group The numbers it watches: MeasurementType BelowValue AboveValue ChangeAmount ChangeDays ReadingsInARow Unit
 @label WhenText | When you see this
 @label DoText | Do this
 @label BelowValue | Reading below
@@ -466,6 +496,9 @@ table ConditionPlanSteps | One line of a written action plan from a clinician: w
 @label SortOrder | Order on the list
 @label PlanDate | Date on the plan
 @label MedicalConditionID | Condition
+@label ChangeAmount | Goes up or down by
+@label ChangeDays | Within this many days
+@label ReadingsInARow | Readings in a row
 @home F05
 @blur WhenText DoText
 @also G02 B01
@@ -477,6 +510,10 @@ WhenText TEXT! | Signs or numbers, copied from the plan.
 MeasurementType TEXT [Weight, Height, Head size, Body fat, Waist, Hips, Chest, Neck, Upper arm, Thigh, Calf, Blood pressure systolic, Blood pressure diastolic, Heart rate, Resting heart rate, Heart rate variability, Temperature, Blood glucose, Oxygen saturation, Breathing rate, Peak flow, Ketones, Lab value, Other] | The reading it watches.
 BelowValue DECIMAL(10,3) | The plan's own number, never Seymour's.
 AboveValue DECIMAL(10,3) | Seymour shows this step when a reading goes over it.
+ChangeAmount DECIMAL(10,3) | For plans that watch a change instead of a level, e.g. 3 for "up 3 pounds in a day". A minus number means a drop.
+ChangeDays INTEGER | Over how many days, e.g. 1 or 7.
+Unit TEXT | The plan's unit, e.g. lb, mmHg, mg/dL. A reading in another unit is never compared.
+ReadingsInARow INTEGER | How many readings it takes, e.g. 2 for "over 160 on two readings".
 DoText TEXT! | What the plan says.
 PersonMedicationID -> PersonMedications
 CallDoctorID -> Doctors
@@ -502,12 +539,6 @@ IsMajorFood BOOLEAN! =false | One of the nine named by US labeling law.
 LabelNamesText TEXT | Other names on labels, one per line, for matching.
 HiddenInText TEXT | Foods or products it turns up in by surprise, e.g. soy sauce has wheat.
 SourceURL TEXT
-# content AllergenNames | An allergen's name in other languages, for the allergy card. Ships as a content file, not a table.
-#   AllergenID -> Allergens!
-#   LanguageCode TEXT! | e.g. es, ja.
-#   Name TEXT!
-#   PhoneticText TEXT
-#   CheckedSource TEXT
 
 table Allergies | One allergy, intolerance or bad drug reaction for a person or pet. Recipes, pantry scans, medicines, menus, care products and sitter pages all check against it.
 @basic Name AllergenType PersonID Severity UsualReaction AllergyKind RescueMedicationID
@@ -636,7 +667,7 @@ Notes TEXT
 unique EntityType, EntityKey, AllergenID
 
 table FamilyHealthHistory | A condition in the family, with the age it started. Some screenings start earlier because of it.
-@basic Relation ConditionName AgeAtOnset RelativePersonID WasCauseOfDeath
+@basic Relation ConditionName ConditionGroup AgeAtOnset RelativePersonID WasCauseOfDeath
 @list AgeAtOnset WasCauseOfDeath
 @label AgeAtOnset | Age it started
 @label GeneticTestText | Gene test result
@@ -645,8 +676,9 @@ table FamilyHealthHistory | A condition in the family, with the age it started. 
 @label PersonID | Whose family
 @label IsAgeEstimated | The age is a guess
 @label WasCauseOfDeath | They died of it
+@label ConditionGroup | Kind of condition
 @home F05
-@blur ConditionName Relation GeneticTestText Notes
+@blur ConditionName Relation GeneticTestText Notes ConditionGroup
 @also G02
 @title ConditionName, Relation
 @subtitle PersonID
@@ -654,6 +686,7 @@ PersonID -> People | Whose family; empty means yours.
 RelativePersonID -> People
 Relation TEXT! [Mother, Father, Sister, Brother, Child, Grandmother (mother's side), Grandfather (mother's side), Grandmother (father's side), Grandfather (father's side), Aunt or uncle (mother's side), Aunt or uncle (father's side), Cousin, Half sibling, Other]
 ConditionName TEXT! | e.g. Breast cancer, heart attack, type 2 diabetes.
+ConditionGroup TEXT [Breast cancer, Ovarian cancer, Colon cancer, Prostate cancer, Lung cancer, Skin cancer, Other cancer, Heart disease, Stroke, High blood pressure, High cholesterol, Diabetes, Blood clots, Osteoporosis, Glaucoma or eye disease, Kidney disease, Thyroid, Dementia, Depression or other mental health, Alcohol or drug use, Autoimmune, Trouble with anesthesia, Inherited condition, Other] | The kind of condition. Screenings that start earlier for some families match on this, not on spelling.
 AgeAtOnset INTEGER | A guess is fine.
 IsAgeEstimated BOOLEAN! =false
 WasCauseOfDeath BOOLEAN! =false
@@ -677,7 +710,7 @@ table Symptoms | A symptom you follow, named once so every entry lines up in one
 @title Name
 @subtitle PersonID, SymptomType
 Name TEXT! | e.g. Migraine, knee pain, heartburn, itchy arms.
-SymptomType TEXT! =Other [Pain, Tooth or mouth, Headache, Stomach, Skin, Breathing, Heart, Energy, Fever or infection, Dizziness, Joints or muscles, Bladder or bowel, Cycle, Mood or thinking, Sleep, Side effect, Other]
+SymptomType TEXT! =Other [Pain, Tooth or mouth, Headache, Eyes, Ears, Nose or throat, Cough or cold, Numbness or weakness, Stomach, Skin, Breathing, Heart, Energy, Fever or infection, Dizziness, Joints or muscles, Bladder or bowel, Cycle, Mood or thinking, Sleep, Side effect, Other]
 PersonID -> People
 PetID -> Pets
 MedicalConditionID -> MedicalConditions
@@ -691,7 +724,7 @@ atmostone PersonID, PetID
 table SymptomLog | One time you felt it: how bad, how long, where, what helped. Dental pain, food reactions, skin, side effects and cycle symptoms all land here.
 @basic SymptomID PersonID Severity StartedAt IsStillGoing WhatHelped Notes IsForDoctor
 @list PersonID ImpactLevel WhatHelped EndedAt
-@group What it was like: FeelsLike AnatomyID BodySide ToothID EndedAt WarningText
+@group What it was like: TimesCount NotedByPersonID FeelsLike AnatomyID BodySide ToothID EndedAt WarningText
 @group What it stopped you from doing: ImpactLevel DayWas CouldNotDo MissedText HelpNeededText
 @group What may be behind it: FoodLogID SuspectPersonMedicationID CycleLogID WorkoutID EliminationStepID
 @group Relief and care: ReliefMinutes AppointmentID LegalMatterID
@@ -715,6 +748,8 @@ table SymptomLog | One time you felt it: how bad, how long, where, what helped. 
 @label AppointmentID | The visit
 @label FeelsLike | Feels
 @label BodySide | Which side
+@label TimesCount | How many times that day
+@label NotedByPersonID | Noticed by
 @home F05
 @blur Severity FeelsLike Notes ImpactLevel CycleLogID SymptomID
 @also F01 F02 F03 F04 F06 F07 G05
@@ -728,6 +763,8 @@ StartedAt DATETIME! =now
 EndedAt DATETIME
 IsStillGoing BOOLEAN! =false
 Severity INTEGER | 0 = none, 10 = worst ever.
+TimesCount INTEGER | For things you count, e.g. 6 hot flashes, 4 trips to the bathroom, 2 seizures.
+NotedByPersonID -> People | Who noticed, when it is a child, a parent or a pet. Empty means you.
 ImpactLevel TEXT [Kept going, Slowed down, Had to stop, In bed]
 AnatomyID -> Anatomy
 BodySide TEXT [Left, Right, Both, Middle]
@@ -756,13 +793,14 @@ HelpNeededText TEXT | Who helped, with what.
 @blur DayWas CouldNotDo MissedText HelpNeededText
 
 table HealthTriggers | Something that sets off a symptom, a low mood or a craving, and how sure you are.
-@basic Name TriggerType Certainty HowToHandle MedicalConditionID
+@basic Name TriggerType Certainty HowToHandle MedicalConditionID SymptomID
 @list TriggerType Certainty MedicalConditionID
 @label HowToHandle | What helps you handle it
 @label Certainty | How sure you are
 @label IsPrivate | Keep private
 @label AboutPersonID | Person it's about
-@label MedicalConditionID | Sets off
+@label MedicalConditionID | Sets off this condition
+@label SymptomID | Sets off this symptom
 @home F05
 @blur Name HowToHandle AboutPersonID
 @also F06 F02 F07
@@ -771,12 +809,15 @@ table HealthTriggers | Something that sets off a symptom, a low mood or a cravin
 Name TEXT! | e.g. Skipped lunch, red wine, crowds, pollen.
 TriggerType TEXT! =Other [Food or drink, Weather, Sleep, Stress, Screen, Place, Person, Date or memory, Cycle, Activity, Medicine, Smell or chemical, Noise or light, Money, Work, Other]
 PersonID -> People
+PetID -> Pets | For a pet, e.g. thunder.
+SymptomID -> Symptoms | When it sets off one symptom, not a whole condition, e.g. cold drinks and a sore tooth.
 MedicalConditionID -> MedicalConditions
 FoodID -> Foods
 AboutPersonID -> People
 Certainty TEXT! =Suspected [Suspected, Likely, Sure, Ruled out]
 HowToHandle TEXT | e.g. eat something by 11, leave the party early.
 IsPrivate BOOLEAN! =false
+atmostone PersonID, PetID
 table LogTriggers | What was going on around a symptom, mood, craving or bad night, so triggers can be counted.
 @basic HealthTriggerID Strength
 @list Strength EntityType
@@ -805,11 +846,13 @@ use MedicationNames | Official ingredient and brand names from the National Libr
 use Medications | A medicine, vitamin or supplement as a product. What someone takes is in the medicine list.
 @basic Name Strength Form MedicationType GenericName
 @list MedicationType GenericName HasGeneric
-@group On the package: OrganizationID NDC ProductID StorageText IsControlled HasGeneric Description
+@group On the package: OrganizationID NDC ProductID StorageNeed StorageText DiscardDaysAfterOpening IsControlled HasGeneric Description
 @group Official names and label: MedicationNameID RxCUI LabelURL LabelCheckedDate
 @label NDC | Package code (NDC)
 @label RxCUI | National drug code (RxNorm)
-@label StorageText | How to store it
+@label StorageText | More about storing it
+@label StorageNeed | Where it must be kept
+@label DiscardDaysAfterOpening | Throw out this many days after opening
 @label LabelURL | Official label
 @label LabelCheckedDate | Label last read
 @label HasGeneric | A generic exists
@@ -829,6 +872,8 @@ use Medications | A medicine, vitamin or supplement as a product. What someone t
 +NDC TEXT | The code on the label, for recalls and the exact label text.
 +LabelURL TEXT | The official label on DailyMed.
 +LabelCheckedDate DATE
++StorageNeed TEXT [Room temperature, Fridge, Fridge until opened, Freezer, Away from light, Not sure] | What the label says. In a power cut or on a trip, Seymour lists the ones that must stay cold.
++DiscardDaysAfterOpening INTEGER | Days it keeps once opened, from the label, e.g. 28 for many eye drops and insulin pens.
 +StorageText TEXT | e.g. keep in the fridge.
 +IsControlled BOOLEAN | Refills have stricter rules.
 +HasGeneric BOOLEAN | Same ingredient, usually for much less.
@@ -838,6 +883,8 @@ table MedicationIngredients | What is inside a medicine, and its drug family. Fi
 @basic MedicationID Name IngredientKind StrengthText
 @list IngredientKind StrengthText
 @label StrengthText | How much
+@label AmountPerUnit | Amount in one
+@label AmountUnit | Measured in
 @label RxCUI | National drug code (RxNorm)
 @label MedicationNameID | Official name
 @label AllergenID | Allergen it matches
@@ -852,6 +899,8 @@ MedicationNameID -> MedicationNames
 RxCUI TEXT | The national drug code Seymour matches on. Filled in for you.
 AllergenID -> Allergens
 StrengthText TEXT | e.g. 325 mg.
+AmountPerUnit DECIMAL(12,4) | How much is in one tablet, one puff or one ml, as a number, e.g. 21.6667 for 650 mg in 30 ml. Adds up the same ingredient across two products.
+AmountUnit TEXT [mcg, mg, g, unit, mEq, other]
 unique MedicationID, Name, IngredientKind
 use MedicationNutrients | Vitamins and minerals in one dose, so supplements count beside food.
 @basic MedicationID NutrientID AmountPerDose
@@ -865,12 +914,12 @@ use MedicationNutrients | Vitamins and minerals in one dose, so supplements coun
 use PersonMedications | The medicine list: one medicine one person (or pet) takes, why, how, and who ordered it. Times, refills and dose changes hang on it.
 @basic MedicationID PersonID Dosage Frequency ReasonText PrescribedByDoctorID StartDate QuantityOnHand PharmacyEstablishmentID
 @list PersonID Status Frequency NextRefillDate
-@group How to take it: Instructions Route TakeWith LabelAvoidText MinHoursBetween MaxPerDay DoseUnit AppearanceText HealthDeviceID StorageLocationID
-@group Refills: NextRefillDate QuantityCheckedAt LowStockDays IsAutoRefill PrescriptionLastFour PrescriptionExpiresDate
+@group How to take it: Instructions Route TakeWith LabelAvoidText IfMissedText MinHoursBetween MaxPerDay MaxDaysPerWeek AskAgainAtPounds DoseUnit AppearanceText HealthDeviceID StorageLocationID
+@group Refills: NextRefillDate NextCoveredDate QuantityCheckedAt LowStockDays IsAutoRefill PrescriptionLastFour PrescriptionExpiresDate
 @group Paying: InsurancePolicyID SavingsCardName SavingsCardExpiresDate
 @group Help and alerts: HelpLevel SetOutByPersonID IsCritical BackupAlarmSet AlertPersonID AlertAfterMinutes
 @group Pausing or stopping: Status PausedUntilDate EndDate StopReason StopNotes ReplacesPersonMedicationID
-@group Who sees it, and check-ups: MedicalConditionID ForMood TellDentist OnEmergencyCard LastReviewedDate ReviewDueDate PrescribedAppointmentID Notes
+@group Who sees it, and check-ups: MedicalConditionID ForMood SleepEffect TellDentist OnEmergencyCard LastReviewedDate ReviewDueDate PrescribedAppointmentID Notes
 @label MedicationID | Medicine
 @label Dosage | How much each time
 @label Frequency | How often
@@ -912,6 +961,12 @@ use PersonMedications | The medicine list: one medicine one person (or pet) take
 @date StartDate | Starts | 1 | New medicine starts
 @date SavingsCardExpiresDate | Expires | 30 | Medicine savings card ends
 @blur SavingsCardName
+@label MaxDaysPerWeek | Most days in a week
+@label IfMissedText | If you miss one
+@label NextCoveredDate | Can be refilled from
+@label AskAgainAtPounds | Ask again at this weight (lb)
+@label SleepEffect | What it does to sleep
+@date NextCoveredDate | Starts | 0 | Refill allowed from today
 @home F05
 @blur MedicationID Dosage ReasonText StopNotes Instructions AppearanceText Notes PrescriptionLastFour
 @also F01 F02 F06 F07 G02 G05 I01
@@ -935,8 +990,10 @@ use PersonMedications | The medicine list: one medicine one person (or pet) take
 +Route TEXT [By mouth, Under the tongue, Inhaled, In the nose, In the eye, In the ear, On the skin, Injection, Rectal, Vaginal, Through a tube, Other] | How it gets in. Hospitals ask for name, dose, route, how often and why.
 +TakeWith TEXT [With food, Empty stomach, Either way, Ask pharmacist] | As the label says.
 +LabelAvoidText TEXT | What the label says to avoid.
++IfMissedText TEXT | What to do about a missed dose, from the label or the pharmacist, e.g. take it when you remember, skip it if the next one is close.
 +MinHoursBetween DECIMAL(4,1) | From the label. Seymour warns if a dose is logged sooner.
 +MaxPerDay DECIMAL(6,2) | From the label or your clinician.
++MaxDaysPerWeek INTEGER | Some medicines cause trouble when used too many days, e.g. no more than 2 days a week for a migraine pill. As you were told.
 +DoseUnit TEXT [tablet, capsule, ml, drop, puff, unit, patch, gram, spray, gummy, injection, packet, other] | What one dose is counted in, so the count goes down correctly.
 +QuantityOnHand DECIMAL(10,2) | Goes down as doses are logged; correct it any time.
 +QuantityCheckedAt DATETIME
@@ -967,6 +1024,9 @@ use PersonMedications | The medicine list: one medicine one person (or pet) take
 +PausedUntilDate DATE | When to start again, as you were told, e.g. after surgery. Empty if nobody said.
 +SavingsCardName TEXT | The maker's copay card or a discount card you use. Never its full number.
 +SavingsCardExpiresDate DATE | Many copay cards end each December, and the price jumps in January.
++NextCoveredDate DATE | The first day the pharmacy or your plan allows a refill. Controlled medicines and travel supplies often have one.
++AskAgainAtPounds DECIMAL(6,1) | For a child's dose that goes by weight: ask about the next size when a weigh-in reaches this, e.g. 66.
++SleepEffect TEXT [Taken for sleep, Makes me sleepy, Keeps me awake, No change, Not sure] | So the sleep diary and the clinic page list the right ones.
 ~StartDate DATE | Around when is fine.
 ~EndDate DATE | For a course with a last day, like antibiotics.
 
@@ -1045,7 +1105,7 @@ table MedicationFills | One fill or bottle: quantity, refills left, lot, expirat
 @list FillStatus DaysSupply RefillsLeft PricePaid
 @group Waiting for it: ReadyDate PickUpByDate QuantityOwed
 @group What it cost: PaidWith CashPrice TransactionID
-@group On the bottle: PharmacyEstablishmentID LotNumber NDC MakerOrganizationID
+@group On the bottle: OpenedDate DiscardByDate KeptAtText PharmacyEstablishmentID LotNumber NDC MakerOrganizationID
 @group When it's done: IsFinished DisposedHow
 @label NDC | Package code (NDC)
 @label QuantityOwed | Still owed to you
@@ -1062,11 +1122,15 @@ table MedicationFills | One fill or bottle: quantity, refills left, lot, expirat
 @label TransactionID | Bank transaction
 @label FilledDate | Filled or asked on
 @done IsFinished
-@done DisposedHow = Used up, Take-back site, Mail-back, Trash as label says for ExpirationDate
+@done DisposedHow = Used up, Take-back site, Mail-back, Trash as label says for ExpirationDate, DiscardByDate
 @done FillStatus = Picked up, Never picked up for ReadyDate, PickUpByDate
 @done FillStatus = Ready for ReadyDate
 @date ReadyDate | Expected | 0 | Refill should be ready
 @date PickUpByDate | Deadline | 3 | Pick up the refill
+@label OpenedDate | Opened on
+@label DiscardByDate | Throw out by
+@label KeptAtText | Where this one is kept
+@date DiscardByDate | Expires | 3 | Opened medicine runs out
 @home F05
 @blur PricePaid Notes
 @also D08 G05
@@ -1086,6 +1150,9 @@ NDC TEXT | The 10 or 11 digit code on the package.
 MakerOrganizationID -> Organizations | A generic can change maker, look and lot at any refill.
 LotNumber TEXT | For recalls. It's near the expiration date.
 ExpirationDate DATE
+OpenedDate DATE | The day you opened it, for eye drops, insulin and liquids.
+DiscardByDate DATE | Worked out from the day you opened it and the label. It can come long before the printed date.
+KeptAtText TEXT | Where this one lives, e.g. school nurse, purse, glove box. Pens in two places run out on two dates.
 PricePaid DECIMAL(10,2) | What left your pocket.
 CashPrice DECIMAL(10,2) | The price without help, to see what you saved.
 PaidWith TEXT [Insurance, Discount card, Cash, Maker program, Assistance, Health account, Free sample, Other]
@@ -1097,6 +1164,49 @@ check DaysSupply IS NULL OR DaysSupply > 0
 FillStatus TEXT! =Picked up [Asked for, Waiting on the prescriber, Waiting on insurance, On order, Ready, On the way, Picked up, Never picked up] | Where a refill is stuck, so you know who to call.
 ReadyDate DATE | When the pharmacy or the mail said.
 PickUpByDate DATE | Pharmacies put it back on the shelf after a week or two.
+
+table MedicinePrices | One price you were quoted for a medicine: which pharmacy, how many, with a card, a plan or cash, and how long it holds. Compare them side by side before you fill.
+@basic MedicationID PersonMedicationID EstablishmentID PriceKind Quantity Price PriceDate
+@list EstablishmentID PriceKind Quantity DaysSupply Price PriceDate
+@group The offer: DaysSupply CardName GoodUntilDate OrganizationID CountsTowardDeductible SourceURL Notes
+@label MedicationID | Medicine
+@label PersonMedicationID | For this one on the medicine list
+@label EstablishmentID | Pharmacy
+@label OrganizationID | Mail or online pharmacy, or the program
+@label PriceKind | How you'd pay
+@label Quantity | How many
+@label DaysSupply | Days it lasts
+@label PriceDate | Quoted on
+@label GoodUntilDate | Good until
+@label CardName | Card or coupon
+@label CountsTowardDeductible | Counts toward your deductible
+@label SourceURL | Where you saw it
+@home F05
+@also D04 D06
+@blur MedicationID PersonMedicationID
+@title MedicationID, EstablishmentID, OrganizationID, Price
+@subtitle PriceKind, PriceDate
+@date PriceDate | Happened
+@date GoodUntilDate | Expires | 3 | Medicine price ends
+@money Price | Price | PriceDate
+MedicationID -> Medications! | The medicine, with its strength. A price for 25 mg says nothing about 50 mg.
+PersonMedicationID -> PersonMedications | Whose medicine list it's for, when there is one.
+EstablishmentID -> Establishments
+OrganizationID -> Organizations | When there is no store to walk into.
+PriceKind TEXT! =Cash [Cash, Insurance, Discount card, Maker coupon, Low-cost list, Mail order, Assistance program, Other]
+Quantity DECIMAL(10,2)! | e.g. 30 tablets. Prices only compare per tablet and per day.
+DaysSupply INTEGER
+Price DECIMAL(10,2)! | For that many, all in.
+PriceDate DATE! =today | These change week to week.
+GoodUntilDate DATE
+CardName TEXT | e.g. the card's name. Never its number.
+CountsTowardDeductible TEXT [Yes, No, Not sure] | A card price can be lower today and still cost you later, because it often doesn't count.
+SourceURL TEXT
+Notes TEXT
+check Quantity > 0
+check Price >= 0
+index MedicationID, PriceDate
+
 
 table MedicationChanges | A start, stop or dose change, with who ordered it and why. Mood, symptoms and vitals are drawn beside it.
 @basic PersonMedicationID ChangeType ChangeDate FromText ToText Reason
@@ -1152,7 +1262,7 @@ table InteractionWarnings | A sentence from an official medicine label that ment
 @subtitle Status, OtherKind
 @date AnsweredDate | Happened
 PersonMedicationID -> PersonMedications!
-OtherKind TEXT! [Medicine, Supplement, Food, Alcohol, Allergy, Condition, Pregnancy, Same ingredient, Other]
+OtherKind TEXT! [Medicine, Supplement, Food, Alcohol, Tobacco, Allergy, Condition, Pregnancy, Breastfeeding, Age, Sun or heat, Driving, Same ingredient, Other]
 OtherName TEXT!
 OtherPersonMedicationID -> PersonMedications
 OtherFoodID -> Foods
@@ -1173,6 +1283,8 @@ unique PersonMedicationID, OtherKind, OtherName, LabelSection
 table CareGuidelines | Published schedules for screenings, checkups and vaccines, in plain words with their source and date.
 @basic Name CareType FromAgeMonths EveryMonths PlainText StatedBy SourceURL
 @list CareType EveryMonths StatedBy
+@group Who it is for: AppliesToSex ToAgeMonths CatchUpToAgeMonths MinPackYears QuitWithinYears ForFamilyCondition FamilyEarlierYears ForConditionKind FromPregnancyWeek ToPregnancyWeek RiskText
+@group Doses and season: DoseNumber DosesInSeries NextDoseFromDays NextDoseUntilDays DiseaseName SeasonFromMonth SeasonUntilMonth
 @label PlainText | In plain words
 @label RiskText | When risk is higher
 @label GradeText | How strong the advice is
@@ -1185,6 +1297,21 @@ table CareGuidelines | Published schedules for screenings, checkups and vaccines
 @label SourceDate | Source dated
 @label AppliesToSex | Who it's for
 @label DoseNumber | Dose number
+@label DosesInSeries | Doses in all
+@label NextDoseFromDays | Next dose from (days after)
+@label NextDoseUntilDays | Next dose by (days after)
+@label CatchUpToAgeMonths | Catch up until age (months)
+@label DiseaseName | Protects against
+@label SeasonFromMonth | Season starts (month)
+@label SeasonUntilMonth | Season ends (month)
+@label MinPackYears | Smoked at least (pack-years)
+@label QuitWithinYears | Quit within (years)
+@label ForFamilyCondition | If a close relative had
+@label FamilyEarlierYears | Starts before their age by (years)
+@label ForConditionKind | For people with
+@label FromPregnancyWeek | From week of pregnancy
+@label ToPregnancyWeek | To week of pregnancy
+@label CheckedDate | Last checked
 @home F05
 @also F01 F04 G02
 @title Name
@@ -1196,6 +1323,20 @@ FromAgeMonths INTEGER | 540 is 45 years. Forms show years.
 ToAgeMonths INTEGER | Empty = no upper age.
 EveryMonths INTEGER | Empty = once.
 DoseNumber INTEGER
+DosesInSeries INTEGER | For a vaccine given more than once, e.g. 2.
+NextDoseFromDays INTEGER | Days after the dose before when the next one can be given, e.g. 60.
+NextDoseUntilDays INTEGER | Days by when it should be given, e.g. 180.
+CatchUpToAgeMonths INTEGER | The oldest age it is still usually offered to people who missed it. 323 is through age 26.
+DiseaseName TEXT | What a vaccine protects against, spelled as on the shot, e.g. Shingles. A combination shot counts for each one.
+SeasonFromMonth INTEGER | For things done once a season: the first month, 1 to 12.
+SeasonUntilMonth INTEGER | The last month, 1 to 12.
+MinPackYears INTEGER | Only for people who smoked at least this much: packs a day times years.
+QuitWithinYears INTEGER | And only if they still smoke or quit within this many years.
+ForFamilyCondition TEXT [Breast cancer, Ovarian cancer, Colon cancer, Prostate cancer, Lung cancer, Skin cancer, Other cancer, Heart disease, Stroke, High blood pressure, High cholesterol, Diabetes, Blood clots, Osteoporosis, Glaucoma or eye disease, Kidney disease, Thyroid, Dementia, Depression or other mental health, Alcohol or drug use, Autoimmune, Trouble with anesthesia, Inherited condition, Other] | Only when a parent, brother, sister or child had it. Matches the family history list.
+FamilyEarlierYears INTEGER | Start this many years before the age the youngest of them was, e.g. 10.
+ForConditionKind TEXT [Diabetes, Asthma, COPD, Migraine, Heart, Blood pressure, Stroke, Autoimmune, Epilepsy, Kidney, Thyroid, Cancer, Digestive, Arthritis, Pain, Skin, Eyes, Memory, Insomnia, Sleep apnea, Depression or anxiety, Bipolar, ADHD, Menopause] | Only for people with this condition, e.g. a yearly eye exam with diabetes.
+FromPregnancyWeek INTEGER | For care in pregnancy: the first week, e.g. 27.
+ToPregnancyWeek INTEGER | The last week, e.g. 36.
 RiskText TEXT | e.g. earlier with a family history.
 PlainText TEXT!
 StatedBy TEXT! | e.g. US Preventive Services Task Force, CDC.
@@ -1203,10 +1344,14 @@ GradeText TEXT | e.g. Grade B.
 UsuallyFree BOOLEAN | Most health plans must cover it at no cost in network.
 SourceURL TEXT!
 SourceDate DATE
+CheckedDate DATE | The day it was last compared with the source.
+check SeasonFromMonth IS NULL OR SeasonFromMonth BETWEEN 1 AND 12
+check SeasonUntilMonth IS NULL OR SeasonUntilMonth BETWEEN 1 AND 12
 
 table PreventiveCare | What a person or pet should have done and when it is next due: cleanings, eye exams, screenings, shots, skin checks. Rows start from guidelines or a clinician's word.
 @basic Name CareType PersonID LastDoneDate EveryMonths NextDueDate PatientDoctorID Status
 @list Status LastDoneDate NextDueDate PatientDoctorID
+@group Why it is on the list: CareGuidelineID MedicalConditionID PersonMedicationID LabTestID EverySource
 @label EveryMonths | Every (months)
 @label EverySource | Who said how often
 @label LastResultText | Last result
@@ -1216,6 +1361,9 @@ table PreventiveCare | What a person or pet should have done and when it is next
 @label InsurancePolicyID | Plan that covers it
 @label NextDueDate | Next due
 @done Status = Not for me, Declined
+@label MedicalConditionID | Because of this condition
+@label PersonMedicationID | Because of this medicine
+@label LabTestID | Blood or lab test
 @home F05
 @blur Name LastResultText DecisionText
 @also F01 F04 F07 G02 G05
@@ -1228,6 +1376,9 @@ PetID -> Pets
 Name TEXT! | e.g. Teeth cleaning, colon screening.
 CareType TEXT! =Checkup [Screening, Vaccine, Checkup, Dental, Eye, Hearing, Skin, Lab test, Counseling, Other]
 CareGuidelineID -> CareGuidelines
+MedicalConditionID -> MedicalConditions | When a condition is the reason, e.g. a yearly eye exam with diabetes.
+PersonMedicationID -> PersonMedications | When a medicine is the reason, e.g. a blood test every 6 months for a thyroid pill.
+LabTestID -> LabTests | Which test. A result for it marks this one done.
 EveryMonths INTEGER
 EverySource TEXT! =Guideline [Guideline, My clinician, My choice]
 LastDoneDate DATE | A year is fine.
@@ -1244,7 +1395,7 @@ use Vaccinations | Every shot with its date, lot and proof. Prints for school, w
 @list PersonID DateGiven NextDueDate Status
 @group On the record: LotNumber MakerOrganizationID CVXCode BodySite GivenByText RecordSource
 @group The series: DosesInSeries IsNextSettled Status PreventiveCareID AppointmentID
-@group Proof and reactions: ProofExpiresDate SymptomLogID ImportID Notes
+@group Proof and reactions: ExemptionKind ProofExpiresDate SymptomLogID ImportID Notes
 @label CVXCode | CDC vaccine code
 @label DateGiven | Date given
 @label GivenByText | Who gave it
@@ -1261,6 +1412,7 @@ use Vaccinations | Every shot with its date, lot and proof. Prints for school, w
 @label ImportID | From this import
 @done IsNextSettled
 @done Status = Immune by blood test, Had the illness, Exempt for NextDueDate
+@label ExemptionKind | Kind of exemption
 @home F05
 @blur VaccineName Notes
 @also B01 G02 G05 I01
@@ -1281,6 +1433,7 @@ use Vaccinations | Every shot with its date, lot and proof. Prints for school, w
 +RecordSource TEXT [Office, State registry, Old card, Portal download, My memory]
 +SymptomLogID -> SymptomLog | A reaction.
 +ProofExpiresDate DATE | Rabies tags and some travel proofs.
++ExemptionKind TEXT [Medical, Nonmedical, Waiver letter for travel, Not sure] | For Status Exempt: which kind the school, job or border accepts. Rules differ by state.
 +PreventiveCareID -> PreventiveCare
 +ImportID -> Imports
 +Notes TEXT
@@ -1314,12 +1467,16 @@ table LabTests | Common lab tests in plain words, so results from different labs
 @label LOINC | National test code (LOINC)
 @label SourceURL | Where this came from
 @label GroupName | Group
+@label OtherUnit | Other unit
+@label OtherUnitFactor | Other unit times
 @home F05
 @title Name
 @reference
 Name TEXT! unique
 PlainText TEXT | What it measures. Never what your number means for you.
 UsualUnit TEXT
+OtherUnit TEXT | The other unit labs print, e.g. mmol/L.
+OtherUnitFactor DECIMAL(12,6) | Multiply a number in the other unit by this to get the usual one, e.g. 38.67 for cholesterol.
 OtherUnitsText TEXT | With the factor, e.g. mmol/L x 18.
 GroupName TEXT | e.g. Cholesterol, Blood count, Thyroid.
 LOINC TEXT | The national code for this lab test. Filled in for you.
@@ -1330,7 +1487,7 @@ use HealthMeasurements | A number at a moment: vitals, body measurements and lab
 @basic MeasurementType Value Unit MeasuredAt PersonID Situation Notes
 @list PersonID Situation LabFlag
 @group A lab result: LabTestID OtherName ValueText ReferenceLow ReferenceHigh ReferenceText LabFlag MedicalRecordID
-@group How it was taken: BodySide HealthDeviceID HadIrregularBeat FoodLogID AppointmentID ReadingGroupKey
+@group How it was taken: TemperatureSite BodySide HealthDeviceID HadIrregularBeat FoodLogID AppointmentID ReadingGroupKey
 @group Follow-up: MedicalConditionID PregnancyID IsLeftOut IsEstimate
 @group Where it came from: HealthDataSourceID ImportID PetID
 @label MeasurementType | What you measured
@@ -1354,6 +1511,7 @@ use HealthMeasurements | A number at a moment: vitals, body measurements and lab
 @label MedicalConditionID | Condition
 @label HealthDataSourceID | From this watch or app
 @label ImportID | From this import
+@label TemperatureSite | Where you took it
 @home F05
 @blur MeasurementType Value ValueText OtherName Notes PregnancyID
 @also F02 F03 F07 G02 G05
@@ -1363,7 +1521,7 @@ use HealthMeasurements | A number at a moment: vitals, body measurements and lab
 -oneof PersonID, PetID
 -Name
 +atmostone PersonID, PetID
-~MeasurementType TEXT! [Weight, Height, Head size, Body fat, Waist, Hips, Chest, Neck, Upper arm, Thigh, Calf, Blood pressure systolic, Blood pressure diastolic, Heart rate, Resting heart rate, Heart rate variability, Temperature, Blood glucose, Oxygen saturation, Breathing rate, Peak flow, Ketones, Lab value, Other]
+~MeasurementType TEXT! [Weight, Height, Head size, Body fat, Lean mass, Waist, Hips, Chest, Neck, Upper arm, Thigh, Calf, Blood pressure systolic, Blood pressure diastolic, Heart rate, Resting heart rate, Heart rate variability, Temperature, Blood glucose, Oxygen saturation, Breathing rate, Peak flow, Ketones, Cardio fitness (VO2 max), Lab value, Other]
 ~Value DECIMAL(10,3)
 ~Unit TEXT | e.g. lb, mmHg, mg/dL. Empty for a result in words.
 +ValueText TEXT | For words: Negative, Trace, Less than 5.
@@ -1372,7 +1530,8 @@ use HealthMeasurements | A number at a moment: vitals, body measurements and lab
 +MedicalRecordID -> MedicalRecords | The report it came from.
 +ReferenceText TEXT | The normal range when it is in words, e.g. Not detected.
 +LabFlag TEXT [Normal, Low, High, Very low, Very high, Abnormal] | As the lab marked it.
-+Situation TEXT [Any time, On waking, Fasting, Before a meal, After a meal, Before exercise, After exercise, Resting, Standing, Bedtime, At the clinic]
++Situation TEXT [Any time, On waking, Fasting, Before a meal, After a meal, Before exercise, After exercise, Resting, Sitting, Lying down, Standing, Bedtime, At the clinic]
++TemperatureSite TEXT [Mouth, Ear, Forehead, Armpit, Rectal] | For a temperature. The nurse always asks, because the numbers differ.
 +BodySide TEXT [Left, Right]
 +HealthDeviceID -> HealthDevices
 +MedicalConditionID -> MedicalConditions
@@ -1456,7 +1615,7 @@ table EmergencyCards | A printed or saved emergency card: who it is for, where i
 @title CardFormat, PersonID
 @date ReviewDueDate | Due | 0 | Check the emergency card
 PersonID -> People
-CardFormat TEXT! =Wallet [Wallet, Fridge, Phone lock screen, Full page, School, Travel]
+CardFormat TEXT! =Wallet [Wallet, Fridge, Phone lock screen, Phone medical ID, Watch medical ID, Bracelet or tag, Car, Full page, School, Travel]
 TemplateID -> Templates
 SentDocumentID -> SentDocuments | The finished card as printed.
 LanguageCode TEXT | e.g. en, es.
@@ -1466,11 +1625,22 @@ IncludeText TEXT | Anything extra to print.
 ReviewDueDate DATE
 IsRetired BOOLEAN! =false | This copy is gone or a newer one took its place.
 
+# content UrgentSigns | A sign that means get help now, in plain words. Every page that asks about symptoms reads this one list, so they never disagree. Ships as a content file, not a table.
+#   SignKey TEXT! | e.g. stroke-face-arm-speech.
+#   SignText TEXT!
+#   WhatToDo TEXT! [Call 911, Call or text 988, Call Poison Help, Call the doctor today]
+#   DoText TEXT! | e.g. Note the time it started.
+#   ForWho TEXT! [Anyone, Adult, Child, Baby, Pregnant, After birth, Pet]
+#   SymptomTypesText TEXT | The kinds of symptom it is shown beside; empty = always.
+#   SourceURL TEXT!
+#   CheckedDate DATE!
+
+
 table SavedTrials | A clinical trial you are looking at, in plain words, with what you decided.
 @basic Title NCTNumber MedicalConditionID MyStatus NearestSiteText Notes
 @list MyStatus TrialStatus NearestSiteText CheckAgainDate
 @group What the listing says: TrialStatus PhaseText PlainSummary WhoCanJoinText SourceURL ListUpdatedDate
-@group Could it fit: MightNotFitText MilesAway ContactText AskDoctorID CheckAgainDate
+@group Could it fit: MinimumAgeYears MaximumAgeYears SexAllowed CommitmentText MightNotFitText MilesAway ContactText AskDoctorID CheckAgainDate
 @label NCTNumber | Trial number
 @label PhaseText | Phase
 @label WhoCanJoinText | Who can join
@@ -1486,6 +1656,10 @@ table SavedTrials | A clinical trial you are looking at, in plain words, with wh
 @label MedicalConditionID | Condition
 @label MilesAway | Miles away
 @done MyStatus = Joined, Not a fit
+@label MinimumAgeYears | Youngest age
+@label MaximumAgeYears | Oldest age
+@label SexAllowed | Open to
+@label CommitmentText | What it asks of you
 @home F05
 @blur Title MedicalConditionID Notes PlainSummary
 @title Title
@@ -1499,6 +1673,10 @@ TrialStatus TEXT | As listed, e.g. Recruiting.
 PhaseText TEXT | Phase 1 tests safety in a few people; phase 3 compares it with usual care in many.
 PlainSummary TEXT
 WhoCanJoinText TEXT | Ages, conditions and exclusions, plainly.
+MinimumAgeYears INTEGER | The youngest they take, from the listing. Seymour compares it with your age.
+MaximumAgeYears INTEGER | The oldest. Empty means no limit.
+SexAllowed TEXT [Everyone, Female, Male] | As the listing says.
+CommitmentText TEXT | What it asks of you: visits, how often, for how long, and anything they pay.
 MightNotFitText TEXT | Points to ask about, from your profile.
 NearestSiteText TEXT
 MilesAway DECIMAL(7,1)
@@ -1515,6 +1693,10 @@ table ProcedureNames | Plain names, in Seymour's own words, for the codes on den
 @basic Code CodeSystem PlainName UsualCoverageText
 @list CodeSystem ServiceClass UsualCoverageText
 @label CodeSystem | Kind of code
+@label WorkKind | Kind of dental work
+@label UsualEveryMonths | Usually paid for once every (months)
+@label SearchWords | Other words for it
+@label CheckedDate | Last checked
 @label WhatItIs | What it is
 @label UsualCoverageText | How plans usually pay
 @label AskText | A fair question to ask
@@ -1529,10 +1711,14 @@ CodeSystem TEXT! [Dental, Medical, Supplies, Hospital revenue, Diagnosis]
 PlainName TEXT!
 WhatItIs TEXT
 ServiceClass TEXT [Preventive, Diagnostic, Basic, Major, Orthodontics, Cosmetic, Medical, Not covered]
+WorkKind TEXT [Exam, Cleaning, Deep cleaning, X-rays, Fluoride, Sealant, Silver fluoride, Filling, Onlay, Buildup, Crown, Root canal, Extraction, Wisdom teeth, Implant, Bone graft, Bridge, Dentures, Gum treatment, Braces, Aligners, Retainer, Night guard, Space keeper, Whitening, Veneer, Bonding, Sedation, Emergency care, Other] | For dental codes. Fills in the kind of work when you type the code from a plan or bill.
+UsualEveryMonths INTEGER | How often many plans pay for it, e.g. 6 for a cleaning, 60 for full mouth X-rays. Your own plan's number wins.
 UsualCoverageText TEXT | How plans usually pay, e.g. often in full, twice a year. Your plan decides.
 AskText TEXT | A fair question to ask about it.
 SourceURL TEXT
 unique CodeSystem, Code
+SearchWords TEXT | Words on a bill or in talk that mean this, e.g. prophy, cap, laughing gas.
+CheckedDate DATE | When this line was last compared with its source.
 
 use MedicalBills | One bill checked against the visit, the estimate and the insurer's statement, and what you are doing about it. Payments are costs on the bill.
 @basic ProviderName PersonID ServiceDate AmountOwed DueDate Status AppointmentID
@@ -1540,7 +1726,7 @@ use MedicalBills | One bill checked against the visit, the estimate and the insu
 @group The amounts: BilledAmount DiscountAmount InsurancePaid LeftToPay EstimateAmount EstimateDate RefundDueAmount RefundExpectedDate RefundReceivedDate
 @group Paying it: PayURL AccountLastFour BillDate PlanMonthlyAmount PlanEndDate PaidDate
 @group Checking and disputing: ItemizedBillAskedDate NetworkStatus IsSurprise DisputeByDate DisputeRuleText AppealID InsuranceClaimID
-@group Help with the cost: CharityCareAppliedDate CharityCareResult
+@group Help with the cost: CharityCareApplyByDate CharityCareAppliedDate CharityCareResult
 @group Who and where: OrganizationID EstablishmentID DoctorID SurgeryID PetID
 @label ProviderName | Who sent the bill
 @label AmountOwed | Your share
@@ -1577,6 +1763,10 @@ use MedicalBills | One bill checked against the visit, the estimate and the insu
 @date RefundExpectedDate | Expected | 0 | Refund should arrive
 @money BilledAmount | Price | ServiceDate
 @money RefundDueAmount | OwedToYou | RefundExpectedDate
+@label CharityCareApplyByDate | Last day to ask for financial help
+@date CharityCareApplyByDate | Deadline | 30 | Last day to ask for help with the bill
+@done CharityCareAppliedDate for CharityCareApplyByDate
+@done Status = Paid, Written off, Refund due for CharityCareApplyByDate
 @home F05
 @blur ProviderName AccountLastFour Notes
 @also F01 D02 D03 D06 G05
@@ -1608,6 +1798,7 @@ use MedicalBills | One bill checked against the visit, the estimate and the insu
 +AppealID -> Appeals
 +PlanMonthlyAmount DECIMAL(10,2) | Most hospitals agree to one with no interest if you ask.
 +PlanEndDate DATE
++CharityCareApplyByDate DATE | The last day to ask for help with the bill. Nonprofit hospitals must take a request for at least 240 days after the first bill.
 +PaidDate DATE
 +Notes TEXT
 +atmostone PersonID, PetID
@@ -1659,7 +1850,7 @@ use VisionPrescriptions | A glasses or contacts prescription. It is yours to use
 @basic PersonID PrescriptionType ExpirationDate RightSphere RightCylinder RightAxis LeftSphere LeftCylinder LeftAxis
 @list PersonID ExpirationDate DoctorID
 @group More numbers: PupillaryDistanceMm RightAdd LeftAdd AddPower RightPrismText LeftPrismText RightEye LeftEye
-@group Contact lenses: ContactBrand RightBaseCurve LeftBaseCurve RightDiameterMm LeftDiameterMm ReplaceSchedule
+@group Contact lenses: ContactBrand RightBaseCurve LeftBaseCurve RightDiameterMm LeftDiameterMm ReplaceSchedule WearText
 @group How well you see: RightVisionText LeftVisionText
 @group The exam: ExamDate DoctorID EstablishmentID AppointmentID IsCopyReceived IsNextSettled Notes
 @label RightSphere | Right eye: sphere (SPH)
@@ -1690,6 +1881,7 @@ use VisionPrescriptions | A glasses or contacts prescription. It is yours to use
 @label EstablishmentID | Place
 @label AppointmentID | The visit
 @done IsNextSettled
+@label WearText | How to wear them
 @home F05
 @blur RightEye LeftEye
 @also D08 G02
@@ -1718,6 +1910,7 @@ use VisionPrescriptions | A glasses or contacts prescription. It is yours to use
 +RightDiameterMm DECIMAL(4,1) | DIA on the contact lens box, right eye.
 +LeftDiameterMm DECIMAL(4,1) | DIA on the contact lens box, left eye.
 +ReplaceSchedule TEXT [Daily, Every two weeks, Monthly, Quarterly, Yearly]
++WearText TEXT | What the eye doctor said about wearing them, e.g. never sleep in them, for driving only, take a day off a week.
 +RightVisionText TEXT | e.g. 20/20 with glasses.
 +LeftVisionText TEXT | e.g. 20/25 with glasses.
 +Notes TEXT
@@ -1727,7 +1920,7 @@ use VisionPrescriptions | A glasses or contacts prescription. It is yours to use
 ~ContactBrand TEXT | The exact lens on the prescription.
 
 table HearingTests | A hearing test and what it found in each ear.
-@basic PersonID TestDate RightResult LeftResult DoctorID SummaryText
+@basic PersonID TestDate RightResult LeftResult LossKind DoctorID SummaryText
 @list RightResult LeftResult EstablishmentID
 @label SummaryText | What they said
 @label RightWordPercent | Right ear: words understood (%)
@@ -1738,6 +1931,7 @@ table HearingTests | A hearing test and what it found in each ear.
 @label DoctorID | Clinician
 @label EstablishmentID | Place
 @label AppointmentID | The visit
+@label LossKind | Kind of loss
 @home F05
 @blur RightResult LeftResult SummaryText
 @title 'Hearing test', TestDate
@@ -1750,31 +1944,35 @@ EstablishmentID -> Establishments
 AppointmentID -> Appointments
 RightResult TEXT [Normal, Mild loss, Moderate loss, Moderately severe loss, Severe loss, Profound loss]
 LeftResult TEXT [Normal, Mild loss, Moderate loss, Moderately severe loss, Severe loss, Profound loss]
+LossKind TEXT [Inner ear or nerve, Something blocking sound, Both, Not sure] | The report may say sensorineural (inner ear or nerve) or conductive (something blocking sound). They are treated differently.
 RightWordPercent INTEGER | Words understood.
 LeftWordPercent INTEGER
 HasRinging BOOLEAN
 SummaryText TEXT
 table HearingTestPoints | One dot on the hearing chart.
 @basic HearingTestID Ear FrequencyHz LoudnessDb
-@list LoudnessDb
+@list Conduction LoudnessDb
 @label FrequencyHz | Pitch (Hz)
 @label LoudnessDb | Quietest sound heard (dB)
+@label Conduction | Heard through
 @home F05
 @part HearingTests
 @title Ear, FrequencyHz
 HearingTestID -> HearingTests!
 Ear TEXT! [Right, Left]
+Conduction TEXT! =Air [Air, Bone] | Air is through headphones, the circles and crosses. Bone is through a small buzzer behind the ear, the brackets.
 FrequencyHz INTEGER! | Across the top of the chart, from 250 to 8000.
 LoudnessDb INTEGER! | The quietest sound heard.
-unique HearingTestID, Ear, FrequencyHz
+unique HearingTestID, Ear, FrequencyHz, Conduction
 
 table HealthDevices | Equipment for health, worn, used or implanted: hearing aids, sleep machine, dentures, night guard, crutches, pacemaker, pump.
 @basic Name DeviceType PersonID PlacedDate SupplierOrganizationID SerialNumber WarrantyEndDate Status
 @list DeviceType PersonID Status NextServiceDate
 @group What it is: BrandID MakerOrganizationID ModelName ModelNumber LotNumber DeviceIdentifier ProductID BelongingID
-@group Implants and dental: IsImplanted SurgeryID DentalTreatmentID AnatomyID BodySide MRISafety OnEmergencyCard
+@group Implants and dental: MedicalConditionID IsImplanted SurgeryID DentalTreatmentID AnatomyID BodySide MRISafety OnEmergencyCard
 @group Buying or renting: HowYouHaveIt PurchasePrice TransactionID MonthlyRent RentalEndDate InsurancePolicyID SupplierEstablishmentID DoctorID
-@group Care and power: CareText ServiceEveryDays NextServiceDate ReplaceByDate BatteryText NeedsPower
+@group Care and power: CareText ServiceEveryDays NextServiceDate ReplaceByDate BatteryText NeedsPower BackupPowerText BackupHours
+@group If a plan checks its use: UseHoursNeeded UseNightsNeeded UseWindowDays UseCheckByDate UseCheckDoneDate
 @label DeviceIdentifier | Device ID (UDI)
 @label MRISafety | Safe in an MRI?
 @label CareText | Cleaning and storing
@@ -1801,6 +1999,16 @@ table HealthDevices | Equipment for health, worn, used or implanted: hearing aid
 @label TransactionID | Bank transaction
 @money MonthlyRent | Price | PlacedDate
 @done Status = Returned, Replaced, Removed
+@label MedicalConditionID | What it is for
+@label BackupPowerText | When the power is out
+@label BackupHours | Backup lasts (hours)
+@label UseHoursNeeded | Hours a night needed
+@label UseNightsNeeded | Nights needed
+@label UseWindowDays | Within how many days
+@label UseCheckDoneDate | Shown on
+@label UseCheckByDate | Show you use it by
+@date UseCheckByDate | Deadline | 14 | Show the plan you use it
+@done UseCheckDoneDate for UseCheckByDate
 @home F05
 @blur Name SerialNumber DeviceIdentifier
 @also F01 F07 F03 G02 G03 E05
@@ -1814,7 +2022,7 @@ table HealthDevices | Equipment for health, worn, used or implanted: hearing aid
 PersonID -> People
 PetID -> Pets
 Name TEXT! | e.g. Mom's walker, left hearing aid.
-DeviceType TEXT! [Hearing aid, Sleep machine, Glucose monitor, Insulin pump, Blood pressure cuff, Inhaler aid, Nebulizer, Peak flow meter, Oxygen, Wheelchair, Walker or cane, Prosthetic, Brace, Glasses, Dental implant, Crown or bridge, Denture, Night guard, Retainer, Joint implant, Heart device, Other implant, Scale, Thermometer, Hospital bed, Lift, Medical alert button, Pill dispenser, Communication aid, Other]
+DeviceType TEXT! [Hearing aid, Cochlear implant, Sleep machine, Mouthpiece for sleep, Glucose monitor, Glucose meter, Insulin pump, Feeding pump, Ventilator, Suction machine, Blood pressure cuff, Pulse oximeter, Inhaler aid, Nebulizer, Peak flow meter, Oxygen, Wheelchair, Power wheelchair or scooter, Walker or cane, Crutches, Bath or shower aid, Prosthetic, Brace, Glasses, Dental implant, Crown or bridge, Denture, Night guard, Retainer, Joint implant, Heart device, Other implant, Scale, Thermometer, Hospital bed, Lift, Medical alert button, Pill dispenser, Light box, Breast pump, Massage or nerve stimulator, Communication aid, Other]
 BelongingID -> Belongings | Its page in Belongings: receipt, photos, value.
 ProductID -> Products | For recalls.
 BrandID -> Brands
@@ -1825,6 +2033,7 @@ SerialNumber TEXT | On the device or its box. A warranty claim needs it.
 LotNumber TEXT | For recalls. On the box or implant card.
 DeviceIdentifier TEXT | The UDI on the box or implant card.
 IsImplanted BOOLEAN! =false
+MedicalConditionID -> MedicalConditions | What it is for. The condition page lists it beside its supplies.
 SurgeryID -> Surgeries
 DentalTreatmentID -> DentalTreatments
 AnatomyID -> Anatomy
@@ -1847,6 +2056,13 @@ NextServiceDate DATE
 ReplaceByDate DATE | Or when insurance covers a new one.
 BatteryText TEXT | e.g. size 312, lasts a week.
 NeedsPower BOOLEAN! =false | Goes on the power-cut plan.
+BackupPowerText TEXT | What runs it when the lights go out, e.g. battery pack in the closet, car adapter, a neighbor with a generator.
+BackupHours DECIMAL(6,1) | How long that lasts. Seymour compares it with how long an outage is expected to be.
+UseHoursNeeded DECIMAL(4,1) | If the plan that pays checks that it is used: hours a night, e.g. 4.
+UseNightsNeeded INTEGER | On how many nights, e.g. 21.
+UseWindowDays INTEGER | Out of how many days in a row, e.g. 30.
+UseCheckByDate DATE | The last day for the visit or the report that shows it, or the plan may stop paying. Medicare wants the visit between day 31 and day 91.
+UseCheckDoneDate DATE | The day they had what they needed.
 Status TEXT! =In use [Ordered, In use, Spare, In repair, Returned, Replaced, Removed]
 OnEmergencyCard BOOLEAN! =false
 Notes TEXT
@@ -1877,7 +2093,7 @@ table HealthSupplies | Things that run out: test strips, masks, filters, contact
 @list PersonID QuantityOnHand NextReorderDate NextCoveredDate
 @group What it goes with: HealthDeviceID MedicalConditionID PersonMedicationID VisionPrescriptionID PetID
 @group Changing it: ReplaceEveryDays LastReplacedDate IsStopped
-@group Ordering: LastOrderedDate NextCoveredDate IsAutoShipped Price ProductID SizeText
+@group Ordering: QuantityPerOrder LastOrderedDate NextCoveredDate IsAutoShipped Price ProductID SizeText
 @group On the box: LotNumber ExpirationDate StorageLocationID
 @label SizeText | Size
 @label UsedPerDay | Used a day
@@ -1897,6 +2113,7 @@ table HealthSupplies | Things that run out: test strips, masks, filters, contact
 @label StorageLocationID | Where you keep it
 @done IsStopped
 @done IsAutoShipped for NextReorderDate
+@label QuantityPerOrder | In one order
 @home F05
 @blur Name Notes
 @also F01 F04 F07 D08
@@ -1918,6 +2135,7 @@ SizeText TEXT
 QuantityOnHand DECIMAL(10,2) | How many you have now.
 Unit TEXT | e.g. boxes, strips.
 UsedPerDay DECIMAL(8,3) | e.g. 2 strips a day, or 0.03 for one a month.
+QuantityPerOrder DECIMAL(10,2) | How many one order holds, e.g. 90 lenses. Marking an order as arrived adds this many.
 ReplaceEveryDays INTEGER | e.g. mask cushion every 30 days.
 LastReplacedDate DATE
 LastOrderedDate DATE
@@ -2010,7 +2228,7 @@ use CycleLog | One day of a cycle: flow, temperature and tests. Symptoms that da
 +IsCycleLeftOut BOOLEAN! =false | Tick on the first day of a cycle that wasn't like yours, e.g. after travel, illness or a loss. Your averages skip it.
 ~TemperatureF DECIMAL(4,1) | Before getting out of bed, e.g. 97.6.
 table BirthControl | A birth control method, when it started, and when to replace or repeat it. Stays on this device, and in your own encrypted backup, unless you turn on sync-cycle in Settings.
-@basic Method PersonID StartDate ReplaceByDate DoctorID
+@basic Method PersonID StartDate BackupUntilDate ReplaceByDate DoctorID
 @list StartDate ReplaceByDate EndDate
 @label ReplaceByDate | Replace or renew by
 @label PersonMedicationID | In the medicine list as
@@ -2018,18 +2236,21 @@ table BirthControl | A birth control method, when it started, and when to replac
 @label StopReason | Why you stopped
 @label DoctorID | Clinician
 @done EndDate
+@label BackupUntilDate | Use backup until
+@date BackupUntilDate | Ends | 0 | Backup no longer needed
 @home F05
 @device
 @title Method
 @subtitle PersonID, ReplaceByDate
 @date ReplaceByDate | Due | 14 | Replace or renew
-@blur Method Notes StartDate ReplaceByDate EndDate StopReason PersonMedicationID HealthDeviceID
+@blur Method Notes StartDate ReplaceByDate EndDate StopReason PersonMedicationID HealthDeviceID BackupUntilDate
 PersonID -> People
 Method TEXT! [Pill, Patch, Ring, Shot, Implant, IUD (hormonal), IUD (copper), Condom, Diaphragm, Fertility awareness, Permanent, Emergency, Other]
 PersonMedicationID -> PersonMedications
 HealthDeviceID -> HealthDevices
 DoctorID -> Doctors
 StartDate DATE
+BackupUntilDate DATE | Use a second method until this day, as the leaflet or pharmacist said, e.g. the first 7 days of a new pill.
 ReplaceByDate DATE | From the maker or your clinician.
 EndDate DATE
 StopReason TEXT | e.g. side effects, trying to conceive.
@@ -2040,8 +2261,8 @@ use Pregnancies | A pregnancy: dates, care team, birth place and preferences. St
 @list Status DoctorID BirthPlaceEstablishmentID
 @group Dates: DueDateFrom ConceptionDate EndDate BabyCount
 @group Who's there: PartnerPersonID SupportPersonID PediatricianDoctorID
-@group When to call: LaborPhone CallWhenText KickGoalText RhType
-@group The birth: BirthPlan BirthPlaceName HospitalBagListID BabyNamesListID SurgeryID
+@group When to call: LaborPhone CallWhenText ContractionsApartMinutes ContractionSeconds ContractionsForMinutes KickGoalText KickGoalCount KickGoalMinutes RhType
+@group The birth: BirthPlan BirthPlaceName HospitalBagListID BabyNamesListID SurgeryID ProblemsText
 @label KickGoalText | Kicks to count
 @label CallWhenText | When to call
 @label LaborPhone | Labor and delivery phone
@@ -2059,7 +2280,13 @@ use Pregnancies | A pregnancy: dates, care team, birth place and preferences. St
 @label PediatricianDoctorID | Baby's doctor
 @label SupportPersonID | Who is with you
 @done Status = Born, Loss, Ended
-@blur LaborPhone BabyNamesListID DueDateFrom
+@blur LaborPhone BabyNamesListID DueDateFrom ProblemsText KickGoalText CallWhenText
+@label KickGoalCount | Kicks in the goal
+@label KickGoalMinutes | Within (minutes)
+@label ContractionsApartMinutes | Call when they are this far apart (minutes)
+@label ContractionSeconds | Each lasting (seconds)
+@label ContractionsForMinutes | For this long (minutes)
+@label ProblemsText | Problems to remember
 @home F05
 @device
 @also G02
@@ -2077,12 +2304,18 @@ use Pregnancies | A pregnancy: dates, care team, birth place and preferences. St
 +SupportPersonID -> People | Who is with you at the birth.
 +PediatricianDoctorID -> Doctors
 +KickGoalText TEXT | What your clinician told you to count and when to call.
++KickGoalCount INTEGER | The number in that rule, e.g. 10, so the counter can say when you reach it.
++KickGoalMinutes INTEGER | And the time it allows, e.g. 120.
 +CallWhenText TEXT | Contraction and warning rules from your care team.
++ContractionsApartMinutes INTEGER | From their rule: how many minutes from the start of one to the start of the next, e.g. 5.
++ContractionSeconds INTEGER | How long each one lasts, e.g. 60.
++ContractionsForMinutes INTEGER | For how long it goes on like that, e.g. 60.
 +LaborPhone TEXT | Answers day and night.
 +RhType TEXT [Positive, Negative, Not sure] | If it's negative, they give a shot during pregnancy. It's on your first blood test.
 +HospitalBagListID -> Lists
 +SurgeryID -> Surgeries | The birth stay.
 ~BirthPlan TEXT | Your preferences; print them from here.
++ProblemsText TEXT | What later doctors ask about: high blood pressure, diabetes in pregnancy, an early birth, heavy bleeding. Some matter for the heart years later.
 +BabyNamesListID -> Lists
 table PregnancyBabies | A baby from this pregnancy, linked to their own page once born.
 @basic PregnancyID BabyLabel PersonID BornAt WeightPounds WeightOunces LengthInches
@@ -2134,6 +2367,7 @@ Notes TEXT
 
 # ============================================================ F05 body map and imports
 table BodySpots | A mole, mark, wound or patch of skin you keep an eye on, pinned to the body map.
+@label ResultMedicalRecordID | Lab report on it
 @basic Name SpotType AnatomyID CheckEveryDays Status PersonID
 @list SpotType AnatomyID Status NextCheckDate
 @label SpotType | Kind of spot
@@ -2165,7 +2399,11 @@ Status TEXT! =Watching [Watching, Doctor to see it, Checked and fine, Treated, R
 CheckEveryDays INTEGER! =30
 NextCheckDate DATE
 Notes TEXT
+ResultMedicalRecordID -> MedicalRecords | The biopsy or removal report, so "benign" has its paper.
 table BodySpotChecks | One look at a spot, against the published warning signs. A yes suggests seeing someone; it is not a diagnosis.
+@label LooksUnlikeOthers | Looks unlike your others
+@label LengthMm | Longest part (mm)
+@label WoundState | How the wound looks
 @basic BodySpotID CheckedDate HasChanged WidthMm ItchesOrBleeds Notes
 @list HasChanged WidthMm ItchesOrBleeds
 @label HalvesDiffer | Two halves don't match
@@ -2194,7 +2432,14 @@ ItchesOrBleeds BOOLEAN
 LooksInfected BOOLEAN | For wounds: warm, spreading red, pus, smell.
 AppointmentID -> Appointments | Who looked at it.
 Notes TEXT
+LooksUnlikeOthers BOOLEAN! =false | The odd one out deserves a look even if it has not changed.
+LengthMm DECIMAL(5,1) | For a wound, so healing shows as numbers.
+WoundState TEXT [Closed, Pink but whole, Open, Draining, Dark or black] | Open, draining or dark needs a nurse or doctor today.
 table BodyPhotos | A private photo of the body on a date: progress, skin, wound, teeth or hair. Always behind the lock.
+@label ToothID | Tooth it shows
+@label PregnancyID | Pregnancy it shows
+@label HairTreatmentID | Hair color or treatment it shows
+@label PatchTestID | Patch test it shows
 @basic AttachmentID PhotoType TakenAt PoseText Notes
 @list PersonID AnatomyID
 @label AttachmentID | Photo
@@ -2213,7 +2458,7 @@ table BodyPhotos | A private photo of the body on a date: progress, skin, wound,
 @subtitle PersonID
 @date TakenAt | Happened
 PersonID -> People
-PhotoType TEXT! [Progress, Skin spot, Skin diary, Wound, Teeth, Hair, Rash, Other]
+PhotoType TEXT! [Progress, Skin spot, Skin diary, Wound, Teeth, Hair, Rash, Nails, Pregnancy, Posture, Other]
 AttachmentID -> Attachments!
 TakenAt DATETIME! =now
 PoseText TEXT | e.g. Front, relaxed. Same pose makes a fair comparison.
@@ -2224,6 +2469,10 @@ OrthodonticPlanID -> OrthodonticPlans
 SurgeryID -> Surgeries
 SymptomLogID -> SymptomLog
 Notes TEXT
+ToothID -> Teeth | A chip, a loose baby tooth, or the gap it left.
+PregnancyID -> Pregnancies | A growing-belly photo. The week is worked out from the due date.
+HairTreatmentID -> HairTreatments | Before or after, so the next color can match.
+PatchTestID -> PatchTests | The spot at 24 or 48 hours.
 
 table HealthDataSources | A watch, ring, app or phone that feeds health numbers, and which one wins when two count the same thing.
 @basic Name SourceKind FormatKey Priority IsOn
@@ -2237,6 +2486,12 @@ table HealthDataSources | A watch, ring, app or phone that feeds health numbers,
 @label ReadsWorkouts | Use its workouts
 @label ReadsSleep | Use its sleep
 @label ReadsVitals | Use its heart rate and other vitals
+@label ReadsWeight | Use its weight and body fat
+@label ReadsCycle | Use its cycle days
+@label SleepPriority | Which wins for sleep
+@label ReadFromDate | Skip days before
+@group What it may read: ReadsSteps ReadsWorkouts ReadsSleep ReadsVitals ReadsWeight ReadsCycle ReadFromDate
+@group The device: PersonID HardwareItemID SleepPriority LastReadAt
 @home F03
 @also F05 F07 L01
 @title Name
@@ -2253,6 +2508,10 @@ ReadsSleep BOOLEAN! =true
 ReadsVitals BOOLEAN! =true
 LastReadAt DATETIME
 IsOn BOOLEAN! =true
+ReadsWeight BOOLEAN! =true | From a smart scale. Off keeps weight out for good, for anyone who does better without it.
+ReadsCycle BOOLEAN! =false | Phone health files can hold cycle days. Off unless you turn it on.
+SleepPriority INTEGER | Only when it differs, e.g. a ring that is better at sleep than the watch: 1 here, 2 for everything else.
+ReadFromDate DATE | Leaves out older history, e.g. a watch someone else wore before you.
 
 # ============================================================ F01 Dental
 table Teeth | One tooth of one person: is it there, when it came in or out. The chart colors it from the work done.
@@ -2260,6 +2519,7 @@ table Teeth | One tooth of one person: is it there, when it came in or out. The 
 @list Status WatchText CameInDate
 @label ToothCode | Tooth number or letter
 @label WatchText | What they're watching
+@label WatchSinceDate | Watching since
 @label ToothSet | Adult or baby tooth
 @label CameInDate | Came in
 @label CameOutDate | Came out
@@ -2273,13 +2533,14 @@ table Teeth | One tooth of one person: is it there, when it came in or out. The 
 @date CameInDate | Happened
 @date CameOutDate | Happened
 PersonID -> People
-ToothCode TEXT! | 1-32 for adult teeth, A-T for baby teeth.
+ToothCode TEXT! | 1-32 for adult teeth, A-T for baby teeth. An extra tooth is the nearest one plus 50 (e.g. 58), or plus S for a baby tooth (e.g. AS).
 ToothSet TEXT! =Adult [Adult, Baby]
-Status TEXT! =Present [Not in yet, Coming in, Present, Loose, Missing, Taken out, Fell out, Implant, Never formed]
+Status TEXT! =Present [Not in yet, Coming in, Stuck under the gum, Present, Loose, Missing, Taken out, Fell out, Implant, Never formed]
 CameInDate DATE
 CameOutDate DATE
 IsSensitive BOOLEAN! =false
 WatchText TEXT | What the dentist is keeping an eye on.
+WatchSinceDate DATE | When they first mentioned it. "Watching it for six years" is worth saying at a second opinion.
 Notes TEXT
 unique? PersonID, ToothCode
 unique ToothCode where PersonID IS NULL
@@ -2288,11 +2549,17 @@ use DentalTreatments | Dental work advised or done: which teeth, how soon, the f
 @basic Procedure Tooth PersonID Status Cost PatientPays PlannedDate DoctorID Urgency
 @list Status Urgency PatientPays DoctorID
 @group Why, and other choices: WhyText OtherChoiceText DeclineReason RecommendedDate TreatmentPlanID ReplacesTreatmentID
-@group Insurance: InsurancePays PreapprovalStatus ServiceClass CodeText ProcedureNameID InsuranceClaimID PolicyCoverageID ExpectedPaymentID
-@group The work itself: DoneDate AppointmentID MaterialText ShadeText NumbingText WarrantyEndDate Notes
+@group Insurance: PlanFee InsurancePays InsurancePaid PreapprovalStatus ServiceClass CodeText ProcedureNameID InsuranceClaimID PolicyCoverageID ExpectedPaymentID
+@group The work itself: StartedDate DoneDate AppointmentID ReferredToDoctorID MouthArea MaterialText ShadeText NumbingText ShouldLastYears WarrantyEndDate Notes
 @label Cost | Dentist's fee
 @label PatientPays | Your share
-@label InsurancePays | Insurance pays
+@label InsurancePays | Insurance should pay
+@label InsurancePaid | Insurance really paid
+@label PlanFee | Price agreed with your plan
+@label StartedDate | Started
+@label ReferredToDoctorID | Specialist who does it
+@label MouthArea | Part of the mouth
+@label ShouldLastYears | Should last (years)
 @label WhyText | If you wait
 @label OtherChoiceText | Other choices
 @label DeclineReason | Why you said no
@@ -2324,14 +2591,20 @@ use DentalTreatments | Dental work advised or done: which teeth, how soon, the f
 @date PlannedDate | Due | 7 | Dental work planned
 @date WarrantyEndDate | Expires | 30 | Dental work warranty ends
 -CurrencyCode
-~Procedure TEXT! [Exam, Cleaning, Deep cleaning, X-rays, Fluoride, Sealant, Filling, Onlay, Crown, Root canal, Extraction, Wisdom teeth, Implant, Bridge, Dentures, Gum treatment, Braces, Aligners, Retainer, Night guard, Space keeper, Whitening, Veneer, Bonding, Emergency care, Other]
+~Procedure TEXT! [Exam, Cleaning, Deep cleaning, X-rays, Fluoride, Sealant, Silver fluoride, Filling, Onlay, Buildup, Crown, Root canal, Extraction, Wisdom teeth, Implant, Bone graft, Bridge, Dentures, Gum treatment, Braces, Aligners, Retainer, Night guard, Space keeper, Whitening, Veneer, Bonding, Sedation, Repair or recement, Bite adjustment, Tongue or lip tie, Emergency care, Other] | Silver fluoride is a liquid that stops decay without a drill. A buildup is the base under a crown.
 ~Tooth TEXT | As written, e.g. upper left. Tapped teeth are linked.
-~Status TEXT! =Planned [Recommended, Planned, Scheduled, Done, Declined, No longer needed]
+~Status TEXT! =Planned [Recommended, Planned, Scheduled, Started, Done, Declined, No longer needed] | Started: a temporary is on, or a root canal needs a second visit.
 ~Cost DECIMAL(10,2) | The office's fee.
-~InsurancePays DECIMAL(10,2) | Their estimate, then the real amount.
+~InsurancePays DECIMAL(10,2) | The estimate before the work. Keep it, so you can see how close it was.
 +TreatmentPlanID -> TreatmentPlans
 +RecommendedDate DATE
 +Urgency TEXT [Now, Soon, Within a year, When you can, Optional] | As the dentist put it.
++StartedDate DATE | For work that takes two visits, such as a crown. Many plans pay only on the day it is finished.
++ReferredToDoctorID -> Doctors | When your dentist sends you to someone else for it, such as a root canal or gum specialist.
++MouthArea TEXT [Whole mouth, Upper teeth, Lower teeth, Upper right, Upper left, Lower left, Lower right] | For work priced by part of the mouth, such as deep cleaning by quarter.
++PlanFee DECIMAL(10,2) | If the dentist is in your plan's network, the lower fee they agreed to take. Your share is worked out from this, not the office fee.
++InsurancePaid DECIMAL(10,2) | From the plan's statement, once the claim is settled.
++ShouldLastYears INTEGER | How long the dentist says it should last. Ask both offices when you compare.
 +WhyText TEXT | What they said happens if you wait.
 +OtherChoiceText TEXT | Cheaper or gentler choices offered.
 +DeclineReason TEXT | So the next dentist knows.
@@ -2357,7 +2630,7 @@ table TreatmentTeeth | Which teeth and sides one treatment covers, so the chart 
 @title ToothID
 DentalTreatmentID -> DentalTreatments!
 ToothID -> Teeth!
-SurfacesText TEXT | Letters from the plan: M, O, D, B, L, I.
+SurfacesText TEXT | Letters from the plan. M: side toward the front, D: side toward the back, O or I: biting edge, B or F: cheek or lip side, L: tongue side.
 unique DentalTreatmentID, ToothID
 
 table GumChecks | One tooth's gum measurements from one visit: the "fours and fives" they call out, bleeding and looseness. Shows whether deep cleaning helped.
@@ -2369,16 +2642,18 @@ table GumChecks | One tooth's gum measurements from one visit: the "fours and fi
 @list DeepestPocketMm IsBleeding GumLossMm
 @label CheckedDate | Measured on
 @label DeepestPocketMm | Deepest pocket (mm)
+@label SixNumbersText | All six numbers
 @label GumLossMm | Gum pulled back (mm)
 @label IsBleeding | Bled when measured
 @label IsLoose | Tooth is loose
 @label AppointmentID | At this visit
 @date CheckedDate | Happened
-@blur DeepestPocketMm IsBleeding GumLossMm IsLoose Notes
+@blur SixNumbersText DeepestPocketMm IsBleeding GumLossMm IsLoose Notes
 ToothID -> Teeth!
 CheckedDate DATE! =today
 AppointmentID -> Appointments
 DeepestPocketMm INTEGER | The biggest number called out for this tooth. Ask your dentist what yours means.
+SixNumbersText TEXT | All six if you have the chart, cheek side then tongue side, e.g. 3 2 4 / 3 2 3.
 GumLossMm INTEGER | How far the gum has moved down.
 IsBleeding BOOLEAN! =false
 IsLoose BOOLEAN! =false
@@ -2386,10 +2661,12 @@ Notes TEXT
 unique ToothID, CheckedDate
 
 table TreatmentPlans | A written plan from a dentist or doctor, with its price, second opinion and what you decided.
-@basic Name DoctorID PersonID PlanDate Status WhatTheySaid ValidUntilDate
+@label SurgeryID | Surgery it became
+@basic Name DoctorID PersonID PlanDate Status QuotedTotal WhatTheySaid ValidUntilDate
 @list PersonID Status DoctorID ValidUntilDate
 @group Second opinion: SecondDoctorID SecondAppointmentID SecondOpinionText SecondOpinionAgrees SecondOpinionCost
-@group More about the plan: AppointmentID MedicalConditionID PlainSummary PaymentPlanText SentDocumentID Notes
+@group What you decided: DecisionText DecidedDate
+@group More about the plan: PetID AppointmentID MedicalConditionID PlainSummary PaymentPlanText SentDocumentID Notes
 @label WhatTheySaid | What they said
 @label PlainSummary | In plain words
 @label SecondOpinionText | What the second one said
@@ -2397,6 +2674,10 @@ table TreatmentPlans | A written plan from a dentist or doctor, with its price, 
 @label SecondOpinionCost | Cost of the second opinion
 @label PaymentPlanText | Ways to pay
 @label ValidUntilDate | Price is good until
+@label QuotedTotal | Price on the plan
+@label DecisionText | What you decided and why
+@label DecidedDate | Decided on
+@label PetID | Pet
 @label SecondDoctorID | Second clinician
 @label SecondAppointmentID | Second visit
 @label SentDocumentID | Packet you handed over
@@ -2404,10 +2685,11 @@ table TreatmentPlans | A written plan from a dentist or doctor, with its price, 
 @label AppointmentID | The visit
 @label MedicalConditionID | Condition
 @done Status = Agreed, Underway, Done, Declined
+@money QuotedTotal | Price | PlanDate
 @money SecondOpinionCost | Price | PlanDate
 @home F01
-@blur Name WhatTheySaid PlainSummary Notes
-@also F05 D02
+@blur DecisionText Name WhatTheySaid PlainSummary Notes
+@also F05 D02 G05
 @title Name
 @subtitle PersonID, Status, PlanDate
 @date ValidUntilDate | Expires | 14 | Quote ends
@@ -2419,6 +2701,10 @@ AppointmentID -> Appointments
 MedicalConditionID -> MedicalConditions
 PlanDate DATE =today
 ValidUntilDate DATE
+QuotedTotal DECIMAL(12,2) | The total on the paper, before insurance. For a dental plan it should match the items added up; if it doesn't, ask.
+DecidedDate DATE
+DecisionText TEXT | e.g. Going with the smaller repair first, because it leaves more tooth.
+PetID -> Pets | For a written estimate from the vet, such as a dental cleaning with extractions.
 Status TEXT! =Considering [Considering, Second opinion, Agreed, Underway, Done, Declined]
 WhatTheySaid TEXT | In their words.
 PlainSummary TEXT | In plain words, yours or from your own AI account.
@@ -2430,15 +2716,22 @@ SecondOpinionCost DECIMAL(10,2)
 PaymentPlanText TEXT | e.g. $90 a month for a year, no interest.
 SentDocumentID -> SentDocuments | The packet you handed over.
 Notes TEXT
+atmostone PersonID, PetID
+SurgeryID -> Surgeries | For a plan that ends in an operation or a hospital stay, for a person or a pet.
 table OrthodonticPlans | Braces, aligners or a retainer from start to finish.
 @basic ApplianceType PersonID DoctorID StartDate PlannedEndDate GoalHoursPerDay TotalFee Status
 @list Status PlannedEndDate NextChangeDate
 @group Trays: TotalTrays CurrentTray DaysPerTray NextChangeDate RoundNumber
+@group Expander: TurnsPerDay TotalTurns
 @group Wearing it: RubberBandText RetainerText BrandName
 @group Paying: InsurancePays YourShare DownPayment MonthlyPayment PaymentCount
 @label ApplianceType | What it is
 @label GoalHoursPerDay | Hours to wear it each day
 @label RubberBandText | Rubber bands
+@label EndDate | Came off on
+@label TurnsPerDay | Key turns a day
+@label TotalTurns | Turns in all
+@label TreatmentPlanID | Written plan
 @label RetainerText | Retainer plan
 @label PaymentCount | Number of payments
 @label YourShare | Your share
@@ -2457,14 +2750,19 @@ table OrthodonticPlans | Braces, aligners or a retainer from start to finish.
 @title ApplianceType, PersonID
 @subtitle Status, NextChangeDate
 @date NextChangeDate | Due | 0 | Change tray
+@date EndDate | Happened
 @date PlannedEndDate | Ends | 30 | Braces planned to end
 PersonID -> People
 DoctorID -> Doctors
-ApplianceType TEXT! [Metal braces, Clear braces, Braces behind teeth, Aligners, Expander, Retainer, Other]
+ApplianceType TEXT! [Metal braces, Clear braces, Braces behind teeth, Aligners, Expander, Bite corrector, Headgear, Retainer, Other]
 BrandName TEXT
 Status TEXT! =Underway [Considering, Underway, Retainer, Done, Stopped]
 StartDate DATE
 PlannedEndDate DATE | Their best guess. It often moves.
+EndDate DATE | The day the braces or trays were finished. Set the status to Retainer or Done too.
+TreatmentPlanID -> TreatmentPlans | The plan and price you agreed to.
+TurnsPerDay INTEGER | For a palate expander: how many times to turn the key.
+TotalTurns INTEGER | How many the orthodontist asked for, e.g. 28.
 TotalTrays INTEGER | In this round.
 CurrentTray INTEGER
 DaysPerTray INTEGER
@@ -2506,11 +2804,13 @@ Notes TEXT
 RoundNumber INTEGER! =1 | 2 or more after a new scan, when tray numbers start over.
 unique OrthodonticPlanID, RoundNumber, TrayNumber, Jaw
 table OrthodonticDays | Hours aligners or rubber bands were worn on a day.
+@label AppointmentID | Visit that fixed it
 @basic OrthodonticPlanID LogDate HoursWorn WoreRubberBands Problem Notes
-@list WoreRubberBands Problem
+@list TurnsDone WoreRubberBands Problem
 @label TakenOutAt | Out since
 @label WoreRubberBands | Wore rubber bands
 @label HoursWorn | Hours worn
+@label TurnsDone | Key turns
 @label LogDate | Day
 @home F01
 @part OrthodonticPlans
@@ -2520,10 +2820,96 @@ LogDate DATE! =today
 HoursWorn DECIMAL(4,1)
 TakenOutAt DATETIME | Set while the timer is running.
 WoreRubberBands BOOLEAN
-Problem TEXT [Sore, Poking wire, Loose bracket, Broken bracket, Lost rubber bands, Lost tray, Other] | Call the office for anything loose or broken.
+TurnsDone INTEGER | Expander key turns today, so nobody turns it twice.
+Problem TEXT [Sore, Poking wire, Loose bracket, Broken bracket, Lost rubber bands, Lost tray, Cracked tray, Button came off, Retainer feels tight, Other] | Call the office for anything loose or broken.
 Notes TEXT
 unique OrthodonticPlanID, LogDate
 check HoursWorn IS NULL OR HoursWorn BETWEEN 0 AND 24
+AppointmentID -> Appointments | So a problem stays open until someone fixes it.
+
+table ToothNames | Every tooth by number: its plain name, where it sits, and the ages it usually comes in and falls out. The chart and the kids' page read it.
+@home F01
+@also G02
+@reference
+@title Code, PlainName
+@basic Code PlainName ToothSet MouthArea InFromMonths InToMonths OutFromYears OutToYears
+@list ToothSet MouthArea OutFromYears
+@label Code | Number or letter
+@label PlainName | Plain name
+@label ToothSet | Adult or baby tooth
+@label MouthArea | Part of the mouth
+@label InternationalNumber | Number used abroad
+@label ChartOrder | Place on the chart
+@label InFromMonths | Comes in from (months old)
+@label InToMonths | Comes in by (months old)
+@label OutFromYears | Falls out from (age)
+@label OutToYears | Falls out by (age)
+@label SourceName | Source
+@label SourceURL | Where this came from
+@label CheckedDate | Last checked
+Code TEXT! unique | 1-32 for adult teeth, A-T for baby teeth.
+ToothSet TEXT! [Adult, Baby]
+PlainName TEXT! | e.g. Lower left first molar.
+MouthArea TEXT! [Upper right, Upper left, Lower left, Lower right] | The person's own right and left.
+InternationalNumber TEXT | What dentists outside the US write, e.g. 36 for our 19.
+ChartOrder INTEGER | 1 is the farthest back on each side.
+InFromMonths INTEGER
+InToMonths INTEGER
+OutFromYears INTEGER | Baby teeth only.
+OutToYears INTEGER
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | When this line was last compared with its source.
+
+table FirstAidGuides | What to do first for one kind of injury or sudden trouble, in plain steps, readable with no signal. Teeth, choking, burns, bites and pets can all live here.
+@home F05
+@also F01 G02 G05 J01 I01
+@reference
+@title Name
+@subtitle BodyArea
+@basic Name BodyArea FirstLine CallNowText SearchWords
+@list BodyArea IsFast FirstLine
+@label Name | What happened
+@label BodyArea | Part of the body
+@label ForWhom | For
+@label FirstLine | The one thing to know
+@label CallNowText | When to call 911 or go now
+@label IsFast | Minutes matter
+@label SearchWords | Other words for it
+@label GuideKey | Page it opens
+@label SourceName | Source
+@label SourceURL | Where this came from
+@label CheckedDate | Last checked
+Name TEXT! | e.g. Knocked-out adult tooth.
+BodyArea TEXT! [Teeth and mouth, Head, Eyes, Breathing and choking, Heart, Skin, Bones and joints, Stomach, Poison, Bites and stings, Heat and cold, Whole body]
+ForWhom TEXT! =Anyone [Anyone, Adult, Child, Baby under 1, Pet]
+FirstLine TEXT! | e.g. See a dentist within the hour. The sooner it goes back in, the better.
+CallNowText TEXT | Plain signs that mean call 911 or go to the emergency room.
+IsFast BOOLEAN! =false
+SearchWords TEXT | Words people type, one per line.
+GuideKey TEXT | e.g. tooth-knocked-out. Your place in the steps is kept under it.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | When this was last compared with its source.
+unique Name, ForWhom
+
+table FirstAidSteps | One step of a first aid guide: do this, or don't do that.
+@home F05
+@also F01
+@reference
+@part FirstAidGuides
+@title StepText
+@basic FirstAidGuideID SortOrder StepKind StepText
+@list StepKind
+@label FirstAidGuideID | Guide
+@label SortOrder | Step
+@label StepKind | Do or don't
+@label StepText | What to do
+FirstAidGuideID -> FirstAidGuides!
+SortOrder INTEGER!
+StepKind TEXT! =Do [Do, Don't]
+StepText TEXT!
+unique FirstAidGuideID, SortOrder
 
 # ============================================================ F02 Dietary: diets and preferences
 use Diets | A way of eating, with rules that recipes and scans are checked against.
@@ -2539,11 +2925,13 @@ use Diets | A way of eating, with rules that recipes and scans are checked again
 +IsBuiltIn BOOLEAN! =false
 ~Description TEXT | What it's for and what it asks of you.
 table DietRules | One rule of a diet: avoid, limit or choose a food, food group, nutrient or label word.
-@basic DietID Rule WhatText LimitAmount
+@basic DietID Rule WhatText LimitAmount LimitUnit LimitPer
 @list LimitAmount FoodGroup
 @label WhatText | What
 @label LabelWordsText | Words to look for on labels
-@label LimitAmount | Most in a day
+@label LimitAmount | Limit or goal
+@label LimitPer | For each
+@label LimitUnit | Counted in
 @label FoodGroup | Or a whole food group
 @label NutrientID | Or a nutrient
 @label FoodID | Or one food
@@ -2559,14 +2947,16 @@ FoodID -> Foods
 AllergenID -> Allergens
 NutrientID -> Nutrients
 FoodGroup TEXT [Vegetables, Fruit, Grains, Protein, Dairy, Fats and oils, Sweets, Drinks, Other]
-LimitAmount DECIMAL(10,2) | A day, in the nutrient's unit.
+LimitAmount DECIMAL(10,2) | The most, for a limit. The least, for a food to choose.
+LimitPer TEXT! =Day [Meal, Snack, Day, Week]
+LimitUnit TEXT | e.g. mg, servings, ounces. Empty means the nutrient's own unit.
 LabelWordsText TEXT | Words to look for on labels, one per line.
 use PersonDiets | A diet one person (or pet) follows and how strictly. Allergies are in their own table.
 @basic DietID PersonID Strictness Reason SetBy InstructionsText
 @list Strictness SetBy EndDate
 @group Limits: Amount StartDate EndDate
 @group Chewing and swallowing: FoodTexture DrinkThickness
-@group Why: MedicalConditionID DoctorID PetID
+@group Why: MedicalConditionID DoctorID AppointmentID PetID
 @label InstructionsText | What they told you
 @label SetBy | Whose idea
 @label Amount | How much is allowed
@@ -2574,6 +2964,7 @@ use PersonDiets | A diet one person (or pet) follows and how strictly. Allergies
 @label DrinkThickness | How thick drinks must be
 @label Strictness | How strictly
 @label DietID | Diet
+@label AppointmentID | Test or surgery it is for
 @label DoctorID | Clinician
 @label MedicalConditionID | Condition
 @home F02
@@ -2594,14 +2985,17 @@ use PersonDiets | A diet one person (or pet) follows and how strictly. Allergies
 +InstructionsText TEXT | From the clinician.
 ~EndDate DATE | For a diet with an end, such as before a test.
 ~Reason TEXT | In your words.
++AppointmentID -> Appointments | For a short diet before a test, such as low fiber before a colonoscopy, or soft food after dental work.
 use NutritionTargets | A daily goal for one nutrient, with who set it.
 @basic NutrientID Direction Amount PersonID TargetSource
-@list PerMeal TargetSource EndDate
+@list AmountMax PerMeal TargetSource EndDate
 @label TargetSource | Who set it
 @label PerMeal | For each meal, not the day
 @label ShowNumbers | Show the numbers
 @label DaysText | Only on these days
 @label Direction | At least or at most
+@label AmountMax | Up to
+@label MealType | Only at this meal
 @label NutrientID | What to watch
 @label DoctorID | Clinician
 @label MedicalConditionID | Condition
@@ -2611,31 +3005,67 @@ use NutritionTargets | A daily goal for one nutrient, with who set it.
 @also F05
 @title Direction, NutrientID, Amount
 @subtitle PersonID
-~Direction TEXT! =About [At least, At most, About]
+~Direction TEXT! =About [At least, At most, About, Between]
 ~TargetSource TEXT! =My choice [Public guideline, My dietitian, My doctor, My choice]
 +DoctorID -> Doctors
 +MedicalConditionID -> MedicalConditions
++AmountMax DECIMAL(10,3) | For a range, e.g. 45 to 60 grams of carbs at dinner.
++MealType TEXT [Breakfast, Lunch, Dinner, Snack] | When the clinician gave a different number for each meal.
 +PerMeal BOOLEAN! =false | e.g. carbs each meal.
 +SourceURL TEXT
 +ShowNumbers BOOLEAN! =true | Off in no-numbers mode.
 +DaysText TEXT | e.g. Mon, Wed, Fri for training days. Empty = every day.
 ~EndDate DATE | Empty = until you change it.
+
+table NutrientGuidelines | The published daily amount of a nutrient for an age, sex or pregnancy. Label Daily Values are one number for everyone over 4; these fit the person.
+@home F02
+@also F05 G02
+@reference
+@title NutrientID, GuidelineKind, FromAgeYears
+@subtitle Amount
+@basic NutrientID GuidelineKind Amount AppliesToSex FromAgeYears ToAgeYears LifeStage
+@list Amount AppliesToSex LifeStage
+@label GuidelineKind | Kind of number
+@label AppliesToSex | For
+@label FromAgeYears | From age
+@label ToAgeYears | Through age
+@label LifeStage | Pregnant or nursing
+@label Amount | Amount a day
+@label SourceName | Source
+@label SourceURL | Where this came from
+@label CheckedDate | Last checked
+NutrientID -> Nutrients!
+GuidelineKind TEXT! =Aim for [Aim for, Stay under]
+Amount DECIMAL(10,2)! | A day, in the nutrient's own unit.
+AppliesToSex TEXT! =Everyone [Everyone, Female, Male]
+FromAgeYears INTEGER!
+ToAgeYears INTEGER | Empty means and older.
+LifeStage TEXT! =Any [Any, Pregnant, Nursing]
+NoteText TEXT | e.g. Does not fit people with kidney disease.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | When this line was last compared with its source.
+unique NutrientID, GuidelineKind, AppliesToSex, FromAgeYears, LifeStage
 table FoodPreferences | How someone feels about a food: loves, eats, learning, dislikes, refuses.
 @basic FoodName Feeling PersonID HowTheyLikeIt GoodForLunchbox
-@list HowTheyLikeIt GoodForLunchbox
+@list EstablishmentID HowTheyLikeIt GoodForLunchbox
 @label HowTheyLikeIt | How they like it
 @label Feeling | How they feel about it
 @label GoodForLunchbox | Good for a lunchbox
+@label RecipeID | Or this recipe
+@label EstablishmentID | When it is from
 @label FoodID | Matches this food
 @home F02
-@also G02 D08
+@also G02 D08 I02
 @title FoodName
 @subtitle PersonID
 PersonID -> People
 FoodID -> Foods
+RecipeID -> Recipes | When it is one of your own dishes.
+EstablishmentID -> Establishments | A usual order at one place, so anyone can order for them.
 FoodName TEXT! | e.g. Broccoli, crunchy only.
 Feeling TEXT! [Loves, Eats, Learning, Not tried, Dislikes, Refuses]
-HowTheyLikeIt TEXT | e.g. raw, cut thin, sauce on the side.
+HowTheyLikeIt TEXT | e.g. raw, cut thin, sauce on the side, no pickles.
 GoodForLunchbox BOOLEAN! =false
 Notes TEXT
 table FoodTries | One try of a new food: a child learning to like it, or a baby's first taste of an allergen.
@@ -2688,10 +3118,13 @@ use EstablishmentCuisines
 use Foods | A food or drink, plain or packaged, with its label. Only the ones you use are kept.
 @basic Name BrandID ServingSize ServingUnit GramsPerServing IsStaple
 @list BrandID FoodGroup ServingDescription IsFavorite
-@group In the kitchen: FoodType FoodGroup StoreSection IsFavorite Description
-@group Weights: ServingDescription GramsPerCup GramsEach
+@group In the kitchen: NicknamesText FoodKeepingID FoodType FoodGroup StoreSection IsFavorite Description
+@group Weights: AlcoholPercent ServingDescription GramsPerCup GramsEach
 @group From the label: UPC IngredientsText ImageURL ProductID
 @group Where the numbers came from: DataFrom FDCID DataDate
+@label NicknamesText | What you call it
+@label FoodKeepingID | Its line in the storage guide
+@label AlcoholPercent | Alcohol (%)
 @label UPC | Barcode number
 @label FDCID | Federal food database number
 @label ServingUnit | Serving unit
@@ -2725,11 +3158,15 @@ use Foods | A food or drink, plain or packaged, with its label. Only the ones yo
 +DataDate DATE
 +IsFavorite BOOLEAN! =false | One tap to log. Good for your usual coffee, water bottle or snack.
 ~FoodType TEXT! =Food [Food, Beverage] | Drinks also count toward water and caffeine.
++NicknamesText TEXT | Words you type for it, one per line, e.g. toast, eggs, java. Quick log matches these first.
++FoodKeepingID -> FoodKeeping | Which line of the storage guide fits, so new items get the right use-by date.
++AlcoholPercent DECIMAL(4,1) | From the label, e.g. 5 for most beer. Used to count standard drinks.
 use Nutrients
 @basic Name NutrientType Unit DailyValue
 @list NutrientType Unit DailyValue
 @label DailyValue | Daily Value on labels
 @label PlainText | What it does
+@label USDANumber | Number in the federal database
 @label NutrientType | Kind
 @label SortOrder | Order on the list
 @home F02
@@ -2738,6 +3175,7 @@ use Nutrients
 +PlainText TEXT
 +SortOrder INTEGER
 ~DailyValue DECIMAL(10,3) | The 100% on US food labels. Your own goal can differ.
++USDANumber TEXT | FoodData Central's number for it, e.g. 1003 for protein. Lines up imported foods.
 use FoodNutrients
 @basic FoodID NutrientID AmountPerServing
 @list AmountPerServing IsEstimate
@@ -2747,28 +3185,121 @@ use FoodNutrients
 @part Foods
 @title NutrientID
 +IsEstimate BOOLEAN! =false
-# content FoodKeeping | How long a food keeps, its safe cooking temperature, and what to do after a power cut, from federal food safety pages. Works offline. Ships as a content file, not a table.
-#   FoodName TEXT!
-#   FoodID -> Foods
-#   FoodGroup TEXT [Vegetables, Fruit, Grains, Protein, Dairy, Fats and oils, Sweets, Drinks, Other]
-#   KeptWhere TEXT! [Pantry, Fridge, Freezer]
-#   FoodState TEXT! =Fresh [Fresh, Opened, Cooked or leftover, Thawed, Unopened]
-#   KeepsDays INTEGER
-#   SafeTempF INTEGER | Inside temperature, by thermometer.
-#   RestMinutes INTEGER
-#   PowerCutText TEXT | Keep or throw out after hours without power.
-#   PregnancyText TEXT | What public guidance says in pregnancy.
-#   BabyText TEXT | e.g. no honey before 12 months.
-#   SourceURL TEXT!
-#   SourceDate DATE
 
-# content FoodSeasons | When a fruit or vegetable is in season where you live. Ships as a content file, not a table.
-#   FoodID -> Foods!
-#   StateKey TEXT | Empty for the whole country.
-#   FromMonth INTEGER!
-#   UntilMonth INTEGER!
-#   SourceURL TEXT
-#   check FromMonth BETWEEN 1 AND 12 AND UntilMonth BETWEEN 1 AND 12
+table FoodKeeping | How long a food keeps cold or frozen, the inside temperature that makes it safe, and what to do after a power cut. From federal food safety pages, readable offline.
+@home F02
+@also G06 G01
+@reference
+@title FoodName, FoodState
+@basic FoodName FoodState FridgeDays FridgeText FreezerMonths FreezerText CookToF RestMinutes AfterPowerCut
+@list FridgeText FreezerText CookToF
+@label FoodState | As it is now
+@label SearchWords | Other words for it
+@label PantryDays | On the shelf (days)
+@label FridgeDays | In the fridge (days, at most)
+@label FridgeText | Fridge, as the guide says
+@label FreezerMonths | In the freezer (months)
+@label FreezerText | Freezer, as the guide says
+@label CookToF | Cook to (F)
+@label RestMinutes | Then rest (minutes)
+@label CookText | Or how it should look
+@label AfterPowerCut | Fridge off over 4 hours
+@label FrozenPowerCut | Thawed in the freezer
+@label SourceName | Source
+@label SourceURL | Where this came from
+@label CheckedDate | Last checked
+FoodName TEXT!
+FoodState TEXT! =Raw [Raw, Fresh, Opened, Cooked or leftover, Unopened]
+SearchWords TEXT | Words people type, one per line.
+FoodGroup TEXT [Vegetables, Fruit, Grains, Protein, Dairy, Fats and oils, Sweets, Drinks, Other]
+PantryDays INTEGER
+FridgeDays INTEGER | The end of the range, counted from the day you cooked, bought or opened it.
+FridgeText TEXT | e.g. 3 to 4 days.
+FreezerMonths INTEGER | For best taste. Food kept at 0 F stays safe longer.
+FreezerText TEXT
+CookToF INTEGER | Inside temperature, by thermometer.
+RestMinutes INTEGER
+CookText TEXT | e.g. until the yolk and white are firm.
+AfterPowerCut TEXT [Keep, Throw out] | For food in the fridge once it has been above 40 F for 2 hours.
+FrozenPowerCut TEXT [Refreeze, Throw out] | For frozen food that thawed and was above 40 F for 2 hours. With ice crystals left, most food can be refrozen.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | When this line was last compared with its source.
+unique FoodName, FoodState
+
+table FoodCautions | What public health guidance says about one food for someone at higher risk: pregnancy, a baby, a small child, an older adult.
+@home F02
+@also F05 G02
+@reference
+@title FoodName, ForWhom
+@subtitle HowCareful
+@basic FoodName ForWhom HowCareful Advice
+@list ForWhom HowCareful Advice
+@label ForWhom | For
+@label HowCareful | How careful
+@label Advice | What to do
+@label SearchWords | Other words for it
+@label SourceName | Source
+@label SourceURL | Where this came from
+@label CheckedDate | Last checked
+FoodName TEXT!
+SearchWords TEXT | Words people type, one per line.
+ForWhom TEXT! [Pregnancy, Under 12 months, Under 2, Under 4, Under 5, 65 or older, Weak immune system]
+HowCareful TEXT! [Fine, With care, Skip]
+Advice TEXT! | Plain words: what to skip, and the safe way to have it.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | When this line was last compared with its source.
+unique FoodName, ForWhom
+
+table FoodSeasons | When a fruit or vegetable is usually picked, by region or state. Weather moves it a few weeks.
+@home F02
+@also I03 J05
+@reference
+@title FoodName, RegionText
+@basic FoodName FromMonth UntilMonth KeepsUntilMonth RegionText
+@list FromMonth UntilMonth RegionText
+@label FromMonth | From month (1 to 12)
+@label UntilMonth | Through month
+@label KeepsUntilMonth | Stored crop lasts through month
+@label RegionText | Region
+@label StateKey | Or one state
+@label FoodID | Matches this food
+@label SourceName | Source
+@label SourceURL | Where this came from
+@label CheckedDate | Last checked
+FoodName TEXT!
+FoodID -> Foods
+RegionText TEXT! =Everywhere | e.g. Midwest and Northeast.
+StateKey TEXT | For one state's own calendar, which beats the region's.
+FromMonth INTEGER!
+UntilMonth INTEGER! | Smaller than the first month when it runs over New Year.
+KeepsUntilMonth INTEGER | For crops kept in a cool cellar and still sold local, such as apples or squash.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | When this line was last compared with its source.
+check FromMonth BETWEEN 1 AND 12 AND UntilMonth BETWEEN 1 AND 12
+
+table AllergenNames | An allergen's name in another language, with how to say it, for the allergy card.
+@home F02
+@also F05 I01
+@reference
+@title Name, LanguageCode
+@basic AllergenID LanguageCode Name PhoneticText
+@list LanguageCode Name PhoneticText CheckedSource
+@label AllergenID | Allergen
+@label LanguageCode | Language
+@label Name | Name there
+@label PhoneticText | How to say it
+@label CheckedSource | Who checked it
+@label CheckedDate | Last checked
+AllergenID -> Allergens!
+LanguageCode TEXT! | e.g. es, ja.
+Name TEXT! | As it is written on menus and labels there.
+PhoneticText TEXT | Sounded out for an English speaker.
+CheckedSource TEXT | Empty means nobody has checked it, and the card says so.
+CheckedDate DATE
+unique AllergenID, LanguageCode
 
 table FoodSwaps | A stand-in for an ingredient, with the amount and what it changes. Yours or built in.
 @basic ForText SwapText GoodFor NoteText
@@ -2801,10 +3332,14 @@ use Recipes | Your recipe box: from a link, a photo, a relative or your own head
 @basic Name SourceURL MealType Servings PrepMinutes CookMinutes FromPersonID Rating
 @list MealType PrepMinutes CookMinutes Rating Effort
 @group Your notes: MyChanges Description IsFavorite Effort EquipmentText
-@group Where it came from: SourceKind SourceWorkID SourcePage StoryText FirstMadeDate AdaptedFromRecipeID OriginalText
+@group Where it came from: AuthorText VideoURL NutritionText ImportID SourceKind SourceWorkID SourcePage StoryText FirstMadeDate AdaptedFromRecipeID OriginalText
 @group Timing and amount: RestMinutes YieldText
 @group Storing it: KeepsDays IsFreezerFriendly ReheatText
 @group Sorting: RecipeKind CuisineID IsKidFriendly HasAlcohol GlassType ImageURL
+@label AuthorText | Who wrote it
+@label VideoURL | Video
+@label NutritionText | Nutrition, as printed
+@label ImportID | From this import
 @label YieldText | Makes
 @label SourceURL | Link
 @label SourceKind | Where it came from
@@ -2852,6 +3387,10 @@ use Recipes | Your recipe box: from a link, a photo, a relative or your own head
 ~PrepMinutes INTEGER | Chopping and mixing, by your clock, not the recipe's.
 ~GlassType TEXT | For drinks.
 ~CuisineID -> Cuisines | e.g. Thai.
++AuthorText TEXT | The cook or site named on it, when it isn't someone you know.
++VideoURL TEXT | Many saved recipes are only a video.
++NutritionText TEXT | Numbers the recipe came with. Seymour's own are worked out from the ingredients.
++ImportID -> Imports | When it came from another recipe app.
 use RecipeIngredients
 @basic RecipeID Quantity Unit Name Notes FoodID
 @list Notes SectionName IsOptional
@@ -2889,14 +3428,18 @@ use RecipeDiets
 +SetBy TEXT! =You [You, Ingredients]
 table RecipeSteps | One step, shown alone in cooking mode, with its timer and who can do it.
 @basic RecipeID SortOrder StepText TimerMinutes TemperatureF
+@label SectionName | Part of the recipe
+@label IngredientsText | What goes in now
+@label DoneAtF | Done when the inside is (F)
 @list TimerMinutes Appliance TemperatureF
+@group More about the step: SectionName IngredientsText DoneAtF
 @group Planning ahead: HandsOnMinutes Appliance CanDoAhead
 @group Cooking with kids: IsHot IsSharp KidAge
 @label SortOrder | Step
 @label StepText | What to do
 @label TimerMinutes | Timer (minutes)
 @label HandsOnMinutes | Hands-on (minutes)
-@label TemperatureF | Temperature (F)
+@label TemperatureF | Oven or pan (F)
 @label IsHot | Hot
 @label IsSharp | Sharp
 @label KidAge | Youngest helper's age
@@ -2912,7 +3455,10 @@ StepText TEXT!
 TimerMinutes DECIMAL(6,1)
 HandsOnMinutes INTEGER
 Appliance TEXT [None, Oven, Stovetop, Microwave, Slow cooker, Pressure cooker, Air fryer, Grill, Mixer, Fridge, Freezer]
-TemperatureF INTEGER
+TemperatureF INTEGER | Oven, grill or oil temperature.
+DoneAtF INTEGER | Food temperature, by thermometer, e.g. 165 for chicken.
+IngredientsText TEXT | With amounts, so cooking mode shows them beside the step.
+SectionName TEXT | e.g. For the sauce. Matches the ingredient parts.
 IsHot BOOLEAN! =false
 IsSharp BOOLEAN! =false
 KidAge INTEGER | Youngest age that can do this with an adult near.
@@ -2963,11 +3509,11 @@ use MealPlans | A plan for a week, a party, or a freezer-cooking day.
 @title Name
 @subtitle StartDate, PlanKind
 @date StartDate | Starts | 1 | Meal plan starts
-@money BudgetAmount | Planned | StartDate
+@money BudgetAmount | Price | StartDate
 ~StartDate DATE! =today
 ~EndDate DATE
 +PlanKind TEXT! =Week [Week, Big meal, Freezer day, Trip, Template]
-+BudgetAmount DECIMAL(10,2) | For this plan's groceries.
++BudgetAmount DECIMAL(10,2) | For this plan's groceries. Your real grocery budget is in Budgeting; this only guides the picks.
 +UsesBenefitCard BOOLEAN! =false | Picks foods grocery benefits usually cover.
 +ListID -> Lists | The shopping list made from it.
 +EventID -> Events | The gathering it is for; its guests, diets and dishes are there.
@@ -3003,7 +3549,7 @@ use PlannedMeals | One meal on the plan. Who is eating is under people.
 ~MealPlanID -> MealPlans | Empty = a single meal, with no plan around it.
 ~MealType TEXT! =Dinner [Breakfast, Lunch, Dinner, Snack, Lunchbox, Prep]
 +ServeAt DATETIME
-+MealSource TEXT! =Cook [Cook, Leftovers, Freezer, Eat out, Order in, Someone else cooks, Everyone on their own]
++MealSource TEXT! =Cook [Cook, Leftovers, Freezer, Eat out, Order in, School lunch, Someone else cooks, Everyone on their own]
 +HowItWent TEXT [As planned, Swapped, Ate out instead, Skipped] | The groceries for a skipped meal go back on the Use soon shelf.
 +LeftoverOfID -> PlannedMeals
 +PantryItemID -> PantryItems | The leftovers or freezer meal used.
@@ -3071,16 +3617,22 @@ use FermentationBatches | A starter or a batch: sourdough, kombucha, yogurt, pic
 +FeedEveryDays INTEGER | Daily on the counter, about weekly in the fridge.
 +NextFeedDate DATE | Moves on each time you log a feeding.
 use PantryItems | What is on hand, where, and by when to use it. Leftovers and freezer meals too.
+@label GivenToPersonID | Given to
+@label OutageID | Lost in this power cut
 @basic Name Quantity Unit Location ExpirationDate FoodID
 @list Quantity ExpirationDate FillLevel Status
-@group Dates: PurchasedDate OpenedDate FrozenDate DateKind
+@group Whose it is: SavedForText ForPersonID
+@group Dates: UseWithinDays PurchasedDate OpenedDate FrozenDate DateKind
 @group Buying more: LowStockThreshold FillLevel Price TransactionID ProductID
 @group Leftovers and freezer meals: IsLeftover ServingsLeft RecipeID CookLogID LabelText
 @group On the package: UPC LotNumber StorageLocationID BarCategory
-@group When it's gone: Status FinishedDate WasteReason
+@group When it's gone: Status FinishedDate WasteReason OutageID GivenToPersonID
 @label UPC | Barcode number
 @label LowStockThreshold | Buy more below
 @label DateKind | Kind of date
+@label UseWithinDays | Use within (days) of opening
+@label SavedForText | Saved for
+@label ForPersonID | Only for
 @label LabelText | Freezer label
 @label BarCategory | Home bar: kind
 @label FillLevel | How full
@@ -3109,6 +3661,9 @@ use PantryItems | What is on hand, where, and by when to use it. Leftovers and f
 +UPC TEXT | The number under the barcode.
 +LotNumber TEXT | For recall matches.
 +DateKind TEXT [Use by, Best by, Sell by, My guess, From the guide] | "Best by" is about taste, not safety, for most foods.
++UseWithinDays INTEGER | From the package, e.g. "use within 7 days of opening". Opening it moves the use-by date.
++SavedForText TEXT | e.g. Newt's class party, hands off. Left out of meal ideas.
++ForPersonID -> People | One person's food: a roommate's shelf, or allergy-safe snacks.
 +FrozenDate DATE
 +IsLeftover BOOLEAN! =false
 +RecipeID -> Recipes
@@ -3119,10 +3674,12 @@ use PantryItems | What is on hand, where, and by when to use it. Leftovers and f
 +TransactionID -> Transactions
 +Status TEXT! =On hand [On hand, Used up, Thrown out, Given away]
 +FinishedDate DATE
-+WasteReason TEXT [Went bad, Didn't like it, Too much, Forgot it, Recalled]
++WasteReason TEXT [Went bad, Didn't like it, Too much, Forgot it, Recalled, Power cut, Not safe for someone here]
 +Notes TEXT
 ~FillLevel TEXT [Full, Half, Low, Empty] | Quicker than measuring, for oil, flour or a bottle.
 ~OpenedDate DATE | Many foods keep only days once opened.
++OutageID -> Outages | The prices add up to the food lost, for a claim.
++GivenToPersonID -> People | So you can tell them if it is recalled, and warn them if it holds something they are allergic to.
 extend ListItems
 +FoodID -> Foods | For groceries: matches pantry, price book and allergies.
 +ProductID -> Products
@@ -3130,6 +3687,9 @@ extend ListItems
 @also F02
 extend Establishments
 @also F01 F02 F04 F06
+extend Appointments
+@label ComfortHelped | Did the comfort card help?
++ComfortHelped TEXT [Yes, Partly, No] | One answer for each visit, so the card keeps getting better.
 extend Templates
 +LanguageCode TEXT | e.g. es, for cards shown abroad.
 @also F01 F02 F05
@@ -3144,7 +3704,7 @@ use FoodLog | What was eaten or drunk. Numbers come from the food or recipe, or 
 @list MealType PersonID FluidOunces Calories
 @group What it was: FoodID RecipeID AmountText Grams CookLogID PantryItemID MealKey
 @group Numbers: Calories ProteinGrams CarbGrams FatGrams FiberGrams SugarGrams SodiumMg IsEstimate
-@group Drinks: DrinkType FluidOunces CaffeineMg StandardDrinks DrinkStyle BrewMethod
+@group Drinks: DrinkType FluidOunces AlcoholPercent CaffeineMg StandardDrinks DrinkStyle BrewMethod
 @group Eating out: EstablishmentID Price Rating WouldOrderAgain
 @group How it felt: HungerBefore FullnessAfter FeltAfter
 @group How it got here: EntryMethod ImportID
@@ -3159,6 +3719,7 @@ use FoodLog | What was eaten or drunk. Numbers come from the food or recipe, or 
 @label SodiumMg | Sodium (mg)
 @label CaffeineMg | Caffeine (mg)
 @label StandardDrinks | Standard drinks
+@label AlcoholPercent | Alcohol (%)
 @label BrewMethod | How it was brewed
 @label MealKey | Eaten together
 @label FoodID | Matches this food
@@ -3175,7 +3736,7 @@ use FoodLog | What was eaten or drunk. Numbers come from the food or recipe, or 
 @label ImportID | From this import
 @money Price | Price | EatenAt
 @home F02
-@blur HungerBefore FullnessAfter FeltAfter Calories StandardDrinks DrinkType
+@blur AlcoholPercent HungerBefore FullnessAfter FeltAfter Calories StandardDrinks DrinkType
 @also F05 F06 F07 I02
 @title Name, EatenAt
 @subtitle PersonID
@@ -3205,6 +3766,23 @@ use FoodLog | What was eaten or drunk. Numbers come from the food or recipe, or 
 ~SodiumMg DECIMAL(8,1) | When nothing is linked.
 ~CaffeineMg INTEGER | A cup of coffee is about 95.
 ~Price DECIMAL(8,2) | Your share of the bill for this dish. The whole bill is one bank transaction.
++AlcoholPercent DECIMAL(4,1) | From the label or menu. With the ounces, it gives standard drinks.
++check AlcoholPercent IS NULL OR AlcoholPercent BETWEEN 0 AND 100
+
+table FoodLogNutrients | A nutrient number that came with one log entry, from another app, a menu or a photo estimate, when the entry has no field for it.
+@home F02
+@also F05
+@part FoodLog
+@title NutrientID, Amount
+@basic FoodLogID NutrientID Amount
+@list Amount
+@blur Amount
+@label FoodLogID | Log entry
+@label Amount | Amount eaten
+FoodLogID -> FoodLog!
+NutrientID -> Nutrients! | e.g. potassium, saturated fat or cholesterol from an imported food diary.
+Amount DECIMAL(10,3)! | For the whole entry, in the nutrient's own unit.
+unique FoodLogID, NutrientID
 table FoodLogGroups | Food groups in a meal, for people who log without numbers.
 @basic FoodLogID FoodGroup Portions
 @list Portions
@@ -3333,6 +3911,11 @@ table MyFitnessEquipment | What you can use, and where: home, gym, work or a hot
 @label WeightPounds | Weight (pounds)
 @label BelongingID | Its page in Belongings
 @label Quantity | How many
+@label MaxWeightPounds | Goes up to (pounds)
+@label StepPounds | In jumps of (pounds)
+@label ResistanceText | Band color or strength
+@label IsOutOfOrder | Out of order
+@group More about it: MaxWeightPounds StepPounds ResistanceText IsBar IsPlate IsOutOfOrder BelongingID Notes
 @home F03
 @also G03
 @title FitnessEquipmentID
@@ -3341,16 +3924,20 @@ FitnessEquipmentID -> FitnessEquipment!
 BelongingID -> Belongings
 KeptWhere TEXT! =Home [Home, Gym, Work, Outdoors, Travel]
 EstablishmentID -> Establishments
-WeightPounds DECIMAL(6,2) | A dumbbell, plate or empty bar.
+WeightPounds DECIMAL(6,2) | A dumbbell, plate or empty bar. For one that adjusts, the lightest it goes.
 Quantity INTEGER! =1
 IsBar BOOLEAN! =false | The plate calculator adds plates to its weight.
 IsPlate BOOLEAN! =false
 Notes TEXT
+MaxWeightPounds DECIMAL(6,2) | For adjustable dumbbells or a machine stack, e.g. 50.
+StepPounds DECIMAL(6,2) | e.g. 5 for a pair that goes 5, 10, 15 and so on.
+ResistanceText TEXT | e.g. Red, about 15 pounds. One row per band.
+IsOutOfOrder BOOLEAN! =false | Broken at the gym or lent out. Nothing suggests it until you clear this.
 use FitnessExercises | An exercise: how to do it, what it works and who it suits.
 @basic Name ExerciseType MeasuredBy Instructions Difficulty VideoURL
 @list ExerciseType Difficulty MeasuredBy
-@group Doing it well: CommonMistakes StopIfText ImageURL
-@group Who it suits: IsLowImpact IsSeated IsOneArmed HasSpokenSteps NeedsFloor IsQuiet
+@group Doing it well: CommonMistakes StopIfText ImageURL SearchWords
+@group Who it suits: IsLowImpact IsSeated IsOneArmed HasSpokenSteps NeedsFloor IsOnBack IsQuiet
 @group Where it came from: IsMine SourceName SourceURL License
 @label StopIfText | Stop if
 @label MeasuredBy | What you log
@@ -3361,6 +3948,8 @@ use FitnessExercises | An exercise: how to do it, what it works and who it suits
 @label HasSpokenSteps | Works without looking
 @label NeedsFloor | Needs the floor
 @label IsQuiet | Quiet
+@label IsOnBack | Lying flat on your back
+@label SearchWords | Other names
 @label ImageURL | Picture link
 @label VideoURL | Video link
 @label SourceURL | Link
@@ -3383,6 +3972,8 @@ use FitnessExercises | An exercise: how to do it, what it works and who it suits
 +SourceName TEXT
 +SourceURL TEXT
 +License TEXT | e.g. CC BY 4.0.
++IsOnBack BOOLEAN! =false | Left out later in pregnancy, and after surgery when you were told not to lie flat.
++SearchWords TEXT | What else people call it, e.g. RDL, hip hinge. Search and pasted logs look here too.
 
 table MyExercises | Your own settings for an exercise: seat height, grip, rest time, and a note that shows every time you do it.
 @home F03
@@ -3396,6 +3987,7 @@ table MyExercises | Your own settings for an exercise: seat height, grip, rest t
 @label StepPounds | Smallest jump (pounds)
 @label IsHidden | Don't suggest it
 @label IsFavorite | Favorite
+@label WorkingBestPounds | Best to figure percents from (pounds)
 @label EstablishmentID | At this gym only
 PersonID -> People | Empty means you.
 FitnessExerciseID -> FitnessExercises!
@@ -3407,6 +3999,7 @@ StepPounds DECIMAL(6,2) | e.g. 5 for a barbell, 2.5 with small plates.
 IsFavorite BOOLEAN! =false
 IsHidden BOOLEAN! =false
 unique? PersonID, FitnessExerciseID, EstablishmentID
+WorkingBestPounds DECIMAL(7,2) | For programs that go by percent. Many start from about 90% of your true best. Empty uses the best in your log.
 
 use ExerciseAnatomy
 @basic FitnessExerciseID AnatomyID Role
@@ -3422,9 +4015,11 @@ use ExerciseEquipment
 @list IsRequired
 @label FitnessEquipmentID | Equipment
 @label IsRequired | Can't do it without
+@label EitherOrText | Any one of these will do
 @home F03
 @part FitnessExercises
 @title FitnessEquipmentID
++EitherOrText TEXT | Give the same letter to things that can stand in for each other, e.g. A for a dumbbell and A for a kettlebell. Then one is enough.
 table ExerciseVersions | An easier, harder or kinder version of an exercise.
 @basic FitnessExerciseID OtherExerciseID VersionType
 @list OtherExerciseID
@@ -3440,12 +4035,13 @@ OtherExerciseID -> FitnessExercises!
 VersionType TEXT! [Easier, Harder, Seated, One arm, Low impact, No equipment, Same muscles]
 unique FitnessExerciseID, OtherExerciseID, VersionType
 use FitnessPrograms | A routine, training plan or physical therapy sheet you follow.
+@label PriorAuthorizationID | Visits the insurer approved
 @basic Name ProgramKind Goal StartDate EventDate DaysPerWeek Status
 @list Status ProgramKind DaysPerWeek EndDate
-@group The plan: EndDate MinutesPerSession Level MadeFor EventCalendarEventID GoalID
-@group For therapy or recovery: MedicalConditionID PrescribedByDoctorID PatientDoctorID ClearedByDoctorID
+@group The plan: EndDate MinutesPerSession Level MadeFor EventCalendarEventID TargetSeconds GoalID EstablishmentID
+@group For therapy or recovery: MedicalConditionID SurgeryID PregnancyID PrescribedByDoctorID PatientDoctorID PriorAuthorizationID ClearedByDoctorID ClearedDate
 @group Taking a break: PausedUntilDate PauseReason RestartPercent
-@group Where it came from: IsBuiltIn CopiedFromProgramID PersonID Notes
+@group Where it came from: IsBuiltIn CopiedFromProgramID SourceName SourceURL PersonID Notes
 @label ProgramKind | Kind of program
 @label EventDate | Race or event day
 @label RestartPercent | Start back at (% of before)
@@ -3459,6 +4055,13 @@ use FitnessPrograms | A routine, training plan or physical therapy sheet you fol
 @label MadeFor | Made for
 @label PausedUntilDate | Start again on
 @label Level | Level
+@label TargetSeconds | Finish time you'd like (seconds)
+@label ClearedDate | They said so on
+@label SurgeryID | Surgery it follows
+@label PregnancyID | Pregnancy it fits
+@label SourceName | Where the plan is from
+@label SourceURL | Link to the plan
+@label EstablishmentID | Where you do it
 @label GoalID | Goal it serves
 @label MedicalConditionID | Condition
 @done Status = Finished, Dropped
@@ -3476,7 +4079,7 @@ use FitnessPrograms | A routine, training plan or physical therapy sheet you fol
 +IsBuiltIn BOOLEAN! =false
 +CopiedFromProgramID -> FitnessPrograms
 +Level TEXT [Beginner, Intermediate, Advanced]
-+MadeFor TEXT [Anyone, Seated, One-arm, Low vision, Low impact, Older adults, After birth]
++MadeFor TEXT [Anyone, Seated, One-arm, Low vision, Low impact, Older adults, Pregnancy, After birth, Children, Teens]
 +MinutesPerSession INTEGER
 +EventDate DATE | The plan counts back from this day.
 +EventCalendarEventID -> CalendarEvents
@@ -3484,14 +4087,23 @@ use FitnessPrograms | A routine, training plan or physical therapy sheet you fol
 +MedicalConditionID -> MedicalConditions
 +PatientDoctorID -> PatientDoctors | The therapist who gets the printout.
 +PausedUntilDate DATE | Nothing counts as missed until then.
-+PauseReason TEXT [Illness, Injury, Travel, Busy, Other]
++PauseReason TEXT [Illness, Injury, Surgery, Pregnancy or new baby, Travel, Busy, Other]
 +RestartPercent INTEGER | How much of the earlier load to start back with.
 +ClearedByDoctorID -> Doctors | Who said it's fine to start again.
 +Notes TEXT
++TargetSeconds INTEGER | Shown as hours, minutes and seconds. The paces in the plan come from it. Empty: just finish.
++ClearedDate DATE | After surgery, a heart or lung illness, or a birth.
++SurgeryID -> Surgeries | Its limits and their end date apply to every session.
++PregnancyID -> Pregnancies | Lying flat and anything you were told to skip are left out as the weeks go by.
++SourceName TEXT | e.g. the coach, the book, the hospital handout.
++SourceURL TEXT
++EstablishmentID -> Establishments
++PriorAuthorizationID -> PriorAuthorizations | How many therapy visits, and until when. The rounds at home are yours either way.
 table ProgramDays | One session of a program. Training plans give it a date and a calendar block; routines leave the date empty and reuse it.
 @basic FitnessProgramID Name SessionType PlannedDate TargetMinutes TargetMiles Status
 @list SessionType PlannedDate TargetMinutes Status
-@group In the plan: WeekNumber DayNumber TargetEffort RecurrenceRule TimesPerDay CalendarEventID OriginalDate
+@group In the plan: WeekNumber DayNumber TargetEffort RecurrenceRule TimesPerDay CalendarEventID OriginalDate WhyChanged
+@group Run and walk, or fast and easy: WarmUpMinutes HardSeconds EasySeconds RepeatCount CoolDownMinutes TargetZone TargetPaceSeconds
 @label SessionType | Kind of session
 @label TargetMinutes | Minutes to aim for
 @label TargetMiles | Miles to aim for
@@ -3502,6 +4114,14 @@ table ProgramDays | One session of a program. Training plans give it a date and 
 @label CalendarEventID | On the calendar
 @label WeekNumber | Week
 @label DayNumber | Day
+@label WarmUpMinutes | Warm up (minutes)
+@label HardSeconds | Run or go hard for (seconds)
+@label EasySeconds | Walk or go easy for (seconds)
+@label RepeatCount | How many times
+@label CoolDownMinutes | Cool down (minutes)
+@label TargetZone | Heart rate zone, 1 to 5
+@label TargetPaceSeconds | Pace (seconds a mile)
+@label WhyChanged | Why it changed
 @done Status = Done, Skipped, Eased
 @home F03
 @also K02
@@ -3523,11 +4143,20 @@ OriginalDate DATE | Before it was moved.
 CalendarEventID -> CalendarEvents
 Status TEXT! =Planned [Planned, Done, Moved, Skipped, Eased] | Eased: you did a lighter version, and it counts.
 Notes TEXT
+WarmUpMinutes INTEGER
+HardSeconds INTEGER | e.g. 60 for "run 1, walk 2, eight times". The timer calls each change.
+EasySeconds INTEGER | e.g. 120.
+RepeatCount INTEGER | e.g. 8.
+CoolDownMinutes INTEGER
+TargetZone INTEGER | The heart rate zone to stay in, if the plan gives one.
+TargetPaceSeconds INTEGER | As the plan gives it. Shown as minutes and seconds.
+WhyChanged TEXT [Weather, Sick, Sore, Tired, Busy, Travel, Feeling good, Other] | Why it was moved, eased or skipped. Three for the same reason suggests a better day or a gentler plan.
+check TargetZone IS NULL OR TargetZone BETWEEN 1 AND 5
 table ProgramExercises | One exercise in a session: sets, reps, rest and how to progress.
 @basic ProgramDayID FitnessExerciseID Sets RepsMin RepsMax WeightPounds RestSeconds CueText
 @list Sets RepsMin RepsMax WeightPounds
 @group Instead of plain reps: HoldSeconds DistanceMiles PercentOfBest TargetRepsLeft TempoText
-@group Order and progress: SortOrder BodySide SupersetKey StepPounds MaxPain
+@group Order and progress: SortOrder BodySide SupersetKey StepPounds MaxPain ResistanceText FromDate UntilDate
 @label RepsMin | Reps, at least
 @label RepsMax | Reps, up to
 @label CueText | Coach's words
@@ -3544,6 +4173,9 @@ table ProgramExercises | One exercise in a session: sets, reps, rest and how to 
 @label SortOrder | Order
 @label BodySide | Which side
 @label DistanceMiles | Miles
+@label ResistanceText | Band or machine setting
+@label FromDate | Start doing it
+@label UntilDate | Stopped, or stop after
 @home F03
 @part ProgramDays
 @title FitnessExerciseID
@@ -3566,14 +4198,17 @@ check MaxPain IS NULL OR MaxPain BETWEEN 0 AND 10
 PercentOfBest INTEGER | For programs that go by percent, e.g. 80. Seymour works out the weight.
 TargetRepsLeft INTEGER | e.g. 2: stop when you could do two more. Some plans call this RIR, or RPE 8.
 TempoText TEXT | e.g. 3 seconds down, 1 pause, 1 up.
+ResistanceText TEXT | e.g. red band, level 6. For anything that has no pounds.
+FromDate DATE | For "add these in two weeks". Empty means from the start.
+UntilDate DATE | When the therapist takes one off the sheet, date it instead of deleting it, so the report still adds up.
 use Workouts | Any movement you did: gym, run, yoga, yard work, a walk with the dog. Counts toward weekly minutes.
 @basic WorkoutType StartedAt DurationMinutes DistanceMiles Effort Notes
 @list DurationMinutes DistanceMiles Effort
 @group Speed and climb: MovingMinutes PaceSecondsPerMile ElevationGainFeet AvgCadence AvgPowerWatts PoolLengthYards SessionType
-@group Heart and effort: AvgHeartRate MaxHeartRate EffortRating CaloriesBurned TrainingLoad
+@group Heart and effort: AvgHeartRate MaxHeartRate EffortRating CaloriesBurned TrainingLoad MachineSettingsText StoppedEarlyWhy
 @group A race: OfficialSeconds PlaceText
 @group Where and weather: EstablishmentID SavedPlaceID VisitID TripID OutingID IsIndoor TemperatureF WeatherText AirQualityIndex RouteAttachmentID
-@group Part of: PersonID Name ProgramDayID CalendarEventID TaskID PetID
+@group Part of: PersonID Name SportID ProgramDayID CalendarEventID TaskID PetID
 @group How it got here: HealthDataSourceID ImportID ExternalKey
 @label EffortRating | How hard, 1 to 10
 @label PaceSecondsPerMile | Pace (seconds a mile)
@@ -3604,6 +4239,9 @@ use Workouts | Any movement you did: gym, run, yoga, yard work, a walk with the 
 @label HealthDataSourceID | From this watch or app
 @label TemperatureF | Temperature (F)
 @label ImportID | From this import
+@label SportID | Which sport
+@label MachineSettingsText | Machine settings
+@label StoppedEarlyWhy | Why you stopped early
 @home F03
 @blur Notes AvgHeartRate RouteAttachmentID
 @also F07 G05 J01
@@ -3649,10 +4287,14 @@ use Workouts | Any movement you did: gym, run, yoga, yard work, a walk with the 
 +PlaceText TEXT | e.g. 212 of 1,480; 9th in age group.
 ~DurationMinutes INTEGER | Start to finish.
 ~Name TEXT | e.g. River loop.
++SportID -> Sports | For pickleball, soccer practice and the rest, so Sports sees it too.
++MachineSettingsText TEXT | e.g. speed 5.2, incline 2; bike level 8.
++StoppedEarlyWhy TEXT [Out of time, Tired, Pain, Breathing, Dizzy, Weather, Other] | Empty if you finished. Stopping early still counts.
 use WorkoutExercises | An exercise in a workout. Each set is its own line.
 @basic WorkoutID FitnessExerciseID FitnessEquipmentID Notes PainRating
 @list FitnessEquipmentID PainRating Notes
 @label PainRating | Pain, 0 to 10
+@label PainLater | Pain later that day or the next, 0 to 10
 @label SwappedFromExerciseID | Instead of
 @label ProgramExerciseID | From the plan
 @label FitnessEquipmentID | Used
@@ -3669,6 +4311,8 @@ use WorkoutExercises | An exercise in a workout. Each set is its own line.
 +SwappedFromExerciseID -> FitnessExercises
 +check PainRating IS NULL OR PainRating BETWEEN 0 AND 10
 +SupersetKey TEXT | Exercises with the same letter are done back to back.
++PainLater INTEGER | Therapists ask about this one: it says if yesterday was too much.
++check PainLater IS NULL OR PainLater BETWEEN 0 AND 10
 table WorkoutSets | One set: reps, weight, time or distance. Last time's numbers and bests come from here.
 @basic WorkoutExerciseID SetNumber WeightPounds Reps SetType RepsLeft
 @list SetType Seconds RepsLeft
@@ -3681,6 +4325,7 @@ table WorkoutSets | One set: reps, weight, time or distance. Last time's numbers
 @label DistanceMiles | Miles
 @label SetNumber | Set
 @label BodySide | Which side
+@label ResistanceText | Band or machine setting
 @home F03
 @part WorkoutExercises
 @title SetNumber, Reps, WeightPounds
@@ -3697,10 +4342,12 @@ RepsLeft INTEGER | How many more you could have done.
 RestSeconds INTEGER | Real rest after it.
 DoneAt DATETIME
 unique WorkoutExerciseID, SetNumber
+ResistanceText TEXT | e.g. red band, level 6. For a set with no pounds.
 table WorkoutSplits | One mile or lap of a run, ride or swim.
 @basic WorkoutID SplitNumber DistanceMiles Seconds
 @list DistanceMiles Seconds AvgHeartRate ElevationGainFeet
 @label SplitNumber | Mile or lap
+@label SplitKind | Kind of split
 @label Seconds | Time (seconds)
 @label ElevationGainFeet | Climb (feet)
 @label AvgHeartRate | Average heart rate
@@ -3715,6 +4362,7 @@ Seconds INTEGER
 ElevationGainFeet INTEGER
 AvgHeartRate INTEGER | Beats a minute.
 unique WorkoutID, SplitNumber
+SplitKind TEXT! =Mile [Mile, Lap, Hard, Easy, Rest] | Hard and Easy are the two parts of a run-walk or speed day.
 table WorkoutZones | Minutes in each heart rate zone during a workout.
 @basic WorkoutID ZoneNumber Minutes
 @list Minutes
@@ -3743,8 +4391,10 @@ ZoneNumber INTEGER!
 LowBpm INTEGER!
 HighBpm INTEGER!
 SetFrom TEXT! =Age estimate [Age estimate, Tested, My clinician, My device, My choice] | An age estimate can be off by 10 beats or more.
-SinceDate DATE =today
+SinceDate DATE =today | New numbers get new rows. The newest date is the one in use, and old workouts keep the zones they were done in.
 check HighBpm >= LowBpm
+unique? PersonID, ZoneNumber, SinceDate
+check ZoneNumber BETWEEN 1 AND 5
 table FitnessBests | A best or milestone: heaviest, fastest, longest, first. Seymour finds these in your log; you can add old ones.
 @basic Name BestType Value Unit BestDate FitnessExerciseID
 @list Value Unit BestDate
@@ -3761,10 +4411,10 @@ table FitnessBests | A best or milestone: heaviest, fastest, longest, first. Sey
 Name TEXT! | e.g. Fastest 5K, first pull-up.
 PersonID -> People
 FitnessExerciseID -> FitnessExercises
-BestType TEXT! [Heaviest, Most reps, Fastest, Longest, Highest total, First time, Milestone]
+BestType TEXT! [Heaviest, Most reps, Fastest, Longest, Highest total, Most in a day, Most in a week, First time, Milestone]
 DistanceMiles DECIMAL(8,3)
 Value DECIMAL(10,2)
-Unit TEXT [pounds, reps, seconds, miles, feet, minutes]
+Unit TEXT [pounds, reps, seconds, miles, feet, minutes, steps, watts, workouts]
 BestDate DATE
 WorkoutID -> Workouts
 IsTyped BOOLEAN! =false | You added it; kept even if the log changes.
@@ -3777,6 +4427,9 @@ table DailyActivity | One day's totals from a watch, phone or your own count.
 @label ActiveMinutes | Active minutes
 @label ActivityDate | Day
 @label FloorsClimbed | Floors climbed
+@label VigorousMinutes | Of those, hard minutes
+@label WheelchairPushes | Wheelchair pushes
+@label StandHours | Hours you stood or moved
 @label HealthDataSourceID | From this watch or app
 @label ImportID | From this import
 @home F03
@@ -3789,7 +4442,7 @@ PersonID -> People
 ActivityDate DATE! =today
 Steps INTEGER
 Miles DECIMAL(6,2)
-ActiveMinutes INTEGER | As your watch counts them.
+ActiveMinutes INTEGER | As your watch counts them, medium and hard together.
 FloorsClimbed INTEGER
 CaloriesBurned INTEGER | As your watch or machine estimated it.
 RestingHeartRate INTEGER | Beats a minute.
@@ -3799,6 +4452,10 @@ HealthDataSourceID -> HealthDataSources
 ImportID -> Imports
 IsLeftOut BOOLEAN! =false | The watch was off or half charged: kept, not averaged.
 index ActivityDate
+VigorousMinutes INTEGER | Hard minutes count twice toward the week, so they are kept apart.
+WheelchairPushes INTEGER | Instead of steps, for anyone who rolls.
+StandHours INTEGER
+unique? PersonID, ActivityDate, HealthDataSourceID
 table BodyLimits | A sore, injured or healing place, so workouts swap out what hurts it.
 @basic AnatomyID BodySide HowBad AvoidText UntilDate
 @list BodySide UntilDate SeenBy
@@ -3810,6 +4467,16 @@ table BodyLimits | A sore, injured or healing place, so workouts swap out what h
 @label SeenBy | Who has looked at it
 @label SinceDate | Since
 @label BodySide | Which side
+@label MaxLiftPounds | Lift no more than (pounds)
+@label StopsAllExercise | No exercise at all until cleared
+@label ClearedDate | Cleared on
+@label SetByDoctorID | Who set the limit
+@label HasWarningSigns | Numb, swollen, hot or weak
+@label SymptomID | Symptom you track for it
+@label StartedWorkoutID | Workout it started in
+@group The limit: StopsAllExercise AvoidText MaxLiftPounds SetByDoctorID UntilDate ClearedDate
+@group What is behind it: MedicalConditionID SurgeryID SymptomID StartedWorkoutID HasWarningSigns SinceDate SeenBy IsActive PersonID
+@done IsActive = 0
 @label MedicalConditionID | Condition
 @label SurgeryID | Surgery or stay
 @home F03
@@ -3821,7 +4488,7 @@ table BodyLimits | A sore, injured or healing place, so workouts swap out what h
 PersonID -> People
 AnatomyID -> Anatomy!
 BodySide TEXT [Left, Right, Both, Middle]
-HowBad TEXT! =Sore [Sore, Painful, Injured, Healing]
+HowBad TEXT! =Sore [Sore, Painful, Injured, Healing] | How it is now. For how it has been, link a symptom below and log it there.
 SinceDate DATE =today
 UntilDate DATE | When you'll see whether it's better.
 AvoidText TEXT | What you were told to avoid, and by whom.
@@ -3829,12 +4496,20 @@ MedicalConditionID -> MedicalConditions
 SurgeryID -> Surgeries
 SeenBy TEXT [Nobody yet, Doctor, Physical therapist] | Pain that lasts deserves a visit.
 IsActive BOOLEAN! =true
+MaxLiftPounds DECIMAL(6,2) | e.g. 10 after belly surgery or a birth. Workouts, chores and moving plans stay under it.
+SetByDoctorID -> Doctors
+HasWarningSigns BOOLEAN! =false | Reasons to be seen, not to train around.
+SymptomID -> Symptoms | The weekly "is it better?" answers go in the symptom log, so the pain shows as a line over time.
+StartedWorkoutID -> Workouts
+StopsAllExercise BOOLEAN! =false | After a concussion, a heart scare or surgery. Every suggestion stops, not only for that body part.
+ClearedDate DATE | When a clinician said yes. It is their call, not the calendar's.
 table BodyLimitExercises | Your word on one exercise for a sore place: skip, lighten or fine.
 @basic BodyLimitID FitnessExerciseID Choice SwapExerciseID
 @list Choice SwapExerciseID
 @label SwapExerciseID | Do this instead
 @label FitnessExerciseID | Exercise
 @label Choice | What to do
+@label MaxWeightPounds | Go no heavier than (pounds)
 @home F03
 @part BodyLimits
 @title FitnessExerciseID
@@ -3843,6 +4518,7 @@ FitnessExerciseID -> FitnessExercises!
 Choice TEXT! =Skip [Skip, Lighter, Fine]
 SwapExerciseID -> FitnessExercises
 unique BodyLimitID, FitnessExerciseID
+MaxWeightPounds DECIMAL(6,2) | For Lighter: the most you will use for now.
 table WorkoutGear | Which gear a workout used.
 @basic WorkoutID HobbyGearID
 @label HobbyGearID | Shoes, bike or gear
@@ -3852,6 +4528,45 @@ table WorkoutGear | Which gear a workout used.
 WorkoutID -> Workouts!
 HobbyGearID -> HobbyGear!
 unique WorkoutID, HobbyGearID
+
+
+table ActivityGuidelines | How much movement public health guidance asks for, by age and situation. The weekly goal starts here and gives way to your own number.
+@home F03
+@also F05 G02
+@title Name
+@subtitle WeeklyMinutes, StrengthDays
+@reference
+@basic Name FromAgeYears ToAgeYears AppliesTo WeeklyMinutes StrengthDays PlainText StatedBy SourceURL
+@list WeeklyMinutes DailyMinutes StrengthDays
+@group The numbers: WeeklyMinutesUpTo DailyMinutes NeedsBalance BoneDays
+@label FromAgeYears | From age
+@label ToAgeYears | To age
+@label AppliesTo | For
+@label WeeklyMinutes | Medium minutes a week
+@label WeeklyMinutesUpTo | Even better, up to
+@label DailyMinutes | Minutes every day
+@label StrengthDays | Strength days a week
+@label BoneDays | Running and jumping days a week
+@label NeedsBalance | Balance practice too
+@label PlainText | In plain words
+@label StatedBy | Who says so
+@label SourceURL | Link
+@label CheckedDate | Checked
+Name TEXT! | e.g. Adults 18 to 64.
+AppliesTo TEXT! =Everyone [Everyone, Pregnant or just had a baby, Long-term condition or disability]
+FromAgeYears INTEGER
+ToAgeYears INTEGER | The last age it covers. Empty means and up.
+WeeklyMinutes INTEGER | One hard minute counts as two.
+WeeklyMinutesUpTo INTEGER
+DailyMinutes INTEGER | For children, who are counted by the day.
+StrengthDays INTEGER
+BoneDays INTEGER
+NeedsBalance BOOLEAN! =false
+PlainText TEXT!
+StatedBy TEXT!
+SourceURL TEXT!
+CheckedDate DATE
+unique AppliesTo, FromAgeYears
 # ============================================================ F04 Hygiene
 table Ingredients | An ingredient in soaps, creams, makeup or packaged food, with its label names.
 @basic Name PlainText LabelNamesText
@@ -3861,6 +4576,12 @@ table Ingredients | An ingredient in soaps, creams, makeup or packaged food, wit
 @label AllergenID | Allergen it matches
 @label IsFragrance | A fragrance
 @label SourceURL | Where this came from
+@label FamilyText | Goes with
+@label BurnsFasterInSun | Skin burns faster in the sun
+@label InPregnancy | In pregnancy
+@label DontMixText | Don't use with
+@label SourceName | Who says so
+@label CheckedDate | Checked
 @home F04
 @also F02
 @title Name
@@ -3871,7 +4592,14 @@ LabelNamesText TEXT | Other names, one per line.
 AllergenID -> Allergens
 IsFragrance BOOLEAN! =false
 SourceURL TEXT
+FamilyText TEXT | The group it belongs to, e.g. Fragrance, Retinoid, Paraben. A rule can cover the whole group.
+BurnsFasterInSun BOOLEAN! =false
+InPregnancy TEXT [Fine, Ask first, Avoid] | From the label or a public health page. Empty means nobody has checked.
+DontMixText TEXT | e.g. Benzoyl peroxide at the same time of day.
+SourceName TEXT
+CheckedDate DATE
 table ProductIngredients | One line of a product's ingredient list, in order.
+@label IsActive | An active ingredient
 @basic ProductID IngredientID AmountText
 @list AmountText
 @label AmountText | How much
@@ -3887,6 +4615,7 @@ IngredientID -> Ingredients!
 SortOrder INTEGER | Labels list the most first.
 AmountText TEXT | e.g. 2%.
 unique ProductID, IngredientID
+IsActive BOOLEAN! =false | From the Drug Facts box. Two products with the same one can be too much.
 table IngredientRules | An ingredient someone avoids, is careful with or looks for in care products.
 @basic IngredientID Choice PersonID Reason Notes
 @list PersonID Reason
@@ -3895,6 +4624,9 @@ table IngredientRules | An ingredient someone avoids, is careful with or looks f
 @label SetByDoctorID | Who told you
 @label IngredientID | Ingredient
 @label AllergyID | Allergy it comes from
+@label IncludesFamily | And everything like it
+@label UntilDate | Only until
+@date UntilDate | Ends | 0 | Still avoiding it?
 @home F04
 @also F05
 @blur Reason Notes
@@ -3908,11 +4640,13 @@ AllergyID -> Allergies
 SetByDoctorID -> Doctors
 Notes TEXT
 unique? PersonID, IngredientID
+IncludesFamily BOOLEAN! =false | Covers the whole group, e.g. every paraben.
+UntilDate DATE | For a pregnancy or a treatment that ends.
 use CareProducts | One bottle, tube or brush: opened, replace-by, price, and would you buy it again.
 @basic Name BrandName ProductType Status OpenedDate ReplaceDate Price HowItWorks
 @list Status ReplaceDate AmountLeft WouldRebuy
-@group Your verdict: WouldRebuy HowIUseIt UsesPerWeek ScentText ShadeText SPF
-@group When to replace it: MonthsGoodOpened ReplaceEveryDays ExpirationDate AmountLeft FinishedDate
+@group Your verdict: WouldRebuy HowIUseIt UsesPerWeek ScentText ShadeText SPF WaterResistMinutes PersonMedicationID
+@group When to replace it: CareProductKindID MonthsGoodOpened ReplaceEveryDays ReplaceAfterUses ExpirationDate AmountLeft FinishedDate
 @group Buying it: PurchasedDate StoreEstablishmentID StoreName TransactionID ProductURL BudgetLineID SizeOunces ProductID BrandID LotNumber
 @group Where it lives: PersonID IsShared StorageLocationID IsInTravelKit
 @label BrandName | Brand
@@ -3923,6 +4657,10 @@ use CareProducts | One bottle, tube or brush: opened, replace-by, price, and wou
 @label ShadeText | Shade
 @label MonthsGoodOpened | Good for (months) once opened
 @label ReplaceEveryDays | Replace every (days)
+@label CareProductKindID | Exactly what it is
+@label ReplaceAfterUses | Replace after (uses)
+@label WaterResistMinutes | Water resistant (minutes)
+@label PersonMedicationID | On the medicine list as
 @label UsesPerWeek | Times used a week
 @label WouldRebuy | Would you buy it again?
 @label HowItWorks | How well it works
@@ -3975,16 +4713,26 @@ use CareProducts | One bottle, tube or brush: opened, replace-by, price, and wou
 +BudgetLineID -> BudgetLines | The budget line it counts toward, when it isn't the usual one.
 +AmountLeft TEXT [Full, Half, Low, Empty] | Low puts it on your shopping list if you'd buy it again.
 ~Price DECIMAL(8,2) | Counts as spent on the day you bought it. For something you only want, leave it empty and put the price in notes.
++CareProductKindID -> CareProductKinds | e.g. Mascara. Sets the usual time to replace it, and whether it counts as a carry-on liquid.
++ReplaceAfterUses INTEGER | e.g. 7 shaves for a blade.
++WaterResistMinutes INTEGER | 40 or 80, printed on the sunscreen.
++PersonMedicationID -> PersonMedications | For a prescription cream or medicated wash. Doses and refills are kept there.
 use CareRoutines | A routine for a person or the whole home: morning, after school, bedtime, weekly, seasonal, wind-down. The short version still counts. Sitters and the morning board show the same steps.
 @done IsActive = 0
 @basic Name Schedule PersonID RoutineKind TimeText DaysText
 @list Schedule TimeText NextDueDate IsActive
 @group Reminders: NextDueDate PromptText IsActive
-@group Who it's for: IsForHousehold UsesPictures IsPrivate HomeID GuideKey
+@group Who it's for: IsForHousehold UsesPictures IsPrivate HomeID GuideKey CareGuideID MedicalConditionID SetByDoctorID UntilDate
 @label TimeText | Time
 @label DaysText | Which days
 @label PromptText | Reminder says
 @label GuideKey | How-to page
+@label CareGuideID | Guide it follows
+@label MedicalConditionID | What it is for
+@label SetByDoctorID | Who told you to
+@label UntilDate | Only until
+@done IsActive = 0 for UntilDate
+@date UntilDate | Ends | 0 | Routine ends
 @label UsesPictures | Show pictures
 @label IsForHousehold | For the whole home
 @label IsPrivate | Keep private
@@ -4011,10 +4759,14 @@ use CareRoutines | A routine for a person or the whole home: morning, after scho
 +GuideKey TEXT | A how-to page, e.g. first-period.
 +IsActive BOOLEAN! =true
 +HomeID -> Homes | When it differs by house.
++CareGuideID -> CareGuides
++SetByDoctorID -> Doctors
++UntilDate DATE | For one with an end, e.g. a week of salt water rinses after a tooth is out.
++MedicalConditionID -> MedicalConditions | e.g. eczema, head lice, a healing wound.
 table CareRoutineSteps | One step, with its product, picture and whether it is part of the two-minute version.
 @basic CareRoutineID StepText StepKind CareProductID IsShortVersion DaysText
 @list CareProductID IsShortVersion DaysText HelpNeeded
-@group Timing: StepTime MaxMinutes WaitMinutes
+@group Timing: StepTime MaxMinutes WaitMinutes PersonMedicationID
 @group Help and pictures: HelpNeeded PictureAttachmentID Icon
 @group Where it shows: SortOrder IsActive ShowOnBoard ShowToSitters
 @label StepText | What to do
@@ -4031,6 +4783,7 @@ table CareRoutineSteps | One step, with its product, picture and whether it is p
 @label ShowOnBoard | On the morning board
 @label ShowToSitters | Show to sitters
 @label HelpNeeded | Help needed
+@label PersonMedicationID | Medicine to take
 @home F04
 @also F01 F07
 @part CareRoutines
@@ -4038,7 +4791,7 @@ table CareRoutineSteps | One step, with its product, picture and whether it is p
 CareRoutineID -> CareRoutines!
 SortOrder INTEGER! =0
 StepText TEXT!
-StepKind TEXT [Brush teeth, Floss, Night guard, Rinse, Wash face, Shower or bath, Shave, Skin care, Hair, Nails, Sunscreen, Deodorant, Lights low, Screens off, Write worries down, Other] | Lets Dental and Sleep count it.
+StepKind TEXT [Brush teeth, Floss, Night guard, Rinse, Wash face, Shower or bath, Shave, Skin care, Hair, Nails, Sunscreen, Deodorant, Lights low, Screens off, Write worries down, Medicine, Other] | Lets Dental and Sleep count it.
 CareProductID -> CareProducts
 MaxMinutes INTEGER | A timer for brushing, or an end to long showers.
 IsShortVersion BOOLEAN! =false | Part of the two-minute minimum for hard days.
@@ -4052,6 +4805,7 @@ ShowToSitters BOOLEAN! =true
 @also G02
 DaysText TEXT | e.g. Mon, Thu for a strong cream you don't use every night. Empty = every time.
 WaitMinutes INTEGER | e.g. 10 for a cream to sink in.
+PersonMedicationID -> PersonMedications | Ticking the step logs the dose too, once.
 table CareStepLogs | A step done on a day. A day counts when every short-version step is done.
 @title CareRoutineStepID, LogDate
 @basic CareRoutineStepID LogDate Status PersonID
@@ -4100,7 +4854,7 @@ use GroomingVisits | The details of a haircut, nails or similar visit. Time and 
 @money Cost | Spent | VisitDate
 @money Tip | Spent | VisitDate
 -VisitAt, EstablishmentID, PlaceName, CurrencyCode
-~VisitType TEXT! =Haircut [Haircut, Barber, Beard, Wash and style, Color, Braids or locs, Nails, Brows, Lashes, Waxing, Massage, Facial, Makeup, Other]
+~VisitType TEXT! =Haircut [Haircut, Barber, Beard, Wash and style, Color, Braids or locs, Nails, Brows, Lashes, Waxing, Massage, Facial, Makeup, Tattoo or piercing, Other]
 +CalendarEventID -> CalendarEvents | Two children, or a cut and nails, can share one event. Empty for an old visit with no time.
 +VisitDate DATE =today | The event's day, so yearly spending can add it up.
 +unique? CalendarEventID, PersonID, VisitType
@@ -4116,13 +4870,14 @@ use GroomingVisits | The details of a haircut, nails or similar visit. Time and 
 ~Tip DECIMAL(8,2) | Apart from the price, so you remember what you usually leave.
 ~StylistPersonID -> People | So you can ask for them again.
 table StyleReferences | How to ask for a look: exact words, guard numbers and photos. The photos are attached.
-@basic Name WhatToSay GuardText DontDoText StylistPersonID PersonID
+@basic Name StyleFor WhatToSay GuardText DontDoText StylistPersonID PersonID
 @list GuardText StylistPersonID IsCurrent
 @label GuardText | Clipper guards
 @label DontDoText | Please don't
 @label WhatToSay | What to say
 @label StylistPersonID | Who does it best
 @label IsCurrent | Still your look
+@label StyleFor | For
 @home F04
 @title Name
 @subtitle PersonID
@@ -4134,6 +4889,7 @@ DontDoText TEXT | e.g. don't thin the top.
 StylistPersonID -> People | Who does it best.
 IsCurrent BOOLEAN! =true
 Notes TEXT
+StyleFor TEXT! =Haircut [Haircut, Beard, Color, Braids or locs, Nails, Brows, Makeup, Other]
 table HairTreatments | Hair color, perm, relaxer or other treatment: formula, timing and result.
 @basic TreatmentType TreatmentDate FormulaText ByPersonID ResultText Rating PersonID
 @list FormulaText Rating NextDueDate
@@ -4185,6 +4941,7 @@ table PatchTests | A new product tried on a small spot, checked at 24 and 48 hou
 @label AppliedAt | Put on
 @label CareProductID | Product
 @label Verdict | Result
+@label LaterText | If it showed up later
 @done Result24 for Check24At
 @done Result48 for Check48At
 @done Verdict = OK to use, Don't use, Ask a clinician
@@ -4207,6 +4964,7 @@ Verdict TEXT! =Waiting [Waiting, OK to use, Don't use, Ask a clinician]
 SuspectIngredientID -> Ingredients
 AllergyID -> Allergies
 Notes TEXT
+LaterText TEXT | Some reactions take days, e.g. itchy on day five.
 table SunscreenLog | Sunscreen put on, and when to put on more.
 @basic AppliedAt SPF ReapplyAt PersonID IsInWater
 @list PersonID ReapplyAt UVIndex
@@ -4233,6 +4991,103 @@ UVIndex DECIMAL(3,1) | 0 to 11 or more; 3 and up calls for sunscreen.
 IsInWater BOOLEAN! =false
 SavedPlaceID -> SavedPlaces
 EndedAt DATETIME | Stops the timer. Logging the next one fills it in.
+
+
+table CareProductKinds | Kinds of personal care things: how long one usually lasts once opened, when to toss it sooner, and whether it counts as a carry-on liquid. A starting point you can change on each product.
+@home F04
+@also F01 F07 I01
+@title Name
+@subtitle ProductType
+@reference
+@basic Name ProductType UsualDays UsualUses WashEveryDays SoonerText
+@list ProductType UsualDays UsualUses
+@group For packing and the skin diary: IsLiquid TouchesSkin
+@group Where it came from: SourceName SourceURL CheckedDate
+@label ProductType | Shelf it goes on
+@label UsualDays | Lasts about (days)
+@label UsualUses | Or about (uses)
+@label WashEveryDays | Wash it every (days)
+@label SoonerText | Toss it sooner if
+@label IsLiquid | Counts as a carry-on liquid
+@label TouchesSkin | Stays on skin or hair
+@label SourceName | Who says so
+@label SourceURL | Link
+@label CheckedDate | Checked
+Name TEXT! unique | e.g. Mascara.
+ProductType TEXT! [Toothpaste, Toothbrush, Floss, Mouthwash, Shampoo, Conditioner, Hair care, Hair color, Soap, Body wash, Deodorant, Lotion, Sunscreen, Skin care, Makeup, Makeup tools, Razor, Shaving, Nail care, Scent, Period product, Contact lens case, Loofah or sponge, Baby care, Incontinence, Other]
+UsualDays INTEGER
+UsualUses INTEGER | e.g. 7 shaves.
+WashEveryDays INTEGER
+SoonerText TEXT | e.g. the bristles are frayed, or after an eye infection.
+IsLiquid BOOLEAN! =false | Liquids, gels, creams and pastes. Carry-on ones must be 3.4 ounces or less.
+TouchesSkin BOOLEAN! =false | A new one can be behind a rash.
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | Empty means it is a common rule nobody has checked yet.
+
+table CareGuides | A short, plain how-to page: first periods, shaving, bathing someone with respect, what the barber's words mean, how often to wash the sheets.
+@home F04
+@also F05 G01 G02
+@title Name
+@subtitle Topic, ForWho
+@reference
+@basic Name Topic ForWho PlainText GetHelpText
+@list Topic ForWho
+@group Where it came from: SourceName SourceURL CheckedDate
+@group More about it: CareTask LanguageCode
+@label ForWho | Written for
+@label PlainText | In a sentence or two
+@label GetHelpText | When to ask a doctor
+@label CareTask | Kind of hands-on care
+@label SourceName | Who says so
+@label SourceURL | Link
+@label CheckedDate | Checked
+@label LanguageCode | Language
+Name TEXT!
+Topic TEXT! [Growing up, Shaving, Skin, Hair, Sun, Hands-on care, Laundry, Words to know, Other]
+ForWho TEXT! =Anyone [Anyone, Small children, Teens, Caregivers]
+PlainText TEXT
+GetHelpText TEXT | Shown first.
+CareTask TEXT [Bathing, Washing hair, Mouth care, Shaving, Nails, Toileting, Changing, Dressing, Skin check, Lotion, Feeding, Turning, Other] | The hands-on care log shows this guide beside that task.
+LanguageCode TEXT! =en
+SourceName TEXT
+SourceURL TEXT
+CheckedDate DATE | When someone last compared it with the source. Empty means not yet.
+unique Name, LanguageCode
+
+table CareGuideSteps | One line of a guide: something to do, something not to do, a word and its meaning, or how often.
+@home F04
+@part CareGuides
+@title StepText
+@reference
+@basic CareGuideID StepText DetailText LineKind SortOrder
+@list DetailText EveryDays
+@label StepText | Step, or the word
+@label DetailText | More, or what it means
+@label LineKind | Kind of line
+@label EveryDays | About every (days)
+@label RoutineText | Short words for a routine
+@label SortOrder | Order
+CareGuideID -> CareGuides!
+SortOrder INTEGER! =0
+LineKind TEXT! =Do [Do, Don't, Know, Word, How often]
+StepText TEXT!
+DetailText TEXT
+EveryDays INTEGER | For laundry and other rhythms. A chore can start from it.
+RoutineText TEXT | If you turn the guide into a routine, this line becomes a step with these words. Empty leaves it out.
+unique CareGuideID, SortOrder
+extend UtilityAccounts
+@also F05
+@label MedicalListStatus | On their medical need list
+@label MedicalListRenewDate | Medical need form ends
+@date MedicalListRenewDate | Renews | 30 | Renew the medical need form with the power company
++MedicalListStatus TEXT [Not needed, Not asked yet, Form sent, On the list, Refused] | Many power companies keep a list of homes with medical equipment, warn them first and are slower to shut them off. A doctor signs the form. It is not a promise of power.
++MedicalListRenewDate DATE | Most ask for a new form every year.
+# The numbers health tools compare with (a dispute limit, days to answer a request, hours a plan wants) are rows here, never typed into a tool.
+extend OfficialFigures
+@also F07 F06
+~FigureGroup TEXT! [Income tax, Deduction, Credit, Self-employment, Investing, Retirement plan, Health savings, Social Security, Medicare, Mileage, Giving, Blood donation, Medical bills, Medical records, Health equipment, Caffeine and alcohol, Shopping, Help programs, Passes and fees, Other]
+~Unit TEXT! [Dollars, Percent, Cents a mile, Dollars a square foot, Dollars an hour, Square feet, Hours, Days, Nights, Weeks, Months, Years, Times a year, Pounds, Milligrams, Grams a deciliter, Divide by] | Divide by = the balance is divided by it.
 extend BenefitStatements
 +MedicalBillID -> MedicalBills | The bill it is checked against. A bill can have two when there are two plans.
 extend RecordsRequests
@@ -4257,6 +5112,7 @@ extend CareLogs
 +HelpLevel TEXT [On their own, Reminder, Some help, Full help]
 +ToiletResult TEXT [Urine, Bowel, Both, Accident, Nothing]
 +SkinText TEXT | Redness or sore spots seen.
++BodySpotID -> BodySpots | The sore spot it became, pinned and checked every day.
 +HowTheyFelt TEXT [Fine, Embarrassed, Upset, Refused]
 +CareRoutineID -> CareRoutines
 @also F04 F05
@@ -4290,7 +5146,7 @@ use MoodLog | A five-second check-in: mood, energy, stress. Words are optional.
 -Feelings, Trigger, WhatHelped, Outcome
 +Stress INTEGER | 1-5.
 +Anxiety INTEGER | 1-5.
-+DayPart TEXT [Morning, Afternoon, Evening, Night]
++DayPart TEXT [Morning, Afternoon, Evening, Night, Whole day] | Whole day is for one look back at the day, and for apps that keep one rating a day.
 +JournalEntryID -> JournalEntries
 +SavedPlaceID -> SavedPlaces
 +IsLowDay BOOLEAN! =false | You asked for an easier day.
@@ -4337,7 +5193,7 @@ oneof MoodLogID, ThoughtRecordID
 use CopingTools | What helps: calming steps, small easy actions, people, places. The safety plan is made of these too.
 @basic Name ToolType Steps Minutes EffortLevel ContactPersonID Phone
 @list ToolType Minutes HelpfulRating
-@group In your safety plan: CrisisPlanID PlanStep SortOrder
+@group In your safety plan: CrisisPlanID PlanStep SortOrder DoneDate
 @group Who and where: HelpLineID DoctorID EstablishmentID SavedPlaceID
 @group To open or play: GuideKey AttachmentID WorkID
 @group Your own: PersonID HelpfulRating IsActive IsBuiltIn
@@ -4357,6 +5213,7 @@ use CopingTools | What helps: calming steps, small easy actions, people, places.
 @label DoctorID | Clinician
 @label Steps | How to do it
 @label EstablishmentID | Place
+@label DoneDate | Done on
 @home F06
 @blur Name Steps Phone
 @also F01 F07 K07
@@ -4378,6 +5235,20 @@ use CopingTools | What helps: calming steps, small easy actions, people, places.
 +IsBuiltIn BOOLEAN! =false
 +IsActive BOOLEAN! =true
 ~Steps TEXT | One per line, short, so they read easily on a hard day.
++DoneDate DATE | For a step that makes home safer: the day it was really done.
+
+# content CalmTools | A calm exercise that ships with Seymour. CopingTools.GuideKey opens it, so its key never changes. Ships as a content file, not a table.
+#   GuideKey TEXT! | e.g. box-breathing.
+#   Name TEXT!
+#   ToolType TEXT! | A choice from CopingTools.ToolType.
+#   Minutes INTEGER!
+#   StepsText TEXT! | One per line.
+#   GentleStepsText TEXT | The version with no breath holding.
+#   WhoSkipsText TEXT | e.g. pregnant, or lung or heart trouble.
+#   PaceJSON TEXT | Seconds in, hold and out, for the moving circle.
+#   SourceURL TEXT!
+#   CheckedDate DATE!
+
 table CopingUses | A time you used something that helps, and how much it did.
 @basic CopingToolID UsedAt Helped Notes
 @list UsedAt Minutes
@@ -4422,7 +5293,7 @@ MadeWithDoctorID -> Doctors
 MadeDate DATE =today
 LastReviewedDate DATE
 ReviewDueDate DATE | Phone numbers change. Twice a year is about right.
-SharedWithText TEXT | People who have a copy. Seymour never sends it by itself.
+SharedWithText TEXT | People who have a copy, in your words. A copy you print or send is also kept with its date, so Seymour can say whose copy is older than the plan. It never sends one by itself.
 IsActive BOOLEAN! =true
 table EarlySignRules | Your own early signs, as numbers Seymour can notice. When they show up it quietly offers your plan. It never contacts anyone.
 @basic Name WatchWhat Direction Threshold DaysInRow OfferText
@@ -4485,8 +5356,9 @@ check StrengthAfter IS NULL OR StrengthAfter BETWEEN 0 AND 10
 table RecoveryPaths | Something you are quitting or cutting back, in your own words. Time you have built never resets to nothing. Stays on this device, and in your own encrypted backup, unless you turn on sync-recovery in Settings.
 @basic Name GoalKind StartDate GoalText SupportPersonID CountStyle
 @list StartDate GoalKind Status
-@group Saved so far: SpentPerDay MinutesPerDay
+@group Saved so far: SpentPerDay MinutesPerDay SavingsGoalID
 @group How it runs: PersonID HabitID MeetingStyle Status IsPrivate Notes
+@group Stopping safely: PathKind DoctorPlan DoctorAskedDate
 @label GoalText | Your goal, in your words
 @label GoalKind | Stop or cut back
 @label CountStyle | How to count days
@@ -4496,20 +5368,28 @@ table RecoveryPaths | Something you are quitting or cutting back, in your own wo
 @label SupportPersonID | Who to call
 @label IsPrivate | Keep private
 @label HabitID | Habit it matches
+@label PathKind | What kind
+@label DoctorPlan | What the doctor said
+@label DoctorAskedDate | Asked on
+@label SavingsGoalID | Put the money toward
 @home F06
 @device
 @title Name
 @subtitle PersonID, Status, StartDate
-@blur Name GoalText StartDate SpentPerDay Notes
+@blur Name GoalText StartDate SpentPerDay Notes PathKind DoctorPlan
 @date StartDate | Anniversary | 1 | A milestone day
 Name TEXT! | Any name you like.
 PersonID -> People
-HabitID -> Habits | If it is also in your habits.
+PathKind TEXT [Alcohol, Nicotine, Cannabis, Opioids, Sedatives, Stimulants, Caffeine, Sugar or food, Screens, Shopping, Other] | Alcohol, opioids and sedatives can be dangerous to stop at once, so Seymour asks about a doctor first.
+HabitID -> Habits | If it is also in your habits. To cut back, the habit holds the limit, e.g. at most 15 minutes a day, and counts it.
 GoalKind TEXT! =Stop [Stop, Cut back]
 GoalText TEXT
 StartDate DATE! =today | The day you began. Slips don't change it.
 SpentPerDay DECIMAL(8,2) | What it used to cost, for money saved.
 MinutesPerDay INTEGER
+DoctorPlan TEXT [Not asked yet, Fine to stop on my own, Step down with a doctor, Not needed] | What a doctor or pharmacist said about stopping. The warning rests once you have asked.
+DoctorAskedDate DATE
+SavingsGoalID -> SavingsGoals | What the money you keep is for. The goal itself never says why.
 SupportPersonID -> People | A sponsor, mentor or friend to call.
 CountStyle TEXT! =Total days [Total days, Days in a row, Both, None] | Total days keeps every good day after a slip.
 MeetingStyle TEXT [Peer group, Skills group, Online, One to one, None]
@@ -4597,6 +5477,7 @@ table ThoughtRecords | A worksheet to catch a thought, test it and find a fairer
 @label IsForTherapy | Bring to therapy
 @label HappenedAt | When
 @label MoodLogID | Check-in
+@label AppointmentID | Talked about at
 @home F06
 @blur Situation ThoughtText ForText AgainstText FairerThought
 @title Situation
@@ -4616,6 +5497,16 @@ MoodLogID -> MoodLog
 IsForTherapy BOOLEAN! =false
 check BeliefBefore IS NULL OR BeliefBefore BETWEEN 0 AND 100
 check BeliefAfter IS NULL OR BeliefAfter BETWEEN 0 AND 100
+AppointmentID -> Appointments | The visit where you talked about it. Then it stops coming up as a topic.
+
+# content ThinkingHabits | One thinking habit from the worksheet, in plain words with an example. Ships as a content file, not a table.
+#   ThinkingHabit TEXT! | A choice from ThoughtRecords.ThinkingHabit.
+#   PlainText TEXT! | What it is.
+#   ExampleText TEXT! | e.g. A late reply means a crash.
+#   AskYourselfText TEXT! | One question that loosens it.
+#   SourceURL TEXT!
+#   CheckedDate DATE!
+
 table PersonalBoundaries | A limit you want to keep with someone, and words for saying no.
 @basic LimitText PersonID ScriptText IfIgnoredText Status
 @list PersonID Status SaidDate
@@ -4625,6 +5516,7 @@ table PersonalBoundaries | A limit you want to keep with someone, and words for 
 @label SaidDate | Said on
 @label PersonID | With whom
 @label OrganizationID | Or with this workplace or group
+@label IsPrivate | Keep private
 @home F06
 @blur LimitText ScriptText IfIgnoredText Notes
 @also K07 A03
@@ -4638,6 +5530,7 @@ IfIgnoredText TEXT | What you'll do.
 Status TEXT! =Want to set [Want to set, Said it, Holding, Needs a talk, Dropped]
 SaidDate DATE
 Notes TEXT
+IsPrivate BOOLEAN! =true | Kept out of anything you share.
 table HardDatePlans | A plan for one heavy day, hung on a quiet date in Occasions: what would make it kinder and who to call.
 @basic OccasionID PlanDate PlanText CallPersonID EaseDaysBefore
 @list CallPersonID HowItWent
@@ -4690,6 +5583,7 @@ table LovedOneSupport | How to be there for someone who is struggling, and how t
 @label NextCheckInDate | Check in next
 @label IsActive | Still doing this
 @label PersonID | Who
+@label IsPrivate | Keep it from them and everyone
 @home F06
 @also G02 K07
 @title PersonID, SituationText
@@ -4717,7 +5611,11 @@ IsActive BOOLEAN! =true
 #   UsePermission TEXT! | e.g. Free to use, no permission needed.
 #   CanShipQuestions BOOLEAN! =true | False: Seymour links to the official form and you type the score.
 #   SourceURL TEXT!
+#   CheckedDate DATE! | When the ranges and the permission were last read on the official page.
+#   ForAgesText TEXT | e.g. adults, or 11 to 17.
+#   RetakeAfterDays INTEGER | How soon a new score says something, e.g. 14 for a two-week question.
 
+IsPrivate BOOLEAN! =true | Kept out of anything you share, even when the rest is shared. The person it is about may share this library.
 # content ScreenerQuestions | One question of a screener. Ships as a content file, not a table.
 #   ScreenerID -> Screeners!
 #   QuestionNumber INTEGER!
@@ -4799,6 +5697,7 @@ table DigitalLimits | A gentle stop for feeds or a module: minutes, items or hou
 @label InsteadCopingToolID | Do this instead
 @label IsStrict | No "just a bit more" button
 @label IsOn | In use
+@label DaysText | Which days
 @home F06
 @also K01 L02 F07
 @title Name
@@ -4808,6 +5707,7 @@ MinutesPerDay INTEGER
 ItemsPerDay INTEGER
 FromTimeText TEXT | Not between these times, HH:MM.
 UntilTimeText TEXT | HH:MM.
+DaysText TEXT | Which days, with commas: Sun, Mon, Tue. Empty = every day.
 EnoughText TEXT | What the stop page says.
 InsteadCopingToolID -> CopingTools | What to do instead.
 IsStrict BOOLEAN! =false | False: you can carry on with one tap.
@@ -4847,7 +5747,7 @@ use SleepLog | One night or nap: in bed, asleep, awake, up, and how rested.
 @group The night, step by step: InBedAt SleepStart MinutesToFallAsleep OutOfBedAt WokeBy SleepKind
 @group The room: RoomTemperatureF NoiseLevel LightLevel SleptWhere TripID TimeZone
 @group What was going on: LastScreenAt SleepAid SnoringLevel NotedByPersonID FellAsleepHow
-@group From a watch or app: HoursSlept Quality LightMinutes DeepMinutes DreamMinutes HealthDataSourceID ImportID ExternalKey IsLeftOut
+@group From a watch or app: HoursSlept Quality LightMinutes DeepMinutes DreamMinutes HealthDataSourceID ImportID ExternalKey IsLeftOut SnoringMinutes DeviceScore
 @label SleepDate | Morning of
 @label SleepStart | Fell asleep
 @label SleepEnd | Woke for good
@@ -4876,6 +5776,8 @@ use SleepLog | One night or nap: in bed, asleep, awake, up, and how rested.
 @label HealthDataSourceID | From this watch or app
 @label TimeZone | Time zone
 @label ImportID | From this import
+@label SnoringMinutes | Snoring (minutes)
+@label DeviceScore | The device's own score
 @home F07
 @blur Notes SleepAid SleptWhere
 @also F05 F06 F03 G02
@@ -4901,6 +5803,8 @@ use SleepLog | One night or nap: in bed, asleep, awake, up, and how rested.
 +LightLevel TEXT [Dark, Some, Bright]
 +LastScreenAt DATETIME
 +SnoringLevel TEXT [None, Some, Loud, Gasping or pauses] | Gasping or pauses are worth telling a doctor about.
++SnoringMinutes INTEGER | From an app or the later phone app. Minutes only, never the recording.
++DeviceScore INTEGER | The score your watch or ring gave, kept so an import loses nothing. Seymour never grades a night.
 +NotedByPersonID -> People | Who noticed the snoring, or logged the child.
 +SleepAid TEXT [None, Medicine, Supplement, Sound, Other] | Doses are in the medicine log.
 +FellAsleepHow TEXT [On their own, Rocked, Fed, Held, In the car, In the stroller, Patted, Other] | For babies.
@@ -4939,9 +5843,9 @@ SettledByPersonID -> People
 table SleepSchedules | A person's usual or wished-for sleep: goal hours, bedtime, wake time, quiet hours and night mode.
 @basic Name PersonID BedTimeText WakeTimeText GoalHours DaysText
 @list BedTimeText WakeTimeText GoalHours IsActive
-@group Winding down: WindDownRoutineID CaffeineCutoffText GetReadyMinutes SmartWakeMinutes
+@group Winding down: WindDownRoutineID CaffeineCutoffText GetReadyMinutes SmartWakeMinutes AlcoholCutoffText
 @group Night mode and quiet: NightModeOn HideFeedsAtNight SilenceReminders QuietFromText QuietUntilText
-@group Which one: ScheduleKind RoomID IsActive
+@group Which one: ScheduleKind RoomID IsActive FromDate UntilDate ShiftPatternID
 @label BedTimeText | Bedtime
 @label WakeTimeText | Wake up
 @label GoalHours | Hours to aim for
@@ -4958,6 +5862,10 @@ table SleepSchedules | A person's usual or wished-for sleep: goal hours, bedtime
 @label ScheduleKind | Kind of schedule
 @label IsActive | In use
 @label RoomID | Bedroom
+@label AlcoholCutoffText | Last alcohol at
+@label FromDate | In use from
+@label UntilDate | In use until
+@label ShiftPatternID | On days with this shift
 @home F07
 @also G02 A01
 @title Name
@@ -4977,9 +5885,13 @@ NightModeOn BOOLEAN! =false
 HideFeedsAtNight BOOLEAN! =true
 SilenceReminders BOOLEAN! =true | Critical medicines still ring.
 CaffeineCutoffText TEXT | HH:MM.
+AlcoholCutoffText TEXT | HH:MM. Alcohol close to bed breaks up the second half of the night.
 SmartWakeMinutes INTEGER | For the later phone app.
 RoomID -> Rooms
 IsActive BOOLEAN! =true
+FromDate DATE | When it only holds for a while: a school year, a summer, the weeks with a newborn.
+UntilDate DATE
+ShiftPatternID -> ShiftPatterns | For changing shifts: this is the schedule to use on the days this pattern has a shift.
 # content WakeWindows | How long babies and children are usually awake between sleeps, by age, with the source. Ships as a content file, not a table.
 #   AgeText TEXT!
 #   FromAgeMonths INTEGER!
@@ -4989,6 +5901,18 @@ IsActive BOOLEAN! =true
 #   NapsPerDay TEXT | e.g. 2 to 3.
 #   HoursPerDayText TEXT
 #   SourceURL TEXT!
+#   CheckedDate DATE!
+
+# content SleepNeeds | How much sleep people need in a day by age, with the source. Ships as a content file, not a table.
+#   AgeText TEXT!
+#   FromAgeMonths INTEGER!
+#   ToAgeMonths INTEGER | Empty = and older.
+#   MinHours DECIMAL(4,2)!
+#   MaxHours DECIMAL(4,2) | Empty = or more.
+#   CountsNaps BOOLEAN! =false
+#   SourceURL TEXT!
+#   CheckedDate DATE!
+#   (Read at cdc.gov/sleep/about on December 24, 2026: 0 to 3 months 14 to 17; 4 to 12 months 12 to 16 with naps; 1 to 2 years 11 to 14 with naps; 3 to 5 years 10 to 13 with naps; 6 to 12 years 9 to 12; 13 to 17 years 8 to 10; 18 to 60 years 7 or more; 61 to 64 years 7 to 9; 65 and older 7 to 8.)
 
 table SleepSounds | A sound for sleep or focus, stored for offline use, with your volume and fade-out.
 @basic Name SoundKind VolumePercent FadeMinutes IsFavorite
@@ -5065,6 +5989,7 @@ table SleepMachineNights | One night on a sleep apnea machine: hours, leaks and 
 @label SleepLogID | That night
 @label ImportID | From this import
 @blur CentralEventsPerHour
+@label TimesMaskOff | Times the mask came off
 @home F07
 @blur EventsPerHour ProblemText
 @also F05
@@ -5078,6 +6003,7 @@ EventsPerHour DECIMAL(5,1) | The AHI on the screen.
 LeakText TEXT [Good, Some, High]
 LeakLitersPerMinute DECIMAL(5,1) | As the machine reports it.
 MaskFit TEXT [Good, OK, Bad]
+TimesMaskOff INTEGER | How many times the mask came off, as the machine counts it.
 PressureText TEXT | e.g. 8 to 12.
 ProblemText TEXT | e.g. dry mouth, took it off at 3.
 ImportID -> Imports
@@ -5086,13 +6012,20 @@ CentralEventsPerHour DECIMAL(5,1) | If your machine splits them out. Clinics ask
 table SleepPrograms | Working through better sleep week by week with a sleep window, best with a clinician.
 @basic Name StartDate DoctorID PersonID Status
 @list Status DoctorID NextReviewDate
+@group Is it safe for me: AskFirstReason DoctorOkDate SafetyReadAt MinimumWindowHours
+@group The program: ProgramKind ProgramURL StopTimeRulesText Notes
 @label SafetyReadAt | Read the safety page
 @label StopTimeRulesText | Your rules for the night
 @label NextReviewDate | Set the next window on
 @label DoctorID | Clinician
 @done Status = Finished, Stopped
+@label ProgramKind | Kind of program
+@label ProgramURL | Link
+@label AskFirstReason | A reason to ask a doctor first
+@label DoctorOkDate | A clinician said yes on
+@label MinimumWindowHours | Never less than (hours)
 @home F07
-@blur Notes
+@blur Notes AskFirstReason
 @also F05
 @title Name
 @subtitle PersonID, Status
@@ -5101,6 +6034,11 @@ Name TEXT!
 PersonID -> People
 DoctorID -> Doctors
 SafetyReadAt DATETIME | You read who should ask a doctor first.
+ProgramKind TEXT =Sleep window [Sleep window, Full insomnia program, Online course or app, Other]
+ProgramURL TEXT | The course or app, when it is one.
+AskFirstReason TEXT [None of these, Seizures, Bipolar disorder, Pregnant, Drives or runs machines for work, High risk of falls, Sleep apnea not treated, Sleepwalking, More than one] | Cutting time in bed can be dangerous with any of these. Ask a doctor first.
+DoctorOkDate DATE | The day a clinician said it was fine for you.
+MinimumWindowHours DECIMAL(4,2)! =5.5 | The window never goes under this. Your clinician may set a higher number.
 StartDate DATE! =today
 Status TEXT! =Underway [Underway, Paused, Finished, Stopped]
 StopTimeRulesText TEXT | e.g. out of bed if awake for a while.
@@ -5174,12 +6112,14 @@ table BodyClockDays | One day of the plan.
 @label WasFollowed | Did you follow it?
 @label BedAt | In bed
 @label WakeAt | Up
+@label TimeZone | Times shown in
 @home F07
 @also K02
 @part BodyClockPlans
 @title PlanDate
 BodyClockPlanID -> BodyClockPlans!
 PlanDate DATE!
+TimeZone TEXT | The zone these times are shown in: home before you fly, there once you land.
 BedAt DATETIME
 WakeAt DATETIME
 LightFromAt DATETIME | Daylight or a bright lamp shifts your clock most.
@@ -5191,6 +6131,57 @@ NapMinutes INTEGER
 LastCaffeineAt DATETIME
 WasFollowed TEXT [Yes, Partly, No]
 unique BodyClockPlanID, PlanDate
+
+table ChangeTests | One change you try for a couple of weeks, with your numbers before and during, so you can see whether it helped. For sleep, mood, headaches or energy.
+@basic ChangeText WatchSeries StartDate LookBackDate Status Result
+@list StartDate LookBackDate Result KeepIt
+@group The numbers: BetterWhen BeforeFromDate BeforeDays BeforeAverage DuringDays DuringAverage DaysFollowed
+@group Where it came from: PatternFindingID EntityType EntityKey HabitID
+@group What you decided: KeepIt PersonID Notes
+@label ChangeText | The change
+@label WatchSeries | What to watch
+@label BetterWhen | Better when it is
+@label LookBackDate | Look back on
+@label BeforeFromDate | Compare with nights or days from
+@label BeforeDays | Days counted before
+@label BeforeAverage | Average before
+@label DuringDays | Days counted during
+@label DuringAverage | Average during
+@label DaysFollowed | Days you kept to it
+@label PatternFindingID | The pattern that suggested it
+@label EntityType | Kind of record it came from
+@label EntityKey | Record it came from
+@label HabitID | Habit that counts it
+@label KeepIt | Keep doing it
+@done Status = Finished, Stopped
+@home F07
+@also F06 F05 F03 F02
+@blur ChangeText Result Notes
+@title ChangeText
+@subtitle PersonID, Status, StartDate
+@date LookBackDate | Due | 0 | See whether it helped
+ChangeText TEXT! | One thing only, e.g. No caffeine after noon.
+PersonID -> People
+WatchSeries TEXT! | Picked from the same list the patterns use, e.g. SleepLog.HoursSlept or MoodLog.Mood.
+BetterWhen TEXT! =Higher [Higher, Lower]
+StartDate DATE! =today
+LookBackDate DATE | Two weeks is a fair try for most things.
+Status TEXT! =Underway [Planned, Underway, Finished, Stopped]
+BeforeFromDate DATE | Usually the same number of days just before you started.
+BeforeDays INTEGER | Days that had a number. Missing days are left out, not guessed.
+BeforeAverage DECIMAL(10,2)
+DuringDays INTEGER
+DuringAverage DECIMAL(10,2) | A snapshot, taken when you look back.
+DaysFollowed INTEGER | About is fine.
+Result TEXT [Helped, Helped a little, No change, Worse, Can't tell] | Your call. A small difference over two weeks can be luck.
+KeepIt BOOLEAN
+PatternFindingID -> PatternFindings
+EntityType TEXT | A bedroom check, a trigger or a medicine it is about.
+EntityKey TEXT
+HabitID -> Habits
+Notes TEXT
+index PersonID, StartDate
+
 
 # ============================================================ outside sources
 source usda-fdc | USDA FoodData Central | https://api.nal.usda.gov/fdc | free key | Public domain (CC0); terms not read (not confirmed) | free | The food you type

@@ -44,7 +44,7 @@ use PersonEducation | One person's time at one school: past, now or possible, fo
 @label HoldReason | Why they're holding them
 @label PortalEndsDate | Portal ends
 @date PortalEndsDate | Expires | 60 | School account shuts off
-~GPA DECIMAL(4,2) | e.g. 3.45.
+~GPA DECIMAL(4,2) | Today's average, e.g. 3.45. Each term's is kept under How each term ended.
 -TeacherPersonID, GradeLevel, SupportPlan
 ~PersonID -> People | Who goes there. Empty means you.
 ~Credential TEXT [High school diploma, Associate, Bachelor's, Master's, Doctorate, Professional degree, Certificate, High school equivalency (GED or HiSET), Other] | What it leads to. Leave empty for elementary school or when you didn't finish.
@@ -88,6 +88,7 @@ table SchoolDetails | Facts about a school that hold for everyone who goes there
 @group Transcripts: TranscriptOrderURL TranscriptFee TranscriptDays
 @group Codes for forms: TestSchoolCode AidSchoolCode NCESSchoolID CollegeID
 @group If it closed: IsClosed ClosedDate RecordsOrganizationID RecordsNotes
+@group Credit rules: MostTransferCredits LeastCreditsHere RepeatRuleText
 @label OrganizationID | School
 @label NCESSchoolID | Federal school ID
 @label TestSchoolCode | School code for SAT and AP
@@ -124,7 +125,7 @@ LowestGrade TEXT [Preschool, Pre-K, Kindergarten, 1st grade, 2nd grade, 3rd grad
 HighestGrade TEXT [Preschool, Pre-K, Kindergarten, 1st grade, 2nd grade, 3rd grade, 4th grade, 5th grade, 6th grade, 7th grade, 8th grade, 9th grade, 10th grade, 11th grade, 12th grade] | The last grade it teaches.
 DayStartsAt TEXT | Local time, HH:MM.
 DayEndsAt TEXT | Local time, HH:MM.
-ShortDaysText TEXT | Days with other hours, e.g. Wednesdays out at 2:00.
+ShortDaysText TEXT | Days with other hours, e.g. Wednesdays out at 2:00. A 2-hour delay starts at 9:45.
 CalendarID -> Calendars | The school's calendar once you subscribe or bring in its file.
 ClosingsURL TEXT | The official page for snow days and delays.
 LunchMenuURL TEXT | The page with this month's menu.
@@ -146,6 +147,45 @@ Notes TEXT
 @money TranscriptFee | Price
 PickupRulesText TEXT | Car line and pickup rules, e.g. Name card in the window, doors open at 3:05.
 DressCodeText TEXT | e.g. Solid polo shirts, closed shoes for gym.
+MostTransferCredits DECIMAL(5,1) | The most credits from other places this school will count, e.g. 60.
+LeastCreditsHere DECIMAL(5,1) | How many credits you have to earn at this school itself, e.g. 30. Check before you take classes elsewhere.
+RepeatRuleText TEXT | What happens to your average when you take a class again, e.g. The new grade replaces the old one.
+@label MostTransferCredits | Most credits it takes from elsewhere
+@label LeastCreditsHere | Credits you must earn here
+@label RepeatRuleText | Rule for taking a class again
+
+table SchoolZones | Which public schools an address goes to: your home, a place you might rent or buy, or a town you're thinking about.
+@home B01
+@also G04 J01
+@title OrganizationID, SchoolLevel
+@subtitle EntityType, HowSure
+@basic EntityType EntityKey OrganizationID SchoolLevel AssignedHow HowSure
+@list SchoolLevel AssignedHow Miles SchoolYearText
+@group Getting there: Miles BusReaches
+@group How you know: SchoolYearText SourceURL CheckedDate Notes
+@label EntityKey | The address
+@label OrganizationID | School
+@label SchoolLevel | For which grades
+@label AssignedHow | How a child gets in
+@label Miles | Miles from the address
+@label BusReaches | School bus reaches it
+@label SchoolYearText | School year
+@label HowSure | How sure
+@label SourceURL | Source link
+@label CheckedDate | Checked on
+EntityType TEXT! | A home, a listing, a saved place or a town you're considering.
+EntityKey TEXT!
+OrganizationID -> Organizations! | The school. Its facts, such as size and hours, are kept once on the school.
+SchoolLevel TEXT! [Preschool, Elementary, Middle, High, All grades] | One line for each level.
+AssignedHow TEXT! =Assigned [Assigned, You can choose it, By drawing, By application, Not this address] | Assigned means the district sends children at this address there.
+HowSure TEXT! =Not checked [District confirmed it, District map, Listing says so, Not checked] | Listings are often wrong or out of date. Call the district before you sign.
+Miles DECIMAL(5,1)
+BusReaches TEXT [Yes, No, Ask]
+SchoolYearText TEXT | Lines move. The year this was true, e.g. 2026-27.
+SourceURL TEXT | The district's page or map.
+CheckedDate DATE | The day you checked.
+Notes TEXT
+unique EntityType, EntityKey, OrganizationID, SchoolLevel
 
 table SchoolAccreditations | Who approves a school or program, whether that approver is recognized, and when you checked. Look before you pay.
 @done Status = Ended
@@ -158,7 +198,7 @@ table SchoolAccreditations | Who approves a school or program, whether that appr
 @basic OrganizationID Scope ProgramName AccreditorName Status CheckedDate
 @list Status RecognizedBy CheckedDate
 @group Dates: StartDate EndDate NextReviewDate
-@group Can you trust it: RecognizedBy LookAlikeName MeetsLicenseRules AccreditorOrganizationID SourceURL
+@group Can you trust it: RecognizedBy LookAlikeName MeetsLicenseRules AccreditorOrganizationID SourceURL AccreditingAgencyID
 @label OrganizationID | School
 @label AccreditorOrganizationID | Approver in your list
 @label AccreditorName | Who approves it
@@ -181,6 +221,78 @@ MeetsLicenseRules TEXT [Yes, No, Ask the state board, Not needed] | Some license
 SourceURL TEXT
 CheckedDate DATE | The day you looked it up. Check again before you pay.
 Notes TEXT
+AccreditingAgencyID -> AccreditingAgencies | Picked from the federal list, so you know the approver is real.
+@label AccreditingAgencyID | Approver on the federal list
+
+table AccreditingAgencies | The groups the U.S. Department of Education trusts to approve colleges and trade schools. A name close to one of these, but not on the list, is a warning.
+@home B01
+@also D08
+@reference
+@title Name
+@subtitle Approves, FieldsText
+@basic Name ShortName Approves FieldsText RecognizedBy WebsiteURL SourceURL CheckedDate
+@list ShortName Approves RecognizedBy
+@group About the name: OtherNames
+@group Where this came from: EndedDate Notes
+@label ShortName | Short name
+@label FieldsText | What it covers
+@label RecognizedBy | Trusted by
+@label WebsiteURL | Website
+@label OtherNames | Other names for it
+@label EndedDate | No longer trusted since
+@label SourceURL | Source link
+@label CheckedDate | Checked on
+Name TEXT! | As the federal list has it.
+ShortName TEXT | e.g. HLC.
+Approves TEXT! =Whole schools [Whole schools, Programs, Both] | Whole schools is what federal aid and most credit transfers need.
+FieldsText TEXT | e.g. Career schools, nursing programs.
+RecognizedBy TEXT! =U.S. Department of Education [U.S. Department of Education, CHEA, Both, State only, Neither] | Neither means it approves schools but nobody approved it.
+WebsiteURL TEXT | Its own site, where you can look a school up.
+OtherNames TEXT | Older or shorter names, one on each line.
+EndedDate DATE | The day it lost its standing, if it did.
+SourceURL TEXT! | The page this came from.
+CheckedDate DATE! | When this was last compared with the source.
+Notes TEXT
+unique Name
+
+table SchoolRules | What the law asks of schools and families, by state: how fast a school must test a child, homeschool notice, absence limits, starting age. Each with its source.
+@home B01
+@also E05 G02 E07
+@reference
+@title Name, PlaceKey
+@subtitle RuleTopic
+@basic RuleTopic Name PlaceKey LimitNumber LimitUnit CountsFrom WhatItSays SourceURL CheckedDate
+@list PlaceKey LimitNumber LimitUnit CountsFrom
+@group More about it: AppliesTo DueMonthDay ExceptionsText RightID
+@group Where this came from: LawCited
+@label RuleTopic | About
+@label PlaceKey | Where it applies
+@label LimitNumber | How many
+@label LimitUnit | Of what
+@label CountsFrom | Counted from
+@label WhatItSays | In plain words
+@label DueMonthDay | Due each year on
+@label ExceptionsText | Exceptions
+@label RightID | Your rights card
+@label LawCited | Law
+@label SourceURL | Source link
+@label CheckedDate | Checked on
+PlaceKey TEXT! | country:US for the whole country, or a state such as state:US-FL. A state rule beats the national one.
+RuleTopic TEXT! [Answer to a request for testing, Testing a child for special help, First plan meeting, Yearly plan review, Testing again, Planning for after high school, Moving with a plan, Seeing school records, Homeschool notice, Homeschool days or hours, Homeschool subjects, Homeschool yearly review, Starting age, Ages school is required, Absence limit, Vaccines, Suspension, Work permit, Other]
+Name TEXT! | e.g. School must finish testing.
+LimitNumber DECIMAL(8,2) | e.g. 60.
+LimitUnit TEXT [Days, School days, Hours, Weeks, Months, Years, Years old, Percent of the year] | School days skip weekends and breaks.
+CountsFrom TEXT | e.g. The day you signed yes to testing.
+DueMonthDay TEXT | Month and day, MM-DD, for something due every year, e.g. 08-30.
+WhatItSays TEXT! | What the school or family has to do.
+ExceptionsText TEXT | e.g. Doesn't count if the child changes schools.
+RightID -> Rights | The card that tells you what to say.
+LawCited TEXT | The section number, so you can look it up.
+SourceURL TEXT! | The official page.
+CheckedDate DATE! | When this was last compared with the source.
+unique PlaceKey, RuleTopic, Name
+AppliesTo TEXT! =Every student [Every student, Child with an IEP or being tested for one, Child with a 504 plan, Child under 3 with an early help plan, Homeschooled child, Private school student] | An IEP rule doesn't cover a 504 plan or an informal one.
+@label AppliesTo | Covers
 
 use Colleges | The federal list of U.S. colleges and trade schools that take student aid. Pick from it so names and IDs are right.
 @home B01
@@ -291,10 +403,10 @@ table SchoolYears | One year at one school: grade, homeroom, bus and lunch accou
 @basic PersonEducationID YearLabel GradeLevel StartDate EndDate HomeroomTeacherPersonID
 @list HomeroomTeacherPersonID GettingHome LunchBalance EndDate
 @group Getting there and home: GettingThere GettingHome BusNumber BusStopText BusPickupTime BusDropoffTime AfterSchoolText AfterSchoolOrganizationID
-@group Lunch: LunchPlan LunchBalance LunchBalanceDate LunchLowAmount LunchPayURL MealPlanText
+@group Lunch: LunchPlan LunchBalance LunchBalanceDate LunchLowAmount LunchPayURL MealPlanText LunchPrice
 @group At school: HomeroomText CounselorPersonID LockerText DeviceIssued DeviceBelongingID
 @group Living on campus: HousingText MoveInDate MoveOutDate
-@group Days that count: AbsencesAllowed DaysNeeded HoursNeeded
+@group Days that count: AbsencesAllowed DaysNeeded HoursNeeded SchoolDaysCount
 @label PersonEducationID | School
 @label YearLabel | School year
 @label GradeLevel | Grade
@@ -351,7 +463,59 @@ HousingText TEXT | Dorm and room, or where you live this year.
 MoveInDate DATE | Your slot to move in. Schools often give each floor its own time.
 MoveOutDate DATE | The day you must be out.
 DaysNeeded INTEGER | For homeschool: days of teaching your state asks for, e.g. 180.
-HoursNeeded INTEGER | For homeschool: hours your state asks for, if it counts hours.
+HoursNeeded INTEGER | For homeschool: hours your state asks for, if it counts hours. Study time for the child adds up toward it.
+LunchPrice DECIMAL(6,2) | What one lunch costs. Seymour works out about when the money runs out.
+@money LunchPrice | Price
+@label LunchPrice | Price of a lunch
+SchoolDaysCount INTEGER | How many days school meets this year, e.g. 176. Needed when a limit is a percent of the year.
+@label SchoolDaysCount | School days in the year
+
+table TermRecords | How one semester or year ended: grade average, class rank, credits tried and earned, and whether you're still in good standing for school and aid.
+@home B01
+@also B02 D03
+@part PersonEducation
+@title PersonEducationID, TermID, SchoolYearID, AsOfDate
+@subtitle Standing
+@date AsOfDate | Happened
+@blur TermGPA GPA WeightedGPA ClassRank Standing AidStanding
+@basic PersonEducationID TermID AsOfDate TermGPA GPA Standing AidStanding
+@list GPA CreditsEarned Standing AidStanding
+@group Credits: CreditsTried CreditsEarned AllCreditsTried AllCreditsEarned
+@group Rank and honors: WeightedGPA ClassRank ClassSize HonorText
+@group Goes with: SchoolYearID SchoolRecordID Notes
+@label PersonEducationID | School and student
+@label TermID | Semester or quarter
+@label SchoolYearID | School year
+@label AsOfDate | Posted on
+@label TermGPA | Average for this term
+@label GPA | Average so far
+@label WeightedGPA | Weighted average so far
+@label ClassRank | Class rank
+@label ClassSize | Out of how many
+@label CreditsTried | Credits you signed up for
+@label CreditsEarned | Credits you earned
+@label AllCreditsTried | All credits tried so far
+@label AllCreditsEarned | All credits earned so far
+@label AidStanding | Standing for aid
+@label SchoolRecordID | Transcript or report card
+PersonEducationID -> PersonEducation!
+TermID -> Terms
+SchoolYearID -> SchoolYears | For grades 1 to 12.
+AsOfDate DATE! =today | The day the school posted it.
+TermGPA DECIMAL(4,2) | Only this term, e.g. 3.45.
+GPA DECIMAL(4,2) | Everything so far, as the school states it.
+WeightedGPA DECIMAL(4,2) | With extra points for honors and AP.
+ClassRank INTEGER | e.g. 12, for 12th from the top.
+ClassSize INTEGER | e.g. 240.
+CreditsTried DECIMAL(5,1) | This term, including any you failed or withdrew from.
+CreditsEarned DECIMAL(5,1) | This term.
+AllCreditsTried DECIMAL(6,1) | Aid usually asks that you finish about two of every three credits you try.
+AllCreditsEarned DECIMAL(6,1)
+Standing TEXT [Good standing, Honor roll, Dean's list, On warning, On probation, Suspended, Not said] | As the school wrote it.
+AidStanding TEXT [Meets the rules, On warning, Appeal approved, Aid stopped, Not checked] | Schools check your grades and credits before they pay the next aid. On warning still gets paid.
+HonorText TEXT | e.g. Principal's list, perfect attendance.
+SchoolRecordID -> SchoolRecords | The transcript or report card it's on.
+Notes TEXT
 
 table OfficeContacts | Who does what at a school or a job and how to reach them: teacher, nurse, bus office, HR, payroll, the call-out line, who approves expenses.
 @home K07
@@ -413,7 +577,7 @@ table SchoolForms | A paper the school wants: physical, shots record, emergency 
 @list PersonEducationID DueDate NeedsSignatureFrom
 @group Signing: SignedByPersonID SignedDate SecondSignerPersonID SecondSignedDate
 @group Sending: SentDate SentHow FormURL SentDocumentID
-@group Goes with: SchoolYearID CalendarEventID SchoolFeeID ExpirationDate
+@group Goes with: SchoolYearID CalendarEventID SchoolFeeID ExpirationDate PriorFormID SchoolRuleID
 @label PersonEducationID | School and student
 @label SignedByPersonID | Signed by
 @label SignedDate | Signed on
@@ -444,6 +608,10 @@ SentDocumentID -> SentDocuments | The filled-in copy Seymour made.
 AttachmentID -> Attachments | The signed copy.
 FormURL TEXT | The blank form, or where to fill it in online.
 Notes TEXT
+PriorFormID -> SchoolForms | Last year's copy, so its answers carry over.
+SchoolRuleID -> SchoolRules | The state rule that asks for it.
+@label PriorFormID | Last year's form
+@label SchoolRuleID | State rule
 
 table SchoolFees | What school costs, bill by bill: tuition, supplies, trips, sports, lunch money. The yearly total adds these up.
 @home B01
@@ -458,7 +626,7 @@ table SchoolFees | What school costs, bill by bill: tuition, supplies, trips, sp
 @done Status = Paid, Waived, Refunded, Not going
 @basic Name FeeType PersonEducationID Amount DueDate Status AmountPaid PaidDate
 @list PersonEducationID Amount DueDate
-@group Paying: PayURL PaidByPersonID AccountID TransactionID IsWaiverAsked
+@group Paying: PayURL PaidByPersonID AccountID TransactionID IsWaiverAsked AidAmount
 @group Money back: RefundAmount RefundDate
 @group Taxes: CountsForTaxes TaxYear
 @group Goes with: SchoolYearID TermID PersonCourseID
@@ -478,7 +646,7 @@ TermID -> Terms | The semester or quarter it covers.
 PersonCourseID -> PersonCourses | For a class or lab fee.
 Name TEXT! | On a payment plan, add one line for each payment.
 FeeType TEXT! =Other [Tuition, Required fee, Housing, Meal plan, Books, Supplies, Technology, Uniform, Activity, Sports, Field trip, Lunch money, Yearbook, Testing, Transportation, Before or after care, Parking, Health plan, Dance or event, Graduation, Donation, Deposit, Fine, Other]
-Amount DECIMAL(12,2) | What the bill asks for.
+Amount DECIMAL(12,2) | What the bill asks you to pay, after any aid.
 DueDate DATE | The day it has to be paid.
 PaidDate DATE | The day you paid. If you paid part, the bill stays open until the status is Paid.
 Status TEXT! =Due [Due, Paid, Partly paid, Waived, Refunded, Disputed, Not going] | Partly paid keeps the due date alive.
@@ -493,6 +661,9 @@ RefundDate DATE
 CountsForTaxes TEXT [Yes, No, Not sure] | Tuition and required fees often count for education credits.
 TaxYear INTEGER | The year you paid it.
 Notes TEXT
+AidAmount DECIMAL(12,2) | Grants and loans the school took off first. Only what is left for you to pay goes above, so nothing counts twice.
+@label AidAmount | Paid by aid
+@money AidAmount | Price
 
 table SchoolRecords | Transcripts, diplomas, report cards and proof of enrollment: your copy, or a request for an official one.
 @home B01
@@ -569,10 +740,10 @@ use SchoolApplications | One application to one school: deadline, fee, what's in
 @done DepositPaidDate for DepositDueDate
 @basic OrganizationID Program Term PersonID Status DeadlineDate DecisionPlan Fee
 @list PersonID DeadlineDate DecisionPlan
-@group Applying: ApplicantKind HowToApply PortalURL ApplicationIDLastFour SubmittedDate IsBinding PersonEducationID
+@group Applying: ApplicantKind HowToApply PortalURL ApplicationIDLastFour SubmittedDate IsBinding PersonEducationID MeritDeadlineDate ChoiceRank
 @group Fee: HasFeeWaiver FeeWaiverReason TransactionID
 @group Tests and interview: TestRule ScoresTheyUse InterviewEventID
-@group Their answer: DecisionExpectedDate DecisionDate DecisionNotes WaitlistRank InterestSentDate
+@group Their answer: DecisionExpectedDate DecisionDate DecisionNotes WaitlistRank InterestSentDate FirstAnswer FirstAnswerDate WaitlistReplyByDate WaitlistRepliedDate
 @group Saying yes: ReplyByDate DepositAmount DepositDueDate DepositPaidDate IsDepositRefundable DepositRefundAmount DepositRefundDate
 @label PersonID | Who is applying
 @label OrganizationID | School
@@ -627,6 +798,23 @@ use SchoolApplications | One application to one school: deadline, fee, what's in
 ~PersonID -> People | Who is applying. Empty means you.
 ~Program TEXT | e.g. Nursing, 5th grade, undecided.
 ~HasFeeWaiver BOOLEAN! =false | You didn't have to pay to apply.
++MeritDeadlineDate DATE | To be looked at for the school's own scholarships, you often have to apply earlier. Empty when there is no earlier date.
++FirstAnswer TEXT [Deferred, Waitlisted] | Their first answer, when a later one replaced it.
++FirstAnswerDate DATE | The day they told you.
++WaitlistReplyByDate DATE | The last day to say you want to stay on the waitlist. Schools drop you if you don't answer.
++WaitlistRepliedDate DATE | The day you said yes, keep me on it.
+@label MeritDeadlineDate | Apply by, for scholarships
+@label FirstAnswer | First answer
+@label FirstAnswerDate | First answer came
+@label WaitlistReplyByDate | Reply to the waitlist by
+@label WaitlistRepliedDate | Replied to the waitlist
+@date MeritDeadlineDate | Deadline | 30 | Apply in time for scholarships
+@date WaitlistReplyByDate | Deadline | 7 | Say you want to stay on the waitlist
+@date FirstAnswerDate | Happened
+@done SubmittedDate for MeritDeadlineDate
+@done WaitlistRepliedDate for WaitlistReplyByDate
++ChoiceRank INTEGER | Your order, when one form ranks several schools. 1 = first choice.
+@label ChoiceRank | Your choice number
 
 table ApplicationRequirements | One thing an application asks for, with its own date and status. Works for schools, scholarships and aid forms.
 @done Status = Waived, Not needed
@@ -657,7 +845,7 @@ table ApplicationRequirements | One thing an application asks for, with its own 
 SchoolApplicationID -> SchoolApplications
 PersonScholarshipID -> PersonScholarships
 AidFormID -> AidForms | When a FAFSA or other aid form asks for it.
-RequirementType TEXT! [Application form, Essay, Activities list, Transcript, School report, Test scores, Recommendation, Portfolio or audition, Aid form, Fee, Interview, Résumé, Midyear report, Proof of address, Birth record, Vaccine record, Tax return, W-2 or pay stub, Bank and savings balances, Social Security card on hand, Benefits letter, Account sign-in, Prerequisite class, Placement test, Other]
+RequirementType TEXT! [Application form, Essay, Activities list, Transcript, School report, Test scores, Recommendation, Portfolio or audition, Aid form, Fee, Interview, Résumé, Midyear report, Proof of address, Birth record, Vaccine record, Tax return, W-2 or pay stub, Bank and savings balances, Social Security card on hand, Benefits letter, Account sign-in, Prerequisite class, Placement test, List of schools, Child support received, Final transcript, English test, Background check, Letter of interest, Other]
 Name TEXT | Only when the type isn't clear enough, e.g. Why Arcadia essay.
 IsRequired BOOLEAN! =true
 Status TEXT! =Not started [Not started, Working on it, Ready, Sent, Received, Waived, Not needed]
@@ -679,6 +867,39 @@ SortOrder INTEGER
 oneof SchoolApplicationID, PersonScholarshipID, AidFormID
 @money Cost | Spent | SentDate
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+
+table UsualRequirements | What each kind of application usually asks for: college, transfer, trade school, kindergarten, a FAFSA. A new application copies these, then you change them.
+@home B01
+@also D09
+@reference
+@title RequirementType, Name
+@subtitle ForWhat
+@basic ForWhat RequirementType Name AskedHow StartDaysBefore WhyText
+@list ForWhat AskedHow StartDaysBefore
+@group Getting it: GetFromText GuideText SortOrder
+@group Where this came from: SourceURL CheckedDate
+@label ForWhat | For
+@label RequirementType | What they ask for
+@label AskedHow | How often they ask
+@label StartDaysBefore | Start this many days before
+@label WhyText | What it's for
+@label GetFromText | Where you get it
+@label GuideText | Tip
+@label SortOrder | Order
+@label SourceURL | Source link
+@label CheckedDate | Checked on
+ForWhat TEXT! [First year, Transfer, Returning, Graduate, Preschool or kindergarten, Grades 1 to 12, Trade or apprenticeship, Adult or part-time, FAFSA, CSS Profile, State aid form, Scholarship] | The kind of applicant or form.
+RequirementType TEXT! [Application form, Essay, Activities list, Transcript, School report, Test scores, Recommendation, Portfolio or audition, Aid form, Fee, Interview, Résumé, Midyear report, Proof of address, Birth record, Vaccine record, Tax return, W-2 or pay stub, Bank and savings balances, Social Security card on hand, Benefits letter, Account sign-in, Prerequisite class, Placement test, List of schools, Child support received, Final transcript, English test, Background check, Letter of interest, Other] | The same list your own requirements use.
+Name TEXT | Only when the type isn't clear enough, e.g. Final grades in June.
+AskedHow TEXT! =Usually [Always, Usually, Sometimes, If it applies]
+StartDaysBefore INTEGER | How long it takes, counted back from the deadline, e.g. 30 for a recommendation.
+WhyText TEXT | What the school does with it.
+GetFromText TEXT | e.g. Your school counselor.
+GuideText TEXT | e.g. Ask teachers before winter break, not after.
+SortOrder INTEGER
+SourceURL TEXT | An official page that asks for it.
+CheckedDate DATE
+unique? ForWhat, RequirementType, Name
 table ApplicationActivities | Your activities, jobs, family duties and honors, worded the way applications ask for them. Write each once and use it on every form.
 @home B01
 @also A02 G02
@@ -893,8 +1114,8 @@ use PersonScholarships | A scholarship or grant you found, applied for or won, w
 @done DecisionDate for DecisionExpectedDate
 @basic Name ProviderOrganizationID PersonID Amount DeadlineDate Status PortalURL WhyItFits
 @list Amount DeadlineDate PersonID
-@group Who can apply: Eligibility LevelFor SubjectID StateKey MinimumGPA
-@group The award: AwardPer AwardYears IsRenewable RenewByDate KeepRequirement
+@group Who can apply: Eligibility LevelFor SubjectID StateKey MinimumGPA HobbyID
+@group The award: AwardPer AwardYears IsRenewable RenewByDate KeepRequirement KeepMinimumGPA KeepMinimumCredits
 @group What happened: SubmittedDate DecisionExpectedDate DecisionDate AwardedAmount PaidTo ReceivedAmount ReceivedDate ThankYouDocumentID
 @group Taxes: IsPartTaxable
 @group Is it real: FoundThrough InfoURL AsksForFee ScamCheckID
@@ -950,6 +1171,12 @@ use PersonScholarships | A scholarship or grant you found, applied for or won, w
 ~Eligibility TEXT | Who may apply, in their words.
 ~InfoURL TEXT | The page that describes it.
 +TransactionID -> Transactions | The payment in your accounts, so it counts once.
++HobbyID -> Hobbies | When a hobby is why it fits.
++KeepMinimumGPA DECIMAL(4,2) | The grade average you must keep, e.g. 3.0. Seymour warns you when a term comes in close to it.
++KeepMinimumCredits DECIMAL(5,1) | Credits you must earn each year to keep it, e.g. 24.
+@label HobbyID | For this hobby
+@label KeepMinimumGPA | Grade average to keep it
+@label KeepMinimumCredits | Credits a year to keep it
 table AidForms | One year's FAFSA, CSS Profile or state form: opens, due, signed, sent and what came back.
 @home B01
 @blur IncomeBand StudentAidIndex Notes
@@ -966,8 +1193,8 @@ table AidForms | One year's FAFSA, CSS Profile or state form: opens, due, signed
 @done SubmittedDate for OpensDate, StateDeadlineDate, FederalDeadlineDate
 @basic FormType PersonID AidYear Status OpensDate StateDeadlineDate SubmittedDate
 @list PersonID Status StateDeadlineDate SubmittedDate
-@group Deadlines: StateKey FederalDeadlineDate DeadlineSourceURL CheckedDate
-@group Your answers: DependentAnswer IncomeBand TaxYearUsed TaxReturnID IncomeChanged
+@group Deadlines: StateKey FederalDeadlineDate DeadlineSourceURL CheckedDate CorrectByDate
+@group Your answers: DependentAnswer IncomeBand TaxYearUsed TaxReturnID IncomeChanged FamilySize
 @group What came back: ProcessedDate StudentAidIndex CorrectedDate VerifyByDate FormURL
 @label PersonID | Student
 @label OpensDate | Opens
@@ -1006,6 +1233,50 @@ IncomeChanged BOOLEAN! =false | Lost a job or had big medical bills since then? 
 FormURL TEXT | The official form.
 Notes TEXT
 unique? PersonID, FormType, AidYear
+CorrectByDate DATE | The last day to fix a mistake or add a school.
+@label CorrectByDate | Fix mistakes by
+@date CorrectByDate | Deadline | 21 | Last day to fix the aid form
+FamilySize INTEGER | How many people the form counts in your family. A wrong number here is a common reason for a correction.
+@label FamilySize | People in the family
+
+table StudentAidRules | The student aid numbers that change each year: how much you may borrow, loan rates and fees, the biggest Pell Grant, when forms open and are due, by state. Each with its source.
+@home B01
+@also D03 D09
+@reference
+@title Name, AidYear
+@subtitle RuleKind
+@basic RuleKind Name AidYear StudentLevel StudentStatus Amount Percent RuleDate SourceURL CheckedDate
+@list AidYear StudentLevel Amount Percent RuleDate
+@group Who and which: AidType StateKey
+@group More about it: DetailText FromDate UntilDate
+@label RuleKind | About
+@label AidYear | School year
+@label StudentLevel | For students in
+@label StudentStatus | Counted as
+@label RuleDate | Date
+@label AidType | Kind of aid
+@label StateKey | State
+@label DetailText | More about it
+@label FromDate | For loans paid out from
+@label UntilDate | Until
+@label SourceURL | Source link
+@label CheckedDate | Checked on
+RuleKind TEXT! [Most you can borrow in a year, Most you can borrow in all, Loan rate, Loan fee, Biggest grant, Smallest grant, Form opens, Last day to file, Last day to fix, State deadline, Rule for keeping aid, Other]
+Name TEXT! | e.g. First-year student, claimed by parents.
+AidYear TEXT! | The school year it is for, e.g. 2026-27.
+StudentLevel TEXT! =Everyone [Everyone, First year, Second year, Third year and later, Undergraduate, Graduate school, Law or medical and similar, Parent]
+StudentStatus TEXT! =Either [Either, Dependent, Independent] | Dependent means a parent fills in part of the form.
+AidType TEXT [Pell Grant, State grant, Subsidized loan, Unsubsidized loan, Subsidized and unsubsidized together, Parent PLUS loan, Graduate loan, All federal loans]
+StateKey TEXT | Only for a state rule. A places key, e.g. state:US-FL.
+Amount DECIMAL(12,2) | In dollars.
+Percent DECIMAL(6,3) | For a loan rate or fee, e.g. 6.52.
+RuleDate DATE | For a deadline or the day a form opens.
+FromDate DATE | Loan rates hold for loans first paid out between these dates.
+UntilDate DATE
+DetailText TEXT | e.g. No more than $3,500 of it can be subsidized.
+SourceURL TEXT! | The official page.
+CheckedDate DATE! | When this was last compared with the source.
+unique? RuleKind, Name, AidYear, StateKey
 
 table AidFormSigners | Each person who has to sign in, agree and sign an aid form. One missing signature stops it.
 @blur Notes
@@ -1023,7 +1294,7 @@ table AidFormSigners | Each person who has to sign in, agree and sign an aid for
 @label SignedDate | Signed on
 AidFormID -> AidForms!
 PersonID -> People | Leave empty when they aren't in Seymour; the role is enough.
-SignerRole TEXT! [Student, Parent, Other parent, Parent's spouse, Student's spouse] | Their part on the form.
+SignerRole TEXT! [Student, Parent, Other parent, Parent's spouse, Student's spouse] | Their part on the form. If your parents live apart, the one who gave you more money in the last 12 months signs.
 HasAccount BOOLEAN! =false | Has their own StudentAid.gov account. New ones can take a few days to be approved.
 InvitedDate DATE | The day the student sent them the invite.
 HasAgreedToTaxData BOOLEAN! =false | Without this yes, the student gets no federal aid.
@@ -1091,7 +1362,7 @@ OrganizationID -> Organizations! | The school.
 AidYear TEXT! | e.g. 2027-28.
 LetterDate DATE | The date on the letter.
 ReplyByDate DATE | The last day to accept or turn down the aid.
-Status TEXT! =Received [Estimated, Received, Asked for more, Revised, Accepted, Declined, Replaced] | Asked for more means you wrote for a better offer. Replaced means a newer letter took its place.
+Status TEXT! =Received [Estimated, Received, Asked for more, Revised, Accepted, Declined, Replaced] | Asked for more means you wrote for a better offer; the letter and their answer go under Appeals. Replaced means a newer letter took its place.
 Residency TEXT [In state, Out of state, Same price for all] | Public schools charge people from other states more.
 LivingPlan TEXT [On campus, Off campus, With family] | Where you'd live. It changes the price more than anything else.
 TuitionAndFees DECIMAL(12,2) | For the whole year.
@@ -1122,13 +1393,14 @@ use StudentAid | One line of aid: a grant, scholarship, job or loan, offered and
 @date DisbursementDate | Expected | 7 | Aid pays out
 @date SubmittedDate | Happened
 @money AcceptedAmount | Planned | DisbursementDate
-@done Status = Declined, Canceled, Disbursed
+@done Status = Declined, Canceled
 @basic AidType Name OrganizationID PersonID AidYear Amount AcceptedAmount Status
 @list Amount AcceptedAmount Status DisbursementDate
-@group Keeping it: YearsOffered IsRenewalCertain KeepRequirement
+@group Keeping it: YearsOffered IsRenewalCertain KeepRequirement KeepMinimumGPA KeepMinimumCredits
 @group If it's a loan: InterestRate FeePercent LoanAccountID
 @group When it pays: DisbursementDate SubmittedDate TermID HoursPerWeek
 @group Goes with: AidOfferID PersonScholarshipID
+@group Money from a job or a promise: WorkBenefitID PersonCourseID ApplyByDate ProofDueDate ProofSentDate StayUntilDate
 @label PersonID | Student
 @label OrganizationID | School
 @label AidType | Kind of aid
@@ -1160,6 +1432,29 @@ use StudentAid | One line of aid: a grant, scholarship, job or loan, offered and
 ~PersonID -> People | The student. Empty means you.
 ~Amount DECIMAL(12,2) | What they offer for the year.
 ~AcceptedAmount DECIMAL(12,2) | What you said yes to. You can take less than they offer, or 0.
++KeepMinimumGPA DECIMAL(4,2) | The grade average you must keep, e.g. 3.0. Seymour warns you when a term comes in close to it.
++KeepMinimumCredits DECIMAL(5,1) | Credits you must earn each year to keep it, e.g. 24.
+@label KeepMinimumGPA | Grade average to keep it
+@label KeepMinimumCredits | Credits a year to keep it
+@done Status = Disbursed for DisbursementDate, ApplyByDate, ProofDueDate
+@done Status = Accepted for ApplyByDate
+@done SubmittedDate for ApplyByDate
+@done ProofSentDate for ProofDueDate
++ApplyByDate DATE | The last day to ask for it. Many employers want a yes before the class starts.
++WorkBenefitID -> WorkBenefits | The tuition help from your job, so its yearly limit and this money line up.
++PersonCourseID -> PersonCourses | When it pays for one class.
++ProofDueDate DATE | When they want the bill and your grade.
++ProofSentDate DATE | The day you sent them.
++StayUntilDate DATE | Some employers and states want the money back if you leave before this day.
+@label ApplyByDate | Ask for it by
+@label WorkBenefitID | Job benefit
+@label PersonCourseID | For this class
+@label ProofDueDate | Send your grade by
+@label ProofSentDate | Grade sent on
+@label StayUntilDate | Stay until, to keep it
+@date ApplyByDate | Deadline | 14 | Ask for this tuition money
+@date ProofDueDate | Deadline | 14 | Send your bill and grade for tuition money
+@date StayUntilDate | Ends | 30 | Free to leave without paying tuition back
 
 # ------------------------------------------------------------ degree and credits
 table DegreeRequirements | What the degree or diploma asks for: credits, exact classes, choose-from lists, service hours. Nested the way the catalog lists them.
@@ -1236,6 +1531,7 @@ table CreditTransfers | Credit earned one place and counted at another: old clas
 @group Proof: ProofNeeded SchoolRecordID AttachmentID PolicyURL
 @group The answer: CountsAsCourseID AskedDate DecidedDate DecidedByPersonID
 @group Money: Cost SavedAmount
+@group Goes with: SchoolCreditRuleID
 @label PersonEducationID | School where you want it
 @label SourceType | Kind of credit
 @label SourceText | What it was
@@ -1274,6 +1570,48 @@ DecidedByPersonID -> People | Who decided. Useful if it goes missing later.
 Notes TEXT
 @money SavedAmount | Saved | DecidedDate
 TransactionID -> Transactions | The payment in your accounts, so it counts once.
+SchoolCreditRuleID -> SchoolCreditRules | The published rule behind the number of credits.
+@label SchoolCreditRuleID | Rule it follows
+
+table SchoolCreditRules | What score on a test, or which license, earns credit: the national recommendation, and what one school really gives. So the guess becomes a number.
+@home B01
+@also B02 A02
+@reference
+@title ExamID, CertificationID, LevelText
+@subtitle OrganizationID, Credits
+@basic ExamID CertificationID OrganizationID MinimumScore Credits CountsAsText SourceURL CheckedDate
+@list OrganizationID MinimumScore Credits CountsAsText
+@group The match: LevelText CountsAsCourseID SubjectID GradeText
+@group Limits: MaxYearsOld CatalogYear Notes
+@label ExamID | Test
+@label CertificationID | License or certification
+@label OrganizationID | School
+@label MinimumScore | Score you need
+@label LevelText | Level
+@label CountsAsText | Counts as
+@label CountsAsCourseID | Counts as this class
+@label SubjectID | Field
+@label GradeText | Grade you need
+@label MaxYearsOld | Not older than, years
+@label CatalogYear | Rulebook year
+@label SourceURL | Source link
+@label CheckedDate | Checked on
+OrganizationID -> Organizations | The school with this rule. Empty means the national recommendation (ACE), which schools may follow or not.
+ExamID -> Exams
+CertificationID -> Certifications
+MinimumScore DECIMAL(8,2) | e.g. 50.
+GradeText TEXT | When it's a grade or a pass instead of a score.
+LevelText TEXT | When a higher score earns more, e.g. Level 2.
+Credits DECIMAL(5,1)! | Semester credits.
+CountsAsText TEXT | e.g. First and second year Spanish.
+CountsAsCourseID -> Courses | The class in that school's catalog.
+SubjectID -> Subjects
+MaxYearsOld INTEGER | Some schools won't count old scores.
+CatalogYear TEXT | e.g. 2026-27.
+SourceURL TEXT! | The school's credit policy or the test maker's page.
+CheckedDate DATE!
+Notes TEXT
+oneof ExamID, CertificationID
 table CourseMatches | A class at one school that counts as a class at another, who says so, and what it costs there.
 @home B01
 @title CourseID, MatchingCourseID
@@ -1312,8 +1650,8 @@ table SupportPlans | An IEP, 504 plan, early help plan or college accommodation 
 @done Status = School said no, Active for EvaluationDueDate
 @basic PersonEducationID PlanType Status RequestedDate AnnualReviewDate CaseManagerPersonID AttachmentID
 @list Status AnnualReviewDate CaseManagerPersonID
-@group Getting tested: RequestDocumentID ConsentDate EvaluationDueDate EvaluationDoneDate EligibilityText
-@group Dates: StartDate EndDate ReevaluationDueDate
+@group Getting tested: RequestDocumentID ConsentDate EvaluationDueDate EvaluationDoneDate EligibilityText AnswerDueDate AnsweredDate
+@group Dates: StartDate EndDate ReevaluationDueDate PriorPlanID
 @group What it says: StrengthsText ConcernsText SettingText HasSummerServices HasTransitionPlan
 @group Your rights: ParentAgrees StateKey
 @label PersonEducationID | School and student
@@ -1353,6 +1691,15 @@ HasTransitionPlan BOOLEAN | Plans for life after high school, by age 16 or soone
 ParentAgrees TEXT [Yes, Partly, No, Not signed yet] | You can agree to part of a plan.
 AttachmentID -> Attachments | The signed plan.
 Notes TEXT
+AnswerDueDate DATE | The day the school has to answer your written request, by your state's rule.
+AnsweredDate DATE | The day they said yes to testing, or no in writing.
+PriorPlanID -> SupportPlans | Last year's plan, so goals and services can be compared.
+@label AnswerDueDate | School must answer by
+@label AnsweredDate | School answered on
+@label PriorPlanID | Plan before this one
+@date AnswerDueDate | Deadline | 5 | School must answer your request
+@done AnsweredDate for AnswerDueDate
+@done ConsentDate for AnswerDueDate
 
 table SupportPlanGoals | One goal in a plan: where the child started, where they should get to, and how it's measured.
 @home B01
@@ -1408,7 +1755,7 @@ table SupportPlanServices | A service or change the plan promises: how many minu
 @part SupportPlans
 @basic SupportPlanID ServiceKind ServiceName MinutesPromised TimesPromised PromisedPer HappeningAsPlanned
 @list MinutesPromised TimesPromised PromisedPer HappeningAsPlanned
-@group Who and where: ProviderPersonID WhereText IsGroup AccessNeedID
+@group Who and where: ProviderPersonID WhereText IsGroup AccessNeedID GroupSize
 @group Dates: StartDate EndDate
 @label SupportPlanID | Plan
 @label ServiceKind | Kind
@@ -1435,6 +1782,8 @@ EndDate DATE | The last day it should happen.
 HappeningAsPlanned TEXT [Yes, Sometimes, No, Not sure]
 Notes TEXT
 SortOrder INTEGER
+GroupSize INTEGER | The most children in the group, as the plan says, e.g. 3.
+@label GroupSize | Children in the group
 
 table SupportServiceLog | What was really delivered, missed or made up. Seymour adds up the minutes still owed.
 @home B01
@@ -1454,6 +1803,66 @@ Minutes INTEGER | Minutes given, or missed.
 Reason TEXT | e.g. Speech teacher was out.
 ToldByText TEXT | Who told you, or where you saw it.
 Notes TEXT
+
+table SchoolMeetings | One meeting about one student: a parent conference, a plan review, a discipline or attendance meeting. What you wanted to say, what they said, what was agreed.
+@home B01
+@also G02 K02 E05
+@title MeetingKind, PersonEducationID, MeetingAt
+@subtitle Status
+@date MeetingAt | Appointment | 7 | School meeting
+@date FollowUpDate | FollowUp | 0 | Check on what the school agreed to
+@date WrittenAnswerDate | Happened
+@done Status = Held, Canceled, Moved for MeetingAt
+@done Status = Canceled
+@done FollowedUpDate for FollowUpDate
+@blur WantedText TheySaidText AgreedText DisagreedText Notes
+@basic PersonEducationID MeetingKind MeetingAt Status WantedText TheySaidText AgreedText
+@list MeetingAt Status FollowUpDate
+@group Where and who: PlaceText MeetingURL CalendarEventID OfficeContactID IncidentReportID
+@group For a support plan: SupportPlanID NoticeDate DisagreedText WrittenAnswerDate WrittenAnswerAttachmentID IsRecorded
+@group Afterward: FollowUpDate FollowedUpDate SentDocumentID Notes
+@label PersonEducationID | School and student
+@label MeetingKind | Kind of meeting
+@label MeetingAt | When
+@label PlaceText | Where
+@label MeetingURL | Video link
+@label CalendarEventID | On your calendar
+@label OfficeContactID | Who set it up
+@label SupportPlanID | Support plan
+@label WantedText | What you want to say or ask
+@label TheySaidText | What they said
+@label AgreedText | What was agreed
+@label DisagreedText | What you didn't agree to
+@label NoticeDate | They told you on
+@label WrittenAnswerDate | Their written decision came
+@label WrittenAnswerAttachmentID | Their written decision
+@label IsRecorded | It was recorded
+@label FollowUpDate | Check back on
+@label FollowedUpDate | Checked on
+@label SentDocumentID | Your summary letter
+PersonEducationID -> PersonEducation!
+MeetingKind TEXT! =Parent conference [Parent conference, First plan meeting, Yearly plan review, Plan change, Going over test results, Discipline, Attendance, With the counselor, Moving to a new school, Bullying or safety, Class or course planning, Other] | People who came go on the people list.
+MeetingAt DATETIME | Empty while you're waiting for a date.
+Status TEXT! =Planned [You asked for it, They asked for it, Planned, Held, Moved, Canceled]
+PlaceText TEXT | e.g. Room 12, or by phone.
+MeetingURL TEXT
+CalendarEventID -> CalendarEvents
+OfficeContactID -> OfficeContacts
+SupportPlanID -> SupportPlans | For a meeting about an IEP or 504 plan.
+WantedText TEXT | One thing on each line. Bring it with you.
+TheySaidText TEXT | Write it the same day, with who said it.
+AgreedText TEXT | Who does what, by when.
+DisagreedText TEXT | You can agree to part of a plan and still get that part started.
+NoticeDate DATE | Schools must give you notice early enough to come.
+WrittenAnswerDate DATE | When a school says yes or no to a change in a plan, it owes you the reasons in writing.
+WrittenAnswerAttachmentID -> Attachments
+IsRecorded BOOLEAN! =false | Ask first. Rules on recording differ by state and district.
+FollowUpDate DATE | Two to four weeks later works well.
+FollowedUpDate DATE
+SentDocumentID -> SentDocuments | An email or letter that repeats what was agreed is your record of it.
+Notes TEXT
+IncidentReportID -> IncidentReports | What happened, written down that day, when that's why you're meeting.
+@label IncidentReportID | About this incident
 
 # ============================================================ B01 and B02 classes and grades
 use Terms | A semester, quarter or summer session, with the dates that cost money when missed.
@@ -1486,6 +1895,21 @@ use Terms | A semester, quarter or summer session, with the dates that cost mone
 +TuitionDueDate DATE | The school's date for everyone. Your own bills go under Fees.
 +FinalsStartDate DATE | The first day of finals.
 ~Name TEXT! | e.g. Fall 2027.
++PassFailDeadlineDate DATE | The last day to switch a class to pass or fail.
++GradesPostedDate DATE | When final grades come out.
++GradeChangeDeadlineDate DATE | The last day to ask the school to fix a grade.
++RotationDaysText TEXT | For a school with A and B days: the day names in order, e.g. A day, B day. Days off are skipped.
++RotationStartsOn DATE | A date you know was the first one on the list. Set it again after a snow day if the school shifts.
+@label PassFailDeadlineDate | Last day to change to pass or fail
+@label GradesPostedDate | Grades come out
+@label GradeChangeDeadlineDate | Last day to question a grade
+@label RotationDaysText | Rotating days
+@label RotationStartsOn | First rotating day
+@date PassFailDeadlineDate | Deadline | 7 | Last day to change to pass or fail
+@date GradesPostedDate | Expected | 0 | Final grades come out
+@date GradeChangeDeadlineDate | Deadline | 7 | Last day to question a grade
+@group Later dates: PassFailDeadlineDate GradesPostedDate GradeChangeDeadlineDate
+@group A and B days: RotationDaysText RotationStartsOn
 
 use Courses | A class or course anyone can take: at a school, online, at the library, or one you built from a playlist or book.
 @home B02
@@ -1498,7 +1922,7 @@ use Courses | A class or course anyone can take: at a school, online, at the lib
 @basic Name OrganizationID CourseKind CourseURL Cost IsFree DurationHours SubjectID
 @list CourseKind Cost DurationHours Level
 @group Level and credit: CourseCode Credits SchoolLevel Level CEUs PrerequisitesText
-@group Price and certificate: LowIncomePrice CertificateCost CertificateValue RecognizedByText FreeAlternativeID LibraryCardID
+@group Price and certificate: LowIncomePrice CertificateCost CertificateValue RecognizedByText FreeAlternativeID LibraryCardID CostPer
 @group When and where: EstablishmentID ScheduleText NextStartDate PlaceKey
 @group Language and access: LanguageID TaughtInLanguageID AccessText
 @group Made from: FeedID WorkID License
@@ -1554,6 +1978,8 @@ use Courses | A class or course anyone can take: at a school, online, at the lib
 ~DurationHours DECIMAL(6,1) | About how many hours it takes in all.
 ~Cost DECIMAL(10,2) | The full price for one person.
 ~CourseURL TEXT | The course page.
++CostPer TEXT [The whole course, Each time, Hour, Week, Month] | Tutors and studios often charge each time. Empty means the whole course.
+@label CostPer | Price is for
 
 table CourseCertifications | Which courses prepare for a certification or give credit toward renewing it, and who approved that.
 @home B02
@@ -1597,7 +2023,7 @@ use PersonCourses | Each class or course someone takes, once: school classes, on
 @group Grade: PostedGrade PostedGradeDate GoalGrade FinalGrade GradeType GradePoints Credits CountsInGPA IsHonorsWeighted IsRepeat
 @group Why and what's next: WhyText NextStep ProgressPercent PersonSubjectID LearningPathID GoalID
 @group Paying: Cost PaidDate Funding RefundByDate RefundAmount RefundDate AccessEndsDate TransactionID ServiceSubscriptionID
-@group At school: PersonEducationID SchoolYearID ClassID CourseFormat Accommodations
+@group At school: PersonEducationID SchoolYearID ClassID CourseFormat Accommodations WaitlistRank
 @group Finishing: CompletedDate CertificateAttachmentID CertificateURL OfferOnResume WasItWorthIt DroppedReason
 @group Job training and licenses: TrainingType ProviderOrganizationID LeadsTo Hours CEUs PersonCertificationID
 @label PersonID | Who takes it
@@ -1678,6 +2104,8 @@ use PersonCourses | Each class or course someone takes, once: school classes, on
 ~ProviderOrganizationID -> Organizations | Who runs the training, if it isn't the course's own school.
 ~TrainingType TEXT [Registered apprenticeship, Pre-apprenticeship, WIOA training, Bootcamp, Employer training, Course, Certificate program] | For job training programs.
 ~Hours DECIMAL(6,1) | Hours in all, for training and licenses.
++WaitlistRank TEXT | Your place in line, if the class was full, e.g. 3 of 12.
+@label WaitlistRank | Place on the waitlist
 
 use Classes | One section of a course in one term: its times, room and online link.
 @home B02
@@ -1845,7 +2273,11 @@ Points DECIMAL(4,2) | On a 4.0 scale, e.g. 3.3.
 WeightedPoints DECIMAL(4,2) | For honors or AP.
 MeaningText TEXT | In words, for schools that grade 1 to 4, e.g. Meets grade level.
 SortOrder INTEGER
-oneof OrganizationID, ClassID
+check NOT (OrganizationID IS NOT NULL AND ClassID IS NOT NULL)
+ScaleName TEXT | For the plain scale that comes with Seymour, used when a school or class has none of its own.
+SourceURL TEXT | Where the school or teacher posts it.
+@label ScaleName | Name of the scale
+@label SourceURL | Source link
 
 use Assignments | Homework, tests, papers and projects with due dates, points and weight.
 @home B02
@@ -1860,6 +2292,7 @@ use Assignments | Homework, tests, papers and projects with due dates, points an
 @group Turning it in: TurnInURL AllowLateSubmissions ClosesAt DoneDate
 @group Planning: EstimateMinutes MaterialsText AssignedAt ProjectID IsGroupWork
 @group Grading: GradeCategoryID IsExtraCredit LessonID
+@group Where it came from: ExternalKey ImportID
 @label GradeCategoryID | Part of the grade
 @label AssignmentType | Kind
 @label DueAt | Due
@@ -1900,6 +2333,10 @@ use Assignments | Homework, tests, papers and projects with due dates, points an
 ~DueAt DATETIME | The day and time it's due, or the time of the test.
 ~PointsPossible DECIMAL(8,2) | e.g. 100.
 ~AllowLateSubmissions BOOLEAN! =true | The teacher takes it late, maybe for fewer points.
++ExternalKey TEXT | Its ID in the school's system or calendar file, so bringing it in again updates it instead of adding a copy.
++ImportID -> Imports | The file it came from.
+@label ExternalKey | ID at the school
+@label ImportID | File it came from
 
 use Submissions | What one person did with one assignment: turned in or not, the score and the teacher's words.
 @home B02
@@ -1916,7 +2353,7 @@ use Submissions | What one person did with one assignment: turned in or not, the
 @list PointsEarned ScorePercent SubmittedAt
 @group Score: ScorePercent GuessPercent ClassAveragePercent LatePenaltyPercent GradedAt GradedByPersonID
 @group Your work: SubmittedAt Content FileURL EssayID MinutesSpent TaskID
-@group More time or another try: ExtendedUntilDate MayRedoUntilDate RedoPlan
+@group More time or another try: ExtendedUntilDate MayRedoUntilDate RedoPlan MistakesText
 @label SubmittedAt | Turned in
 @label FileURL | File link
 @label GradedByPersonID | Graded by
@@ -1953,6 +2390,8 @@ use Submissions | What one person did with one assignment: turned in or not, the
 ~Feedback TEXT | What the teacher wrote.
 ~GradedByPersonID -> People | Who graded it.
 ~GradedAt DATETIME | When the grade came back.
++MistakesText TEXT | What the lost points were about, one on each line. Seymour can turn them into cards and practice.
+@label MistakesText | What went wrong
 
 table ReportCardGrades | One line of a report card: a class or a skill for one marking period, with the grade, the effort mark and the teacher's words.
 @home B01
@@ -2124,6 +2563,7 @@ use PersonSubjects | What someone wants to learn and why: a subject, a language 
 ~PersonID -> People | Who wants to learn it. Empty means you.
 ~LevelNow TEXT [New to it, Beginner, Intermediate, Advanced, Expert] | Be honest. It picks where to start.
 ~TargetLevel TEXT [Beginner, Intermediate, Advanced, Expert] | Good enough for you, not perfect.
+~CEFRLevel TEXT [A1, A2, B1, B2, C1, C2] | For a language: how far along you are toward this goal. What you tell employers is on your languages list.
 
 use Languages | Every language, by its English and own name.
 @home B02
@@ -2152,7 +2592,7 @@ table LearningPaths | An ordered route to a goal made of free things first: firs
 @list PathType Status TargetDate
 @group What it leads to: CertificationID ExamID JobTitleID SubjectID LanguageID
 @group Time: HoursEstimate StartDate CompletedDate
-@group Where it came from: PathKey SourceURL CheckedDate
+@group Where it came from: PathKey SourceURL CheckedDate IsBuiltIn
 @label PathType | Kind
 @label GoalText | What you'll be able to do
 @label PersonID | Who is on it
@@ -2179,6 +2619,8 @@ CompletedDate DATE
 SourceURL TEXT | Where the path was first published.
 CheckedDate DATE | When the links were last checked.
 Notes TEXT
+IsBuiltIn BOOLEAN! =false | Came with Seymour and is updated for you. Starting one makes your own copy.
+@label IsBuiltIn | Came with Seymour
 
 table LearningPathSteps | One step on a path: a course, book, page, practice or exam, free ones first.
 @home B02
@@ -2221,6 +2663,47 @@ CompletedDate DATE
 Notes TEXT
 @money Cost | Price
 
+table LearningSites | Trusted places to look, most of them free: courses, homework help, adult classes, textbooks, papers, scholarships. Each opens with your words filled in.
+@home B02
+@also B01 B03 D04
+@reference
+@title Name
+@subtitle LookFor, PriceKind
+@basic Name LookFor PriceKind WebsiteURL SearchURL GoodFor
+@list LookFor PriceKind GoodFor
+@group More about it: WhoFor NeedsText PhoneText LanguagesText SortOrder
+@group Where this came from: SourceName IsBuiltIn IsHidden CheckedDate
+@label LookFor | What it finds
+@label PriceKind | Price
+@label WebsiteURL | Website
+@label SearchURL | Search link
+@label GoodFor | Good for
+@label WhoFor | Who it's for
+@label NeedsText | What you need to use it
+@label PhoneText | Phone
+@label LanguagesText | Languages
+@label SortOrder | Order
+@label SourceName | Who runs it
+@label IsBuiltIn | Came with Seymour
+@label IsHidden | Don't show me this one
+@label CheckedDate | Checked on
+Name TEXT!
+LookFor TEXT! [Free courses, Homework help, Reading or a diploma, English classes, College or job training, Tutoring, Help for a learning difference, Textbooks, Books, Research papers, Scholarships, Language practice, Reference, Fact checks, Other] | One row for each thing it is good at.
+PriceKind TEXT! =Free [Free, Free to learn, Low cost, Paid, Free with a library card] | Free to learn means only the certificate costs money.
+WebsiteURL TEXT!
+SearchURL TEXT | Put {words} where the search goes, and {zip} for a ZIP code.
+GoodFor TEXT | In a few words, e.g. Math from counting to calculus.
+WhoFor TEXT | e.g. Grades 3 to 12, adults.
+NeedsText TEXT | e.g. A free account.
+PhoneText TEXT
+LanguagesText TEXT | e.g. English and Spanish.
+SortOrder INTEGER
+SourceName TEXT | e.g. Boston University, a nonprofit.
+IsBuiltIn BOOLEAN! =false | Updated for you. Your own additions stay.
+IsHidden BOOLEAN! =false
+CheckedDate DATE | When the link was last checked.
+unique Name, LookFor
+
 use Exams | A test and how it works: who runs it, cost, length, sections and what you need to pass.
 @home B02
 @also B01 A02
@@ -2230,8 +2713,8 @@ use Exams | A test and how it works: who runs it, cost, length, sections and wha
 @date RetiresDate | SupportEnds | 90 | Exam version retires
 @basic Name Code ExamType OrganizationID Cost PassingScore RegisterURL
 @list ExamType Cost PassingScore
-@group The test: LengthMinutes QuestionCount MaxScore Version ObjectivesURL
-@group Rules: RetakeRule RetiresDate CertificationID
+@group The test: LengthMinutes QuestionCount MaxScore Version ObjectivesURL SubjectID LanguageID
+@group Rules: RetakeRule RetiresDate CertificationID RetakeWaitDays ScoreGoodYears AllowedText CheckedDate
 @label OrganizationID | Who runs it
 @label Code | Exam code
 @label MaxScore | Highest possible score
@@ -2239,7 +2722,7 @@ use Exams | A test and how it works: who runs it, cost, length, sections and wha
 @label ObjectivesURL | What's on it
 @label RetiresDate | Retires
 ~OrganizationID -> Organizations | Who runs it. Empty if you don't know yet.
-+ExamType TEXT [College admission, AP or IB, Credit by exam, High school equivalency, Certification, License, Language, Placement, State school test, Civil service, Citizenship, Skills test, Other] | What it's for.
++ExamType TEXT [College admission, AP or IB, Credit by exam, High school equivalency, Certification, License, Language, Placement, State school test, Learning evaluation, Civil service, Citizenship, Skills test, Other] | What it's for.
 +Cost DECIMAL(8,2) | The full price for one try.
 +LengthMinutes INTEGER | Test time in minutes, without breaks.
 +QuestionCount INTEGER | About how many questions.
@@ -2251,6 +2734,62 @@ use Exams | A test and how it works: who runs it, cost, length, sections and wha
 ~Name TEXT! | e.g. SAT, Biology CLEP.
 ~MaxScore DECIMAL(8,2) | The highest score anyone can get.
 ~PassingScore DECIMAL(8,2) | The score you need, if there is a pass mark.
++SubjectID -> Subjects | What it tests, so classes, cards and scores on the same thing line up.
++LanguageID -> Languages | For a language test.
++RetakeWaitDays INTEGER | Days you must wait before trying again, e.g. 14.
++ScoreGoodYears DECIMAL(4,1) | How many years a score counts, e.g. 5. Empty when it never runs out.
++AllowedText TEXT | What you may bring, e.g. Approved calculator, two pencils.
++CheckedDate DATE | When the price and rules were last checked.
+@label SubjectID | Subject
+@label LanguageID | Language
+@label RetakeWaitDays | Days to wait before a retake
+@label ScoreGoodYears | Years a score counts
+@label AllowedText | What you may bring
+@label CheckedDate | Checked on
+
+table ExamDates | The days a test is given everywhere, with its sign-up, late and change deadlines and when scores come out. Pick one and your own exam fills in.
+@home B02
+@also B01
+@part Exams
+@reference
+@title ExamID, PartName, TestDate
+@subtitle DateStatus
+@basic ExamID PartName TestDate RegisterByDate LateRegisterByDate ScoresExpectedDate SourceURL CheckedDate
+@list RegisterByDate LateRegisterByDate ScoresExpectedDate DateStatus
+@group More dates: UntilDate StartTime ChangeByDate
+@group More about it: LateFee DateStatus SchoolYearText WhoText Notes
+@label PartName | Which test
+@label TestDate | Test day
+@label UntilDate | Last day, for a range of days
+@label StartTime | Starts at
+@label RegisterByDate | Sign up by
+@label LateRegisterByDate | Late sign-up ends
+@label ChangeByDate | Last day to move it
+@label ScoresExpectedDate | Scores come out
+@label LateFee | Late sign-up fee
+@label DateStatus | How sure
+@label SchoolYearText | School year
+@label WhoText | Who can take it then
+@label SourceURL | Source link
+@label CheckedDate | Checked on
+ExamID -> Exams!
+PartName TEXT | When one exam has many subjects, e.g. Physics 1.
+TestDate DATE! | The day, or the first day of the range.
+UntilDate DATE
+StartTime TEXT | Local time, HH:MM.
+RegisterByDate DATE
+LateRegisterByDate DATE
+ChangeByDate DATE
+ScoresExpectedDate DATE | A month is fine, e.g. 2027-07.
+LateFee DECIMAL(8,2)
+@money LateFee | Price
+DateStatus TEXT! =Confirmed [Confirmed, Expected, Canceled] | Expected dates can still move.
+SchoolYearText TEXT | e.g. 2026-27.
+WhoText TEXT | e.g. Late testing, only if your school orders it.
+SourceURL TEXT! | The test maker's page.
+CheckedDate DATE!
+Notes TEXT
+unique? ExamID, PartName, TestDate
 
 table ExamObjectives | The official outline of an exam as a checklist, with how much each part counts.
 @home B02
@@ -2311,11 +2850,11 @@ use PersonExams | One try at one exam: sign-up, fee, voucher, what to bring, sco
 @done Status = Passed for RetakeFromDate
 @basic ExamID PersonID Status ScheduledAt EstablishmentID RegisterByDate Fee Score
 @list PersonID Status Score
-@group Test day: WhatToBring RoomText IsOnline CalendarEventID AddressID TestLocation ChangeByDate LateRegisterByDate
+@group Test day: WhatToBring RoomText IsOnline CalendarEventID AddressID TestLocation ChangeByDate LateRegisterByDate ExamDateID
 @group Paying: FeePaidDate PaidBy HasFeeWaiver VoucherLastFour VoucherExpiresDate RefundAmount RefundDate TransactionID
 @group Extra time and other changes: AccommodationStatus Accommodations AccommodationRequestID
 @group Score: TargetScore MaxScore Percentile ScoresDueDate ScoreExpiresDate RetakeFromDate ScoreAttachmentID
-@group What it counts for: PersonCertificationID CreditsEarned ListRank ListExpiresDate ExamType IsPractice
+@group What it counts for: PersonCertificationID CreditsEarned ListRank ListExpiresDate ExamType IsPractice SupportPlanID GivenByPersonID
 @label PersonID | Who takes it
 @label ScheduledAt | Test day and time
 @label ListRank | Place on the hiring list
@@ -2343,7 +2882,7 @@ use PersonExams | One try at one exam: sign-up, fee, voucher, what to bring, sco
 @date LateRegisterByDate | Deadline | 3 | Late sign-up for the exam ends
 ~PersonID -> People | Who takes it. Empty means you.
 ~Status TEXT! =Planning [Planning, Registered, Scheduled, Taken, Passed, Failed, Canceled, Missed]
-~ExamType TEXT [Civil service, Certification, License, Skills test, Assessment, College admission, AP or IB, Credit by exam, High school equivalency, Language, Placement, State school test, Citizenship] | Filled from the exam.
+~ExamType TEXT [Civil service, Certification, License, Skills test, Assessment, College admission, AP or IB, Credit by exam, High school equivalency, Language, Placement, State school test, Learning evaluation, Citizenship] | Filled from the exam.
 +PersonCertificationID -> PersonCertifications | The certification it earns.
 +CalendarEventID -> CalendarEvents
 +EstablishmentID -> Establishments | The testing center.
@@ -2378,6 +2917,12 @@ use PersonExams | One try at one exam: sign-up, fee, voucher, what to bring, sco
 ~ScheduledAt DATETIME | The day and time of the test.
 ~Score DECIMAL(8,2) | Your total score.
 ~ListExpiresDate DATE | When the hiring list for a government job runs out.
++ExamDateID -> ExamDates | The official day you picked. Its deadlines fill in here.
++SupportPlanID -> SupportPlans | For school testing that decides who gets special help.
++GivenByPersonID -> People | Who gave the test, for one done one on one.
+@label ExamDateID | Official test date
+@label SupportPlanID | Support plan
+@label GivenByPersonID | Who gave it
 
 table PersonExamScores | Scores by section or subject test, so a best mix across tries can be worked out.
 @home B02
@@ -2472,8 +3017,8 @@ use StudySessions | Time spent studying: a timer run, a class, math facts with a
 @date StartedAt | Happened
 @basic StartedAt Minutes PersonCourseID SubjectID Method FocusRating WhatILearned
 @list Minutes PersonCourseID SubjectID FocusRating
-@group What you studied: LessonID AssignmentID PersonExamID StudyPlanStepID TaskID SkillID LanguageID
-@group How it went: EnergyBefore PlaceKind DistractionText Notes PeopleGroupID
+@group What you studied: LessonID AssignmentID PersonExamID StudyPlanStepID TaskID SkillID LanguageID SupportPlanGoalID
+@group How it went: EnergyBefore PlaceKind DistractionText Notes PeopleGroupID ResultValue ResultUnit
 @group Timer: EndedAt PlannedMinutes BreakMinutes TimerStyle PersonID
 @label PersonID | Who
 @label PersonCourseID | Class or course
@@ -2508,6 +3053,12 @@ use StudySessions | Time spent studying: a timer run, a class, math facts with a
 +check FocusRating IS NULL OR FocusRating BETWEEN 1 AND 5
 ~PersonID -> People | Who studied. Empty means you.
 ~SubjectID -> Subjects | When it isn't for a class.
++ResultValue DECIMAL(8,2) | A number to watch over time, e.g. 62.
++ResultUnit TEXT | e.g. words a minute, problems right, % right.
+@label ResultValue | How you did
+@label ResultUnit | Measured in
++SupportPlanGoalID -> SupportPlanGoals | When you practice a goal from a school plan at home, your numbers sit beside the school's.
+@label SupportPlanGoalID | School plan goal
 
 table StudyPlans | A plan to be ready by a date: how much there is, which days you're free, and what to do when you miss one.
 @done Status = Done, Dropped
@@ -2588,7 +3139,7 @@ table FlashcardDecks | A set of cards: a class, a language, a certification, or 
 @done IsPaused
 @basic Name DeckKind PersonID ParentDeckID PersonCourseID NewCardsPerDay ReadyByDate
 @list DeckKind PersonID ReadyByDate
-@group What it's for: SubjectID LanguageID ExamID IsForChild
+@group What it's for: SubjectID LanguageID ExamID IsForChild PeopleGroupID SharedAt
 @group Pace: MostReviewsPerDay RememberPercent NewCardOrder IsPaused
 @group Where it came from: SourceURL License ImportID ExternalKey
 @label PersonID | Whose cards
@@ -2625,6 +3176,10 @@ MostReviewsPerDay INTEGER | Beats your usual limit.
 RememberPercent INTEGER | How much you want to remember, e.g. 90. Higher means more reviews.
 NewCardOrder TEXT [In order, Mixed] | How new cards come up.
 ReadyByDate DATE | Seymour brings every card around before this day, such as a test.
+PeopleGroupID -> PeopleGroups | A deck your study group shares. Everyone keeps their own schedule.
+SharedAt DATETIME | When you last sent it out or took in their changes.
+@label PeopleGroupID | Shared with this group
+@label SharedAt | Last shared
 
 use Flashcards | One card with its own schedule. It comes back just before you'd forget it.
 @home B02
@@ -2636,7 +3191,7 @@ use Flashcards | One card with its own schedule. It comes back just before you'd
 @done State = Paused
 @basic FlashcardDeckID CardType Front Back Hint FrontAttachmentID
 @list FlashcardDeckID DueDate State
-@group More on the card: Example Pronunciation PartOfSpeech OtherAnswers BackAttachmentID AudioAttachmentID CoveredAreas
+@group More on the card: Example Pronunciation PartOfSpeech OtherAnswers BackAttachmentID AudioAttachmentID CoveredAreas WrongAnswers
 @group Schedule: DueDate State HiddenUntilDate Flag IntervalDays EaseFactor Stability Difficulty CorrectStreak LapseCount LastReviewedAt
 @group Where it came from: SourceEntityType SourceEntityKey HighlightID NoteID GlossaryTermID KnowledgeCardID LessonID MadeBy ExternalKey
 @group Goes with: ExamObjectiveID ReversedFromID
@@ -2692,6 +3247,8 @@ use Flashcards | One card with its own schedule. It comes back just before you'd
 ~IntervalDays INTEGER | Days between the last review and the next.
 ~CorrectStreak INTEGER! =0 | Right answers in a row.
 ~LastReviewedAt DATETIME | The last time you saw it.
++WrongAnswers TEXT | For multiple choice: the wrong choices, one per line. Empty borrows answers from the same deck.
+@label WrongAnswers | Wrong choices
 
 table FlashcardReviews | Every time a card was answered. The schedule, streaks and "what helped me learn" come from here.
 @home B02
@@ -2721,7 +3278,7 @@ table PracticeQuizzes | A quiz made from your cards or saved things, or a practi
 @basic Name QuizKind PersonID FlashcardDeckID PersonCourseID TakenAt ScorePercent
 @list ScorePercent TakenAt PersonID
 @group Timing: StartedAt MinutesAllowed Seconds StudySessionID
-@group More about it: SubjectID PersonExamID SourceText AIRequestID
+@group More about it: SubjectID PersonExamID SourceText AIRequestID QuestionsRight QuestionCount
 @label PersonID | Who
 @label QuizKind | Kind
 @label FlashcardDeckID | Deck
@@ -2746,6 +3303,10 @@ SourceText TEXT | Where the outside test came from.
 StudySessionID -> StudySessions
 AIRequestID -> AIRequests | If your AI account wrote the questions.
 Notes TEXT
+QuestionsRight INTEGER | For a test taken elsewhere, e.g. 43.
+QuestionCount INTEGER | Out of how many, e.g. 50.
+@label QuestionsRight | Questions right
+@label QuestionCount | Questions in all
 
 table PracticeQuizQuestions | One question with your answer. Wrong ones come back in the next quiz.
 @home B02
@@ -2776,6 +3337,8 @@ FlashcardID -> Flashcards | The card it came from.
 KnowledgeCardID -> KnowledgeCards | The saved page it came from.
 ExamObjectiveID -> ExamObjectives
 TopicText TEXT | Groups weak spots.
+AttachmentID -> Attachments | A picture the question is about.
+@label AttachmentID | Picture
 
 table TeachBacks | An idea explained in your own words, asked again a week later so you can see what stuck.
 @home B02
@@ -2900,6 +3463,10 @@ AsOfDate DATE | When the fact was true.
 IsYours BOOLEAN! =false | You typed it.
 SourceURL TEXT | If it isn't from the card's main source.
 SortOrder INTEGER
+NewValueText TEXT | What the source says now, when it changed. Your fact stays until you take the new one.
+NewValueDate DATE | The day Seymour saw the change.
+@label NewValueText | The source now says
+@label NewValueDate | Change seen on
 
 table KnowledgeCardReadings | The same subject at three levels: simple, standard and technical.
 @home B03
@@ -2941,6 +3508,8 @@ use Units | Units of measure and how they convert. Feet, pounds, cups and the re
 ~Name TEXT! | e.g. foot.
 ~BaseUnitCode TEXT | The unit everything of this kind converts through, e.g. meter.
 ~NarrowSymbol TEXT | The shortest way to write it, e.g. ′ for feet.
++OtherNames TEXT | Other ways people type it, one per line, e.g. lbs, pound, #. So "3 lbs in kg" is understood.
+@label OtherNames | Also typed as
 
 use GlossaryTerms | Words you didn't know, with the meaning that fits where you read them.
 @basic Term Definition ContextText PartOfSpeech SubjectID HowWell
@@ -2989,7 +3558,7 @@ use Articles | How-to pages you write or save: reset the breaker, put up the ten
 @group Before you start: ToolsText Difficulty Summary
 @group Finding it: NeedText HomeID ParentArticleID SortOrder Status
 @group Is it still right: ReviewDueDate LastReviewedAt LastUsedDate DidItWork
-@group Source: SourceName SourceURL SourceLicense GuideKey AuthorPersonID
+@group Source: SourceName SourceURL SourceLicense GuideKey AuthorPersonID IsBuiltIn
 @label ParentArticleID | Under
 @label ArticleType | Kind
 @label AuthorPersonID | Author
@@ -3028,6 +3597,8 @@ use Articles | How-to pages you write or save: reset the breaker, put up the ten
 ~Body TEXT | The page itself. Use steps when the order matters.
 ~AuthorPersonID -> People | Who wrote it, if someone you know did.
 ~ParentArticleID -> Articles | The page this one sits under.
++IsBuiltIn BOOLEAN! =false | Came with Seymour and is updated for you. Saving your own copy keeps your changes.
+@label IsBuiltIn | Came with Seymour
 
 table ArticleSteps | One step of a how-to page, with its own photo and a warning when it needs one.
 @home B03
@@ -3064,7 +3635,7 @@ use SavedPapers | Research papers to read, with a plain summary, a free legal co
 @date ReadDate | Happened
 @basic Title Authors Year Venue PaperURL FreeCopyURL Status PlainSummary
 @list Status Standing IsFreeToRead
-@group Finding details: DOI PublishedDate PaperType Volume Issue Pages OpenAlexID
+@group Finding details: DOI PublishedDate PaperType Volume Issue Pages OpenAlexID PubMedID ExternalKey
 @group Free copy: IsFreeToRead FreeCopyKind License AttachmentID
 @group Can you trust it: Standing WhoPaidText CitedCount CheckedDate
 @group Reading: AbstractText SummaryFrom ReadDate SubjectID PersonCourseID Notes
@@ -3107,6 +3678,10 @@ use SavedPapers | Research papers to read, with a plain summary, a free legal co
 ~Title TEXT! | As printed on the paper.
 ~Year INTEGER | The year it came out.
 ~PaperURL TEXT | The publisher's page.
++PubMedID TEXT | For health papers, e.g. 31452104.
++ExternalKey TEXT | Its ID in Zotero or a BibTeX file, so a second import updates it.
+@label PubMedID | PubMed number
+@label ExternalKey | ID in the other app
 
 table Bibliographies | A list of sources for one paper or project, in the style your teacher asks for.
 @home B03
@@ -3123,6 +3698,14 @@ PersonID -> People | Empty means you.
 AssignmentID -> Assignments | The paper it's for.
 PersonCourseID -> PersonCourses | The class it's for.
 Notes TEXT
+SourcesNeeded INTEGER | How many sources the teacher asks for, e.g. 5.
+ScholarlyNeeded INTEGER | How many of them must be journal articles or books.
+NewestOnlyYears INTEGER | Some teachers want recent ones only: no older than this many years.
+NeedsAnnotations BOOLEAN! =false | The teacher wants a note under each source.
+@label SourcesNeeded | Sources you need
+@label ScholarlyNeeded | From journals or books
+@label NewestOnlyYears | Not older than, years
+@label NeedsAnnotations | Needs a note on each one
 
 table BibliographyEntries | One source, once: a web page, book, paper, film or interview, with every part a citation needs.
 @home B03
@@ -3131,11 +3714,11 @@ table BibliographyEntries | One source, once: a web page, book, paper, film or i
 @subtitle SourceType
 @basic SourceType Title ContainerTitle PublishedDate URL AccessedDate Publisher
 @list ContainerTitle PublishedDate MissingText
-@group Numbers and pages: Edition Volume Issue Pages DOI ISBN13 OriginalDate
-@group More for the citation: ShortTitle PlaceText PublisherOrganizationID
+@group Numbers and pages: Edition Volume Issue Pages DOI ISBN13 OriginalDate NumberText
+@group More for the citation: ShortTitle PlaceText PublisherOrganizationID MediumText
 @group A copy to keep: AttachmentID SavedCopyURL
 @group In your library: SavedPaperID WorkID BookEditionID PostID
-@group Checking it: FilledFrom MissingText
+@group Checking it: FilledFrom MissingText ImportID ExternalKey
 @label SourceType | Kind of source
 @label ContainerTitle | Published in
 @label PublisherOrganizationID | Publisher in your list
@@ -3178,6 +3761,14 @@ check ISBN13 IS NULL OR length(ISBN13) = 13
 ShortTitle TEXT | For later footnotes, e.g. Broadcast Hysteria.
 SavedCopyURL TEXT | A copy on a web archive, in case the page changes or goes away.
 AttachmentID -> Attachments | Your own copy: a PDF, scan or screenshot.
+NumberText TEXT | A report, bill, court docket, patent or episode number, as printed.
+MediumText TEXT | What it is, when the style asks: e.g. Audio podcast, Oil on canvas, Data set.
+ExternalKey TEXT | Its ID in Zotero or a BibTeX file, so a second import updates it.
+ImportID -> Imports | The file it came from.
+@label NumberText | Number
+@label MediumText | What kind of thing
+@label ExternalKey | ID in the other app
+@label ImportID | Import
 
 table BibliographyItems | A source used in a list, with your page numbers and your note on it.
 @home B03
@@ -3252,6 +3843,56 @@ InterestID -> Interests | The subject it matched.
 LanguageID -> Languages | For a daily phrase.
 Status TEXT! =Shown [Shown, Saved, Not for me] | Not for me means fewer like it.
 KnowledgeCardID -> KnowledgeCards | The card you saved from it.
+DailyPickIdeaID -> DailyPickIdeas | When it came from the list that ships with Seymour.
+@label DailyPickIdeaID | From the list
+
+table DailyPickIdeas | The list the daily pick draws from with no signal: words, people, places, facts, phrases and what happened on this day. Each with its source.
+@home B03
+@also I04 B02
+@reference
+@title Title
+@subtitle PickKind, MonthDay
+@basic PickKind Title Summary TopicWords SourceName SourceURL
+@list PickKind MonthDay EventYear SourceName
+@group On this day: MonthDay EventYear PlaceKey
+@group For words and phrases: LanguageID MeaningText Pronunciation
+@group Picture: ImageURL ImageCredit
+@group Matching: SubjectID IsForChild
+@group Where this came from: SourceLicense CheckedDate
+@label PickKind | Kind
+@label TopicWords | Matches these interests
+@label MonthDay | Month and day
+@label EventYear | Year
+@label PlaceKey | Place
+@label MeaningText | What it means
+@label ImageURL | Picture link
+@label ImageCredit | Picture by
+@label SubjectID | Subject
+@label IsForChild | Good for a child
+@label SourceName | Source
+@label SourceURL | Source link
+@label SourceLicense | License
+@label CheckedDate | Checked on
+PickKind TEXT! [Word, Picture, Person, Event, Place, Fact, Phrase] | The same kinds as your daily picks.
+Title TEXT! | e.g. Syzygy.
+Summary TEXT | One or two sentences.
+TopicWords TEXT | Words matched with the interests you follow, e.g. space planets.
+MonthDay TEXT | MM-DD, for things that happened on this day, e.g. 01-07.
+EventYear INTEGER | Below zero means BC.
+PlaceKey TEXT | So local ones come first for you.
+LanguageID -> Languages
+MeaningText TEXT | In English, for a phrase.
+Pronunciation TEXT
+SubjectID -> Subjects
+IsForChild BOOLEAN! =false
+ImageURL TEXT
+ImageCredit TEXT | Who made the picture and its license.
+SourceName TEXT!
+SourceURL TEXT
+SourceLicense TEXT | e.g. CC BY-SA 4.0, public domain.
+CheckedDate DATE | When the fact was last checked.
+unique? PickKind, Title
+index MonthDay
 
 table ClaimChecks | A claim you want to check: who said it first, who else covers it, and what fact checkers found. Seymour never picks a winner.
 @home B03
@@ -3282,6 +3923,10 @@ SeenURL TEXT | The page where you saw it.
 SeenDate DATE =today
 Status TEXT! =Looking [Looking, Fact checks found, Coverage only, Nothing found, Done] | Nothing found doesn't mean it's true or false.
 MyNotes TEXT | What you think, and why.
+CheckAgainDate DATE | New fact checks take days or weeks. Look again then.
+@label CheckAgainDate | Look again on
+@date CheckAgainDate | FollowUp | 0 | Check that claim again
+@done Status = Done for CheckAgainDate
 
 table ClaimCheckSources | One source on a claim, in its own words, with its own rating.
 @home B03
@@ -3302,7 +3947,7 @@ table ClaimCheckSources | One source on a claim, in its own words, with its own 
 @label Leans | What it says to you
 @label SortOrder | Order
 ClaimCheckID -> ClaimChecks!
-SourceKind TEXT! [Where it started, Other coverage, Fact check, Original document, Data] | What this source is to the claim.
+SourceKind TEXT! [Where it started, Other coverage, Fact check, Original document, Study, Data] | What this source is to the claim.
 OrganizationID -> Organizations
 PublisherName TEXT! | The paper, site or fact checker.
 Title TEXT | The headline.
@@ -3313,6 +3958,8 @@ QuoteText TEXT | The words that matter most.
 Leans TEXT! =Not clear [Backs it up, Goes against it, Adds context, Not clear] | Your reading of it.
 PostID -> Posts
 SortOrder INTEGER
+SavedPaperID -> SavedPapers | The study itself. If it was corrected or pulled, that shows here too.
+@label SavedPaperID | Research paper
 
 use Datasets | A CSV file or public dataset you opened: where it came from, its license and what is in it.
 @home B03
@@ -3363,6 +4010,8 @@ Unit TEXT | e.g. dollars, visits, percent.
 IsHidden BOOLEAN! =false | Still in the file, just not shown.
 SortOrder INTEGER
 unique DatasetID, Name
+MeaningText TEXT | What the column or its codes mean, e.g. 1 = yes, 2 = no, 9 = not asked.
+@label MeaningText | What it means
 
 table DatasetCharts | A chart you made from a dataset, always shown beside its table.
 @home B03
@@ -3549,6 +4198,19 @@ extend DecisionScores
 +ValueNumber DECIMAL(18,4)
 +SourceURL TEXT
 +AsOfDate DATE
+
+# Hours as fields, so "open now" is worked out, not read out of a sentence. Only for lines and desks with simple hours.
+extend HelpLines
+@also B03 B02
++OpenDays TEXT [Every day, Weekdays, Monday to Saturday, See their page] | The days it's answered.
++OpensAt TEXT | Local time there, HH:MM, e.g. 08:00.
++ClosesAt TEXT | Local time there, HH:MM. Before the opening time means it runs past midnight.
++TimeZone TEXT | e.g. America/New_York. Empty means your own time.
+@label OpenDays | Open on
+@label OpensAt | Opens at
+@label ClosesAt | Closes at
+@label TimeZone | Their time zone
+
 
 # ------------------------------------------------------------ outside sources
 source scorecard | College Scorecard, U.S. Department of Education | https://api.data.gov/ed/collegescorecard/v1 | free key | Public domain; 1,000 requests an hour (checked Dec 24, 2026) | free | A college name or federal ID and a program

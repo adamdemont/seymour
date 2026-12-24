@@ -144,6 +144,11 @@
    "OrganizationType": "Government agency",
    "Phone": "440-555-0130",
    "MyStatus": "Used before"
+  },
+  {
+   "Key": "a-org-bwc",
+   "Name": "Ohio Bureau of Workers' Compensation",
+   "OrganizationType": "Government agency"
   }
  ],
  "Establishments": [
@@ -945,7 +950,8 @@
    "Location": "Arkham, MA",
    "SupervisorText": "Dr. Henry Armitage, head librarian. Phone unknown.",
    "MayContactSupervisor": "No",
-   "ReasonForLeaving": "Graduated"
+   "ReasonForLeaving": "Graduated",
+   "PlaceKey": "state:US-MA"
   },
   {
    "Key": "a2-job-courier",
@@ -961,7 +967,9 @@
    "HoursPerWeek": 40,
    "Location": "Willoughby, OH",
    "Description": "Filed clippings and photos, answered readers' questions, sorted the last forty years of paper before the doors closed.",
-   "ReasonForLeaving": "Newspaper closed"
+   "ReasonForLeaving": "Newspaper closed",
+   "PlaceKey": "postal:US-44094",
+   "EmployerNameThen": "Willoughby Courier and Star"
   },
   {
    "Key": "a2-job-santamira1",
@@ -974,7 +982,8 @@
    "EndDate": "2010-01",
    "EndType": "Season ended",
    "HoursPerWeek": 25,
-   "Location": "Mentor, OH"
+   "Location": "Mentor, OH",
+   "PlaceKey": "state:US-OH"
   },
   {
    "Key": "a2-job-santamira2",
@@ -990,7 +999,9 @@
    "ReasonForLeaving": "New baby",
    "HoursPerWeek": 28,
    "Location": "Mentor, OH",
-   "Notes": "They called me back that spring. Not sure of the month."
+   "Notes": "They called me back that spring. Not sure of the month.",
+   "PlaceKey": "state:US-OH",
+   "PeopleSupervised": 3
   },
   {
    "Key": "a1-job-nightowl",
@@ -1013,7 +1024,8 @@
    "StartDate": "2024-02",
    "HoursPerWeek": 1.5,
    "Description": "Records and types up interviews with longtime residents.",
-   "SupervisorText": "Volunteer desk, 440-555-0129"
+   "SupervisorText": "Volunteer desk, 440-555-0129",
+   "PlaceKey": "postal:US-44094"
   },
   {
    "Key": "a3-mem-guild",
@@ -1051,7 +1063,8 @@
    "EndDate": "2016-06",
    "EndType": "Moved to another role there",
    "EstablishmentID": "a-est-arkham",
-   "HoursPerWeek": 24
+   "HoursPerWeek": 24,
+   "PlaceKey": "postal:US-44094"
   },
   {
    "Key": "a2-job-arkham",
@@ -1068,7 +1081,8 @@
    "HoursPerWeek": 36,
    "WorkArrangement": "On-site",
    "SupervisorPersonID": "a-p-tyler",
-   "Location": "Willoughby, OH"
+   "Location": "Willoughby, OH",
+   "PlaceKey": "postal:US-44094"
   },
   {
    "Key": "a1-job-care",
@@ -1081,7 +1095,8 @@
    "EndDate": "today-2m",
    "EndType": "Mutual agreement",
    "HoursPerWeek": 3,
-   "Notes": "Mr. Corry paid by check after each visit."
+   "Notes": "Mr. Corry paid by check after each visit.",
+   "PlaceKey": "postal:US-44094"
   },
   {
    "Key": "a3-mem-union",
@@ -1095,7 +1110,8 @@
    "DuesPeriod": "Percent of pay",
    "ContractEndDate": "today+5m",
    "MemberNumberLastFour": "0022",
-   "DuesPercent": 1.4
+   "DuesPercent": 1.4,
+   "IsDuesTaxRelevant": true
   },
   {
    "Key": "a3-job-gart-old",
@@ -1191,6 +1207,40 @@
    "OrganizationID": "a-org-historical",
    "JobTitle": "Bookkeeper",
    "Location": "Willoughby, OH"
+  },
+  {
+   "Key": "a2-job-census",
+   "PersonID": "p-rowan",
+   "OrganizationID": "a-org-bureau",
+   "JobTitle": "Records clerk",
+   "RoleKind": "Job",
+   "EmploymentType": "Temporary",
+   "StartDate": "2006-06",
+   "EndDate": "2006-08",
+   "EndType": "Season ended",
+   "HoursPerWeek": 40,
+   "FederalSeries": "0305",
+   "FederalGrade": "GS-3",
+   "FederalStep": "Step 1",
+   "Location": "Boston, MA",
+   "PlaceKey": "state:US-MA",
+   "SupervisorText": "Ms. Lapham, retired",
+   "MayContactSupervisor": "No"
+  },
+  {
+   "Key": "a2-job-temp",
+   "PersonID": "p-morgan",
+   "OrganizationID": "org-cyberdyne",
+   "StaffingOrganizationID": "a-org-tyrell",
+   "PlacedByPersonID": "a-p-adams",
+   "JobTitle": "Front desk temp",
+   "RoleKind": "Job",
+   "EmploymentType": "Temporary",
+   "StartDate": "2010-06",
+   "EndDate": "2011-05",
+   "EndType": "Contract ended",
+   "HoursPerWeek": 32,
+   "PlaceKey": "postal:US-44094"
   }
  ],
  "Employees": [
@@ -1213,7 +1263,12 @@
    "PayrollPortalURL": "https://pay.library.example.org",
    "PayPeriodEndDate": "today+20",
    "ClockRounding": "Nearest 15 minutes",
-   "Color": "#15803d"
+   "Color": "#15803d",
+   "MilesRatePaid": 0.6,
+   "ExpenseDueDays": 30,
+   "PayDayMoves": "Paid the business day before",
+   "OnSiteDaysPerWeek": 5,
+   "ProbationEndDate": "2021-05-30"
   },
   {
    "Key": "a1-emp-arkham",
@@ -1234,7 +1289,11 @@
    "HRPortalURL": "https://staff.arkham.example.com",
    "PayPeriodEndDate": "today+1",
    "ClockRounding": "Nearest 6 minutes",
-   "Color": "#2563eb"
+   "Color": "#2563eb",
+   "PayDayMoves": "Paid the business day before",
+   "ExpenseDueDays": 60,
+   "BackgroundRecheckDate": "today+7m",
+   "FirstDayText": "Employee entrance on Third Street. Ask for Janet Tyler. Bring your license card."
   },
   {
    "Key": "a1-emp-weyland",
@@ -1242,7 +1301,9 @@
    "EmploymentStatus": "Ended",
    "PayFrequency": "Twice a month",
    "OvertimeStatus": "Not paid overtime (exempt)",
-   "TaxStatus": "W-2 employee"
+   "TaxStatus": "W-2 employee",
+   "FirstPayDay": 15,
+   "SecondPayDay": 31
   },
   {
    "Key": "a1-emp-nightowl",
@@ -1395,7 +1456,8 @@
    "StartDate": "2021-03-01",
    "EndDate": "2023-06-30",
    "ChangeReason": "Starting pay",
-   "Notes": "Less than freight paid. Worth it."
+   "Notes": "Less than freight paid. Worth it.",
+   "JobOfferID": "a4-offer-library"
   },
   {
    "Key": "a1-pay-lib2",
@@ -1489,6 +1551,25 @@
    "PayPeriod": "Hour",
    "StartDate": "2024-02",
    "PayType": "Unpaid"
+  },
+  {
+   "Key": "a1-pay-temp",
+   "PersonOrganizationID": "a2-job-temp",
+   "Amount": 11.5,
+   "PayPeriod": "Hour",
+   "StartDate": "2010-06",
+   "EndDate": "2011-05",
+   "ChangeReason": "Starting pay"
+  },
+  {
+   "Key": "a1-pay-census",
+   "PersonOrganizationID": "a2-job-census",
+   "Amount": 10.9,
+   "PayPeriod": "Hour",
+   "StartDate": "2006-06",
+   "EndDate": "2006-08",
+   "ChangeReason": "Starting pay",
+   "IsEstimate": true
   }
  ],
  "PayPremiums": [
@@ -1540,7 +1621,7 @@
    "PremiumType": "Holiday",
    "RateType": "Times base pay",
    "Amount": 1.5,
-   "DaysText": "Six listed holidays, starting 19:00 the night before"
+   "DaysText": "Starts at 19:00 the night before"
   },
   {
    "Key": "a1-prem-call",
@@ -1558,7 +1639,18 @@
    "Amount": 1.5,
    "FromWeekday": "Sunday",
    "UntilWeekday": "Sunday",
-   "Notes": "Sundays are volunteer sign-up"
+   "Notes": "Sundays are volunteer sign-up",
+   "EndDate": "2026-08-31"
+  },
+  {
+   "Key": "a1-prem-ark-6day",
+   "PersonOrganizationID": "a2-job-arkham",
+   "PremiumType": "Overtime",
+   "RateType": "Times base pay",
+   "Amount": 1.5,
+   "AfterDaysInRow": 6,
+   "StacksWithOthers": false,
+   "Notes": "By union contract: the sixth day in a row and after"
   }
  ],
  "IncomeSources": [
@@ -1677,7 +1769,8 @@
    "Rate": 38.4,
    "Amount": 2764.8,
    "YearToDateAmount": 64204.8,
-   "SortOrder": 1
+   "SortOrder": 1,
+   "LineKind": "Regular pay"
   },
   {
    "Key": "a1-stub-1-l2",
@@ -1688,7 +1781,8 @@
    "Rate": 4.5,
    "Amount": 324,
    "YearToDateAmount": 7614,
-   "SortOrder": 2
+   "SortOrder": 2,
+   "LineKind": "Extra pay"
   },
   {
    "Key": "a1-stub-1-l3",
@@ -1699,7 +1793,8 @@
    "Rate": 3,
    "Amount": 72,
    "YearToDateAmount": 1692,
-   "SortOrder": 3
+   "SortOrder": 3,
+   "LineKind": "Extra pay"
   },
   {
    "Key": "a1-stub-1-l4",
@@ -1709,7 +1804,9 @@
    "Amount": 148,
    "YearToDateAmount": 3700,
    "SortOrder": 4,
-   "WorkBenefitID": "a1-ben-health"
+   "WorkBenefitID": "a1-ben-health",
+   "LineKind": "Health",
+   "LowersTaxOn": "Income and Social Security"
   },
   {
    "Key": "a1-stub-1-l5",
@@ -1719,7 +1816,9 @@
    "Amount": 75,
    "YearToDateAmount": 1875,
    "SortOrder": 5,
-   "WorkBenefitID": "a1-ben-hsa"
+   "WorkBenefitID": "a1-ben-hsa",
+   "LineKind": "HSA",
+   "LowersTaxOn": "Income and Social Security"
   },
   {
    "Key": "a1-stub-1-l6",
@@ -1729,7 +1828,9 @@
    "Amount": 158.04,
    "YearToDateAmount": 3868.56,
    "SortOrder": 6,
-   "WorkBenefitID": "a1-ben-403b"
+   "WorkBenefitID": "a1-ben-403b",
+   "LineKind": "Retirement",
+   "LowersTaxOn": "Income only"
   },
   {
    "Key": "a1-stub-1-l7",
@@ -1738,7 +1839,8 @@
    "Label": "FED W/H",
    "Amount": 264.08,
    "YearToDateAmount": 6966.39,
-   "SortOrder": 7
+   "SortOrder": 7,
+   "LineKind": "Federal income tax"
   },
   {
    "Key": "a1-stub-1-l8",
@@ -1747,7 +1849,8 @@
    "Label": "SOC SEC",
    "Amount": 182.14,
    "YearToDateAmount": 4451.37,
-   "SortOrder": 8
+   "SortOrder": 8,
+   "LineKind": "Social Security"
   },
   {
    "Key": "a1-stub-1-l9",
@@ -1756,7 +1859,8 @@
    "Label": "MEDICARE",
    "Amount": 42.6,
    "YearToDateAmount": 1041.05,
-   "SortOrder": 9
+   "SortOrder": 9,
+   "LineKind": "Medicare"
   },
   {
    "Key": "a1-stub-1-l10",
@@ -1765,7 +1869,8 @@
    "Label": "OH W/H",
    "Amount": 69.49,
    "YearToDateAmount": 1698.2,
-   "SortOrder": 10
+   "SortOrder": 10,
+   "LineKind": "State income tax"
   },
   {
    "Key": "a1-stub-1-l11",
@@ -1774,7 +1879,8 @@
    "Label": "WILLOUGHBY",
    "Amount": 63.22,
    "YearToDateAmount": 1547.43,
-   "SortOrder": 11
+   "SortOrder": 11,
+   "LineKind": "City or school tax"
   },
   {
    "Key": "a1-stub-1-l12",
@@ -1784,7 +1890,9 @@
    "Amount": 44.25,
    "YearToDateAmount": 1083.2,
    "SortOrder": 12,
-   "DuesRoleID": "a3-mem-union"
+   "DuesRoleID": "a3-mem-union",
+   "LineKind": "Union dues",
+   "LowersTaxOn": "Neither"
   },
   {
    "Key": "a1-stub-1-l13",
@@ -1794,7 +1902,8 @@
    "Amount": 94.82,
    "YearToDateAmount": 2321.13,
    "SortOrder": 13,
-   "WorkBenefitID": "a1-ben-403b"
+   "WorkBenefitID": "a1-ben-403b",
+   "LineKind": "Retirement"
   },
   {
    "Key": "a1-stub-2-l1",
@@ -1805,7 +1914,8 @@
    "Rate": 38.4,
    "Amount": 2764.8,
    "YearToDateAmount": 66969.6,
-   "SortOrder": 1
+   "SortOrder": 1,
+   "LineKind": "Regular pay"
   },
   {
    "Key": "a1-stub-2-l2",
@@ -1816,7 +1926,8 @@
    "Rate": 4.5,
    "Amount": 342,
    "YearToDateAmount": 7956,
-   "SortOrder": 2
+   "SortOrder": 2,
+   "LineKind": "Extra pay"
   },
   {
    "Key": "a1-stub-2-l3",
@@ -1827,7 +1938,8 @@
    "Rate": 3,
    "Amount": 72,
    "YearToDateAmount": 1764,
-   "SortOrder": 3
+   "SortOrder": 3,
+   "LineKind": "Extra pay"
   },
   {
    "Key": "a1-stub-2-l4",
@@ -1838,7 +1950,8 @@
    "Rate": 57.6,
    "Amount": 230.4,
    "YearToDateAmount": 2880,
-   "SortOrder": 4
+   "SortOrder": 4,
+   "LineKind": "Overtime"
   },
   {
    "Key": "a1-stub-2-l5",
@@ -1848,7 +1961,9 @@
    "Amount": 148,
    "YearToDateAmount": 3848,
    "SortOrder": 5,
-   "WorkBenefitID": "a1-ben-health"
+   "WorkBenefitID": "a1-ben-health",
+   "LineKind": "Health",
+   "LowersTaxOn": "Income and Social Security"
   },
   {
    "Key": "a1-stub-2-l6",
@@ -1858,7 +1973,9 @@
    "Amount": 75,
    "YearToDateAmount": 1950,
    "SortOrder": 6,
-   "WorkBenefitID": "a1-ben-hsa"
+   "WorkBenefitID": "a1-ben-hsa",
+   "LineKind": "HSA",
+   "LowersTaxOn": "Income and Social Security"
   },
   {
    "Key": "a1-stub-2-l7",
@@ -1868,7 +1985,9 @@
    "Amount": 170.46,
    "YearToDateAmount": 4039.02,
    "SortOrder": 7,
-   "WorkBenefitID": "a1-ben-403b"
+   "WorkBenefitID": "a1-ben-403b",
+   "LineKind": "Retirement",
+   "LowersTaxOn": "Income only"
   },
   {
    "Key": "a1-stub-2-l8",
@@ -1877,7 +1996,8 @@
    "Label": "FED W/H",
    "Amount": 286.5,
    "YearToDateAmount": 7252.89,
-   "SortOrder": 8
+   "SortOrder": 8,
+   "LineKind": "Federal income tax"
   },
   {
    "Key": "a1-stub-2-l9",
@@ -1886,7 +2006,8 @@
    "Label": "SOC SEC",
    "Amount": 197.54,
    "YearToDateAmount": 4648.91,
-   "SortOrder": 9
+   "SortOrder": 9,
+   "LineKind": "Social Security"
   },
   {
    "Key": "a1-stub-2-l10",
@@ -1895,7 +2016,8 @@
    "Label": "MEDICARE",
    "Amount": 46.2,
    "YearToDateAmount": 1087.25,
-   "SortOrder": 10
+   "SortOrder": 10,
+   "LineKind": "Medicare"
   },
   {
    "Key": "a1-stub-2-l11",
@@ -1904,7 +2026,8 @@
    "Label": "OH W/H",
    "Amount": 75.39,
    "YearToDateAmount": 1773.59,
-   "SortOrder": 11
+   "SortOrder": 11,
+   "LineKind": "State income tax"
   },
   {
    "Key": "a1-stub-2-l12",
@@ -1913,7 +2036,8 @@
    "Label": "WILLOUGHBY",
    "Amount": 68.18,
    "YearToDateAmount": 1615.61,
-   "SortOrder": 12
+   "SortOrder": 12,
+   "LineKind": "City or school tax"
   },
   {
    "Key": "a1-stub-2-l13",
@@ -1923,7 +2047,9 @@
    "Amount": 47.73,
    "YearToDateAmount": 1130.93,
    "SortOrder": 13,
-   "DuesRoleID": "a3-mem-union"
+   "DuesRoleID": "a3-mem-union",
+   "LineKind": "Union dues",
+   "LowersTaxOn": "Neither"
   },
   {
    "Key": "a1-stub-2-l14",
@@ -1933,7 +2059,8 @@
    "Amount": 102.28,
    "YearToDateAmount": 2423.41,
    "SortOrder": 14,
-   "WorkBenefitID": "a1-ben-403b"
+   "WorkBenefitID": "a1-ben-403b",
+   "LineKind": "Retirement"
   },
   {
    "Key": "a1-stub-3-l1",
@@ -1944,7 +2071,8 @@
    "Rate": 38.4,
    "Amount": 2764.8,
    "YearToDateAmount": 69734.4,
-   "SortOrder": 1
+   "SortOrder": 1,
+   "LineKind": "Regular pay"
   },
   {
    "Key": "a1-stub-3-l2",
@@ -1955,7 +2083,8 @@
    "Rate": 4.5,
    "Amount": 324,
    "YearToDateAmount": 8280,
-   "SortOrder": 2
+   "SortOrder": 2,
+   "LineKind": "Extra pay"
   },
   {
    "Key": "a1-stub-3-l3",
@@ -1966,7 +2095,8 @@
    "Rate": 3,
    "Amount": 36,
    "YearToDateAmount": 1800,
-   "SortOrder": 3
+   "SortOrder": 3,
+   "LineKind": "Extra pay"
   },
   {
    "Key": "a1-stub-3-l4",
@@ -1977,7 +2107,8 @@
    "Rate": 19.2,
    "Amount": 230.4,
    "YearToDateAmount": 230.4,
-   "SortOrder": 4
+   "SortOrder": 4,
+   "LineKind": "Holiday pay"
   },
   {
    "Key": "a1-stub-3-l5",
@@ -1987,7 +2118,9 @@
    "Amount": 148,
    "YearToDateAmount": 3996,
    "SortOrder": 5,
-   "WorkBenefitID": "a1-ben-health"
+   "WorkBenefitID": "a1-ben-health",
+   "LineKind": "Health",
+   "LowersTaxOn": "Income and Social Security"
   },
   {
    "Key": "a1-stub-3-l6",
@@ -1997,7 +2130,9 @@
    "Amount": 75,
    "YearToDateAmount": 2025,
    "SortOrder": 6,
-   "WorkBenefitID": "a1-ben-hsa"
+   "WorkBenefitID": "a1-ben-hsa",
+   "LineKind": "HSA",
+   "LowersTaxOn": "Income and Social Security"
   },
   {
    "Key": "a1-stub-3-l7",
@@ -2007,7 +2142,9 @@
    "Amount": 167.76,
    "YearToDateAmount": 4206.78,
    "SortOrder": 7,
-   "WorkBenefitID": "a1-ben-403b"
+   "WorkBenefitID": "a1-ben-403b",
+   "LineKind": "Retirement",
+   "LowersTaxOn": "Income only"
   },
   {
    "Key": "a1-stub-3-l8",
@@ -2016,7 +2153,8 @@
    "Label": "FED W/H",
    "Amount": 281.62,
    "YearToDateAmount": 7534.51,
-   "SortOrder": 8
+   "SortOrder": 8,
+   "LineKind": "Federal income tax"
   },
   {
    "Key": "a1-stub-3-l9",
@@ -2025,7 +2163,8 @@
    "Label": "SOC SEC",
    "Amount": 194.2,
    "YearToDateAmount": 4843.11,
-   "SortOrder": 9
+   "SortOrder": 9,
+   "LineKind": "Social Security"
   },
   {
    "Key": "a1-stub-3-l10",
@@ -2034,7 +2173,8 @@
    "Label": "MEDICARE",
    "Amount": 45.42,
    "YearToDateAmount": 1132.67,
-   "SortOrder": 10
+   "SortOrder": 10,
+   "LineKind": "Medicare"
   },
   {
    "Key": "a1-stub-3-l11",
@@ -2043,7 +2183,8 @@
    "Label": "OH W/H",
    "Amount": 74.11,
    "YearToDateAmount": 1847.7,
-   "SortOrder": 11
+   "SortOrder": 11,
+   "LineKind": "State income tax"
   },
   {
    "Key": "a1-stub-3-l12",
@@ -2052,7 +2193,8 @@
    "Label": "WILLOUGHBY",
    "Amount": 67.1,
    "YearToDateAmount": 1682.71,
-   "SortOrder": 12
+   "SortOrder": 12,
+   "LineKind": "City or school tax"
   },
   {
    "Key": "a1-stub-3-l13",
@@ -2062,7 +2204,9 @@
    "Amount": 46.97,
    "YearToDateAmount": 1177.9,
    "SortOrder": 13,
-   "DuesRoleID": "a3-mem-union"
+   "DuesRoleID": "a3-mem-union",
+   "LineKind": "Union dues",
+   "LowersTaxOn": "Neither"
   },
   {
    "Key": "a1-stub-3-l14",
@@ -2072,7 +2216,8 @@
    "Amount": 100.66,
    "YearToDateAmount": 2524.07,
    "SortOrder": 14,
-   "WorkBenefitID": "a1-ben-403b"
+   "WorkBenefitID": "a1-ben-403b",
+   "LineKind": "Retirement"
   }
  ],
  "Shifts": [
@@ -2085,7 +2230,8 @@
    "Role": "Floor nurse",
    "ShiftPatternID": "k-shift-morgan",
    "EstablishmentID": "a-est-arkham",
-   "DepartmentID": "a1-dep-medsurg"
+   "DepartmentID": "a1-dep-medsurg",
+   "WorkArrangement": "On-site"
   },
   {
    "Key": "a1-sh-2",
@@ -2386,7 +2532,6 @@
    "UseByDate": "today+7",
    "PaidOutOnLeaving": "Yes",
    "SmallestHours": 0.5,
-   "Notes": "Goes up at five years, this March.",
    "EarnMethod": "Every month"
   },
   {
@@ -2584,7 +2729,11 @@
    "IsIntermittent": true,
    "TimeOffTypeID": "a1-tot-lib-sick",
    "Notes": "Half days for Mom's appointments",
-   "DayPart": "Some hours"
+   "DayPart": "Some hours",
+   "ForPersonID": "p-agatha",
+   "PaidHow": "My time off balance",
+   "PapersDueDate": "today-9m",
+   "PapersSentDate": "today-9m"
   },
   {
    "Key": "a1-off-10",
@@ -2594,7 +2743,20 @@
    "EndDate": "today-8m",
    "Hours": 15,
    "Status": "Taken",
-   "Notes": "Two days, never called to a room"
+   "Notes": "Two days, never called to a room",
+   "PaidHow": "Regular pay"
+  },
+  {
+   "Key": "a1-off-11",
+   "PersonOrganizationID": "a2-job-arkham",
+   "TimeOffType": "Other",
+   "StartDate": "today-600",
+   "EndDate": "today-588",
+   "Hours": 72,
+   "Status": "Taken",
+   "PaidHow": "Workers' compensation",
+   "InsuranceClaimID": "a1-claim-back",
+   "Notes": "Back strain. The first days came out of nobody's pocket but ours."
   }
  ],
  "Projects": [
@@ -2631,7 +2793,8 @@
    "PaymentTermsDays": 30,
    "PaymentMethod": "Bank transfer",
    "ClientSinceDate": "2024-03",
-   "BillingEmail": "payables@cayuga.example.com"
+   "BillingEmail": "payables@cayuga.example.com",
+   "BillingPhone": "440-555-0166"
   },
   {
    "Key": "a1-cl-hist",
@@ -2670,7 +2833,8 @@
    "AmountPaid": 310,
    "SentDate": "today-75",
    "PONumber": "CP-88",
-   "PaidDate": "today-47"
+   "PaidDate": "today-47",
+   "Terms": "Due in 30 days"
   },
   {
    "Key": "a1-inv-3",
@@ -2763,7 +2927,8 @@
    "PaymentDate": "today-14",
    "Amount": 200,
    "Method": "Check",
-   "Notes": "First half. The rest \"when the supply ship comes\"."
+   "Notes": "First half. The rest \"when the supply ship comes\".",
+   "Reference": "Check 1041"
   },
   {
    "Key": "a1-ip-2",
@@ -2835,7 +3000,9 @@
    "EnrollOpensDate": "today+10m",
    "EnrollByDate": "today+11m",
    "ProviderOrganizationID": "org-umbrella",
-   "Election": "High deductible plan, family"
+   "Election": "High deductible plan, family",
+   "PlanYear": 2026,
+   "StartDate": "2026-01-01"
   },
   {
    "Key": "a1-ben-hsa",
@@ -2845,7 +3012,8 @@
    "Status": "Using",
    "EmployeeCostPerYear": 1950,
    "EmployerValuePerYear": 1000,
-   "CostPeriod": "Per paycheck"
+   "CostPeriod": "Per paycheck",
+   "AccountID": "d1-acct-hsa"
   },
   {
    "Key": "a1-ben-403b",
@@ -2856,7 +3024,8 @@
    "EmployeeCostPerYear": 4100,
    "EmployerValuePerYear": 2460,
    "Election": "5 percent",
-   "Notes": "They match 60 percent of the first 5 percent, then half of the next 1. I stop at 5, so I am leaving a little behind."
+   "Notes": "They match 60 percent of the first 5 percent, then half of the next 1. I stop at 5, so I am leaving a little behind.",
+   "AccountID": "d1-acct-403b"
   },
   {
    "Key": "a1-ben-tuition",
@@ -2866,7 +3035,8 @@
    "Status": "Available",
    "YearlyLimitAmount": 3000,
    "UseByDate": "today+7",
-   "HowToClaim": "Send the class receipt and grade to HR before the year ends"
+   "HowToClaim": "Send the class receipt and grade to HR before the year ends",
+   "EligibleFromDate": "2016-09-01"
   },
   {
    "Key": "a1-ben-lib-health",
@@ -2887,7 +3057,10 @@
    "CostPeriod": "Monthly",
    "EmployerValuePerYear": 480,
    "ProviderOrganizationID": "org-umbrella",
-   "EnrolledDate": "today-2m"
+   "EnrolledDate": "today-2m",
+   "PlanYear": 2027,
+   "StartDate": "2027-01-01",
+   "InsurancePolicyID": "d2-pol-dental"
   },
   {
    "Key": "a1-ben-lib-eap",
@@ -2907,7 +3080,8 @@
    "Name": "Public pension",
    "BenefitType": "Pension",
    "Status": "Using",
-   "Notes": "Ten percent of pay goes in instead of Social Security. Ask what happens if I leave."
+   "Notes": "Ten percent of pay goes in instead of Social Security. Ask what happens if I leave.",
+   "AccountID": "d1-acct-pension"
   },
   {
    "Key": "a1-ben-lib-vision",
@@ -3286,6 +3460,17 @@
    "Channel": "Other",
    "CanQuote": true,
    "SourceURL": "https://profiles.example.com/rcastle"
+  },
+  {
+   "Key": "a1-fb-warn",
+   "PersonOrganizationID": "a2-job-arkham",
+   "ReceivedDate": "today-3",
+   "FeedbackType": "Written warning",
+   "Text": "Clocked in 9 minutes late three times in 30 days.",
+   "FromPersonID": "a-p-tyler",
+   "Channel": "Letter",
+   "AnswerByDate": "today+6",
+   "ComesOffDate": "today+12m"
   }
  ],
  "Goals": [
@@ -3334,7 +3519,8 @@
    "RequestedDate": "today-9m",
    "Status": "Granted",
    "OutcomeText": "Lamp came in a week",
-   "ReviewDate": "today+3m"
+   "ReviewDate": "today+3m",
+   "AccessNeedID": "f-ac-glare"
   },
   {
    "Key": "a1-acc-elliott",
@@ -3379,6 +3565,24 @@
    "ResponseDueDate": "today-4",
    "RecordingExists": "Cameras nearby",
    "WrittenAt": "today-26 08:15"
+  },
+  {
+   "Key": "a1-incident-2",
+   "Title": "Pulled my back lifting alone",
+   "IncidentType": "Workplace",
+   "HappenedAt": "today-600 04:10",
+   "WhatHappened": "The lift was down and nobody was free. I moved him up the bed by myself and felt it go.",
+   "Injuries": "Strained lower back",
+   "PersonOrganizationID": "a2-job-arkham",
+   "OrganizationID": "a-org-arkham",
+   "PersonID": "p-morgan",
+   "WorkProblem": "Injury or illness",
+   "EffectText": "Six nights off, no solo lifts for a month",
+   "WasReported": "Yes",
+   "ReportedDate": "today-600",
+   "ReportedToPersonID": "a-p-tyler",
+   "ReportedHow": "Form",
+   "ResponseText": "They fixed the lift the next week"
   }
  ],
  "RecordPeople": [
@@ -3388,6 +3592,17 @@
    "EntityKey": "a1-incident-1",
    "PersonID": "a-p-powell",
    "Role": "Witness"
+  },
+  {
+   "Key": "a1-rp-oldboss",
+   "EntityType": "PersonOrganizations",
+   "EntityKey": "a2-job-arkham",
+   "PersonID": "a-p-powell",
+   "Role": "Other",
+   "RoleText": "Manager",
+   "FromDate": "2016-06",
+   "UntilDate": "2021-09",
+   "Note": "Ran nights before Janet did"
   }
  ],
  "JobSeparations": [
@@ -3402,7 +3617,7 @@
    "SeverancePaidAmount": 7200,
    "SeveranceSignedDate": "2021-03-02",
    "SeverancePaidDate": "2021-03-19",
-   "FinalPayDueDate": "2021-03-01",
+   "FinalPayDueDate": "2021-03-15",
    "FinalPayReceivedDate": "2021-02-26",
    "LeaveHoursOwed": 38.5,
    "LeavePayoutAmount": 866.25,
@@ -3414,13 +3629,32 @@
    "RehireAnswer": "Yes",
    "AgreedReferenceText": "Dates, title, and \"eligible for rehire\"",
    "LifeChangeID": "x-lc-layoff",
-   "ExitTalkNotes": "Gart walked me out himself."
+   "ExitTalkNotes": "Gart walked me out himself.",
+   "WorkRuleID": "a1-wr-oh-final2",
+   "IsAddressUpdated": true,
+   "CoverageChosenDate": "2021-03-01",
+   "CoverageChoiceByDate": "2021-04-20",
+   "OldPlanAccountID": "d1-acct-old401k",
+   "ReferenceLetterByDate": "2021-03-01",
+   "ReferenceLetterReceivedDate": "2021-02-26"
   },
   {
    "Key": "a1-sep-santamira",
    "PersonOrganizationID": "a2-job-santamira2",
    "LastDayWorkedDate": "2011-05",
    "ReasonGiven": "New baby",
+   "RehireAnswer": "Yes"
+  },
+  {
+   "Key": "a1-sep-temp",
+   "PersonOrganizationID": "a2-job-temp",
+   "NoticeDate": "2011-05-13",
+   "LastDayWorkedDate": "2011-05-27",
+   "ReasonGiven": "Assignment ended",
+   "CoverageChoice": "COBRA",
+   "CoverageChosenDate": "2011-06-20",
+   "FirstCoveragePaymentByDate": "2011-08-04",
+   "FirstCoveragePaidDate": "2011-07-15",
    "RehireAnswer": "Yes"
   }
  ],
@@ -3729,6 +3963,27 @@
    "MetricUnit": "people",
    "Readiness": "Ready to use",
    "ResumeWording": "Planned and taught 36 evening computer classes for 210 adults"
+  },
+  {
+   "Key": "a2-ach-paper2",
+   "Name": "Paper: What the card catalog knew",
+   "AchievementType": "Publication",
+   "AchievedDate": "today-3m",
+   "PersonOrganizationID": "job-library",
+   "Coauthors": "Rowan Castle, Henry Armitage",
+   "Readiness": "Quick note"
+  },
+  {
+   "Key": "a2-ach-elliott",
+   "PersonID": "p-elliott",
+   "PersonEducationID": "b-ed-elliott",
+   "Name": "Second place, county science fair",
+   "AchievementType": "Award",
+   "AchievedDate": "today-9m",
+   "Description": "Measured how bright three stars looked from the back yard for a month.",
+   "WhatILearned": "Clouds do not care about a schedule.",
+   "Readiness": "Ready to use",
+   "ResumeWording": "Won second place at the county science fair for a month-long study of star brightness"
   }
  ],
  "PublicationDetails": [
@@ -3742,7 +3997,11 @@
    "Pages": "41-58",
    "MyAuthorRole": "First author",
    "IsPeerReviewed": true,
-   "CitationStyle": "Chicago"
+   "CitationStyle": "APA",
+   "SubmittedDate": "2024-02",
+   "DecidedDate": "2024-06",
+   "PublisherText": "Small Town Archives Press",
+   "CitationText": "Castle, R. (2024). Waiting for the 7:04: Reading a town by its timetables."
   },
   {
    "Key": "a2-pub-talk",
@@ -3750,6 +4009,16 @@
    "PublicationType": "Invited talk",
    "MyAuthorRole": "Speaker",
    "EventID": "a3-ev-records"
+  },
+  {
+   "Key": "a2-pub-paper2",
+   "AchievementID": "a2-ach-paper2",
+   "PublicationType": "Journal article",
+   "PublishStatus": "Revising",
+   "ContainerTitle": "Journal of Small Town Archives",
+   "MyAuthorRole": "First author",
+   "SubmittedDate": "today-3m",
+   "RevisionDueDate": "today+18"
   }
  ],
  "PersonSkills": [
@@ -4026,7 +4295,8 @@
    "Key": "a2-cert-notary",
    "Name": "Ohio notary public commission",
    "IssuingOrganizationID": "a-org-sos",
-   "ValidityMonths": 60
+   "ValidityMonths": 60,
+   "CycleMonths": 60
   },
   {
    "Key": "a2-cert-ca",
@@ -4073,7 +4343,8 @@
    "PersonOrganizationID": "a2-job-arkham",
    "EmployerPays": "No",
    "IsMultistate": true,
-   "RenewalURL": "https://nursing.ohio.gov"
+   "RenewalURL": "https://nursing.ohio.gov",
+   "LateUntilDate": "today+12m"
   },
   {
    "Key": "a2-pcert-bls",
@@ -4123,7 +4394,8 @@
    "PersonCertificationID": "a2-pcert-rn",
    "CreditType": "Ohio nursing law and rules (Category A)",
    "HoursRequired": 1,
-   "SourceURL": "https://nursing.ohio.gov"
+   "SourceURL": "https://nursing.ohio.gov",
+   "IsLiveOnly": false
   },
   {
    "Key": "a1-cr-gen",
@@ -4171,6 +4443,16 @@
    "Hours": 3,
    "Status": "Rejected",
    "ApprovalText": "Provider was not on the approved list"
+  },
+  {
+   "Key": "a1-cc-5",
+   "PersonCertificationID": "a2-pcert-rn",
+   "ActivityName": "Wound care day",
+   "Hours": 2,
+   "CompletedDate": "2025-10",
+   "Status": "Earned",
+   "IsCarriedOver": true,
+   "PersonCourseID": "b-pc-wound"
   }
  ],
  "Languages": [
@@ -4267,7 +4549,8 @@
    "PersonOrganizationID": "job-library",
    "SharingRule": "Ask first",
    "OwnerOrganizationID": "org-serling",
-   "MyPart": "All of it but the scanning, which Martin split with me"
+   "MyPart": "All of it but the scanning, which Martin split with me",
+   "PermissionFromPersonID": "a-p-wordsworth"
   },
   {
    "Key": "a2-ws-audio",
@@ -4290,6 +4573,16 @@
    "OwnerOrganizationID": "a-org-bluesun",
    "LinkWorks": false,
    "LinkCheckedDate": "today-2m"
+  },
+  {
+   "Key": "a2-ws-morgan",
+   "PersonID": "p-morgan",
+   "Name": "Night handoff checklist",
+   "SampleType": "Document",
+   "SampleURL": "https://files.example.com/handoff-checklist",
+   "PersonOrganizationID": "a2-job-arkham",
+   "SharingRule": "With names removed",
+   "MyPart": "Wrote it with Liz"
   }
  ],
  "CareerGaps": [
@@ -4298,7 +4591,8 @@
    "StartDate": "2009-07",
    "EndDate": "2009-10",
    "Reason": "Looking for work",
-   "Wording": "Between jobs after the paper closed"
+   "Wording": "Between jobs after the paper closed",
+   "ConfirmedByPersonID": "p-gart"
   },
   {
    "Key": "a2-gap-kids",
@@ -4316,6 +4610,16 @@
    "EndDate": "2007",
    "Reason": "Rather not say",
    "PrivateNote": "That summer."
+  },
+  {
+   "Key": "a2-gap-morgan",
+   "PersonID": "p-morgan",
+   "StartDate": "2011-06",
+   "EndDate": "2012-02",
+   "Reason": "School or training",
+   "Wording": "Nursing assistant course and exam",
+   "ShowOnResume": false,
+   "ConfirmedByPersonID": "p-rowan"
   }
  ],
  "WorkProfiles": [
@@ -4324,7 +4628,7 @@
    "PersonID": "p-rowan",
    "WorkAuthorization": "US citizen",
    "ClearanceLevel": "None",
-   "FederalStatus": "Never worked for the federal government",
+   "FederalStatus": "Former federal employee",
    "SearchStatus": "Looking quietly",
    "CurrentEmployerRule": "Not until an offer",
    "WillRelocate": "No",
@@ -4338,7 +4642,9 @@
    "ShiftsAccepted": "Days, Some evenings",
    "IsOver18": true,
    "UpdatedByYouDate": "today-30",
-   "AvailableText": "Two weeks after an offer"
+   "AvailableText": "Two weeks after an offer",
+   "NeedsSponsorshipLater": "No",
+   "RelocateToText": "Within an hour of Arkham, Massachusetts"
   },
   {
    "Key": "a2-wp-morgan",
@@ -4349,7 +4655,8 @@
    "HasDriversLicense": true,
    "ShiftsAccepted": "Days",
    "LowestPay": 39,
-   "PayPeriod": "Hourly"
+   "PayPeriod": "Hourly",
+   "NeedsSponsorshipLater": "No"
   }
  ],
  "Resumes": [
@@ -4400,6 +4707,16 @@
    "Name": "2021 scramble",
    "IsArchived": true,
    "Notes": "The one that got me the library job"
+  },
+  {
+   "Key": "a2-res-elliott",
+   "PersonID": "p-elliott",
+   "Name": "Elliott's first resume",
+   "Summary": "Tenth grader who shows up on time and likes solving small problems.",
+   "ResumeLength": "One page",
+   "ResumeFormat": "Skills first",
+   "ShowAddress": "City and state",
+   "ShowGPA": true
   }
  ],
  "ResumeSections": [
@@ -4579,6 +4896,24 @@
    "ResumeID": "a2-res-port",
    "SortOrder": 1,
    "WorkSampleID": "a2-ws-maps"
+  },
+  {
+   "Key": "a2-ri-ell-1",
+   "ResumeID": "a2-res-elliott",
+   "PersonEducationID": "b-ed-elliott",
+   "SortOrder": 1
+  },
+  {
+   "Key": "a2-ri-ell-2",
+   "ResumeID": "a2-res-elliott",
+   "AchievementID": "a2-ach-elliott",
+   "SortOrder": 2
+  },
+  {
+   "Key": "a2-ri-ell-3",
+   "ResumeID": "a2-res-elliott",
+   "PersonCourseID": "b-pc-astro",
+   "SortOrder": 3
   }
  ],
  "WorkReferences": [
@@ -4641,6 +4976,16 @@
    "ReferenceType": "Personal",
    "IsActive": false,
    "LastAskedDate": "today-3m"
+  },
+  {
+   "Key": "a2-ref-ell",
+   "PersonID": "p-elliott",
+   "ReferencePersonID": "p-tina",
+   "ReferenceType": "Personal",
+   "Relationship": "Friend",
+   "Status": "Agreed",
+   "LastAskedDate": "today-12",
+   "YearsKnown": 6
   }
  ],
  "PublicPages": [
@@ -5051,6 +5396,18 @@
    "IntroducedPersonID": "a-p-bookman",
    "IntroducedDate": "2025-11",
    "Status": "They talked"
+  },
+  {
+   "Key": "a3-intro-morgan",
+   "ForPersonID": "p-morgan",
+   "Direction": "Someone introduced me",
+   "IntroducerPersonID": "a-p-powell",
+   "IntroducedText": "The day shift director",
+   "IntroducedDate": "today-10",
+   "Status": "Made",
+   "Reason": "The charge nurse opening",
+   "CheckBackDate": "today+4",
+   "BothAgreed": true
   }
  ],
  "Favors": [
@@ -5066,7 +5423,9 @@
    "ThankByDate": "today-26",
    "ThankedDate": "today-27",
    "ThankedHow": "Text",
-   "TellByDate": "today+12"
+   "TellByDate": "today+12",
+   "OutcomeText": "Second interview, then a panel date",
+   "ToldOutcomeDate": "today-7"
   },
   {
    "Key": "a3-fav-gart",
@@ -5152,6 +5511,17 @@
    "StartDate": "2005",
    "EndDate": "2024-09",
    "WhatChanged": "We wrote the timetable paper together."
+  },
+  {
+   "Key": "a3-ment-morgan",
+   "ForPersonID": "p-morgan",
+   "PersonID": "a-p-powell",
+   "Role": "They mentor me",
+   "FocusText": "Getting ready to be charge nurse on days",
+   "StartDate": "today-2m",
+   "MeetEveryDays": 30,
+   "NextMeetingDate": "today+12",
+   "PersonOrganizationID": "a2-job-arkham"
   }
  ],
  "RecruiterSubmissions": [
@@ -5188,6 +5558,18 @@
    "RightsEndDate": "today-1m",
    "ResumeID": "a2-res-main",
    "JobListingID": "a4-l-soylent"
+  },
+  {
+   "Key": "a3-sub-morgan",
+   "PersonID": "p-morgan",
+   "RecruiterPersonID": "a-p-adams",
+   "JobTitleText": "Travel nurse, 13 weeks",
+   "Status": "I said no",
+   "AgencyOrganizationID": "a-org-tyrell",
+   "EmployerText": "A hospital two states away",
+   "PayQuoted": 62,
+   "PayPeriod": "Hourly",
+   "Notes": "Not while the kids are in school."
   }
  ],
  "SocialAccounts": [
@@ -5205,7 +5587,8 @@
    "LastCheckedDate": "today-12m",
    "CheckAgainDate": "today",
    "ShowOnResume": true,
-   "ProblemText": "Do not change it before the interview. Romney follows me."
+   "ProblemText": "Do not change it before the interview. Romney follows me.",
+   "ContactInfoCurrent": true
   },
   {
    "Key": "a3-soc-site",
@@ -5225,6 +5608,14 @@
    "Purpose": "Old one to close",
    "Status": "Not used",
    "ProblemText": "Still says dispatcher"
+  },
+  {
+   "Key": "a3-soc-morgan",
+   "PersonID": "p-morgan",
+   "Platform": "LinkedIn",
+   "Handle": "morgan-castle-rn-example",
+   "Status": "Not checked",
+   "CheckAgainDate": "today+2m"
   }
  ],
  "ShareCards": [
@@ -5451,7 +5842,11 @@
    "LocationText": "Mayfield Heights, OH",
    "Description": "Bring thirty years of paper into order. You will arrange, index and describe company records, write the keep-or-shred schedule, and run it with the legal team. You will teach staff how to file, answer research questions under deadline, and keep a clean spreadsheet of every box. Python or similar is a plus. Must be comfortable telling machines no.",
    "MatchGroup": "cyberdyne|records information manager|mayfield heights",
-   "LastSeenDate": "today"
+   "LastSeenDate": "today",
+   "BenefitsText": "Health from day one, 401(k) match, three weeks off",
+   "HoursPerWeek": 40,
+   "ExperienceLevel": "Mid-Senior level",
+   "TeamName": "Records Control"
   },
   {
    "Key": "a4-l-misk",
@@ -5525,7 +5920,10 @@
    "PayPeriod": "Hourly",
    "PayBasis": "Contractor rate",
    "PostedDate": "today-12",
-   "Status": "Seen"
+   "Status": "Seen",
+   "ContractMonths": 6,
+   "HoursPerWeek": 30,
+   "WillSponsor": "No"
   },
   {
    "Key": "a4-l-skynet",
@@ -5551,7 +5949,8 @@
    "PayPeriod": "Yearly",
    "PostedDate": "today-9m",
    "Status": "Seen",
-   "LastSeenDate": "today-1"
+   "LastSeenDate": "today-1",
+   "OtherPlacesText": "Also Columbus and remote in Ohio"
   },
   {
    "Key": "a4-l-city",
@@ -5578,7 +5977,8 @@
    "Status": "Hidden",
    "HiddenReason": "Place",
    "PayText": "Room, board and a stipend",
-   "Description": "October to May. Must enjoy quiet. Family welcome."
+   "Description": "October to May. Must enjoy quiet. Family welcome.",
+   "HiddenForPersonID": "p-morgan"
   },
   {
    "Key": "a4-l-new",
@@ -5593,7 +5993,9 @@
    "ClosesDate": "today+20",
    "ClosingRule": "By a date",
    "Status": "New",
-   "LocationText": "Willoughby, OH"
+   "LocationText": "Willoughby, OH",
+   "HoursPerWeek": 20,
+   "MinimumAge": 16
   },
   {
    "Key": "a4-l-arkham",
@@ -5609,7 +6011,9 @@
    "PostedDate": "today-14",
    "ClosesDate": "today+3",
    "Status": "Seen",
-   "Schedule": "07:00 to 19:00, three a week"
+   "Schedule": "07:00 to 19:00, three a week",
+   "SignOnBonus": 5000,
+   "BenefitsText": "Tuition help, shift choice after a year"
   },
   {
    "Key": "a4-l-library",
@@ -5622,6 +6026,38 @@
    "PostedDate": "2021-01-11",
    "Status": "Seen",
    "IsGone": true
+  },
+  {
+   "Key": "a4-l-nakatomi",
+   "JobTitle": "Records coordinator",
+   "EmployerText": "Nakatomi Trading",
+   "LocationText": "Cleveland, OH",
+   "PlaceKey": "locality:gn5150529",
+   "WorkArrangement": "On-site",
+   "EmploymentType": "Full-time",
+   "PayText": "Pay depends on experience",
+   "PayBasis": "Not stated",
+   "PostedDate": "today-4",
+   "ClosingRule": "Not stated",
+   "Status": "New"
+  },
+  {
+   "Key": "a4-l-snack",
+   "JobTitle": "Snack stand helper, summer",
+   "PlaceKey": "postal:US-44094",
+   "WorkArrangement": "On-site",
+   "EmploymentType": "Seasonal",
+   "PayMin": 12,
+   "PayMax": 12,
+   "PayPeriod": "Hourly",
+   "PayText": "$12 an hour",
+   "MinimumAge": 15,
+   "HoursPerWeek": 15,
+   "Status": "Seen",
+   "PostedDate": "today-6",
+   "Description": "Popcorn, lemonade and counting change. Under 18 needs a work permit.",
+   "EstablishmentID": "est-cinema",
+   "EmployerText": "The Orpheum Cinema"
   }
  ],
  "JobListingSightings": [
@@ -5863,7 +6299,8 @@
    "FlagKind": "Ghost job",
    "FlagType": "Posted again and again",
    "WhyText": "Posted 3 times in nine months.",
-   "YourAnswer": "Agree"
+   "YourAnswer": "Agree",
+   "LayoffNoticeID": "a4-warn-soylent"
   },
   {
    "Key": "a4-fl-2",
@@ -5902,6 +6339,14 @@
    "FlagType": "No team or manager named",
    "WhyText": "Federal postings rarely name one.",
    "YourAnswer": "Not a problem"
+  },
+  {
+   "Key": "a4-fl-7",
+   "JobListingID": "a4-l-nakatomi",
+   "FlagKind": "Pay missing",
+   "FlagType": "Law says pay must be shown",
+   "WhyText": "Cleveland employers with 15 or more workers must show a pay range.",
+   "WorkRuleID": "a4-wr-cle-range"
   }
  ],
  "ScamChecks": [
@@ -6063,6 +6508,16 @@
    "Priority": "High",
    "WhyInterested": "Sleep, in the dark, like a person",
    "ApplicationDeadline": "today+3"
+  },
+  {
+   "Key": "a4-app-elliott",
+   "PersonID": "p-elliott",
+   "JobListingID": "a4-l-snack",
+   "ResumeID": "a2-res-elliott",
+   "Status": "Applied",
+   "AppliedDate": "today-3",
+   "FollowUpDate": "today+6",
+   "AppliedHow": "In person"
   }
  ],
  "ApplicationStatusHistory": [
@@ -6409,7 +6864,11 @@
    "SelfRating": 5,
    "GoodSigns": "They let me into the locked room",
    "ThankYouSentAt": "today-23 08:30",
-   "Outcome": "Offer"
+   "Outcome": "Offer",
+   "TripID": "a4-trip-misk",
+   "WorkDueDate": "today-20",
+   "WorkSentDate": "today-21",
+   "WorkHours": 6
   },
   {
    "Key": "a4-iv-mi-2",
@@ -6434,7 +6893,8 @@
    "InterviewID": "a4-iv-cy-1",
    "PersonName": "Dana, last name unknown",
    "Role": "Recruiter",
-   "Notes": "Runs marathons"
+   "Notes": "Runs marathons",
+   "Email": "dana@cyberdyne.example.com"
   },
   {
    "Key": "a4-ip-2",
@@ -6455,7 +6915,8 @@
    "InterviewID": "a4-iv-cy-3",
    "PersonName": "Miles D.",
    "PersonTitle": "Director of special projects",
-   "Role": "Panel member"
+   "Role": "Panel member",
+   "ProfileURL": "https://cyberdyne.example.com/people/miles-d"
   },
   {
    "Key": "a4-ip-5",
@@ -6650,13 +7111,15 @@
    "InterviewID": "a4-iv-cy-2",
    "InterviewQuestionID": "a4-q-weak",
    "AnswerRating": 2,
-   "AnswerGiven": "I talked about Saturdays for four minutes."
+   "AnswerGiven": "I talked about Saturdays for four minutes.",
+   "InterviewParticipantID": "a4-ip-2"
   },
   {
    "Key": "a4-qa-2",
    "InterviewID": "a4-iv-cy-1",
    "InterviewQuestionID": "a4-q-pay",
-   "AnswerRating": 4
+   "AnswerRating": 4,
+   "InterviewParticipantID": "a4-ip-1"
   },
   {
    "Key": "a4-qa-3",
@@ -6681,6 +7144,16 @@
    "PracticeMode": "With a friend",
    "PartnerPersonID": "p-tina",
    "SelfRating": 4
+  },
+  {
+   "Key": "a4-prac-morgan",
+   "PersonID": "p-morgan",
+   "StartedAt": "today-1 15:30",
+   "PracticeMode": "With a friend",
+   "PartnerPersonID": "p-rowan",
+   "JobListingID": "a4-l-arkham",
+   "SelfRating": 4,
+   "Takeaway": "Say the number of beds first"
   }
  ],
  "InterviewPracticeAnswers": [
@@ -6731,7 +7204,12 @@
    "HealthPremiumMonthly": 210,
    "HealthDeductible": 1500,
    "RetirementMatchTerms": "8 percent after one year",
-   "StartDate": "today+45"
+   "StartDate": "today+45",
+   "RetirementMatchPercent": 8,
+   "MatchUpToPercent": 8,
+   "MatchRatePercent": 100,
+   "MatchStartsAfterMonths": 12,
+   "VestedAfterYears": 3
   },
   {
    "Key": "a4-offer-misk-2",
@@ -6753,7 +7231,12 @@
    "HealthPremiumMonthly": 210,
    "HealthDeductible": 1500,
    "RetirementMatchTerms": "8 percent after one year",
-   "StartDate": "today+45"
+   "StartDate": "today+45",
+   "RetirementMatchPercent": 8,
+   "MatchUpToPercent": 8,
+   "MatchRatePercent": 100,
+   "MatchStartsAfterMonths": 12,
+   "VestedAfterYears": 3
   },
   {
    "Key": "a4-offer-misk-3",
@@ -6780,7 +7263,19 @@
    "HealthDeductible": 1500,
    "RetirementMatchTerms": "8 percent after one year",
    "StartDate": "today+45",
-   "LevelText": "Grade 21"
+   "LevelText": "Grade 21",
+   "RetirementMatchPercent": 8,
+   "MatchUpToPercent": 8,
+   "MatchRatePercent": 100,
+   "MatchStartsAfterMonths": 12,
+   "VestedAfterYears": 3,
+   "SignOnKeepMonths": 12,
+   "Contingencies": "Background check, references, proof of degree",
+   "Bonus": 1500,
+   "RelocationAmount": 2500,
+   "HealthStartsDate": "today+76",
+   "ParentalLeaveWeeks": 12,
+   "LongestCommuteMinutes": 45
   },
   {
    "Key": "a4-offer-library",
@@ -6794,7 +7289,9 @@
    "SalaryPeriod": "Hourly",
    "HoursPerWeek": 37.5,
    "StartDate": "2021-03-01",
-   "IsInWriting": true
+   "IsInWriting": true,
+   "PensionPaidByYouPercent": 10,
+   "IsInSocialSecurity": false
   },
   {
    "Key": "a4-offer-bluesun",
@@ -6817,7 +7314,25 @@
    "WeeksPerYear": 26,
    "OwnCostsPerYear": 1800,
    "WorkArrangement": "Remote",
-   "DecisionNotes": "By phone only. Still no employer name."
+   "DecisionNotes": "By phone only. Still no employer name.",
+   "ContractMonths": 6
+  },
+  {
+   "Key": "a4-offer-morgan",
+   "PersonID": "p-morgan",
+   "OrganizationID": "org-cyberdyne",
+   "Status": "Declined",
+   "JobTitleText": "Site nurse, days",
+   "OfferDate": "today-5m",
+   "DecisionDeadline": "today-5m",
+   "BaseSalary": 39,
+   "SalaryPeriod": "Hourly",
+   "HoursPerWeek": 40,
+   "RetirementMatchPercent": 3,
+   "MatchRatePercent": 50,
+   "MatchUpToPercent": 6,
+   "VestedAfterYears": 4,
+   "DecisionNotes": "Less pay than nights, and the robots watch you eat."
   }
  ],
  "OfferAsks": [
@@ -6858,7 +7373,19 @@
    "AskedForText": "Certified Archivist exam fee",
    "Answer": "Yes",
    "GotText": "After six months",
-   "SortOrder": 4
+   "SortOrder": 4,
+   "DueDate": "today+8m"
+  },
+  {
+   "Key": "a4-oa-lib",
+   "JobOfferID": "a4-offer-library",
+   "AskType": "Early review",
+   "AskedForText": "A pay review after six months",
+   "Answer": "Yes",
+   "GotText": "Review in September",
+   "DueDate": "2021-09-01",
+   "KeptDate": "2021-09-20",
+   "SortOrder": 1
   }
  ],
  "WorkSearchActivities": [
@@ -6916,6 +7443,16 @@
    "ActivityDate": "today-120",
    "ActivityType": "Networking event",
    "PersonEventID": "a3-pe-records",
+   "CountsForClaim": false
+  },
+  {
+   "Key": "a4-wsa-morgan",
+   "PersonID": "p-morgan",
+   "ActivityDate": "today-6",
+   "ActivityType": "Networking event",
+   "OrganizationID": "a-org-union",
+   "ContactMethod": "In person",
+   "ResultText": "Two hospitals hiring day nurses",
    "CountsForClaim": false
   }
  ],
@@ -7019,6 +7556,15 @@
    "CostKind": "Fee",
    "Description": "Guild dues",
    "PaidByPersonID": "p-rowan"
+  },
+  {
+   "Key": "a4-rc-misk",
+   "EntityType": "Interviews",
+   "EntityKey": "a4-iv-mi-1",
+   "CostDate": "today-25",
+   "Amount": 118.4,
+   "Description": "Bus and one night at the inn",
+   "IsReimbursable": true
   }
  ],
  "QuizResults": [
@@ -7269,24 +7815,44 @@
   {
    "Key": "a1-cpi-2025",
    "FactKey": "cpi-u-2025",
-   "Label": "Consumer price index, 2025, rounded sample",
+   "Label": "Consumer price index, 2025, average of the 11 months published",
    "PlaceKey": "country:US",
-   "ValueNumber": 322,
+   "ValueNumber": 321.943,
    "Unit": "1982 to 1984 is 100",
    "AsOfDate": "2025",
-   "SourceName": "Rounded sample figure. Check the real one at bls.gov",
-   "SourceURL": "https://www.bls.gov/cpi/"
+   "SourceName": "Bureau of Labor Statistics, CPI-U by month. October 2025 was never published",
+   "SourceURL": "https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm"
   },
   {
    "Key": "a1-cpi-2026",
    "FactKey": "cpi-u-2026",
-   "Label": "Consumer price index, 2026, rounded sample",
+   "Label": "Consumer price index, 2026, average of January to November",
    "PlaceKey": "country:US",
-   "ValueNumber": 331,
+   "ValueNumber": 333.067,
    "Unit": "1982 to 1984 is 100",
    "AsOfDate": "2026",
-   "SourceName": "Rounded sample figure. Check the real one at bls.gov",
-   "SourceURL": "https://www.bls.gov/cpi/"
+   "SourceName": "Bureau of Labor Statistics, CPI-U by month",
+   "SourceURL": "https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm"
+  },
+  {
+   "Key": "a2-fact-biz-oh",
+   "FactKey": "business-search",
+   "Label": "Ohio business search",
+   "PlaceKey": "state:US-OH",
+   "ValueText": "Look up a company that closed, moved or changed its name",
+   "AsOfDate": "2026-12-24",
+   "SourceName": "Ohio Secretary of State",
+   "SourceURL": "https://businesssearch.ohiosos.gov"
+  },
+  {
+   "Key": "a2-fact-biz-ma",
+   "FactKey": "business-search",
+   "Label": "Massachusetts business search",
+   "PlaceKey": "state:US-MA",
+   "ValueText": "Look up a company that closed, moved or changed its name",
+   "AsOfDate": "2026-12-24",
+   "SourceName": "Secretary of the Commonwealth of Massachusetts",
+   "SourceURL": "https://corp.sec.state.ma.us/corpweb/corpsearch/CorpSearch.aspx"
   }
  ],
  "Rights": [
@@ -7462,6 +8028,625 @@
    "PostURL": "https://gazette.example.com/blue-sun-award",
    "PublishedAt": "today-5 07:30",
    "OrganizationID": "a-org-bluesun"
+  }
+ ],
+ "WorkRules": [
+  {
+   "Key": "a1-wr-us-min",
+   "Name": "Federal minimum wage",
+   "RuleType": "Minimum wage",
+   "PlaceKey": "country:US",
+   "RuleNumber": 7.25,
+   "RuleUnit": "Dollars an hour",
+   "EffectiveDate": "2009-07-24",
+   "ExceptText": "States and cities may set a higher one. The higher one counts.",
+   "SourceURL": "https://www.dol.gov/agencies/whd/minimum-wage/faq",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-us-tip",
+   "Name": "Federal minimum wage for tipped workers",
+   "RuleType": "Tipped minimum wage",
+   "PlaceKey": "country:US",
+   "RuleNumber": 2.13,
+   "RuleUnit": "Dollars an hour",
+   "AppliesTo": "Workers who earn tips, when tips bring them up to the full minimum",
+   "SourceURL": "https://www.dol.gov/agencies/whd/minimum-wage/faq",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-oh-min26",
+   "Name": "Ohio minimum wage, 2026",
+   "RuleType": "Minimum wage",
+   "PlaceKey": "state:US-OH",
+   "RuleNumber": 11,
+   "RuleUnit": "Dollars an hour",
+   "EffectiveDate": "2026-01-01",
+   "EndDate": "2026-12-31",
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/DICO/WageAndHour/2026_Minumum_Wage_Poster.pdf",
+   "CheckedDate": "2026-12-24",
+   "ExceptText": "Small employers (under $405,000 a year) follow the federal rate."
+  },
+  {
+   "Key": "a1-wr-oh-min27",
+   "Name": "Ohio minimum wage, 2027",
+   "RuleType": "Minimum wage",
+   "PlaceKey": "state:US-OH",
+   "RuleNumber": 11.4,
+   "RuleUnit": "Dollars an hour",
+   "EffectiveDate": "2027-01-01",
+   "ExceptText": "Small employers (under $419,000 a year) and workers under 16 follow the federal rate.",
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/DICO/WageAndHour/2027_Minumum_Wage_Poster.pdf",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-oh-tip27",
+   "Name": "Ohio minimum wage for tipped workers, 2027",
+   "RuleType": "Tipped minimum wage",
+   "PlaceKey": "state:US-OH",
+   "RuleNumber": 5.7,
+   "RuleUnit": "Dollars an hour",
+   "EffectiveDate": "2027-01-01",
+   "AppliesTo": "Workers who usually get more than $30 a month in tips",
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/DICO/WageAndHour/2027_Minumum_Wage_Poster.pdf",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-ca-min27",
+   "Name": "California minimum wage, 2027",
+   "RuleType": "Minimum wage",
+   "PlaceKey": "state:US-CA",
+   "RuleNumber": 17.4,
+   "RuleUnit": "Dollars an hour",
+   "EffectiveDate": "2027-01-01",
+   "SourceURL": "https://dir.ca.gov/DIRNews/2026/2026-66.html",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-us-ot",
+   "Name": "Federal overtime",
+   "RuleType": "Overtime",
+   "PlaceKey": "country:US",
+   "RuleNumber": 1.5,
+   "RuleUnit": "Times base pay",
+   "StartsAfter": 40,
+   "StartsAfterUnit": "Hours a week",
+   "RightID": "a1-r-ot",
+   "ExceptText": "Some salaried and special jobs.",
+   "SourceURL": "https://www.dol.gov/agencies/whd/overtime",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-oh-ot",
+   "Name": "Ohio overtime",
+   "RuleType": "Overtime",
+   "PlaceKey": "state:US-OH",
+   "RuleNumber": 1.5,
+   "RuleUnit": "Times base pay",
+   "StartsAfter": 40,
+   "StartsAfterUnit": "Hours a week",
+   "ExceptText": "Employers that take in under $150,000 a year.",
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/com.ohio.gov/DICO/WageAndHour/2027_Minumum_Wage_Poster.pdf",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-ca-ot",
+   "Name": "California daily overtime",
+   "RuleType": "Overtime",
+   "PlaceKey": "state:US-CA",
+   "RuleNumber": 1.5,
+   "RuleUnit": "Times base pay",
+   "StartsAfter": 8,
+   "StartsAfterUnit": "Hours a day",
+   "SourceURL": "https://dir.ca.gov/dlse/FAQ_overtime.htm",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-ca-dt",
+   "Name": "California double time",
+   "RuleType": "Double time",
+   "PlaceKey": "state:US-CA",
+   "RuleNumber": 2,
+   "RuleUnit": "Times base pay",
+   "StartsAfter": 12,
+   "StartsAfterUnit": "Hours a day",
+   "ExceptText": "Also after 8 hours on the seventh day in a row of a workweek.",
+   "SourceURL": "https://dir.ca.gov/dlse/FAQ_overtime.htm",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-us-meal",
+   "Name": "No federal meal break",
+   "RuleType": "Meal break",
+   "PlaceKey": "country:US",
+   "IsRequired": "No",
+   "RightID": "a1-r-breaks-us",
+   "SourceURL": "https://www.dol.gov/agencies/whd/workhours/breaks",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-oh-meal",
+   "Name": "Ohio break for workers under 18",
+   "RuleType": "Meal break",
+   "PlaceKey": "state:US-OH",
+   "RuleNumber": 30,
+   "RuleUnit": "Minutes",
+   "StartsAfter": 5,
+   "StartsAfterUnit": "Hours worked",
+   "AppliesTo": "Workers under 18",
+   "LawCited": "Ohio Rev. Code 4109.07",
+   "RightID": "a1-r-breaks",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4109.07",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-oh-teen",
+   "Name": "Ohio school-day hours for workers under 16",
+   "RuleType": "Teen work hours",
+   "PlaceKey": "state:US-OH",
+   "RuleNumber": 3,
+   "RuleUnit": "Hours",
+   "AppliesTo": "Workers under 16, on a school day",
+   "EffectiveDate": "2026-10-09",
+   "LawCited": "Ohio Rev. Code 4109.07",
+   "ExceptText": "No more than 18 hours in a school week. 8 hours a day and 40 a week when school is out.",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4109.07",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-oh-final1",
+   "Name": "Ohio last paycheck, work done from the 1st to the 15th",
+   "RuleType": "Last paycheck if you quit",
+   "PlaceKey": "state:US-OH",
+   "AppliesTo": "Pay earned in the first half of a month: due by the 1st of the next month",
+   "PenaltyText": "After 30 days late: 6 percent of what is owed or $200, whichever is more",
+   "LawCited": "Ohio Rev. Code 4113.15",
+   "RightID": "a1-r-final",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4113.15",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-oh-final2",
+   "Name": "Ohio last paycheck, work done from the 16th on",
+   "RuleType": "Last paycheck if let go",
+   "PlaceKey": "state:US-OH",
+   "AppliesTo": "Pay earned in the second half of a month: due by the 15th of the next month",
+   "PenaltyText": "After 30 days late: 6 percent of what is owed or $200, whichever is more",
+   "LawCited": "Ohio Rev. Code 4113.15",
+   "RightID": "a1-r-final",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4113.15",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-ca-fired",
+   "Name": "California last paycheck when you are let go",
+   "RuleType": "Last paycheck if let go",
+   "PlaceKey": "state:US-CA",
+   "RuleNumber": 0,
+   "RuleUnit": "Days",
+   "LawCited": "Labor Code 201",
+   "PenaltyText": "A day's pay for each day late, up to 30 days",
+   "SourceURL": "https://dir.ca.gov/dlse/FAQ_Paydays.htm",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-ca-quit",
+   "Name": "California last paycheck when you quit",
+   "RuleType": "Last paycheck if you quit",
+   "PlaceKey": "state:US-CA",
+   "RuleNumber": 72,
+   "RuleUnit": "Hours",
+   "LawCited": "Labor Code 202",
+   "ExceptText": "Due on your last day if you gave 72 hours of notice.",
+   "PenaltyText": "A day's pay for each day late, up to 30 days",
+   "SourceURL": "https://dir.ca.gov/dlse/FAQ_Paydays.htm",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-ca-leave",
+   "Name": "California unused vacation is paid out",
+   "RuleType": "Unused leave paid out",
+   "PlaceKey": "state:US-CA",
+   "LawCited": "Labor Code 227.3",
+   "SourceURL": "https://dir.ca.gov/dlse/FAQ_Paydays.htm",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-us-warn",
+   "Name": "Notice before a mass layoff",
+   "RuleType": "Mass layoff notice",
+   "PlaceKey": "country:US",
+   "RuleNumber": 60,
+   "RuleUnit": "Days",
+   "EmployerSizeFrom": 100,
+   "SourceURL": "https://www.dol.gov/node/21784",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-us-fmla",
+   "Name": "Family and medical leave",
+   "RuleType": "Job-protected leave",
+   "PlaceKey": "country:US",
+   "RuleNumber": 12,
+   "RuleUnit": "Weeks",
+   "StartsAfter": 12,
+   "StartsAfterUnit": "Months on the job",
+   "EmployerSizeFrom": 50,
+   "RightID": "a1-r-fmla",
+   "SourceURL": "https://www.dol.gov/agencies/whd/fmla",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-us-cobra",
+   "Name": "Time to sign up for COBRA",
+   "RuleType": "Health coverage after a job",
+   "PlaceKey": "country:US",
+   "RuleNumber": 60,
+   "RuleUnit": "Days",
+   "EmployerSizeFrom": 20,
+   "AppliesTo": "Counted from the later of the notice and the day coverage ended",
+   "SourceURL": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/resource-center/faqs/cobra-continuation-health-coverage-workers",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-wr-us-cobrapay",
+   "Name": "Time to make the first COBRA payment",
+   "RuleType": "Health coverage after a job",
+   "PlaceKey": "country:US",
+   "RuleNumber": 45,
+   "RuleUnit": "Days",
+   "EmployerSizeFrom": 20,
+   "AppliesTo": "Counted from the day you signed up",
+   "SourceURL": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/resource-center/faqs/cobra-continuation-health-coverage-workers",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a4-wr-cle-range",
+   "Name": "Cleveland pay ranges in job ads",
+   "RuleType": "Pay range in job ads",
+   "PlaceKey": "locality:gn5150529",
+   "EmployerSizeFrom": 15,
+   "EffectiveDate": "2025-10-27",
+   "LawCited": "Codified Ordinances, Chapter 669",
+   "ExceptText": "Promotions, union jobs and most government jobs.",
+   "PenaltyText": "A first miss can be fixed within 90 days",
+   "SourceURL": "https://www.clevelandohio.gov/city-hall/boards-commissions/fair-employment-wage-board/laws-procedures",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a4-wr-cle-ask",
+   "Name": "Cleveland: no asking what you earned",
+   "RuleType": "Asking about past pay",
+   "PlaceKey": "locality:gn5150529",
+   "EmployerSizeFrom": 15,
+   "EffectiveDate": "2025-10-27",
+   "LawCited": "Codified Ordinances, Chapter 669",
+   "SourceURL": "https://www.clevelandohio.gov/city-hall/boards-commissions/fair-employment-wage-board/laws-procedures",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a4-wr-col-range",
+   "Name": "Columbus pay ranges in job ads",
+   "RuleType": "Pay range in job ads",
+   "PlaceKey": "locality:gn4509177",
+   "EmployerSizeFrom": 15,
+   "EffectiveDate": "2027-01-01",
+   "LawCited": "City Code, Chapter 2335",
+   "SourceURL": "https://columbus.legistar.com/View.ashx?M=F&ID=14884838&GUID=5F896B62-8F8F-42CC-B926-BD3EF972BEAD",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a4-wr-ny-range",
+   "Name": "New York pay ranges in job ads",
+   "RuleType": "Pay range in job ads",
+   "PlaceKey": "state:US-NY",
+   "EmployerSizeFrom": 4,
+   "EffectiveDate": "2023-09-17",
+   "SourceURL": "https://dol.ny.gov/pay-transparency-law-employers-p687",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a4-wr-il-range",
+   "Name": "Illinois pay ranges in job ads",
+   "RuleType": "Pay range in job ads",
+   "PlaceKey": "state:US-IL",
+   "EmployerSizeFrom": 15,
+   "EffectiveDate": "2025-01-01",
+   "AppliesTo": "The ad must also describe the benefits",
+   "SourceURL": "https://labor.illinois.gov/faqs/equal-pay-act-salary-transparency-faq.html",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a4-wr-oh-record",
+   "Name": "Ohio public employers: no record question on the application",
+   "RuleType": "Asking about a record",
+   "PlaceKey": "state:US-OH",
+   "AppliesTo": "State, county and city employers",
+   "LawCited": "Ohio Rev. Code 9.73",
+   "RightID": "a4-r-fair-oh",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-9.73",
+   "CheckedDate": "2026-12-24"
+  }
+ ],
+ "LegalTimeLimits": [
+  {
+   "Key": "a1-lim-osha",
+   "Name": "Report being punished for a safety complaint",
+   "LimitTopic": "Work complaint",
+   "PlaceKey": "country:US",
+   "LimitNumber": 30,
+   "LimitUnit": "Days",
+   "CountsFrom": "The day they punished you",
+   "LawCited": "OSH Act, section 11(c)",
+   "SourceURL": "https://www.whistleblowers.gov/complaint_page",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-lim-eeoc",
+   "Name": "File a discrimination charge about work",
+   "LimitTopic": "Work complaint",
+   "PlaceKey": "country:US",
+   "LimitNumber": 180,
+   "LimitUnit": "Days",
+   "CountsFrom": "The day it happened",
+   "ExceptionsText": "300 days where a state or local agency enforces a similar law. Federal workers have far less time.",
+   "SourceURL": "https://www.eeoc.gov/how-file-charge",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "a1-lim-backpay",
+   "Name": "Get back pay for unpaid hours or overtime",
+   "LimitTopic": "Work complaint",
+   "PlaceKey": "country:US",
+   "LimitNumber": 2,
+   "LimitUnit": "Years",
+   "CountsFrom": "Each pay day that came up short",
+   "ExceptionsText": "3 years when it was on purpose.",
+   "SourceURL": "https://www.dol.gov/node/21802",
+   "CheckedDate": "2026-12-24"
+  }
+ ],
+ "JobHolidays": [
+  {
+   "Key": "a1-hol-lib-xmas",
+   "PersonOrganizationID": "job-library",
+   "Name": "Christmas Day",
+   "HolidayDate": "2026-12-25",
+   "PayRule": "Off with pay",
+   "HolidayKey": "holiday:us-federal-2026-12-25",
+   "WorkStatus": "Off"
+  },
+  {
+   "Key": "a1-hol-lib-ny",
+   "PersonOrganizationID": "job-library",
+   "Name": "New Year's Day",
+   "HolidayDate": "2027-01-01",
+   "PayRule": "Off with pay",
+   "HolidayKey": "holiday:us-federal-2027-01-01",
+   "WorkStatus": "Off"
+  },
+  {
+   "Key": "a1-hol-lib-mlk",
+   "PersonOrganizationID": "job-library",
+   "Name": "Martin Luther King Jr. Day",
+   "HolidayDate": "2027-01-18",
+   "PayRule": "Off with pay",
+   "HolidayKey": "holiday:us-federal-2027-01-18"
+  },
+  {
+   "Key": "a1-hol-lib-staff",
+   "PersonOrganizationID": "job-library",
+   "Name": "Staff training day",
+   "HolidayDate": "2027-02-15",
+   "PayRule": "Open with regular pay",
+   "Notes": "Closed to the public. We all come in.",
+   "WorkStatus": "Working"
+  },
+  {
+   "Key": "a1-hol-ark-xmas",
+   "PersonOrganizationID": "a2-job-arkham",
+   "Name": "Christmas",
+   "HolidayDate": "2026-12-25",
+   "PayRule": "Open with extra pay",
+   "StartsDayBefore": true,
+   "FromTime": "19:00",
+   "EndsDayAfter": true,
+   "UntilTime": "07:00",
+   "PayPremiumID": "a1-prem-holiday",
+   "WorkStatus": "Working",
+   "ShiftID": "a1-sh-7",
+   "HolidayKey": "holiday:us-federal-2026-12-25"
+  },
+  {
+   "Key": "a1-hol-ark-ny",
+   "PersonOrganizationID": "a2-job-arkham",
+   "Name": "New Year's",
+   "HolidayDate": "2027-01-01",
+   "PayRule": "Open with extra pay",
+   "StartsDayBefore": true,
+   "FromTime": "19:00",
+   "EndsDayAfter": true,
+   "UntilTime": "07:00",
+   "PayPremiumID": "a1-prem-holiday",
+   "WorkStatus": "Off",
+   "HolidayKey": "holiday:us-federal-2027-01-01",
+   "Notes": "Traded with Liz"
+  },
+  {
+   "Key": "a1-hol-ark-mem",
+   "PersonOrganizationID": "a2-job-arkham",
+   "Name": "Memorial Day",
+   "HolidayDate": "2027-05-31",
+   "PayRule": "Open with extra pay",
+   "PayPremiumID": "a1-prem-holiday",
+   "HolidayKey": "holiday:us-federal-2027-05-31"
+  }
+ ],
+ "TimeOffSteps": [
+  {
+   "Key": "a1-tos-1",
+   "TimeOffTypeID": "a1-tot-lib-vac",
+   "AfterYears": 0,
+   "EarnHours": 7.5,
+   "HoursPerYear": 90,
+   "MaximumHours": 180,
+   "StartDate": "2021-03-01"
+  },
+  {
+   "Key": "a1-tos-1b",
+   "TimeOffTypeID": "a1-tot-lib-vac",
+   "AfterYears": 3,
+   "EarnHours": 9.375,
+   "HoursPerYear": 112.5,
+   "MaximumHours": 225,
+   "StartDate": "2024-03-01"
+  },
+  {
+   "Key": "a1-tos-2",
+   "TimeOffTypeID": "a1-tot-lib-vac",
+   "AfterYears": 6,
+   "EarnHours": 12.5,
+   "HoursPerYear": 150,
+   "MaximumHours": 300,
+   "StartDate": "2027-03-01"
+  },
+  {
+   "Key": "a1-tos-3",
+   "TimeOffTypeID": "a1-tot-lib-vac",
+   "AfterYears": 10,
+   "EarnHours": 15.625,
+   "HoursPerYear": 187.5,
+   "StartDate": "2031-03-01"
+  }
+ ],
+ "Trips": [
+  {
+   "Key": "a4-trip-misk",
+   "Name": "Arkham, MA: talk for the archivist job",
+   "StartDate": "today-25",
+   "EndDate": "today-24"
+  }
+ ],
+ "HiringSteps": [
+  {
+   "Key": "a4-hs-letter",
+   "StepType": "Offer in writing",
+   "JobOfferID": "a4-offer-misk-3",
+   "Status": "Passed",
+   "DoneDate": "today-3",
+   "SortOrder": 1
+  },
+  {
+   "Key": "a4-hs-bg",
+   "StepType": "Background check",
+   "JobOfferID": "a4-offer-misk-3",
+   "Status": "Waiting on them",
+   "StepText": "They check seven years. The form came by email.",
+   "DueDate": "today+2",
+   "LinkURL": "https://screening.example.com/start",
+   "SortOrder": 2
+  },
+  {
+   "Key": "a4-hs-refs",
+   "StepType": "Reference check",
+   "JobOfferID": "a4-offer-misk-3",
+   "Status": "To do",
+   "StepText": "Three names, one of them a manager",
+   "DueDate": "today+4",
+   "SortOrder": 3
+  },
+  {
+   "Key": "a4-hs-degree",
+   "StepType": "School proof",
+   "JobOfferID": "a4-offer-misk-3",
+   "Status": "To do",
+   "StepText": "Library science transcript, sent by the school",
+   "DueDate": "today+20",
+   "MyCost": 15,
+   "SortOrder": 4
+  },
+  {
+   "Key": "a4-hs-i9",
+   "StepType": "Right to work papers",
+   "JobOfferID": "a4-offer-misk-3",
+   "Status": "To do",
+   "StepText": "Bring on the first day",
+   "DueDate": "today+45",
+   "CanStopOffer": false,
+   "PersonDocumentID": "e6-doc-passport",
+   "SortOrder": 5
+  },
+  {
+   "Key": "a4-hs-old",
+   "StepType": "Drug test",
+   "JobOfferID": "a4-offer-library",
+   "Status": "Passed",
+   "StepText": "Clinic by the courthouse, within 48 hours",
+   "DueDate": "2021-02-20",
+   "DoneDate": "2021-02-19"
+  },
+  {
+   "Key": "a4-hs-morgan",
+   "StepType": "Background check",
+   "JobOfferID": "a4-offer-morgan",
+   "Status": "Problem",
+   "StepText": "Report listed another Morgan Castle",
+   "DisputeByDate": "today-5m",
+   "DisputedDate": "today-5m",
+   "ResultText": "Wrong person. Fixed in nine days."
+  },
+  {
+   "Key": "a4-hs-temp-fp",
+   "JobApplicationID": "a4-app-bureau",
+   "StepType": "Fingerprints",
+   "StepText": "Only if they pick me. The post office does them on Tuesdays.",
+   "CanStopOffer": true,
+   "Notes": "Asked at the information session"
+  },
+  {
+   "Key": "a4-hs-tb",
+   "JobApplicationID": "a4-app-morgan",
+   "StepType": "License proof",
+   "PersonCertificationID": "a2-pcert-rn",
+   "Status": "Sent",
+   "DoneDate": "today-1",
+   "StepText": "Copy of the license page"
+  },
+  {
+   "Key": "a4-hs-tb2",
+   "JobApplicationID": "a4-app-morgan",
+   "StepType": "Vaccine or TB proof",
+   "OrganizationID": "a-org-arkham",
+   "Status": "Passed",
+   "DoneDate": "today-2m",
+   "GoodUntilDate": "today+10m"
+  },
+  {
+   "Key": "a4-hs-permit",
+   "JobApplicationID": "a4-app-elliott",
+   "StepType": "Work permit (under 18)",
+   "StepText": "The school office gives the form. A parent and the employer sign it.",
+   "Status": "To do",
+   "CanStopOffer": true,
+   "DueDate": "today+14",
+   "OrganizationID": "b-org-sunnyhs",
+   "SortOrder": 1
+  }
+ ],
+ "InsuranceClaims": [
+  {
+   "Key": "a1-claim-back",
+   "ClaimType": "Work injury",
+   "Description": "Back strain from a solo lift",
+   "IncidentReportID": "a1-incident-2",
+   "OtherInsurerOrganizationID": "a-org-bwc",
+   "PersonID": "p-morgan",
+   "IncidentDate": "today-600",
+   "FiledDate": "today-598",
+   "FiledHow": "The provider filed it",
+   "Status": "Closed",
+   "ClosedDate": "today-18m",
+   "ApprovedAmount": 640
   }
  ]
 }

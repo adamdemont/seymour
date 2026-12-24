@@ -3834,6 +3834,8 @@
    "AccountLastFour": "1952",
    "DiscountProgramText": "Senior rate",
    "DiscountRenewDate": "today+27",
+   "MedicalListStatus": "On the list",
+   "MedicalListRenewDate": "today+2m",
    "Notes": "Mom pays. I look it over with her."
   },
   {
@@ -5404,6 +5406,7 @@
    "StartedAt": "today-1 17:40",
    "TemperatureF": 100.9,
    "ByPersonID": "h-p-dana",
+   "HealthMeasurementID": "f2-hm-oscar-temp",
    "Notes": "Fussy after his shots."
   },
   {
@@ -5431,6 +5434,7 @@
    "LogType": "Sleep",
    "StartedAt": "today-1 19:20",
    "EndedAt": "today 00:10",
+   "SleepLogID": "f2-sg-oscar",
    "SleepPlace": "Crib",
    "ByPersonID": "h-p-dana"
   },
