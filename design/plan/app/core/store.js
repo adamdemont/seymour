@@ -63,7 +63,7 @@ export class Store {
     for (const u of [...t.unique, ...t.uniqueWhenPresent, ...t.columns.filter((c) => c.unique || c.uniqueWhenPresent).map((c) => [c.name])]) if (u.every((c) => row[c] !== null) && [...d.rows.values()].some((r) => r.ID !== row.ID && u.every((c) => r[c] === row[c]))) throw new Problem(u[0], 'That one is already in the list.');
     row.UpdatedAt = clock.now();
     if (!old) d.next = row.ID + 1;
-    d.rows.set(row.ID, row); d.keys.set(row.Key, row.ID);
+    d.rows.set(row.ID, row); d.keys.set(row.Key, row.ID); this.touched?.(n, row.Key);
     this.index(t, row);
     if (old && this.incoming.has(n)) this.retitle(n, row, old);
     this.track(n, old, row);
@@ -105,7 +105,7 @@ export class Store {
   }
   restore(changes) {
     for (const c of [...changes].reverse()) {
-      const d = this.data.get(c.table); const t = this.t(c.table);
+      const d = this.data.get(c.table); const t = this.t(c.table); this.touched?.(c.table, c.row.Key);
       if (c.old) { d.rows.set(c.id, c.old); this.index(t, c.old); } else { const r = d.rows.get(c.id); if (r) { d.rows.delete(c.id); d.keys.delete(r.Key); const k = `${c.table}|${r.Key}`; for (const m of [this.records, this.dates, this.money, this.search]) m.delete(k); } }
     }
   }

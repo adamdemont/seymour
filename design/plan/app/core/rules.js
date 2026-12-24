@@ -2,7 +2,7 @@
 // acts. Everything it does is one step you can undo, and every run keeps the reason.
 import { addTo, today, asDay, daysBetween, nice, clock } from './dates.js';
 
-const at = (ctx, path) => {
+export const at = (ctx, path) => {
   if (path === 'today') return today(); if (path === 'now') return clock.now(); if (path === 'year') return Number(today().slice(0, 4));
   const parts = path.split('.'); let table; let v;
   if (parts[0] in ctx.vars) { ({ table, row: v } = ctx.vars[parts.shift()] ?? {}); } else ({ table, row: v } = ctx.vars.self ?? ctx.vars.row);
@@ -38,6 +38,8 @@ const OPS = {
   before: (a, b) => a !== null && b !== null && asDay(a) < asDay(b), after: (a, b) => a !== null && b !== null && asDay(a) > asDay(b), onOrBefore: (a, b) => a !== null && b !== null && asDay(a) <= asDay(b), onOrAfter: (a, b) => a !== null && b !== null && asDay(a) >= asDay(b),
   has: (a, b) => a !== null && b !== null && String(a).toLowerCase().includes(String(b).toLowerCase()), sameText: (a, b) => a !== null && b !== null && String(a).trim().toLowerCase() === String(b).trim().toLowerCase(),
   yearly: (a, b) => { if (!a || String(a).length !== 10) return false; const md = String(a).slice(5); const y = Number(today().slice(0, 4)); return [y, y + 1].some((k) => { const n = daysBetween(today(), `${k}-${md}`); return n >= b[0] && n <= b[1]; }); },
+  // An empty person means you, and so does your own row.
+  me: (a, b, ctx) => { const id = ctx.store.me()?.ID; const mine = a === null || a === undefined || a === id; return b === false ? !mine : mine; },
   month: (_, b) => b.includes(Number(today().slice(5, 7))),
 };
 export function test(ctx, conds = []) {
@@ -46,7 +48,7 @@ export function test(ctx, conds = []) {
     if (c.exists || c.missing) { const q = c.exists || c.missing; const n = pick(ctx, q).length; return c.exists ? n >= (q.atLeast ?? 1) : n === 0; }
     if (c.changed) return !ctx.old || ctx.old[c.changed] !== ctx.vars.row.row[c.changed];
     const [path, op, raw] = c; if (!OPS[op]) throw new Error(`unknown test ${op}`);
-    return OPS[op](at(ctx, path), Array.isArray(raw) ? raw.map((x) => value(ctx, x)) : value(ctx, raw));
+    return OPS[op](at(ctx, path), Array.isArray(raw) ? raw.map((x) => value(ctx, x)) : value(ctx, raw), ctx);
   });
 }
 /** Rows of a table that match; inside `where`, plain names are that table's own columns and {…} reads the rule's row. */
@@ -55,7 +57,7 @@ export function pick(ctx, { table, where = [], sort = null, limit = 50 }) {
   if (sort) { const [f, dir] = sort.split(' '); list.sort((a, b) => ((a[f] ?? '') < (b[f] ?? '') ? -1 : 1) * (dir === 'down' ? -1 : 1)); }
   return list.slice(0, limit);
 }
-function steps(ctx, list, did) {
+export function steps(ctx, list, did) {
   for (const s of list) {
     if (s.if && !test(ctx, s.if)) continue;
     if (s.find) { const r = pick(ctx, { ...s, limit: 1 })[0]; ctx.vars[s.find] = r ? { table: s.table, row: r } : { table: s.table, row: null }; if (!r && s.needed) return false; continue; }

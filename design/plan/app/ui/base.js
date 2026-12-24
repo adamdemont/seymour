@@ -1,0 +1,134 @@
+// Shared pieces: drawing (preact + htm), icons, wording, moving between screens, messages and small controls.
+import { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
+import { nice, niceTime, asDay, today, daysBetween } from '../core/dates.js';
+import { fieldLabel } from '../core/registry.js';
+export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
+
+/** Everything the screens share. main.js fills it in. */
+export const app = { store: null, engine: null, mods: {}, plan: null, icons: {}, ui: { privacy: false }, ver: 0 };
+const watchers = new Set();
+export const redraw = () => { app.ver++; for (const f of [...watchers]) f(app.ver); };
+export function useApp() { const [, set] = useState(0); useEffect(() => { watchers.add(set); return () => watchers.delete(set); }, []); return app; }
+
+export function Icon({ name, size = 20, cls = '' }) {
+  const d = app.icons[name] ?? app.icons.circle;
+  return html`<svg class=${`ic ${cls}`} width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(d ?? []).map(([tag, a]) => html`<${tag} ...${a} />`)}</svg>`;
+}
+
+// Where you are: #home, #x-calendar, #m-D01--tab, #t-D01--tool, #r-Vehicles-3, #l-Vehicles
+export const go = (h) => { if (location.hash === `#${h}`) redraw(); else location.hash = h; };
+export const link = {
+  mod: (c, tab) => `m-${c}${tab ? `--${tab}` : ''}`, tool: (c, k) => `t-${c}--${k}`, row: (t, r) => `r-${t}-${r.ID}`, table: (t) => `l-${t}`, x: (s) => (s === 'home' ? 'home' : `x-${s}`),
+};
+export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []); return h; }
+export const A = ({ to, children, cls = '', ...r }) => html`<a href=${`#${to}`} class=${cls} ...${r}>${children}</a>`;
+
+export const groupOf = (code) => app.plan.mods[code]?.group;
+export const colorVar = (code) => `var(--g-${(groupOf(code) ?? 'Productivity').toLowerCase()})`;
+export const modIcon = (code) => app.mods[code]?.icon ?? 'circle';
+export const homeOf = (table) => app.store.t(table).meta.home;
+export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${{ '--c': colorVar(code), width: `${size}px`, height: `${size}px` }}><${Icon} name=${modIcon(code)} size=${Math.round(size * 0.56)} /></span>`;
+
+// Words for tables: "MaintenanceLogs" shows as "Maintenance logs"; one of them is a "maintenance log".
+const PLAIN = { PersonOrganizations: 'Jobs and roles', PersonEducation: 'Schooling', PersonPhones: 'Phone numbers', PersonEmails: 'Email addresses', PersonAddresses: 'Addresses of people', PersonEvents: 'Events you go to', PersonEstablishments: 'Your places', PersonWorks: 'Your shelf', Establishments: 'Places', RecordCosts: 'Costs', RecordLinks: 'Links', RecordReminders: 'Reminders', Attachments: 'Files', CreativeWorks: 'Works', PersonRelationships: 'Relationships', Interactions: 'Calls and messages', RecordPeople: 'People on it' };
+export const tableName = (n) => PLAIN[n] ?? n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(' ').map((w, i) => (i && !/^[A-Z]{2,}$/.test(w) ? w.toLowerCase() : w)).join(' ');
+export const oneOf = (n) => { const s = tableName(n); const w = s.split(' '); const l = w.pop(); const one = /ies$/.test(l) ? `${l.slice(0, -3)}y` : /(ss|sh|ch|x|z)es$/.test(l) ? l.slice(0, -2) : /^(.*[^s])s$/.test(l) && !/(us|is|ss)$/.test(l) ? l.slice(0, -1) : l; const x = { People: 'Person', Movies: 'Movie', Places: 'Place' }[s] ?? [...w, one].join(' '); return /^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x; };
+export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
+
+const MONEYISH = /(Amount|Cost|Costs|Price|Total|Balance|Fee|Fees|Value|Paid|Pay|Limit|Deposit|Rent|Premium|Deductible|Budget|Salary|Wage|Income|Tax|Owed|Payment|Refund|Tip|Spent|Earned|Estimate|Received|Worth|Proceeds|Interest|Principal|Monthly|Yearly)$/;
+const NOTMONEY = /(Percent|Percentage|Rate|Hours|Miles|Pounds|Gallons|Ounces|Score|Inches|Feet|Points|Quantity|Count|Days|Minutes|Number)$/;
+export const isMoney = (t, c) => /^DECIMAL\(\d+,2\)$/.test(c.type) && !NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name));
+export const money = (n, cents = null) => { const v = Number(n); const c = cents ?? (Math.abs(v) < 1000 && !Number.isInteger(v)); return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 })}`; };
+export const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
+export const when = (v) => { const s = asDay(v); if (!s || s.length < 10) return s ? nice(s) : ''; const n = daysBetween(today(), s); if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday'; if (n > 1 && n <= 14) return `In ${n} days`; if (n < -1 && n >= -14) return `${-n} days ago`; return nice(s, { short: true }); };
+/** A value as text, for lists, search, copies and tooltips. */
+export function text(t, col, row) {
+  const c = t.byName.get(col); const v = row[col]; if (!c) return col === 'title' ? app.store.title(t.name, row) : String(v ?? '');
+  if (v === null || v === undefined || v === '') return '';
+  if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
+  if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
+  if (c.type === 'DATE') return nice(v, { short: true });
+  if (c.type === 'DATETIME') return `${nice(v, { short: true })}, ${niceTime(v)}`;
+  if (isMoney(t, c)) return money(v); if (/Percent/.test(col)) return `${num(v)}%`;
+  if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /Year$/.test(col) ? String(v) : num(v);
+  if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
+  if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }
+  if (col === 'ModuleCode') return app.plan.mods[v]?.name ?? v;
+  return String(v);
+}
+/** Should this be covered? Fields marked private always are while Privacy mode is on; a module can ask for more. */
+export function isBlurred(t, col, row) {
+  const mark = row?.Key ? markOf(t.name, row.Key) : null; if (mark?.BlurChoice === 'Always') return true;
+  if (!app.ui.privacy || mark?.BlurChoice === 'Never') return false;
+  const level = app.store.one('ModuleSettings', { ModuleCode: t.meta.home })?.BlurLevel; const c = t.byName.get(col);
+  if (level === 'Nothing') return false; if (level === 'Everything') return true;
+  return t.meta.blur.includes(col) || (c && isMoney(t, c)) || (level === 'Amounts and names' && (c?.references === 'People' || t.meta.title?.includes(col)));
+}
+export const markOf = (table, key) => app.store.one('RecordMarks', { EntityType: table, EntityKey: key });
+export function Blur({ on, children }) {
+  const [open, set] = useState(false); useEffect(() => { if (!open) return undefined; const k = setTimeout(() => set(false), 6000); return () => clearTimeout(k); }, [open]);
+  if (!on) return children; return html`<span class=${`blur ${open ? 'open' : ''}`} role="button" tabindex="0" aria-label=${open ? undefined : 'Private. Press to show for a few seconds.'} title="Press to show" onClick=${(e) => { e.preventDefault(); e.stopPropagation(); set(!open); }} onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }}>${children}</span>`;
+}
+/** A field's value on screen: links go to the record, web addresses open, private ones are covered. */
+export function Val({ t, col, row, plain = false }) {
+  const c = t.byName.get(col); const s = text(t, col, row); if (s === '') return html`<span class="none">Not set</span>`;
+  let inner = s;
+  if (!plain) {
+    if (c?.references) inner = html`<${A} to=${link.row(c.references, { ID: row[col] })}>${s}<//>`;
+    else if (/EntityKey$/.test(col)) { const x = app.store.byKey(row[col.replace(/Key$/, 'Type')], row[col]); if (x) inner = html`<${A} to=${link.row(row[col.replace(/Key$/, 'Type')], x)}>${s}<//>`; } else if (/^https:\/\//.test(s)) inner = html`<a href=${s} target="_blank" rel="noopener">${s.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)}</a>`;
+  }
+  const chip = c?.options && !/^\d/.test(s); return html`<${Blur} on=${isBlurred(t, col, row)}>${chip ? html`<span class=${`chip s-${tone(s)}`}>${s}</span>` : inner}<//>`;
+}
+const GOOD = /^(Done|Completed|Paid|Active|Yes|Received|Went|Watched|Read|Finished|Current|Good|Excellent|Approved|Resolved|Kept|Have it|Using|In use|Owned|Reconciled|Accepted|Passed|Works|Bought)/i; const BAD = /^(Overdue|Late|Failed|Denied|Expired|Refused|Broken|Lost|Declined|Poor|Problem|Disputed|Severe|Urgent|High|Canceled|Bounced)/i; const WAIT = /^(Waiting|Pending|Open|Asked|On hold|Applied|Submitted|Medium|Partly|Fair|Due|Promised|To |Not yet|In progress)/i;
+export const tone = (s) => (BAD.test(s) ? 'bad' : WAIT.test(s) ? 'wait' : GOOD.test(s) ? 'good' : 'plain');
+
+// Messages at the bottom of the screen, with Undo when there is something to undo.
+let toastSet = null; let toastTimer = null;
+export function toast(message, { undo = false, action = null } = {}) { const b = undo === true ? app.store.lastBatch : undo; toastSet?.({ message, undo: b, action }); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastSet?.(null), undo || action ? 9000 : 4000); }
+export function Toast() {
+  const [t, set] = useState(null); toastSet = set;
+  return html`<div class="toastbox" role="status" aria-live="polite">${t && html`<div class="toast"><span>${t.message}</span>${t.undo && html`<button onClick=${() => { const ok = app.store.undo(t.undo); set(null); toast(ok ? 'Undone.' : 'That was already undone.'); }}>Undo</button>`}${t.action && html`<button onClick=${() => { set(null); t.action.run(); }}>${t.action.label}</button>`}<button class="x" aria-label="Close" onClick=${() => set(null)}><${Icon} name="x" size=${18} /></button></div>`}</div>`;
+}
+// Sheets: forms and pickers slide over the page. Several can stack.
+let sheets = []; let sheetSet = null;
+export const openSheet = (draw) => { sheets = [...sheets, { id: Math.random(), draw, from: document.activeElement }]; sheetSet?.(sheets); };
+export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); s?.from?.focus?.(); };
+export const closeSheets = () => { sheets = []; sheetSet?.(sheets); };
+export function Sheets() {
+  const [l, set] = useState(sheets); sheetSet = set;
+  useEffect(() => { const f = (e) => { if (e.key === 'Escape' && sheets.length) { e.preventDefault(); closeSheet(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
+  return l.map((s) => html`<${SheetBox} key=${s.id} s=${s} />`);
+}
+function SheetBox({ s }) {
+  const ref = useRef(); useEffect(() => { const el = ref.current; (el.querySelector('[data-first]') ?? el.querySelector('input:not([type=checkbox]),select,textarea,button'))?.focus({ preventScroll: true }); }, []);
+  const trap = (e) => { if (e.key !== 'Tab') return; const f = [...ref.current.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter((x) => x.offsetParent); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } };
+  return html`<div class="scrim" onMouseDown=${(e) => { if (e.target === e.currentTarget) closeSheet(); }}><div class="sheet" ref=${ref} role="dialog" aria-modal="true" onKeyDown=${trap}>${s.draw()}</div></div>`;
+}
+export const SheetHead = ({ title, sub, code }) => html`<header class="shead">${code && html`<${Badge} code=${code} size=${36} />`}<div><h2>${title}</h2>${sub && html`<p>${sub}</p>`}</div><button class="iconb" aria-label="Close" onClick=${closeSheet}><${Icon} name="x" /></button></header>`;
+/** Asks before something that can't be taken back. */
+export const ask = (title, body, yes, f) => openSheet(() => html`<${SheetHead} title=${title} /><div class="sbody"><p>${body}</p></div><footer class="sfoot"><button onClick=${closeSheet}>Cancel</button><button class="danger" data-first onClick=${() => { closeSheet(); f(); }}>${yes}</button></footer>`);
+
+export async function copy(s, what = 'Copied.') { try { await navigator.clipboard.writeText(s); toast(what); return true; } catch { openSheet(() => html`<${SheetHead} title="Copy this" sub="Your browser blocked the copy button. Select the text and copy it." /><div class="sbody"><textarea readonly rows="14" class="wide" onFocus=${(e) => e.target.select()}>${s}</textarea></div>`); return false; } }
+/** Offers a file. In this prototype the page asks the viewer first. */
+export async function saveFile(name, data) { const d = await Promise.race([window.claude?.use?.('downloads') ?? null, new Promise((r) => { setTimeout(() => r(null), 4000); })]); if (!d) return typeof data === 'string' ? copy(data, 'Saving files is not available here, so the text was copied instead.') : (toast('Saving files is not available in this window.'), false); try { await d.save({ filename: name, data }); return true; } catch { toast('The file was not saved.'); return false; } }
+export const Seg = ({ value, options, onChange, name }) => html`<div class="seg" role="group" aria-label=${name}>${options.map((o) => { const v = o.value ?? o; return html`<button type="button" aria-pressed=${v === value} onClick=${() => onChange(v)}>${o.icon && html`<${Icon} name=${o.icon} size=${17} />`}<span>${o.label ?? o}</span></button>`; })}</div>`;
+export const Switch = ({ on, onChange, label: l, id }) => html`<button type="button" role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${l} id=${id} class="switch" onClick=${() => onChange(!on)}><i /></button>`;
+export const Empty = ({ icon = 'inbox', children }) => html`<div class="empty"><${Icon} name=${icon} size=${30} /><p>${children}</p></div>`;
+export const PageHead = ({ title, sub, code, icon, children, crumb }) => html`<header class="phead">${code ? html`<${Badge} code=${code} size=${48} />` : icon && html`<span class="mbadge neutral" style=${{ width: '48px', height: '48px' }}><${Icon} name=${icon} size=${26} /></span>`}<div class="ptitle">${crumb && html`<div class="crumb">${crumb}</div>`}<h1>${title}</h1>${sub && html`<p>${sub}</p>`}</div>${children && html`<div class="pact">${children}</div>`}</header>`;
+/** Bars that open the records behind them. */
+export function Bars({ items, money: m = false, onPick, unit = '' }) {
+  const max = Math.max(1e-9, ...items.map((i) => Math.abs(i.value)));
+  return html`<div class="bars">${items.map((i) => { const B = onPick ? 'button' : 'div'; return html`<${B} class="bar" onClick=${onPick && (() => onPick(i))} style=${i.color ? { '--c': i.color } : {}}><span class="bl">${i.label}</span><span class="bt"><i class=${i.value < 0 ? 'neg' : ''} style=${{ width: `${(Math.abs(i.value) / max) * 100}%` }} /></span><span class="bv">${m ? money(i.value) : `${num(i.value)}${unit}`}</span><//>`; })}</div>`;
+}
+export function Line({ items, money: m = false }) {
+  const w = 640; const h = 200; const vals = items.map((i) => i.value); const lo = Math.min(0, ...vals); const hi = Math.max(...vals, lo + 1); const x = (i) => 8 + (i / Math.max(1, items.length - 1)) * (w - 16); const y = (v) => h - 26 - ((v - lo) / (hi - lo)) * (h - 50); const f = (v) => (m ? money(v) : num(v)); const [at, set] = useState(items.length - 1); const cur = items[Math.min(at, items.length - 1)]; const every = Math.ceil(items.length / 8);
+  if (!items.length) return null;
+  return html`<figure class="line"><figcaption><b>${f(cur.value)}</b> ${cur.label}</figcaption><svg viewBox=${`0 0 ${w} ${h}`} role="img" aria-label=${items.map((i) => `${i.label} ${f(i.value)}`).join(', ')} onPointerMove=${(e) => { const r = e.currentTarget.getBoundingClientRect(); set(Math.max(0, Math.min(items.length - 1, Math.round(((e.clientX - r.left) / r.width) * (items.length - 1))))); }}><line x1="8" x2=${w - 8} y1=${y(lo)} y2=${y(lo)} class="axis" /><polyline points=${items.map((i, k) => `${x(k)},${y(i.value)}`).join(' ')} />${items.map((i, k) => html`<circle cx=${x(k)} cy=${y(i.value)} r=${k === at ? 6 : 3} />${k % every === 0 && html`<text x=${x(k)} y=${h - 6} text-anchor=${k === 0 ? 'start' : k === items.length - 1 ? 'end' : 'middle'}>${i.label}</text>`}`)}</svg></figure>`;
+}
+export const isOn = (code) => app.store.one('ModuleSettings', { ModuleCode: code })?.IsOn !== 0;
+export const setting = (k, d = null) => app.store.one('Settings', { SettingKey: k })?.SettingValue ?? d;
+export function saveSetting(k, v, l = k) { const s = app.store; const r = s.one('Settings', { SettingKey: k }); const rec = s.recording; s.recording = false; s.save('Settings', { SettingKey: k, SettingLabel: r?.SettingLabel ?? l, SettingValue: String(v), Description: r?.Description ?? l }, { id: r?.ID ?? null }); s.recording = rec; redraw(); }
+/** Saves a row without a line in the history: opens, switches, layout. */
+export function quietSave(table, find, set) { const s = app.store; const rec = s.recording; s.recording = false; try { const r = s.one(table, find); return s.save(table, r ? set : { ...find, ...set }, { id: r?.ID ?? null }); } finally { s.recording = rec; redraw(); } }
+export const modSet = (code, set) => quietSave('ModuleSettings', { ModuleCode: code }, set);
+export const mark = (table, key, set) => quietSave('RecordMarks', { EntityType: table, EntityKey: key }, set);

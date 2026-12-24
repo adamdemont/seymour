@@ -1,6 +1,6 @@
 // Every rule runs here: a small library, the thing that sets it off, and what must be true after.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { Store } from '../app/core/store.js'; import { RuleEngine, value } from '../app/core/rules.js'; import { rules } from '../rules/rules.js'; import { seedChecklists } from '../content/checklists.js';
+import { Store } from '../app/core/store.js'; import { RuleEngine, value } from '../app/core/rules.js'; import { rules } from '../app/rules/rules.js'; import { seedChecklists } from '../app/content/checklists.js';
 import { today, addTo, fromDay, asDay } from '../app/core/dates.js';
 const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url)));
 const day = (n, u = 'day') => addTo(today(), n, u);

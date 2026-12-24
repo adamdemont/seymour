@@ -1,5 +1,5 @@
 // Checks every rule's table, field, option and checklist name against the schema.
-import { loadPlan } from './plan.mjs'; import { rules } from '../rules/rules.js'; import { checklists } from '../content/checklists.js';
+import { loadPlan } from './plan.mjs'; import { rules } from '../app/rules/rules.js'; import { checklists } from '../app/content/checklists.js';
 import { readFileSync } from 'node:fs';
 const T = new Map(JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url))).map((t) => [t.name, new Map([...t.columns, ...['ID','Key','CreatedAt','UpdatedAt','TrashedAt'].map((name) => ({ name, type: 'x' }))].map((c) => [c.name, c]))]));
 const errs = [];
