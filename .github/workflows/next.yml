@@ -26,7 +26,8 @@ jobs:
       - run: node --test "next/tests/*.mjs" "next/library/*.test.mjs"
   library:
     if: ${{ !contains(github.event.head_commit.message, '[probe ') }}
-    runs-on: ubuntu-24.04
+    # WebKit runs on a Mac, where it is closest to Safari: on Linux it keeps no files for a page, so opening offline can't be checked. Free here (public repository).
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-15' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -44,6 +45,8 @@ jobs:
       - run: node next/browser/library.mjs ${{ matrix.browser }} phone
         if: always()
       - run: node next/browser/files.mjs
+        if: matrix.browser == 'chromium'
+      - run: node next/browser/keys.mjs
         if: matrix.browser == 'chromium'
       - run: node --test next/browser/new-library.test.mjs
         if: matrix.browser == 'chromium'

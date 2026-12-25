@@ -18,5 +18,9 @@ self.addEventListener('message', (e) => { if (e.data === 'skip-waiting') self.sk
 const first = async (c, u) => { if (!/\/ocr\/|\/assets\/(?:zxing_reader|tesseract)/.test(u.pathname)) return null; const r = await fetch(u.pathname); if (r.ok) await c.put(u.pathname, r.clone()); return r; };
 self.addEventListener('fetch', (e) => {
   const q = e.request; const u = new URL(q.url); if (q.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(HOME)) return;
-  e.respondWith((async () => { const c = await caches.open(KEEP); return (await c.match(q.mode === 'navigate' ? HOME : u.pathname, { ignoreSearch: true })) ?? (await first(c, u)) ?? fetch(q); })());
+  e.respondWith((async () => {
+    const c = await caches.open(KEEP); const kept = () => c.match(q.mode === 'navigate' ? HOME : u.pathname, { ignoreSearch: true }); const had = await kept(); if (had) return had;
+    // The connection may drop while the page is still loading: by then the file may have been kept, or may be on its way.
+    try { return (await first(c, u)) ?? (await fetch(q)); } catch (x) { if (filling) await filling; const now = await kept(); if (now) return now; throw x; }
+  })());
 });

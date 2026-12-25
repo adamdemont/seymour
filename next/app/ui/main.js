@@ -94,11 +94,13 @@ function quietLock() {
 const SAMPLE = isSample(); const LIST = SAMPLE ? 'sample' : 'starter'; const leaveSample = () => { setSample(false); location.hash = ''; location.reload(); };
 /** Your own records are numbered from here up, so a longer ready-made list in a later version never moves them. */
 const OWN_FROM = 100001;
+/** One module's code. A dropped connection gets a second try, so no module is missing until the next opening. */
+const bring = (c) => import(`../modules/${c}.js`); const rest = (ms) => new Promise((r) => { setTimeout(r, ms); });
 async function start() {
   const root = document.getElementById('app'); const [plan, icons] = await Promise.all([load('plan'), load('icons')]); app.plan = plan; app.icons = Object.fromEntries(icons.map((x) => [x.n, x.d])); applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // The ready-made lists load while you type the password, so opening is quick.
   const size = plan.sizes; let a = 0; let b = 0; const bytes = () => step(`Loading ${Math.min(size.tables + size[LIST], a + b) >= size.tables + size[LIST] ? 'done' : `${((a + b) / 1e6).toFixed(1)} of ${((size.tables + size[LIST]) / 1e6).toFixed(1)} MB`}`, Math.min(80, ((a + b) / (size.tables + size[LIST])) * 80));
-  const coming = Promise.all([load('tables', (n) => { a = n; bytes(); }), load(LIST, (n) => { b = n; bytes(); }), ...[...Object.keys(plan.mods), 'X'].map((c) => import(`../modules/${c}.js`).then((m) => m.default).catch((e) => { console.error(c, e); return null; }))]); coming.catch(() => {});
+  const coming = Promise.all([load('tables', (n) => { a = n; bytes(); }), load(LIST, (n) => { b = n; bytes(); }), ...[...Object.keys(plan.mods), 'X'].map((c) => bring(c).catch(() => rest(1500).then(() => bring(c))).then((m) => m.default).catch((e) => { console.error(c, e); return null; }))]); coming.catch(() => {});
   let hurry = false; const breathe = () => new Promise((r) => { setTimeout(r, 0); });
   const prepare = async () => { const [tables, rows] = await coming; const day = today(); const store = new Store(tables); store.hideLocked = true; const files = {}; for (const [n, r] of rows) (files[n] ??= []).push(r); let t = performance.now(); for (const _ of sampleSteps(store, [files], (m) => { if (SAMPLE) console.warn(m); })) if (!hurry && performance.now() - t > 8) { await breathe(); t = performance.now(); } return { store, day }; };
   const ready = prepare(); ready.catch(() => {});

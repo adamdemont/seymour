@@ -76,7 +76,7 @@ const PAGEWHY = { 'x-backup': 'Save an encrypted copy, or open one.', 'x-setting
 const said3 = (q) => /\b(due|overdue|this week|next week|this weekend|tomorrow|today|this month|last month|this year)\b/i.test(q);
 const offMods = () => Object.entries(app.mods).filter(([c]) => /^[A-L]\d\d$/.test(c) && !isOn(c));
 /** Gets the search index ready a few seconds after the app opens, so the first search doesn't wait for it. */
-export function warmSearch() { setTimeout(() => tried(() => warmTools(Object.entries(app.mods).filter(([c]) => isOn(c)), Object.fromEntries(Object.entries(app.plan.mods).map(([c, m]) => [c, m.name])), () => {
+export function warmSearch() { setTimeout(() => app.store && tried(() => warmTools(Object.entries(app.mods).filter(([c]) => isOn(c)), Object.fromEntries(Object.entries(app.plan.mods).map(([c, m]) => [c, m.name])), () => {
   // One quiet run of each part, a step at a time: the first real search is then as quick as the second.
   const w = 'where is the blue one from last spring'; const l = [() => dangerOf(w), () => goalsFor(w), () => findTools(w, Object.entries(app.mods).filter(([c]) => isOn(c)), {}), () => warmWords(s()), () => s().find(w, 5), () => answers(s(), w, { code: homeOf, skip: new Set(), locked: () => null })]; const next = () => { const f = l.shift(); if (f) { tried(f); setTimeout(next, 30); } }; setTimeout(next, 30);
 })), 1500); }
