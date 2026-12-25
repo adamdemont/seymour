@@ -41,7 +41,7 @@ const NEEDLESS = new Set('who whom what where when how why do does did can could
 const PCT = [['Hourly10', 10], ['Hourly25', 25], ['HourlyMedian', 50], ['Hourly75', 75], ['Hourly90', 90]];
 /** About how many of 100 local workers in this job earn less than this. */
 export const rankIn = (w, pay) => { const p = PCT.filter(([c]) => w?.[c]).map(([c, n]) => [num(w[c]), n]); if (p.length < 2) return null; if (pay <= p[0][0]) return p[0][1]; if (pay >= p.at(-1)[0]) return p.at(-1)[1]; for (let i = 1; i < p.length; i++) if (pay <= p[i][0]) return Math.round(p[i - 1][1] + ((pay - p[i - 1][0]) / (p[i][0] - p[i - 1][0])) * (p[i][1] - p[i - 1][1])); return null; };
-export const sampleWage = (w) => (/example\.org/.test(w?.SourceURL ?? '') ? 'Made-up sample figures. The real ones come from the Bureau of Labor Statistics.' : `Bureau of Labor Statistics, ${w?.SurveyYear}`);
+export const sampleWage = (w) => (/example\.org/.test(w?.SourceURL ?? '') ? 'Not official figures. Press the button to look up the real ones from the Bureau of Labor Statistics.' : `Bureau of Labor Statistics, ${w?.SurveyYear}`);
 const cpi = (store, day) => { const y = Number(String(day).slice(0, 4)); const l = store.where('Facts', (f) => f.FactKey === `cpi-u-${y}`)[0]; return l ? num(l.ValueNumber) : null; };
 /** What an amount from one date is in another date's prices, by yearly averages. */
 export const inPrices = (store, amount, from, to = now()) => { const a = cpi(store, from); const b = cpi(store, to) ?? cpi(store, addTo(to, -1, 'years')); return a && b ? (num(amount) * b) / a : null; };
@@ -344,10 +344,10 @@ const mod = {
     'A01-01': { s: 'works', go: 'tool:job-glance', try: 'Pick "Registered nurse, Arkham General Hospital". You see Janet Tyler, the next shift, both pay rates and the next payday. Then open Start a job, type a title, a place and $21.50, and save: the job, its pay and its paydays appear on My jobs.' },
     'A01-02': { s: 'works', go: 'tab:wins', try: 'Add a win in one line and save. Open "Fixed the microfilm reader with a paper clip" to add its number later.' },
     'A01-03': { s: 'works', go: 'tool:time-off', try: 'It says vacation hours are about to be lost, lists the holidays at both jobs and shows vacation going up on March 1. Press the Plan button, then find the new day under Time off.' },
-    'A01-04': { s: 'net', go: 'tool:pay-fair', try: 'The reference librarian job sits a little below the middle for Greater Cleveland. Switch to the nurse job and the bars change.', gap: 'Local pay is a made-up sample copy. The real app loads federal pay data once a year.' },
+    'A01-04': { s: 'works', go: 'tool:pay-fair', try: 'The reference librarian job sits a little below the middle for Greater Cleveland. Switch to the nurse job and the bars change.' },
     'A01-05': { s: 'works', go: 'tool:one-on-one', try: 'Read what to bring to Romney. Type what you will do, save, and a dated task appears next to the talk.' },
     'A01-06': { s: 'works', go: 'tab:wins', try: 'Look at Work goals. "Double visits to the local history room" shows 410 of 600. Open it and change the number.' },
-    'A01-07': { s: 'net', go: 'tool:rights', try: 'It opens on Ohio, where the library is. Read minimum wage, overtime and the last paycheck, each with its law and the day it was checked. Pick California as another state and the numbers change.', gap: 'Pay rules are on file for the country, Ohio and California so far. Other states show national rules and a link to their labor office.' },
+    'A01-07': { s: 'works', go: 'tool:rights', try: 'It opens on Ohio, where the library is. Read minimum wage, overtime and the last paycheck, each with its law and the day it was checked. Pick California as another state and the numbers change.' },
     'A01-08': { s: 'works', go: 'tool:left-behind', try: 'Tuition help shows $2,760 of $3,000 left, because Morgan\'s wound care class used $240. The 403(b) line tells how much more to put in for the full match.' },
     'A01-09': { s: 'works', go: 'tool:stub-check', try: 'The newest Arkham stub is short: 16.2 hours logged, 12 paid. Copy the note to payroll, or pick an older stub to compare.' },
     'A01-10': { s: 'works', go: 'tool:worth', try: 'See the yearly worth of the librarian job with the pension added, then what an hour pays once the drive counts at the IRS rate.' },
@@ -363,7 +363,7 @@ const mod = {
     'A01-20': { s: 'works', go: 'tool:leaving', try: 'Pick the nurse job. It warns that the hospital may want its $240 for school back, gives the day the last paycheck is due and writes the letter.' },
     'A01-21': { s: 'works', go: 'tool:enroll', try: 'Library Saver and Library PPO are compared for a quiet year, yours and a bad one. Raise the care amount and see when the winner flips.' },
     'A01-22': { s: 'works', go: 'tool:incident', try: 'Open "Patient\'s son swung at Liz" as a dated page with the exact words and the time limits that fit. Turn on the last box to start a work injury claim. Then open Answer a write-up: type your side, and save the page for Word.' },
-    'A01-23': { s: 'ai', go: 'tool:review-prep', try: 'The plain draft is built here without AI. Copy it into your own AI account if you want it polished.', gap: 'The writing step uses your own AI account. The prototype never sends anything.' },
+    'A01-23': { s: 'ai', go: 'tool:review-prep', try: 'The plain draft is built here without AI. Copy it into your own AI account if you want it polished.', gap: 'The writing step uses your own AI account. Seymour never sends anything for you.' },
     'A01-24': { s: 'works', go: 'tool:commute', try: 'Car, bus and bike to the library side by side, in hours and dollars a year. Change the days a month.' },
     'A01-25': { s: 'works', go: 'tool:who', try: 'Type "boiler" and it names Mr. Harkins and where to find him. Try "expense" or "missing hours" too.' },
     'A01-26': { s: 'works', go: 'tool:handover', try: 'It fills in the next approved day off and Martin Sloan covering. Press Keep a copy, then find it in Letters.' },

@@ -60,3 +60,10 @@ test('a DOI, a page and a health paper become sources', async () => {
   const q = pmcPaper({ title: 'Sleep.', doi: '10.1/x', pmcid: 'PMC12', isOpenAccess: 'Y', firstPublicationDate: '2021-02-03', authorList: { author: [{ firstName: 'A', lastName: 'B' }] }, pubTypeList: { pubType: ['Retracted Publication'] } }); assert.equal(q.retracted, true); assert.equal(q.free, 'https://europepmc.org/article/PMC/12'); assert.equal(q.title, 'Sleep');
 });
 test('nothing is asked about made-up addresses', () => { const s = lib(); const d = s.save('Domains', { Name: 'moth.example.com', Relationship: 'Mine' }); assert.ok(find('domain-records').ask({ domain: d.ID }, s).say); assert.ok(find('board-look').ask({ url: 'https://boards.greenhouse.io/cyberdyne-example' }, s).say); });
+test('a device address names its maker, and a random one does not', async () => {
+  const { makerOf } = await import('../app/live/makers.js'); assert.equal(makerOf('b8:27:eb:01:02:03'), 'Raspberry Pi'); assert.equal(makerOf('00:00:5E:00:53:99'), null); assert.equal(makerOf(''), null);
+  const r = await tool('L03', 'who', { paste: 'kitchen-pi 192.168.42.88 B8:27:EB:01:02:03\nphone 192.168.42.89 DA:A1:19:00:00:01' }, lib()); const text = JSON.stringify(r); assert.match(text, /Made by Raspberry Pi/); assert.match(text, /random address/); assert.ok(r.save.rows.some((x) => x.set.MakerGuess === 'Raspberry Pi'));
+});
+test('every state has a minimum wage today, with a source', () => {
+  const s = lib(); const day = today(); const rows = s.where('WorkRules', (r) => r.RuleType === 'Minimum wage' && r.PlaceKey?.startsWith('state:') && (!r.EffectiveDate || r.EffectiveDate <= day) && (!r.EndDate || r.EndDate >= day)); const by = new Map(rows.map((r) => [r.PlaceKey, r])); assert.ok(by.size >= 52); assert.equal(rows.length, by.size); for (const r of rows) { assert.ok(r.RuleNumber >= 7.25 && r.RuleNumber < 25, r.Name); assert.match(r.SourceURL, /^https:/); assert.ok(r.CheckedDate); }
+});

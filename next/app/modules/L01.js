@@ -149,10 +149,10 @@ const mod = {
     'L01-21': { s: 'works', go: 'tool:bench', try: 'HAL lost 12 percent after a system update. Type a second low score and it says the drop is real.' },
     'L01-22': { s: 'works', go: 'tool:server', try: 'Pick Mother to see her two drives and everything that stops with her. Then pick the router.' },
     'L01-23': { s: 'premium', go: 'tab:devices', try: 'Open any device and look at its specs. Later a small helper could read these for you.', gap: 'The helper program that reads specs is a later, paid step. For now you type them.' },
-    'L01-24': { s: 'partly', go: 'tool:manual', try: "Open HAL to see the owner's guide, the page you marked and the reset steps together.", gap: 'It opens the maker\'s page. You download the PDF yourself and add it in Files.' },
+    'L01-24': { s: 'works', go: 'tool:manual', try: "Open HAL to see the owner's guide, the page you marked and the reset steps together." },
     'L01-25': { s: 'works', go: 'tool:how-to', try: 'Type "earbuds" or pick a job. Change the device and the steps change with its system.' },
-    'L01-26': { s: 'partly', go: 'tab:fix', try: "Scroll to the pages you marked in HAL's guide, with your note about the panel that sticks.", gap: 'You type the page and the words. Marking right on the PDF page comes with the full app.' },
-    'L01-27': { s: 'partly', go: 'tool:guide-search', try: 'Search for "panel" or "toner". Your own marks come first, then your notes and reset steps.', gap: 'It searches names, notes, marks and any saved text. Reading the words in a scanned PDF comes later.' },
+    'L01-26': { s: 'partly', go: 'tab:fix', try: "Scroll to the pages you marked in HAL's guide, with your note about the panel that sticks.", gap: 'You type the page and the words. Marking right on the PDF page is not here yet.' },
+    'L01-27': { s: 'partly', go: 'tool:guide-search', try: 'Search for "panel" or "toner". Your own marks come first, then your notes and reset steps.', gap: 'It searches names, notes, marks and any saved text. It cannot read the words in a scanned PDF.' },
   },
 };
 

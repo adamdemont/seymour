@@ -1,7 +1,7 @@
 import { tidyModule } from './short.js';
 import { SAID } from './hears.js';
 import { byKey } from './tech.js';
-import { KIDS, SYSTEMS, TARGETS, aiTools, appHelp, appSaid, beforeUpdate, bug, canIt, command, convert, getData, instead, kidsApp, licenses, overlap, permissions, project, reinstall, selfHosted, settings, techBill, shortcuts, site, snippet, status, switchTo, systemsList, trials, updates, whichApp } from './software.js';
+import { KIDS, SYSTEMS, TARGETS, aiTools, appHelp, appSaid, beforeUpdate, bug, canIt, command, convertHere, getData, instead, kidsApp, licenses, overlap, permissions, project, reinstall, selfHosted, settings, techBill, shortcuts, site, snippet, status, switchTo, systemsList, trials, updates, whichApp } from './software.js';
 import { wellSaid } from './work-else.js';
 
 const HAVE = ['Status', 'notin', ['Gone', 'Stolen', 'Lost']];
@@ -119,32 +119,32 @@ const mod = {
     { key: 'command', name: 'Command helper', icon: 'square-terminal', about: 'Say it in plain words. Works with no internet.', features: ['L02-15'], fields: [{ key: 'q', label: 'I want to', type: 'text', default: 'biggest folders' }, { key: 'sys', label: 'On', type: 'select', options: ({ store }) => SYSTEMS(store) }, { key: 'blanks', label: 'Fill in the blanks', type: 'text', help: 'In order, with commas between.' }], run: command },
     { key: 'snippet', name: 'Snippets with blanks', icon: 'clipboard-copy', about: 'Fill, copy and go. Anything that looks like a key is stopped.', features: ['L02-19'], fields: [{ key: 'pick', label: 'Use one', type: 'row', table: 'Snippets', where: [['IsFromLibrary', 'isnt', 1]] }, { key: 'blanks', label: 'Fill in the blanks', type: 'text', help: 'In order, with commas between.' }, { key: 'body', label: 'Or keep a new one', type: 'textarea' }, { key: 'title', label: 'Name for the new one', type: 'text' }, { key: 'kind', label: 'Kind', type: 'select', options: ({ store }) => store.t('Snippets').byName.get('SnippetType').options }], run: snippet },
     { key: 'project', resultFirst: true, name: 'Follow a project', icon: 'git-branch', about: 'Paste its address. New versions come through its feed.', features: ['L02-20'], fields: [{ key: 'url', label: 'Project address', type: 'text', help: 'From GitHub, GitLab or Codeberg.' }], run: project },
-    { key: 'convert', name: 'Convert a table', icon: 'file-cog', about: 'CSV, JSON, spreadsheet and Markdown, right on this device. It says what would be lost.', features: ['L02-17'], fields: [{ key: 'from', label: 'Paste it here', type: 'textarea', default: 'Name,Role,ZIP\nHAL,Desktop,01959\nMother,Server,45066' }, { key: 'to', label: 'Into', type: 'select', options: ['JSON', 'CSV', 'Tabs, for a spreadsheet', 'Markdown'] }], run: convert },
+    { key: 'convert', name: 'Convert a table', icon: 'file-cog', about: 'CSV, JSON, spreadsheet and Markdown, right on this device. It says what would be lost.', features: ['L02-17'], fields: [{ key: 'from', label: 'Paste it here', type: 'textarea', default: 'Name,Role,ZIP\nHAL,Desktop,01959\nMother,Server,45066' }, { key: 'to', label: 'Into', type: 'select', options: ['JSON', 'CSV', 'Tabs, for a spreadsheet', 'Markdown'] }], run: convertHere },
   ],
   features: {
     'L02-01': { s: 'works', go: 'tab:apps', try: 'Scroll to "What is on which device" to see HAL with five apps, each with its version. Filter it by device or person.' },
     'L02-02': { s: 'works', go: 'tool:licenses', try: 'See seats used, what is paid through a plan and where each key is kept. Type "password: hunter22" in the note box and it warns you.' },
-    'L02-03': { s: 'partly', go: 'tool:instead', try: 'Pick Slug Line. LibreOffice is the free choice, and the first thing it says is what you would give up.', gap: 'Shows the choices your family wrote down. A larger built-in list needs checking first.' },
+    'L02-03': { s: 'works', go: 'tool:instead', try: 'Pick Slug Line. LibreOffice is the free choice, and the first thing it says is what you would give up.' },
     'L02-04': { s: 'works', go: 'tool:get-data', try: 'Pick Memex Drive and Mail. The copy is ready and the link is about to stop. Tick the steps to record it, with next year on the calendar.' },
-    'L02-05': { s: 'net', go: 'tool:updates', try: "Windows 10 on your mom's laptop comes first, because its fixes have ended. HeuristicOS 10.0 is waiting on HAL.", gap: 'Version and end dates are a sample copy. The real app refreshes them from a public list.' },
-    'L02-06': { s: 'link', go: 'tool:status', try: 'Pick Memex Drive, then "Yes, they load". It says the trouble is probably theirs and lets you log it as down.', gap: 'You read their status page yourself. Reading it for you comes with the real app.' },
+    'L02-05': { s: 'works', go: 'tool:updates', try: "Windows 10 on your mom's laptop comes first, because its fixes have ended. HeuristicOS 10.0 is waiting on HAL." },
+    'L02-06': { s: 'link', go: 'tool:status', try: 'Pick Memex Drive, then "Yes, they load". It says the trouble is probably theirs and lets you log it as down.', gap: 'You read their status page yourself. It opens in one press.' },
     'L02-07': { s: 'works', go: 'tool:permissions', try: 'Pick Soma Scroll on KITT. It can always see your location and does not need it. Take both back with one press.' },
     'L02-08': { s: 'works', go: 'tool:trials', try: 'Siren Song and Slug Line both charge by themselves. Pick "Cancel it", add the number they gave you and save.' },
-    'L02-09': { s: 'partly', go: 'tool:which-app', try: 'Type "write a letter". LibreOffice comes first, because you have it and it is free.', gap: 'It looks through the apps in your own list. A bigger catalog comes later.' },
+    'L02-09': { s: 'works', go: 'tool:which-app', try: 'Type "write a letter". LibreOffice comes first, because you have it and it is free.' },
     'L02-10': { s: 'works', go: 'tool:shortcuts', try: 'Switch Practice on to be asked, not told. Then add one of your own with its keys.' },
     'L02-11': { s: 'works', go: 'tool:bug', try: 'Pick Slug Line and type what goes wrong. The report fills in the device and version. Save it and it follows up in two weeks.' },
     'L02-12': { s: 'works', go: 'tool:kids-app', try: 'Pick Newt and Palantir Messenger. It says not yet, because the app is for 13 and up. Then pick Elliott.' },
     'L02-13': { s: 'works', go: 'tool:overlap', try: 'Two writing apps and two cloud drives show up with their cost. Press "I need both" and that pair goes quiet.' },
     'L02-14': { s: 'works', go: 'tool:reinstall', try: "HAL's apps are in install order with where each key is kept. Change the command file to Windows, then save the checklist." },
     'L02-15': { s: 'works', go: 'tool:command', try: 'Type "delete" and it warns you before you copy. Then type "battery" for a Windows battery report.' },
-    'L02-16': { s: 'partly', go: 'tool:site', try: "Pick willoughbystop.example.org. The name ends before long, the site has no backup and Tina is the one to call.", gap: 'You type the dates or open the public lookup. The real app looks them up when you ask.' },
-    'L02-17': { s: 'partly', go: 'tool:convert', try: 'Paste a few rows from a spreadsheet and pick JSON or Markdown. ZIP codes keep their first zero.', gap: 'Tables and data work now. Pictures and PDFs come with the full app.' },
+    'L02-16': { s: 'works', go: 'tool:site', try: "Pick willoughbystop.example.org. The name ends before long, the site has no backup and Tina is the one to call." },
+    'L02-17': { s: 'works', go: 'tool:convert', try: 'Paste a few rows from a spreadsheet and pick JSON or Markdown. ZIP codes keep their first zero. Below it, open a photo and save it as a smaller JPEG.' },
     'L02-18': { s: 'works', go: 'tool:ai-tools', try: 'Orac learns from you, and an update switched your no back. Press the button after you opt out again.' },
     'L02-19': { s: 'works', go: 'tool:snippet', try: 'Pick "List the ten biggest folders", type a folder name and copy it. Then paste something with "api_key: abcd1234" and it refuses.' },
-    'L02-20': { s: 'net', go: 'tool:project', try: 'Paste https://github.com/libreoffice/core and save. It joins your list with a feed for new versions.', gap: 'Release dates are a sample copy. The real app reads the feed.' },
+    'L02-20': { s: 'works', go: 'tool:project', try: 'Paste https://github.com/libreoffice/core and save. It joins your list with a feed for new versions.' },
     'L02-21': { s: 'works', go: 'tool:self-hosted', try: 'Pick Home control. It says to back up first and reminds you what broke last time.' },
     'L02-22': { s: 'premium', go: 'tab:code', try: 'See the Friends site with when it was last looked at.', gap: 'Checking every few minutes needs an always-on server, so it is a later, paid step.' },
-    'L02-23': { s: 'net', go: 'tool:systems', try: 'Every device with its system and the day updates end. HAL shows what version 10.0 needs.', gap: 'End dates are a sample copy. The real app refreshes them from a public list.' },
+    'L02-23': { s: 'works', go: 'tool:systems', try: 'Every device with its system and the day updates end. HAL shows what version 10.0 needs.' },
     'L02-24': { s: 'works', go: 'tool:can-it', try: "Pick Deep Thought and Windows 11. It says no and why. Then pick HAL and HeuristicOS 10.0." },
     'L02-25': { s: 'works', go: 'tool:before-update', try: "Look at HAL's next update: last time the printer vanished, and the way back is written down." },
     'L02-26': { s: 'works', go: 'tool:app-help', try: 'Pick LibreOffice. The official help page is one press away, with your note about sideways pages beside it.' },

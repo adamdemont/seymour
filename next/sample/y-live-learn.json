@@ -85,18 +85,6 @@
    "SortOrder": 50
   },
   {
-   "Key": "x-os-cert-log",
-   "ServiceKey": "cert-log",
-   "Name": "crt.sh",
-   "Purpose": "When a website's certificate ends",
-   "WhatIsSent": "The domain name you ask about. Seymour's relay asks for you, so the site never sees this device.",
-   "ServiceURL": "https://crt.sh",
-   "License": "Public log",
-   "RouteType": "Through Seymour",
-   "IsOn": true,
-   "SortOrder": 50
-  },
-  {
    "Key": "x-os-dns-lookup",
    "ServiceKey": "dns-lookup",
    "Name": "Google Public DNS",
