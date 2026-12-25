@@ -43,5 +43,7 @@ jobs:
       - run: node next/browser/library.mjs ${{ matrix.browser }}
       - run: node next/browser/library.mjs ${{ matrix.browser }} phone
         if: always()
+      - run: node next/browser/files.mjs
+        if: matrix.browser == 'chromium'
       - run: node --test next/browser/new-library.test.mjs
         if: matrix.browser == 'chromium'
