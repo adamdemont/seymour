@@ -49,7 +49,7 @@ export const ruleMoney = (r, from) => (r && full(from) && r.RefundDays ? shift(f
 /** Fills a template from a record. What you pass in wins over what the record says. Returns the text and what is still blank. */
 export function made(store, tplKey, table, row, set = {}) {
   const tpl = key(store, 'Templates', tplKey); if (!tpl) return { text: '', missing: [], tpl: null };
-  const l = blanks(store, tpl, table, row).map((b) => (set[b.key] !== undefined && set[b.key] !== null && set[b.key] !== '' ? { ...b, value: String(set[b.key]) } : b));
+  const l = blanks(store, tpl, table, row, Object.fromEntries(Object.entries(set).filter(([, x]) => x !== undefined && x !== null && x !== '')));
   const text = fill(tpl.Body, l).replace(/\*\*/g, '').replace(/^#+ /gm, ''); return { text, tpl, missing: l.filter((b) => !b.value && b.needed).map((b) => low(b.label)), name: tpl.Name };
 }
 export const stillBlank = (m) => (m.missing.length ? [{ label: 'Still to fill in', value: String(m.missing.length), note: `${list(m.missing.slice(0, 5))}. They are in square brackets in the letter.` }] : []);

@@ -1,10 +1,12 @@
 import { tidy } from './tidy.js';
+import { tent } from './quick-help.js';
 import { basics, fold } from './fold.js';
 import { today } from '../core/dates.js';
 import { homeField, residents } from './house.js';
 import { air, hourly, limits, nightSky, now, placeField, planKit, sunMoon, tenDay, warnings, wear } from './weather.js';
 import { afterStorm, alertRules, bestHour, climate, compare, drive, limitOptions, log, movableOptions, movePlans, myHazards, nearby, outage, school, score, signFields, station, storm, tripWeather, wall } from './weather-plans.js';
 import { careful } from './typed.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const key = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
 const first = (table, f) => ({ store }) => store.where(table, f)[0]?.ID ?? null;
@@ -86,6 +88,7 @@ const mod = {
     { key: 'drive', name: 'The drive', icon: 'car', about: 'Ice, snow, fog and closed roads at the hours you drive, turned into a time to leave.', features: ['I05-13'], fields: [{ key: 'route', label: 'Route', type: 'row', table: 'SavedRoutes', sort: 'Name', default: key('SavedRoutes', 'i-route-work') }], run: drive },
     { key: 'school', name: 'Will school close?', icon: 'school', about: 'A guess from snow, ice and cold, what closed it before, and the district\'s own page.', features: ['I05-14'], fields: [{ key: 'day', label: 'Day', type: 'date', help: 'Empty picks the worst day ahead.' }, { key: 'says', label: 'What the district says', type: 'select', options: ['Nothing yet', 'Closed all day', 'Opens late', 'Closes early', 'Lessons online'], buttons: true }], run: school },
     { key: 'wall', name: 'For the kitchen wall', icon: 'tablet', about: 'The few big facts a tablet on the wall would show, with nothing private unless you allow it.', features: ['I05-15'], fields: [placeField(), { key: 'plans', label: 'Show the next plan', type: 'checkbox', default: false }], run: wall },
+    tent,
     { key: 'move-plans', name: 'Plans that should move', icon: 'calendar-sync', about: 'Outdoor tasks and plans the weather would spoil, and the nearest day that works.', features: ['I05-16'], fields: [{ key: 'what', label: 'Plan or task', type: 'select', options: movableOptions, default: (c) => { const r = movePlans({}, c); return movableOptions(c).find((o) => r.headline?.includes(o.label.split(': ').slice(1).join(': ')))?.value ?? null; } }], run: movePlans },
     { key: 'storm', name: 'Follow a storm', icon: 'tornado', about: 'When it reaches each of your places, what changed since the last update, and what to do first.', features: ['I05-17'], fields: [{ key: 'storm', label: 'Storm', type: 'row', table: 'Storms', sort: 'ArrivalAt down', default: first('Storms', { Status: 'Following' }) }], run: storm },
     { key: 'hazards', name: 'Hazards at my address', icon: 'map-pinned', about: 'What this address is at risk of, what the insurance leaves out, and the question to ask.', features: ['I05-18'], fields: [homeField(), { key: 'kind', label: 'Add a hazard', type: 'select', options: [{ value: '', label: 'Not now' }, 'Flood', 'Tornado', 'Wildfire', 'Earthquake', 'Heat', 'Hail', 'Landslide'], default: '' }, { key: 'risk', label: 'Risk, from the official map', type: 'select', options: ['Not checked', 'Low', 'Medium', 'High', 'Very high'] }], run: myHazards },
@@ -128,7 +131,7 @@ const mod = {
     'I05-27': { s: 'works', go: 'tool:alert-rules', try: 'Try a winter storm watch in the middle of the night, then a warning. One waits for morning and the other wakes you.' },
   },
 };
-export default basics(tidy(fold(careful(mod), [
+export default wellSaid(basics(tidy(fold(careful(elseFor(mod)), [
   { key: 'forecast', name: 'The forecast', about: 'Hour by hour, ten days, and two forecasts side by side.', parts: [['ten-day', 'Ten days'], ['hourly', 'Hour by hour'], ['compare', 'Compare two forecasts']] },
   { key: 'sky', name: 'Sun, moon and stars', about: 'Sunrise, sunset, the moon, and what to look for tonight.', parts: [['sun-moon', 'Sun and moon'], ['night-sky', 'Stars tonight']] },
-]), { today: ['now', 'wear'], week: ['forecast'], sky: ['sky', 'Worth staying up for'] }, ['now', 'forecast', 'warnings', 'wear', 'air', 'sky', 'limits', 'plan-kit', 'outage', 'storm', 'move-plans', 'best-hour', 'hazards', 'climate', 'score', 'nearby']), 'today week warnings', 'now forecast wear warnings outage');
+]), { today: ['now', 'wear'], week: ['forecast'], sky: ['sky', 'Worth staying up for'] }, ['now', 'forecast', 'warnings', 'wear', 'air', 'sky', 'limits', 'plan-kit', 'outage', 'storm', 'move-plans', 'best-hour', 'hazards', 'climate', 'score', 'nearby']), 'today week warnings', 'now forecast wear warnings outage'));

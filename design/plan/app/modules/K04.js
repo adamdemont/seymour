@@ -6,6 +6,7 @@ import { readSay } from '../core/words.js';
 import { photoDay, meetingNote } from './by-hand.js';
 import { finishedIn } from './tasks.js';
 import { r1, pl, and, cap, sum, by, tally, name, plain, addTo, asDay, daysBetween, nice, today, sh, wd, cut, low, lines, json, uniq, meId, mine, full, short, byKey, wordsOf, tidy, covered, quiet, markFor, findPerson } from './own.js';
+import { wellSaid } from './work-else.js';
 
 const ask = (headline, more = {}) => ({ headline, ...more });
 const jr = (s, e) => s.get('Journals', e.JournalID); const isShut = (s, e) => !!jr(s, e)?.IsLocked;
@@ -230,7 +231,7 @@ const mod = {
       run: quiet((v0, { store: s, today: t }) => {
         const rec = readRecall(v0.q, t); const v = { ...v0, mood: v0.mood && v0.mood !== 'Any' ? v0.mood : rec.mood ?? 'Any', from: v0.from || rec.from, until: v0.until || rec.until }; const q = wordsOf(rec.words); const files = (e) => s.where('Attachments', (a) => a.EntityType === 'JournalEntries' && a.EntityKey === e.Key).concat(s.where('RecordFiles', (r) => r.EntityType === 'JournalEntries' && r.EntityKey === e.Key).map((r) => s.get('Attachments', r.AttachmentID)).filter(Boolean)); const body = (e) => { const f = files(e); return { own: [e.Name, words(e.Content), e.PlaceName, e.PromptText, e.WeatherText, e.EstablishmentID && name(s, 'Establishments', e.EstablishmentID)].filter(Boolean).join(' '), scan: f.map((a) => [a.Name, a.FullText, a.PictureText, ...s.where('AttachmentPages', { AttachmentID: a.ID }).map((p) => p.FullText)].filter(Boolean).join(' ')).join(' ') }; };
         const l = openE(s).map((e) => ({ e, b: body(e) })).filter(({ e, b }) => { const all = ` ${plain(`${b.own} ${b.scan}`)} `; const m = moodOf(s, e); const who = [e.ToldByPersonID, jr(s, e)?.PersonID, ...peopleOn(s, 'JournalEntries', e.Key)]; const nm = v.who ? plain(short(s, v.who)) : null; return q.every((w) => all.includes(` ${w}`)) && (!v.who || who.includes(v.who) || all.includes(` ${nm} `)) && (v.mood === 'Good days' ? m >= 4 : v.mood === 'Low days' ? m !== null && m <= 2 : true) && (!v.tag || v.tag === 'Any' || s.where('RecordTags', { EntityType: 'JournalEntries', EntityKey: e.Key }).some((r) => name(s, 'Tags', r.TagID) === v.tag)) && (!v.from || e.EntryDate >= v.from) && (!v.until || e.EntryDate <= v.until); }).sort(by((x) => x.e.EntryDate, -1));
-        const snip = ({ e, b }) => { const inOwn = q.every((w) => ` ${plain(b.own)}`.includes(` ${w}`)); const src = inOwn ? words(e.Content) : b.scan || words(e.Content); const at = q[0] ? low(src).indexOf(q[0]) : 0; return `${inOwn ? '' : 'In a photo or scan: '}${at > 50 ? '...' : ''}${cut(src.slice(Math.max(0, at - 40)), 100)}`; };
+        const snip = ({ e, b }) => { const inOwn = q.every((w) => ` ${plain(b.own)}`.includes(` ${w}`)); const src = inOwn ? words(e.Content) : b.scan || words(e.Content); const at = q[0] ? low(src).indexOf(q[0]) : 0; const from = at > 50 ? src.slice(0, at - 30).search(/\S+$/) : 0; return `${inOwn ? '' : 'In a photo or scan: '}${from > 0 ? '...' : ''}${cut(src.slice(Math.max(0, from)), 100)}`; };
         if (!q.length && !v.who && v.mood === 'Any' && (!v.tag || v.tag === 'Any') && !v.from && !v.until) return ask('Type a word, or pick a person, mood or dates', { lines: [{ label: 'You have', value: pl(openE(s).length, 'entry', 'entries'), note: hiddenNote(s) ?? 'Nothing is locked' }] });
         return { headline: l.length ? `${pl(l.length, 'entry', 'entries')} found` : 'Nothing matches', table: { cols: ['Day', 'Entry', 'Journal'], rows: l.slice(0, 40).map((x) => [sh(x.e.EntryDate).includes(',') ? sh(x.e.EntryDate) : `${sh(x.e.EntryDate)}, ${x.e.EntryDate.slice(0, 4)}`, `${x.e.Name && !x.e.IsHiddenTitle ? `${x.e.Name}. ` : ''}${snip(x)}`, jr(s, x.e)?.Name ?? '']) }, steps: l.length ? undefined : rec.said.length ? ['Nothing you wrote fits. Try one plain word, such as a name or a place.'] : ['Try one plain word, such as a name or a place.', 'You can also type last summer, or when was I happy.'], lines: tidy([(rec.said.length > 0 || low(rec.words) !== low(v0.q).trim()) && { label: 'Looked for', value: [rec.words && `the words: ${rec.words}`, ...rec.said].filter(Boolean).join(', ') }, l.length && { label: 'By journal', value: tally(l, (x) => jr(s, x.e)?.Name).map(([k, n]) => `${k} ${n}`).join(', ') }, { label: 'Not searched', value: hiddenNote(s) }]) };
       }) },
@@ -377,7 +378,7 @@ function sleepHours(x) { return x.HoursSlept ?? (x.SleepStart && x.SleepEnd ? (x
 
 // An example shows until the first word is typed, then all of it goes.
 mod.tools = mod.tools.map(sampled);
-export default tidyModule(mod, {
+export default wellSaid(tidyModule(mod, {
   open: {
     today: ['tool:write', 'tool:photo', 'Latest entries'],
     entries: ['tool:find', 'Every entry'],
@@ -394,4 +395,4 @@ export default tidyModule(mod, {
   groups: { 'Write': 'write photo start-me prompt note paper', 'Look back': 'find on-this-day five-years habit trends best-of where-was-i', 'Life story': 'story book photos', 'To your later self': 'ask answer seal', 'Decisions': 'meeting decided look-back', 'Private, and yours to take': 'lock bring-in' },
   add: [[photoDay(['K04-01']), 'today'], [meetingNote(['K04-04']), 'notes']],
   basic: 'today entries notes / write photo find note on-this-day',
-});
+}));

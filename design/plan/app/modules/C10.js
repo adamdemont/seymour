@@ -5,6 +5,7 @@ import { newEpisodes } from './fun-tools.js';
 import { steady, dotMap } from './live-fun.js';
 import { chosen, listAsFile, newLine, titleField } from './typed.js';
 import { byTab, owned, and, by, cap, familyIds, mins, pl, plain, r1, readCsv, setting, sum, tally } from './entertainment.js';
+import { wellSaid } from './work-else.js';
 
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const yes = (x) => x === true || x === 1 || x === 'true';
@@ -108,7 +109,7 @@ function readTitle(row, cols) {
 }
 const SAMPLE = 'Title,Date\n"Pale Harbor: Season 3: Low Tide",12/20/2026\n"The Last Depot: Season 1: Return Fare",3/2/2025\n"The Last Depot: Season 2: Departures",12/19/2026\n"Holiday Special",12/18/2026';
 
-export default basics(byTab(steady({
+export default wellSaid(basics(byTab(steady({
   code: 'C10', icon: 'tv',
   blurb: 'Where you are in every show, who you promised to wait for, and whether the next one ends on a cliffhanger.',
   glance: [
@@ -405,7 +406,7 @@ export default basics(byTab(steady({
     'C10-20': { s: 'works', go: 'tool:pause', try: 'Nostromo Video has three places to save, and says Haunted, Utilities Included fits before the last day. Under Pauses and returns, open Second Sight Plus and press I’m back.' },
     'C10-21': { s: 'works', go: 'tool:stop', try: 'Pick a show and a reason, and it moves to the Quit list with your place kept. The Krell Machine is already there. Pick it to give it another chance.' },
   },
-})), 'watching tonight services', 'next tonight coming episodes services');
+})), 'watching tonight services', 'next tonight coming episodes services'));
 
 /** Shows with a warning come first when deciding what to start. */
 function rank(store, id) { const p = myShows(store).find((x) => x.WorkID === Number(id)); return p?.Status === 'Want to' ? (info(store, Number(id)).EndsOnCliffhanger === 'Yes' ? 0 : 1) : 2; }

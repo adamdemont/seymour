@@ -95,5 +95,6 @@ export function registryRows(t, row, tables, lookup) {
   });
   const money = !live ? [] : t.meta.money.flatMap((m) => (row[m.col] === null || row[m.col] === undefined || (m.if ?? []).some((c) => !meets(c, t, row, tables, lookup)) || (SETTLES.has(m.kind) && isDone(t, row, m.date, tables, lookup)) ? [] : [{ EntityType: t.name, EntityKey: row.Key, MoneyField: m.col, MoneyKind: m.kind, Amount: Number(row[m.col]), MoneyDate: m.date ? day(row[m.date], type(m.date)) : null, TransactionKey: payKey(t, row, m.col, lookup), ModuleCode: t.meta.home ?? null }]));
   const search = live && !t.meta.partOf ? { Title: record.Title, Body: t.columns.filter((c) => c.type === 'TEXT' && !c.options && TEXTY.test(c.name) && row[c.name]).map((c) => plainText(row[c.name])).join(' ') } : null;
-  return { record, dates, money, search };
+  const part = live && t.meta.partOf ? `${record.Title ?? ''} ${t.columns.filter((c) => c.type === 'TEXT' && !c.options && (TEXTY.test(c.name) || c.name === 'Text') && row[c.name]).map((c) => plainText(row[c.name])).join(' ')}` : null;
+  return { record, dates, money, search, part };
 }

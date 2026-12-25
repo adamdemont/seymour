@@ -5,6 +5,7 @@ import { graves, house, listen, maps, nextTalk, notebook, openQuestion, page0, p
 import { placeField } from './community.js';
 import { homeField } from './house.js';
 import { careful } from './typed.js';
+import { wellSaid } from './work-else.js';
 
 const text = (key, label, o = {}) => ({ key, label, type: 'text', ...o }); const area = (key, label, o = {}) => ({ key, label, type: 'textarea', ...o }); const pick = (key, label, options, o = {}) => ({ key, label, type: 'select', options, ...o }); const row = (key, label, table, o = {}) => ({ key, label, type: 'row', table, ...o }); const maybe = (key, label, table, o = {}) => row(key, label, table, { optional: true, default: null, ...o }); const date = (key, label, o = {}) => ({ key, label, type: 'date', default: null, ...o }); const yes = (key, label, d = false) => ({ key, label, type: 'checkbox', default: d });
 const key = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
@@ -117,4 +118,4 @@ const mod = {
     'I04-21': { s: 'net', go: 'tool:then-now', try: 'Erie Street in 1910, last month, and the planned building with the last day to speak up.', gap: 'Planned projects are ones you saved. The real app also reads city posts where a feed exists.' },
   },
 };
-export default basics(tidy(careful(mod), { tours: ['tour'] }, ['here', 'left', 'today', 'timeline', 'house', 'tour', 'graves', 'then-now', 'nations', 'events', 'notebook']), 'here house voices', 'here today house listen graves');
+export default wellSaid(basics(tidy(careful(mod), { tours: ['tour'] }, ['here', 'left', 'today', 'timeline', 'house', 'tour', 'graves', 'then-now', 'nations', 'events', 'notebook']), 'here house voices', 'here today house listen graves'));

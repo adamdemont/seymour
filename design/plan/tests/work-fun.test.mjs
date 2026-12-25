@@ -167,3 +167,38 @@ test('how-to: a danger comes first, and a weak match is not offered', async () =
 test('a school not in the copy is "can\'t tell", not a pass', async () => { assert.match((await run('B01', 'accredited', { school: 'Trump University' })).headline, /^Can't tell/); });
 test('trip plan: a missing place is a warning', async () => { const o = await run('J01', 'plan', { where: '', place: null, trail: '' }); assert.match(all(o), /Not ready to send|Missing/); });
 test('a meal at 7:00 is supper', async () => { assert.match(all(await run('I02', 'eat', { at: '7:00' })), /7:00 PM/); });
+
+test('Hide numbers before sharing: every private thing in the lines is covered, honest lines are untouched', async () => {
+  const { coverUp } = await import('../app/modules/blackout.js'); const l = readFileSync(new URL('tests/cover-lines.txt', dir), 'utf8').split('\n').filter((x) => x && x[0] !== '#'); assert.ok(l.length >= 80); const wrong = [];
+  for (const x of l) { const raw = x.replace(/[{}]/g, '').replace(/\|/g, '\n'); const { text } = coverUp(raw); const rest = text.replace(/\[[^\]]* covered\]/g, ' '); const open = x.replace(/\{.*?\}/g, ' '); const secrets = [...x.matchAll(/\{(.*?)\}/g)].flatMap((m) => m[1].split(/[^\p{L}\p{N}]+/u)).filter((w) => w.length > 1 && !open.includes(w)); if (secrets.some((w) => rest.includes(w)) || (!x.includes('{') && text !== raw)) wrong.push(`${raw} => ${text}`); }
+  assert.deepEqual(wrong, []);
+});
+test('Hide numbers before sharing: uncovering is exact, and words asked to be covered always win', async () => {
+  const { coverUp } = await import('../app/modules/blackout.js'); const t = 'Account 44-8821-0100\nPhone 440-555-0100\nNewt Castle';
+  assert.match(coverUp(t, { show: '440-555-0100' }).text, /440-555-0100/); const two = coverUp(t, { show: '0100' }); assert.ok(!two.text.includes('0100')); assert.equal(two.odd.length, 1);
+  assert.ok(!coverUp(t, { keep: 'phone', also: '555, Newt' }).text.match(/555|Newt/)); assert.ok(coverUp(t, { also: 'Newton' }).odd[0].includes('isn\'t on the page'));
+  const o = await run('K06', 'black-out', { text: 'nothing here' }); assert.match(o.headline, /Read it yourself/); assert.match(o.warn, /can miss/);
+});
+
+test('another pick never keeps the first one\'s words, and a cleared box stays cleared', async () => {
+  const id = (t, k) => s.byKey(t, k)?.ID; const other = (t, k, ok = () => true) => s.all(t).find((r) => r.Key !== k && ok(r)).ID;
+  assert.match((await run('A03', 'event', { ev: other('Events', 'a3-ev-records') })).headline, /^Type one person/);
+  assert.doesNotMatch((await run('A03', 'recruiter', { org: other('Organizations', 'org-cyberdyne', (o) => !s.where('JobApplications', { OrganizationID: o.ID }).length && !s.where('JobListings', { OrganizationID: o.ID }).length) })).text ?? '', /records and information/i);
+  assert.match((await run('A04', 'follow', { org: other('Organizations', 'org-cyberdyne', (o) => !o.CareersURL && !s.where('JobSources', { OrganizationID: o.ID }).length) })).headline, /^Paste the careers page/);
+  assert.ok(!(await run('A04', 'letter', {})).warn); assert.match((await run('A04', 'letter', { why: null })).warn, /why you want this job/);
+  assert.doesNotMatch((await run('K01', 'share', { post: other('Posts', 'k-post-diner') })).text ?? '', /Sixty-cent/);
+  assert.match((await run('K01', 'page-watch', { watch: other('Watches', 'k-watch-trash', (w) => w.WatchType === 'Page change') })).headline, /^Paste/);
+  assert.ok(id('Posts', 'k-post-diner'));
+});
+
+test('Something else takes words, points at the list when they fit, and danger comes first', async () => {
+  for (const [c, k, f] of [['L01', 'fix', 'problem'], ['L03', 'wrong', 'what'], ['L04', 'clicked', 'what'], ['I01', 'rights', 'what'], ['I03', 'sirens', 'heard'], ['J03', 'bite', 'kind'], ['J06', 'sick', 'way'], ['B01', 'who-signs', 'paper'], ['A04', 'fair', 'kind']]) {
+    const r = await run(c, k, { [f]: 'Something else', elseText: 'chest pain' }); assert.match(r.warn, /911/, `${c} ${k}`); assert.equal(r.lines[0].value, 'chest pain'); assert.ok(r.steps.length > 2);
+  }
+  assert.ok((await run('J03', 'bite', { kind: 'Something else', elseText: 'tick bite' })).lines.some((l) => l.value === 'Tick bite'));
+});
+
+test('one of a thing is said as one, and below zero is refused', async () => {
+  assert.match((await run('C07', 'on-now', { hours: -5 })).headline, /zero or more/); assert.match((await run('J04', 'harvest', { pounds: 1 })).headline, /^1 pound,/);
+  assert.match((await run('C03', 'next', { age: 7 })).headline, /easy readers/); assert.match((await run('B01', 'absences', { day: '2026-12-25' })).warn, /Christmas/);
+});

@@ -17,7 +17,7 @@ export class Store {
     this.tables = tables instanceof Map ? tables : new Map(tables.map((t) => [t.name, t]));
     for (const t of this.tables.values()) t.byName ??= new Map(t.columns.map((c) => [c.name, c]));
     this.data = new Map([...this.tables.keys()].map((n) => [n, { rows: new Map(), keys: new Map(), next: 1 }]));
-    this.dates = new Map(); this.money = new Map(); this.records = new Map(); this.search = new Map();
+    this.dates = new Map(); this.money = new Map(); this.records = new Map(); this.search = new Map(); this.parts = new Map();
     this.rev = 0; this.listeners = new Set(); this.after = []; this.batch = null; this.who = 'You'; this.recording = true;
     // Which columns of which tables point at a table: the "See more" panel and safe deletes read this.
     this.incoming = new Map();
@@ -100,7 +100,8 @@ export class Store {
     if (t.name === 'PlaceNames') learnPlace(row); if (this.loading) return;
     const k = `${t.name}|${row.Key}`; const r = registryRows(t, row, this.tables, (a, b) => this.get(a, b));
     this.rev++; this.records.set(k, r.record); this.dates.set(k, r.dates); this.money.set(k, r.money);
-    if (r.search) { const x = `${r.search.Title ?? ''} ${r.search.Body}`.toLowerCase(); const j = x.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu); this.search.set(k, j ? `${x} ${[...new Set(j)].map((w) => w.replaceAll('-', '')).join(' ')}` : x); } // K-9 is found by k9, Wi-Fi by wifi else this.search.delete(k);
+    if (r.search) { const x = `${r.search.Title ?? ''} ${r.search.Body}`.toLowerCase(); const j = x.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu); this.search.set(k, j ? `${x} ${[...new Set(j)].map((w) => w.replaceAll('-', '')).join(' ')}` : x); } else this.search.delete(k); // K-9 is found by k9, Wi-Fi by wifi
+    if (r.part) this.parts.set(k, r.part.toLowerCase()); else this.parts.delete(k);
   }
   /** A renamed company, person or place renames every row named after it. */
   retitle(n, row, old, depth = 0) {
@@ -187,6 +188,12 @@ export class Store {
     const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return [];
     const out = []; const flat = ws.join(' ').replaceAll('-', ''); const hid = this.hidden(); const { noSearch, locked } = this.marks();
     for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { if (hid.has(k) || noSearch.has(k)) continue; if (locked.size) { const i = k.indexOf('|'); if (this.isShut(k.slice(0, i), this.byKey(k.slice(0, i), k.slice(i + 1)))) continue; } const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 + (ti.replaceAll('-', '') === flat ? 6 : 0) + (MAIN.has(r.EntityType) && ws.every((w) => ti.replaceAll('-', '').includes(w.replaceAll('-', ''))) ? 5 : 0) }); }
+    return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
+  }
+  /** Rows that live inside another one (a line on a list, a size, a part number), for when the search above has room left. The same hidden and locked rules hold. */
+  findParts(text, limit = 20) {
+    const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return []; const out = []; const hid = this.hidden(); const { noSearch, locked } = this.marks();
+    for (const [k, x] of this.parts) { if (!ws.every((w) => x.includes(w)) || hid.has(k) || noSearch.has(k)) continue; const i = k.indexOf('|'); const n = k.slice(0, i); if (QUIET.has(n)) continue; const row = this.byKey(n, k.slice(i + 1)); if (!row || (locked.size && this.isShut(n, row))) continue; out.push({ ...this.records.get(k), score: ws.every((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x)) ? 1 : 0 }); }
     return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
   }
   /** A surprise someone is keeping from you (a gift another person already bought) stays out of sight until its day, with everything that would give it away. */

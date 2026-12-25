@@ -28,13 +28,16 @@ export function racePlan({ goal, now, per, weeks, usual = null }) {
   const stepsTo = (from) => { let n = 0; for (let x = from; x < cap; x = Math.min(cap, grow(x, per))) n++; return n; };
   // With time to spare, start under the longest day and build, instead of repeating the biggest week for months.
   let first = most; for (let x = Math.min(most, up(cap * 0.6)); x < most; x += 0.5) if (stepsTo(x) <= chances) { first = x; break; }
-  const steps = Math.min(chances, stepsTo(first)); const out = []; let long = first; let turn = 0;
+  // Someone who already goes further than the long day needs keeps those miles, on easy days no longer than three quarters of the long one.
+  const fill = (x, part) => Math.max(others(x, per), usual > 0 ? Math.min(down(usual * part) - x, down(x * 0.75) * (per - 1)) : 0);
+  const steps = Math.min(chances, stepsTo(first)); const out = []; let long = first; let turn = 0; let big = 0;
   for (let w = 1; w <= build; w++) {
-    if (lighter(w)) { const x = down(long * 0.8); out.push({ kind: 'Lighter', long: x, easy: split(others(x, per), per - 1) }); continue; }
+    if (lighter(w)) { const x = down(long * 0.8); out.push({ kind: 'Lighter', long: x, easy: split(Math.max(others(x, per), Math.min(fill(x, 0.8), down(big * 0.9) - x)), per - 1) }); continue; }
     if (mayGrow(w)) { turn++; if (Math.floor((turn * steps) / chances) > Math.floor(((turn - 1) * steps) / chances)) long = Math.min(cap, grow(long, per)); }
-    out.push({ kind: w === build ? 'Longest' : 'Build', long, easy: split(others(long, per), per - 1) });
+    const rest = big ? Math.max(others(long, per), Math.min(fill(long, 1), down(out.at(-1)?.kind === 'Lighter' ? big : mostWeek(big, per)) - long)) : fill(long, 1); big = Math.max(big, long + rest);
+    out.push({ kind: w === build ? 'Longest' : 'Build', long, easy: split(rest, per - 1) });
   }
-  for (const f of ease) { const x = down(long * f); out.push({ kind: 'Ease', long: x, easy: split(others(x, per), per - 1) }); }
+  for (const f of ease) { const x = down(long * f); out.push({ kind: 'Ease', long: x, easy: split(fill(x, f), per - 1) }); }
   const last = out.at(-1); const days = Math.min(per - 1, 3); const each = Math.min(3, down((last ? Math.min(...last.easy) : long * 0.4) * 0.6)); out.push({ kind: 'Event', long: goal, easy: Array(days).fill(each) });
   for (const x of out) { x.before = x.easy.reduce((a, b) => a + b, 0); x.total = Math.round((x.before + x.long) * 10) / 10; }
   return { weeks: out, peak: long, first, cap, most, ease: ease.length };

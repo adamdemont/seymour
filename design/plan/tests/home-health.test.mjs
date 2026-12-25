@@ -80,3 +80,28 @@ test('water from above, a prosthesis, and nothing picked for you', async () => {
   assert.doesNotMatch((await run('F04', 'spot-check', {})).headline, /No warning signs/); assert.match((await run('F02', 'leftovers', { what: 'glorp' })).headline, /Not in the guide/); assert.doesNotMatch((await run('F03', 'coach-draft', { back: 'glorp' })).headline, /fits your limits/);
   assert.match((await run('F02', 'prediabetes', { a1c: 5.9 })).headline, /prediabetes range/); assert.match((await run('F02', 'prediabetes', { a1c: 118 })).headline, /Check/);
 });
+test('the food guide answers for the food asked about, or says it is not in the guide', async () => {
+  const ask = async (q) => run('F02', 'safe-food', { q }); const head = async (q) => (await ask(q)).headline;
+  for (const [q, want] of [['cooked rice', /^Cooked rice: 3 to 4 days/], ['rice', /^Cooked rice/], ['my rice from tuesday', /^Cooked rice/], ['pasta', /^Cooked pasta/], ['milk', /^Milk: 1 week/], ['tofu', /^Tofu/], ['lasagna', /^Lasagna/], ['cooked chicken', /^Cooked meat or poultry: 3 to 4 days/], ['leftovers', /leftovers/i], ['leftover pizza', /^Pizza/], ['chicken soup', /^Soups/], ['hard boiled eggs', /^Hard-cooked eggs/], ['raw salmon', /^Fatty fish/], ['school lunch', /^Packed lunch/]]) assert.match(await head(q), want, q);
+  for (const q of ['almond milk', 'peanut butter cookies', 'rice pudding', 'ice cream', 'quinoa', 'hummus', 'soup mix', 'potato chips', 'butter chicken', 'sushi', 'cooked bacon']) { const r = await ask(q); assert.match(r.headline, /^Not in the guide/, q); assert.equal(r.table, undefined, q); assert.match(JSON.stringify(r), /general rule/, q); }
+  assert.match((await ask('cooked rice 6 days old')).warn, /past that/); assert.match(await head('rice left out all night'), /Throw it out/); assert.match(await head('cheese'), /Which one/);
+  const rows = store.all('FoodKeeping').filter((k) => k.FridgeText || k.FreezerText || k.PantryDays); assert.ok(rows.length >= 60); assert.ok(rows.every((k) => k.SourceURL));
+});
+test('back pain with bladder, bowel or numbness signs means get care now', async () => {
+  const back = store.all('Anatomy').find((a) => /lower back/i.test(a.Name)).ID; const plain = await run('F03', 'sore-spot', { part: back }); assert.match(plain.warn, /trouble peeing.*emergency room now/);
+  for (const v of [{ part: back, nerve: true }, { part: 'limb', nerve: true }, { part: 'other', other: 'back hurts and I cant pee' }, { part: back, other: 'numb between my legs' }]) { const r = await run('F03', 'sore-spot', v); assert.match(r.headline, /care now/); assert.match(r.warn, /emergency room now/); assert.equal(r.save, undefined); }
+  assert.doesNotMatch((await run('F03', 'sore-spot', { part: 'other', other: 'my back hurts, no trouble peeing' })).headline, /care now/);
+});
+test('round 8: old choices, doubles and units', async () => {
+  const total = await run('G06', 'fair-price', { total: 780 }); assert.match(total.headline, /Too little/); assert.equal(total.table, undefined); assert.equal(total.lines.length, 1);
+  const cost = await run('G06', 'real-cost', { car: store.byKey('Vehicles', 'car-christine').ID }); assert.match(value(cost, 'Insurance'), /\$742/);
+  for (const p of store.where('FitnessPrograms', (x) => !x.PersonID)) { const r = await run('F03', 'start-a-program', { pg: p.ID }); assert.doesNotMatch(JSON.stringify(r.table?.rows ?? ''), /\b\d+:\d\d\b|[AP]M\b/, p.Name); }
+  assert.equal(value(await run('F01', 'my-share', { fee: 900 }), 'The office guessed the plan pays'), undefined);
+  const med = (await import('../app/modules/F05.js')).default.tools.find((t) => t.key === 'can-i-take-another').fields[0]; const names = med.options({ store }).map((o) => o.label); assert.equal(new Set(names).size, names.length); assert.ok(names.every((n) => /^\w+: /.test(n)));
+  const morgan = store.all('People').find((p) => p.FirstName === 'Morgan').ID; assert.match((await run('F05', 'book-a-visit', { who: morgan })).headline, /^Morgan/); assert.doesNotMatch((await run('F05', 'get-records', { who: morgan })).text, /records of Rowan/);
+  assert.equal((await run('G06', 'papers', { car: store.byKey('Vehicles', 'car-christine').ID })).save?.rows.some((r) => r.set.VehicleID === 1), undefined);
+  const other = await run('G06', 'roadside', { what: 'Something else', elseText: 'deer ran into us' }); assert.match(other.headline, /out of traffic/);
+});
+test('a runner\'s usual week is where the plan starts, when the days can hold it', async () => {
+  const { racePlan } = await import('../app/modules/race.js'); const p = racePlan({ goal: 26.2, now: 14, per: 5, usual: 38, weeks: 20 }); assert.ok(p.weeks[0].total >= 36 && p.weeks[0].total <= 41.8);
+});

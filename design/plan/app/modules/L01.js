@@ -4,6 +4,7 @@ import { callMe } from './by-hand.js';
 import { today } from '../core/dates.js';
 import { byKey } from './tech.js';
 import { dark, EASIER, FIXES, HOWTO, PLUGS, RELATIVES, backups, batteries, bench, build, cable, easier, familyHelp, first, fit, fix, guideSearch, health, howTo, letGo, loaned, lost, manual, newDevice, parts, power, repairGuide, repairOr, safetyNet, server, sheet, vintage } from './hardware.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const HAVE = ['Status', 'notin', ['Gone', 'Stolen', 'Lost']];
 const dev = (k, o = {}) => ({ key: 'item', label: 'Device', type: 'row', table: 'HardwareItems', where: [HAVE], sort: 'Name', default: byKey('HardwareItems', k), ...o });
@@ -151,7 +152,7 @@ const mod = {
   },
 };
 
-export default tidyModule(mod, {
+export default wellSaid(tidyModule(elseFor(mod), {
   open: {
     devices: ['tool:first', 'Every device'],
     fix: ['tool:fix', 'tool:call-me'],
@@ -167,4 +168,4 @@ export default tidyModule(mod, {
   groups: { 'Something is wrong': 'fix call-me lost first repair-or repair-guide', 'How do I?': 'how-to easier manual family-help', 'Keep it safe': 'backups protection health bench', 'Parts and power': 'batteries parts cables fit power dark', 'Coming and going': 'new-device let-go loaned device', 'For the enthusiast': 'server build vintage' },
   add: [[callMe(['L01-18']), 'fix']],
   basic: 'fix devices backups / fix call-me lost easier backups',
-});
+}));

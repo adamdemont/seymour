@@ -54,3 +54,9 @@ const atWork = (store) => store.where('PersonOrganizations', (j) => WORK.include
 export const notRetired = (store, me) => atWork(store) || (ages(me, now()) ?? 0) < 62;
 /** Work contacts, talks and cards: not for a teen, and not once you are retired. */
 export const networks = (store, me) => { const a = ages(me, now()); return a === null || (a >= 18 && notRetired(store, me)); };
+/** Credits toward one license: the only place they are added up. Hours brought from the last cycle count, planned and refused ones don't. */
+export function creditTotals(store, c) {
+  const got = store.where('ContinuingCredits', { PersonCertificationID: c.ID }); const n = (l) => l.reduce((a, x) => a + (Number(x.Hours) || 0), 0); const good = (x) => ['Earned', 'Accepted'].includes(x.Status) && (x.IsCarriedOver || !c.CreditPeriodStartDate || (x.CompletedDate ?? '9') >= c.CreditPeriodStartDate); const req = store.where('CreditRequirements', { PersonCertificationID: c.ID }); const counted = got.filter(good); const plannedRows = got.filter((x) => x.Status === 'Planned');
+  const need = Number(c.CEHoursRequired) || n(req.map((x) => ({ Hours: x.HoursRequired }))); const have = n(counted); const brought = counted.filter((x) => x.IsCarriedOver); const loose = n(counted.filter((x) => !req.some((r) => r.ID === x.CreditRequirementID)));
+  return { need, have, left: Math.max(0, need - have), planned: n(plannedRows), brought: n(brought), refused: got.filter((x) => x.Status === 'Rejected'), loose, kinds: req.map((r) => { const h = n(counted.filter((x) => x.CreditRequirementID === r.ID)); const p = n(plannedRows.filter((x) => x.CreditRequirementID === r.ID)); const cap = r.HoursMostAllowed ? Math.min(h, Number(r.HoursMostAllowed)) : h; return { r, need: Number(r.HoursRequired) || 0, have: cap, planned: p, left: Math.max(0, (Number(r.HoursRequired) || 0) - cap) }; }) };
+}

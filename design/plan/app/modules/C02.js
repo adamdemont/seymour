@@ -1,9 +1,11 @@
 import * as AtHome from '../core/household.js';
+import { stitch } from './quick-help.js';
 import { basics, fold } from './fold.js';
 import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, first, name, plain, toCsv, checked, addTo, asDay, daysBetween, nice, today } from './entertainment.js';
 import { html } from '../ui/base.js';
 import { photosAndSales } from './fun-tools.js';
 import { steady, BigCounter, ColorFromPhoto } from './live-fun.js';
+import { wellSaid } from './work-else.js';
 
 const craftName = (s, c) => name(s, 'Projects', c.ProjectID); const LIVE = ['Idea', 'Planned', 'Ready', 'In progress', 'Finishing touches'];
 const logged = (s, projectId) => sum(s.where('FocusSessions', { ProjectID: projectId }), (f) => f.FocusMinutes);
@@ -272,6 +274,7 @@ const mod = steady({
         const h = s.get('Hobbies', v.h); if (!h) return { headline: 'Name your first hobby.' }; const L = { UsesProjects: s.where('CraftProjects', { HobbyID: h.ID }).map((c) => craftName(s, c)), UsesSupplies: s.where('SupplyStash', (x) => x.HobbyID === h.ID && x.Status === 'Have it').map((x) => [x.Name, x.Color].filter(Boolean).join(', ')), UsesPatterns: s.where('Patterns', { HobbyID: h.ID }).map((x) => x.Name), UsesCollection: s.where('Collections', { HobbyID: h.ID }).map((x) => x.Name), UsesPractice: s.where('PracticeSessions', { HobbyID: h.ID }).length ? [mins(sum(s.where('PracticeSessions', { HobbyID: h.ID }), (x) => x.Minutes))] : [], UsesGear: s.where('HobbyGear', { HobbyID: h.ID }).map((x) => name(s, 'Belongings', x.BelongingID)), UsesEvents: [...s.where('PeopleGroups', { HobbyID: h.ID }).map((x) => x.Name), ...s.where('RegularEvents', { HobbyID: h.ID }).map((x) => x.Name)] }; const club = s.where('RegularEvents', (x) => x.HobbyID === h.ID && x.IsActive).sort(by((x) => x.NextDate ?? '9'))[0]; const spent = sum(s.where('SupplyStash', (x) => x.HobbyID === h.ID && x.BoughtDate && daysBetween(x.BoughtDate, today()) <= 365), (x) => x.Cost); const on = Object.keys(SWITCH).filter((k) => h[k]); const list = s.get('Lists', h.ShoppingListID); const topic = s.get('Interests', h.InterestID);
         return { headline: `${h.Name}${h.StartedDate ? `, since ${h.StartedDate.slice(0, 4)}` : ''}`, lines: [...on.map((k) => ({ label: SWITCH[k], value: L[k].length ? (k === 'UsesPractice' ? L[k][0] : String(L[k].length)) : 'None yet', note: k !== 'UsesPractice' && L[k].length ? and([...new Set(L[k])].slice(0, 6)) : null })), { label: 'Supplies bought, last 12 months', value: usd(spent), note: h.YearlyBudget ? `Of ${usd(h.YearlyBudget)} for the year` : null }, ...(club ? [{ label: 'Next get-together', value: club.NextDate && club.NextDate >= today() ? day(club.NextDate) : cap(club.DayOfWeek ?? 'No date set'), note: [club.Name, club.CostText].filter(Boolean).join(', ') }] : []), ...(list ? [{ label: 'Shops from', value: list.Name, note: pl(s.where('ListItems', (x) => x.ListID === list.ID && !x.IsChecked).length, 'thing') + ' still to buy' }] : []), ...(topic ? [{ label: 'Part of', value: topic.Name ?? name(s, 'Interests', topic.ID), note: 'One of your interests' }] : [])], steps: [...(h.WhyText ? [`Why: ${h.WhyText}`] : []), `Switched off: ${and(Object.keys(SWITCH).filter((k) => !h[k]).map((k) => SWITCH[k].toLowerCase())) || 'nothing'}. Change these on the hobby's page.`] };
       } },
+    stitch,
     { key: 'new-hobby', name: 'Try a new hobby', icon: 'sparkles', about: 'Four questions, then ideas with a free first step for each.', features: ['C02-11'],
       fields: [{ key: 'money', label: 'Money to start', type: 'select', options: ['Free', 'Under $50', '$50 to $200', 'Over $200'], default: 'Under $50' }, { key: 'space', label: 'Space', type: 'select', options: ['Any', 'Tiny', 'A table', 'A room', 'Outdoors', 'Elsewhere'] }, { key: 'noise', label: 'Noise', type: 'select', options: ['Quiet', 'Some noise', 'Loud is fine'] }, { key: 'co', label: 'Company', type: 'select', options: ['Either', 'Alone', 'With people'] }],
       run(v, { store: s }) {
@@ -321,6 +324,6 @@ const mod = steady({
     'C02-25': { s: 'works', go: 'tool:wind-down', try: 'Quilting is winding down. The commission comes first, then one supply at a time. Choose Sell it and press the button to make a draft listing, then Undo.' },
   },
 });
-export default basics(byTab(fold(mod, [
+export default wellSaid(basics(byTab(fold(mod, [
   { key: 'worth', name: 'What is my collection worth?', about: 'Records, comics, cards or coins: the total, the gaps in your cover, and a list for your insurer.', parts: [['worth', 'What it is worth'], ['insurer', 'A list for my insurer']] },
-])), 'projects stash collections', 'counter have-it photos worth in-time');
+])), 'projects stash collections', 'counter have-it photos worth in-time'));

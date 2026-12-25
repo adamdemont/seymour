@@ -15,6 +15,7 @@ const cut = (s, n = 90) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim
 import { dangerIn } from '../core/danger.js';
 import { holidayOn } from '../core/closed.js';
 import { asking, everyday, plainer } from './ask.js';
+import { wellSaid } from './work-else.js';
 const LITTLE = new Set('the a an of in on to for and or is it my our with from at by i me we you what who how why when does do did can that this are be was were not no keep get make use much many'.split(' '));
 const stem = (w) => (w.length > 4 ? w.replace(/(ies)$/, 'y').replace(/(?<!s)s$/, '') : w);
 const keys = (s) => [...new Set(plain(s).split(' ').filter((w) => w.length > 1 && !LITTLE.has(w)).map(stem))];
@@ -41,7 +42,7 @@ export function convert(store, text) {
   const m = /^(?:how many\s+(.+?)\s+(?:are\s+|is\s+)?in\s+)(.+)$/i.exec(text.trim().replace(/\?$/, '')); const s = m ? `${/^[\d½¼¾⅓⅔⅛a]/i.test(m[2]) && !/^[a-z]{2}/i.test(m[2]) ? m[2] : `1 ${m[2]}`} in ${m[1]}` : text.trim().replace(/\?$/, '');
   const p = /^((?:-?[\d,.]+(?:\s+\d+\/\d+|\/\d+)?\s*[½¼¾⅓⅔⅛]?)|[½¼¾⅓⅔⅛]|an?\s)\s*([a-z°"'][a-z0-9°/" -]*?)\s+(?:in|to|into|as|=)\s+([a-z°"'][a-z0-9°/" -]*)$/i.exec(s); if (!p) return null;
   const n = amount(p[1]); if (!Number.isFinite(n)) return null; const from = unitsNamed(store, p[2]); const to = unitsNamed(store, p[3]); if (!from.length || !to.length) return null;
-  for (const a of from) for (const b of to) if (a.group === b.group) return { n, a, b, r: ((n * a.size + a.zero) - b.zero) / b.size, group: a.group }; return { n, a: from[0], b: to[0], clash: true };
+  for (const a of from) for (const b of to) if (a.group === b.group) return { n, a, b, r: ((n * a.size + a.zero) - b.zero) / b.size, group: a.group }; const wet = unitsNamed(store, 'fluid ounce')[0]; const oz = (l) => l.some((u) => /^ounce$/i.test(u.name)); const cup = (l) => l.find((u) => u.group === 'volume'); const a1 = oz(from) ? wet : cup(from); const b1 = oz(to) ? wet : cup(to); if (wet && a1 && b1 && (oz(from) || oz(to))) return { n, a: a1, b: b1, r: (n * a1.size) / b1.size, group: 'volume', wet: true }; return { n, a: from[0], b: to[0], clash: true };
 }
 /** A calculator that only knows numbers, + - x / ^ % and brackets. It never runs what you type. */
 export function work(text) {
@@ -87,7 +88,7 @@ const inSpanish = (store, w) => { const p = plain(w); return store.all('Flashcar
 function lookUp(store, text, today) {
   const q = String(text ?? '').trim(); if (!q) return { headline: 'Type a sum, a measurement, a word or a name', steps: ['3 cups in ml', '15% of 84.50', 'days until March 14', 'what does fixity mean', 'library in Spanish', 'Titan'] }; const warn = anyDanger(store, q); const done = (o, rec) => ({ warn, ...o, rec });
   const ev = everyday(q, today); if (ev) { const { kind: k, ...r } = ev; return done(r, { LookupKind: k, ResultText: cut(ev.headline, 200) }); } const c = convert(store, plainer(q)); if (c?.clash) return done({ headline: 'Those measure different things', lines: [{ label: c.a.many, value: c.a.group }, { label: c.b.many, value: c.b.group }], text: [c.a.group, c.b.group].sort().join() === 'volume,weight' ? 'Cups measure space and grams measure weight, so it depends on what is in the cup. The side of the package often says both, such as "1/4 cup (30 g)".' : undefined });
-  if (c) { const g = unitsIn(store).filter((u) => u.group === c.group && u.name !== c.a.name && u.name !== c.b.name).map((u) => ({ name: u.many, v: ((c.n * c.a.size + c.a.zero) - u.zero) / u.size })).filter((x) => c.group === 'temperature' || (Math.abs(x.v) >= 0.01 && Math.abs(x.v) < 1e6)).slice(0, 6); return done({ headline: said(c.r, c.b), lines: [{ label: said(c.n, c.a), value: said(c.r, c.b), note: c.group === 'temperature' ? 'Worked out on this device.' : 'Worked out on this device from the exact size of each unit (NIST SP 811). U.S. cups and gallons.' }], table: g.length ? { cols: ['The same in', ''], rows: g.map((x) => [x.name, tidy(x.v)]) } : undefined }, { LookupKind: 'Unit conversion', ResultText: said(c.r, c.b), a: c.a.name, b: c.b.name }); }
+  if (c) { const g = unitsIn(store).filter((u) => u.group === c.group && u.name !== c.a.name && u.name !== c.b.name).map((u) => ({ name: u.many, v: ((c.n * c.a.size + c.a.zero) - u.zero) / u.size })).filter((x) => c.group === 'temperature' || (Math.abs(x.v) >= 0.01 && Math.abs(x.v) < 1e6)).slice(0, 6); return done({ headline: said(c.r, c.b), lines: [...(c.wet ? [{ label: 'By weight', value: 'It depends on the food', note: 'These are fluid ounces, which measure space. Ounces on a scale are different: a cup of flour weighs much less than a cup of honey.' }] : []), { label: said(c.n, c.a), value: said(c.r, c.b), note: c.group === 'temperature' ? 'Worked out on this device.' : 'Worked out on this device from the exact size of each unit (NIST SP 811). U.S. cups and gallons.' }], table: g.length ? { cols: ['The same in', ''], rows: g.map((x) => [x.name, tidy(x.v)]) } : undefined }, { LookupKind: 'Unit conversion', ResultText: said(c.r, c.b), a: c.a.name, b: c.b.name }); }
   const pc = percent(plainer(q)); if (pc) return done({ headline: pc.r, lines: [{ label: 'How', value: pc.note }] }, { LookupKind: 'Math', ResultText: pc.r }); const d = daysTo(q, today); if (d) return done({ headline: d.n === 0 ? 'That is today' : d.n > 0 ? many(d.n, 'day') : `${many(-d.n, 'day')} ago`, lines: [{ label: nice(d.d), value: dayName(d.d), note: Math.abs(d.n) > 13 ? `${many(Math.floor(Math.abs(d.n) / 7), 'week')}${Math.abs(d.n) % 7 ? ` and ${many(Math.abs(d.n) % 7, 'day')}` : ''}` : undefined }] }, { LookupKind: 'Math', ResultText: many(d.n, 'day') });
   const m = work(plainer(q)); if (m !== null) return done(Number.isFinite(m) ? { headline: tidy(m) === num(m, 10) ? tidy(m) : num(m, 6), lines: [{ label: 'You typed', value: q, note: 'Times and divide go before plus and minus.' }] } : { headline: 'You can\'t divide by zero' }, Number.isFinite(m) ? { LookupKind: 'Math', ResultText: num(m, 6) } : null);
   const es = /^(?:how do you say )?["“]?(.+?)["”]? in spanish\??$/i.exec(q); if (es) { const f = inSpanish(store, es[1]); return done({ headline: f ? f.Front : `"${es[1]}" isn't in your Spanish cards yet`, lines: f ? [{ label: es[1], value: f.Front, note: `From your own study cards.${f.Hint ? ` Hint: ${f.Hint}` : ''}` }] : [], links: [{ label: `Translations of ${es[1]} on Wiktionary`, url: `${wikt(es[1])}#Translations` }] }, f ? { LookupKind: 'Translation', ResultText: f.Front } : null); }
@@ -497,7 +498,7 @@ const mod = {
 
 // An example shows until the first word is typed, then all of it goes.
 mod.tools = mod.tools.map(sampled);
-export default tidyModule(asPages(mod, { 'works-cited': 'Works cited', timeline: 'Timeline', 'fact-check': 'Fact check' }), {
+export default wellSaid(tidyModule(asPages(mod, { 'works-cited': 'Works cited', timeline: 'Timeline', 'fact-check': 'Fact check' }), {
   open: {
     cards: ['Saved cards', 'Words you saved'],
     questions: ['tool:answer', 'Things you wonder about'],
@@ -510,4 +511,4 @@ export default tidyModule(asPages(mod, { 'works-cited': 'Works cited', timeline:
   words: { 'look-up': 'convert ounces cups define dictionary calculator', cite: 'citation bibliography mla apa website', 'fact-check': 'true false hoax rumor', 'free-copy': 'free book ebook library', 'card-finder': 'museum pass library card', 'how-to': 'fix repair broken' },
   groups: { 'Look it up': 'look-up name-card how-to ask-who answer', 'Is it true?': 'fact-check source-check compare', 'For a paper': 'papers cite data timeline', 'Learn a little': 'daily weekly-quiz save-word levels', 'Get it free': 'free-copy card-finder', 'Keep it': 'subject shelf' },
   basic: 'look-up questions how-to / look-up answer how-to card-finder fact-check',
-});
+}));

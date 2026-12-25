@@ -1,4 +1,5 @@
 import { samples } from './samples.js';
+import { orElse } from './money-else.js';
 import { startHere } from './firsts.js';
 import { insuranceWords } from './firsts.js';
 import { foldAfter, inGroups } from './groups.js';
@@ -16,7 +17,10 @@ const change = (label, icon, cond, set) => ({ label, icon, if: cond, do: [{ chan
 
 /** The boxes of the crash tool wait until the first steps are done. */
 const WRITE = (v) => v.now === 'Write it down';
-export default samples({
+/** "My laptop was stolen" opens on the right choice. */
+const saidEvent = (w) => { const e = (re) => EVENTS.find((x) => re.test(x)); const s = /stol|steal|theft|robbed|taken|swiped/i.test(w); return /broke(?:n)? in(?:to)?|break.?in|burglar/i.test(w) && !/\bcar\b/i.test(w) ? e(/broke in/) : s && /\b(?:from|out of|in) (?:my |our |the )?(?:car|truck)\b|broke(?:n)? into (?:my |our |the )?car/i.test(w) ? e(/from the car/) : s && /bike|bicycle/i.test(w) ? e(/bike/) : s && /\b(?:car|truck|van)\b/i.test(w) ? e(/car was stolen/) : s ? e(/ours was stolen/) : /broke(?:n)? into .*car/i.test(w) ? e(/from the car/) : /fire|smoke/i.test(w) ? e(/fire/) : /ring|jewel/i.test(w) ? e(/ring/) : /pipe/i.test(w) ? e(/pipe/) : /sewer|drain/i.test(w) ? e(/sewer/) : /flood/i.test(w) ? e(/Flood/) : /hail|wind|roof/i.test(w) ? e(/hail/) : /windshield/i.test(w) ? e(/windshield/) : /deer|animal/i.test(w) ? e(/animal/) : /surge|lightning/i.test(w) ? e(/surge/) : /tree/i.test(w) ? e(/car/i.test(w) ? /tree fell on the car/ : /tree fell on the house/) : /hit my car|car accident|crash|rear.?ended/i.test(w) ? e(/hit my car/) : /damage|dropped|spilled/i.test(w) ? e(/ours was damaged/) : undefined; };
+
+export default orElse(samples({
   code: 'D06', icon: 'umbrella',
   blurb: 'What you are covered for, what it costs, and what to do when something happens.',
   glance: [
@@ -52,7 +56,7 @@ export default samples({
   },
   tools: startHere({ covered: [(s) => !s.all('InsurancePolicies').length, 'Start here: the words that decide what you pay', '#t-D06--words'], costs: [(s) => !s.all('InsurancePolicies').length, 'Start here: the words that decide what you pay', '#t-D06--words'] }, inGroups({ 'Something happened': 'crash covered claim packet appeal storm', 'What I have': 'words card meter grid tree limits layers things ask', 'Save money': 'costs renewal compare discounts', 'Is it enough?': 'gaps life change', 'Health plans': 'plans windows approvals', 'The company': 'company' }, [
     insuranceWords,
-    { key: 'covered', basic: true, name: 'Am I covered for this?', icon: 'shield-question-mark', about: 'Hail on the roof, a burst pipe, something damaged or stolen. Pick what happened. See which policy may help, your deductible and what to do first.', features: ['D06-09'], fields: [{ key: 'what', label: 'What happened', type: 'select', options: EVENTS }, { key: 'loss', label: 'About how much is the damage', type: 'money' }, { key: 'fault', label: 'Who caused it', type: 'select', options: ['Nobody', 'Us', 'Someone else'] }], run: covered },
+    { key: 'covered', basic: true, words: 'stolen laptop stolen phone stolen bag my things were stolen package stolen broke in fire renters insurance cover', name: 'Am I covered for this?', icon: 'shield-question-mark', about: 'Hail on the roof, a burst pipe, something damaged or stolen. Pick what happened. See which policy may help, your deductible and what to do first.', features: ['D06-09'], fields: [{ key: 'what', label: 'What happened', type: 'select', options: EVENTS, hears: saidEvent }, { key: 'loss', label: 'About how much is the damage', type: 'money' }, { key: 'fault', label: 'Who caused it', type: 'select', options: ['Nobody', 'Us', 'Someone else'] }], run: covered },
     { key: 'crash', basic: true, words: 'car crash car accident someone hit me, fender bender hit my car wreck', name: 'Car accident helper', icon: 'car', about: 'What to do, photograph and ask, and what not to say, in order.', features: ['D06-06'], fields: [{ key: 'hurt', label: 'Is anyone hurt?', type: 'select', options: [{ value: '', label: 'Pick one' }, 'Yes', 'Not sure', 'No'], default: '' }, { key: 'now', label: 'Right now', type: 'select', options: ['Tell me what to do', 'Write it down'] }, { key: 'car', label: 'Which car', type: 'row', table: 'Vehicles', when: WRITE, where: [['Status', 'in', ['Active', 'Stored']], ['VehicleType', 'isnt', 'Bicycle']], default: key('Vehicles', 'car-ecto') }, { key: 'where', label: 'Where', type: 'text', when: WRITE }, { key: 'name', label: 'Their name', type: 'text', when: WRITE }, { key: 'phone', label: 'Their phone', type: 'text', when: WRITE }, { key: 'plate', label: 'Their plate and car', type: 'text', when: WRITE }, { key: 'insurer', label: 'Their insurance company', type: 'text', when: WRITE }, { key: 'witness', label: 'A witness', type: 'text', when: WRITE }, { key: 'report', label: 'Police report number', type: 'text', when: WRITE }, { key: 'facts', label: 'What happened, facts only', type: 'textarea', when: WRITE }], run: crash },
     { key: 'costs', basic: true, name: 'What insurance costs', icon: 'receipt', about: 'Every payment schedule turned into one year.', features: ['D06-01'], fields: [{ key: 'who', label: 'Whose', type: 'select', options: ['Ours', 'Mom and others', 'Everyone'] }], run: costs },
     { key: 'card', words: 'certificate of insurance proof of insurance', basic: true, name: 'Show my card', icon: 'id-card', about: 'The numbers a desk or pharmacy asks for. Last four only.', features: ['D06-02'], fields: [{ key: 'card', label: 'Card', type: 'row', table: 'InsuranceCards', where: [['ReplacedDate', 'empty']], default: key('InsuranceCards', 'd2-card-h-rowan') }, { key: 'last4', label: 'New card? Its last four', type: 'text' }, { key: 'from', label: 'New card is good from', type: 'date', default: 'today' }], run: card },
@@ -103,4 +107,4 @@ export default samples({
     'D06-23': { s: 'works', go: 'tool:grid', try: 'Find Vision, which is empty for everyone. Mark it not needed for Newt and save. The box changes.' },
     'D06-24': { s: 'partly', go: 'tool:storm', try: 'Save to start the walk. Every room, the yard and each car becomes a line to check off.', gap: 'Taking the photos inside the walk comes with the phone app. For now, add them to each line.' },
   },
-});
+}));

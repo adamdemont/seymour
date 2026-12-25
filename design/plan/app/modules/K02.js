@@ -6,6 +6,7 @@ import { holiday } from './ask.js';
 /** Words for a shift that has no hours in it. */
 const shiftNamed = (t) => ({ day: '7am to 7pm', night: '7pm to 7am', evening: '3pm to 11pm', overnight: '11pm to 7am' }[/^(day|night|evening|overnight)s?(?: shift)?s?$/i.exec(String(t ?? '').trim())?.[1]?.toLowerCase()] ?? null);
 import { DAYS, PATTERNS, addTo, and, assumed, asDay, at, avoids, busySpans, by, clock, closedOn, dayOf, daysOff, OFF_GROUPS, daysBetween, defaultsFor, dow, eventChoices, first, fromDay, hm, isBusy, isMine, kindOf, makeIcs, mins, minutesOf, nextOf, nice, niceTime, noonUTC, occurrences, openTimes, pl, placeOf, readIcs, readWords, realDays, saysRule, short, span, usd, weekday, when, whose, zoneTime } from './events.js';
+import { wellSaid } from './work-else.js';
 
 const KINDS = ['Appointment', 'Interview', 'Class', 'Work', 'Family', 'Social', 'Travel', 'Show', 'Game', 'Deadline', 'Service visit', 'Birthday', 'Meeting', 'Volunteer', 'Holiday', 'Other'];
 const AREA = { Appointment: 'Health', Interview: 'Work', Class: 'Learning', Work: 'Work', Family: 'Family', Social: 'Friends', Travel: 'Travel', Show: 'Fun', Game: 'Fun', 'Service visit': 'Home', Birthday: 'Family', Meeting: 'Work', Volunteer: 'Volunteering' };
@@ -300,7 +301,7 @@ const mod = {
   },
 };
 
-export default tidyModule(mod, {
+export default wellSaid(tidyModule(mod, {
   open: {
     ahead: ['tool:days', 'tool:quick'],
     month: ['Your events by month', 'Your calendars'],
@@ -316,4 +317,4 @@ export default tidyModule(mod, {
   words: { birthdays: 'whose birthday is next anniversary', days: 'schedule this week plans', leave: 'when should i leave late', host: 'party invite friends dinner guests', find: 'meet lunch schedule time', countdown: 'how many days until', shifts: 'rotation work schedule nights', bring: 'ics google calendar import sports team school', holidays: 'three day weekend closed' },
   groups: { 'Every day': 'days quick leave prep clashes', 'Things that repeat': 'repeat once shifts', 'Days to remember': 'birthdays holidays countdown', 'With other people': 'find host day-of seats big', 'Make room': 'blocks buffers backward time', 'Other calendars': 'bring' },
   basic: 'ahead month days / days quick birthdays find bring',
-});
+}));

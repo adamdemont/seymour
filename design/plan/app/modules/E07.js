@@ -1,5 +1,6 @@
 import { crisis } from './asked.js'; import { canAnswer } from './cani.js';
 import { samples } from './samples.js';
+import { orElse } from './money-else.js';
 import { foldAfter, inGroups } from './groups.js';
 import { letterFor } from '../core/letters.js';
 import { lawsThatTouch, find, addTo, asDay, best, by, calOf, cap, cityHall, countFrom, daysBetween, flat, hits, holderOf, homePlace, homeState, idOf, inDays, issueName, lawName, letter, lines, link, list, low, many, nice, num, org, person, plain, real, same, seenOn, site, stateName, stateOf, stateOptions, trim, uniqLinks, usd, when, who, words, SURE } from './civic.js';
@@ -69,7 +70,7 @@ const age = (b, today) => (String(b ?? '').length === 10 ? Math.floor(daysBetwee
 const WAITS = { 'Return a deposit': 'You left a rental', 'Answer a lawsuit': 'You were handed court papers', 'Sue over an injury': 'You were hurt', 'Sue over a contract': 'A contract was broken', 'Appeal a ruling': 'A court ruled against you', 'Claim against a government': 'A federal agency hurt you or broke something', 'Records request reply': 'You asked for federal records' };
 const COVER = { 'Readable here': 'Read it in Seymour', 'Link only': 'Opens the official site', 'None exists': 'There is none', 'Not found': 'We looked and found nothing', 'Not checked': 'Nobody has looked yet' };
 
-export default samples({
+export default orElse(samples({
   code: 'E07', icon: 'scroll-text',
   blurb: 'Bills you follow, what you may do where you live, and the words of the law in plain English. Not legal advice.',
   glance: [
@@ -261,4 +262,4 @@ export default samples({
     'E07-19': { s: 'works', go: 'tool:covered', try: 'See which places can be read here and which only have a link. Mentor\'s code was not found, so a letter to the clerk is ready.' },
     'E07-20': { s: 'works', go: 'tool:line', try: 'Sentence 4 of the hens ordinance shows ten feet and the "unless". Type 2 and see what "hen" means there.' },
   },
-});
+}));

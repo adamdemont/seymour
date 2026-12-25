@@ -1,4 +1,5 @@
 import { samples } from './samples.js';
+import { orElse } from './money-else.js';
 import { foldAfter, inGroups } from './groups.js';
 import { noMinus } from '../core/finance.js';
 import { today } from '../core/dates.js';
@@ -14,7 +15,7 @@ const charity = (def, extra = {}) => ({ key: 'charity', label: 'Charity', type: 
 const yearPick = (months = 1) => ({ key: 'year', label: 'Year', type: 'select', options: ({ today: t }) => [0, 1].map((x) => String(Number(t.slice(0, 4)) - x)), default: ({ today: t }) => String(workYear(t, months)) });
 const CAUSES = ['Any cause', 'Animals', 'Arts', 'Children and youth', 'Education', 'Environment', 'Health', 'History and culture', 'Housing', 'Hunger', 'Libraries', 'Neighbors', 'Science', 'Seniors'];
 
-export default samples({
+export default orElse(samples({
   code: 'D05', icon: 'hand-heart',
   blurb: 'Money, time, things and blood. What you gave, what you promised, and the proof you need.',
   glance: [
@@ -64,7 +65,7 @@ export default samples({
     { key: 'neighbors', resultFirst: true, name: 'Neighbors helping neighbors', icon: 'handshake', about: 'Log help both ways in one line. Promises get a date.', features: ['D05-10'], fields: [{ key: 'way', label: 'Which way', type: 'select', options: ['We helped them', 'They helped us'] }, { key: 'person', label: 'Who', type: 'row', table: 'People', optional: true }, { key: 'other', label: 'Or a name', type: 'text' }, { key: 'kind', label: 'Kind', type: 'select', options: ['Favor', 'Meal', 'Groceries', 'Ride', 'Child care', 'Pet care', 'Yard work', 'Repair', 'Company or a visit', 'Computer help', 'Item given', 'Something to return'] }, { key: 'what', label: 'What', type: 'text', placeholder: 'A pot of soup' }, { key: 'day', label: 'When. A later date makes it a promise', type: 'date' }], run: neighbors },
     { key: 'fundraiser', name: 'Run a fundraiser', icon: 'megaphone', about: 'The total, the cash to hand in, who to thank, and the thank-you note.', features: ['D05-16'], fields: [{ key: 'campaign', label: 'Fundraiser', type: 'row', table: 'FundraisingCampaigns', default: key('FundraisingCampaigns', 'd2-fund-read') }, { key: 'gift', label: 'Gift', type: 'row', table: 'FundraiserContributions', optional: true }, { key: 'now', label: 'What happened', type: 'select', options: ['Just looking', 'I said thank you', 'The money came', 'I handed in the cash'] }], run: fundraiser },
     { key: 'page', name: 'Words for a giving page', icon: 'file-heart', about: 'A plain page to copy or print. It never names who gave.', features: ['D05-18', 'D05-16'], fields: [{ key: 'campaign', label: 'Fundraiser', type: 'row', table: 'FundraisingCampaigns', default: key('FundraisingCampaigns', 'd2-fund-read') }, { key: 'story', label: 'Your story', type: 'textarea' }], run: page },
-    { key: 'honor', resultFirst: true, name: 'In memory and in honor', icon: 'flower', about: 'The people you give for, their days, and a note to the family that never says the amount.', features: ['D05-20'], fields: [{ key: 'who', label: 'For', type: 'row', table: 'People', default: key('People', 'p-william') }, { key: 'tell', label: 'Tell', type: 'row', table: 'People', optional: true, default: key('People', 'p-agatha') }, { key: 'memory', label: 'A line from you', type: 'text' }, { key: 'now', label: 'What now', type: 'select', options: ['Just the note', 'I sent the note', 'Give again'] }, { key: 'amount', label: 'Amount', type: 'money' }], run: honor },
+    { key: 'honor', resultFirst: true, name: 'In memory and in honor', icon: 'flower', about: 'The people you give for, their days, and a note to the family that never says the amount.', features: ['D05-20'], fields: [{ key: 'who', label: 'For', type: 'row', table: 'People', default: key('People', 'p-william') }, { key: 'tell', label: 'Tell', type: 'row', table: 'People', optional: true, help: 'Empty uses whoever was told last time.' }, { key: 'memory', label: 'A line from you', type: 'text' }, { key: 'now', label: 'What now', type: 'select', options: ['Just the note', 'I sent the note', 'Give again'] }, { key: 'amount', label: 'Amount', type: 'money' }], run: honor },
     { key: 'year', name: 'Our year of giving', icon: 'heart', about: 'Money, hours, blood and help on one page, next to last year.', features: ['D05-11', 'D05-12'], fields: [yearPick(), { key: 'line', label: 'What are we glad about?', type: 'text' }], run: year },
   ]),
   features: {
@@ -89,4 +90,4 @@ export default samples({
     'D05-19': { s: 'works', go: 'tool:fit', try: 'See why the computer class fits Rowan. Then pick Newt and see which roles are open at that age.' },
     'D05-20': { s: 'works', go: 'tool:honor', try: 'See the gift for William and the quiet day ahead. Type a memory. The note never says the amount.' },
   },
-});
+}));

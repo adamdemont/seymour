@@ -171,6 +171,10 @@ export function forHome(store, { limit = 8, must = false } = {}) {
   top.sort((a, b) => Math.max(a.n, 0) - Math.max(b.n, 0) || b.score - a.score);
   return { alerts: warn, small, top, rest, routine: [...routine].map(([table, n]) => ({ table, n })) };
 }
+/** What the long list of reminders holds, before any chip is pressed: no everyday rows, appointments or endings. */
+export const listed = (x) => !x.routine && !(['Appointment', 'Ends', 'SupportEnds'].includes(x.kind) || (x.kind === 'Starts' && !x.yearly));
+/** Everything past due, the same count on Home and in Reminders. */
+export const pastDue = (store) => current(store, { days: 14 }).filter((x) => listed(x) && x.status === 'late');
 /** Warnings that come before any list: a recall that may be yours, a storm on the way. */
 export function alerts(store) {
   const t = clock.now(); const out = []; const URGENT = 'Stop using it now'; const muted = new Set(store.all('RecordMarks').filter((m) => m.NoReminders || m.SnoozedUntil > t).map((m) => `${m.EntityType}|${m.EntityKey}`));

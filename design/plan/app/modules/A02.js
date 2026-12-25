@@ -4,6 +4,7 @@ import { asPages } from './paper.js';
 import { placeName } from '../core/places.js';
 import { jobState } from './career.js';
 import { bossOf, clip, curRate, dot, hoursWeek, inPrices, isRole, jobName, JOB_WHERE, list, many, num, org, person, r1, signed, task, usd, yearly } from './A01.js';
+import { wellSaid } from './work-else.js';
 
 // ---- Reading a work life -----------------------------------------------------------------------------------------
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -218,7 +219,7 @@ const mod = {
   },
 };
 
-export default tidyModule(asPages(mod, { resume: 'Resume', 'first-resume': 'Resume', federal: 'Federal resume', references: 'References', portfolio: 'Portfolio', cite: 'Awards and citations', year: 'Career in review' }), {
+export default wellSaid(tidyModule(asPages(mod, { resume: 'Resume', 'first-resume': 'Resume', federal: 'Federal resume', references: 'References', portfolio: 'Portfolio', cite: 'Awards and citations', year: 'Career in review' }), {
   open: {
     work: ['Jobs'],
     resumes: ['tool:resume'],
@@ -228,4 +229,4 @@ export default tidyModule(asPages(mod, { resume: 'Resume', 'first-resume': 'Resu
   words: { resume: 'resume cv write make', 'first-resume': 'resume teen teenager no experience', check: 'resume review scan', federal: 'resume government usajobs', 'ten-years': 'background check work history', references: 'reference list' },
   groups: { 'Write a résumé': 'resume first-resume federal check truth', 'Fill in a form': 'copy ten-years references', 'Prove it': 'done stories skills gaps portfolio cite', 'Look back': 'year pay-history employer', 'Set up': 'import renew' },
   basic: 'work resumes references / resume first-resume copy references check',
-});
+}));

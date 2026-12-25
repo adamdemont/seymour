@@ -5,6 +5,7 @@ import { bestSaleDay, blockGroup, blockTool, borrowTool, helpers, kits, lostTool
 import { homeField, residents } from './house.js';
 import { splitTool, voteTool } from './travel-more.js';
 import { careful } from './typed.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const text = (key, label, o = {}) => ({ key, label, type: 'text', ...o }); const pick = (key, label, options, o = {}) => ({ key, label, type: 'select', options, ...o }); const row = (key, label, table, o = {}) => ({ key, label, type: 'row', table, ...o }); const date = (key, label, o = {}) => ({ key, label, type: 'date', default: null, ...o }); const yes = (key, label, d = false) => ({ key, label, type: 'checkbox', default: d });
 const LIVE = ['Status', 'in', ['Current', 'Seen']];
@@ -123,4 +124,4 @@ const mod = {
     'I03-23': { s: 'works', go: 'tool:shops', try: 'Fix the hours for Pho Fighters: Every day, 11 to 8, and save. The list now says it closes at 8.' },
   },
 };
-export default basics(tidy(careful(mod), { town: ['town', 'where-goes'] }, ['town', 'news', 'groups', 'whats-on', 'numbers', 'sales', 'shops', 'street', 'roads', 'help-near']), 'town help on', 'help-near where-goes whats-on who-to-call numbers');
+export default wellSaid(basics(tidy(careful(elseFor(mod)), { town: ['town', 'where-goes'] }, ['town', 'news', 'groups', 'whats-on', 'numbers', 'sales', 'shops', 'street', 'roads', 'help-near']), 'town help on', 'help-near where-goes whats-on who-to-call numbers'));

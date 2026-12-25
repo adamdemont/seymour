@@ -533,6 +533,25 @@
    "MatchWords": "teacher, conference, counselor, meeting"
   },
   {
+   "Key": "tp-tpl-bullying",
+   "Name": "Tell a school about bullying",
+   "TemplateType": "Email",
+   "Purpose": "Request",
+   "Body": "Hello,\n\nI am the parent of {{ChildName}}. I am writing to report bullying, and I am asking the school to look into it and make it stop.\n\nWhat happened: {{WhatHappened}}\n\nWhen and where: {{WhenWhere}}\n\n{{#PeopleText}}Who was there or saw it: {{PeopleText}}\n\n{{/PeopleText}}{{#EffectText}}How it is affecting {{ChildName}}: {{EffectText}}\n\n{{/EffectText}}Please tell me in writing:\n\n1. Who is looking into this, and when they will finish.\n2. What you will do now to keep {{ChildName}} safe at school, on the bus and online.\n3. Where I can read the school's bullying policy, and how to appeal if I disagree.\n\nPlease keep this email with your records.\n\nThank you,\n{{MyName}}\n{{#MyPhone}}{{MyPhone}}{{/MyPhone}}",
+   "ModuleCode": "B01",
+   "IsBuiltIn": true,
+   "LibraryKey": "message-school-bullying",
+   "Tone": "Firm",
+   "SubjectText": "Report of bullying: {{ChildName}}",
+   "Description": "Puts bullying in writing to the school, with what happened, and asks for a plan and an answer.",
+   "AdviceText": "If your child was hurt or threatened, call the school or the police now and send this after. Keep pictures and messages, with dates. Send it to the principal, not only the teacher. If it is about race, sex, religion or a disability, say so: the school may have more it must do.",
+   "SendMethod": "Email",
+   "ReplyDays": 3,
+   "ReplyRule": "Three school days is a fair wait. Ask the district office next.",
+   "NextTemplateID": "x-tpl-second",
+   "MatchWords": "bully, bullied, bullying, harassment, picked on, teased, hit, school, principal, cyberbullying"
+  },
+  {
    "Key": "tp-tpl-hearing",
    "Name": "Ask for a hearing about a benefit",
    "TemplateType": "Letter",
@@ -4715,6 +4734,85 @@
    "FieldType": "Text",
    "Question": "Which days and times work for you?",
    "IsRequired": true
+  },
+  {
+   "Key": "tp-tpl-bullying-myname",
+   "TemplateID": "tp-tpl-bullying",
+   "FieldName": "MyName",
+   "SortOrder": 1,
+   "Label": "Your name",
+   "FillFrom": "Me",
+   "FieldType": "Text",
+   "SourceTable": "People",
+   "SourceField": "title",
+   "IsRequired": true
+  },
+  {
+   "Key": "tp-tpl-bullying-myphone",
+   "TemplateID": "tp-tpl-bullying",
+   "FieldName": "MyPhone",
+   "SortOrder": 2,
+   "Label": "Your phone",
+   "FillFrom": "Me",
+   "FieldType": "Phone",
+   "SourceTable": "PersonPhones",
+   "SourceField": "Phone",
+   "WhenEmpty": "Leave it out"
+  },
+  {
+   "Key": "tp-tpl-bullying-childname",
+   "TemplateID": "tp-tpl-bullying",
+   "FieldName": "ChildName",
+   "SortOrder": 3,
+   "Label": "Your child",
+   "FillFrom": "Ask me",
+   "FieldType": "Person",
+   "Question": "Which child?",
+   "IsRequired": true
+  },
+  {
+   "Key": "tp-tpl-bullying-whathappened",
+   "TemplateID": "tp-tpl-bullying",
+   "FieldName": "WhatHappened",
+   "SortOrder": 4,
+   "Label": "What happened",
+   "FillFrom": "Ask me",
+   "FieldType": "Long text",
+   "Question": "What was said or done? Plain facts, in order.",
+   "IsRequired": true
+  },
+  {
+   "Key": "tp-tpl-bullying-whenwhere",
+   "TemplateID": "tp-tpl-bullying",
+   "FieldName": "WhenWhere",
+   "SortOrder": 5,
+   "Label": "When and where",
+   "FillFrom": "Ask me",
+   "FieldType": "Long text",
+   "Question": "Which days, and where: class, hall, bus, online?",
+   "IsRequired": true
+  },
+  {
+   "Key": "tp-tpl-bullying-peopletext",
+   "TemplateID": "tp-tpl-bullying",
+   "FieldName": "PeopleText",
+   "SortOrder": 6,
+   "Label": "Who was there",
+   "FillFrom": "Ask me",
+   "FieldType": "Long text",
+   "Question": "Who did it, and who saw it?",
+   "WhenEmpty": "Leave it out"
+  },
+  {
+   "Key": "tp-tpl-bullying-effecttext",
+   "TemplateID": "tp-tpl-bullying",
+   "FieldName": "EffectText",
+   "SortOrder": 7,
+   "Label": "How it affects your child",
+   "FillFrom": "Ask me",
+   "FieldType": "Long text",
+   "Question": "Missed school, trouble sleeping, hurt, afraid?",
+   "WhenEmpty": "Leave it out"
   },
   {
    "Key": "tp-tpl-hearing-myname",

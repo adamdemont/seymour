@@ -6,6 +6,7 @@ import { today, key, choices } from './nature.js';
 import * as F from './nature-fungus.js';
 import { answers } from './nature-plants.js';
 import { careful } from './typed.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const text = (k, label, help, more = {}) => ({ key: k, label, type: 'text', help, ...more });
 const num = (k, label, help, more = {}) => ({ key: k, label, type: 'number', help, ...more });
@@ -83,6 +84,6 @@ const mod = {
     'J05-17': { s: 'works', go: 'tool:brew', try: 'The orchard cider works out to 6% alcohol. Pick the kombucha to see if it is time to taste.' },
   },
 };
-export default basics(tidy(fold(careful(mod), [
+export default wellSaid(basics(tidy(fold(careful(elseFor(mod)), [
   { key: 'never', name: 'Never eat it from an app', about: 'Why no app can say a mushroom is safe, and the people near you who can look at it.', parts: [['never', 'Why not'], ['club', 'People who know']] },
-]), { help: ['ate'], finds: ['Found so far'] }, ['life', 'season', 'lichen', 'starter', 'bread', 'grow', 'plants']), 'finds name help', 'ate never mold log starter');
+]), { help: ['ate'], finds: ['Found so far'] }, ['life', 'season', 'lichen', 'starter', 'bread', 'grow', 'plants']), 'finds name help', 'ate never mold log starter'));

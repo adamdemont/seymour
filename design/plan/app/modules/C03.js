@@ -4,6 +4,7 @@ import { byTab, usd, r1, pl, and, mins, cap, day, sum, by, tally, first, isMine,
 import { steady } from './live-fun.js';
 import { chosen, listAsFile, newLine, titleField } from './typed.js';
 import { fits } from '../core/query.js';
+import { wellSaid } from './work-else.js';
 
 const BOOKS = ['Book', 'Short story', 'Essay', 'Poem', 'Poetry collection', 'Graphic novel']; const SHELF = [...BOOKS, 'Book series', 'Comic series', 'Comic issue', 'Magazine', 'Magazine issue', 'Newspaper'];
 const OPEN = ['Want to', 'In progress', 'On hold']; const isBook = (s, id) => BOOKS.includes(s.get('Works', id)?.WorkType); const work = (s, id) => s.get('Works', id);
@@ -130,9 +131,10 @@ const mod = steady({
     AvoidedTopics: [{ label: 'Skip these completely', icon: 'eye-off', if: [['Wish', 'is', 'Tell me first']], do: [{ change: 'row', set: { Wish: 'Skip it' } }] }],
   },
   tools: [
-    { key: 'next', name: 'What should I read next?', icon: 'sparkles', about: 'Three picks from your own list, loans about to end first, each with a reason.', features: ['C03-15'],
-      fields: [{ key: 'mood', label: 'Mood', type: 'select', options: ({ store: s }) => ['Any', ...new Set(s.all('WorkMoods').filter((m) => isBook(s, m.WorkID)).map((m) => m.Mood))] }, { key: 'energy', label: 'Energy', type: 'select', options: ['Any', 'Light', 'Medium', 'Deep'] }, { key: 'free', label: 'Only what I can have free right now', type: 'checkbox' }, { key: 'again', label: 'Rereads too', type: 'checkbox', default: true }],
+    { key: 'next', name: 'What should I read next?', icon: 'sparkles', about: 'Three picks from your own list, loans about to end first, each with a reason. Or type a child\'s age for a book to ask for.', features: ['C03-15'],
+      fields: [{ key: 'age', label: 'For a child? Their age', type: 'number', min: 0, max: 17, help: 'Leave it empty for yourself.', hears: (w) => Number(/\b(\d{1,2})[ -]?(?:years?|yrs?|yr|yo)\b/i.exec(w)?.[1] ?? /\bage[ds]? (\d{1,2})\b/i.exec(w)?.[1] ?? NaN) || null }, { key: 'likes', label: 'What they love', type: 'text', when: (v) => v.age !== null && v.age !== undefined && v.age !== '', placeholder: 'Dogs, space, funny books' }, { key: 'mood', label: 'Mood', type: 'select', options: ({ store: s }) => ['Any', ...new Set(s.all('WorkMoods').filter((m) => isBook(s, m.WorkID)).map((m) => m.Mood))] }, { key: 'energy', label: 'Energy', type: 'select', options: ['Any', 'Light', 'Medium', 'Deep'] }, { key: 'free', label: 'Only what I can have free right now', type: 'checkbox' }, { key: 'again', label: 'Rereads too', type: 'checkbox', default: true }],
       run(v, { store: s }) {
+        if (v.age !== null && v.age !== undefined && v.age !== '') return kidBook(s, Number(v.age), String(v.likes ?? '').trim());
         const l = mine(s).filter((p) => ((OPEN.includes(p.Status) && p.Status !== 'In progress') || (v.again && p.Status === 'Completed' && p.Rating >= 9)) && isBook(s, p.WorkID) && !saidNo(s, p.WorkID, p)); const loan = (p) => s.where('LibraryLoans', (x) => x.WorkID === p.WorkID && ['Checked out', 'Ready for pickup'].includes(x.Status))[0]; const rows = l.map((p) => { const lo = loan(p); const f = freeNow(s, p.WorkID); const why = []; let n = 0; if (lo) { n += 50; why.push(lo.Status === 'Ready for pickup' ? `is waiting at the library until ${day(lo.PickupByDate)}` : `is due back ${day(lo.DueDate)}`); } else if (f) { n += 20; why.push(`is free now from ${f[2]}`); } if (p.FinishByDate) { n += 15; why.push(`you want it finished by ${day(p.FinishByDate)}`); } n += { 'Next up': 12, Soon: 6 }[p.Priority] ?? 0; if (p.WhyAdded) why.push(p.WhyAdded.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())); if (p.Status === 'Completed') { n -= 5; why.push(`you gave it ${stars(p.Rating)}, worth a reread`); } const moods = s.where('WorkMoods', { WorkID: p.WorkID }).map((m) => m.Mood); return { p, f, n, why, ok: (!v.mood || v.mood === 'Any' || moods.includes(v.mood)) && (!v.energy || v.energy === 'Any' || p.EnergyNeeded === v.energy) && (!v.free || f || lo) }; }).filter((x) => x.ok).sort((a, b) => b.n - a.n).slice(0, 3); if (!rows.length) return { headline: 'Nothing on your list fits. Loosen one answer.' };
         const t = rows[0]; const w = work(s, t.p.WorkID); return { headline: w.Name, table: { cols: ['Pick', 'By', 'Why'], rows: rows.map((x) => [work(s, x.p.WorkID).Name, author(s, x.p.WorkID), cap(`${/^(is|you)/.test(x.why[0] ?? 'is') ? (/^you/.test(x.why[0] ?? '') ? '' : 'It ') : 'You noted: '}${x.why[0] ?? 'is on your list'}${x.why[1] ? `. ${cap(x.why[1])}` : ''}.`)]) }, steps: ['Not in the mood for the first one? Press the button and it stays away for a month.'], save: { label: `Not now, ${w.Name}`, rows: [notNow(w.ID, 'Not in the mood')] } };
       } },
@@ -300,6 +302,16 @@ const mod = steady({
     'C03-27': { s: 'works', go: 'tool:sheet', try: 'Newt\'s sheet lists each bedtime reading, who read it and who signed. Press Sign, then copy the page for her teacher. Below it, Reading for school shows how much Elliott must read a day to finish Fahrenheit 451.' },
   },
 });
-export default basics(byTab(fold(mod, [
+// A book for a child of any age. Which shelf to ask for, what is saved here for that age, and a note for the library desk. The shelves are general knowledge, not checked yet.
+const AGE_SHELF = [[2, 'Board books', 'Thick pages, few words, things to touch and name.', 'Children'], [5, 'Picture books', 'You read, they look. Ten good minutes beats a long one.', 'Children'], [7, 'Easy readers, and picture books to share', 'Big print and short lines to read alone, longer ones to hear.', 'Children'], [9, 'Early chapter books', 'Short chapters with pictures. A series keeps them going.', 'Children'], [12, 'Middle grade', 'Real chapters, heroes about their age or a little older.', 'Middle grade'], [17, 'Young adult', 'Themes get older. Read the back cover, or read it too.', 'Young adult']];
+function kidBook(s, age, likes) {
+  if (!Number.isFinite(age) || age < 0 || age > 17) return { headline: 'Type an age from 0 to 17.', lines: [{ label: 'Older than that?', value: 'Clear the age', note: 'Then the picks come from your own list.' }] };
+  const [, shelf, why, group] = AGE_SHELF.find((x) => age <= x[0]); const mineToo = s.all('BookDetails').filter((d) => d.AgeGroup === group).map((d) => s.get('Works', d.WorkID)).filter(Boolean);
+  return { headline: `Ask for: ${shelf.toLowerCase()}`, lines: [{ label: `Age ${age}`, value: shelf, note: why }, ...(mineToo.length ? [{ label: `Saved here for ${group === 'Middle grade' ? 'middle grade' : group.toLowerCase()}`, value: mineToo.slice(0, 4).map((w) => w.Name).join(', ') }] : [])],
+    steps: ['Let them pick two, and you pick one.', 'Have them read a page out loud. Stuck on about five words? Read that one together and take an easier one too.', 'Comics, audiobooks and the same book again all count.', 'The shelves and the five-word check are general advice. Not checked yet.'],
+    text: `Hi. I'm looking for books for a ${age}-year-old${likes ? ` who loves ${likes}` : ''}. Could you suggest three${likes ? '' : ', one of them funny'}, and tell me which are on the shelf today? Thank you.`, links: [{ label: 'Search every library near you', url: 'https://search.worldcat.org/' }, { label: 'Is it right for my child?', to: 't-C04--ready' }] };
+}
+
+export default wellSaid(basics(byTab(fold(mod, [
   { key: 'topics', name: 'Before I start this book', about: 'Hard subjects to know about first, and which edition to get.', parts: [['topics', 'What to know'], ['editions', 'Which edition']] },
-])), 'shelf library log', 'next loans sit free finish');
+])), 'shelf library log', 'next loans sit free finish'));

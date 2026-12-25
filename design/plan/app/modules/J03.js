@@ -6,6 +6,7 @@ import { today, key, MONTHS, choices } from './nature.js';
 import * as A from './nature-animals.js';
 import { careful } from './typed.js';
 import { BITE_KIND, PET_KIND } from './hears.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const text = (k, label, help, more = {}) => ({ key: k, label, type: 'text', help, ...more });
 const num = (k, label, help, more = {}) => ({ key: k, label, type: 'number', help, ...more });
@@ -84,4 +85,4 @@ const mod = {
     'J03-28': { s: 'works', go: 'tool:regular', try: 'Countess the fox: usual hours, camera visits and her kit Igor. The six o\'clock hummingbird shows as not seen lately.' },
   },
 };
-export default basics(tidy(careful(mod), { seen: ['log', 'Sightings'] }, ['back', 'life', 'targets', 'near', 'yard', 'yard-year', 'danger', 'counts', 'protected', 'nest']), 'seen what help', 'log animal signs bite rescue');
+export default wellSaid(basics(tidy(careful(elseFor(mod)), { seen: ['log', 'Sightings'] }, ['back', 'life', 'targets', 'near', 'yard', 'yard-year', 'danger', 'counts', 'protected', 'nest']), 'seen what help', 'log animal signs bite rescue'));

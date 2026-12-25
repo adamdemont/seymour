@@ -608,3 +608,30 @@ certificate of insurance | D06, K06/proof
 filibuster | E03/terms
 my tooth fell out | F01
 tree fell on my roof | D06, I05
+pop up says i have a virus | L04/scam
+swim practice moved | K02/once
+work four on three off | K02/shifts
+cdl practice test | B02/ready-paths
+hazmat test | B02/ready-paths
+hiker overdue | J01/overdue
+someone is lost in the woods | J01/overdue
+raccoon in my attic | J03/rescue
+baby squirrel | J03/rescue
+walkie talkie | C07/two-way
+gmrs | C07/two-way
+dropped stitch | C02/stitch
+how to knit | C02/stitch
+how early to get to the theater | C11/before-go
+quiet places | I02/works
+open at 3 am | I02/eat
+wind limit for a tent | I05/tent
+apple scab | J04/wrong
+whatsapp | L02/app-help
+sick today | B01/absences
+send grandma a picture | L01/how-to
+ounces in a cup | B03/look-up
+is this job offer real | A04/scam
+is there school today | B01/school-day
+what should i do now | K03/now
+first date safety | K07/date
+book for a 7 year old | C03/next

@@ -1,3 +1,4 @@
+import { orElse } from './money-else.js';
 import { forNow } from './firsts.js';
 import { toShare } from './firsts.js';
 import { foldAfter, inGroups } from './groups.js';
@@ -13,7 +14,7 @@ const state = { key: 'state', label: 'State', type: 'select', options: () => sta
 const someone = (key, label) => ({ key, label, type: 'row', table: 'People', where: [['DeathDate', 'empty']], sort: 'FirstName', optional: true });
 const text = (key, label, help) => ({ key, label, type: 'text', optional: true, ...(help ? { help } : {}) });
 
-export default {
+export default orElse({
   code: 'H03', icon: 'scroll-text',
   blurb: 'Who decides, who gets what and what to do first, written down while it is easy.',
   glance: [
@@ -135,7 +136,7 @@ export default {
     { key: 'keepsakes', name: 'Who gets special things', icon: 'gem', about: 'Each thing, its story, who asked for it, and the note that goes with it.', features: ['H03-11'], fields: [row('thing', 'Thing', 'KeepsakeWishes', 'h3-kw-1'), text('item', 'Or add a new one'), someone('to', 'For'), { key: 'story', label: 'The story, or why them', type: 'textarea', optional: true }], run: keepsakes },
     { key: 'guardians', resultFirst: true, name: 'Who would take care of them?', icon: 'baby', about: 'First choice, backup and money for each child and pet, with a care letter.', features: ['H03-08'], fields: [{ key: 'who', label: 'For', type: 'select', options: cared, buttons: true, default: ({ store }) => `c${idOf(store, 'People', 'p-newt')}` }, { key: 'day', label: 'A normal day', type: 'textarea', optional: true }, { key: 'comfort', label: 'When they are sad or scared', type: 'textarea', optional: true }], run: guardians },
     { key: 'care', name: 'Care I would want', icon: 'heart-pulse', about: 'One plain question at a time, and a page for family and doctors.', features: ['H03-07'], fields: [who(), ask('Care wishes'), { key: 'answer', label: 'Answer', type: 'select', options: [{ value: '', label: 'Not yet' }, 'Yes', 'No', 'Try it for a while', 'Let my agent decide', 'Not sure'], default: '' }, text('words', 'In your own words'), { key: 'firm', label: 'How closely to follow it', type: 'select', options: [{ value: '', label: 'Not said' }, 'Follow it exactly', 'Use good judgment', 'Not sure'], default: '' }, someone('give', 'I gave this page to')], run: careWishes },
-    { key: 'money-after', name: 'Money for the people left', icon: 'coins', about: 'Income and bills before and after, the gap at the start, and how long savings last.', features: ['H03-18'], fields: [plan(), { key: 'savings', label: 'Savings they could use', type: 'money', default: cash, help: 'Starts with your savings and everyday accounts.' }, { key: 'life', label: 'Count the life insurance', type: 'checkbox' }, { key: 'month', label: 'Paid in month', type: 'number', default: 2 }], run: moneyAfter },
+    { key: 'money-after', name: 'Money for the people left', icon: 'coins', about: 'Income and bills before and after, the gap at the start, and how long savings last.', features: ['H03-18'], fields: [plan(), { key: 'savings', label: 'Savings they could use', type: 'money', optional: true, help: 'Empty uses the savings and everyday accounts on file for this person.' }, { key: 'life', label: 'Count the life insurance', type: 'checkbox' }, { key: 'month', label: 'Paid in month', type: 'number', default: 2 }], run: moneyAfter },
     { key: 'keep-close', resultFirst: true, name: 'Keep, stop or move each bill', icon: 'list-checks', about: 'Every repeating bill with a first suggestion and the reason. Your answer always wins.', features: ['H03-24'], fields: [{ key: 'bill', label: 'Bill', type: 'select', options: keepBills, default: ({ store }) => idOf(store, 'RecurringTransactions', 'd1-rec-internet') }, { key: 'what', label: 'My answer', type: 'select', options: [{ value: '', label: 'Use the suggestion' }, ...STEP_TYPES], default: '' }, { key: 'when', label: 'When', type: 'select', options: [{ value: '', label: 'As suggested' }, 'First week', 'First weeks', 'First months', 'Later'], default: '' }, text('why', 'Why')], run: keepClose },
     { key: 'digital', resultFirst: true, name: 'Online accounts after me', icon: 'cloud', about: 'What should happen to each, and how to set the company\'s own legacy contact.', features: ['H03-15'], fields: [row('acc', 'Account', 'OnlineAccounts', 'l-acc-rekall', [['Status', 'notin', ['Closed', 'Service shut down']], ['OwnerPersonID', 'me']]), { key: 'guide', label: 'Setup guide', type: 'select', options: guides, default: '' }, { key: 'wish', label: 'What should happen', type: 'select', options: [{ value: '', label: 'Not decided' }, 'Memorialize', 'Delete', 'Download for family', 'Transfer'], default: '' }, someone('who', 'Who does it'), { key: 'set', label: 'The legacy contact is set', type: 'checkbox' }], run: digital },
     { key: 'service', name: 'Service wishes, on one page', icon: 'flower-2', about: 'What you want, what is paid, and what to spend at most.', features: ['H03-12'], fields: [who(), { key: 'body', label: 'Change the choice', type: 'select', options: BODY, default: '' }, someone('tell', 'I gave this page to')], run: service },
@@ -167,4 +168,4 @@ export default {
     'H03-23': { s: 'works', go: 'tool:card', try: 'One page with numbered calls, phone numbers, who has the children tonight and what not to do yet. Press I printed this today.' },
     'H03-24': { s: 'works', go: 'tool:keep-close', try: 'Pick Little Shop Dental, which has no suggestion. Choose Keep paying, add a reason and save. The table now says You.' },
   },
-};
+});

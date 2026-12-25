@@ -197,5 +197,7 @@ export const modSet = (code, set) => quietSave('ModuleSettings', { ModuleCode: c
 export const saveTabs = (code, x) => saveSetting(tabsKey(code), JSON.stringify(x), `Pages of ${modName(code)}`);
 /** Simple or Everything: one switch, the same wherever it shows. */
 export const setSimple = (on) => { saveSetting('simple', on ? '1' : '0', 'Simple or Everything'); app.restyle?.(); toast(on ? 'Simple: the few most useful pages and tools in each module.' : 'Everything is showing.'); };
+/** The same choice as one press, for places where people look for it. */
+export const SimpleFlip = ({ cls = '' }) => { const on = setting('simple', '0') === '1'; return html`<button type="button" class=${cls} onClick=${() => { setSimple(!on); }}><${Icon} name=${on ? 'layout-grid' : 'feather'} size=${17} /><span>${on ? 'Show everything' : 'Simple view'}</span></button>`; };
 export const SimplePick = () => html`<${Seg} name="How much to show" value=${setting('simple', '0')} onChange=${(v) => setSimple(v === '1')} options=${[{ value: '1', label: 'Simple', icon: 'feather' }, { value: '0', label: 'Everything', icon: 'layout-grid' }]} />`;
 export const mark = (table, key, set) => quietSave('RecordMarks', { EntityType: table, EntityKey: key }, set);

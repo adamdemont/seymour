@@ -7,6 +7,7 @@ import * as P from './nature-tiny.js';
 import { answers } from './nature-plants.js';
 import { careful } from './typed.js';
 import { FISH_SIGN } from './hears.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const text = (k, label, help, more = {}) => ({ key: k, label, type: 'text', help, ...more });
 const num = (k, label, help, more = {}) => ({ key: k, label, type: 'number', help, ...more });
@@ -75,4 +76,4 @@ const mod = {
     'J06-13': { s: 'net', go: 'tab:bites', try: 'Open the first tab. Newt has a tick: read the steps, pick It is off now, then turn on the fever box. Under it, Pick July for Lyme, two more from ticks, and West Nile. Turn on Someone has a fever.', gap: 'No case counts are saved. The CDC maps are linked.' },
   },
 };
-export default basics(tidy(careful(mod), { bites: ['tick', 'Ticks and bites here'], help: ['water'], tank: ['tank'], list: ['life', 'The picture guide'] }, ['bites', 'life', 'bloom', 'projects', 'glow']), 'bites help tank', 'tick bites water sick bloom');
+export default wellSaid(basics(tidy(careful(elseFor(mod)), { bites: ['tick', 'Ticks and bites here'], help: ['water'], tank: ['tank'], list: ['life', 'The picture guide'] }, ['bites', 'life', 'bloom', 'projects', 'glow']), 'bites help tank', 'tick bites water sick bloom'));

@@ -5,6 +5,7 @@ import { today } from '../core/dates.js'; import { STATES } from '../core/places
 import { tripField, tripTool, readyTool, daysTool, packTool, budget, paperTool, cancelTool, MON } from './travel.js';
 import { sampleMail, confirmTool, flightsOn, flyTool, WHATS, rightsTool, stayTool, nextDrive, driveTool, clocksTool, leaveTool, splitTool, tripPoll, voteTool, pointsTool, workRoute, commuteTool, busStop, transitTool, passTool, coverTool, farTrip, landTool, cardTool, folkTool, ideasTool, lastTrip, copyTool, lessonTool, beenTool } from './travel-more.js';
 import { careful } from './typed.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const key = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
 const f = (type) => (k, label, o = {}) => ({ key: k, label, type, ...o }); const text = f('text'); const num = f('number'); const money = f('money'); const date = (k, label, o = {}) => ({ key: k, label, type: 'date', default: null, ...o }); const yes = f('checkbox');
@@ -125,6 +126,6 @@ const mod = {
     'I01-34': { s: 'works', go: 'tool:card', try: 'Pick Montréal for the emergency card. It has 911, the consulate, allergies in French and medicines to print.' },
   },
 };
-export default basics(tidy(fold(careful(mod), [
+export default wellSaid(basics(tidy(fold(careful(elseFor(mod)), [
   { key: 'ready', name: 'Get ready', about: 'What is left before you go: tasks, papers, cover you already have, the house, clocks and jet lag.', parts: [['ready', 'What is left'], ['papers', 'Papers'], ['cover', 'Already covered'], ['leave', 'Lock up the house'], ['clocks', 'Clocks and jet lag']] },
-]), { trips: ['trip'] }, ['trip', 'ready', 'days', 'budget', 'fly', 'cancel', 'folk', 'land', 'card', 'been', 'commute', 'lesson']), 'trips days packing', 'trip days pack fly ready');
+]), { trips: ['trip'] }, ['trip', 'ready', 'days', 'budget', 'fly', 'cancel', 'folk', 'land', 'card', 'been', 'commute', 'lesson']), 'trips days packing', 'trip days pack fly ready'));

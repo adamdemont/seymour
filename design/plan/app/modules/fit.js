@@ -75,7 +75,9 @@ export function setsText(l) {
   if (l[0].Seconds) return `${l.map((x) => clock(x.Seconds)).join(', ')}${l[0].DistanceMiles ? `, ${mi(sum(l, (x) => x.DistanceMiles))}` : ''}`;
   return 'Done';
 }
-export const goalText = (p) => [p.Sets && p.Sets > 1 ? `${p.Sets} x` : '', p.RepsMin ? (p.RepsMax && p.RepsMax !== p.RepsMin ? `${p.RepsMin} to ${p.RepsMax}` : `${p.RepsMin}`) : p.HoldSeconds ? clock(p.HoldSeconds) : '', p.WeightPounds ? `at ${p.WeightPounds} lb` : ''].filter(Boolean).join(' ') || 'As you like';
+/** How long to hold it, in words: never a time that reads like a clock. */
+export const holdText = (sec) => { const x = Math.round(sec); const m = Math.floor(x / 60); const r = x % 60; return x < 60 ? `${x} seconds` : `${m} ${m === 1 ? 'minute' : 'minutes'}${r ? ` ${r} seconds` : ''}`; };
+export const goalText = (p) => [p.Sets && p.Sets > 1 ? `${p.Sets} x` : '', p.RepsMin ? (p.RepsMax && p.RepsMax !== p.RepsMin ? `${p.RepsMin} to ${p.RepsMax}` : `${p.RepsMin}`) : p.HoldSeconds ? holdText(p.HoldSeconds) : '', p.WeightPounds ? `at ${p.WeightPounds} lb` : ''].filter(Boolean).join(' ') || 'As you like';
 export const programs = (s, id, fn = () => true) => s.where('FitnessPrograms', (p) => !p.IsBuiltIn && mine(s, id)(p) && fn(p));
 export const daysOf = (s, p) => s.where('ProgramDays', { FitnessProgramID: p.ID }).sort((a, b) => String(a.PlannedDate ?? '').localeCompare(String(b.PlannedDate ?? '')) || num(a.WeekNumber) - num(b.WeekNumber) || num(a.DayNumber) - num(b.DayNumber));
 export const movesOf = (s, d) => s.where('ProgramExercises', { ProgramDayID: d.ID }).sort((a, b) => a.SortOrder - b.SortOrder);

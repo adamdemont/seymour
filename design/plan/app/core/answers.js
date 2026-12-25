@@ -6,6 +6,7 @@ import { eventsBetween } from './repeat.js';
 import { current, titleFor, weight, sayWhen, dayWord } from './reminders.js';
 import { moneyLines } from './finance.js';
 import { stem } from './find.js';
+import { known } from './known.js';
 
 const has = (r, re) => re.test(r);
 const dollars = (n) => `$${Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
@@ -31,12 +32,13 @@ const VISIT = /\b(appointment|dentist|doctor|dr\.|vet|checkup|check-up|physical|
 /** Is this row about that person, pet, car or home? */
 const isAbout = (r, text, [t, x], names) => { const col = { People: ['PersonID', 'ForPersonID', 'PatientPersonID', 'RelatedPersonID', 'ApplicantPersonID'], Pets: ['PetID'], Vehicles: ['VehicleID'], Homes: ['HomeID'] }[t]; return col.some((c) => r[c] === x.ID) || (r.EntityType === t && r.EntityKey === x.Key) || names.some((n) => within(text, n)) || (t === 'People' && x.IsMe && 'PersonID' in r && !r.PersonID && !r.PetID); };
 
-export function answers(store, q, { person = null, code = () => null, skip = new Set() } = {}) {
+export function answers(store, q, { person = null, code = () => null, skip = new Set(), locked = undefined } = {}) {
   const out = []; const now = today(); const w = q.toLowerCase(); if (w.trim().length < 3) return out; const { noSearch } = store.marks();
   const ok = (t, r) => r && !r.TrashedAt && !skip.has(code(t)) && !noSearch.has(`${t}|${r.Key}`) && !store.secret(t, r) && !store.isShut(t, r);
   const all = (t) => (store.tables.has(t) ? store.all(t).filter((r) => ok(t, r)) : []); const say = (label, value, note, t, r, to = null) => out.push({ label, value, note, table: t, row: r, to });
   const who = person ?? all('People').filter((p) => p.PersonKind !== 'Public figure' && called(p).some((n) => within(q, n))).sort((a, b) => (b.LastName && within(q, b.LastName) ? 1 : 0) - (a.LastName && within(q, a.LastName) ? 1 : 0))[0] ?? null;
   const thing = who ? ['People', who] : ['Pets', 'Vehicles', 'Homes'].flatMap((t) => all(t).filter((r) => called(r).some((n) => within(q, n))).map((r) => [t, r]))[0] ?? null; const name = thing && store.title(...thing);
+  if (known(store, w, { who, thing, name, ok, all, say, locked })) return out;
   if (who && ok('People', who) && has(w, /\b(phone|number|call|cell|text)\b/)) for (const r of all('PersonPhones').filter((x) => x.PersonID === who.ID && !x.IsOld).sort((a, b) => (b.IsPrimary ?? 0) - (a.IsPrimary ?? 0)).slice(0, 2)) say(`${name}, ${(r.Label ?? r.PhoneType ?? 'phone').toLowerCase()}`, r.Phone, null, 'PersonPhones', r, `tel:${String(r.Phone).replace(/[^\d+]/g, '')}`);
   if (who && ok('People', who) && who.Birthdate && has(w, /\b(birthday|born|how old|age|turns?)\b/)) { const [y, m, d] = who.Birthdate.split('-').map(Number); if (m && d && !who.IsDeceased && !who.DeathDate) { let on = `${now.slice(0, 4)}-${who.Birthdate.slice(5)}`; if (on < now) on = `${Number(now.slice(0, 4)) + 1}-${who.Birthdate.slice(5)}`; const n = daysBetween(now, on); const age = y ? Number(on.slice(0, 4)) - y : null; say(`${name}'s birthday`, nice(on), `${n ? `In ${n} ${n === 1 ? 'day' : 'days'}` : 'Today'}${age && !who.IsBirthdateGuess ? `, turning ${age}` : ''}`, 'People', who); } else say(`${name} was born`, nice(who.Birthdate), null, 'People', who); }
   if (who && ok('People', who) && has(w, /\b(address|lives?|where)\b/)) { const r = all('PersonAddresses').filter((x) => x.PersonID === who.ID && !x.IsSecret && !(x.ValidUntilDate && x.ValidUntilDate < now)).sort((a, b) => (b.IsPrimary ?? 0) - (a.IsPrimary ?? 0))[0]; const a = r && store.get('Addresses', r.AddressID); if (a) say(`${name}'s address`, store.title('Addresses', a), null, 'PersonAddresses', r); }

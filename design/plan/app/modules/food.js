@@ -141,8 +141,38 @@ const wordsOf = (t) => key(t).split(/[^a-z]+/).filter((x) => x.length > 2).map((
 /** The keeping rows that match what was typed, best first. */
 const NOISE = new Set('the and with for from fridge freezer overnight still good left out some old day days safe eat can this that how long does last keep'.split(' '));
 export const guideFor = (s, text) => { const w = wordsOf(text).filter((x) => !NOISE.has(x)); return s.all('FoodKeeping').map((k) => { const own = new Set(wordsOf(`${k.FoodName} ${k.SearchWords ?? ''}`)); const phrases = String(k.SearchWords ?? '').split('\n').filter((x) => x.includes(' ') && key(text).includes(key(x))).length; return { k, n: w.filter((x) => own.has(x)).length + phrases * 2 }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.k); };
+// Words around a food that don't change which food it is, and words that say how it is now.
+const ASKED = new Set(`${[...NOISE].join(' ')} a an is it its are was were my our your i we me he she they of in on at to by do did should would could will be been if so or not than then too very really what which when where who about after before since until ago today yesterday tonight tomorrow morning night monday tuesday wednesday thursday friday saturday sunday week weeks month months year years hour hours one two three four five six seven eight nine ten couple few store bought homemade plain good okay ok fine bad safely eating ate use used using have has had got get made make making put kept keeping keeps lasts lasting long storage stored store shelf counter pantry refrigerator refrigerate refrigerated refrigerating freeze freezing spoil spoiled spoils spoiling expire expired expires smell smells smelled funny weird look looks pink color undercooked rare bloody temp temperature degrees internal inside cook cooking thaw thawed thawing defrost defrosted defrosting reheat piece pieces bowl container package pack bag box still more much many max maximum days please food tupperware sell date past open opened leftover leftovers left raw uncooked fresh frozen cooked reheated grilled roasted roast baked boiled steamed`.split(/\s+/));
+const COOKED = /\b(?:cooked|left ?overs?|reheat\w*|grilled|roasted|baked|boiled|steamed|fried)\b/; const RAW = /\b(?:raw|uncooked|undercooked)\b/;
+const flatWords = (t) => key(t).split(/[^a-z]+/).filter(Boolean).map((x) => (x.length > 3 && !/ss$/.test(x) ? x.replace(/(ch|sh|to)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, '') : x));
+const SKIP_WORDS = new Set([...ASKED].flatMap((x) => [x, ...flatWords(x)])); const core = (t) => flatWords(t).filter((x) => !SKIP_WORDS.has(x));
+/** Kinds where the rest of the name doesn't matter: every soup keeps the same. Not when it is a mix, a dough or a sauce. */
+const HEADS = /\b(?:soups?|stews?|chili|chowder|pizzas?|casseroles?)\b/; const NOT_HEAD = /\b(?:mix|powder|dough|sauce|dry|canned|can|crust|seasoning|packet|peppers?|flakes|crisp|oil)\b/;
+/**
+ * The guide's own rows for what was typed, and only those: never a food that merely shares a word.
+ * sure: rows named exactly so. kinds: more than one kind has that name in it, so the person picks. near: listed foods inside a longer name.
+ */
+export function lookUpFood(s, text) {
+  const t = key(text); const rows = s.all('FoodKeeping').filter((x) => x.CookToF || x.CookText || x.FridgeText || x.FreezerText || x.PantryDays).map((k) => ({ k, says: [k.FoodName, ...String(k.SearchWords ?? '').split('\n')].filter(Boolean).map((p) => ({ full: flatWords(p).join(' '), core: core(p).join(' ') })) }));
+  const cooked = COOKED.test(t); const raw = !cooked && RAW.test(t); const state = (l) => l.filter(({ k }) => (cooked ? k.FoodState === 'Cooked or leftover' : raw ? k.FoodState !== 'Cooked or leftover' : true)).map((x) => x.k).sort((a, b) => (a.FoodState === 'Cooked or leftover' ? 1 : 0) - (b.FoodState === 'Cooked or leftover' ? 1 : 0)); const none = { sure: [], kinds: [], near: [] };
+  const mine = core(t); const said = mine.join(' '); const padded = ` ${flatWords(t).join(' ')} `; const inside = (p) => p.full && padded.includes(` ${p.full} `);
+  if (!said) { const l = rows.filter((x) => x.says.some((p) => p.full && p.full !== 'cooked' && inside(p))); return l.length ? { ...none, sure: l.map((x) => x.k) } : none; }
+  // The whole name first, as in "fried chicken" or "roast beef", when nothing else was said about it.
+  const whole = rows.filter((x) => x.says.some((p) => p.core === said && p.full !== p.core && inside(p))); if (whole.length) return { ...none, sure: whole.map((x) => x.k) };
+  const sure = state(rows.filter((x) => x.says.some((p) => p.core === said))); if (sure.length) return { ...none, sure };
+  if (HEADS.test(t) && !NOT_HEAD.test(t)) { const h = flatWords(HEADS.exec(t)[0])[0]; const l = rows.filter((x) => x.k.FoodState === 'Cooked or leftover' && x.says.some((p) => p.core === (h === 'chowder' ? 'soup' : h))); if (l.length) return { ...none, sure: l.map((x) => x.k) }; }
+  const kinds = state(rows.filter((x) => { const own = new Set(x.says.flatMap((p) => p.core.split(' '))); return mine.every((w) => own.has(w)); })); if (kinds.length > 1) return { ...none, kinds };
+  const near = rows.filter((x) => kinds.includes(x.k) || x.says.some((p) => p.core && ` ${said} `.includes(` ${p.core} `)) || (mine.length === 1 && said.length > 4 && x.says.some((p) => !p.core.includes(' ') && oneOff(p.core, said)))).map((x) => x.k.FoodName);
+  return { ...none, near: [...new Set(near)].slice(0, 3) };
+}
+const oneOff = (a, b) => { if (a.length < 5 || a[0] !== b[0] || Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i); const y = b.slice(i); return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2)); };
 /** What the guide says about one thing in the kitchen: by its food's own link first, then by its name. */
-export const keepingOf = (s, p) => s.get('FoodKeeping', s.get('Foods', p.FoodID)?.FoodKeepingID && !p.IsLeftover ? s.get('Foods', p.FoodID).FoodKeepingID : null) ?? (p.IsLeftover ? guideFor(s, p.Name).sort((a, b) => (/^Other/.test(a.FoodName) ? 1 : 0) - (/^Other/.test(b.FoodName) ? 1 : 0)).find((k) => k.FoodState === 'Cooked or leftover') ?? guideFor(s, 'leftover')[0] : guideFor(s, p.Name)[0]) ?? null;
+export const keepingOf = (s, p) => {
+  const own = s.get('FoodKeeping', s.get('Foods', p.FoodID)?.FoodKeepingID && !p.IsLeftover ? s.get('Foods', p.FoodID).FoodKeepingID : null); if (own) return own; const said = (l) => l.filter((k) => k.AfterPowerCut);
+  if (p.IsLeftover) return said(guideFor(s, p.Name)).filter((k) => k.FoodState === 'Cooked or leftover').sort((a, b) => (/^Other/.test(a.FoodName) ? 1 : 0) - (/^Other/.test(b.FoodName) ? 1 : 0))[0] ?? s.byKey('FoodKeeping', 'f1-fk-leftovers') ?? null;
+  // "Keep" needs the food itself, not a word it shares: peanut butter pie is not peanut butter.
+  const head = wordsOf(p.Name).at(-1); return said(lookUpFood(s, p.Name).sure)[0] ?? said(guideFor(s, p.Name)).find((k) => k.AfterPowerCut !== 'Keep' || wordsOf(`${k.FoodName} ${k.SearchWords ?? ''}`).includes(head)) ?? null;
+};
 export const cookTo = (k) => [k.CookToF ? `${k.CookToF} °F${k.RestMinutes ? `, then rest ${k.RestMinutes} minutes` : ''}` : null, k.CookText?.replace(/\.$/, '')].filter(Boolean).join('. ');
 export const SAFE_LINKS = [{ label: 'Safe temperatures and storage times (FoodSafety.gov)', url: 'https://www.foodsafety.gov' }];
 export const keepSource = (l) => ({ line: sourceLine(l), links: [...sourceLinks(l, 2), ...SAFE_LINKS].filter((x, i, a) => a.findIndex((y) => y.url === x.url) === i) });

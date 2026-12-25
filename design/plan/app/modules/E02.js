@@ -1,4 +1,5 @@
 import { samples } from './samples.js';
+import { orElse } from './money-else.js';
 import { inSpanish } from './firsts.js';
 import { foldAfter, noBlanks } from './groups.js';
 import { find, holidayOn, homeState, isOpenDay, lastOpen, seenOn, source, addTo, age, asDay, best, by, calOf, daysBetween, familyPick, flat, guideFor, homePlace, idOf, inDays, key, lawName, lines, list, low, many, nice, num, org, person, real, same, seat, stateName, sum, trim, uniqLinks, usd, when, SURE } from './civic.js';
@@ -31,7 +32,7 @@ const claims = (store) => store.where('CommonClaims', { ClaimTopic: 'Voting' });
 const TREES = [['Oak', 'Birch', 22], ['Oak', 'Cedar', 18], ['Birch', 'Oak', 15], ['Birch', 'Cedar', 20], ['Cedar', 'Birch', 17], ['Cedar', 'Oak', 6], ['Cedar', '', 2]];
 const tally = (left) => { const t = Object.fromEntries(left.map((x) => [x, 0])); let none = 0; for (const [a, b, n] of TREES) { const p = left.includes(a) ? a : left.includes(b) ? b : null; if (p) t[p] += n; else none += n; } return { t, none }; };
 
-export default samples({
+export default orElse(samples({
   code: 'E02', icon: 'vote',
   blurb: 'Your next election from the first deadline to the day the winner takes office. Your choices stay on this device.',
   glance: [
@@ -202,4 +203,4 @@ export default samples({
     'E02-19': { s: 'works', go: 'tool:ballot', try: 'Under each contest, read what the council seat controls. Switch to the fall election for the judge and state seats.' },
     'E02-20': { s: 'works', go: 'tool:after', try: 'Nan Adams won the seat at large. Tap follow, and she becomes your council member while Barbara Jean Trenton\'s term closes.' },
   },
-});
+}));

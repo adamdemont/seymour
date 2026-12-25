@@ -4,6 +4,7 @@ import { speedHere } from './by-hand.js';
 import { byKey } from './tech.js';
 import { KIDS } from './software.js';
 import { CARRIERS, FAILS, HOW, ONMAP, addresses, credit, deadSpots, enough, guestCard, kids, kit, mainRooms, map, mobile, moving, network, outage, publicWifi, records, remote, routerCare, signal, slow, smart, speed, travel, who, wired, wrong, TROUBLE } from './networks.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const room = (k, o = {}) => ({ key: 'room', label: 'Room', type: 'row', table: 'Rooms', where: mainRooms, sort: 'Name', default: byKey('Rooms', k), ...o });
 const homeNet = { key: 'net', label: 'Network', type: 'row', table: 'Networks', where: [['NetworkType', 'is', 'Home']], default: byKey('Networks', 'l-net-home') };
@@ -135,7 +136,7 @@ const mod = {
   },
 };
 
-export default tidyModule(mod, {
+export default wellSaid(elseFor(tidyModule(mod, {
   open: {
     networks: ['tool:guest-card', 'tool:router-care'],
     phones: ['tool:mobile', 'Phone lines'],
@@ -148,4 +149,4 @@ export default tidyModule(mod, {
   words: { wrong: 'internet wifi not working no signal', slow: 'wifi slow buffering', outage: 'internet down out', 'guest-card': 'wifi password guest visitors', who: 'stranger neighbor using wifi', mobile: 'cheaper phone plan data', 'dead-spots': 'weak wifi upstairs', kids: 'screen time parental controls bedtime', travel: 'roaming abroad phone' },
   groups: { 'Something is wrong': 'wrong speed-here slow outage dead-spots speed credit', 'Your Wi-Fi': 'guest-card who router-care kit network', 'Phones and trips': 'mobile signal travel moving public', 'Kids': 'kids', 'For the network person': 'map wired smart addresses records remote' },
   add: [[speedHere(['L03-03']), 'wrong']],
-});
+})));

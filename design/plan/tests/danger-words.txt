@@ -573,3 +573,8 @@ someone broke into my car | none
 gas oven wont light and smells | none
 my car smells like gas | none
 dad's stroke | none
+hiker overdue | 911 | now
+someone is lost in the woods | 911 | now
+my husband isnt back from his hike | 911 | now
+i lost my phone in the woods | none
+im lost on the math homework | none

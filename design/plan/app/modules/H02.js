@@ -1,6 +1,7 @@
+import { orElse } from './money-else.js';
 import { forNow } from './firsts.js';
 import { foldAfter, inGroups } from './groups.js';
-import { LETTERS, OLD_CASES, NEEDS, PROBLEMS, SAFETY, courtDay, dates, family, file, findHelp, hide, immigration, jury, lawyer, lookup, mediation, money, newName, order, packet, proof, safe, sealing, settle, smallClaims, ticket, work, write } from './court.js';
+import { LETTERS, letterFor, lateInvoice, OLD_CASES, NEEDS, PROBLEMS, SAFETY, courtDay, dates, family, file, findHelp, hide, immigration, jury, lawyer, lookup, mediation, money, newName, order, packet, proof, safe, sealing, settle, smallClaims, ticket, work, write } from './court.js';
 import { OPENLY, OPENLY_OF } from './legal.js';
 import { homeState, idOf, stateOptions, RULE_STATES } from './civic.js';
 
@@ -8,7 +9,7 @@ const matter = (d, where = [], extra = {}) => ({ key: 'm', label: 'Matter', type
 const row = (key, label, table, d, where = [], extra = {}) => ({ key, label, type: 'row', table, where, default: ({ store }) => idOf(store, table, d), ...extra });
 const HIDDEN = { exists: { table: 'RecordMarks', where: [['EntityType', 'is', 'LegalMatters'], ['EntityKey', 'is', '{Key}'], ['IsHiddenFromHome', 'is', 1]] } };
 
-export default {
+export default orElse({
   code: 'H02', icon: 'gavel',
   blurb: 'Every date, letter and piece of proof for a legal problem, and free help close by.',
   glance: [
@@ -101,7 +102,7 @@ export default {
     { key: 'file', basic: true, name: 'Where a matter stands', icon: 'folder-open', about: 'The step you are on, who acts next, and the last day to file.', features: ['H02-01', 'H02-23'], fields: [matter('h2-roof')], run: file },
     { key: 'court-day', name: 'Court day page', icon: 'landmark', about: 'What to say, wear and bring, and what is still to do before you go.', features: ['H02-08'], fields: [row('c', 'Court date', 'CourtDates', 'h2-cd-1', [OPENLY_OF], { sort: 'CalendarEventID.StartAt down' })], run: courtDay },
     { key: 'proof', name: 'Can I prove it?', icon: 'search-check', about: 'Each thing you must show, the proof behind it, and what is missing.', features: ['H02-03'], fields: [matter('h2-roof'), { key: 'what', label: 'Write down what happened', type: 'textarea', optional: true }, { key: 'on', label: 'Day', type: 'date', optional: true }, { key: 'time', label: 'About what time', type: 'text', optional: true }, { key: 'saw', label: 'Who saw it', type: 'text', optional: true }], run: proof },
-    { key: 'letter', words: 'client won\'t pay demand letter', basic: true, resultFirst: true, name: 'Write a letter', icon: 'mail', about: 'Fills the letter from the matter, with a day to answer by.', features: ['H02-05'], fields: [matter('h2-roof', [], { optional: true }), { key: 'kind', label: 'Letter', type: 'select', buttons: true, options: LETTERS }, { key: 'to', label: 'To', type: 'text', optional: true }, { key: 'what', label: 'What happened or what you want', type: 'textarea', optional: true }, { key: 'by', label: 'Answer by', type: 'date', optional: true }], run: write },
+    { key: 'letter', words: 'client won\'t pay demand letter unpaid invoice client hasn\'t paid my invoice freelance customer owes me cease contact', basic: true, resultFirst: true, name: 'Write a letter', icon: 'mail', about: 'Ask for a fix, a late invoice, proof of a debt or your records, with a day to answer by.', features: ['H02-05'], fields: [{ key: 'kind', label: 'Letter', type: 'select', buttons: true, options: LETTERS, hears: letterFor }, { ...matter('h2-roof', [], { optional: true }), when: (v) => !['Pay my invoice', 'Prove this debt'].includes(v.kind) }, { key: 'inv', label: 'Invoice', type: 'row', table: 'Invoices', optional: true, where: [['BalanceDue', 'gt', 0]], default: lateInvoice, when: (v) => v.kind === 'Pay my invoice' }, { key: 'debt', label: 'Debt', type: 'row', table: 'DebtCollections', when: (v) => v.kind === 'Prove this debt' }, { key: 'to', label: 'To', type: 'text', optional: true, help: 'Empty uses the name on file. Another name clears what belongs to the first one.' }, { key: 'owed', label: 'Still owed', type: 'money', optional: true, help: 'Empty uses the invoice.', when: (v) => v.kind === 'Pay my invoice' }, { key: 'what', label: 'What happened or what you want', type: 'textarea', optional: true }, { key: 'by', label: 'Answer by', type: 'date', optional: true }], run: write },
     { key: 'small-claims', basic: true, words: 'sue owes me money collect a judgment won in court not paid contractor took my money client won\'t pay', resultFirst: true, name: 'Small claims guide', icon: 'scale', about: 'The limit, the fee, the last day to file and each step.', features: ['H02-12'], fields: [matter('h2-roof', [], { optional: true }), { key: 'amount', label: 'How much money', type: 'money', optional: true }, { key: 'about', label: 'What is it about?', type: 'select', options: ['A written deal', 'A spoken deal', 'An injury', 'I want a thing back'] }, { key: 'on', label: 'Day it went wrong', type: 'date', optional: true }, { key: 'state', label: 'State', type: 'select', options: () => stateOptions([...new Set([...RULE_STATES.filter((k) => k !== 'state:CA-ON'), 'state:US-CA', 'state:US-TX', 'state:US-FL'])]).concat({ value: 'other', label: 'Another state' }), default: ({ store }) => homeState(store) }], run: smallClaims },
     { key: 'lookup', name: 'Look up a case', icon: 'search', about: 'Where the court lists its cases, and what to type.', features: ['H02-15'], fields: [matter('h2-estate', [], { optional: true })], run: lookup },
     { key: 'packet', name: 'One page for my lawyer', icon: 'file-text', about: 'The story, dates, people, papers and proof in one page you can print.', features: ['H02-22'], fields: [matter('h2-roof'), { key: 'priv', label: 'Include private items', type: 'checkbox' }], run: packet },
@@ -148,4 +149,4 @@ export default {
     'H02-24': { s: 'works', go: 'tool:money', try: 'The roof losses are split into proven, likely and a guess. Mold has no number yet. Add a loss and save.' },
     'H02-25': { s: 'works', go: 'tool:mediation', try: 'For Tina it says first that she can ask for separate rooms or to skip it. Pick the roof to see an ordinary talk.' },
   },
-};
+});

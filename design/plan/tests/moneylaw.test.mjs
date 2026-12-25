@@ -75,3 +75,18 @@ test('an Ohio gym contract: three business days, seven from opening if it was no
   const g = async (state, more) => (await run('H01', 'change-mind', { c: null, kind: 'Gym or club', state, ...more })).headline;
   assert.match(await g(OH, { signed: '2026-12-22' }), /December 26, 2026/); assert.match(await g(OH, { signed: '2026-12-01' }), /ended December 4.*may not be too late/); assert.match(await g(OH, { signed: '2026-12-01', first: '2026-12-22' }), /December 31, 2026/); assert.match(await g(NY, { signed: '2026-12-22' }), /Not on file for New York/);
 });
+const text = async (c, k, v) => (await run(c, k, v)).text ?? '';
+test('a letter to someone else keeps nothing from the old record', async () => {
+  const mine = await text('H02', 'letter', { kind: 'Pay my invoice' }); assert.match(mine, /1021/);
+  const other = await text('H02', 'letter', { kind: 'Pay my invoice', to: 'Dana Barrett' }); assert.match(other, /Dana Barrett/); assert.doesNotMatch(other, /Corry|1021/);
+  assert.match(await text('H02', 'letter', { kind: 'Prove this debt' }), /Soylent Recovery/); assert.doesNotMatch(await text('H02', 'letter', { kind: 'Prove this debt' }), /Usher/);
+});
+test('a letter never claims a day you did not give', async () => {
+  assert.match(await text('E06', 'change', { type: 'Moved' }), /On _{5,}: moved/); assert.match(await text('E05', 'trip', { what: 'Flight canceled' }), /flight on \[/);
+});
+test('something else takes your words and still helps', async () => {
+  for (const [c, k, f] of [['D01', 'first-aid', 'what'], ['D06', 'covered', 'what'], ['E05', 'situation', 'sit'], ['E05', 'worker', 'what'], ['E06', 'appeal', 'c'], ['E07', 'deadline', 't'], ['H02', 'find-help', 'need'], ['H03', 'sign', 'kind']]) { const r = await run(c, k, { [f]: 'Something else', [`${f}_else`]: 'purple zebra matter' }); assert.ok(r.steps?.length >= 2, `${c} ${k}`); assert.match(all(r), /purple zebra matter/); }
+  assert.match(all(await run('E05', 'situation', { sit: 'Something else', sit_else: 'cops are knocking' })), /Police at (the|your) door/);
+  assert.match(all(await run('D01', 'first-aid', { what: 'Something else', what_else: 'someone stole my wallet' })), /card is lost or stolen/);
+});
+test('the other half of a couple follows the person picked', async () => { const me = s.byKey('People', 'p-rowan').ID; assert.match(all(await run('D07', 'social-security', { who: me })), /For the one left/); });

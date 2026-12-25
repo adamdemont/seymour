@@ -5,6 +5,7 @@ import { html } from '../ui/base.js';
 import { quickPlay } from './fun-tools.js';
 import { chosen, listAsFile, newLine, titleField } from './typed.js';
 import { steady, Roller, TurnTimer } from './live-fun.js';
+import { wellSaid } from './work-else.js';
 
 const GAMES = ['Video game', 'Tabletop game']; const isGame = ['WorkID.WorkType', 'in', GAMES];
 const video = (s, id) => s.one('VideoGameDetails', { WorkID: id }); const table = (s, id) => s.one('TabletopGameDetails', { WorkID: id }); const title = (s, id) => s.get('Works', id)?.Name ?? 'A game';
@@ -296,6 +297,6 @@ const mod = steady({
     'C01-21': { s: 'works', go: 'tab:library', try: 'Under Lent and borrowed, Sam still has Carcassonne and it is overdue. Pandemic came back with two yellow cubes missing, noted on the loan.' },
   },
 });
-export default basics(byTab(fold(mod, [
+export default wellSaid(basics(byTab(fold(mod, [
   { key: 'dice', name: 'Dice, coin and turn timer', about: 'Roll, flip, pick who goes first, or give everyone the same time.', parts: [['dice', 'Dice and coin'], ['turns', 'Turn timer']] },
-])), 'shelf plays nights', 'tonight quick score-keeper dice night-planner');
+])), 'shelf plays nights', 'tonight quick score-keeper dice night-planner'));

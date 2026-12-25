@@ -243,7 +243,7 @@ safe to spend, can i afford, afford, enough money > D02/safe D02/what-if
 until payday, before payday, short this month, not enough money, im broke, so broke, broke until, tight this month, money is tight, can't pay my bills, can't pay bills, can't make ends meet, behind on bills > D02/short D01/until-payday E06/screener D02/negotiate
 bill, bills, bill due, pay the bill, pay bills, when are bills due, autopay > D02:bills D02/pay-bill D01/pays-what
 subscription, subscriptions, monthly charges, signed up for, free trial, forgot to cancel > D02/subs D02/trim L02/trials
-cancel, how to cancel, cancel my gym, cancel subscription, cancel membership, unsubscribe, stop paying > D02/cancel H01/keep-leave
+cancel, how to cancel, cancel subscription, cancel membership, unsubscribe, stop paying > D02/cancel H01/keep-leave
 price went up, bill went up, raised the price, more expensive > D02/increases D02/negotiate
 lower my bill, negotiate, lower bills, cheaper bill, haggle > D02/negotiate G01/internet L03/mobile
 split the bill, split costs, split expenses, owes me, owe me, who owes, pay me back, chip in, share costs > D02/settle D03/lent I01/split

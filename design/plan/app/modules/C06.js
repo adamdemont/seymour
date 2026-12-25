@@ -4,6 +4,7 @@ import { steady, span } from './live-fun.js';
 import { html } from '../ui/base.js';
 import { SoundPlayer } from './live-more.js';
 import { byTab, childIds } from './entertainment.js';
+import { wellSaid } from './work-else.js';
 
 // Small helpers for sound: seconds in, words out.
 const len = (sec) => { const m = Math.round(Number(sec ?? 0) / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr ${m % 60 ? `${m % 60} min` : ''}`.trim(); };
@@ -37,7 +38,7 @@ function leftIn(store, ep) {
 }
 const plainTitle = (s) => String(s ?? '').toLowerCase().replace(/^(from the archive|holiday rerun|rerun|encore|best of)[:,]?\s*/, '').replace(/^\d+[.:]\s*/, '').replace(/,? again$/, '').replace(/[^a-z0-9 ]/g, '').trim();
 
-export default basics(byTab(steady({
+export default wellSaid(basics(byTab(steady({
   code: 'C06', icon: 'mic',
   blurb: 'Every show you follow, what is next in your ears, and what you said you would do about it.',
   glance: [
@@ -292,4 +293,4 @@ export default basics(byTab(steady({
     'C06-21': { s: 'works', go: 'tool:car-ride', try: 'For Newt and 40 minutes it picks Goodnight, Robot and says why the others stay home. Type 90 and The Signpost Up Ahead joins; say no grown-up listens and it drops out again.' },
     'C06-22': { s: 'works', go: 'tool:heard-it', try: 'Two shows had Ginny Grimdark as a guest. The table groups them, longest first, with what you already heard.' },
   },
-})), 'next shows episodes', 'queue resume bring-in search-shows car-ride');
+})), 'next shows episodes', 'queue resume bring-in search-shows car-ride'));

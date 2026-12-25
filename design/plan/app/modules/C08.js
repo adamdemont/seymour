@@ -5,6 +5,7 @@ import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from
 import { steady } from './live-fun.js';
 import { season } from './fun-tools.js';
 import { byTab, age, and, checked, familyIds, findPerson, pl } from './entertainment.js';
+import { wellSaid } from './work-else.js';
 
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const ev = (store, id) => store.get('Events', id);
@@ -364,6 +365,6 @@ const mod = steady({
     'C08-23': { s: 'works', go: 'tool:rules', try: 'Pick Soccer and type offside. You see what happened, why it’s a foul and what comes next. Pick your league, type how it differs and save it. Clear the box to see every call.' },
   },
 });
-export default basics(byTab(fold(mod, [
+export default wellSaid(basics(byTab(fold(mod, [
   { key: 'rules', name: 'How does this sport work?', about: 'The game in a few lines for a new fan, or what that call meant.', parts: [['new-fan', 'New to this sport'], ['rules', 'What was that call?']] },
-])), 'teams games kids', 'my-teams mark-games season watch kid-team');
+])), 'teams games kids', 'my-teams mark-games season watch kid-team'));

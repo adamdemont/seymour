@@ -5,7 +5,8 @@ import { current, titleFor, sayWhen, weight, adults } from '../core/reminders.js
 import { fitsYou } from '../core/letters.js';
 import { readCsv, plain, tally, sum } from './entertainment.js';
 import { addTo, asDay, clock, daysBetween, nice, niceTime, noonUTC, today as now, weekday, DAYS, dow, short, at, hm, pl, mins, and, first, readWords, groceries, saysRule, closedOn, busySpans } from './events.js';
-import { isOpen, isLive, dueOf, meId, forMe, blockers, ready, rank, sorted, est, dueSays, taskPick, pickKey, project, step, repeats, repeatSays, nextDay, moveDue, later, finishRows, weekStart, askedOn, pausedOn, habitDays, wanted, streak, habitToday, round, goalNow, finishedIn, patternFor, stepsFor, readTasks } from './tasks.js';
+import { isOpen, isLive, dueOf, meId, forMe, blockers, ready, rank, sorted, est, dueSays, taskPick, pickKey, project, step, repeats, repeatSays, nextDay, moveDue, later, finishRows, weekStart, askedOn, pausedOn, habitDays, wanted, streak, habitToday, round, goalNow, finishedIn, patternFor, paperSteps, stepsFor, readTasks } from './tasks.js';
+import { wellSaid } from './work-else.js';
 
 const OPEN = [['CompletedAt', 'empty'], ['Status', 'notin', ['Completed', 'Canceled']]]; const LIVE = [['CompletedAt', 'empty'], ['Status', 'notin', ['Completed', 'Canceled', 'On hold']], ['IsSomeday', 'isnt', 1]]; const MINE = { any: [[['AssignedToPersonID', 'me']], [['AssignedToPersonID', 'empty']]] };
 const PLACES = ['Anywhere', 'Home', 'Phone', 'Computer', 'Out']; const NEED = { Low: 0, Medium: 1, High: 2 };
@@ -98,9 +99,9 @@ const tools = [
   { key: 'break', name: 'Break it down', icon: 'split', about: 'Turns a big or scary task into small steps you can start.', features: ['K03-18'],
     fields: [{ key: 'task', label: 'Task', type: 'select', options: taskPick(), default: pickKey('k-t-closet') }, { key: 'other', label: 'Or type something big', type: 'text', optional: true }, { key: 'own', label: 'My own steps, one per line', type: 'textarea', optional: true }],
     run(v, { store }) {
-      const t = v.other ? null : store.get('Tasks', v.task); const name = v.other || t?.Name; if (!name) return { headline: 'Pick a task or type one' }; const tpl = patternFor(store, name); const items = tpl ? store.where('TaskTemplateItems', { TaskTemplateID: tpl.ID }).sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0)).slice(0, 12) : []; const own = String(v.own ?? '').split('\n').map((x) => x.trim()).filter(Boolean); const l = own.length ? own.map((n) => ({ n, m: null })) : items.length ? items.map((i) => ({ n: i.Name, m: i.EstimateMinutes, d: i.Description })) : stepsFor(name).map((n, i) => ({ n, m: i === 0 ? 5 : 15 })); const have = new Set(t ? store.where('Tasks', { ParentTaskID: t.ID }).map((x) => plain(x.Name)) : []); const fresh = l.filter((x) => !have.has(plain(x.n)));
+      const t = v.other ? null : store.get('Tasks', v.task); const name = v.other || t?.Name; if (!name) return { headline: 'Pick a task or type one' }; const tpl = patternFor(store, name); const items = tpl ? store.where('TaskTemplateItems', { TaskTemplateID: tpl.ID }).sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0)).slice(0, 12) : []; const paper = tpl ? null : paperSteps(name); const own = String(v.own ?? '').split('\n').map((x) => x.trim()).filter(Boolean); const l = own.length ? own.map((n) => ({ n, m: null })) : items.length ? items.map((i) => ({ n: i.Name, m: i.EstimateMinutes, d: i.Description })) : paper ? paper.steps.map(([n, m]) => ({ n, m })) : stepsFor(name).map((n) => ({ n, m: null })); const have = new Set(t ? store.where('Tasks', { ParentTaskID: t.ID }).map((x) => plain(x.Name)) : []); const fresh = l.filter((x) => !have.has(plain(x.n)));
       const rows = [t ? { table: 'Tasks', id: t.ID, set: { MinimumText: fresh[0]?.n ?? t.MinimumText } } : { table: 'Tasks', set: { Name: name, MinimumText: l[0].n } }, ...fresh.map((x, i) => ({ table: 'Tasks', set: { Name: x.n, Description: x.d ?? null, ParentTaskID: t?.ID ?? '@0', ProjectID: t?.ProjectID ?? null, EstimateMinutes: x.m, SortKey: String(i + 1).padStart(3, '0') } }))]; const total = sum(l, (x) => x.m);
-      return { headline: `Start with: ${l[0].n}`, table: { cols: ['Step', 'About'], rows: l.map((x) => [x.n, x.m ? mins(x.m) : '']) }, lines: [{ label: 'Where the steps come from', value: own.length ? 'You' : tpl ? `The ready-made list "${tpl.Name}"` : 'A simple pattern for this kind of task' }, ...(total ? [{ label: 'All together', value: mins(total) }] : [])], steps: ['Do only the first one today if that is all there is in you.'], save: fresh.length ? { label: `Add ${pl(fresh.length, 'step')}`, rows } : undefined };
+      return { headline: `Start with: ${l[0].n}`, table: { cols: ['Step', 'About'], rows: l.map((x) => [x.n, x.m ? mins(x.m) : '']) }, lines: [{ label: 'Where the steps come from', value: own.length ? 'You' : tpl ? `The ready-made list "${tpl.Name}"` : paper ? `A pattern for a paper of about ${paper.pages} ${paper.pages === 1 ? 'page' : 'pages'}${paper.guessed ? '. Type the pages, such as "10-page paper", for a closer guess' : ''}` : 'A simple pattern for this kind of task' }, ...(total ? [{ label: 'All together', value: `About ${mins(total)}`, note: total > 120 ? `At an hour a day, start about ${Math.ceil(total / 60)} days before it is due.${paper && !own.length ? ' These times are a rough guess, about an hour a page to write. Yours may be longer.' : ''}` : undefined }] : [{ label: 'How long', value: 'Not guessed', note: 'Time the first step, and you will know more than any guess.' }])], steps: ['Do only the first one today if that is all there is in you.'], save: fresh.length ? { label: `Add ${pl(fresh.length, 'step')}`, rows } : undefined };
     } },
   { key: 'template', resultFirst: true, name: 'Start from a template', icon: 'copy-plus', about: 'Ready-made steps, dated from the day you start or finish, in the right order.', features: ['K03-09'],
     fields: [{ key: 'tpl', label: 'Template', type: 'select', options: templates((t) => t.TemplateKind !== 'Life event'), default: ({ store }) => store.byKey('TaskTemplates', 'k-tt-garage')?.ID }, { key: 'day', label: 'Day', type: 'date', default: ({ today }) => addTo(today, 14, 'day') }, { key: 'means', label: 'That is the day', type: 'select', options: ['I start', 'It is finished', 'As the template says'], default: 'As the template says' }, { key: 'name', label: 'Call it', type: 'text', optional: true }],
@@ -261,7 +262,7 @@ const mod = {
   },
 };
 
-export default tidyModule(mod, {
+export default wellSaid(tidyModule(mod, {
   open: {
     today: ["Today's list", 'Due today or late', 'tool:capture'],
     projects: ['Under way'],
@@ -275,4 +276,4 @@ export default tidyModule(mod, {
   words: { break: 'overwhelmed cannot start stuck', load: 'too much overwhelmed busy', capture: 'remind me to do add task', now: 'what should i do bored', errands: 'shopping trip stops', review: 'week plan', plan: 'today day' },
   groups: { 'Right now': 'capture now do done plan errands here', 'When it is too much': 'break stuck load someday', 'Projects': 'template life order suggested when-then', 'With other people': 'nudge hand', 'Habits and goals': 'check goal', 'Look back': 'review finished', 'Set up': 'bring' },
   basic: 'today tasks habits / capture now plan errands check',
-});
+}));

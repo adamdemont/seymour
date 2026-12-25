@@ -1,7 +1,8 @@
 import { tidyModule } from './short.js';
 import { SAID } from './hears.js';
 import { byKey } from './tech.js';
-import { KIDS, SYSTEMS, TARGETS, aiTools, appHelp, beforeUpdate, bug, canIt, command, convert, getData, instead, kidsApp, licenses, overlap, permissions, project, reinstall, selfHosted, settings, techBill, shortcuts, site, snippet, status, switchTo, systemsList, trials, updates, whichApp } from './software.js';
+import { KIDS, SYSTEMS, TARGETS, aiTools, appHelp, appSaid, beforeUpdate, bug, canIt, command, convert, getData, instead, kidsApp, licenses, overlap, permissions, project, reinstall, selfHosted, settings, techBill, shortcuts, site, snippet, status, switchTo, systemsList, trials, updates, whichApp } from './software.js';
+import { wellSaid } from './work-else.js';
 
 const HAVE = ['Status', 'notin', ['Gone', 'Stolen', 'Lost']];
 const dev = (k, o = {}) => ({ key: 'item', label: 'Device', type: 'row', table: 'HardwareItems', where: [HAVE, ['HardwareCategoryID.KindGroup', 'in', ['Computer', 'Phone or tablet']]], sort: 'Name', default: byKey('HardwareItems', k), ...o });
@@ -105,7 +106,7 @@ const mod = {
     { key: 'get-data', resultFirst: true, name: 'Get my data out', icon: 'download', about: 'Ask, save, open. A copy you never opened is a guess.', features: ['L02-04'], fields: [{ key: 'from', label: 'From', type: 'row', table: 'DataExports' }], run: getData },
     { key: 'status', resultFirst: true, name: 'Is it down, or is it me?', icon: 'activity', about: 'Two quick checks, then the honest answer from their own page.', features: ['L02-06'], fields: [{ key: 'name', label: 'App or site', type: 'text', help: 'Such as Gmail, Netflix or your bank.' }, { key: 'svc', label: 'Or one you saved', type: 'row', table: 'ITServices', sort: 'Name', optional: true, default: byKey('ITServices', 'l-svc-memex'), when: (v) => !v.name }, { key: 'others', label: 'Do two other sites load?', type: 'select', options: ['Not sure', 'Yes, they load', 'No, nothing loads'] }], run: status },
     { key: 'permissions', resultFirst: true, name: 'What each app can use', icon: 'eye', about: 'The strongest ones first, and where to switch them off on this device.', features: ['L02-07'], fields: [{ key: 'app', label: 'App on a device', type: 'row', table: 'SoftwareInstallations', where: [['Status', 'isnt', 'Removed'], RUNNING] }], run: permissions },
-    { key: 'app-help', name: 'Help for one app', icon: 'life-buoy', about: 'The official page, with your notes, settings and shortcuts beside it.', features: ['L02-26', 'L02-10'], fields: [app('l-sw-libre'), { key: 'note', label: 'Add a tip for yourself', type: 'textarea' }, { key: 'url', label: 'Or a better help page', type: 'text' }], run: appHelp },
+    { key: 'app-help', words: 'whatsapp help, how to use whatsapp, facebook help, instagram help, zoom help, app not on the list', name: 'Help for one app', icon: 'life-buoy', about: 'The official page, with your notes, settings and shortcuts beside it.', features: ['L02-26', 'L02-10'], fields: [app('l-sw-libre'), { key: 'other', label: 'Or type any app', type: 'text', help: 'Such as WhatsApp or Zoom. It wins over the list above.', hears: appSaid }, { key: 'note', label: 'Add a tip for yourself', type: 'textarea' }, { key: 'url', label: 'Or a better help page', type: 'text' }], run: appHelp },
     { key: 'shortcuts', name: 'Shortcuts', icon: 'keyboard', about: 'Find one, add your own, or practice the ones you are learning.', features: ['L02-10'], fields: [app(null, { optional: true }), { key: 'find', label: 'What it does', type: 'text' }, { key: 'quiz', label: 'Practice', type: 'checkbox' }, { key: 'does', label: 'Add one: what it does', type: 'text' }, { key: 'keys', label: 'Its keys', type: 'text', help: 'Such as Ctrl+Shift+V.' }], run: shortcuts },
     { key: 'bug', name: 'Report a bug', icon: 'bug', about: 'Fills in the app, device and version, so they can fix it.', features: ['L02-11'], fields: [app('l-sw-craft'), { key: 'what', label: 'What goes wrong', type: 'text' }, { key: 'steps', label: 'How to make it happen', type: 'textarea' }], run: bug },
     { key: 'kids-app', resultFirst: true, name: 'Can my child have this app?', icon: 'baby', about: 'Age, strangers, spending and ads, then your answer with a reason.', features: ['L02-12'], fields: [{ key: 'who', label: 'Child', type: 'select', options: ({ store }) => KIDS(store) }, app('l-sw-chat', { where: [['SoftwareType', 'isnt', 'Operating system']] }), { key: 'say', label: 'Your answer', type: 'select', options: ({ store }) => [{ value: '', label: 'What Seymour suggests' }, ...store.t('ChildApprovals').byName.get('Decision').options] }, { key: 'why', label: 'Why', type: 'text' }], run: kidsApp },
@@ -154,7 +155,7 @@ const mod = {
 
 /** Every device here is a phone or a tablet. */
 const onlyPhones = (s) => { const l = s.where('HardwareItems', (h) => h.Status === 'In use'); return l.length > 0 && l.every((h) => /phone|tablet|watch/i.test(s.get('HardwareCategories', h.HardwareCategoryID)?.Name ?? '')); };
-export default tidyModule(mod, {
+export default wellSaid(tidyModule(mod, {
   open: {
     apps: ['tool:updates', 'Every app and system'],
     paid: ['tool:trials', 'tool:tech-bill'],
@@ -171,4 +172,4 @@ export default tidyModule(mod, {
   groups: { 'Help': 'status app-help shortcuts bug which-app', 'Updates': 'updates systems can-it before-update', 'What it costs': 'trials tech-bill licenses overlap', 'My data and new devices': 'get-data permissions reinstall switch settings convert', 'Kids and AI': 'kids-app ai-tools', 'Websites and code': 'site self-hosted command project' },
   suits: { code: [(s) => !onlyPhones(s), 'You have only phones and tablets here'] },
   basic: 'help apps paid / status app-help updates trials kids-app',
-});
+}));

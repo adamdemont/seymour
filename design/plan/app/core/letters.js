@@ -1,5 +1,6 @@
 // Fills a letter, card or packet from your records. Every blank says where it was filled from, and every rule about which
 // rows belong comes from the Templates tables, never from code.
+import { stem } from './find.js';
 import { nice, today, addTo, asDay, daysBetween } from './dates.js';
 import { isPlaceKey, placeName } from './places.js';
 import { moneyColumn } from './registry.js';
@@ -131,8 +132,39 @@ function workOut(f, list, row, store, table) {
   return sum === null ? null : { raw: Math.round(sum * 100) / 100 };
 }
 const written = (type, x) => (x.text ?? (/^\d{4}-\d\d/.test(String(x.raw)) ? nice(x.raw) : type === 'Money' ? usd(x.raw) : String(x.raw)));
+// ---- When the letter goes to someone else -------------------------------------------------------------------------------
+/** The blank that says who a letter goes to. */
+const WHO = ['RecipientName', 'CompanyName', 'LenderName', 'CharityName', 'AgencyName', 'FriendName'];
+/** A desk at the same place, such as "Billing department", is not somebody else. */
+const DESK = /\b(?:department|dept|office|desk|manager|billing|claims|appeals|customer|service|support|records|accounts?|payable|payroll|human resources|hr|principal|clerk|attn|attention|whom|landlord|owner|sir|madam|team|director)\b/i;
+const COMMON = new Set('the and of for inc llc ltd co corp company group services service bank city county state store shop home house new north south east west general national american first'.split(' '));
+const nameWords = (x) => String(x ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/['\u2019]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+/** Do two names mean the same party? "Usher and Sons" is "Usher & Sons Roofing"; "City Bank" is not "City Hall". */
+export function sameParty(a, b) {
+  const x = nameWords(a); const y = nameWords(b); if (!x.length || !y.length) return false; const j = (l) => l.filter((w) => w !== 'and').join(' '); if (j(x) === j(y)) return true;
+  const tell = x.filter((w) => !COMMON.has(w)); return tell.some((w) => y.includes(w)) || (!tell.length && x.every((w) => y.includes(w)));
+}
+/** The company or person on file with this name, and how to write to them. */
+export function partyNamed(store, name) {
+  const n = nameWords(name).join(' '); if (!n) return null; const is = (x) => nameWords(x).join(' ') === n; const org = store.all('Organizations').find((o) => is(o.Name)); if (org) { const at = org.NoticeAddressID ?? store.where('Establishments', { OrganizationID: org.ID }).find((e) => e.AddressID)?.AddressID; return { table: 'Organizations', row: org, address: at ? mailing(store, at) : null, phone: org.Phone ?? null, email: org.Email ?? null }; }
+  const p = store.all('People').find((q) => q.ID !== store.me()?.ID && is(store.title('People', q))); return p ? { table: 'People', row: p, address: mailing(store, homeAddress(store, p.ID)), phone: phoneNow(store, p.ID), email: null } : null;
+}
+/** What a tool already filled in belongs to the record it was about. Pick another record and it goes; what you typed since stays. */
+function stillTrue(typed, table, row) {
+  const from = typed.__from; if (!from?.at || from.at === `${table}-${row?.ID ?? ''}`) return typed; return Object.fromEntries(Object.entries(typed).filter(([k, v]) => k === '__from' || !(k in from.was) || String(from.was[k]) !== String(v)));
+}
+/** The letter now goes to somebody else: their address comes from their own page, and nothing about the old party stays. What you typed yourself is never touched. */
+function otherParty(store, list) {
+  const to = WHO.map((k) => list.find((b) => b.key === k)).find(Boolean); if (!to?.mine || !to.value.trim() || !to.had || DESK.test(to.value) || sameParty(to.value, to.had)) return; const p = partyNamed(store, to.value); const apart = to.key !== 'AgencyName' && list.some((b) => b.key === 'AgencyName'); // The case is with an agency; the letter only asks someone to help.
+  for (const b of list) {
+    if (b === to || b.mine || !b.fromRow || /^(?:My|Home)/.test(b.key) || (apart && !/^Recipient/.test(b.key))) continue; const v = /Address$/.test(b.key) ? p?.address : /Phone$/.test(b.key) ? p?.phone : /Email$/.test(b.key) ? p?.email : null;
+    Object.assign(b, { value: v ?? '', raw: v ?? null, from: v ? store.title(p.table, p.row) : null, help: v ? b.help : `Empty, because the letter now goes to ${to.value.trim()}. ${b.help ?? ''}`.trim() });
+  }
+}
+
 /** The blanks of a template, each with its first answer from the record you picked. typed: what you wrote yourself, by blank. */
-export function blanks(store, tpl, table = null, row = null, typed = {}) {
+export function blanks(store, tpl, table = null, row = null, typed0 = {}) {
+  const typed = stillTrue(typed0 ?? {}, table, row);
   const fields = store.where('TemplateFields', { TemplateID: tpl.ID }).sort(byOrder); const list = []; const mine = (k) => typed[k] !== undefined && typed[k] !== null;
   for (const f of fields) {
     let got = null; let from = null; let pick = f.OptionsText?.split(/\s*[\n|]\s*/).filter(Boolean) ?? null; const type = f.FieldType === 'Money' ? 'Money' : null;
@@ -145,10 +177,11 @@ export function blanks(store, tpl, table = null, row = null, typed = {}) {
       const src = [...(f.SourceTable === table && f.SourceField ? [f] : []), ...store.where('TemplateFieldSources', { TemplateFieldID: f.ID }).filter((x) => x.SourceTable === table).sort(byOrder)];
       for (const x of src) { got = readField(store, table, row, x.SourceField, type); if (got) { from = store.title(table, row); break; } }
     }
-    const b = { key: f.FieldName, label: f.Label, value: got?.text ?? f.DefaultText ?? '', raw: got?.raw ?? f.DefaultText ?? null, from: got ? from : f.DefaultText ? 'the template' : null, help: f.Question ?? f.HelpText, hint: f.Question ? f.HelpText : null, type: f.FieldType, long: ['Long text', 'Address', 'List'].includes(f.FieldType), needed: !!f.IsRequired, empty: f.WhenEmpty, options: pick, choice: !!got?.choice || !!f.OptionsText, address: f.FieldType === 'Address' || !!got?.address, isPrivate: !!f.IsPrivate, formula: f.FillFrom === 'Worked out' ? f : null };
+    const b = { key: f.FieldName, label: f.Label, value: got?.text ?? f.DefaultText ?? '', raw: got?.raw ?? f.DefaultText ?? null, from: got ? from : f.DefaultText ? 'the template' : null, help: f.Question ?? f.HelpText, hint: f.Question ? f.HelpText : null, type: f.FieldType, long: ['Long text', 'Address', 'List'].includes(f.FieldType), needed: !!f.IsRequired, empty: f.WhenEmpty, options: pick, choice: !!got?.choice || !!f.OptionsText, address: f.FieldType === 'Address' || !!got?.address, isPrivate: !!f.IsPrivate, formula: f.FillFrom === 'Worked out' ? f : null, had: got?.text ?? null, fromRow: !!got && !['Today', 'Me', 'My home'].includes(f.FillFrom) };
     if (mine(f.FieldName)) Object.assign(b, { value: String(typed[f.FieldName]), raw: /^\d{4}-\d\d-\d\d$/.test(typed[f.FieldName]) ? typed[f.FieldName] : null, from: null, mine: true, choice: b.options?.includes(String(typed[f.FieldName])) ?? false }); if (b.type === 'Date' && /^\d{4}-\d\d-\d\d$/.test(b.value)) b.value = nice(b.value); if (b.type === 'Money' && b.mine && /^[\d,.]+$/.test(b.value) && amount(b.value) !== null) { b.raw = amount(b.value); b.value = usd(b.raw); }
     list.push(b);
   }
+  otherParty(store, list);
   for (const b of list) if (b.formula && !b.mine) { const x = workOut(b.formula, list, row, store, table); if (x) Object.assign(b, { value: written(b.type, x), raw: x.raw, from: 'worked out' }); }
   // Words between braces that no blank explains: a template you wrote yourself. A field with the same name fills it.
   const have = new Set(list.map((b) => b.key));
@@ -250,12 +283,24 @@ export function bestStart(store, tpl) {
  * Gives { text, letter }: the words to copy, and the address that opens the same letter in Letters.
  */
 export function writeLetter(store, key, table = null, row = null, typed = {}) {
-  const tpl = typeof key === 'string' ? store.byKey('Templates', key) ?? store.one('Templates', { LibraryKey: key }) : key; if (!tpl) return { text: null, letter: null, left: [] }; const own = Object.fromEntries(Object.entries(typed).filter(([, v]) => v !== null && v !== undefined && v !== '')); const list = blanks(store, tpl, table, row, own); const subject = tpl.SubjectText && tpl.TemplateType === 'Email' ? `Subject: ${fill(tpl.SubjectText, list)}\n\n` : ''; return { text: `${subject}${plain(fill(tpl.Body, list))}`, letter: { to: letterTo(tpl, table, row), typed: own, name: tpl.Name }, left: stillBlank(tpl, list) };
+  const tpl = typeof key === 'string' ? store.byKey('Templates', key) ?? store.one('Templates', { LibraryKey: key }) : key; if (!tpl) return { text: null, letter: null, left: [] }; const own = Object.fromEntries(Object.entries(typed).filter(([, v]) => v !== null && v !== undefined && v !== '')); const list = blanks(store, tpl, table, row, own); const subject = tpl.SubjectText && tpl.TemplateType === 'Email' ? `Subject: ${fill(tpl.SubjectText, list)}\n\n` : ''; return { text: `${subject}${plain(fill(tpl.Body, list))}`, letter: { to: letterTo(tpl, table, row), typed: { ...own, __from: { at: row ? `${table}-${row.ID}` : null, was: own } }, name: tpl.Name }, left: stillBlank(tpl, list) };
 }
 /** The same, as the two parts of a tool's answer: ...letterFor(store, 'tp-tpl-resign', 'PersonOrganizations', job, { LastDay }). */
 export function letterFor(store, key, table, row, typed) { const { text, letter } = writeLetter(store, key, table, row, typed); return { text, letter }; }
 
 // ---- What you are trying to do -------------------------------------------------------------------------------------------
+/** Everyday words for a problem, and the words the right letter uses. */
+const SAID = [[/\b(?:medical|hospital|doctors?|dentist|er|ambulance) bills?\b/, 'itemized bill hospital lower'], [/\bbill\b.*\b(?:wrong|mistake|error|too (?:high|much)|crazy|huge)\b|\b(?:wrong|mistake|too high)\b.*\bbill\b/, 'itemized bill'], [/\b(?:gym|fitness|yoga|lessons)\b/, 'cancel gym'], [/\b(?:wont|cant|let me|trying to|how to) (?:\w+ )?(?:quit|cancel|leave)\b/, 'cancel'], [/\b(?:casserole|meal|food|dinner|flowers|gift|present|party|help(?:ed|ing)|kindness|visit(?:ing|ed)?)\b.*\bthank|\bthank\w*\b.*\b(?:casserole|meal|food|dinner|flowers|gift|present|party|help\w*|kindness|visit\w*|card)\b/, 'thank someone'], [/\bbull(?:y|ied|ies|ying)\b|\bpick(?:ed|ing) on\b/, 'bullying'], [/\b(?:evict\w*|landlord|apartment)\b.*\b(?:fix|broke\w*|heat|leak\w*|mold|repair)\b/, 'landlord repair'], [/\bdeposit\b/, 'security deposit back'], [/\b(?:scammed|ripped off|broken|defective|refund|money back)\b/, 'refund'], [/\b(?:sick|absent|miss(?:ed|ing)?) (?:from )?school\b/, 'excuse child school'], [/\b(?:quit|quitting|leaving) (?:my )?job\b|\btwo weeks\b/, 'resign'], [/\b(?:insurance|claim)\b.*\b(?:denied|deny|no|refus\w*|wont)\b|\bdenied\b/, 'appeal denied claim'], [/\bcollect(?:or|ors|ions?)\b/, 'debt collector prove'], [/\b(?:sorry|condolence|died|passed away)\b/, 'company death']];
+const LEAVE = new Set('the for and my to of an in is it on a i me with that this was are have has wont cant not from about letter write email send need want let do does did how our his her their they we you your please'.split(' '));
+/** Letters for these words, closest first: every word when one letter has them all, else what fits the problem best. all: [{ t, w: every word it goes by, n: its name }]. Gives { list, exact }. */
+export function findLetters(all, q) {
+  const flat = q.toLowerCase().replace(/['’]/g, ''); const cut = (x) => new Set(String(x).toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(stem)); const typed = flat.split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 1 && !LEAVE.has(x)); if (!typed.length) return { list: [], exact: true };
+  const pool = all.map((x) => ({ x, name: cut(x.n), body: cut(x.w) })); const df = (k) => pool.filter((p) => p.body.has(k)).length; const near = (set, k, w) => set.has(k) || (w.length > 2 && [...set].some((y) => y.startsWith(w)));
+  const score = (p, ws) => ws.reduce((n, w) => { const k = stem(w); const rare = Math.log(1 + pool.length / (1 + df(k))); return n + (near(p.name, k, w) ? rare * 2 : near(p.body, k, w) ? rare : 0); }, 0) * (1 - Math.min(p.name.size, 12) * 0.02);
+  const lead = SAID.filter(([re]) => re.test(flat)).flatMap(([, w]) => w.split(' ')); const every = pool.filter((p) => typed.every((w) => near(p.body, stem(w), w) || near(p.name, stem(w), w))); const rank = (l, ws) => l.map((p) => ({ p, s: score(p, ws) })).filter((y) => y.s > 0).sort((a, b) => b.s - a.s);
+  if (every.length && !lead.length) return { list: rank(every, typed).map((y) => y.p.x), exact: true };
+  const l = rank(pool, [...lead, ...lead, ...typed]); const top = l[0]?.s ?? 0; const list = l.filter((y) => y.s >= top * 0.45 || every.includes(y.p)).slice(0, 12).map((y) => y.p.x); return { list, exact: every.length > 0 };
+}
 export const GOALS = [
   { id: 'money', name: 'Get money back or fix a bill', icon: 'receipt', has: ['Dispute', 'Refund', 'Complaint', 'Itemized bill'] },
   { id: 'again', name: 'Ask them to change a decision', icon: 'scale', has: ['Appeal'] },

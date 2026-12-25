@@ -3006,8 +3006,7 @@
    "PaidFromAccountID": "acct-card",
    "ReturnPolicyDays": 60,
    "ReturnByDate": "today+48",
-   "ReceiptStatus": "On paper",
-   "IsKeeping": true
+   "ReceiptStatus": "On paper"
   },
   {
    "Key": "d2-ord-blender",

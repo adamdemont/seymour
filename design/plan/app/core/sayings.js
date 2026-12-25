@@ -3395,6 +3395,59 @@ border: will they look through my phone at the airport
 seymour: do you sell my data, is my info private here
 family: my mom falls for scams, teach my kids about strangers online
 current: what scams are out there now
+scam: pop up says i have a virus, popup says my computer is infected, fake virus warning, virus warning on my screen, your computer is locked call microsoft, my phone says it has a virus, pop up says call this number
+J01
+overdue: hiker overdue, someone is lost in the woods, lost hiker what do i tell 911, he isnt back from his hike, my husband went hiking and isnt back, lost on the trail, i am lost in the woods
+J03
+rescue: raccoon in my attic, raccoon in the house, raccoon in the chimney, squirrel in the attic, baby squirrel, baby raccoon, baby opossum, squirrel fell out of the nest, bird stuck in the house
+J04
+wrong: apple scab, spots on my apple tree, crabapple losing leaves, whats eating my plant
+J05
+bread: when do i feed my starter before baking, colder kitchen slower rise
+C07
+two-way: walkie talkie, walkie talkies for kids, gmrs, frs, do i need a license for a walkie talkie, two way radio, cb radio
+C02
+stitch: dropped stitch, i dropped a stitch, how to knit, learn to knit, my knitting has a hole, my stitches dont add up, knitting curls up
+C11
+before-go: how early to get to the theater, what time should we arrive at the show, what time should i get there for the play, when should we get to the theater
+C05
+cost: concert parking, how much will the concert cost with parking
+I02
+works: quiet place for a group of seniors, quiet places, quiet restaurant, somewhere quiet, sensory friendly places
+eat: open at 3 am, late night food, food open now, whats open late to eat
+I05
+tent: wind limit for a tent, too windy for a canopy, will my pop up tent blow away, how windy is too windy for a market
+I03
+block: block party permit, close the street for a party
+B02
+ready-paths: cdl practice test, hazmat test, commercial drivers license, cdl permit test, truck driving test, become a truck driver
+B01
+absences: sick today, my kid is sick today, home sick from school today, call in sick for my child
+B03
+look-up: ounces in a cup, how many ounces in a cup, how many cups in a quart, what does ephemeral mean
+C03
+next: book for a 7 year old, good book for my kid, what should my daughter read
+C01
+night-planner: next d&d session, when is our next game night
+K02
+once: swim practice moved, practice got moved, practice canceled, lesson moved to another day, piano moved this week
+shifts: work four on three off, three on four off, my shift pattern, four on four off
+K07
+remember-who: the lady with the dog, who was that guy, forgot her name
+K06
+black-out: hide my passport number, cover up personal info, black out account numbers, remove personal details before i send it
+L02
+app-help: whatsapp, how to use whatsapp, whatsapp help, how do i use zoom
+L01
+how-to: send grandma a picture, how do i send a photo
+A04
+scam: is this job offer real, is this job real, fake job offer, is this recruiter real
+B01
+school-day: is there school today, is school open today, school today, do the kids have school tomorrow
+K03
+now: what should i do now, what do i do first, i don't know where to start
+K07
+date: first date safety, meeting someone from an app, blind date, going on a first date
 `;
 let at = '';
 /** [[place, 'phrase, phrase'], ...] */

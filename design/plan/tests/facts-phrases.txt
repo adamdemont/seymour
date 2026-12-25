@@ -1,0 +1,103 @@
+Newt is allergic to penicillin | Allergies
+allergic to shellfish | Allergies
+I'm allergic to bees | Allergies
+my daughter is allergic to walnuts and cashews | Allergies
+Mom has a severe latex allergy | Allergies
+Elliott is lactose intolerant | Allergies
+Jonesy is allergic to beef | Allergies
+Morgan gets hives, she's allergic to amoxicillin | Allergies
+Zelda is allergic to eggs | Allergies
+Newt had an allergic reaction to kiwi | Allergies
+Take metformin 500 mg twice a day | PersonMedications
+Take metformin every morning 8am | PersonMedications
+Mom started a new blood pressure pill, losartan 50 mg | PersonMedications
+Elliott takes adderall 10mg every morning | PersonMedications
+Dr. Crane put me on prednisone 20 mg daily | PersonMedications
+vitamin D 1000 IU daily | PersonMedications
+Newt takes one puff of albuterol as needed | PersonMedications
+I take 2 tylenol 500mg as needed for headaches | PersonMedications
+Jonesy gets apoquel 5.4 mg once a day | PersonMedications
+melatonin 3 mg at bedtime | PersonMedications
+Morgan was prescribed amoxicillin 500 mg three times a day | PersonMedications
+Mom stopped taking lisinopril | PersonMedications
+my son takes 5 ml of cetirizine at night | PersonMedications
+Mom has diabetes | MedicalConditions
+I was diagnosed with sleep apnea | MedicalConditions
+Elliott has asthma | MedicalConditions
+Morgan was diagnosed with celiac disease last month | MedicalConditions
+Dana has high blood pressure | MedicalConditions
+Jonesy has arthritis | MedicalConditions
+Newt broke her arm, she has a broken arm | MedicalConditions
+my blood type is O+ | HealthProfiles
+Newt got her flu shot today | Vaccinations
+I got a tetanus shot in 2021 | Vaccinations
+Jonesy got his rabies shot on May 1 | Vaccinations
+Newt is 4'6" | HealthMeasurements
+Newt's shoe size is 4 | PersonSizes
+Elliott wears a size 10 shoe | PersonSizes
+Elliott's shoe size went up to 10 | PersonSizes
+Morgan wears a medium shirt | PersonSizes
+my ring size is 7 | PersonSizes
+Mom's pants are 34x30 | PersonSizes
+Oscar is a size 4T | PersonSizes
+Newt wears youth large t-shirts | PersonSizes
+diaper size 3 for Oscar | PersonSizes
+Agatha's new cell is 330-555-0188 | PersonPhones
+vet number is 440-555-0999 | Establishments
+Joe the plumber 440-555-0199 | PersonPhones
+the dentist's phone number is 440-555-0111 | Establishments
+Tony's Pizza 440-555-0123 | Establishments
+Tina's email is tina@example.com | PersonEmails
+Dana lives at 12 Oak St, Columbus, OH 43215 | PersonAddresses
+Tina's birthday is March 3 | People
+Sam was born June 4 1978 | People
+Jonesy's birthday is April 4 2020 | Pets
+Christie turns 10 on April 2 | People
+Got a raise to $24.50 an hour starting Jan 4 | PayRates
+my new salary is 61k | PayRates
+I now make $28 an hour | PayRates
+got a 3% raise | PayRates
+raise of $1.25 an hour starting January 1 | PayRates
+pay cut to $22 an hour | PayRates
+dentist appointment for Newt January 12 at 3:30 | CalendarEvents
+Mom sees Dr. McCoy on Jan 5 at 2pm | CalendarEvents
+oil change Tuesday 9am | CalendarEvents
+Rent 950 every month | RecurringTransactions
+internet bill $79.99 monthly on the 12th | RecurringTransactions
+water bill 88.40 due January 9 | ExpectedPayments
+car insurance $142 every month | RecurringTransactions
+dishwasher warranty ends June 2027 | Warranties
+bought a blender with a 2 year warranty | Warranties
+roof has a lifetime warranty | Warranties
+the fridge is under warranty until 3/4/2028 | Warranties
+furnace filter is 16x25x1 | PartsAndRefills
+the fridge filter is 20x20x1 | PartsAndRefills
+smoke detector takes a 9V battery | PartsAndRefills
+Ecto takes 0W-20 oil | PartsAndRefills
+Ecto's tire size is 225/65R17 | PartsAndRefills
+hall paint is Swiss Coffee | PartsAndRefills
+living room is 15x20 | Rooms
+bedroom window is 34 x 50 | Notes
+couch is 84 inches wide | Belongings
+Ecto's license plate is JKL 4521 | Vehicles
+Ecto has 84,000 miles | OdometerReadings
+my passport expires May 2031 | PersonDocuments
+Ecto registration expires 3/31/2027 | VehicleRegistrations
+Lent Sam my drill | BelongingLoans
+borrowed a ladder from Gart | BelongingLoans
+Tina borrowed my casserole dish | BelongingLoans
+Newt won't eat mushrooms | FoodPreferences
+Dana is vegetarian | Notes
+call Agatha at 330-555-0188 | Tasks
+refill metformin Friday | Tasks
+change the furnace filter | Tasks
+ask the doctor about losartan 50 mg | Tasks
+buy size 4 shoes for Newt | Tasks
+paid the electric bill 120 | Transactions
+renew my passport by March | Tasks
+get Newt a flu shot | Tasks
+return the drill to Sam | Tasks
+find out who does the warranty on the dishwasher | Tasks
+sold the couch for $80 | Transactions
+Take the trash out | Tasks
+take Newt to practice | Tasks

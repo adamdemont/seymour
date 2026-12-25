@@ -1,8 +1,10 @@
 import * as AtHome from '../core/household.js';
+import { twoWay } from './quick-help.js';
 import { basics } from './fold.js';
 import { addTo, asDay, clock, daysBetween, nice, niceTime, today } from '../core/dates.js';
 import { steady, dotMap } from './live-fun.js';
 import { byTab, and, atTime, pl } from './entertainment.js';
+import { wellSaid } from './work-else.js';
 
 const title = (store, r) => (r ? store.title('RadioStations', r) : '');
 // Distance and direction between two points, in miles and degrees.
@@ -42,7 +44,7 @@ const grid = (p) => { const a = p.lon + 180; const b = p.lat + 90; const L = (n)
 const fromGrid = (g) => { const s = String(g ?? '').trim().toUpperCase(); if (!/^[A-R]{2}\d\d([A-X]{2})?$/.test(s)) return null; const c = (i) => s.charCodeAt(i) - 65; return { lon: c(0) * 20 - 180 + Number(s[2]) * 2 + (s[4] ? c(4) / 12 + 1 / 24 : 1), lat: c(1) * 10 - 90 + Number(s[3]) + (s[5] ? c(5) / 24 + 1 / 48 : 0.5) }; };
 const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
-export default basics(byTab(steady({
+export default wellSaid(basics(byTab(steady({
   code: 'C07', icon: 'radio',
   blurb: 'Your stations as big buttons, what is on the air, and the frequency that matters when the power goes out.',
   glance: [
@@ -99,6 +101,7 @@ export default basics(byTab(steady({
     ],
   },
   tools: [
+    twoWay,
     { key: 'on-now', resultFirst: true, name: 'On now and coming up', icon: 'radio-tower', about: 'Every show you follow, turned from the station’s clock into yours.', features: ['C07-05'],
       fields: [{ key: 'hours', label: 'Look ahead, hours', type: 'number', default: 48 }, { key: 'station', label: 'Station', type: 'select', options: (c) => [{ value: '', label: 'Every station' }, ...stationOptions((s) => c.store.where('RadioScheduleSlots', { RadioStationID: s.ID }).length > 0)(c)] }],
       run(v, { store }) {
@@ -210,5 +213,5 @@ export default basics(byTab(steady({
     'C07-13': { s: 'works', go: 'tool:log-contact', try: 'Type K4QRM: it brings up two earlier contacts with Elaine Marsh. Type 14.2 as the frequency and it says your General license does not cover it. Then bring in a log in the tool below.' },
     'C07-14': { s: 'works', go: 'tool:road-dial', try: 'For the long weekend in Cincinnati, stations are listed by the mile where each comes in and fades. Save them to the trip.' },
   },
-})), 'presets schedule emergency', 'on-now play song find-station weather-radio');
+})), 'presets schedule emergency', 'on-now play song find-station weather-radio'));
 function practice(store, s, min) { return { Skill: `Listening in ${language(s.LanguageCode)}`, Minutes: min, FocusText: title(store, s) }; }

@@ -1,6 +1,7 @@
 import { tidyModule } from './short.js';
 import { SCAM_FIELDS, scam as oneScam } from './everywhere.js';
 import { ALERTS, BREACHES, FIXED, GRANTS, HOLDERS, INCIDENTS, JOBS, MATCHES, NEEDFIX, PEOPLE, PLACES, PRACTICE, SITUATIONS, WHAT, access, aliases, border, breach, brokers, byKey, checkup, clicked, close, current, family, freeze, hacked, importList, leaked, link, monthly, number, privacy, recovery, seymour, twoStep, unlocks, unsafe, urgent, weakest } from './security.js';
+import { elseFor, wellSaid } from './work-else.js';
 
 const LIVE = ['Status', 'notin', ['Closed', 'Service shut down']];
 const account = (k, o = {}) => ({ key: 'acc', label: 'Account', type: 'row', table: 'OnlineAccounts', where: [LIVE], sort: 'Name', ...(k ? { default: byKey('OnlineAccounts', k) } : { optional: true }), ...o });
@@ -136,7 +137,7 @@ const mod = {
   },
 };
 
-export default tidyModule(mod, {
+export default wellSaid(tidyModule(elseFor(mod), {
   open: {
     help: ['tool:scam'],
     checkup: ['tool:checkup', 'tool:urgent'],
@@ -150,4 +151,4 @@ export default tidyModule(mod, {
   ],
   words: { scam: 'bail money grandson in jail grandchild arrested gift cards scam text texted toll package message phone call suspicious spam', clicked: 'clicked bad link gave code', hacked: 'account hacked locked out facebook email', link: 'link safe website real', freeze: 'identity theft stolen credit freeze', leaked: 'password hacked', breach: 'data breach letter notice', number: 'sim swap phone number', unsafe: 'abuse tracking spying partner', recovery: 'locked out lost code', family: 'grandparent elderly parents safe' },
   groups: { 'Something happened': 'clicked scam link hacked breach unsafe', 'Get safer': 'checkup urgent two-step leaked', 'Lock it': 'freeze number recovery', 'Your accounts': 'weakest unlocks access close import', 'Privacy': 'privacy brokers aliases border seymour', 'Your family': 'family current' },
-});
+}));
