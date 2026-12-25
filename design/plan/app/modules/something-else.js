@@ -1,4 +1,6 @@
 // "My case isn't in the list": the last choice in a list of problems is always Something else. It takes words and gives a useful general answer. Not a module.
+import { beyond, MOST } from '../core/redlines.js';
+import { petNow } from '../core/redlines.js';
 import { dangerIn } from '../core/danger.js';
 
 export const ELSE = 'Something else';
@@ -36,11 +38,13 @@ const GENERAL = {
     readings: ['kind', 'Write it down the same way each time', ['Note the number, its unit, the time, and what you were doing.', 'Ask the office which number means "call us".', 'Compare several readings, not one.', 'A number far from usual? Measure again after a few minutes.'], 'Feeling very unwell matters more than any number. Call 911 for chest pain, trouble breathing, fainting or confusion.', [['Log how you feel', '#t-F05--log-symptom']]],
   },
 };
+export const PET_LINE = 'That can\'t wait: call an emergency vet on the way, and go now. Closed or not sure where? The nearest open animal hospital will take you.';
 const add = (o) => [...(o ?? []), ELSE];
 /** Below zero makes no sense in these boxes, and a report can't go back a thousand years: say so instead of working it out. */
 const COLD = /°|temp|degree|\blow\b|sphere|lens|diopter|altitude|time zone/i;
 export function sane(m) {
   for (const t of m.tools ?? []) {
+    if (Array.isArray(t.fields) && Object.hasOwn(MOST, `${m.code}/${t.key}`)) { const first = t.run; t.run = (v, ctx) => { const b = beyond(m.code, t, v); if (b) { const r = first({ ...v, [b.key]: null }, ctx); if (/911|\bnow\b|right away|can't wait/i.test(r?.headline ?? '')) return r; } return b ? { headline: 'Check that number', ...(b.warn ? { warn: b.warn } : {}), lines: [{ label: b.label, value: String(b.value), note: b.say }] } : first(v, ctx); }; }
     if (!Array.isArray(t.fields)) continue; const l = t.fields.filter((f) => ['number', 'money'].includes(f.type) && !COLD.test(`${f.key} ${f.label} ${f.help ?? ''}`)); if (!l.length) continue; const was = t.run;
     t.run = (v, ctx) => { const low = l.find((f) => typeof v[f.key] === 'number' && v[f.key] < 0); if (low) return { headline: `${low.label}: type zero or more` }; const far = l.find((f) => f.key === 'days' && v.days > 3660); return far ? { headline: `${far.label}: ten years is the most, 3,660 days` } : was(v, ctx); };
   }
@@ -53,8 +57,8 @@ export function elses(m) {
     const list = f.options; const ears = f.hears; const next = { ...f, elsed: true, options: typeof list === 'function' ? (ctx) => add(list(ctx)) : add(list) }; const box = { key: 'elseText', label: 'Say what it is', type: 'text', default: '', deaf: true, when: (v) => v[k] === ELSE };
     t.fields = t.fields.flatMap((x) => (x === f ? [next, box] : [x]));
     t.run = (v, ctx) => {
-      if (v[k] !== ELSE) return was(v, ctx); const said = String(v.elseText ?? '').trim(); const near = said && ears ? ears(said, ctx) : null; const opts = (typeof list === 'function' ? list(ctx) : list).map((o) => (o !== null && typeof o === 'object' ? o : { value: o, label: o })); const hit = near ? opts.find((o) => o.value === near) : null; const bad = said ? dangerIn(said) : null;
-      return { warn: [bad?.line, warn].filter(Boolean).join(' ') || null, headline, lines: [...(said ? [{ label: 'You said', value: said.slice(0, 120) }] : []), ...(hit ? [{ label: 'This may be in the list', value: hit.label, note: 'Pick it above for the exact steps' }] : []), SOURCE], steps, links: links.map(([label, url]) => ({ label, url })) };
+      if (v[k] !== ELSE) return was(v, ctx); const said = String(v.elseText ?? '').trim(); const near = said && ears ? ears(said, ctx) : null; const opts = (typeof list === 'function' ? list(ctx) : list).map((o) => (o !== null && typeof o === 'object' ? o : { value: o, label: o })); const hit = near ? opts.find((o) => o.value === near) : null; const pet = m.code === 'G05' && said ? petNow(said) : null; const bad = pet ? { line: PET_LINE } : m.code === 'G05' && /chok/i.test(said) ? { line: 'A choking pet: go to the vet now, and call on the way.' } : m.code === 'G06' && /smoke|smoking|fire|flames/i.test(said) ? { line: 'Smoke or fire: stop, get everyone out and far from the car, and call 911.' } : said ? dangerIn(said) : null;
+      return { warn: [bad?.line, warn].filter(Boolean).join(' ') || null, headline: pet ? 'This can\'t wait. Go to the vet now' : headline, lines: [...(said ? [{ label: 'You said', value: said.slice(0, 120) }] : []), ...(hit ? [{ label: 'This may be in the list', value: hit.label, note: 'Pick it above for the exact steps' }] : []), SOURCE], steps, links: links.map(([label, url]) => ({ label, url })) };
     };
   }
   return m;

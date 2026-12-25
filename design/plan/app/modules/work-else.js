@@ -1,4 +1,5 @@
 // "Something else" at the end of every "what happened" and "what kind" list in the work, school, tech, fun, travel and outdoors modules. Not a module. It takes words, points back at the list when they fit a choice there, and gives a plain answer that helps anyway.
+import { TECH_FIX } from './hears.js';
 import { choiceIn } from '../core/heard.js';
 import { dangerIn } from '../core/danger.js';
 
@@ -56,6 +57,14 @@ const GENERAL = {
   },
 };
 
+/** Typed words that plainly mean one of the choices get that choice's own steps, not the general ones. */
+const MEANS = {
+  'L04/clicked': [[/gift ?cards?|\bwire[ds]?\b|zelle|venmo|cash ?app|paypal|bitcoin|crypto|\bpaid\b|sent (?:him|her|them|a|the|my|some)?\s*(?:money|cash|\$)|gave (?:him|her|them)? ?(?:money|cash|\$)/i, 'Sent money'], [/remote|any ?desk|team ?viewer|(?:got|let|getting) (?:him |her |them |someone )?(?:in|into|on) my (?:computer|phone|laptop)/i, 'Gave remote access'], [/\bcode\b/i, 'Shared a code'], [/password|\bpin\b/i, 'Shared a password'], [/social security|\bssn\b|(?:my|his|her) identity/i, 'Identity used'], [/attach|opened|download/i, 'Opened a file'], [/click|link/i, 'Clicked a link']],
+  'J03/bite': [[/\bbats?\b/i, 'Bat contact'], [/snake|rattler|copperhead|cobra|viper/i, 'Snake bite'], [/\bticks?\b/i, 'Tick bite'], [/\b(?:bees?|wasps?|hornets?|yellow ?jackets?|sting|stung|scorpion|fire ants?)\b/i, 'Sting'], [/\b(?:monkey|dog|puppy|cat|kitten|raccoon|squirrel|chipmunk|rat|mouse|fox|skunk|coyote|wolf|bear|horse|pig|cow|ferret|rabbit|groundhog|beaver|otter|opossum|possum|hamster|animal|person|kid|child|human)\b/i, 'Animal bite or scratch'], [/spider|mosquito|flea|bed ?bug|\bbugs?\b|\bants?\b/i, 'Insect or spider bite']],
+  'L01/fix': [[/./, (w) => TECH_FIX(w)]],
+};
+const meant = (id, said, l) => { for (const [re, to] of MEANS[id] ?? []) if (re.test(said)) { const x = typeof to === 'function' ? to(said) : to; if (x && l.some((o) => (o?.value ?? o) === x)) return x; } return null; };
+
 /** Puts Something else at the end of a module's lists. Call it on the module before the page is laid out. */
 export function elseFor(m) {
   const mine = GENERAL[m.code]; if (!mine) return m;
@@ -64,8 +73,8 @@ export function elseFor(m) {
     const next = { ...f, elsed: true, options: (ctx) => { const l = get(ctx); return l.some((o) => (o?.value ?? o) === ELSE) ? l : [...l, ELSE]; } };
     t.fields = t.fields.flatMap((x) => (x === f ? [next, { key: 'elseText', label: 'Say what it is', type: 'text', default: '', deaf: true, when: (v) => v[k] === ELSE }] : [x]));
     t.run = (v, ctx) => {
-      if (v[k] !== ELSE) return was(v, ctx); const said = String(v.elseText ?? '').trim(); const l = get(ctx); const hit = said ? choiceIn(l.filter((o) => (o?.value ?? o)), said) : undefined; const name = hit === undefined ? null : l.map((o) => (o !== null && typeof o === 'object' ? o : { value: o, label: o })).find((o) => o.value === hit)?.label; const bad = said ? dangerIn(said) : null;
-      return { warn: [bad?.line, warn].filter(Boolean).join(' ') || null, headline, lines: [...(said ? [{ label: 'You said', value: said.slice(0, 120) }] : []), ...(name ? [{ label: 'This may be in the list', value: name, note: 'Pick it above for the exact steps' }] : []), SOURCE], steps, links };
+      if (v[k] !== ELSE) return was(v, ctx); const said = String(v.elseText ?? '').trim(); const l = get(ctx); const way = said ? meant(`${m.code}/${t.key}`, said, l) : null; if (way !== null) { const r = was({ ...v, [k]: way }, ctx); const danger = dangerIn(said); if (!r || typeof r.then === 'function') return r; if (r && m.code === 'L01' && /swoll|bulg|puffed|smok(?:e|ing)|burn|on fire|spark/i.test(said)) return { headline: 'Stop using it. Do not charge it', warn: [danger?.line, 'Smoke, flames, hissing or getting hotter: get everyone out and call 911 from outside.'].filter(Boolean).join(' '), lines: [{ label: 'You said', value: said.slice(0, 120) }], steps: ['Don\'t press on it, open it or poke it.', 'If you can do it safely, unplug it, turn it off and set it away from anything that burns.', 'Don\'t put it in the trash. Ask a battery recycling place or the maker how to hand it in.', 'It has files you need? Ask a repair shop first. Don\'t turn it back on to copy them.'], links: [site('Battery fire safety, U.S. Fire Administration', 'https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/')] }; const label = l.map((o) => (o !== null && typeof o === 'object' ? o : { value: o, label: o })).find((o) => o.value === way)?.label ?? way; return { ...r, warn: [danger?.line, r.warn].filter((x, i, a) => x && a.indexOf(x) === i).join(' ') || null, lines: [{ label: 'You said', value: said.slice(0, 120) }, { label: 'Read as', value: label, note: 'Pick another above if that is wrong' }, ...(r.lines ?? [])] }; } const hit = said ? choiceIn(l.filter((o) => (o?.value ?? o)), said) : undefined; const name = hit === undefined ? null : l.map((o) => (o !== null && typeof o === 'object' ? o : { value: o, label: o })).find((o) => o.value === hit)?.label; const bad = said ? dangerIn(said) : null;
+      return { warn: [bad?.line, warn].filter(Boolean).join(' ') || null, headline: bad ? 'Do this first' : headline, lines: [...(said ? [{ label: 'You said', value: said.slice(0, 120) }] : []), ...(name ? [{ label: 'This may be in the list', value: name, note: 'Pick it above for the exact steps' }] : []), SOURCE], steps: !bad ? steps : /gas|smoke|smok|fire|carbon|\bwire\b|spark/i.test(said) ? ['The rest can wait until everyone is safe.'] : ['Do that first. The rest can wait.', ...steps], links };
     };
   }
   return m;

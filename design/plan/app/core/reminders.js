@@ -258,6 +258,11 @@ function finishReminder(store, r) {
   if (next && !(r.RepeatUntilDate && next > r.RepeatUntilDate)) { const d = new Date(r.RemindAt); const [y, m, x] = next.split('-').map(Number); d.setFullYear(y, m - 1, x); return store.save('RecordReminders', { RemindAt: d.getTime(), SnoozedUntil: null, LastShownAt: clock.now() }, { id: r.ID }); }
   return store.save('RecordReminders', { DoneAt: clock.now() }, { id: r.ID });
 }
+/** Things to do that have no day yet, newest first: written down, so they never vanish. Someday ideas, things on hold and other people's tasks stay out. */
+export function undated(store) {
+  if (!store.tables.has('Tasks')) return []; const hid = store.hidden(); const me = store.me()?.ID; const projects = new Set(['On hold', 'Canceled', 'Completed', 'Done']);
+  return store.where('Tasks', (r) => !r.DueDate && !r.DoOnDate && !r.StartDate && !r.NudgeOnDate && !r.CompletedAt && !r.IsSomeday && !r.ParentTaskID && !r.WaitingOnID && !projects.has(r.Status) && (!r.AssignedToPersonID || r.AssignedToPersonID === me)).filter((r) => !hid.has(`Tasks|${r.Key}`) && !store.isShut('Tasks', r)).sort((a, b) => (b.Priority === 'High') - (a.Priority === 'High') || (b.CreatedAt ?? 0) - (a.CreatedAt ?? 0) || b.ID - a.ID);
+}
 /** Brings one date back later. It never moves the date itself. */
 export function snooze(store, l, days) {
   const until = new Date(`${addTo(today(), days, 'day')}T07:00:00`).getTime(); const r = l.table === 'RecordReminders' ? store.byKey('RecordReminders', l.key) : l.reminders[0] && store.get('RecordReminders', l.reminders[0].ID);

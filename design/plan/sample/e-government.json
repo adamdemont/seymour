@@ -8767,6 +8767,20 @@
    "CheckedDate": "2026-12-24"
   },
   {
+   "Key": "e5-r-phone",
+   "Name": "Police want to look in your phone",
+   "Topic": "Police",
+   "PlaceKey": "country:US",
+   "Summary": "Police usually need a warrant to look in your phone, even after an arrest. If you say yes, they don't need one.",
+   "SourceURL": "https://www.supremecourt.gov/opinions/13pdf/13-132_8l9c.pdf",
+   "Situation": "Police and my phone",
+   "IsQuickCard": true,
+   "DoText": "Say you do not agree to a search of your phone.\nAsk to see the warrant, and read what it covers.\nBefore you give the code, unlock it or use your face or finger, ask for a lawyer. Courts disagree on when a judge can make you.\nIf they take the phone, don't fight. Ask for a receipt.",
+   "SayText": "I do not consent to a search of my phone. I want a lawyer.",
+   "AskForText": "The warrant, a lawyer, and a receipt if they keep the phone.",
+   "AvoidText": "Do not erase anything, lie, or pull the phone away. Erasing can be a crime. An emergency can change the rule, and officers at the border or an airport from abroad have wider power."
+  },
+  {
    "Key": "e5-r-door",
    "Name": "Police at your door",
    "Topic": "Police",

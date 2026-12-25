@@ -19,3 +19,13 @@ test('amounts, births, phone numbers, shops and bills', () => {
 test('money given to a cause is a donation, and money to a person is not', () => {
   const g = guesses(s, 'gave 25 cash to the food bank')[0]; assert.equal(g.table, 'Donations'); assert.equal(g.preset.Amount, 25); assert.equal(g.preset.RecipientText, 'Food bank'); assert.equal(g.preset.Method, 'Cash'); assert.equal(guesses(s, 'donated 50 to the library')[0].table, 'Donations'); assert.notEqual(guesses(s, 'gave Tina 20')[0].table, 'Donations'); assert.notEqual(guesses(s, 'gave 10 to the cashier')[0].table, 'Donations');
 });
+test('a plan that is canceled or moved is a coming day, not a past one', () => {
+  const of = (q) => guesses(s, q)[0]; const day = (x) => new Date(x).toDateString();
+  let g = of('swim practice canceled this saturday'); assert.match(g.table, /^CalendarEvent/); assert.match(g.why, /Dec 26/);
+  g = of('client Maria canceled friday 10am'); assert.equal(g.table, 'CalendarEvents'); assert.equal(day(g.preset.StartAt), 'Fri Dec 25 2026');
+  g = of('school called, half day on january 15'); assert.equal(day(g.preset.StartAt), 'Fri Jan 15 2027');
+  g = of('new job starts january 11'); assert.equal(day(g.preset.StartAt), 'Mon Jan 11 2027');
+  g = of('swim practice moved to 5:30 on mondays'); assert.ok(g.id, 'changes the one on file'); assert.equal(new Date(g.preset.StartAt).getHours(), 17);
+});
+test('a parking ticket is a ticket, with its amount and place', () => { const g = guesses(s, 'I got a parking ticket for $35 in Cleveland')[0]; assert.equal(g.table, 'FineTickets'); assert.equal(g.preset.FineAmount, 35); assert.equal(g.preset.PlaceText, 'Cleveland'); });
+test('a task with no day is listed as one', async () => { const { undated } = await import('../app/core/reminders.js'); s.group('Try it', 'Edit', () => { s.save('Tasks', { Name: 'Return the ladder' }); }); assert.ok(undated(s).some((r) => r.Name === 'Return the ladder')); s.undo(); assert.ok(!undated(s).some((r) => r.Name === 'Return the ladder')); });

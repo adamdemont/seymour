@@ -1,5 +1,5 @@
 // The card for words that may mean danger: the number as a big button, one line, and the page with the steps. It sits above everything else.
-import { html, app, Icon } from './base.js';
+import { Safe, html, app, Icon } from './base.js';
 import { dangerIn } from '../core/danger.js';
 import { LeaveButton } from './gate.js';
 
@@ -9,7 +9,8 @@ export function dangerOf(q) {
   const folks = new Set(all('People').flatMap((p) => [p.FirstName, p.Nickname, p.KnownBy]).filter(Boolean).map((x) => x.toLowerCase())); return dangerIn(q, { pets: all('Pets').filter((p) => p.Name && !p.DeathDate && !folks.has(p.Name.toLowerCase())).map((p) => p.Name), people: [...folks], vet: vet ? { name: vet.Name, phone: vet.Phone } : null, gas: gas ? { label: gas.Label, phone: gas.Phone } : null });
 }
 /** r: what dangerOf found. onGo: runs when a page is opened, such as closing the sheet. */
-export function Danger({ r, q, onGo }) {
+function Danger0({ r, q, onGo }) {
   if (!r) return null; const [first, ...rest] = r.call; const open = (p) => { if (p.key) app.ui.preTool = { key: p.key, set: p.set }; app.ui.hand = { q, to: p.to }; onGo?.(); };
   return html`<section class=${`danger1 ${r.level}`} role="alert" aria-label="Get help"><a class="dcall" href=${first.to}><${Icon} name=${first.to.startsWith('sms') ? 'message-circle' : 'phone'} size=${28} /><span><b>${first.label}</b>${first.note && html`<small>${first.note}</small>`}</span></a><p>${r.line}</p>${rest.length > 0 && html`<div class="dmore">${rest.map((c) => html`<a class="btn" href=${c.to} title=${c.note}><${Icon} name=${c.to.startsWith('sms') ? 'message-circle' : 'phone'} size=${18} /><span>${c.label}${c.note && html`<small>${c.note}</small>`}</span></a>`)}</div>`}<ul class="rows">${r.places.map((p) => html`<li class="row"><a class="rmain" href=${`#${p.to}`} onClick=${() => open(p)}><span class="rt">${p.name}</span>${p.why && html`<span class="rs"><span>${p.why}</span></span>`}</a><${Icon} name="chevron-right" size=${18} /></li>`)}</ul>${r.kind === 'violence' && html`<div class="dleave"><${LeaveButton} /></div>`}</section>`;
 }
+export const Danger = (p) => html`<${Safe} what="This card (in danger, call 911)" on=${p.q}><${Danger0} ...${p} /><//>`;

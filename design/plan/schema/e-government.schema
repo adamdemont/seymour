@@ -2259,7 +2259,7 @@ use Rights | A right or a duty in plain words: where it applies, who enforces it
 @label AvoidText | What to avoid
 ~Topic TEXT! [Housing, Work, Consumer, Credit and debt, Voting, Disability, Privacy, Police, Health care, Education, Immigration, Speech and protest, Travel, Clearing a record, Family, Benefits, Civic duty, Other] | The part of life it covers.
 +RightKind TEXT! =Right [Right, Responsibility] | A responsibility is something you must do, such as jury duty.
-+Situation TEXT [Traffic stop, Police at the door, Questioned or arrested, Eviction notice, Repairs not made, Deposit not returned, Landlord entry, Debt collector, Billing error, Refund refused, Airport, Flight canceled, Hospital bill, Medical records, Protest, School meeting, Work pay problem, Unsafe work, Fired or punished, Accommodation, Turned away at the polls, Immigration agent, Jury summons, Data request, Old case, Other] | What is happening when you'd reach for this card.
++Situation TEXT [Traffic stop, Police at the door, Questioned or arrested, Eviction notice, Repairs not made, Deposit not returned, Landlord entry, Debt collector, Billing error, Refund refused, Airport, Flight canceled, Hospital bill, Medical records, Protest, School meeting, Work pay problem, Unsafe work, Fired or punished, Accommodation, Turned away at the polls, Immigration agent, Jury summons, Data request, Old case, Police and my phone, Other] | What is happening when you'd reach for this card.
 +GeneralRightID -> Rights | The national version of this card; a state card shows only what differs.
 +EnforcedByGovernmentBodyID -> GovernmentBodies | The agency that can make someone follow it.
 +ComplaintServiceID -> GovernmentServices | The errand with the form and address.

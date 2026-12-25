@@ -21,6 +21,13 @@ function cutTo(x) {
   if (y.length > 4 && !/eed$/.test(y)) { const z = y.replace(/(?:ing|ed)$/, ''); if (z !== y && z.length > 2 && /[aeiouy]/.test(z)) { const one = z.replace(/([b-df-hj-kmnp-rtv-y])\1$/, '$1'); y = one !== z ? one : /(?:[cvz]|[aeiou]s|[^ng]g|[^aeiou]l)$/.test(z) && !/(?:zz|ll)$/.test(z) || /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(z) ? `${z}e` : z; } }
   return y.length > 5 || /the$/.test(y) ? y.replace(/e$/, '') : y;
 }
+/** Endings that make a new word from an old one: "garnishment" and "garnished", "allergic" and "allergy", "payment" and "pay". */
+const ENDS = /(?:ments?|ness|ations?|itions?|ions?|ically|ical|ic|ity|ily|ly|ers?|ors?|ists?|ances?|ences?|ants?|ents?|ables?|ibles?|ives?|ful|less|ous|al|y|i|e)$/;
+/** Words that share a beginning and nothing else. */
+const APART = new Set('univers organ commun gener person nation state mari cent part post cap serv oper matter minist secret intern numer polit medic public real form inform univ contain cover custom depart gover hous manag market master mission physic posit prin prop relat resid search season secur select simpl spec stand star temper tend test text trans'.split(' '));
+const ROOTS = new Map();
+/** What a word shares with its kin, or null when it is too short to tell. */
+function root(k) { let y = ROOTS.get(k); if (y === undefined) { y = k; for (let i = 0; i < 2; i++) { const z = y.replace(ENDS, ''); if (z.length < 5) break; y = z; } y = y.replace(/(.)\1$/, '$1'); if (y.length < 5 || /\d/.test(y) || APART.has(y)) y = null; if (ROOTS.size > 60000) ROOTS.clear(); ROOTS.set(k, y); } return y; }
 const main = (l) => { const x = l.filter((w) => !SMALL.has(w) && (w.length > 2 || /\d/.test(w) || SHORT.has(w))); return [...new Set(x.map(stem))]; };
 const run = (l) => ` ${l.filter((w) => !['a', 'an', 'the', 'my', 'our', 'your'].includes(w)).map(stem).join(' ')} `;
 
@@ -32,7 +39,7 @@ const WEAK = new Set('time day days week month year today check start stop chang
 /** How much a word counts by where it is found: the name of a tool, the words people use for it, what it says about itself, its boxes, the page it is on. */
 const FIELD = { name: 1, words: 0.95, why: 0.55, tab: 0.4, boxes: 0.4, more: 0.3, topic: 0.3 };
 /** How the parts of a score add up. */
-export const MIX = { phrase: 0.66, bag: 0.6, idea: 0.13, mod: 0.16, same: 0.8, long: 0.7, goal: 0.08, run: 0.06, small: 0.7, q: 0.77, weak: 0.3, agree: 0.08 };
+export const MIX = { phrase: 0.66, bag: 0.6, idea: 0.13, mod: 0.16, same: 0.8, long: 0.7, goal: 0.08, run: 0.06, small: 0.7, q: 0.5, weak: 0.3, agree: 0.08, kin: 0.75 };
 
 /** The last few sets of modules asked about: the ones that are on, and the ones that are off. */
 let memos = [];
@@ -73,7 +80,7 @@ function* build(mods, names) {
   yield; const post = new Map(); const share = new Map(); for (const d of docs) for (const [k, v] of d.has) { if (!post.has(k)) post.set(k, []); post.get(k).push([d.at, v]); df.set(k, (df.get(k) ?? 0) + Math.min(1, v)); const m = share.get(k) ?? {}; m[d.code] = (m[d.code] ?? 0) + v; share.set(k, m); }
   for (const m of share.values()) { const sum = Object.values(m).reduce((a, x) => a + x, 0) + 0.6; for (const c of Object.keys(m)) m[c] /= sum; }
   yield; const ideas = CONCEPTS.map((c) => c.to.map((to, i) => [by.get(to)?.at, 1 - 0.13 * i]).filter(([d]) => d !== undefined)); const ideaMods = CONCEPTS.map((c) => { const o = {}; c.to.forEach((to, i) => { const k = by.get(to)?.code; if (k) o[k] = Math.max(o[k] ?? 0, 1 - 0.15 * i); }); return o; });
-  const ix = { mods: [...mods], n: mods.length, docs, by, df, post, share, phrases, ideas, ideaMods, spelled, total: docs.length }; ix.inPhrase = new Map(); phrases.forEach((p, i) => { p.w = p.own.reduce((a, k) => a + weigh(ix, k), 0); for (const k of p.has) { if (!ix.inPhrase.has(k)) ix.inPhrase.set(k, []); ix.inPhrase.get(k).push(i); } });
+  const ix = { mods: [...mods], n: mods.length, docs, by, df, post, share, phrases, ideas, ideaMods, spelled, total: docs.length }; ix.kin = new Map(); for (const k of df.keys()) { const y = k[0] === '@' ? null : root(k); if (y) { if (!ix.kin.has(y)) ix.kin.set(y, []); ix.kin.get(y).push(k); } } ix.inPhrase = new Map(); phrases.forEach((p, i) => { p.w = p.own.reduce((a, k) => a + weigh(ix, k), 0); for (const k of p.has) { if (!ix.inPhrase.has(k)) ix.inPhrase.set(k, []); ix.inPhrase.get(k).push(i); } });
   return ix;
 }
 /** Rarer words count more, words that say little count a quarter. */
@@ -93,9 +100,10 @@ export const isWord = (w, mods, names = {}) => { const ix = indexOf(mods, names)
 /** How well every place fits: { ix, n: scores by place, whole, mods: [[code, share]] }, or null when no word says anything. */
 function scores(q, mods, names, known) {
   const ix = indexOf(mods, names); let raw = plain(String(q).replace(/\b(a|no|the|my|his|her|their|our|living|last) will\b(?! (be|not|have|get|go|come|need|take))/gi, '$1 wills')); for (let i = 0; i < raw.length - 1; i++) if (raw[i].length > 2 && raw[i + 1].length > 2 && raw[i].length + raw[i + 1].length > 7 && !SMALL.has(raw[i + 1]) && ix.spelled.has(raw[i] + raw[i + 1])) raw.splice(i, 2, raw[i] + raw[i + 1]);
-  const fixes = raw.map((w) => respell(w, ix, known)); const as = fixes.some(Boolean) ? raw.map((w, i) => fixes[i] ?? w).join(' ') : null; raw = raw.map((w, i) => fixes[i] ?? w); const k = raw.map(stem); const found = ideasIn(k);
+  const owners = new Set([...String(q).toLowerCase().matchAll(/([a-z]+)['’]s\b/g)].map((m) => `${m[1]}s`)); const fixes = raw.map((w) => (owners.has(w) ? null : respell(w, ix, known))); const as = fixes.some(Boolean) ? raw.map((w, i) => fixes[i] ?? w).join(' ') : null; raw = raw.map((w, i) => fixes[i] ?? w); const k = raw.map(stem); const found = ideasIn(k);
   // One unit for each word that says something, with the ideas it is part of. A phrase made only of small words ("let go") is a unit of its own.
   const units = new Map(); const says = (i) => !SMALL.has(raw[i]) && (raw[i].length > 2 || /\d/.test(raw[i]) || SHORT.has(raw[i])); raw.forEach((w, i) => { if (says(i) && !units.has(k[i])) units.set(k[i], { k: k[i], w: weigh(ix, k[i]), is: new Map([[k[i], 1]]), ideas: new Map() }); });
+  for (const u of units.values()) { const y = root(u.k); for (const x of (y && ix.kin.get(y)) || []) if (x !== u.k) u.is.set(x, MIX.kin); }
   for (const c of found) { const v = c.n > 1 ? MIX.long : MIX.same; let any = false; for (let j = c.at; j < c.at + c.n; j++) if (says(j)) { any = true; const u = units.get(k[j]); u.is.set(`@${c.i}`, Math.max(u.is.get(`@${c.i}`) ?? 0, v)); u.ideas.set(c.i, Math.max(u.ideas.get(c.i) ?? 0, c.n > 1 ? 1 : 0.7)); if (c.n > 1 && WEAK.has(k[j])) u.w = Math.max(u.w, weigh(ix, `@${c.i}`) * 0.6); } if (!any && c.n > 1) units.set(`@${c.i}`, { k: `@${c.i}`, w: weigh(ix, `@${c.i}`), is: new Map([[`@${c.i}`, 1]]), ideas: new Map([[c.i, 1]]) }); }
   if (!units.size) k.forEach((x, i) => { if (raw[i].length > 3 && ix.inPhrase.has(x)) units.set(x, { k: x, w: 1, is: new Map([[x, 1]]), ideas: new Map() }); }); const l = [...units.values()]; const heard = l.filter((u) => [...u.is.keys()].some((x) => ix.post.has(x) || ix.inPhrase.has(x))); if (!heard.length) return null;
   const sum = l.reduce((a, u) => a + u.w * (heard.includes(u) ? 1 : 0.5), 0); const N = ix.docs.length; const bag = new Float64Array(N); const idea = new Float64Array(N); const strong = new Float64Array(N); const mod = {}; const ph = new Map();

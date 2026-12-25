@@ -1,5 +1,7 @@
 // A brand-new library: what a tool says before anything it needs is there. Never "all is well" about nothing, and always the next step.
-import { dangerTyped } from './typed-danger.js';
+import { dangerTyped, thingTyped, NOW_TOOLS } from './typed-danger.js';
+import { petNow } from '../core/redlines.js';
+import { PET_LINE } from './something-else.js';
 import { sampled } from './samples.js';
 import { oneOf, tableName } from '../core/names.js';
 import { inGroups } from './groups.js';
@@ -75,8 +77,8 @@ const OPEN = {
 // The Tools page of each module, under a few plain headings, the most urgent first.
 const GROUPS = {
   G01: { 'Right now': 'trouble month fraud mail', 'Look after it': 'ready season wear clean fix pros packet', 'The house book': 'book manual paint floor plan history smart internet', Projects: 'project quotes remodel', 'Bills and energy': 'jump energy solar water', 'Rent, own or rent out': 'lease repair mortgage rental guests ask' },
-  G02: { Us: 'two-of-us on-my-own far-apart load away', 'This week': 'board week pickup activities payday rewards kid-page list', Kids: 'sitter planner two-homes milestones growth baby pickup-list', 'Parents and guests': 'parent still-driving breaks visit', 'House rules and big changes': 'meeting agreement tradition change', 'Family story': 'person tree interview story gedcom records health-tree dna' },
-  G03: { 'Find it': 'where parts label tag', 'List it': 'inventory start-five capture name receipt value', 'Is it covered or recalled': 'recall warranty claim theft', 'Look after it': 'repair care setup storage', 'Lend it or let it go': 'lending five one-out sell heirs', Clothes: 'closet pack' },
+  G02: { Us: 'two-of-us on-my-own far-apart load away', 'This week': 'board week pickup activities payday rewards kid-page list', Kids: 'sitter planner two-homes milestones growth baby pickup-list', 'Parents and guests': 'parent cant-reach still-driving breaks visit', 'House rules and big changes': 'meeting agreement tradition change', 'Family story': 'person tree interview story gedcom records health-tree dna' },
+  G03: { 'Find it': 'where parts label tag', 'List it': 'inventory start-five capture name receipt value', 'Is it covered or recalled': 'recall warranty claim theft', 'Look after it': 'repair care setup storage', 'Lend it or let it go': 'lending five one-out sell sell-many heirs', Clothes: 'closet pack' },
   G04: { 'Find a place': 'compare scam tour questions street listing cities', Rent: 'packet roommates starter deposit', 'Buy or sell': 'afford rent-buy buying findings selling', 'The move': 'next plan boxes lighten tell services day first-month kids-pets', 'Money and trouble': 'budget movers held-load claim help abroad' },
   G05: { 'Something is wrong': 'emergency chocolate safe first lost evacuate', 'Every day': 'today due food recalls record vet-visit training behavior coat wellbeing', 'Money and helpers': 'costs insurance help-paying visits sitter', Papers: 'license travel', 'New, old and remembered': 'adopt meet birthday remember', 'Tanks, hens and hives': 'tank flock hive' },
   G06: { 'On the road': 'roadside light crash parked stations', 'Keep it running': 'first next ideas tires recalls diy', 'At the shop': 'shop-sheet fair-price repair-or-replace', 'What it costs': 'mpg real-cost', 'Papers and drivers': 'papers glove-box teen car-seat history', 'Buy or sell': 'look-over compare vin crash-facts sale-safe bill-of-sale', 'Boats, bikes and seasons': 'boat bike season' },
@@ -155,7 +157,9 @@ export function startWith(m) {
       if (/^(Pick|Add|Plan|Mark) /.test(head) && !/birthday|a date /.test(head) && !r.warn && !r.steps?.length) { const f = (typeof t.fields === 'object' ? t.fields : []).find((x) => x.type === 'row' && none(s, x.table)); if (f?.table === 'Homes') return HOME; const at = f && where(m, f.table); if (at) return { ...r, headline: `No ${SAVED_AS[f.table] ?? tableName(f.table).toLowerCase()} yet`, steps: [at] }; }
       return r;
     };
-    if (/^F0|^G02/.test(m.code)) { const calm = t.run; t.run = (v, ctx) => { const r = calm(v, ctx); const say = dangerTyped(t, v); return !say || (/988/.test(say) ? /988/ : /911|1-800-222-1222/).test(r.warn ?? '') && !/^Is this/.test(say) || (r.warn ?? '').includes(say.replace('Is this happening now? ', '')) ? r : { ...r, warn: [say, r.warn].filter(Boolean).join(' ') }; }; }
+    if (/^F0|^G02/.test(m.code)) { const calm = t.run; t.run = (v, ctx) => { const r = calm(v, ctx); const say = dangerTyped(t, v); return !say || (/988/.test(say) ? /988/ : /911|1-800-222-1222/).test(r.warn ?? '') && !/^Is this/.test(say) || (r.warn ?? '').includes(say.replace('Is this happening now? ', '')) ? r : { ...r, warn: [say, r.warn].filter(Boolean).join(' '), ...(NOW_TOOLS.has(t.key) && !/\bnow\b|911|988|poison help|be seen|call .{0,30}today/i.test(r.headline ?? '') ? { headline: 'Happening now? Get help first' } : {}) }; }; }
+    if (/^G0[136]/.test(m.code)) { const calm = t.run; t.run = (v, ctx) => { const r = calm(v, ctx); const say = thingTyped(t, v); return !say || (r.warn ?? '').includes('911') ? r : { ...r, warn: [say, r.warn].filter(Boolean).join(' '), headline: 'Stop using it first' }; }; }
+    if (m.code === 'G05' && ['today', 'vet-visit', 'behavior', 'wellbeing', 'training', 'record'].includes(t.key)) { const calm = t.run; const boxes = (typeof t.fields === 'object' ? t.fields : []).filter((f) => ['text', 'textarea'].includes(f.type)); t.run = (v, ctx) => { const r = calm(v, ctx); const hit = petNow(...boxes.filter((f) => v[f.key] !== f.default && v[f.key] !== f.sample).map((f) => v[f.key])); return hit ? { ...r, headline: 'This can\'t wait. Go to the vet now', warn: [PET_LINE, r.warn].filter(Boolean).join(' '), links: [{ label: 'Vet numbers and first steps', to: 't-G05--emergency' }, ...(r.links ?? [])] } : r; }; }
   }
   return layOut(m);
 }

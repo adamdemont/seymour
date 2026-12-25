@@ -1118,7 +1118,7 @@ table ProblemCauses | One likely cause of trouble with a plant, lawn, tree, tank
 @subtitle CauseKind, HowWorried
 @basic Name HitsKind CauseKind HowWorried SignText HowToBeSureText GetHelpText SourceName
 @list CauseKind HowWorried SignText SourceName
-@group What it hits: PestSpeciesID HitsSpeciesID ProblemType MonthsText
+@group What it hits: PestSpeciesID HitsSpeciesID OnlyOnText ProblemType MonthsText
 @group More: SpreadsText PreventText SearchWords
 @group Where this comes from: SourceURL CheckedDate
 @label HitsKind | What has the trouble
@@ -1129,6 +1129,7 @@ table ProblemCauses | One likely cause of trouble with a plant, lawn, tree, tank
 @label GetHelpText | When to get help
 @label PestSpeciesID | The bug, fungus or weed
 @label HitsSpeciesID | Mostly on
+@label OnlyOnText | Only on these
 @label ProblemType | Kind of problem
 @label MonthsText | When
 @label SpreadsText | How it spreads
@@ -1146,6 +1147,7 @@ HowToBeSureText TEXT | The one test that settles it, e.g. slide it out of the po
 GetHelpText TEXT | e.g. Bed bugs, termites: call a licensed company, or the landlord first.
 PestSpeciesID -> Species
 HitsSpeciesID -> Species | A plant, genus or group it likes best. Empty means many.
+OnlyOnText TEXT | Plant names, with commas, when this cause or its advice fits no other plant, e.g. Rose. It is never offered for another plant.
 ProblemType TEXT [Insects or pests, Fungus or disease, Too much water, Too little water, Light, Nutrients, Cold or heat damage, Animal damage, Algae, Weeds, Mold, Pest, Other] | Fills in the kind on your own problem.
 MonthsText TEXT | e.g. June to August, warm wet nights.
 SpreadsText TEXT

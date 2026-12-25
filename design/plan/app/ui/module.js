@@ -1,6 +1,6 @@
 // A module's page: headline numbers, tabs, tools, and the testing tab for its features.
 import { SettingRows } from './settings.js';
-import { askedHere, QR, Fold, isPhone, closeSheet, SheetHead, Switch, saveTabs, html, useState, useMemo, useEffect, useRef, app, Icon, A, Badge, PageHead, Empty, Bars, Line, Blur, Veil, veiled, link, go, modName, isOn, aOne, money, num, when, toast, copy, colorVar, modSet, tableName, oneOf, label, openSheet, plainText, SimplePick } from './base.js';
+import { Safe, askedHere, QR, Fold, isPhone, closeSheet, SheetHead, Switch, saveTabs, html, useState, useMemo, useEffect, useRef, app, Icon, A, Badge, PageHead, Empty, Bars, Line, Blur, Veil, veiled, link, go, modName, isOn, aOne, money, num, when, toast, copy, colorVar, modSet, tableName, oneOf, label, openSheet, plainText, SimplePick } from './base.js';
 import { Block } from './blocks.js';
 import { openForm, RowPicker } from './record.js';
 import { rowsFor, glance, toolFields, runTool, toolCtx, saveFrom } from '../core/query.js';
@@ -13,7 +13,7 @@ import { ModuleTests } from './testing.js';
 
 /** A tool's headline as a number on a card: no closing period, and no "Next:" right under a label that says next. */
 const short = (v, l) => { const x = String(v); const y = /^next/i.test(l) ? x.replace(/^next( up)?: /i, '') : x; const one = !/[.?] /.test(y) ? y.replace(/\.$/, '') : y; return one.replace(/^./, (c) => c.toUpperCase()); };
-export function Glance({ code, only }) {
+function Glance0({ code, only }) {
   const m = app.mods[code]; const tools = Object.fromEntries((m.tools ?? []).map((t) => [t.key, t]));
   const l = useMemo(() => (m.glance ?? []).slice(0, only ?? 4).map((g) => { try { return { g, r: glance(app.store, g, tools) }; } catch { return { g, r: { value: null } }; } }), [app.ver, code]);
   return html`<div class="glance">${l.map(({ g, r }) => { const inner = html`<small>${g.label}</small>${r.date ? html`<b>${when(r.date)}</b><span>${r.value}</span>` : html`<b><${Blur} on=${(app.ui.privacy && r.money) || veiled(r.value, code)}>${r.value === null || r.value === undefined ? 'None' : r.money ? money(r.value) : typeof r.value === 'number' ? `${num(r.value)}${r.unit ? ` ${r.unit}` : ''}` : short(r.value, g.label)}<//></b>${r.note && html`<span><${Veil} x=${r.note} code=${code} /></span>`}`}`; return r.row ? html`<a href=${`#${link.row(r.table, r.row)}`}>${inner}</a>` : g.kind === 'tool' ? html`<a href=${`#${link.tool(code, g.tool)}`}>${inner}</a>` : html`<div>${inner}</div>`; })}</div>`;
@@ -76,13 +76,13 @@ function Clip({ on, children }) {
 const overExample = (f, x) => (x === null || x === undefined || x === '' || x !== f.default ? {} : { onFocus: (e) => { const el = e.currentTarget; if (el.dataset.seen) return; el.dataset.seen = '1'; setTimeout(() => { if (document.activeElement === el) el.select(); }, 0); }, onMouseUp: (e) => { if (e.currentTarget.dataset.seen === '1') { e.currentTarget.dataset.seen = '2'; const el = e.currentTarget; setTimeout(() => el.select(), 0); } } });
 /** What the person typed, without the example that was in the box. */
 const pastExample = (now, was) => { const i = now.indexOf(was); return (i < 0 ? now : `${now.slice(0, i)}${now.slice(i + was.length)}`).trim() || null; };
-export function ToolBox({ code, tool, inline }) {
+function ToolBox0({ code, tool, inline }) {
   const s = app.store; const every = useMemo(() => toolFields(s, tool), [tool, app.ver]); const [v, setV] = useState(() => { const d = Object.fromEntries(every.map((f) => [f.key, f.default])); Object.assign(d, heard(s, every, askedHere(), toolCtx(s))); const pre = app.ui.preTool; if (pre?.key === `${code}/${tool.key}`) { Object.assign(d, pre.set); app.ui.preTool = null; } return d; });
   // A field can wait for another answer: when: (v) => v.topic === 'Repairs'.
   const fields = every.filter((f) => { try { return !f.when || f.when(v); } catch { return true; } });
   const set = (k) => (x) => setV((o) => ({ ...o, [k]: x })); const [show, setShow] = useState(false); const first = !!tool.resultFirst; const kept = fields.find((f) => f.type === 'row' && v[f.key] && s.isShut(f.table, s.get(f.table, v[f.key])));
   const [loose, setLoose] = useState({}); const away = fields.map((f) => loose[f.key]).find(Boolean) ?? null;
-  let r; try { r = kept ? {} : away ? { warn: `Waiting on "${away}". Pick one from the list, or add it. Nothing is worked out or saved until then.` } : tool.run(v, toolCtx(s)) ?? {}; } catch (e) { r = { warn: `This tool stopped: ${e.message}` }; }
+  let r; try { r = kept ? {} : away ? { warn: `Waiting on "${away}". Pick one from the list, or add it. Nothing is worked out or saved until then.` } : tool.run(v, toolCtx(s)) ?? {}; } catch (e) { console.error(e); r = { warn: 'This tool could not work that out. Nothing was saved or lost. Change an answer above, or come back to it later.' }; }
   const [all, setAll] = useState(false); const LIMIT = inline ? 6 : 40; const big = (l) => (l?.length ?? 0) > LIMIT + 2; const long = big(r.table?.rows) || big(r.lines); const cut = (l) => (all || !big(l) ? l : l.slice(0, LIMIT));
   // On a phone, columns of words are named once above the rows; numbers, yes and no keep their label beside them.
   const plain1 = isPhone() && r.table?.cols.length > 3 && r.table.rows.length > 3 ? r.table.cols.map((_, i) => i).filter((i) => i && r.table.cols[i] && r.table.rows.every((x) => x[i] !== null && x[i] !== undefined && typeof x[i] !== 'object' && !/^\s*$|^[-+~$]*\d|^(yes|no|none|nothing)\b/i.test(String(x[i])))) : [];
@@ -103,3 +103,5 @@ export function ToolsScreen() {
     <section class="block"><h2>Write something</h2><div class="toolgrid">${Card('x-letters', 'mail', 'Letters, cards and packets', 'Pick one, pick the record, and most of it fills itself in.')}</div></section>
     <section class="block"><h2>Tools in each module</h2><p class="bnote">Looking for one? <${A} to="x-search">Search<//> finds tools by what they do, such as "deposit" or "sleep".</p><div class="chips">${own.map((c) => html`<${A} to=${link.mod(c, 'tools')} cls="btn"><${Icon} name=${app.mods[c].icon} size=${16} />${app.plan.mods[c].name}<//>`)}</div></section>`;
 }
+export const ToolBox = (p) => html`<${Safe} what=${p.tool?.name ? `"${p.tool.name}"` : "This tool"}><${ToolBox0} ...${p} /><//>`;
+export const Glance = (p) => html`<${Safe} what="The summary"><${Glance0} ...${p} /><//>`;

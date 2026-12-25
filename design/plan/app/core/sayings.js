@@ -836,7 +836,7 @@ plates: which plates for 185, load the bar, barbell math
 read-a-route: gpx run, elevation of my run, route file, map my run
 read-a-file: garmin, fitbit, apple watch, strava, import my workouts
 F04
-todays-care: morning routine, wash my face, did i take my shower, skin routine tonight
+todays-care: morning routine, wash my face, did i take my shower, skin routine tonight, how often to wash my face, how often should i wash my hair
 for-kids: kid wont brush his teeth, kid needs a bath, wash your hands, getting my kid to shower, chart for brushing teeth
 teen-guide: got my first period, how to shave, voice changing, bra, teenage son smells, talk about puberty, wet dreams, zits
 sunscreen: how much sunscreen, uv today, reapply, sunburn how bad, sunscreen for baby
@@ -846,7 +846,7 @@ open-or-finish: opened a new lotion, finished the shampoo, how long does a bottl
 shelf-cleanout: old makeup, expired lotion, clean out the bathroom cabinet, too many products
 year-of-care: how much do i spend on makeup, haircuts a year cost, skincare spending
 wash-bag: toiletries for the plane, 3 ounce liquids, what to pack for the bathroom, toothbrush for trip
-spot-check: mole looks different, new freckle, strange spot on my back, mole getting bigger
+spot-check: mole looks different, new freckle, strange spot on my back, mole getting bigger, bed sore, bedsore, pressure sore, red heel, check a wound, wound wont heal, sore that wont heal, is this cut infected, foot sore diabetes
 skin-diary: breaking out again, my skin today, rash comes and goes, eczema flare, photo of my rash
 suspects: which product gave me a rash, what is irritating my skin, allergic to a lotion
 patch-test: try a new cream safely, test on my arm, new skin product
@@ -855,7 +855,7 @@ next-cut: need a haircut, how much to tip, tip my hairdresser, when was my last 
 hair-color: what box dye did i use, touch up my roots, same color as last time, hair color formula
 fresh-linens: when did i last wash the sheets, change the bed, how often wash towels, stinky gym clothes
 house-nudge: remind everyone to wash hands, everybody brush, flu going around wash
-care-log: helped mom shower, changed dads bandage, clipped grandpas nails, head lice comb, bathing my husband
+care-log: helped mom shower, changed dads bandage, clipped grandpas nails, head lice comb, bathing my husband, head lice treatment, comb out lice
 free-help: free haircut, free period products, showers for homeless, free diapers and soap, hygiene bank
 F05
 first-aid: cut my finger, burned my hand, kid swallowed something, nosebleed wont stop, bee sting swelling, choking, someone fainted, grease burn, hit his head
@@ -880,7 +880,7 @@ book-a-visit: make a doctor appointment, schedule a checkup, see the doctor next
 surgery-planner: surgery next month, getting my knee replaced, what to bring to the hospital, someone to drive me home, stop eating before surgery, c-section
 doctor-report: report for my doctor, summary of my health, send readings to my doctor
 clinician-page: my heart doctor, all my doctors, what does each doctor do, cardiologist info
-readings: my blood pressure today, 140 over 90, sugar was 180, average blood pressure, log my weight and pressure, oxygen level
+readings: my blood pressure today, 140 over 90, sugar was 180, average blood pressure, log my weight and pressure, oxygen level, hypo at night, low blood sugar at night, low sugar while asleep, my sugar is
 meter-file: dexcom, libre, upload my glucose, omron file
 log-symptom: headache again, my stomach hurts, threw up, felt dizzy, fever of 101, coughing all night, migraine
 symptom-timeline: when did this start, how long have i been sick, history of my headaches, show doctor my symptoms
@@ -935,7 +935,7 @@ bedtime: what time should i go to bed, get up at six, early flight bedtime, how 
 wind-down: relax before bed, cant turn my brain off at night, bedtime routine, help me fall asleep
 sounds: rain noise, white noise, fan sound, ocean waves to sleep
 caffeine: is it too late for coffee, wine before bed, stop drinking coffee when
-night-mode: wake me up, dim the clock, bedside clock, alarm
+night-mode: wake me up, dim the clock, bedside clock, alarm, stop using my phone in bed, scrolling in bed, phone in bed
 tired-today: exhausted can barely function, slept three hours, no sleep last night, zombie today, up all night with work
 nap: take a nap, how long to nap, power nap, nap too late
 easing: catching up on sleep, several bad nights, short on sleep this week, too tired to drive
@@ -958,7 +958,7 @@ trouble: water on the floor, toilet overflowing, smell gas, no hot water, heat n
 month: what should i do around the house this month, house chores for october, home to do
 fraud: someone could steal my house, deed fraud, stranger filed papers on my house
 mail: mail didnt come, package stolen from porch, hold my mail, informed delivery, neighbor got my mail
-ready: ready for winter, is the house ready for a storm season, winter prep score
+ready: ready for winter, is the house ready for a storm season, winter prep score, fire extinguisher inspection, check the fire extinguisher
 season: get the house ready for winter, clean gutters, drain the hoses, spring house jobs, turn off sprinklers
 wear: how old is my roof, when will the water heater die, how long do dishwashers last, furnace age, save up for a new roof
 clean: house is a pigsty, what should i clean, last time i cleaned the oven, cleaning before guests, bathroom is gross
@@ -987,6 +987,7 @@ rental: rent out my house, be a landlord, rent out a room, airbnb my place
 guests: instructions for the house sitter, someone is staying at our house, wifi and door code for guests, how things work here
 ask: when did we change the filter, question about my house, where is the breaker for
 G02
+cant-reach: stopped answering his phone, isnt picking up the phone, cant reach my dad, cant reach my mom, not answering my calls, check on my father, check on my mother, hasnt answered in two days, welfare check, wellness check, someone to knock on her door
 two-of-us: time together with my husband, just us, feel distant from my wife, check in with my partner
 on-my-own: if i fell nobody would know, who checks on me, living by myself, someone to check on me daily
 far-apart: kids live far away, call grandma, family in another state, my brother overseas, visit my parents far away
@@ -1023,6 +1024,7 @@ records: find my great grandfather, census, ship records, birth records for ance
 health-tree: heart disease runs in my family, what did grandma die of, breast cancer in the family, family medical history
 dna: 23andme, dna cousin, who is this dna match, centimorgans
 G03
+sell-many: price everything in the house, sell everything in the house, estate sale, price things for a yard sale, sell a whole house of things, clear out moms house
 where: where did i put my, cant find the scissors, where are the christmas lights, lost my glasses, which drawer
 parts: do i have a screw for this, spare fuse, do i have batteries, extra key
 label: label my boxes, qr code sticker, name tag for kids stuff, print a label
@@ -1032,7 +1034,7 @@ start-five: dont know where to start with my stuff, first things to list, write 
 capture: add my new tv, take a picture of my things, add an item fast
 name: whats in this box, pile of stuff, sort a pile, junk drawer
 receipt: bought a new drill add it, add from receipt, keep the receipt with it
-value: how much is my old guitar worth, antique clock value, is this vase worth anything, worth of my ring
+value: how much is my old guitar worth, antique clock value, is this vase worth anything, worth of my ring, record player worth
 recall: is my crib recalled, my dresser recalled, recall on something i own
 warranty: tv died is it covered, still under warranty, how long is the warranty, warranty on the washer
 claim: list of what burned, list for the insurance after the fire, what was lost in the flood
@@ -1080,7 +1082,7 @@ claim: movers broke my tv, movers lost a box, movers wont deliver my stuff, dama
 help: help me move, pay for moving, job paying for my move, friends to help move
 abroad: moving to canada, move overseas, visa to live in, ship my stuff to another country
 G05
-emergency: dog is throwing up, cat isnt eating, dog hit by a car, cat cant pee, dog having a seizure, pet er, dog limping
+emergency: dog is throwing up, cat isnt eating, dog hit by a car, cat cant pee, dog having a seizure, pet er, dog limping, dog fight at the park, attacked by another dog, dog got bit
 chocolate: dog ate a brownie, ate a hershey bar, how much chocolate is bad
 safe: can dogs eat grapes, is this plant bad for cats, dog ate gum, can cats have milk, dog ate an onion
 first: whats wrong with my pet care, what does my dog need, pet to do
@@ -1123,7 +1125,7 @@ recalls: recall on my car, airbag recall, is my toyota recalled
 diy: change my own oil, replace wiper blades, change a headlight, what oil does it take, air filter
 shop-sheet: car makes a grinding noise tell the mechanic, taking the car in tomorrow, brakes squeal, steering wheel shakes
 fair-price: mechanic wants 900 for brakes, repair quote seems high, am i being ripped off, cost to replace alternator
-repair-or-replace: keep fixing this car or buy one, transmission died worth it, 200000 miles, junk my car
+repair-or-replace: keep fixing this car or buy one, transmission died worth it, 200000 miles, junk my car, kelley blue book, blue book value, kbb
 mpg: filled up the tank, miles per gallon, gas mileage got worse, 40 dollars of gas
 real-cost: what does my car cost a year, car is eating my money, own two cars cost
 papers: registration expires, when is my inspection, renew my tags, car insurance card expires, plate number, lost my car title
@@ -2142,6 +2144,8 @@ meeting: sit down about money
 year-end: did we save anything this year
 trends: food costs so much now, what did we pay last year
 D03
+cant-pay: payday loan is due and i cannot pay, cant pay my payday loan, behind on car payment, behind on my car loan, missed a car payment, they are going to repo my car, my car got repossessed, title loan due, cant make my loan payment
+bankruptcy: should i file bankruptcy, reaffirmation agreement, reaffirm my car loan, chapter 7 or chapter 13, will i lose my house in bankruptcy, wipe out my debts
 debts: who do i owe, credit cards and car loan total
 payoff: want out of debt, too many cards, which one do i pay off first
 extra: throw 100 more at it, pay it off faster
@@ -2187,6 +2191,7 @@ software: dont want to pay for word, free photo editor
 too-good: click here you won, free vacation call, says i won
 tally: how much free stuff did i get
 D05
+shift: background check for volunteers
 log: gave 50 to the food bank, gave clothes away, wrote a check to charity
 real: someone at the door asking for money for kids, are they a real charity, wheres my donation going
 near: who around here helps kids, give to someone local
@@ -2235,6 +2240,8 @@ windows: lost my job need health insurance, am i too late to sign up, about to b
 approvals: waiting for insurance to say yes, doctor sent it to insurance
 company: do they pay claims, is this insurer shady
 D07
+plan-loan: borrow from my 401k, take a loan from my retirement, 401k loan, how much can i borrow from my 401k, quit with a 401k loan
+must-take: required minimum distribution
 net-worth: what do i have minus what i owe, am i a millionaire
 on-track: im 50 with no retirement, will i ever retire, how much should i have by 40
 independence: quit working at 55, enough to never work
@@ -2263,6 +2270,7 @@ beneficiaries: my ex is still listed, who gets it if i die
 letter: my wife doesnt know our accounts
 lost-plans: left a job years ago with money in the plan
 D08
+returns: couch delivered damaged, it came broken, furniture arrived damaged, delivered with a dent
 wait: about to spend 400, keep looking at this jacket, stop me from buying
 compare: which washer, help me pick a car seat, two phones cant decide
 per-use: 200 dollar shoes worth it
@@ -2287,6 +2295,7 @@ swap: who has who for christmas, pull names
 share: tell grandma what the kids want
 plan: need a mattress a car and a tv
 D09
+send-1099: 1099 for a contractor, do i send a 1099 to someone i paid, paid a helper for my business, 1099 nec due date, need a w9 from my contractor, issue 1099s
 estimate: am i getting money back, how bad are my taxes, do i owe this year
 state-tax: lived in two states, work in another state
 withholding: claim zero or one, too much taken out, second job taxes
@@ -2314,6 +2323,7 @@ life: baby this year taxes, retired this year taxes, spouse died taxes
 figures: how much is the standard deduction, what's the gift limit
 explain: what is the irs telling me, tax letter in plain words
 E01
+voted: how did she vote on the library budget, how did the council vote on, how did the mayor vote
 find: which politician is mine, who do i call about this in government, who's my councilman
 who-decides: is that the city or the county, who sets the speed limit
 write: tell congress what i think, mad at my senator, sign for a stop sign ask the city
@@ -2381,6 +2391,8 @@ districts: who is in charge of the sewer
 accounts: cant log in to the irs, government password
 status: how long is this going to take, passport wait
 E05
+police: can police look in my phone, can cops search my phone, do i have to give police my passcode
+situation: police want my phone password, cops asked to unlock my phone, no heat and the landlord will not fix it
 situation: they want to search my car, do i have to let them in, do i have to show id, police at my door
 police: cop was rude, got stopped last night, officer hurt me
 polls: they said im not on the list, sent me away from voting
@@ -2852,6 +2864,7 @@ work-paper: sign this or no severance, cant work for anyone else for a year
 who-fixes: whose job is it to fix this
 ask-ai: have ai read my contract
 H02
+collect: they lost and never paid me, collect money i won in court, won in small claims and not paid, how do i collect my judgment, garnish their wages, put a lien on their house
 dates: do i have to be in court, papers say respond by
 file: whats going on with my case
 letter: write a letter that sounds serious, tell them to stop or else

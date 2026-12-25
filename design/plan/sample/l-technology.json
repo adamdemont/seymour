@@ -7331,9 +7331,9 @@
    "GuideKey": "hot",
    "Name": "Too hot or too loud",
    "GuideKind": "Fix a problem",
-   "FirstLine": "Heat usually means dust or a blocked vent.",
+   "FirstLine": "Check for a bulge or an odd smell first. After that, heat usually means dust or a blocked vent.",
    "MinutesNeeded": 15,
-   "SearchWords": "fan\nloud\noverheating\nburning\nnoise",
+   "SearchWords": "fan\nloud\noverheating\nburning\nnoise\nswollen battery\nbulging\nsmoke",
    "SortOrder": 20,
    "AboutTable": "HardwareItems"
   },
@@ -7353,11 +7353,25 @@
    "GuideKey": "wont-charge",
    "Name": "It won't charge",
    "GuideKind": "Fix a problem",
-   "FirstLine": "Try another cable first. Cables fail far more often than devices.",
+   "FirstLine": "Look at the battery first. If it's bulging, very hot, leaking or smells odd, don't charge it.",
    "MinutesNeeded": 10,
-   "SearchWords": "battery\ncharging\ndead\nwon't turn on\nplug",
+   "SearchWords": "battery\ncharging\ndead\nwon't turn on\nplug\nswollen battery\nbulging",
    "SortOrder": 40,
    "AboutTable": "HardwareItems"
+  },
+  {
+   "Key": "l-tg-blue-screen",
+   "GuideKey": "blue-screen",
+   "Name": "A blue screen, or it keeps restarting",
+   "GuideKind": "Fix a problem",
+   "FirstLine": "A real blue screen never gives a phone number to call.",
+   "MinutesNeeded": 40,
+   "SearchWords": "blue screen\nstop code\nblue screen of death\ncrash\nkeeps restarting\nunexpected restart",
+   "SortOrder": 15,
+   "AboutTable": "HardwareItems",
+   "SourceName": "Microsoft, unexpected restarts and stop code errors",
+   "SourceURL": "https://support.microsoft.com/en-US/windows/resolving-blue-screen-errors-in-windows-60b01860-58f2-be66-7516-5c45a66ae3c6",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-tg-wifi-bad",
@@ -7902,20 +7916,24 @@
    "TechGuideID": "l-tg-hot",
    "SortOrder": 1,
    "StepKey": "swollen",
-   "StepText": "Is the battery bulging, or is there a sweet or burning smell?",
+   "StepText": "Is it bulging, very hot, leaking, changing color, hissing, or giving off an odd smell?",
    "StepKind": "Ask",
    "IfYesStepKey": "stop",
-   "IfNoStepKey": "vent"
+   "IfNoStepKey": "vent",
+   "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-ts-hot-stop",
    "TechGuideID": "l-tg-hot",
    "SortOrder": 2,
    "StepKey": "stop",
-   "StepText": "Turn it off, unplug it, and put it somewhere that can't burn. Don't charge it or press on it.",
+   "StepText": "Don't charge it, press on it or open it. If you can do it safely, unplug it, turn it off and set it away from anything that burns.",
    "StepKind": "Stop and get help",
-   "WarningText": "A swollen battery can catch fire.",
-   "EndsHere": true
+   "WarningText": "Smoke, flames, hissing or a battery getting hotter: get everyone out and call 911 from outside. Don't pick it up. Later, take a bad battery to a battery recycling place, never the trash.",
+   "EndsHere": true,
+   "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-ts-hot-vent",
@@ -7985,14 +8003,14 @@
   {
    "Key": "l-ts-wont-charge-cable",
    "TechGuideID": "l-tg-wont-charge",
-   "SortOrder": 1,
+   "SortOrder": 3,
    "StepKey": "cable",
    "StepText": "Try another cable, then another charger, then another outlet."
   },
   {
    "Key": "l-ts-wont-charge-lint",
    "TechGuideID": "l-tg-wont-charge",
-   "SortOrder": 2,
+   "SortOrder": 4,
    "StepKey": "lint",
    "StepText": "Look in the charging port with a light. Lift lint out with a wooden toothpick, with the device off.",
    "WarningText": "No metal, and no liquid."
@@ -8000,7 +8018,7 @@
   {
    "Key": "l-ts-wont-charge-watts",
    "TechGuideID": "l-tg-wont-charge",
-   "SortOrder": 3,
+   "SortOrder": 5,
    "StepKey": "watts",
    "StepText": "Check the charger is strong enough for this device.",
    "StepKind": "Check a number",
@@ -8010,7 +8028,7 @@
   {
    "Key": "l-ts-wont-charge-wait",
    "TechGuideID": "l-tg-wont-charge",
-   "SortOrder": 4,
+   "SortOrder": 6,
    "StepKey": "wait",
    "StepText": "Leave it plugged in for 30 minutes. An empty battery can take that long to show anything.",
    "Minutes": 30
@@ -8018,11 +8036,129 @@
   {
    "Key": "l-ts-wont-charge-health",
    "TechGuideID": "l-tg-wont-charge",
-   "SortOrder": 5,
+   "SortOrder": 7,
    "StepKey": "health",
    "StepText": "See how worn the battery is.",
    "StepKind": "Check a number",
    "OpensScreen": "guide:battery-number"
+  },
+  {
+   "Key": "l-ts-blue-screen-fake",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 1,
+   "StepKey": "fake",
+   "StepText": "Does the screen show a phone number to call, or ask for money?",
+   "StepKind": "Ask",
+   "IfYesStepKey": "scam",
+   "IfNoStepKey": "code"
+  },
+  {
+   "Key": "l-ts-blue-screen-scam",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 2,
+   "StepKey": "scam",
+   "StepText": "It's a fake. Don't call, don't pay, and don't let anyone into the computer. Hold the power button until it turns off.",
+   "StepKind": "Stop and get help",
+   "WarningText": "If you already called or let someone in, open \"I clicked it\" next.",
+   "EndsHere": true
+  },
+  {
+   "Key": "l-ts-blue-screen-code",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 3,
+   "StepKey": "code",
+   "StepText": "Write down the stop code at the bottom of the screen, or take a photo of it.",
+   "DetailText": "It is in capital letters, such as MEMORY_MANAGEMENT.",
+   "Minutes": 1
+  },
+  {
+   "Key": "l-ts-blue-screen-new",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 4,
+   "StepKey": "new",
+   "StepText": "Did you add something just before this, such as a drive, a printer or memory? Shut down, take it off, and start again.",
+   "Minutes": 5
+  },
+  {
+   "Key": "l-ts-blue-screen-safe",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 5,
+   "StepKey": "safe",
+   "StepText": "If it won't start normally, start it in Safe Mode and do the rest from there.",
+   "Minutes": 10,
+   "SoftwareProductID": "l-sw-win"
+  },
+  {
+   "Key": "l-ts-blue-screen-copy",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 6,
+   "StepKey": "copy",
+   "StepText": "Once it is running, copy the files you can't lose to another drive before you change anything.",
+   "Minutes": 15,
+   "DetailText": "This step is ours, not Microsoft's."
+  },
+  {
+   "Key": "l-ts-blue-screen-driver",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 7,
+   "StepKey": "driver",
+   "StepText": "Right-click Start and open Device Manager. Look for a yellow exclamation mark, and update that driver.",
+   "Minutes": 5,
+   "DetailText": "If that does nothing, turn that device off or uninstall it.",
+   "SoftwareProductID": "l-sw-win"
+  },
+  {
+   "Key": "l-ts-blue-screen-space",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 8,
+   "StepKey": "space",
+   "StepText": "Free some space. Keep about 10 to 15 percent of the drive empty.",
+   "Minutes": 10
+  },
+  {
+   "Key": "l-ts-blue-screen-update",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 9,
+   "StepKey": "update",
+   "StepText": "Install the updates that are waiting.",
+   "SettingPath": "Settings > Windows Update > Check for updates",
+   "Minutes": 10,
+   "SoftwareProductID": "l-sw-win"
+  },
+  {
+   "Key": "l-ts-blue-screen-restore",
+   "TechGuideID": "l-tg-blue-screen",
+   "SortOrder": 10,
+   "StepKey": "restore",
+   "StepText": "Still happening? Go back to a restore point, or take it to someone you trust with the code you wrote down.",
+   "WarningText": "Restore and recovery choices can remove programs or files. Read each one, and have your copy first.",
+   "CanLoseData": true,
+   "SoftwareProductID": "l-sw-win"
+  },
+  {
+   "Key": "l-ts-wont-charge-swollen",
+   "TechGuideID": "l-tg-wont-charge",
+   "SortOrder": 1,
+   "StepKey": "swollen",
+   "StepText": "Is it bulging, very hot, leaking, changing color, hissing, or giving off an odd smell?",
+   "StepKind": "Ask",
+   "DetailText": "Take it off the charger and look before you try anything else.",
+   "IfYesStepKey": "stop",
+   "IfNoStepKey": "cable",
+   "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-ts-wont-charge-stop",
+   "TechGuideID": "l-tg-wont-charge",
+   "SortOrder": 2,
+   "StepKey": "stop",
+   "StepText": "Don't charge it, press on it or open it. If you can do it safely, unplug it, turn it off and set it away from anything that burns.",
+   "StepKind": "Stop and get help",
+   "WarningText": "Smoke, flames, hissing or a battery getting hotter: get everyone out and call 911 from outside. Don't pick it up. Later, take a bad battery to a battery recycling place, never the trash.",
+   "EndsHere": true,
+   "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "l-ts-wifi-bad-down",

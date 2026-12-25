@@ -185,10 +185,12 @@ export class Store {
     return out;
   }
   find(text, limit = 60) {
-    const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return [];
+    const ws = String(text ?? '').toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return [];
     const out = []; const flat = ws.join(' ').replaceAll('-', ''); const hid = this.hidden(); const { noSearch, locked } = this.marks();
-    for (const [k, s] of this.search) if (ws.every((w) => s.includes(w))) { if (hid.has(k) || noSearch.has(k)) continue; if (locked.size) { const i = k.indexOf('|'); if (this.isShut(k.slice(0, i), this.byKey(k.slice(0, i), k.slice(i + 1)))) continue; } const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 + (ti.replaceAll('-', '') === flat ? 6 : 0) + (MAIN.has(r.EntityType) && ws.every((w) => ti.replaceAll('-', '').includes(w.replaceAll('-', ''))) ? 5 : 0) }); }
-    return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
+    // A short word is a whole word or the start of one: "mom" is never the middle of something, and "moment" only counts when nobody is called Mom.
+    const starts = ws.length === 1 && /^[a-z]{2,3}$/.test(ws[0]) ? new RegExp(`(?:^|[^a-z])${ws[0]}`) : null; const whole = starts && new RegExp(`(?:^|[^a-z])${ws[0]}(?:$|[^a-z])`);
+    for (const [k, s] of this.search) if (starts ? starts.test(s) : ws.every((w) => s.includes(w))) { if (hid.has(k) || noSearch.has(k)) continue; if (locked.size) { const i = k.indexOf('|'); if (this.isShut(k.slice(0, i), this.byKey(k.slice(0, i), k.slice(i + 1)))) continue; } const r = this.records.get(k); const ti = (r.Title || '').toLowerCase(); out.push({ ...r, score: (ti.startsWith(ws[0]) ? 4 : 0) + ws.filter((w) => ti.includes(w)).length * 2 + (ti.replaceAll('-', '') === flat ? 6 : 0) + (whole?.test(ti) ? 3 : 0) + (MAIN.has(r.EntityType) && ws.every((w) => ti.replaceAll('-', '').includes(w.replaceAll('-', ''))) ? 5 : 0) }); }
+    const exact = whole ? out.filter((r) => whole.test(this.search.get(`${r.EntityType}|${r.EntityKey}`) ?? '')) : []; return (exact.length ? exact : out).sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
   }
   /** Rows that live inside another one (a line on a list, a size, a part number), for when the search above has room left. The same hidden and locked rules hold. */
   findParts(text, limit = 20) {

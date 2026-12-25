@@ -201,3 +201,13 @@ export const setSimple = (on) => { saveSetting('simple', on ? '1' : '0', 'Simple
 export const SimpleFlip = ({ cls = '' }) => { const on = setting('simple', '0') === '1'; return html`<button type="button" class=${cls} onClick=${() => { setSimple(!on); }}><${Icon} name=${on ? 'layout-grid' : 'feather'} size=${17} /><span>${on ? 'Show everything' : 'Simple view'}</span></button>`; };
 export const SimplePick = () => html`<${Seg} name="How much to show" value=${setting('simple', '0')} onChange=${(v) => setSimple(v === '1')} options=${[{ value: '1', label: 'Simple', icon: 'feather' }, { value: '0', label: 'Everything', icon: 'layout-grid' }]} />`;
 export const mark = (table, key, set) => quietSave('RecordMarks', { EntityType: table, EntityKey: key }, set);
+
+/** Keeps one broken part from taking the page with it. It says so in plain words, and tries again when what it shows changes or the page does. */
+export class Safe extends Component {
+  constructor() { super(); this.state = { e: null, at: null }; }
+  componentDidCatch(e) { console.error(e); this.setState({ e, at: `${location.hash}|${app.ver}|${this.props.on ?? ''}` }); }
+  componentDidUpdate() { if (this.state.e && this.state.at !== `${location.hash}|${app.ver}|${this.props.on ?? ''}`) this.setState({ e: null, at: null }); }
+  render() { if (!this.state.e) return this.props.children; const words = `${this.props.what ?? 'This part'} couldn't be shown. Nothing was lost, and the rest of the page still works.`; return this.props.row ? html`<li class="row"><span class="rmain"><span class="rs">${words}</span></span></li>` : html`<p class="warn" role="status"><span>${words}</span> <button type="button" onClick=${() => this.setState({ e: null, at: null })}>Try again</button></p>`; }
+}
+/** What f gives, or `or` when it fails. */
+export const tried = (f, or) => { try { return f(); } catch (e) { console.error(e); return or; } };

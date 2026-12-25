@@ -1,6 +1,6 @@
 // A block shows one table's rows: as a list, table, cards, board, calendar, timeline, checklist, chart, gallery or tree,
 // with search, filters, sorting, grouping, picking many rows, and copies. Every module's tabs are made of these.
-import { isPhone, shown, fact, html, useState, useMemo, useEffect, useRef, app, Icon, A, Val, Blur, Badge, Empty, Bars, Line, link, go, text, label, tableName, oneOf, aOne, isMoney, isBlurred, money, num, when, tone, toast, copy, openSheet, SheetHead, closeSheet, colorVar, homeOf, markOf, Seg } from './base.js';
+import { Safe, isPhone, shown, fact, html, useState, useMemo, useEffect, useRef, app, Icon, A, Val, Blur, Badge, Empty, Bars, Line, link, go, text, label, tableName, oneOf, aOne, isMoney, isBlurred, money, num, when, tone, toast, copy, openSheet, SheetHead, closeSheet, colorVar, homeOf, markOf, Seg } from './base.js';
 import { rowsFor, canDo, doAction } from '../core/query.js';
 import { folded, saysItself } from '../core/units.js';
 import { asDay, today, nice, addTo, fromDay, toDay, dayOf } from '../core/dates.js';
@@ -32,7 +32,7 @@ export const sameOnAll = (t, cols, rows) => { if (rows.length < 4) return []; re
 const Same = ({ t, list, n }) => (list.length ? html`<p class="bnote same">All ${n}: ${list.map((x, i) => html`${i ? ', ' : ''}${isYes(t, x) ? `${x.s === 'No' ? 'not ' : ''}${labelAt(t, x.c).toLowerCase()}` : html`${labelAt(t, x.c).toLowerCase()} <b>${app.ui.privacy && isBlurred(t, x.c, {}) ? 'covered' : x.s}</b>`}`)}.</p>` : null);
 const Mark = ({ table, row }) => { const m = markOf(table, row.Key); return html`${app.store.isShut(table, row) ? html`<${Icon} name="lock" size=${14} cls="mk" />` : null}${m?.IsPinned ? html`<${Icon} name="pin" size=${14} cls="mk" />` : null}${m?.IsStarred ? html`<${Icon} name="star" size=${14} cls="mk fill" />` : null}`; };
 
-export function RowLine({ table, row, show, picked, onPick, extra, code, under, plain = false, bare = null }) {
+function RowLine0({ table, row, show, picked, onPick, extra, code, under, plain = false, bare = null }) {
   const t = app.store.t(table); const cols = (show ?? t.meta.list ?? []).slice(0, 5); const locked = app.store.isShut(table, row); const sub = locked ? 'Asks for your password' : app.store.records.get(`${table}|${row.Key}`)?.Subtitle;
   const f = facts(t, cols, row); const d = nextDate(table, row);
   return html`<li class=${`row ${picked ? 'picked' : ''}`}>${onPick && html`<input type="checkbox" checked=${picked} aria-label=${`Pick ${app.store.title(table, row)}`} onChange=${onPick} />`}
@@ -66,7 +66,7 @@ function BulkSheet({ t, rows, done }) {
 }
 const csv = (t, cols, rows) => [['Name', ...cols.map((c) => labelAt(t, c))], ...rows.map((r) => [app.store.title(t.name, r), ...cols.map((c) => textAt(t, c, r))])].map((l) => l.map((x) => (/[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x)).join(',')).join('\n');
 
-export function Block({ block, code, heading }) {
+function Block0({ block, code, heading }) {
   const t = app.store.t(block.table); const saved = app.ui.blocks?.[`${code}|${block.table}|${block.name ?? block.id}`]; const keep = (o) => { app.ui.blocks = { ...app.ui.blocks, [`${code}|${block.table}|${block.name ?? block.id}`]: { ...saved, ...o } }; };
   const [view, setView] = useState(saved?.view ?? block.view); const [q, setQ] = useState(''); const [filters, setFilters] = useState([]); const [sort, setSort] = useState(saved?.sort ?? block.sort ?? ''); const [group, setGroup] = useState(saved?.group ?? block.group ?? ''); const [pick, setPick] = useState(null); const [max, setMax] = useState(block.max ?? (isPhone() ? (['list', 'cards', 'checklist', 'timeline', 'table'].includes(block.view) ? 10 : 24) : 50)); const [tools, setTools] = useState(false);
   const all = useMemo(() => rowsFor(app.store, { ...block, sort: sort || null }), [app.ver, block, sort]);
@@ -155,3 +155,5 @@ function TreeView({ t, rows, block }) {
   const ids = new Set(rows.map((r) => r.ID)); const kids = (id) => rows.filter((r) => (r[block.parent] ?? null) === id || (id === null && r[block.parent] && !ids.has(r[block.parent]))); const node = (r, d) => { const k = d < 8 ? kids(r.ID) : []; const line = html`<a href=${`#${link.row(t.name, r)}`}><${Title} table=${t.name} row=${r} /></a> <small>${facts(t, (block.show ?? t.meta.list ?? []).filter((c) => c !== block.parent).slice(0, 2), r).map((x) => x.s).join(', ')}</small>`; return html`<li>${k.length ? html`<details open=${d < 2}><summary>${line}</summary><ul>${k.map((x) => node(x, d + 1))}</ul></details>` : line}</li>`; };
   return html`<ul class="tree">${kids(null).map((r) => node(r, 0))}</ul>`;
 }
+export const RowLine = (p) => html`<${Safe} row=${true} what="This line" on=${p.row?.Key}><${RowLine0} ...${p} /><//>`;
+export const Block = (p) => html`<${Safe} what=${p.heading ? `"${p.heading}"` : "This list"}><${Block0} ...${p} /><//>`;

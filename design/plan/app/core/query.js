@@ -20,6 +20,8 @@ export function viewRows(store, view) {
 const open = (store, table, l) => (l.some((r) => store.secret(table, r)) ? l.filter((r) => !store.secret(table, r)) : l);
 export const rowsFor = (store, block) => open(store, block.table, pick(ctxOf(store), { table: block.table, where: (typeof block.where === 'function' ? block.where({ store }) : block.where) ?? [], sort: block.sort ?? null, limit: block.limit ?? 2000 }));
 /** One headline number: { label, kind, table, where, field, ... } gives { value, note, table, row }. */
+/** Whose job, visit or bill a record is, when it says so itself or through the job it belongs to. */
+const personOf = (store, r) => { const id = r.PersonID ?? r.PatientPersonID ?? (r.PersonOrganizationID ? store.get('PersonOrganizations', r.PersonOrganizationID)?.PersonID : null); return id ? store.get('People', id) : null; };
 export function glance(store, g, tools = {}) {
   if (g.kind === 'tool') { const r = runTool(store, tools[g.tool]); return { value: r.headline ?? null, note: g.note ?? null }; }
   const rows = rowsFor(store, g);
@@ -28,7 +30,10 @@ export function glance(store, g, tools = {}) {
   if (g.kind === 'cost') return { value: Math.round(rows.reduce((s, r) => s + yearlyCost(store, g.table, r).total, 0) * 100) / 100, money: true, note: 'last 12 months' };
   if (g.kind === 'next' || g.kind === 'latest') {
     const now = today(); const l = rows.filter((r) => r[g.field] && (g.kind === 'next' ? asDay(r[g.field]) >= now : asDay(r[g.field]) <= now)).sort((a, b) => (asDay(a[g.field]) < asDay(b[g.field]) ? -1 : 1) * (g.kind === 'next' ? 1 : -1));
-    return l[0] ? { date: l[0][g.field], value: store.title(g.table, l[0]), table: g.table, row: l[0] } : { value: null };
+    // A payday or a review on your own page is yours first; anybody else's says whose it is.
+    const job = store.t(g.table).byName.has('PersonOrganizationID'); const me = store.me?.()?.ID ?? null; const top = (job && l.find((r) => { const p = personOf(store, r); return !p || p.ID === me; })) || l[0];
+    if (!top) return { value: null }; const who = job ? personOf(store, top) : null; const name = store.title(g.table, top);
+    return { date: top[g.field], value: who && who.ID !== me ? `${store.title('People', who)}, ${name}` : name, table: g.table, row: top };
   }
   throw new Error(`glance kind ${g.kind}`);
 }

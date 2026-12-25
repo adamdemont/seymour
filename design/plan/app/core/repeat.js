@@ -1,5 +1,5 @@
 // Repeats: the days a saved repeat rule falls on (FREQ=WEEKLY;BYDAY=TU), and every event between two days, repeats included.
-import { addTo, daysBetween, dayOf, isDayOnly, fromDay } from './dates.js';
+import { addTo, asDay, daysBetween, dayOf, isDayOnly, fromDay } from './dates.js';
 import { weekday, closedOn, openDay } from './closed.js';
 
 const TWO = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
@@ -46,5 +46,13 @@ export function eventsBetween(store, from, to) {
       if (d !== a && e.SeriesKey && moved.has(`${e.SeriesKey}|${d}`)) continue; const off = e.SkipHolidays && e.SkipHolidays !== 'No' && closedOn(store, d, e.DayOffGroup); if (!off || /^a S/.test(off)) add(d); else if (e.SkipHolidays !== 'Skip it') add(openDay(store, d, /before/.test(e.SkipHolidays) ? 'Day before' : 'Day after', e.DayOffGroup).day);
     }
   }
+  return out.sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : (x.at ?? 0) - (y.at ?? 0)));
+}
+
+/** The same days with one-time changes applied: a canceled date is gone, a moved one is on its new day. For anything a person reads. */
+export function plansBetween(store, from, to) {
+  if (!store.tables.has('CalendarEventChanges')) return eventsBetween(store, from, to); const edits = new Map(); for (const c of store.all('CalendarEventChanges')) edits.set(`${c.CalendarEventID}|${asDay(c.OriginalStartAt)}`, c); if (!edits.size) return eventsBetween(store, from, to);
+  const out = []; for (const x of eventsBetween(store, from, to)) { const c = x.e.RecurrenceRule ? edits.get(`${x.e.ID}|${x.day}`) : null; if (!c) out.push(x); else if (c.ChangeType !== 'Canceled' && !c.NewStartAt) out.push(c.NewTitle ? { ...x, e: { ...x.e, Title: c.NewTitle } } : x); }
+  for (const c of edits.values()) { if (!c.NewStartAt || c.ChangeType === 'Canceled') continue; const e = store.get('CalendarEvents', c.CalendarEventID); const day = asDay(c.NewStartAt); if (!e || e.TrashedAt || e.Status === 'Canceled' || day < from || day > to || store.secret('CalendarEvents', e)) continue; out.push({ e: { ...e, ...(c.NewTitle ? { Title: c.NewTitle } : {}), ...(c.NewLocationText ? { LocationText: c.NewLocationText } : {}) }, day, until: day, at: c.NewStartAt, whole: false }); }
   return out.sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : (x.at ?? 0) - (y.at ?? 0)));
 }

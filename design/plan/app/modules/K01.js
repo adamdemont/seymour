@@ -50,7 +50,7 @@ function readOpml(text) {
 const tools = [
   { key: 'read', name: 'Read', icon: 'book-open', about: 'Your sources on the left, posts in the middle, the post on the right. No ads and no tracking.', features: ['K01-02', 'K01-32', 'K01-31', 'K01-23', 'K01-33', 'K01-10', 'K01-11', 'K01-12'], fields: [],
     run(v) { return { picture: html`<${FeedReader} key=${v.post ?? 0} start=${v.post ?? null} />`, pictureName: 'Feed reader' }; } },
-  { key: 'page', resultFirst: true, name: "Today's page", icon: 'newspaper', about: 'The best few per interest, one per story, and then you are done.', features: ['K01-05', 'K01-24', 'K01-18', 'K01-25'],
+  { key: 'page', words: 'news without all the junk, just the news, news with no ads, calm news', resultFirst: true, name: "Today's page", icon: 'newspaper', about: 'The best few per interest, one per story, and then you are done.', features: ['K01-05', 'K01-24', 'K01-18', 'K01-25'],
     fields: [{ key: 'which', label: 'Which page', type: 'select', options: ["Today's page", 'A new one from what is unread'], default: ({ store, today: t }) => (store.where('Digests', (d) => d.DigestDate === t && d.DigestKind === 'Daily').length ? "Today's page" : 'A new one from what is unread') }, { key: 'days', label: 'Go back this many days', type: 'number', default: 3, help: 'Only for a new page.' }],
     run(v, { store, today: t }) {
       const d = store.where('Digests', (x) => x.DigestDate === t && x.DigestKind === 'Daily')[0]; const kept = d ? store.where('DigestItems', { DigestID: d.ID }).sort((a, b) => a.SortOrder - b.SortOrder) : [];

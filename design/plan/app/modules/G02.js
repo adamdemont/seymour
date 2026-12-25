@@ -1,5 +1,5 @@
 // Family: the day, the week, chores and pay, sitters, two homes, caring for a parent, house rules and the family story.
-import { STILL_DRIVING } from './right-now.js';
+import { CANT_REACH, STILL_DRIVING } from './right-now.js';
 import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
 import { addTo, today } from '../core/dates.js';
@@ -63,6 +63,7 @@ export default startWith({
   },
   tools: [
     STILL_DRIVING,
+    CANT_REACH,
     ...US_TOOLS,
     { key: 'board', resultFirst: true, name: 'Morning board', icon: 'sunrise', about: 'Each person at home: what to wear, bring, sign and do, who drives, and dinner.', features: ['G02-03'], fields: [{ key: 'day', label: 'Day', type: 'date', default: 'today' }], run: board },
     { key: 'pickup', resultFirst: true, name: 'Who can pick up?', icon: 'car', about: 'Rides for the day, and a straight answer about any grown-up and any child.', features: ['G02-27'], fields: [kid(), { key: 'who', label: 'May this person?', type: 'row', table: 'People', optional: true, where: [['Key', 'in', ['p-agatha', 'p-tina', 'p-sam', 'g2-p-laurie', 'g2-p-erich', 'p-morgan', 'p-bemis']]] }, { key: 'day', label: 'Day', type: 'date', default: 'today' }], run: pickup },
