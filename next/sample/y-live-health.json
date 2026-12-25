@@ -31,16 +31,6 @@
    "RouteType": "Through Seymour"
   },
   {
-   "Key": "x-os-fsis",
-   "ServiceKey": "fsis",
-   "Name": "USDA meat and poultry recalls",
-   "Purpose": "Current recalls and alerts for meat, poultry and egg products",
-   "WhatIsSent": "Nothing about you. It reads the whole public list, or sends the word you typed when you press the button. Seymour's relay asks for you, so the site never sees this device.",
-   "ServiceURL": "https://www.fsis.usda.gov/recalls",
-   "License": "Public domain",
-   "RouteType": "Through Seymour"
-  },
-  {
    "Key": "x-os-fda-recalls",
    "ServiceKey": "fda-recalls",
    "Name": "FDA recall news",

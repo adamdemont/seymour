@@ -66,22 +66,12 @@ export const recipePage = {
   show: (r) => ({ items: [{ title: r.title, sub: list([`${r.ings.length} ingredients`, `${r.steps.length} steps`, r.total ? `${r.total} minutes` : null, r.author ? `by ${r.author}` : null]), label: 'Use it', set: { text: recipeText(r) } }], credit: 'The recipe belongs to the page it came from. Keep it for your own kitchen.' }),
 };
 
-// ---- Food recalls: USDA for meat, poultry and eggs, FDA for the rest
-const FSIS = 'https://www.fsis.usda.gov/fsis/api/recall/v/1'; const FDA_FEED = 'https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/food-safety-recalls/rss.xml'; const URGENT = 'Stop using it now'; const RECALL_TOOLS = ['F02/recall-check', 'X/recalls'];
+// ---- Food recalls from the FDA. The USDA's own list (meat, poultry, eggs) turns away automatic questions, so the tool links to it.
+const FDA_FEED = 'https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/food-safety-recalls/rss.xml'; const URGENT = 'Stop using it now'; const RECALL_TOOLS = ['F02/recall-check', 'X/recalls'];
 const usDay = (t) => { const x = String(t ?? '').trim(); if (/^\d{4}-\d\d-\d\d/.test(x)) return x.slice(0, 10); if (/^\d{8}$/.test(x)) return `${x.slice(0, 4)}-${x.slice(4, 6)}-${x.slice(6)}`; const m = /^(\d\d?)\/(\d\d?)\/(\d{4})/.exec(x); return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : Number.isFinite(Date.parse(x)) ? asDay(Date.parse(x)) : null; };
 const sweepOld = (s, w, start, days = 180) => { const used = new Set(s.all('RecallMatches').map((m) => m.RecallID)); const cut = asDay(clock.now() - days * 864e5); w.sweep('Recalls', (r) => r.Key.startsWith(start) && !used.has(r.ID) && (r.IssuedDate ?? '9') < cut); };
 /** Lot codes a notice names, one a line, so the lot on a package can be compared with them. */
 export const lotsOf = (t) => { const x = String(t ?? ''); const out = new Set(); for (const m of x.matchAll(/\blot(?:s| ?codes?| ?numbers?| ?#| ?no\.?)*\s*:?\s*((?:(?:and |or |, ?|; ?|# ?)*[A-Z]*\d[A-Z0-9-]{2,}\b)+)/gi)) for (const c of m[1].match(/[A-Z]*\d[A-Z0-9-]{2,}/gi) ?? []) out.add(c); return out.size ? [...out].slice(0, 60).join('\n') : null; };
-export const meat = {
-  id: 'recalls-meat', service: 'fsis', name: 'Meat and poultry recalls', every: DAY, tools: RECALL_TOOLS, needs: () => [{ key: 'active', label: 'Active meat, poultry and egg recalls' }],
-  async get(net) { const out = []; for (const [k, t] of [[23, 'Active meat, poultry and egg recalls'], [22, 'Public health alerts for meat, poultry and eggs']]) { const a = await net.json('fsis', t, `${FSIS}?field_recall_type_id=${k}&field_translation_language=en`); if (!Array.isArray(a)) throw new NoAnswer('failed', 'The USDA list did not answer.'); out.push(...a); } return out; },
-  keep(s, x, a, w) {
-    const cut = asDay(clock.now() - 180 * 864e5); let n = 0;
-    for (const r of a) { const date = usDay(r.field_recall_date); const id = str(r.field_recall_number, 40); const title = plain(r.field_title, 300)?.replace(/\s+/g, ' '); if (r.langcode === 'Spanish' || !id || !title || !date || date < cut) continue; n++; const what = plain(r.field_product_items, 1200); const cls = str(r.field_recall_classification, 60); const url = https(r.field_recall_url) ?? 'https://www.fsis.usda.gov/recalls';
-      w.put('Recalls', `fsis:${id}`, { CampaignNumber: id, Source: 'USDA', RecallKind: 'Food', Component: title, Summary: what ?? title, Hazard: str(r.field_recall_reason, 200), IssuedDate: date, URL: url, LotNumbers: lotsOf(what), ClassText: cls, SoldWhereText: str(r.field_states, 400), UrgencyLevel: /class i\b|class 1|alert|high/i.test(`${cls} ${r.field_risk_level ?? ''}`) ? URGENT : 'Low risk' }); }
-    sweepOld(s, w, 'fsis:'); return n;
-  },
-};
 export const rssItems = (xml) => [...String(xml).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map((m) => { const f = (t) => { const x = new RegExp(`<${t}\\b[^>]*>([\\s\\S]*?)</${t}>`, 'i').exec(m[1])?.[1]; return x === undefined ? null : plain(x.replace(/^\s*<!\[CDATA\[([\s\S]*)\]\]>\s*$/, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), 1500); }; return { title: f('title'), text: f('description'), link: https(f('link')), at: Date.parse(f('pubDate') ?? '') || null }; });
 export const fdaNews = {
   id: 'recalls-fda-news', service: 'fda-recalls', name: 'FDA food recalls', every: DAY, tools: RECALL_TOOLS, needs: () => [{ key: 'news', label: 'The newest food recalls' }],
@@ -182,5 +172,5 @@ export const routeWeather = {
   show: (o, s, { t }) => ({ items: [{ title: `${o.f} \u00b0F${o.sky ? `, ${o.sky.toLowerCase()}` : ''}`, sub: o.name, label: 'Use it', set: { wx: { at: t, f: o.f, sky: o.sky } } }], credit: 'Measured by the National Weather Service or a station it lists.' }),
 };
 
-export const jobs = [meat, fdaNews, fdaReports, ...medicalJobs];
+export const jobs = [fdaNews, fdaReports, ...medicalJobs];
 export const lookups = [foodBarcode, foodName, recipePage, markets, trails, lands, exercises, uvToday, air, beautyBarcode, routeWeather, ...medical];
