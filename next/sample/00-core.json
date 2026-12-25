@@ -189,7 +189,7 @@
    "AddressLine1": "22 Maple Street",
    "CityText": "Willoughby",
    "StateKey": "state:US-OH",
-   "CountyKey": "county:US-39085",
+   "CountyKey": "county:39085",
    "PostalCodeKey": "postal:US-44094",
    "PostalCodeText": "44094",
    "CountryKey": "country:US",
@@ -221,7 +221,7 @@
    "Key": "addr-agatha",
    "AddressLine1": "10 Peaksville Road",
    "CityText": "Mentor",
-   "CountyKey": "county:US-39085",
+   "CountyKey": "county:39085",
    "StateKey": "state:US-OH",
    "PostalCodeKey": "postal:US-44060",
    "PostalCodeText": "44060",
@@ -833,7 +833,7 @@
    "AddressID": "addr-maple",
    "HomeID": "home-maple",
    "PlaceKey": "postal:US-44094",
-   "CountyKey": "county:US-39085",
+   "CountyKey": "county:39085",
    "PlaceType": "Home",
    "IsDefault": true,
    "TimeZone": "America/New_York",
@@ -842,7 +842,7 @@
    "HardinessZone": "6b"
   },
   {
-   "Key": "place-mom", "CountyKey": "county:US-39085",
+   "Key": "place-mom", "CountyKey": "county:39085",
    "Name": "Mom's house",
    "AddressID": "addr-agatha",
    "HomeID": "home-agatha",
@@ -853,7 +853,7 @@
    "TimeZone": "America/New_York"
   },
   {
-   "Key": "place-library", "PlaceKey": "postal:US-44094", "CountyKey": "county:US-39085",
+   "Key": "place-library", "PlaceKey": "postal:US-44094", "CountyKey": "county:39085",
    "Name": "Work",
    "EstablishmentID": "est-library",
    "PlaceType": "Work",

@@ -6367,7 +6367,7 @@
    "OrganizationID": "org-weyland",
    "EmployerText": "WEYLAND-YUTANI FREIGHT CO",
    "StateKey": "state:US-OH",
-   "PlaceKey": "county:US-39035",
+   "PlaceKey": "county:39035",
    "NoticeDate": "2020-12-18",
    "EffectiveDate": "2021-02-19",
    "WorkersAffected": 112,

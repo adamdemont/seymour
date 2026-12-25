@@ -19,12 +19,13 @@ function note(s, service, words, result, bytes = null) {
     const at = clock.now(); s.save('OutsideRequests', { OutsideServiceID: service.ID, AskedAt: at, RequestText: words.slice(0, 190), Result: result, BytesReceived: bytes }); if (result === 'Answered') s.save('OutsideServices', { LastUsedAt: at }, { id: service.ID });
   });
 }
-const WHY = { 429: ['busy', 'Too many questions at once. Try again in a minute.'], 404: ['none', 'It has nothing for that.'], 503: ['off', 'Seymour has this one turned off for now.'] };
+const WHY = { 429: ['busy', 'Too many questions at once. Try again in a minute.'], 404: ['none', 'It has nothing for that.'], 502: ['failed', 'The site did not answer. Try again later.'], 503: ['off', 'Seymour has this one turned off for now.'] };
 
 /**
  * net(store) gives the ways to ask. Every question names its service (a ServiceKey in OutsideServices) and says in words what it asked.
  *   net.json(service, words, url)   JSON from any public address
  *   net.text(service, words, url)   the text of it
+ *   net.keyed(service, words, who, path)  data that needs Seymour's key; who is a name in relay/src/keyed.js
  *   net.relay(service, words, path) one of the relay's own services, such as /api/svc/places/find?q=...
  */
 export function net(s, { fetcher = (...a) => globalThis.fetch(...a), timeout = 25000 } = {}) {
@@ -40,5 +41,5 @@ export function net(s, { fetcher = (...a) => globalThis.fetch(...a), timeout = 2
     note(s, service, words, 'Answered', text.length); return out;
   }
   const out = (url, as) => `/api/fetch?${as === 'json' ? 'as=json&' : ''}url=${encodeURIComponent(url)}`;
-  return { json: (key, words, url) => ask(key, words, out(url, 'json'), 'json'), text: (key, words, url) => ask(key, words, out(url), 'text'), relay: (key, words, path) => ask(key, words, path, 'json') };
+  return { json: (key, words, url) => ask(key, words, out(url, 'json'), 'json'), text: (key, words, url) => ask(key, words, out(url), 'text'), relay: (key, words, path) => ask(key, words, path, 'json'), keyed: (key, words, who, path) => ask(key, words, `/api/svc/keyed/${who}?path=${encodeURIComponent(path)}`, 'json') };
 }

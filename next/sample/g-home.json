@@ -11264,7 +11264,7 @@
    "Name": "Dog license",
    "Topic": "Pets",
    "Level": "County",
-   "PlaceKey": "county:US-39085",
+   "PlaceKey": "county:39085",
    "Question": "Does my dog need a license?",
    "Answer": "Permit needed",
    "Summary": "Ohio dogs over three months old need a county license each year. Renewals run from December 1 to January 31, and it costs more after that.",
@@ -11634,7 +11634,7 @@
    "Eligibility": "Anyone in the county. Dogs on a leash, cats in a carrier.",
    "ProofNeeded": "Last rabies certificate",
    "HelpTopic": "Health care",
-   "PlaceKey": "county:US-39085",
+   "PlaceKey": "county:39085",
    "Notes": "Rabies 15 dollars, chip 20 dollars. Pets only."
   },
   {
@@ -11645,7 +11645,7 @@
    "Status": "Found",
    "Eligibility": "Anyone who asks. No proof of income.",
    "HelpTopic": "Food",
-   "PlaceKey": "county:US-39085",
+   "PlaceKey": "county:39085",
    "Notes": "First Saturday. Dog and cat food, and litter when they have it. Pets only."
   }
  ],

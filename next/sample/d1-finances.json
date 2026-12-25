@@ -1012,9 +1012,9 @@
     {"Key":"d1-equip-lamp","IncomeSourceID":"d1-inc-books","Name":"Magnifier lamp","Cost":84,"FirstUsedDate":"today-3m","BusinessPercent":75,"Notes":"The other quarter is jigsaw puzzles."}
   ],
   "PropertyTaxes": [
-    {"Key":"d1-ptax-25","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2025,"AssessedDate":"2025-01-01","MarketValue":226000,"AssessedValue":79100,"TaxableValue":79100,"TaxAmount":3012.4,"IsPaidByEscrow":true},
-    {"Key":"d1-ptax-26","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2026,"AssessedDate":"2026-01-01","MarketValue":241500,"AssessedValue":84525,"TaxableValue":84525,"IsPaidByEscrow":true,"AppealByDate":"2027-03-31","Notes":"The new value came in the mail. The bill has not."},
-    {"Key":"d1-ptax-24","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:US-39085","TaxYear":2024,"AssessedDate":"2024-01-01","MarketValue":198500,"AssessedValue":69475,"TaxableValue":69475,"TaxAmount":2874.6,"IsPaidByEscrow":true}
+    {"Key":"d1-ptax-25","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:39085","TaxYear":2025,"AssessedDate":"2025-01-01","MarketValue":226000,"AssessedValue":79100,"TaxableValue":79100,"TaxAmount":3012.4,"IsPaidByEscrow":true},
+    {"Key":"d1-ptax-26","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:39085","TaxYear":2026,"AssessedDate":"2026-01-01","MarketValue":241500,"AssessedValue":84525,"TaxableValue":84525,"IsPaidByEscrow":true,"AppealByDate":"2027-03-31","Notes":"The new value came in the mail. The bill has not."},
+    {"Key":"d1-ptax-24","HomeID":"home-maple","OrganizationID":"d1-org-county","JurisdictionPlaceKey":"county:39085","TaxYear":2024,"AssessedDate":"2024-01-01","MarketValue":198500,"AssessedValue":69475,"TaxableValue":69475,"TaxAmount":2874.6,"IsPaidByEscrow":true}
   ],
   "PropertyTaxPayments": [
     {"Key":"d1-ptp-1","PropertyTaxID":"d1-ptax-25","DueDate":"2026-02-18","Amount":1506.2,"PaidDate":"2026-02-09","AmountPaid":1506.2},

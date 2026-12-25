@@ -10,6 +10,7 @@ import { remoteJobs } from './remote-jobs.js';
 import { travelStatus } from './travel-status.js';
 import { titles, titlesRoute } from './titles.js';
 import { recalls, recallsRoute } from './recalls.js';
+import { keyed, keyedReady, keyedRoute } from './keyed.js';
 import { openData, openReady, openRoute } from './open-data.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
@@ -108,6 +109,8 @@ function publicConfig(env) {
     recalls: { ready: true },
     // Open government data for the in-depth tools: FMCSA, PVWatts, NASA FIRMS and NPS need a free key each; CISA's KEV needs none (December 19).
     open: openReady(env),
+    // The new app's keyed public data (relay/src/keyed.js).
+    keyed: keyedReady(env),
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
@@ -402,6 +405,15 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, oq))) return slowDown();
       return openData(request, env, ctx, url, oq);
+    }
+    // Free public data that needs Seymour's key (relay/src/keyed.js): Congress, openFDA, AirNow and the rest, for the new app.
+    const kq = keyedRoute(url.pathname);
+    if (kq) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, kq, false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, kq))) return slowDown();
+      return keyed(request, env, ctx, url, kq);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {
