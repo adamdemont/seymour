@@ -5,7 +5,7 @@ import { placeName } from '../core/places.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { and, ask, by, d, meId, n0, phoneOf, r1, residents, T, who } from './house.js';
 import { bearing, days2000, facing, height, kpNeeded, midnightIn, moonAt, moonLit, nextPhase, phaseName, planetAt, PLANETS, stationPasses, sunAt, windows } from './sky.js';
-import { Radar, WallScreen } from './weather-live.js'; import { html } from '../ui/base.js';
+import { Radar } from './weather-live.js'; import { html } from '../ui/base.js';
 import { kpTonight, orbitIn } from '../live/look-local-weather.js';
 
 export const NWS = 'National Weather Service'; export const OM = 'MET Norway'; const HOUR = 36e5;

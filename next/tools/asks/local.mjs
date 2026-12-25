@@ -2,7 +2,7 @@
 const id = (t, k) => (s) => s.byKey(t, k)?.ID; const home = id('SavedPlaces', 'l-will'); const F = (f, t, k, more = {}) => (s) => ({ [f]: id(t, k)(s), ...more });
 export const TRY = {
   'storm-find': [{}], 'hazards-here': [F('home', 'Homes', 'l-home')], 'drive-weather': [F('route', 'SavedRoutes', 'l-route')], 'bike-dock': [F('stop', 'TransitStops', 'l-dock')], 'next-bus': [F('stop', 'TransitStops', 'l-stop')],
-  'town-feeds': [{ url: 'https://www.wskg.org' }, F('place', 'SavedPlaces', 'l-will'), { url: 'https://www.binghamton-ny.gov' }], 'place-search': [(s) => ({ place: home(s), find: 'Library' }), (s) => ({ place: home(s), q: 'hardware store' })],
+  'town-feeds': [{ url: 'https://www.wskg.org' }, { url: 'https://www.dublinohiousa.gov' }, { url: 'https://www.cityofmentor.com' }, { url: 'https://www.cooperhewitt.org' }], 'place-search': [(s) => ({ place: home(s), find: 'Library' }), (s) => ({ place: home(s), q: 'hardware store' })],
   'road-work': [F('route', 'SavedRoutes', 'l-iowa-route'), (s) => ({ route: id('SavedRoutes', 'l-route')(s) })], 'park-now': [F('park', 'Establishments', 'l-park')], 'area-census': [(s) => ({ place: home(s), other: id('SavedPlaces', 'l-columbus')(s) })],
   'old-places': [(s) => ({ place: home(s), miles: '5' }), F('place', 'SavedPlaces', 'l-columbus', { miles: '1', word: 'theatre' })], 'trip-stories': [F('trip', 'Trips', 'l-trip')], 'name-story': [{ name: 'Chagrin River' }, { name: 'High Street' }, { name: 'Willoughby' }],
   'paper-search': [{ word: 'Willoughby', from: '1905', until: '1906' }, { word: 'Maple Street', from: '1910', until: '1912' }], 'front-page': [{ day: '2026-06-10', back: '100' }], 'old-photos': [{ q: 'Cleveland Ohio' }], 'old-maps': [{}], 'town-dates': [(s) => ({ place: home(s) }), F('place', 'SavedPlaces', 'l-columbus')],
@@ -16,11 +16,3 @@ export const before = (s) => {
   put('SavedRoutes', 'l-iowa-route', { Name: 'Across Iowa', FromSavedPlaceID: a.ID, ToSavedPlaceID: b.ID, Minutes: 110 }); put('SavedRoutes', 'l-route', { Name: 'To Columbus', FromSavedPlaceID: home(s), ToSavedPlaceID: col.ID, Minutes: 150, DepartTime: '08:00' });
   put('TransitStops', 'l-stop', { Name: 'Alewife', StopKind: 'Subway station', StopCode: '70061', FeedURL: 'https://cdn.mbta.com/realtime/TripUpdates.pb' }); put('TransitStops', 'l-dock', { Name: 'E 17 St & Broadway', StopKind: 'Bike dock', Latitude: 40.737, Longitude: -73.99 }); put('Establishments', 'l-park', { Name: 'Cuyahoga Valley National Park', EstablishmentType: 'Park' });
 };
-// A first look at each candidate site, only when asked for by name.
-if ((process.env.ONLY ?? '').includes('locraw')) {
-  const e = encodeURIComponent; const L = [
-    ['day and state', 'https://www.loc.gov/collections/chronicling-america/?dl=page&dates=1926-06-10&fa=location_state:ohio&fo=json&c=100&at=results,pagination'], ['day', 'https://www.loc.gov/collections/chronicling-america/?dl=page&dates=1926-06-10&fo=json&c=100&at=results,pagination'], ['words and state', `https://www.loc.gov/collections/chronicling-america/?dl=page&q=${e('"Maple Street"')}&dates=1910/1912&fa=location_state:ohio&fo=json&c=25&at=results,pagination`],
-  ];
-  const { default: w } = await import('../../../relay/src/index.js'); const env = { ASSETS: { fetch: async () => new Response('', { status: 404 }) } };
-  for (const [n, u] of L) { const t = Date.now(); try { const r = await w.fetch(new Request(`https://seymourfeeds.com/api/fetch?url=${e(u)}`, { headers: { 'sec-fetch-site': 'same-origin', 'sec-fetch-dest': 'empty' } }), env, { waitUntil() {} }); const x = await r.text(); console.log(`## ${n}: ${r.status}/${r.headers.get('x-seymour-status') ?? ''} ${r.headers.get('content-type')} ${Date.now() - t} ms, ${x.length}\n   ${x.replace(/\s+/g, ' ').slice(0, 1500)}`); } catch (y) { console.log(`## ${n} threw ${y.message}`); } }
-}
