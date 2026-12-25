@@ -13,7 +13,7 @@ let lib = null; let opening = null;
 /** The library on this device. Opening it needs no password; reading it does. */
 export const library = () => (opening ??= openIdb(NAME).then((d) => { lib = new Library(d, { channel: globalThis.BroadcastChannel ? new BroadcastChannel(NAME) : null }); lib.onOther = other; lib.onStale = stale; return lib; }).catch((e) => { opening = null; throw e; }));
 export const hasLock = async () => (await library()).exists();
-export async function setup(password, code) { await (await library()).create(password, code); try { await navigator.storage?.persist?.(); } catch { /* the browser decides */ } }
+export async function setup(password, code) { await (await library()).create(password, code); navigator.storage?.persist?.().catch(() => { /* the browser decides */ }); } // Firefox asks the person, so nothing waits for the answer.
 export const unlock = async (secret) => (await library()).unlock(secret);
 /** Is this your password (or recovery code)? */
 export const check = async (secret) => (SAMPLE ? true : (await library()).check(secret));
