@@ -111,12 +111,14 @@ export function StageClock({ items, target, light }) {
 
 /** Reads every part but yours aloud, and leaves you time to say your line. Uses the voices already on this device. */
 export function CueReader({ lines, who }) {
-  const [at, setAt] = useState(null); const [slow, setSlow] = useState(1); const live = useRef(false); const timer = useRef(null); const pace = useRef(1); pace.current = slow; const can = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  const halt = () => { live.current = false; clearTimeout(timer.current); if (can) speechSynthesis.cancel(); setAt(null); }; useEffect(() => halt, []);
+  const [at, setAt] = useState(null); const [slow, setSlow] = useState(1); const live = useRef(false); const timer = useRef(null); const pace = useRef(1); pace.current = slow; const voice = useRef(null); const can = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const halt = () => { live.current = false; clearTimeout(timer.current); voice.current?.pause(); voice.current = null; if (can) speechSynthesis.cancel(); setAt(null); }; useEffect(() => halt, []);
   const step = (i) => {
-    if (!live.current) return; if (i >= lines.length) { halt(); return; } setAt(i); const l = lines[i]; clearTimeout(timer.current);
+    if (!live.current) return; if (i >= lines.length) { halt(); return; } setAt(i); const l = lines[i]; clearTimeout(timer.current); voice.current?.pause(); voice.current = null;
     if (l.mine) { timer.current = setTimeout(() => step(i + 1), 1000 * pace.current * (1.2 + l.text.split(/\s+/).length / 2.2)); return; } if (l.stage) { timer.current = setTimeout(() => step(i + 1), 1200); return; }
-    const u = new SpeechSynthesisUtterance(l.text); const v = speechSynthesis.getVoices().find((x) => x.localService && /^en/i.test(x.lang)); if (v) u.voice = v; u.rate = 0.95; let done = false; const on = () => { if (done) return; done = true; step(i + 1); }; u.onend = on; u.onerror = on; timer.current = setTimeout(on, 2500 + l.text.length * 110); speechSynthesis.speak(u);
+    const say = () => { const u = new SpeechSynthesisUtterance(l.text); const v = speechSynthesis.getVoices().find((x) => x.localService && /^en/i.test(x.lang)); if (v) u.voice = v; u.rate = 0.95; let done = false; const on = () => { if (done) return; done = true; step(i + 1); }; u.onend = on; u.onerror = on; timer.current = setTimeout(on, 2500 + l.text.length * 110); speechSynthesis.speak(u); }; if (!l.sound) { say(); return; }
+    // A castmate's own recording of this line, when there is one on this device.
+    l.sound().then((src) => { if (!live.current || !src) { if (live.current) say(); return; } const a = new Audio(src); voice.current = a; const next = () => { URL.revokeObjectURL(src); if (voice.current === a) { voice.current = null; step(i + 1); } }; a.onended = next; a.onerror = next; a.play().catch(next); });
   };
   if (!lines.length) return null; const cur = at === null ? null : lines[at]; const n = lines.filter((l) => l.mine).length;
   return html`<div class="live-cues"><div role="status" style="border:1px solid var(--rule);border-radius:14px;padding:1rem;min-height:6rem">${!cur ? html`<p style="margin:0;font-weight:700">Hear the other parts read aloud</p><p style=${small}>Seymour reads every line but ${who ? `${who}’s` : 'yours'}, then waits while you say it. ${n} of these ${lines.length} lines ${n === 1 ? 'is' : 'are'} yours.</p>` : html`<p style=${small}>${at + 1} of ${lines.length}${cur.by ? `, ${cur.by}` : ''}</p><p style=${`font-size:1.35rem;margin:.2rem 0;font-weight:${cur.mine ? 700 : 400}`}>${cur.mine ? 'Your line. Say it now.' : cur.text}</p>`}</div>
