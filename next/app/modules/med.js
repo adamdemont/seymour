@@ -10,7 +10,7 @@ export const drug = (s, pm) => s.get('Medications', pm?.MedicationID);
 export const medName = (s, pm) => drug(s, pm)?.Name ?? 'A medicine';
 export const active = (pm) => ['Active', 'As needed'].includes(pm.Status) && !pm.PetID;
 export const medsOf = (s, id) => s.where('PersonMedications', (m) => active(m) && mine(s, id)(m));
-export const doctor = (s, id) => { const d = s.get('Doctors', id); const p = s.get('People', d?.PersonID); return !p ? null : ['MD', 'DO', 'DDS', 'DMD', 'OD', 'DPT', 'PharmD', 'DDS, MS'].includes(d.Credentials) && d.Specialty !== 'Pharmacist' ? `Dr. ${p.LastName ?? p.FirstName}` : [p.KnownBy ?? p.FirstName, p.LastName].filter(Boolean).join(' '); };
+export const doctor = (s, id) => { const d = s.get('Doctors', id); const p = s.get('People', d?.PersonID); return !p ? null : ['MD', 'DO', 'DDS', 'DMD', 'OD', 'DPT', 'PharmD', 'DDS, MS'].includes(d.Credentials) && d.Specialty !== 'Pharmacist' || (/^Dr/.test(p.Prefix ?? '') && !p.FirstName) ? `Dr. ${p.LastName ?? p.FirstName}` : [p.KnownBy ?? p.FirstName, p.LastName].filter(Boolean).join(' '); };
 export const pharmacist = (s) => s.one('Doctors', { Specialty: 'Pharmacist' });
 export const q = (s, set) => ({ table: 'Notes', set: { NoteKind: 'Question', NoteDate: today(), ...set } });
 export const taskFor = (Name, DueDate, more = {}) => ({ table: 'Tasks', set: { Name, DueDate: fromDay(DueDate), LifeArea: 'Health', ...more } });

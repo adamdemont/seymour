@@ -1,4 +1,5 @@
 // Whose is it? Search shows what a person wrote themselves first, and never counts the lists the app comes with as theirs.
+import { addTo, fromDay, today } from './dates.js';
 import { KEEP } from './starter.js';
 
 /** Your own records are numbered from here up in a real library (ui/main.js); the app's own lists come before. */
@@ -13,6 +14,15 @@ export function medical(s, q) {
   const [, place, who] = kind; const rec = (t, r) => s.records.get(`${t}|${r.Key}`); const words = (t, r) => `${s.title(t, r)} ${Object.values(r).filter((v) => typeof v === 'string').join(' ')}`.toLowerCase();
   const people = who ? s.all('Doctors').filter((r) => who(`${words('Doctors', r)} ${s.where('PatientDoctors', { DoctorID: r.ID }).map((p) => words('PatientDoctors', p)).join(' ')}`)).map((r) => rec('Doctors', r)) : [];
   return [...people, ...s.all('Establishments').filter((r) => place.test(r.EstablishmentType ?? '')).map((r) => rec('Establishments', r))].filter(Boolean);
+}
+
+const SAVEDWHEN = '(today|yesterday|this morning|last night|this week|last week|(?:on |last )?(?:sun|mon|tues|wednes|thurs|fri|satur)day)';
+const SAVED = [new RegExp(`^(?:show me |see |find |list |look at )?(?:what|things|stuff|everything|anything|notes|items|all)?(?: (?:have|did|had|that))?(?: (?:i|we))?(?:'ve)?(?: just)? ?(?:saved?|add(?:ed)?|put in|wrote down|write down|entered?|typed(?: in)?|recorded?) (?:in )?${SAVEDWHEN}$`), new RegExp(`^${SAVEDWHEN}(?:'s)? (?:saves|saved|added|entries|things|stuff)$`)];
+/** The day or days a question like "what did I save yesterday" is about: { from, to, words }, or null. */
+export function savedWhen(q) { const w = String(q ?? '').toLowerCase().replace(/[’‘]/g, "'").replace(/[?.!]+$/, '').replace(/\s+/g, ' ').trim(); const m = SAVED.map((re) => re.exec(w)).find(Boolean); if (!m || /^(?:save|add|enter|record|put in|write down) /.test(w)) return null; const x = m[1].replace(/^on /, ''); const t = today(); const dow = (d) => new Date(fromDay(d, 12)).getDay(); if (/today|this morning/.test(x)) return { from: t, to: t, words: 'today' }; if (/yesterday|last night/.test(x)) { const d = addTo(t, -1, 'day'); return { from: d, to: d, words: 'yesterday' }; } if (x === 'this week') return { from: addTo(t, -dow(t), 'day'), to: t, words: x }; if (x === 'last week') { const d = addTo(t, -dow(t) - 7, 'day'); return { from: d, to: addTo(d, 6, 'day'), words: x }; } const n = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(x.replace('last ', '').slice(0, 3)); const d = addTo(t, -(((dow(t) - n + 7) % 7) || 7), 'day'); return { from: d, to: d, words: `on ${x.replace('last ', '').replace(/^./, (c) => c.toUpperCase())}` }; }
+/** What you wrote down in those days, newest first, as search records. */
+export function savedThen(s, q) {
+  const w = savedWhen(q); if (!w) return []; const a = fromDay(w.from, 0); const b = fromDay(addTo(w.to, 1, 'day'), 0); const out = []; for (const [n, d] of s.data) { const t = s.tables.get(n); if (!t || OURS.has(n)) continue; for (const r of d.rows.values()) if (r.CreatedAt >= a && r.CreatedAt < b && !r.TrashedAt && !r.IsMe && isYours(s, t, r)) { const x = s.records.get(`${n}|${r.Key}`); if (x) out.push({ x, at: r.CreatedAt, id: r.ID }); } } return out.sort((p, r) => r.at - p.at || r.id - p.id).map((y) => y.x);
 }
 
 const STARTS = new Set(['my-calendar', 'my-journal', 'my-groceries']);

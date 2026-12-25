@@ -1,10 +1,11 @@
 // Add anything: the words that say where something goes, and what Seymour learns when you move it somewhere else.
 import { clock } from './dates.js';
+import { hideSecrets } from './secrets.js';
 
 const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const wordsOf = (h) => String(h.Words ?? '').split('\n').map((x) => x.trim().toLowerCase()).filter(Boolean);
-/** Full card, bank and Social Security numbers are cut to the last four before anything is kept. */
-export const maskNumbers = (t) => (typeof t === 'string' ? t.replace(/\b\d{3}[- ]\d{2}[- ](\d{4})\b/g, 'ending in $1').replace(/\b(?:\d[ -]?){9,}\d{4}\b/g, (m) => (m.replace(/\D/g, '').length >= 13 ? `ending in ${m.replace(/\D/g, '').slice(-4)}` : m)) : t);
+/** Full card, bank and Social Security numbers are cut to the last four before anything is kept, and passwords and codes are left out. */
+export const maskNumbers = (t) => (typeof t === 'string' ? hideSecrets(t.replace(/\b\d{3}[- ]\d{2}[- ](\d{4})\b/g, 'ending in $1').replace(/\b(?:\d[ -]?){9,}\d{4}\b/g, (m) => (m.replace(/\D/g, '').length >= 13 ? `ending in ${m.replace(/\D/g, '').slice(-4)}` : m))) : t);
 /** The hints whose words are in the text: { hint, word, preset, sure }. Longest word first. */
 export function hintsFor(store, q) {
   const out = []; for (const h of store.all('CaptureHints')) {

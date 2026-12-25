@@ -80,7 +80,7 @@ export function bringIn(store, { table, map, head, data, fileName, format = null
   }));
   const rec = store.recording; store.recording = false; try {
     const row = store.save('Imports', { FileName: fileName, FormatKey: format?.FormatKey ?? 'spreadsheet-csv', SourceApp: format?.AppName ?? null, ImportFormatID: format?.ID ?? null, Status: added || filled || again ? 'Done' : 'Failed', ImportedAt: clock.now(), TargetTable: table, ModuleCode: store.t(table).meta.home, ColumnMap: JSON.stringify(Object.fromEntries(Object.entries(map).filter(([, c]) => c).map(([i, c]) => [head[i], c]))), RowsRead: data.length, RowsAdded: added, RowsMatched: again, ...(store.t('Imports').byName.has('RowsChanged') ? { RowsChanged: filled } : {}), ...(account ? { AccountID: account } : {}), RowsSkipped: bad.length, RepeatRule: repeats, NotCarriedOver: [format?.NotCarriedOver, ...head.filter((_, i) => !map[i] && !child.some(([at]) => at === i) && !data.some((r) => r.more))].filter(Boolean).join(', ') || null, ChangeBatchID: added || filled ? store.lastBatch : null });
-    for (const b of bad) store.save('ImportProblems', { ImportID: row.ID, RowNumber: b.n, RawRow: maskNumbers(b.r.join(', ')), ProblemText: b.text, ProblemKind: b.kind, FieldName: b.field ?? null, ...(b.at ? { EntityType: table, EntityKey: b.at } : {}) });
+    for (const b of bad) store.save('ImportProblems', { ImportID: row.ID, RowNumber: b.n, RawRow: b.r.map(maskNumbers).join(', '), ProblemText: b.text, ProblemKind: b.kind, FieldName: b.field ?? null, ...(b.at ? { EntityType: table, EntityKey: b.at } : {}) });
     return { added, filled, skipped: bad, repeats: again, row, batch: row.ChangeBatchID };
   } finally { store.recording = rec; }
 }

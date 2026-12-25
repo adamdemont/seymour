@@ -3,7 +3,7 @@
 // records; a step you do by hand is ticked in GuideProgress. Records win over ticks when the two disagree.
 import { test, pick } from '../core/rules.js';
 import { addTo, asDay, clock, daysBetween, nice, toDay, today } from '../core/dates.js';
-import { list, meId, plural } from './health.js';
+import { secret } from '../core/secrets.js'; import { list, meId, plural } from './health.js';
 import { html } from '../vendor/preact.js';
 import { Steps } from './steps.js';
 
@@ -136,11 +136,5 @@ export function fitsGuide(g, q0) {
   return phrases.some((x) => (x.includes(' ') || x.length > 8) && whole.includes(x)) || (keep.length > 0 && keep.filter((w) => t.has(w)).length >= Math.max(1, Math.ceil(keep.length * 0.67)));
 }
 /** Text that looks like a password, a key or a full card number. Never let it be saved. */
-export function secretIn(t) {
-  const x = String(t ?? ''); if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(x)) return 'a private key'; if (/\b(sk|pk|ghp|gho|xox[bp]|AKIA|AIza)[-_A-Za-z0-9]{14,}/.test(x)) return 'an access key';
-  if (/\b(pass(word|wd|code)?|pwd|pw|secret|token|api[_ -]?key|pin)\b\s*(is\b|[:=])\s*(?![{<[(*])\S{4,}/i.test(x)) return 'a password or key';
-  if (/\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{4,6}(?:-[A-Z0-9]{4,6}){3,}\b/.test(x)) return 'a license key';
-  for (const m of x.matchAll(/\b(?:\d[ -]?){13,19}\b/g)) { const d = m[0].replace(/\D/g, ''); let sum = 0; for (let i = 0; i < d.length; i++) { let n = Number(d[d.length - 1 - i]); if (i % 2) { n *= 2; if (n > 9) n -= 9; } sum += n; } if (sum % 10 === 0) return 'a full card number'; }
-  if (/\b\d{3}-\d{2}-\d{4}\b/.test(x)) return 'a Social Security number'; return null;
-}
+export const secretIn = (t) => secret(t)?.what ?? null;
 export { addTo, asDay, clock, daysBetween, nice, toDay, today, meId };

@@ -516,7 +516,7 @@ use TimeEntries | Your own record of hours worked: clocked or typed, breaks miss
 @money TipsAmount | Earned | PaidDate | PaidDate | not PayStubID | not InvoiceLineID
 @money TipsAmount | OwedToYou | WorkDate | not PaidDate | not PayStubID | not InvoiceLineID
 @money PlatformFee | Spent | WorkDate
-@basic PersonOrganizationID WorkDate ClockInAt ClockOutAt HoursTyped BreakMinutes EarnedAmount TipsAmount WorkText
+@basic PersonOrganizationID WorkDate HoursTyped ClockInAt ClockOutAt BreakMinutes EarnedAmount TipsAmount WorkText
 @list EntryType HoursTyped EarnedAmount PaidDate
 @group Side work and gigs: ClientID ProjectID IsBillable InvoiceLineID GigCount PlatformFee VehicleTripID TransactionID PaidDate
 @group Checking your pay: EmployerHours MissedBreaks PayStubID PayRateID EntryType ShiftID Status
@@ -525,9 +525,9 @@ use TimeEntries | Your own record of hours worked: clocked or typed, breaks miss
 @label ShiftID | Planned shift
 @label PersonOrganizationID | Job
 @label WorkDate | Day worked
-@label ClockInAt | Clocked in
+@label ClockInAt | Or clocked in
 @label ClockOutAt | Clocked out
-@label HoursTyped | Or just the hours
+@label HoursTyped | How many hours
 @label BreakMinutes | Unpaid break, minutes
 @label WorkText | What you did
 @label EarnedAmount | Gig or cash pay

@@ -2,6 +2,8 @@
 // amounts, search, history, undo, rules). The live app will keep the same steps around SQLite; here rows sit in Maps.
 import { registryRows, titleOf } from './registry.js';
 import { learnPlace } from './places.js';
+import { secretInRow } from './secrets.js';
+import { readyMade } from './yours.js';
 import { clock, today, toDay, fromDay, asDay, isDayOnly, dayOnlyCols, noonUTC, utcDay } from './dates.js';
 
 const QUIET = new Set(['RecordChanges', 'ChangeBatches', 'RuleRuns', 'Notifications', 'Logs', 'RecordMarks', 'ModuleSettings', 'Settings', 'Rules', 'RuleActions', 'RecentSearches', 'OutsideRequests']);
@@ -74,6 +76,8 @@ export class Store {
   /** Adds or changes one row. */
   save(n, input, { id = null, key = null } = {}) {
     const t = this.t(n); const d = this.data.get(n); const old = id ? d.rows.get(id) : null;
+    // Passwords, PINs, codes and full numbers are never kept, whoever asks: a form, a list, a tool or a file. Opening a library or an outside answer isn't typing.
+    if (!this.loading && !this.quiet) { const x = secretInRow(t, input, old); if (x) throw Object.assign(new Problem(x.column, x.say), { secret: x }); }
     const row = old ? { ...old } : { ID: d.next, Key: key ?? uuid(), TrashedAt: null, CreatedAt: clock.now(), ...(t.blank ??= Object.fromEntries(t.columns.map((c) => [c.name, null]))), ...this.defaults(t) };
     for (const [k, v] of Object.entries(input)) {
       if (k === 'TrashedAt' || k === 'CreatedAt') { row[k] = v; continue; }
@@ -199,7 +203,7 @@ export class Store {
   /** Rows that live inside another one (a line on a list, a size, a part number), for when the search above has room left. The same hidden and locked rules hold. */
   findParts(text, limit = 20) {
     const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return []; const out = []; const hid = this.hidden(); const { noSearch, locked } = this.marks();
-    for (const [k, x] of this.parts) { if (!ws.every((w) => (w.length < 4 ? new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x) : x.includes(w))) || hid.has(k) || noSearch.has(k)) continue; const i = k.indexOf('|'); const n = k.slice(0, i); if (QUIET.has(n)) continue; const row = this.byKey(n, k.slice(i + 1)); if (!row || (locked.size && this.isShut(n, row))) continue; out.push({ ...this.records.get(k), score: ws.every((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x)) ? 1 : 0 }); }
+    for (const [k, x] of this.parts) { if (!ws.every((w) => (w.length < 4 ? new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x) : x.includes(w))) || hid.has(k) || noSearch.has(k)) continue; const i = k.indexOf('|'); const n = k.slice(0, i); if (QUIET.has(n)) continue; const row = this.byKey(n, k.slice(i + 1)); if (!row || (locked.size && this.isShut(n, row))) continue; out.push({ ...this.records.get(k), score: (ws.every((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x)) ? 1 : 0) + (readyMade(this.t(n), row) ? 0 : 4) + (String(this.records.get(k)?.Title ?? '').toLowerCase() === ws.join(' ') ? 2 : 0) }); }
     return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
   }
   /** A surprise someone is keeping from you (a gift another person already bought) stays out of sight until its day, with everything that would give it away. */
