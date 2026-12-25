@@ -21,6 +21,8 @@ export const box = (at, far) => { const up = far / 69; const side = up / Math.ma
 /** Rows from an ArcGIS map server, as plain attributes. */
 export async function layer(net, service, words, url, q) { const a = await net.json(service, words, `${url}/query?${new URLSearchParams({ where: '1=1', outFields: '*', returnGeometry: 'false', f: 'json', ...q })}`); if (a?.error || !Array.isArray(a?.features)) throw new NoAnswer('failed', 'The map did not answer that. Try again later.'); return a.features; }
 export const inBox = (at, far) => ({ geometry: box(at, far), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: '4326', spatialRel: 'esriSpatialRelIntersects' });
+/** The list in an answer. A missing list means the site is in trouble, which is not the same as an empty one. */
+export function must(l, words = 'The site answered with something else. Try again later.') { if (!Array.isArray(l)) throw new NoAnswer('failed', words); return l; }
 export const orNone = async (p, none = null) => { try { return await p; } catch (e) { if (e instanceof NoAnswer && e.kind === 'none') return none; throw e; } };
 const SMALL = /^(?:at|near|on|in|of|the|above|below|and|abv|blw|nr|ab|bl)$/i; const FULL = { nr: 'near', abv: 'above', ab: 'above', blw: 'below', bl: 'below', r: 'River', c: 'Creek', cr: 'Creek', ck: 'Creek', lk: 'Lake', res: 'Reservoir', trib: 'Tributary', br: 'Branch', fk: 'Fork' };
 /** "GRAND RIVER NEAR PAINESVILLE OH" as a name to read. */

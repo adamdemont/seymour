@@ -64,3 +64,7 @@ test('a bed drawing: plants sit where they were put, and the rest take the free 
 test('no nature tool talks about samples or copies in an empty library', async () => {
   const s = lib(); for (const c of ['J01', 'J03', 'J04', 'J05', 'J06']) { const m = (await import(`../app/modules/${c}.js`)).default; for (const t of m.tools) { assert.doesNotMatch(t.about ?? '', /sample|prototype/i, `${c}/${t.key}`); const r = await tool(c, t.key, s, {}).catch((e) => assert.fail(`${c}/${t.key}: ${e.message}`)); assert.doesNotMatch(JSON.stringify({ h: r?.headline, l: r?.lines, w: r?.warn, s: r?.steps }), /sample copy|sample forecast|prototype|saved copies/i, `${c}/${t.key}`); } for (const [k, f] of Object.entries(m.features)) assert.doesNotMatch(f.gap ?? '', /sample|prototype|real app|made-up/i, k); }
 });
+test('a site in trouble is said as trouble, never as nothing found', async () => {
+  const s = lib(); const G = { what: 'Maps', place: s.byKey('SavedPlaces', 'place-home').ID }; await assert.rejects(() => ask(s, 'nat-maps', G, { tnmaccess: { error: 'Expecting value' } }), (e) => e.kind === 'failed'); assert.match((await ask(s, 'nat-maps', G, { tnmaccess: { items: [] } })).none, /No sheet covers/);
+  await assert.rejects(() => ask(s, 'nat-protected', {}, { 'ecos.fws.gov': { error: 'x' } }), (e) => e.kind === 'failed'); for (const id of ['nat-near', 'nat-deadly', 'nat-mushrooms-now']) await assert.rejects(() => ask(s, id, {}, { 'api.gbif.org': { oops: 1 } }), id); await assert.rejects(() => ask(s, 'nat-cases', {}, { 'data.cdc.gov': { error: true } }));
+});
