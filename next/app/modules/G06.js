@@ -103,7 +103,7 @@ export default startWith({
     'G06-20': { s: 'works', go: 'tool:car-seat', try: "Newt has a few inches left in her booster. But the seat was in a crash and the maker has not answered, so that comes first. Pick Fine to keep using, then type 58 as her height: it is too small now. Christie's borrowed seat has no expiry date written down." },
     'G06-21': { s: 'partly', go: 'tool:parked', try: "Ecto is on Erie Street near the library. Type a new spot, 90 meter minutes and a 10 minute walk, and it says when to head back.", gap: "It saves your exact spot. It can not warn you about the meter while Seymour is closed yet." },
     'G06-22': { s: 'works', go: 'tool:history', try: "Every service by date and miles, with no address, plate or costs. Pick Christine: her odometer goes down, and it says a buyer will ask." },
-    'G06-23': { s: 'works', go: 'tool:crash-facts', try: "Ecto, the Mazda3 and the Honda Fit side by side. The Family Truckster has 41 complaints, most about its headlights. Type any other year and model and press the button." },
+    'G06-23': { s: 'partly', go: 'tool:crash-facts', try: "Ecto, the Mazda3 and the Honda Fit side by side. The Family Truckster has 41 complaints, most about its headlights. Type any other year and model and press the button.", gap: "Crash stars and complaints come in with a button. The federal gas mileage site was closed for repairs, so that part has not been checked yet." },
     'G06-24': { s: 'works', go: 'tool:season', try: "Waking Christine: insurance back on first, and a warning about her tires. Make it a checklist, then find the tasks in Projects." },
   },
 });
