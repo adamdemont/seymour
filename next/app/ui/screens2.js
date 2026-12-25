@@ -79,7 +79,9 @@ export function TrashScreen() {
 }
 export function HistoryScreen() {
   const l = s().all('ChangeBatches').slice(-120).reverse();
-  return html`<${PageHead} icon="history" title="Everything that changed" sub="Each line is one step. Undo puts it all back together." /><ul class="rows">${l.map((b) => html`<li class="row"><time>${nice(b.CreatedAt, { short: true })} ${niceTime(b.CreatedAt)}</time><span class="rmain"><span class="rt">${b.Label}</span><span class="rs">${b.RowCount ?? 1} ${b.RowCount === 1 ? 'record' : 'records'}${b.UndoneAt ? ', undone' : ''}</span></span>${!b.UndoneAt && s().undoable?.has(b.ID) && html`<button class="quick" onClick=${() => toast(s().undo(b.ID) ? 'Undone.' : 'Already undone.')}>Undo</button>`}</li>`)}</ul>`;
+  // A step on a locked record never says its name.
+  const shut = new Set(s().marks().locked.size ? s().all('RecordChanges').filter((c) => s().isShut(c.EntityType, s().byKey(c.EntityType, c.EntityKey))).map((c) => c.ChangeBatchID) : []);
+  return html`<${PageHead} icon="history" title="Everything that changed" sub="Each line is one step. Undo puts it all back together." /><ul class="rows">${l.map((b) => html`<li class="row"><time>${nice(b.CreatedAt, { short: true })} ${niceTime(b.CreatedAt)}</time><span class="rmain"><span class="rt">${shut.has(b.ID) ? 'A locked record' : b.Label}</span><span class="rs">${b.RowCount ?? 1} ${b.RowCount === 1 ? 'record' : 'records'}${b.UndoneAt ? ', undone' : ''}</span></span>${!b.UndoneAt && s().undoable?.has(b.ID) && html`<button class="quick" onClick=${() => toast(s().undo(b.ID) ? 'Undone.' : 'Already undone.')}>Undo</button>`}</li>`)}</ul>`;
 }
 
 export function ModulesScreen() {

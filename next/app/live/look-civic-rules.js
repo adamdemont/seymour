@@ -93,11 +93,11 @@ export const aboutAgency = (a, t) => { const n = a.agency_name.replace(/^(U\.S\.
 // ---- Parties -------------------------------------------------------------------------------------------------------------------------
 const PLATFORM = { 'party:republican': ['https://www.presidency.ucsb.edu/documents/2024-republican-party-platform', '2024'], 'party:democratic': ['https://www.presidency.ucsb.edu/documents/2024-democratic-party-platform', '2024'] };
 /** The rule is the same for all of them: on the ballot in 2024 for at least 270 electoral votes, enough to win. */
-const NAMES = ['Democratic Party', 'Green Party of the United States', 'Libertarian Party', 'Republican Party'];
+const PARTIES = [['Q29552', 'Democratic', /^Democratic Party/], ['Q849158', 'Green', /^Green Party/], ['Q558334', 'Libertarian', /^Libertarian Party/], ['Q29468', 'Republican', /^Republican Party/]];
 export const parties = {
   id: 'civic-parties', service: 'wikidata', name: 'National parties', every: 90 * DAY, tools: ['E03/parties'], needs: () => [{ key: 'us', label: 'National parties' }],
-  get: async (net) => (await net.json('wikidata', 'The pages of the national parties', `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(`SELECT DISTINCT ?p ?n ?site WHERE { VALUES ?n { ${NAMES.map((n) => `"${n}"@en`).join(' ')} } ?p rdfs:label ?n ; wdt:P31 wd:Q7278 ; wdt:P17 wd:Q30 . FILTER NOT EXISTS { ?p wdt:P576 ?d } OPTIONAL { ?p wdt:P856 ?site } } LIMIT 20`)}`))?.results?.bindings ?? [],
-  keep(s, x, l, w) { let n = 0; for (const name of NAMES) { const r = l.find((y) => y.n?.value === name && y.site) ?? l.find((y) => y.n?.value === name); if (!r) continue; const p = partyRow(s, w, name.replace(/ Party.*$/, '')); if (!p) continue; const f = PLATFORM[p.Key]; w.put('PoliticalParties', p.Key, { WebsiteURL: https(r.site?.value), PlatformURL: f?.[0] ?? https(r.site?.value), PlatformDate: f?.[1] ?? null, CheckedDate: today() }); n++; } return n; },
+  get: async (net) => (await net.json('wikidata', 'The pages of the national parties', `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(`SELECT DISTINCT ?p ?n ?site WHERE { VALUES ?p { ${PARTIES.map(([q]) => `wd:${q}`).join(' ')} } ?p rdfs:label ?n ; wdt:P17 wd:Q30 . FILTER(LANG(?n) = "en") OPTIONAL { ?p wdt:P856 ?site } } LIMIT 20`)}`))?.results?.bindings ?? [],
+  keep(s, x, l, w) { let n = 0; for (const [q, name, is] of PARTIES) { const r = l.find((y) => y.p?.value?.endsWith(`/${q}`) && is.test(y.n?.value ?? '')); if (!r) continue; const p = partyRow(s, w, name); if (!p) continue; const f = PLATFORM[p.Key]; w.put('PoliticalParties', p.Key, { WebsiteURL: https(r.site?.value), PlatformURL: f?.[0] ?? https(r.site?.value), PlatformDate: f?.[1] ?? null, CheckedDate: today() }); n++; } return n; },
 };
 
 // ---- Elections (needs Seymour's key) ---------------------------------------------------------------------------------------------------

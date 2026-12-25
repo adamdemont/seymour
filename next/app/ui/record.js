@@ -80,7 +80,7 @@ export function RowPicker({ table, value, set, id, required, rows = null, where 
 }
 /** Pick any record from any module. */
 export function AnyPicker({ type, value, set, id = 'any' }) {
-  const s = app.store; const [q, setQ] = useState(''); const list = useMemo(() => (q.length > 1 ? s.find(q, 20) : []), [q]);
+  const s = app.store; const [q, setQ] = useState(''); const list = useMemo(() => (q.length > 1 ? s.find(q, 60).filter((r) => r.EntityType !== 'ChangeBatches').slice(0, 20) : []), [q]);
   return html`<div class="pick" data-loose=${q.trim() || undefined}><input id=${id} autocomplete="off" placeholder="Search everything you have" value=${q || (type && value ? s.titleByKey(type, value) ?? '' : '')} onInput=${(e) => { setQ(e.target.value); if (value) set(null, null); }} />${list.length > 0 && html`<ul role="listbox">${list.map((r) => html`<li><button type="button" onClick=${() => { set(r.EntityType, r.EntityKey); setQ(''); }}>${r.Title}<small>${tableName(r.EntityType)}</small></button></li>`)}</ul>`}</div>`;
 }
 
