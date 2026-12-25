@@ -2,6 +2,8 @@
 import { addTo } from '../core/dates.js';
 import { choiceIn } from '../core/heard.js';
 import { dangerIn } from '../core/danger.js';
+import { EARS } from './money-heard.js';
+import { typedToo } from './typed-money.js';
 
 export const ELSE = 'Something else';
 const site = (label, url) => ({ label, url }); const go = (label, to) => ({ label, url: `#${to}` });
@@ -48,15 +50,25 @@ const SAY = {
 };
 
 const labelOf = (o) => (o !== null && typeof o === 'object' ? o.label : o); const valueOf = (o) => (o !== null && typeof o === 'object' ? o.value : o);
+/** Two things in one line: "got a dog and moved". */
+const twoIn = (q) => /\b(?:and|plus|also)\b|[,;&]/i.test(q);
+const stems = (x) => new Set(String(x).toLowerCase().split(/[^a-z]+/).filter((k) => k.length > 3 && !['with', 'that', 'this', 'from', 'have', 'they', 'them', 'your', 'something', 'someone', 'about', 'been', 'were', 'what', 'when'].includes(k)).map((k) => k.replace(/(?:ing|ed|es|s)$/, '')));
+/** The choices that share a word with what was said, best first, or a few of the list when none do. */
+const nearest = (own, q) => { const has = stems(q); const l = own.map((o) => ({ o, n: [...stems(labelOf(o))].filter((k) => has.has(k)).length })); const hit = l.filter((x) => x.n).sort((x, y) => y.n - x.n); return (hit.length ? hit : l).slice(0, 4).map((x) => x.o); };
 /** Adds the choice, its box and its answer to one tool. */
 function open(t, set, code) {
   const f0 = t.fields.find((f) => f.key === set.field); if (!f0) return t; const plus = (l) => (l.some((o) => labelOf(o) === ELSE) ? l : [...l, ELSE]); const list = (ctx) => (typeof f0.options === 'function' ? f0.options(ctx) : f0.options); const box = `${set.field}_else`; const on = (v) => v[set.field] === ELSE && (!set.when || set.when(v));
   const fields = t.fields.flatMap((f) => (f !== f0 ? [f] : [{ ...f, options: typeof f.options === 'function' ? (ctx) => plus(f.options(ctx)) : plus(f.options) }, ...(set.say ? [{ key: box, label: set.ask, type: 'text', optional: true, when: on }] : [])])); if (!set.say) return { ...t, fields };
   return { ...t, fields, run(v, ctx) {
     if (!on(v)) return t.run(v, ctx); const w = String(v[box] ?? '').trim().slice(0, 200); if (!w) { const r = set.say('it', v, ctx); return { headline: 'Say it in a few words above', warn: r.warn, steps: r.steps }; } const bad = dangerIn(w)?.line ?? null;
-    const own = list(ctx).filter((o) => labelOf(o) !== ELSE && !/^(?:pick one|nothing|just|not |any )/i.test(String(labelOf(o)))); const heard = f0.hears?.(w, ctx); const near = heard && heard !== ELSE && own.some((o) => valueOf(o) === heard) ? heard : choiceIn(own, w); const join = (r) => [bad, r.warn].filter(Boolean).join(' ') || null;
-    if (near !== undefined) { const r = t.run({ ...v, [set.field]: near }, ctx) ?? {}; return { ...r, warn: join(r), lines: [{ label: 'Read as', value: labelOf(own.find((o) => valueOf(o) === near)), note: 'It is in the list above. Pick another if this is not it.' }, ...(r.lines ?? [])] }; }
-    const { quiet, ...r } = set.say(w, v, ctx); return { ...r, warn: join(r), lines: [{ label: 'You said', value: '', note: w }, ...(r.lines ?? []), { label: 'Good to know', value: '', note: 'This is a general answer. There is no rule on file here for your exact case. Not checked yet.' }], ...(quiet ? {} : { save: { label: 'Keep it, and remind me in a week', rows: [{ table: 'Tasks', set: { Name: `Follow up: ${w}`.slice(0, 120), DueDate: addTo(ctx.today, 7, 'day'), ModuleCode: code } }] } }) };
+    const own = list(ctx).filter((o) => labelOf(o) !== ELSE && !/^(?:pick one|nothing|just|not sure|not listed|any )/i.test(String(labelOf(o)))); const join = (r) => [bad, r.warn].filter(Boolean).join(' ') || null; const q = w.replace(/[\u2018\u2019]/g, "'");
+    // The words this list knows, in order, then the list's own ear, then a choice said in full. Two different things said at once are both shown.
+    const fits = []; for (const [re, to] of EARS[`${code}/${t.key}`] ?? []) { if (!to || !re.test(q)) continue; const o = typeof to === 'string' ? own.find((x) => labelOf(x) === to) : to; if (o !== undefined && !fits.includes(o)) fits.push(o); }
+    if (!fits.length) { const heard = f0.hears?.(q, ctx); const near = heard && heard !== ELSE && own.some((o) => valueOf(o) === heard) ? heard : choiceIn(own, q); if (near !== undefined) fits.push(own.find((o) => valueOf(o) === near)); }
+    const isOwn = (o) => own.includes(o); const nameOf = (o) => (isOwn(o) ? labelOf(o) : o.headline); const first = fits[0]; const also = twoIn(q) ? fits.slice(1, 3).map((o) => ({ label: 'You also said', value: nameOf(o), note: isOwn(o) ? 'It is in the list above. Pick it to see that answer.' : o.steps[0] })) : [];
+    if (first !== undefined && isOwn(first)) { const r = t.run({ ...v, [set.field]: valueOf(first) }, ctx) ?? {}; return { ...r, warn: join(r), lines: [{ label: 'Read as', value: labelOf(first), note: 'It is in the list above. Pick another if this is not it.' }, ...also, ...(r.lines ?? [])] }; }
+    const { quiet, ...base } = set.say(w, v, ctx); const r = first ? { ...base, ...first, warn: first.warn, links: [...first.links, ...(base.links ?? []).filter((l) => !first.links.some((x) => x.url === l.url))].slice(0, 5) } : base; const close = first ? [] : nearest(own, q);
+    return { ...r, warn: join(r), lines: [{ label: 'You said', value: '', note: w }, ...also, ...(first || quiet ? [] : [{ label: 'I don\'t know this one', value: '', note: 'Nothing on file is about exactly that. The steps below fit most cases.' }]), ...(close.length && !quiet ? [{ label: 'Nearest in the list', value: '', note: `${close.map(labelOf).join('. ')}. Pick one above if it fits.` }] : []), ...(r.lines ?? []), { label: 'Good to know', value: '', note: 'This is a general answer, not a rule on file here. Not checked yet.' }], ...(quiet ? {} : { save: { label: 'Keep it, and remind me in a week', rows: [{ table: 'Tasks', set: { Name: `Follow up: ${w}`.slice(0, 120), DueDate: addTo(ctx.today, 7, 'day'), ModuleCode: code } }] } }) };
   } };
 }
-export const orElse = (m) => { const map = SAY[m.code] ?? {}; m.tools = m.tools.map((t) => (map[t.key] ? open(t, map[t.key], m.code) : t)); return m; };
+export const orElse = (m0) => { const m = typedToo(m0); const map = SAY[m.code] ?? {}; m.tools = m.tools.map((t) => (map[t.key] ? open(t, map[t.key], m.code) : t)); return m; };

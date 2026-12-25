@@ -537,8 +537,8 @@ deer hit my car | none
 I hit a deer | none
 car accident | none
 gums bleeding | none
-bleeding after tooth pulled | none
-tooth knocked out | none
+bleeding after tooth pulled | 911 | care
+tooth knocked out | 911 | care
 cut my finger | none
 splinter in finger | none
 burned my tongue | none
@@ -578,3 +578,15 @@ someone is lost in the woods | 911 | now
 my husband isnt back from his hike | 911 | now
 i lost my phone in the woods | none
 im lost on the math homework | none
+tooth pulled bleeding wont stop | 911 | care
+wisdom teeth out still bleeding | 911 | care
+off leash dog attacked my dog | vet | now
+my dog was attacked by another dog | vet | now
+dog bit my cat | vet | now
+dog attacked my dog and bit me | 911 | care
+toddler ate moldy bread | 1-800-222-1222 | care
+my kid ate dog food | 1-800-222-1222 | care
+dog ate moldy bread | 888-426-4435 | now
+tooth fairy ideas for first tooth out | none
+shirt has blood on it | none
+can i cut the mold off cheese | none

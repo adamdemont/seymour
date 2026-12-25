@@ -2,6 +2,7 @@
 import * as AtHome from '../core/household.js';
 import { tidyModule } from './short.js';
 import { listen, gedPractice } from './by-hand.js';
+import { capitalsQuiz } from './typed-work.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { html } from '../vendor/preact.js';
 import { readIcs } from './events.js';
@@ -468,7 +469,7 @@ export default wellSaid(elseFor(tidyModule(asPages(mod, { 'reading-sheet': 'Read
     { key: 'find-course', name: 'Find a course, class or tutor', about: 'Free courses online, and the official finders for classes and homework help near you.', parts: [['find-course', 'Free online'], ['find-class', 'Near me']], label: 'Look' },
   ],
   words: { study: 'flashcards flash cards homework', quiz: 'test me', 'running-grade': 'what grade do i need passing', 'study-plan': 'exam test finals', 'find-course': 'homework help tutor ged free class learn', 'math-facts': 'times tables multiplication kids', 'reading-sheet': 'reading log minutes', 'ce-credits': 'continuing education license hours', 'note-cards': 'flashcards' },
-  groups: { 'Study now': 'study listen quiz focus practice teach-back words', 'Grades and plans': 'running-grade study-plan ged cert-ready test-days ce-credits', 'Find something to learn': 'find-course ready-paths worth-it course-from-list', 'Make and share cards': 'note-cards cards-in-out study-group', 'For children and readers': 'math-facts reading-sheet reading-comfort', 'Look back': 'what-helped certificate' },
-  add: [[listen(['B02-10']), 'cards'], [gedPractice(['B02-14']), 'plan']],
+  groups: { 'Study now': 'study listen quiz focus practice teach-back words', 'Grades and plans': 'running-grade study-plan ged cert-ready test-days ce-credits', 'Find something to learn': 'find-course ready-paths worth-it course-from-list', 'Make and share cards': 'note-cards cards-in-out study-group', 'For children and readers': 'math-facts capitals reading-sheet reading-comfort', 'Look back': 'what-helped certificate' },
+  add: [[capitalsQuiz(['B02-14']), 'cards'], [listen(['B02-10']), 'cards'], [gedPractice(['B02-14']), 'plan']],
   basic: 'today courses cards / study listen quiz running-grade ged note-cards',
 })));

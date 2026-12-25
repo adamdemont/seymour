@@ -23,7 +23,7 @@ one-on-one: talk to my manager tomorrow, check in with boss, weekly meeting with
 credits: how many ceus left, license credits, nursing credits due, hours for my license, renew my cna
 who: who handles payroll, who do i ask at work, who does what, new coworkers names, org chart
 handover: someone covering for me, training my replacement, notes for whoever takes over, cover my work while im gone
-rights: can my boss do that, do i get a break, can they change my schedule, can they make me stay late, legal lunch break, minors working hours
+rights: can my boss do that, do i get a break, can they change my schedule, can they make me stay late, legal lunch break, minors working hours, break on an 8 hour shift, am i owed a break, do i get a lunch break
 warning: got a write up i disagree with, boss gave me a warning, called into hr, unfair write up, sign the write up
 incident: coworker keeps touching me, manager screams at us, racist comment at work, write down what happened at work, unsafe at work, reported my boss
 burnout: dread going to work, cant take this job anymore, crying before work, so done with work, sick of my job
@@ -38,7 +38,7 @@ federal: usajobs, government job resume, federal job application, apply for a po
 check: is my resume any good, why does nobody call me back, fix my resume, look over my resume, typos in my resume, resume keeps getting rejected
 truth: ai rewrote my resume, resume exaggerates, did the rewrite make things up, chatgpt resume
 copy: paste into job application, online application wants dates, fill out the application again, same questions every application
-ten-years: list every job for ten years, all my old addresses, security clearance form, every place ive worked, background form
+ten-years: list every job for ten years, all my old addresses, security clearance form, every place ive worked, background form, background check jobs and addresses
 references: list of references, three references, who can vouch for me, people to put down as references
 done: what did i accomplish, my achievements, list my wins, forgot what i did last year, things im proud of at work
 stories: tell me about a time, star answers, examples for interview, time i failed, difficult coworker question, biggest weakness
@@ -58,7 +58,7 @@ thanks: thank someone who helped me get the job, owe someone a thank you, thank 
 give: how can i help my contacts, return the favor, do something nice for a coworker, share a job lead
 news: someone i know got promoted, congratulate a colleague, contact changed jobs, who moved to a new job
 clients-due: client hasnt been in, who needs a touch up, regulars i havent seen, overdue customers, rebook a client, add a client
-draft: what do i say to an old colleague, message to reconnect, write to someone i havent talked to, ask for a favor nicely, cold email
+draft: what do i say to an old colleague, message to reconnect, write to someone i havent talked to, ask for a favor nicely, cold email, wedding toast, write a toast, toast for my brother, best man speech
 intro: introduced me to, someone connected us, thank for the introduction, follow up with someone i was introduced to
 reference: tell my reference what to say, someone is calling my reference, help my reference, prep my old boss for a call
 log: ran into an old coworker, talked to someone from work, had lunch with a contact, write down what we talked about
@@ -165,7 +165,7 @@ how-to: how do i get gum out, how do you fix, how to tie a tie, remove a stain, 
 ask-who: no idea who to ask, who would know, question for an expert, free expert, call someone who knows
 answer: a question i keep wondering, find out something, look into it later, open question, curious about
 fact-check: is that really true, saw it on facebook, uncle says, heard that, fake news, is this real or fake, debunk, conspiracy
-source-check: is what i saved still true, facts out of date, info changed
+source-check: is what i saved still true, facts out of date, info changed, is this website telling the truth, can i trust this website, is this site reliable, website telling the truth
 compare: difference between, side by side, which is better, this versus that, vs
 papers: scientific study, research article, find a study about, journal article, doi
 cite: mla citation, apa, how do i cite a website, bibliography for my paper, footnote
@@ -180,7 +180,7 @@ card-finder: what can i get with my library card, free with library card, librar
 subject: everything about space, all i saved about, gather everything on, deep dive on
 shelf: read offline, reference books offline, no signal reading, books on my phone for a trip
 C01
-tonight: game for six people, what game should we play, something short to play, board game with kids, quick game, games for two
+tonight: game for six people, what game should we play, something short to play, board game with kids, quick game, games for two, what can we play, six people and an hour, game for 6 people, we have an hour to play, game for a group
 refund: game is terrible refund, bought the wrong game, steam refund, hours played refund, want my money back for a game
 quick: we just finished a game, who won tonight, log a play, i won at catan, played cards last night
 win-rates: who wins the most, how often do i win, my wife always wins, win loss record at games
@@ -243,7 +243,7 @@ scan: add all my books, books on my shelf, scan the barcode of a book, list of b
 papers: paying for a newspaper, magazine subscription, news subscription worth it, new york times
 back: lent my book, who has my book, someone never gave back my book, want my book back
 C04
-tonight: movie for tonight, something under two hours, movie on the couch, funny movie, date movie, family movie
+tonight: movie for tonight, something under two hours, movie on the couch, funny movie, date movie, family movie, movie without a dog dying, a movie where the dog lives, nothing sad to watch
 add-films: movie i want to see, add to my watchlist, someone told me to watch, remember this movie
 log: just saw a movie, watched a movie last night, rate a movie, four stars
 services: is it on netflix, where can i stream, what app has this movie, rent a movie, is it free to watch
@@ -270,7 +270,7 @@ shows: bands coming to town, who is playing near me, tour dates, is she coming h
 setlist: what songs will they play, what will they open with, songs on this tour, learn the songs before the show
 festival: coachella schedule, two bands at the same time, lollapalooza, who overlaps, which stage
 live: songs ive seen live, have i heard them play it, how many times have i seen them
-cost: how much is a concert really, parking and drinks at the show, ticket fees, what we spent on concerts
+cost: how much is a concert really, parking and drinks at the show, ticket fees, what we spent on concerts, show was canceled, ticket refund, concert canceled refund, canceled concert money back
 album: listened to an album, rate this album, new record i loved
 pressing: do i have this vinyl, first pressing, already own this record, record store
 play: put on some music, play something, play my records, listen now
@@ -309,7 +309,7 @@ song: what did the radio just play, song on the radio, name of that tune, just h
 log-contact: talked to someone on the radio, worked a station, qso, contact in alaska
 ham-log: adif, export my contacts ham, logbook of the world, import qso
 membership: npr member, pledge drive, tote bag, public radio donation
-find-station: country station near me, jazz station, what station plays oldies, station in this town, sports radio
+find-station: country station near me, jazz station, what station plays oldies, station in this town, sports radio, frequency of the local npr, public radio near me, what frequency is the station
 play: listen to the radio, sleep to the radio, fall asleep with the radio, radio sleep timer, stream a station
 missed-it: missed my radio show, morning show replay, listen to yesterday's show, was it recorded
 reach: just static, station fades out, better antenna radio, cant get the station, reception is bad, what am stations at night
@@ -322,7 +322,7 @@ watch: where is the game on, stream the game, blackout, which channel has footba
 mark-games: only show big games, too many games on my calendar, pick games i care about
 season: put the season on my calendar, import schedule, team schedule file
 scores: did they win, final score, what place are we in, who won last night, playoff picture
-kid-team: my sons soccer team, jersey number, practice times, coachs number, registration for baseball
+kid-team: my sons soccer team, jersey number, practice times, coachs number, registration for baseball, swim meet this weekend, swim meet, meet this saturday
 lineup: who bats when, equal playing time, batting order, who sits out, positions for each inning, substitute players
 pitch-rest: how many pitches, pitched yesterday, days of rest, arm is sore pitcher
 swap: whose turn for snack, orange slices, trade carpool day, cant bring snack
@@ -355,7 +355,7 @@ after-mic: just did an open mic, bombed on stage, they laughed at, record how my
 stage-time: how many times have i performed, minutes on stage, my gigs
 went: saw a comedian last night, went to a comedy show, log a comedy show
 C10
-next: which episode am i on, next episode, continue my show, what season was i on
+next: which episode am i on, next episode, continue my show, what season was i on, one more episode, just one more episode, whats the next episode
 import: netflix history, trakt, tv time, upload what i watched
 tonight: whats on tv tonight, new episodes tonight, something on right now
 coming: when does it come back, new season date, is it canceled, season finale, premiere
@@ -398,8 +398,9 @@ cues: light cue, sound cue, stage manager, stand by, go
 props: need a fake sword, costume list, who has the hat, prop table
 went: saw a musical, went to a play last night, add a show i saw
 D01
+hold: deposited check bounced, my deposited check bounced, deposited a check that bounced, check is on hold
 balances: how much money do i have, whats in my checking, all my accounts, total cash
-until-payday: make it to friday, how much can i spend before payday, will i run out before payday, 40 dollars left until friday
+until-payday: make it to friday, how much can i spend before payday, will i run out before payday, 40 dollars left until friday, make it to friday on what i have, make it to payday, enough to last until friday
 cash-flow: will i have enough next month, money coming in and out, big bills coming, months ahead
 pays-what: which card is netflix on, what comes out of this account, automatic payments, what is on autopay, closing an account what breaks
 lost-card: dropped my card, new card came, card number changed, update my card everywhere, wallet gone
@@ -431,7 +432,7 @@ month: am i over budget, how is my budget, groceries over budget, left in my bud
 style: 50 30 20, envelope system, zero based budget, which way to budget
 subs: what am i subscribed to, how much on streaming, list my subscriptions, paying monthly for
 trim: charged for something i dont use, find subscriptions to cancel, forgotten subscription, cut monthly costs
-cancel: cancel planet fitness, cancel amazon prime, cancel hulu, they wont let me cancel, get out of a membership
+cancel: cancel planet fitness, cancel amazon prime, cancel hulu, they wont let me cancel, get out of a membership, cancel gym membership
 increases: netflix went up again, bill keeps creeping up, price hike, who raised prices
 negotiate: get my cable bill lower, call comcast, what to say to lower a bill, ask for a discount, ask for more time to pay
 pay-dates: get paid every two weeks, bills due before payday, change my due date, line up bills with paychecks, three paycheck month
@@ -502,7 +503,7 @@ match: company doubles donations, work matches gifts, matching gift
 values: what is a bag of clothes worth, value of donated couch, goodwill value
 fit: volunteer on weekends, volunteer with kids, how can i help, volunteer from home, good at cooking help
 shift: volunteered today, two hours at the shelter, log my hours helping
-hours: proof of volunteer hours, community service hours, hours signed, court ordered service, honor society hours
+hours: proof of volunteer hours, community service hours, hours signed, court ordered service, honor society hours, volunteer hours for school, service hours for school
 where: donate old furniture, who takes mattresses, give away baby clothes, donate a car, donate books, donate eyeglasses
 blood: donate plasma, last time i gave blood, can i donate blood with a tattoo, red cross
 neighbors: neighbor needs help, meals for a new mom, help an elderly neighbor, meal train
@@ -574,9 +575,9 @@ prices: is this a real discount, was it cheaper before, price history, fake sale
 real: sketchy website, is this website real, never heard of this store, instagram ad store, website too cheap
 borrow: buy it used, rent instead of buy, only need it once, refurbished, secondhand
 aisles: order my list by aisle, in the store now, where in the store
-unit: big box or small box, price per ounce, bulk cheaper, family size better deal
+unit: big box or small box, price per ounce, bulk cheaper, family size better deal, same price smaller package, smaller package same price, package got smaller, shrinkflation, less in the bag
 coupons: code for checkout, discount code for, promo code target
-scan: scan this barcode, what is this product, upc
+scan: scan this barcode, what is this product, upc, got overcharged at the store, rang up wrong, wrong price at the register, charged more than the shelf
 parts: vacuum bags, filter for my, replacement head, right refill, coffee filters size
 receipt: read this receipt, type in my receipt, whats on this receipt, long receipt
 history: how often do we buy, how long does detergent last, last time we bought, running low again
@@ -635,7 +636,7 @@ E02
 deadlines: when is the election, last day to register, primary date, next election
 registered: can i vote if i moved, check my registration, moved can i still vote, am i on the rolls, sign up to vote, turning 18 vote
 sites: where is my polling place, early voting hours, where do i go to vote, polls close
-mail: did my ballot get there, request a mail ballot, track my ballot, ballot hasnt arrived, drop box
+mail: did my ballot get there, request a mail ballot, track my ballot, ballot hasnt arrived, drop box, cant get to the polls, cant go to the polls that day, out of town on election day, vote from home
 voter-id: do i need id, expired license vote, what to bring to vote, no license can i vote
 help: ride to the polls, help reading the ballot, vote with a disability, vote in spanish, blind voter
 away: college student voting, vote from another state, out of the country vote, traveling on election day
@@ -703,7 +704,7 @@ my-data: companies selling my info, delete what they have on me, what does googl
 differs: is it legal in other states, marijuana law in another state, moving states what changes, gun laws other state
 changed: when did women get to vote, history of a right, how did this right change
 E06
-screener: am i eligible for help, single mom need help, low income help, any programs for me, can i get food stamps
+screener: am i eligible for help, single mom need help, low income help, any programs for me, can i get food stamps, help paying for food, help buying groceries, cant afford groceries, what help can i get
 dates: when do i renew medicaid, recertify snap, benefits interview date, paperwork due
 scam: someone called about my benefits, ebt card skimmed, snap text message, pay to get benefits
 local: food near me tonight, free diapers, help with utility bill, church pantry, 211, shelter tonight
@@ -728,7 +729,7 @@ E07
 touches: how will the new law affect me, laws that affect small business, does this bill affect my family
 can: can i burn leaves, can i park my rv in the driveway, can i keep chickens, allowed to build a shed, can i shoot fireworks, how late can neighbors be loud
 place: rules in my town, city code, quiet hours, local ordinance, parking overnight on the street
-driving: when can my kid sit up front law, helmet law, phone while driving, window tint, child seat law, golf cart on road
+driving: when can my kid sit up front law, helmet law, phone while driving, window tint, child seat law, golf cart on road, radar detector legal, drive to another state with a radar detector, driving laws in another state, window tint in another state
 travel: laws in another state, can i bring my gun to, drive through states, weed on a plane, medicine to another country
 notice: hoa letter about my fence, hoa fine, answer the hoa, violation notice, hoa says my trash cans
 deadline: how many days to respond, time limit to sue, statute of limitations, is it too late to, i got served papers, got served papers, served papers, being sued, im being sued, someone is suing me, got sued, how long to answer a lawsuit, papers say i am being sued, sued by a debt collector
@@ -836,6 +837,7 @@ plates: which plates for 185, load the bar, barbell math
 read-a-route: gpx run, elevation of my run, route file, map my run
 read-a-file: garmin, fitbit, apple watch, strava, import my workouts
 F04
+wash-a-load: blood on a shirt, shirt has blood on it, get red wine out of a shirt, stain on my shirt, get a stain out, grass stain on jeans, how to wash out blood
 todays-care: morning routine, wash my face, did i take my shower, skin routine tonight, how often to wash my face, how often should i wash my hair
 for-kids: kid wont brush his teeth, kid needs a bath, wash your hands, getting my kid to shower, chart for brushing teeth
 teen-guide: got my first period, how to shave, voice changing, bra, teenage son smells, talk about puberty, wet dreams, zits
@@ -858,6 +860,7 @@ house-nudge: remind everyone to wash hands, everybody brush, flu going around wa
 care-log: helped mom shower, changed dads bandage, clipped grandpas nails, head lice comb, bathing my husband, head lice treatment, comb out lice
 free-help: free haircut, free period products, showers for homeless, free diapers and soap, hygiene bank
 F05
+ran-out: pharmacy is out of my medicine, pharmacy doesnt have it, medicine is on back order
 first-aid: cut my finger, burned my hand, kid swallowed something, nosebleed wont stop, bee sting swelling, choking, someone fainted, grease burn, hit his head
 find-care: er or urgent care, should i go to the hospital, doctor open now, walk in clinic, is this serious, nurse line, minute clinic
 emergency-card: medical id, allergies and meds on one card, wallet medical card, card for the ambulance
@@ -926,7 +929,7 @@ gratitude: something good today, grateful for, thankful, three good things
 reflect: talk something out, think out loud, sort out my feelings, need to vent
 loved-one: my friend is depressed, worried about my brother, my kid is hurting herself, someone i love drinks, how to help him
 boundaries: how to say no, toxic mother, he always leaves me angry, set limits with my family, people walk all over me, going through a breakup
-grief: miss my dad, lost my wife, cant stop crying since he died, first year without her, miscarriage
+grief: miss my dad, lost my wife, cant stop crying since he died, first year without her, miscarriage, what do i say at a funeral, what to say to someone grieving
 hard-date: anniversary of his death, first christmas without mom, dreading the holidays, her birthday is coming and shes gone
 recovery: days sober, aa meeting, 30 days clean, sober date, sponsor, slipped up last night
 extra-lock: hide my mental health stuff, dont want anyone to see this, lock my mood notes
@@ -974,7 +977,7 @@ history: past repairs, who built this house, when was the roof done, old permits
 smart: what is my thermostat doing, camera offline, smart lock battery, doorbell not ringing
 internet: cheaper internet, switch from comcast, internet deal is ending, better phone and internet
 project: how is the kitchen going, bathroom project, contractor schedule, whats left on the remodel
-quotes: three roof estimates, which contractor is cheaper, quote looks high, bid for windows
+quotes: three roof estimates, which contractor is cheaper, quote looks high, bid for windows, quote from the roofer, roofer quote seems high, is this quote too high
 remodel: should i redo the kitchen, add a bathroom value, does a new deck pay off
 jump: electric bill doubled, why is my water bill so high, gas bill higher than last year
 energy: house is drafty, lower my electric bill, insulation, windows leak air, cost of heating
@@ -987,6 +990,7 @@ rental: rent out my house, be a landlord, rent out a room, airbnb my place
 guests: instructions for the house sitter, someone is staying at our house, wifi and door code for guests, how things work here
 ask: when did we change the filter, question about my house, where is the breaker for
 G02
+still-driving: keeps leaving the stove on, is it safe for grandpa to live alone, grandpa forgets the stove, grandma got lost driving
 cant-reach: stopped answering his phone, isnt picking up the phone, cant reach my dad, cant reach my mom, not answering my calls, check on my father, check on my mother, hasnt answered in two days, welfare check, wellness check, someone to knock on her door
 two-of-us: time together with my husband, just us, feel distant from my wife, check in with my partner
 on-my-own: if i fell nobody would know, who checks on me, living by myself, someone to check on me daily
@@ -1025,11 +1029,11 @@ health-tree: heart disease runs in my family, what did grandma die of, breast ca
 dna: 23andme, dna cousin, who is this dna match, centimorgans
 G03
 sell-many: price everything in the house, sell everything in the house, estate sale, price things for a yard sale, sell a whole house of things, clear out moms house
-where: where did i put my, cant find the scissors, where are the christmas lights, lost my glasses, which drawer
+where: where did i put my, cant find the scissors, where are the christmas lights, lost my glasses, which drawer, where did i put the spare key, where did i put it, spare key
 parts: do i have a screw for this, spare fuse, do i have batteries, extra key
 label: label my boxes, qr code sticker, name tag for kids stuff, print a label
 tag: what does the triangle mean, laundry tag, dry clean only, wash symbol
-inventory: list everything i own, whats in the garage, stuff in the house, serial numbers
+inventory: list everything i own, whats in the garage, stuff in the house, serial numbers, what is my stuff worth for insurance, list my stuff for insurance, everything i own for insurance
 start-five: dont know where to start with my stuff, first things to list, write down my valuables
 capture: add my new tv, take a picture of my things, add an item fast
 name: whats in this box, pile of stuff, sort a pile, junk drawer
@@ -1040,7 +1044,7 @@ warranty: tv died is it covered, still under warranty, how long is the warranty,
 claim: list of what burned, list for the insurance after the fire, what was lost in the flood
 theft: bike got stolen, garage broken into, serial number for the police, my laptop was taken
 repair: fridge dying buy new, is it worth fixing the washer, fix the tv or get a new one, repair cost too high
-care: clean a cast iron pan, leather couch care, oil the cutting board, get a red wine stain out, sharpen knives
+care: clean a cast iron pan, leather couch care, oil the cutting board, get a red wine stain out, sharpen knives, dress alterations, prom dress alterations, hem my pants
 setup: put away the christmas tree, set up the tent, how did this go together, take apart the crib
 storage: paying for a storage unit, whats in storage, get rid of the storage unit
 lending: who has my drill, neighbor borrowed my ladder, lent my jacket, borrowed from my brother give back
@@ -1051,6 +1055,7 @@ heirs: who gets grandmas ring, give my things to my kids, moms china
 closet: nothing to wear, clothes i never wear, cost per wear, too many clothes, capsule wardrobe
 pack: what clothes to pack, pack for cold weather, outfit for the trip
 G04
+held-load: movers wont give me my furniture, movers holding my things, movers want more money before they unload, movers raised the price
 compare: which apartment is better, saw three houses, two places we like
 scam: landlord wants a deposit before i see it, rental too cheap, craigslist apartment, zelle the deposit, landlord is out of the country
 tour: going to see an apartment, look at a house today, what to check when touring, water pressure
@@ -1059,7 +1064,7 @@ street: is this street noisy at night, safe neighborhood, what is the area like,
 listing: price dropped on the house, listing changed, house back on the market
 cities: cost of living in denver, move to texas or stay, compare two cities, cheaper place to live
 packet: apply for the apartment, proof of income for apartment, credit check for rent, application for a rental
-roommates: roommate rules, moving in with friends, who pays what with roommates, roommate wont pay
+roommates: split rent with bigger bedroom, split rent by room size, who pays more rent, bigger room pays more, roommate rules, moving in with friends, who pays what with roommates, roommate wont pay, split rent with a bigger bedroom, who pays more for the big room, bigger bedroom rent
 starter: off to college need stuff, dorm list, first apartment needs, what to buy for my first place, pots and pans to start
 deposit: landlord kept my deposit, clean before moving out, deposit not returned, take pictures when i move in
 afford: how much house can i buy, how much rent can i pay, income for a 300000 house, too much rent
@@ -1071,7 +1076,7 @@ next: what do i do next for the move, whats left before we move
 plan: were moving in june, when to start packing, moving checklist, eight weeks until we move, moving across the country
 boxes: which box has the coffee maker, label moving boxes, box number, found an unlabeled box
 lighten: take the couch or leave it, sell before we move, too heavy to move, buy new there
-tell: update my address, tell the bank i moved, mail going to my old house, usps change of address, moved who to tell
+tell: update my address, tell the bank i moved, mail going to my old house, usps change of address, moved who to tell, tell everyone we moved, we moved, new address who to tell
 services: shut off the electric at the old house, start water at the new place, internet at the new house, cancel utilities
 day: moving day, movers are here, keys and first night bag
 first-month: just moved in now what, first week in the new house, change the locks, new state new license
@@ -1086,7 +1091,8 @@ emergency: dog is throwing up, cat isnt eating, dog hit by a car, cat cant pee, 
 chocolate: dog ate a brownie, ate a hershey bar, how much chocolate is bad
 safe: can dogs eat grapes, is this plant bad for cats, dog ate gum, can cats have milk, dog ate an onion
 first: whats wrong with my pet care, what does my dog need, pet to do
-lost: dog got out, cat is missing, found a dog, lost dog poster, microchip number
+lost: dog got out, cat is missing, lost dog poster
+found: i found a dog, found a dog, found a cat, found a stray, stray dog in my yard, dog followed me home, dog with no collar, scan for a chip
 evacuate: evacuate with pets, hotel that takes dogs in a hurricane, pet go bag
 today: did anyone feed the cat, who walked the dog, dog already ate, feed the fish
 due: rabies shot due, flea medicine, heartworm pill, when is the next shot, dogs weight, cat vaccines
@@ -1095,7 +1101,7 @@ recalls: dog food recall, bad pet treats
 record: vet records for the groomer, proof of rabies, shot record for boarding
 vet-visit: vet tomorrow, what to tell the vet, taking the cat to the vet
 training: teach my dog to sit, puppy potty training, crate training, dog pulls on the leash
-behavior: cat peeing outside the box, dog barks all day, why does my cat, dog chews everything, dog is scared of thunder, dog growls
+behavior: cat peeing outside the box, dog barks all day, why does my cat, dog chews everything, dog is scared of thunder, dog growls, keeps peeing inside, puppy keeps peeing inside, dog peeing in the house
 wellbeing: old dog suffering, is it time, quality of life dog, good days and bad days
 costs: how much does the dog cost, spent on the cat, pets are expensive
 insurance: pet insurance worth it, insure my puppy
@@ -1122,15 +1128,15 @@ next: oil change due, when was my last oil change, rotate the tires, changed the
 ideas: what maintenance does a honda need, timing belt when, maintenance at 60000 miles
 tires: tires are bald, tread depth, penny test, snow tires, tire size, psi for my tires, need new tires
 recalls: recall on my car, airbag recall, is my toyota recalled
-diy: change my own oil, replace wiper blades, change a headlight, what oil does it take, air filter
-shop-sheet: car makes a grinding noise tell the mechanic, taking the car in tomorrow, brakes squeal, steering wheel shakes
+diy: change my own oil, replace wiper blades, change a headlight, what oil does it take, air filter, torque for lug nuts, how tight are lug nuts, lug nut torque
+shop-sheet: car makes a grinding noise tell the mechanic, taking the car in tomorrow, brakes squeal, steering wheel shakes, car pulls to one side, car pulls left when i brake
 fair-price: mechanic wants 900 for brakes, repair quote seems high, am i being ripped off, cost to replace alternator
 repair-or-replace: keep fixing this car or buy one, transmission died worth it, 200000 miles, junk my car, kelley blue book, blue book value, kbb
 mpg: filled up the tank, miles per gallon, gas mileage got worse, 40 dollars of gas
 real-cost: what does my car cost a year, car is eating my money, own two cars cost
-papers: registration expires, when is my inspection, renew my tags, car insurance card expires, plate number, lost my car title
+papers: registration expires, when is my inspection, renew my tags, car insurance card expires, plate number, lost my car title, register my car after moving, new state car registration, plates after a move
 glove-box: papers to keep in the car, registration and insurance in the car
-teen: son is learning to drive, log driving hours, permit hours, night driving hours, road test
+teen: son is learning to drive, log driving hours, permit hours, night driving hours, road test, kid just turned 15 driving, learner permit, my teen wants to drive, driving practice hours
 car-seat: baby seat too small, when can she face forward, booster age, move to the front seat, car seat expired
 history: all the work done on my car, service records to sell my car
 look-over: checking out a used car, what to look for buying used, test drive, private seller car
@@ -1190,8 +1196,8 @@ review: update my will, will is ten years old, divorced since my will, new grand
 packet: meet the estate lawyer, what to bring for a will
 will-trust: will or trust, living trust, avoid probate, do i need a trust
 sign: witnesses for my will, notarize, is my will valid, does a will need to be notarized
-papers: where is moms will, where do i keep my will, find the deed, important papers when im gone
-heirs: who gets my house, who gets what when i die, leave money to my grandkids, cut someone out
+papers: where is moms will, where do i keep my will, find the deed, important papers when im gone, where is the original will, where is the will, find the original will, original of my will
+heirs: who gets my house, who gets what when i die, leave money to my grandkids, cut someone out, who gets my dads house, who gets the house, who inherits, no will who gets it, who gets moms house
 worth: size of my estate, estate tax, what would i leave behind
 keepsakes: sisters fighting over moms things, who gets the ring, leave my watch to, divide moms stuff
 guardians: who gets my kids if we die, godparents, choose a guardian, guardian for my special needs son
@@ -1210,7 +1216,7 @@ trip: florida trip, whole plan for our vacation, my trip details, itinerary
 ready: leaving in a week what do i need to do, passport ok for the trip, get ready for vacation, stop the mail before vacation, shots for travel
 days: what to do each day in rome, plan our days, itinerary day by day, too much in one day
 confirm: paste my booking, hotel confirmation email, add my flight, confirmation number
-cancel: cancel the hotel free, last day to cancel, refundable booking, cancel my trip
+cancel: cancel the hotel free, last day to cancel, refundable booking, cancel my trip, my flight got canceled, flight was canceled
 fly: what time to leave for the airport, flight tomorrow, gate, tsa rules, check in for my flight, seat on the plane, bring this on a plane
 stay: hotel or airbnb, which hotel, compare rentals for vacation, resort fee
 rights: flight got canceled, airline lost my bag, delayed five hours, bumped from my flight, missed connection
@@ -1272,7 +1278,7 @@ who-to-call: loud neighbors, dead raccoon in the road, power line down, stray do
 shops: is the pharmacy open, hardware store hours, open sunday, good dry cleaner
 help-near: free clothes, food pantry near me, help with rent near me, need diapers
 rides: mom needs a ride to the doctor, ride for a senior, no car how do i get there, give someone a lift
-sirens: why are there sirens, loud boom, helicopters overhead, tornado siren test
+sirens: why are there sirens, loud boom, helicopters overhead, tornado siren test, fireworks or gunshots, was that a gunshot, loud boom outside, heard a bang
 whats-on: anything happening at the library, parade, high school game, town supper, town calendar
 sales: garage sales saturday, thrift, yard sale route, rummage sale
 volunteer: where can i help in town, animal shelter volunteer, coach kids, read to kids
@@ -1291,8 +1297,8 @@ notebook: looking into an old mystery, research about my town, my history resear
 should-be: which records would he be in, what records exist for 1900
 where-look: where do i find old records, county archives, who has old photos
 papers: old newspaper about my grandfather, obituary from 1950, newspaper archive
-tour: walking tour, historic walk downtown, self guided tour
-hunt: scavenger hunt, treasure hunt around town
+tour: walking tour, historic walk downtown, self guided tour, field trip to local history, history walk with a class
+hunt: scavenger hunt, treasure hunt around town, class field trip, field trip to local history, field trip ideas history
 trip: history stops on our road trip, historic markers on the way
 then-now: old photo of downtown same spot, before and after photo of a street, how it used to look
 maps: old maps of my town, street that isnt there anymore, sanborn
@@ -1304,7 +1310,7 @@ preserve: old photos falling apart, save an old bible, keep a newspaper clipping
 I05
 now: do i need an umbrella, is it going to rain on us, weather right now, whats the temperature
 forecast: weather this weekend, weather tomorrow, ten day, will it snow
-wear: do i need a jacket, what should the kids wear today, coat weather
+wear: do i need a jacket, what should the kids wear today, coat weather, how do i dress for the cold, what to wear at 10 degrees, dress for 10 degrees
 warnings: tornado warning what do i do, flash flood, alert on my phone, watch or warning, take shelter
 alert-rules: will my phone wake me for a tornado, alerts at night, too many weather alerts
 move-plans: rain on the cookout, move the party inside, game rained out, plans if it storms
@@ -1324,7 +1330,7 @@ station: backyard weather station, my thermometer outside, connect my weather st
 air: pollen today, air quality, sneezing outside, uv index, smoke bad for asthma
 trip-weather: weather in orlando next week, weather for our vacation, will it rain on our trip
 drive: roads icy, safe to drive tonight, fog, snow on the highway, drive in the storm
-school: will school close tomorrow, snow day, two hour delay
+school: will school close tomorrow, snow day, two hour delay, is school closed tomorrow, snow day tomorrow
 wall: weather on the kitchen tablet, print the forecast, weather display
 J01
 today: good day to be outside, go outside today, where should i go outdoors today
@@ -1345,7 +1351,7 @@ ground: what is under my house, bedrock, geology here
 climb: sent a route, climbing gym, 5.10, belay, bouldering
 cave: going in a cave, cave gear, spelunking
 quakes: volcano erupting, big earthquake, recent quakes
-test-water: test the creek, ph of the stream, stream sampling
+test-water: test the creek, ph of the stream, stream sampling, is it safe to swim here, is the water clean enough to swim
 tally: beach cleanup, picked up trash on the trail, bags of litter
 label: label my rocks, specimen label
 pack: backpack too heavy, base weight, backpacking gear, what my pack weighs
@@ -1380,7 +1386,7 @@ counts: count birds for science, christmas bird count, count butterflies
 protected: rare animals here, endangered species near me, is this turtle protected
 J04
 care: water the plants, when do i fertilize, repot, which plants need water today, forgot to water
-light: not enough sun for my plant, what window for a fern, grow light, shady room plants
+light: not enough sun for my plant, what window for a fern, grow light, shady room plants, plant for a dark apartment, plant for a dark room, low light plants, no sunny window
 now: can i plant tomatoes yet, what can i plant in march, when to plant garlic, too late to plant
 bed: raised bed layout, how far apart to plant, what grows next to tomatoes, plan my garden
 frost: will it freeze tonight cover the plants, last frost date, what zone am i in, bring plants inside
@@ -1393,8 +1399,8 @@ lawn: brown spots in my grass, when to seed the lawn, crabgrass, lawn full of da
 tree: tree is leaning, dead limb over the house, prune the apple tree, bark falling off, hire an arborist
 compost: compost smells, can i compost this, compost not breaking down, fruit flies compost
 soil: ph of my soil, lime, clay soil, soil test results
-water: sprinkler timer, drip irrigation, sprinkler head broken, rain barrel
-wrong: leaves turning yellow, something eating my tomatoes, white stuff on my plant, plant is dying, spots on leaves, aphids, blossom end rot
+water: sprinkler timer, drip irrigation, sprinkler head broken, rain barrel, how much water should a cactus get, how often to water
+wrong: leaves turning yellow, something eating my tomatoes, white stuff on my plant, plant is dying, spots on leaves, aphids, blossom end rot, fire blight, branches look burned, blight on my tree, black spots on leaves
 local: master gardener, extension office, garden question for an expert
 ask-ai: ask ai about my plant, chatgpt plant photo
 what: what is this plant, weed or flower, name this tree, vine with three leaves, purple flower in the yard
@@ -1403,7 +1409,7 @@ forage: wild berries spot, where i found ramps, blackberries by the road
 bloom: when do the lilacs bloom, first daffodil, leaves changing color
 pollen: sneezing like crazy every spring, allergies acting up, itchy eyes, ragweed, hay fever
 life: wildflowers ive seen, plant life list
-toxic: touched poison ivy, is this berry poisonous, are lilies bad for cats, kid ate a leaf, rash from a plant
+toxic: touched poison ivy, is this berry poisonous, are lilies bad for cats, kid ate a leaf, rash from a plant, kid ate a berry from the yard
 away: who waters my plants on vacation, plant sitter
 plot: community garden plot, my allotment, garden plot rules
 J05
@@ -1450,7 +1456,7 @@ for-us: news that affects us, anything in the news about my car, news about my b
 follow: follow a website, subscribe to a youtube channel, newsletter, substack, follow a subreddit
 keep: save this link, save an article for later, bookmark, keep this page, pocket
 packs: good sources about gardening, news about my town sources, starter feeds
-page-watch: tell me if this page changes, watch for tickets on a page, page updated
+page-watch: tell me if this page changes, watch for tickets on a page, page updated, when the city site changes, tell me when a page changes, watch a website for changes
 mute: hide posts about, stop seeing a topic, mute a word, block someone
 rule: automatically star posts, if a post mentions, filter my feed
 why: why is this in my feed, why did i get this post
@@ -1495,7 +1501,7 @@ plan: plan my day, whats today look like, too much for today, organize my day, i
 errands: post office bank then groceries, route for my errands, best order for errands, stops on the way
 here: im at walmart, at the store what do i need, while im here
 break: big task too scary, dont know how to start cleaning the garage, smaller steps, steps for a big job
-stuck: keep putting it off, been on my list forever, procrastinating on a task
+stuck: keep putting it off, been on my list forever, procrastinating on a task, cant get started on anything, cant get myself started, cant make myself start
 load: too much on my plate, i cant do it all, overloaded, drop some tasks, way too much to do
 someday: maybe one day, bucket list, not now but later, idea for later
 template: same checklist every time, before vacation checklist, reuse a task list, closing checklist
@@ -1602,7 +1608,7 @@ lost: left my phone in a cab, phone is gone, find my ipad, someone took my lapto
 first: what needs attention on my devices, device problems now
 repair-or: is my laptop worth fixing, 200 to fix the screen, old computer fix or buy new
 repair-guide: replace my phone battery myself, open up my laptop, fix a cracked screen myself
-how-to: how do i take a screenshot, turn off notifications, copy and paste, send a photo, make a video call, change my wallpaper, clear space on my phone, rotate the screen
+how-to: how do i take a screenshot, turn off notifications, copy and paste, send a photo, make a video call, change my wallpaper, clear space on my phone, rotate the screen, i deleted a file by accident, get a deleted file back, recover a deleted file
 easier: make the letters bigger, cant see the screen, voice control, read text out loud, louder ringer, shaky hands, captions on my phone
 manual: manual for my router, instructions for my camera, how does this gadget work
 family-help: fix moms ipad, help dad with his computer, set up grandmas phone, remote help
@@ -1643,7 +1649,7 @@ reinstall: new computer install everything, set up my computer again, list of my
 switch: iphone to android, windows to mac, switch to linux, move from
 settings: what setting did i change, undo a setting, my settings list
 convert: csv to table, turn this into a spreadsheet, json, convert a file
-kids-app: is roblox ok for my kid, my kid wants snapchat, is tiktok safe for kids, app age rating, discord for a 12 year old
+kids-app: is roblox ok for my kid, my kid wants snapchat, is tiktok safe for kids, app age rating, discord for a 12 year old, kids tablet limit apps, limit apps on the kids tablet, is this app ok for kids
 ai-tools: is chatgpt keeping what i say, ai privacy, does it train on my data, copilot
 site: my websites hosting, ssl certificate, domain renews, wordpress
 self-hosted: update my docker, nextcloud update, home assistant update, plex
@@ -2457,7 +2463,7 @@ compare: which state is best for, is it legal in ohio
 covered: do you have my towns rules
 F01
 tooth-pain: woke up with a toothache, ice cream hurts, sore gums, my face hurts by my tooth
-dental-emergency: bit down and something broke, tooth is hanging, cap fell off, knocked his tooth out at practice
+dental-emergency: tooth pulled bleeding wont stop, bleeding after a tooth was pulled, tooth pulled still bleeding, extraction wont stop bleeding, bit down and something broke, tooth is hanging, cap fell off, knocked his tooth out at practice
 denture: my teeth dont fit right, sore spot under my plate, false teeth broke
 who-is-due: been a year since the dentist, kids teeth cleaning
 before-my-visit: dentist at two, first visit with a new dentist
@@ -2571,7 +2577,7 @@ first-aid: sliced my hand, hot oil burn, splinter deep, she's choking, passed ou
 find-care: does this need stitches, is it broken, sunday and im sick, go in or wait
 emergency-card: if im in an accident they should know, allergies on my phone lock screen
 rescue-ready: does she have her epipen, inhaler running out
-todays-doses: did mom take her pills, forgot if i took my pill, night meds
+todays-doses: missed pill, missed a pill, missed a dose, forgot a dose, skipped a pill by accident, did mom take her pills, forgot if i took my pill, night meds
 can-i-take-another: tylenol wore off, two advil at noon, how long between doses
 refills: almost out of my blood pressure pills, pick up my prescription
 add-a-medicine: got a new prescription today, doctor gave me something
@@ -2658,7 +2664,7 @@ snoring-check: husband snores like a train, wake up choking
 machine: mask leaves marks, air blowing in my eyes, machine is loud
 clinic-diary: sleep doctor wants a log
 household: shh kids asleep, everyones asleep by ten
-night-feeds: up all night with the baby, baby wakes every hour
+night-feeds: baby latch hurts, latch hurts, nipple pain breastfeeding, sore nipples, cracked nipples, pump and store milk, how long does breast milk last, keep my milk supply up, low milk supply, plugged duct, mastitis, up all night with the baby, baby wakes every hour
 child-sleep: she wont go to bed, up at 5am toddler, kid crawls in our bed, bad dreams kid
 body-clock: back from london body all messed up, work nights cant sleep days, daylight savings
 import-sleep: my watch tracks my sleep

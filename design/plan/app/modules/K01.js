@@ -6,8 +6,8 @@ import { addTo, asDay, clock, daysBetween, nice, noonUTC, fromDay, dayOf, today 
 import { GROUPS, ago, allText, and, bodyOf, byline, cardOf, caughtBy, cut, factsOf, feedOf, folderOf, healthOf, hiddenWhy, hostOf, isUnread, lengthOf, linksOf, markRead, matchesMute, mins, nameFrom, newest, pickPage, pl, priceOf, readable, reasons, says, score, sourceName, sourceOf, textOf, tidy, unread, visible, words } from './feeds.js';
 import { wellSaid } from './work-else.js';
 // Example words for one page and one post. Pick another, and they are left out.
-const PAGE_WAS = 'Trash: every Monday\nRecycling: every other Friday\nHoliday week: pickup moves one day later\nLast updated December 20';
-const PAGE_NOW = 'Trash: every Monday\nRecycling: every other Friday\nHoliday week: pickup moves one day later\nTrees: leave them at the curb until January 12\nLast updated December 24';
+const PAGE_WAS = 'Trash: every Wednesday\nRecycling: every other Friday\nHoliday week: pickup moves one day later\nLast updated December 20';
+const PAGE_NOW = 'Trash: every Wednesday\nRecycling: every other Friday\nHoliday week: pickup moves one day later\nTrees: leave them at the curb until January 12\nLast updated December 24';
 const SHARE_EXAMPLE = 'Sixty-cent coffee until Sunday. Lunch on me?';
 
 const short = (d) => nice(d, { short: true });

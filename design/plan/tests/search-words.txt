@@ -1027,3 +1027,18 @@ printer wont print | L01
 too many apps on my phone | L02
 wifi dead in the bedroom | L03
 text says my package is held pay a fee | L04
+# --- health and home, second table
+tooth pulled bleeding wont stop | F01/dental-emergency
+baby latch hurts | F07/night-feeds
+nipple pain breastfeeding | F07/night-feeds
+pump and store milk | F07/night-feeds
+I found a dog | G05/found
+found a stray cat | G05/found
+split rent with bigger bedroom | G04/roommates
+missed pill | F05/todays-doses
+missed a dose | F05/todays-doses
+car pulls to one side | G06/shop-sheet
+shirt has blood on it | F04/wash-a-load
+how tight should lug nuts be | G06/diy
+sewer smell | G01/trouble
+calories in a banana | F02/log-it

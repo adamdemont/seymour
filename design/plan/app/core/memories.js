@@ -45,3 +45,9 @@ export function onThisDay(store, day = today(), limit = 5) {
   }
   return out.sort((a, b) => a.rank - b.rank || (a.year < b.year ? 1 : -1)).slice(0, limit).sort((a, b) => (a.year < b.year ? 1 : a.year > b.year ? -1 : a.rank - b.rank));
 }
+
+/** Is this something a person put in? Lists of public facts, ready-made rows and what the app keeps about itself are not. */
+const ITSELF = new Set(['RecordChanges', 'ChangeBatches', 'RuleRuns', 'Notifications', 'Logs', 'RecentSearches', 'OutsideRequests', 'LibraryExports', 'Settings', 'ModuleSettings', 'Rules', 'RuleActions', 'RecordMarks']);
+export function entered(store, table, row) { const t = store.t(table); return !!row && !row.TrashedAt && !t.meta.reference && !row.IsBuiltIn && !ITSELF.has(table) && !(row.IsMe && row.FirstName === 'You'); }
+/** How many things a person recorded in each month of a year: { "2026-03": 4 }. */
+export function byMonth(store, year) { const hid = store.hidden(); const out = {}; for (const [k, l] of store.dates) { const i = k.indexOf('|'); const table = k.slice(0, i); let row; const seen = new Set(); for (const d of l) { if (d.DateKind !== 'Happened' || d.DateValue.length !== 10 || !d.DateValue.startsWith(`${year}`)) continue; row ??= store.byKey(table, k.slice(i + 1)); if (!entered(store, table, row) || hid.has(k)) continue; const m = d.DateValue.slice(0, 7); if (seen.has(m)) continue; seen.add(m); out[m] = (out[m] ?? 0) + 1; } } return out; }

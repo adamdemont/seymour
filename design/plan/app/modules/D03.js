@@ -1,5 +1,5 @@
 import { sampled } from './samples.js';
-import { samples } from './samples.js';
+import { samples } from './samples.js'; import { typedToo } from './typed-money.js';
 import { startHere } from './firsts.js'; import { bankruptcy, bankruptcyFields, cantPay, cantPayFields } from './in-trouble.js';
 import { inSpanish, oneCard } from './firsts.js';
 import { foldAfter, inGroups, joinTools } from './groups.js';
@@ -12,7 +12,16 @@ const DEBTS = ['Credit card', 'Store card', 'Line of credit', 'Loan', 'Mortgage'
 const OPEN = [['AccountType', 'in', DEBTS], ['IsClosed', 'isnt', 1], ['IsInNetWorth', 'is', 1]];
 const who = { key: 'who', label: 'Who', type: 'row', table: 'People', where: family(), default: ({ store }) => store.me()?.ID ?? null };
 
-export default samples({
+/** A loan that will be forgiven gets its minimum and nothing more, so the extra goes to the other debts. */
+function payoffSkip(v, ctx) {
+  const r = payoffPlan(v, ctx); const names = [...String(r.warn ?? '').matchAll(/(?:^|\. )(.+?) should be forgiven after (\d+) more payments/g)].map((m) => ({ name: m[1], left: Number(m[2]) })); if (!names.length) return r;
+  const s = ctx.store; const drop = (l) => l.filter((a) => !names.some((n) => n.name === a.Name)); const other = new Proxy(s, { get(t, k) { const f = t[k]; if (k === 'where' || k === 'all') return (table, ...a) => (table === 'Accounts' ? drop(f.call(t, table, ...a)) : f.call(t, table, ...a)); return typeof f === 'function' ? f.bind(t) : f; } });
+  const q = payoffPlan(v, { ...ctx, store: other }); const when = names.map((n) => `${n.name}: about ${n.left} more payments, then forgiven`); if (!q.table) return { ...r, steps: ['Pay only the minimum on it. Put extra money in savings.'] };
+  const rows = names.map((n) => { const was = r.table.rows.find((x) => String(x[0]).startsWith(n.name)); return [n.name, was?.[1] ?? '', `Forgiven after ${n.left} payments`, 'Minimum only']; });
+  return { ...q, headline: q.headline.replace(/^Done in/, 'The rest is done in'), warn: `No extra goes to ${names.map((n) => n.name).join(' or ')}. It should be forgiven, so extra money there would likely be wasted.`, lines: [...q.lines, { label: 'Kept at the minimum', value: '', note: `${when.join('. ')}. Check the count with the loan company once a year.` }], table: { ...q.table, rows: [...q.table.rows, ...rows] }, steps: [...(q.steps ?? []), 'When the last one here is gone, move the extra to savings or another goal.'] };
+}
+
+export default samples(typedToo({
   code: 'D03', icon: 'credit-card',
   blurb: 'What you owe, when it ends, and how to keep your credit right.',
   glance: [
@@ -49,7 +58,7 @@ export default samples({
   }, [
     oneCard,
     { key: 'debts', basic: true, name: 'All my debts', icon: 'list-ordered', about: 'Every card and loan with its rate, minimum and next due date, and who signed for it.', features: ['D03-01'], fields: [{ key: 'sort', label: 'Sort by', type: 'select', options: ['Biggest first', 'Smallest first', 'Highest rate', 'Due next'] }], run: allDebts },
-    { key: 'payoff', basic: true, resultFirst: true, name: 'Payoff planner', icon: 'route', about: 'Month by month to zero, with extra money, and beside the other way to do it.', features: ['D03-02'], fields: [{ key: 'method', label: 'Which first', type: 'select', options: ['As my plan says', 'Smallest first', 'Highest rate first', 'My own order'] }, { key: 'extra', label: 'Extra each month', type: 'money', help: 'Empty = what your plan says.' }, { key: 'which', label: 'Which debts', type: 'select', options: ['The ones in my plan', 'All but the house', 'Every debt'] }, { key: 'once', label: 'Count one-time extras', type: 'checkbox', default: true }], run: payoffPlan },
+    { key: 'payoff', basic: true, resultFirst: true, name: 'Payoff planner', icon: 'route', about: 'Month by month to zero, with extra money, and beside the other way to do it.', features: ['D03-02'], fields: [{ key: 'method', label: 'Which first', type: 'select', options: ['As my plan says', 'Smallest first', 'Highest rate first', 'My own order'] }, { key: 'extra', label: 'Extra each month', type: 'money', help: 'Empty = what your plan says.' }, { key: 'which', label: 'Which debts', type: 'select', options: ['The ones in my plan', 'All but the house', 'Every debt'] }, { key: 'once', label: 'Count one-time extras', type: 'checkbox', default: true }], run: payoffSkip },
     { key: 'extra', name: 'What if I add $25?', icon: 'circle-plus', about: 'A little more each month on one debt: the new end date and the interest you keep.', features: ['D03-05'], fields: [{ key: 'debt', label: 'Debt', type: 'row', table: 'Accounts', where: OPEN, default: key('Accounts', 'acct-carloan') }, { key: 'extra', label: 'Extra a month', type: 'money', default: 25 }], run: addExtra },
     { key: 'avoided', name: 'Interest I avoided', icon: 'piggy-bank', about: 'What your extra payments have saved so far, and what they still will.', features: ['D03-25'], fields: [], run: avoided },
     { key: 'card-use', name: 'Card use meter', icon: 'gauge', about: 'How much of each limit is used, and what to pay before the day it is reported.', features: ['D03-13'], fields: [{ key: 'target', label: 'Keep each card under (percent)', type: 'number', help: "Empty = each card's own target." }], run: cardUse },
@@ -106,4 +115,4 @@ export default samples({
     'D03-25': { s: 'works', go: 'tool:extra', try: "Choose What I saved so far. Two extra payments, on the house and on Ecto, and the interest the Castles will never pay because of them." },
     'D03-26': { s: 'works', go: 'tool:loan', try: "Choose Something to buy. New tires for 640 at 60 a month. Change it to 12 a month and it warns you that it never ends." },
   },
-});
+}));

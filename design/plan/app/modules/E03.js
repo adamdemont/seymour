@@ -1,3 +1,4 @@
+import { typedToo } from './typed-money.js';
 import { samples } from './samples.js';
 import { forNow } from './firsts.js';
 import { foldAfter } from './groups.js';
@@ -38,7 +39,7 @@ const isPolitics = (l) => HUSH.includes(l.table) && l.kind !== 'Deadline' && (l.
 const NEWS_WORDS = 'election, ballot, levy, campaign, candidate, senator, governor, congress';
 const HUSH_NOTE = 'Quiet during a break from politics';
 
-export default samples({
+export default typedToo(samples({
   code: 'E03', icon: 'scale',
   blurb: 'Issues in plain words, every side at its best, and a private place to work out what you think.',
   glance: [
@@ -217,4 +218,4 @@ export default samples({
     'E03-17': { s: 'link', go: 'tool:who-paid', try: 'Keep Bills Down Willoughby is on file with what it spent. Clear the name to see what to do with a message that names no one.', gap: 'Filings open on official sites with the name filled in. You confirm the match.' },
     'E03-18': { s: 'works', go: 'tool:my-household', try: 'Property taxes match your home and Agatha\'s homestead application. Pick Hospital staffing to see Morgan\'s job appear.' },
   },
-});
+}));

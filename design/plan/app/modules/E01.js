@@ -1,3 +1,4 @@
+import { typedToo } from './typed-money.js';
 import { whoDecides } from './asked.js';
 import { samples } from './samples.js';
 import { forNow } from './firsts.js';
@@ -20,7 +21,7 @@ const recordOn = (store, h, issue) => ({
 const ABOUT = ({ store }) => [...store.all('Laws').filter((l) => ['Introduced', 'In committee', 'Passed chamber', 'Passed both chambers', 'Sent to executive', 'Comment open', 'On the ballot'].includes(l.Status)).sort(by((l) => (l.IsFollowing ? 0 : 1) + l.Name)).map((l) => ({ value: `L${l.ID}`, label: lawName(l) })), ...store.all('Issues').map((i) => ({ value: `I${i.ID}`, label: i.Name })), { value: 'other', label: 'Something else' }];
 const aboutOf = (store, v) => { const s = String(v ?? ''); const law = s[0] === 'L' ? store.get('Laws', Number(s.slice(1))) : null; const issue = store.get('Issues', s[0] === 'I' ? Number(s.slice(1)) : law?.IssueID); return { law, issue, text: law ? lawName(law) : issue?.Name ?? '' }; };
 
-export default samples({
+export default typedToo(samples({
   code: 'E01', icon: 'landmark',
   blurb: 'Who speaks for you, from the U.S. House to the water board, how to reach them, and what they did with your vote.',
   glance: [
@@ -182,4 +183,4 @@ export default samples({
     'E01-18': { s: 'works', go: 'tool:who-decides', try: 'It starts with the pothole. Type "prescription price", then "library hours", then "brown water", and see the office change.' },
     'E01-19': { s: 'works', go: 'tool:town-hall', try: 'Your question about House Bill 1959 shows that he signed on and then withdrew. Type the answer you got and keep it.' },
   },
-});
+}));

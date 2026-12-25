@@ -1,5 +1,6 @@
 // Logic for Weather (I05), first part: the forecast, and what it touches at this house: pipes, plants, pets, people and plans. Not a module.
 // Everything here reads the saved forecast rows, so it works with no signal and says how old they are.
+import { nextPickup } from './community.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { and, ask, by, d, meId, n0, phoneOf, r1, residents, T, who } from './house.js';
 import { bearing, days2000, facing, height, midnightIn, moonAt, moonLit, nextPhase, phaseName, planetAt, PLANETS, sunAt, windows } from './sky.js';
@@ -100,7 +101,7 @@ export function touches(s, p, day) {
       const rule = s.where('LocalRules', (r) => r.Topic === 'Snow removal' && r.PlaceKey === p.PlaceKey)[0]; const park = s.where('PickupDays', (x) => x.PickupType === 'Snow parking rules')[0];
       if (snow >= 1) put(5, 'The sidewalk', `${inches(snow)} of snow`, `Shovel. ${rule?.LimitsText ? `City rule: ${low(rule.LimitsText)}` : ''}`.trim()); if (snow >= 2 && park?.WhatIsTaken) put(3, 'Cars on the street', `${inches(snow)} of snow`, `${park.WhatIsTaken}. Move them by bedtime.`, addTo(day, -1, 'day'));
     }
-    const bin = s.where('PickupDays', (x) => x.NextDate === day && x.HomeID && (gust >= 30 || snow >= 3))[0]; if (bin) put(6, `${bin.PickupType} day`, gust >= 30 ? `Gusts to ${gust} mph` : 'Snow at the curb', gust >= 30 ? 'Set it out in the morning, not the night before.' : 'Dig out a spot, and expect them late.');
+    const bin = gust >= 30 || snow >= 3 ? s.where('PickupDays', (x) => x.HomeID && nextPickup(s, x, day).day === day)[0] : null; if (bin) put(6, `${bin.PickupType} day`, gust >= 30 ? `Gusts to ${gust} mph` : 'Snow at the curb', gust >= 30 ? 'Set it out in the morning, not the night before.' : 'Dig out a spot, and expect them late.');
   }
   // Plans that need a drive, or happen outside.
   const plans = isHome ? plansOut(s, day) : []; const bad = snow >= 2 || ice > 0 || gust >= 45; const extra = n0(lim.find((l) => l.LimitKind === 'Drive')?.ExtraMinutes, 15);

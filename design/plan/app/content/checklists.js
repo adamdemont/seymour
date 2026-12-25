@@ -10,13 +10,15 @@ export const checklists = [
   T('retiring', 'Retiring', 'Life event', 'D07', 'A year of steps, longest lead first.', [['Check your Social Security earnings record', -365, 'D07', { LinkURL: 'https://www.ssa.gov/myaccount' }], ['Choose when to start Social Security', -180, 'D07'], ['Sign up for Medicare in your window', -90, 'D06', { LinkURL: 'https://www.medicare.gov' }], ['Decide which accounts to draw from first', -90, 'D07'], ['Update your budget for the first year', -60, 'D02'], ['Plan what a good week looks like', -30, 'K03']]),
   T('spring-cleaning', 'Seasonal home check', 'Routine', 'G01', 'The small jobs that prevent the big ones.', [['Test smoke and carbon monoxide alarms', 0, 'G01'], ['Change the furnace filter', 0, 'G01'], ['Clean gutters and check the roof line', 7, 'G01'], ['Vacuum the refrigerator coils', 7, 'G01'], ['Flush the water heater', 14, 'G01'], ['Check window and door seals', 14, 'G01']]),
 ];
+/** The same step has the same key on every device, so a copy opened somewhere else finds it. */
+const stepKey = (list, name) => `${list}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 /** Saves the ready-made checklists as rows, once. */
 export function seedChecklists(store) {
   const rec = store.recording; store.recording = false;
   for (const c of checklists) {
     if (store.byKey('TaskTemplates', c.key)) continue;
     const t = store.save('TaskTemplates', { Name: c.name, Description: c.description, TemplateKind: c.kind, ModuleCode: c.module, IsBuiltIn: true }, { key: c.key });
-    c.items.forEach((i, n) => store.save('TaskTemplateItems', { TaskTemplateID: t.ID, Name: i.Name, DueOffsetDays: i.days, ModuleCode: i.mod, Priority: i.Priority ?? 'Medium', LinkURL: i.LinkURL ?? null, SortOrder: n }));
+    c.items.forEach((i, n) => store.save('TaskTemplateItems', { TaskTemplateID: t.ID, Name: i.Name, DueOffsetDays: i.days, ModuleCode: i.mod, Priority: i.Priority ?? 'Medium', LinkURL: i.LinkURL ?? null, SortOrder: n }, { key: stepKey(c.key, i.Name) }));
   }
   store.recording = rec;
 }

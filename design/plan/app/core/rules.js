@@ -63,8 +63,11 @@ export function pick(ctx, { table, where = [], sort = null, limit = 50 }) {
   if (sort) { const [f, dir] = sort.split(' '); list.sort((a, b) => ((a[f] ?? '') < (b[f] ?? '') ? -1 : 1) * (dir === 'down' ? -1 : 1)); }
   return list.slice(0, limit);
 }
+/** What a rule makes gets a key from the reason it was made, so two devices that both ran it hold one row and not two. */
+const free = (store, table, key) => (store.byKey(table, key) ? null : key); const madeKey = (ctx, did, table, n = did.made) => (ctx.run ? free(ctx.store, table, `${ctx.run}-${n}`) : null);
 export function steps(ctx, list, did) {
   for (const s of list) {
+    if (s.add) did.made = (did.made ?? 0) + 1;
     if (s.if && !test(ctx, s.if)) continue;
     if (s.find) { const r = pick(ctx, { ...s, limit: 1 })[0]; ctx.vars[s.find] = r ? { table: s.table, row: r } : { table: s.table, row: null }; if (!r && s.needed) return false; continue; }
     if (s.each) { const rows = pick(ctx, s); did.counts[s.each] = (did.counts[s.each] ?? 0) + rows.length; for (const r of rows) { const inner = { ...ctx, vars: { ...ctx.vars, [s.each]: { table: s.table, row: r } } }; steps(inner, s.do, did); } continue; }
@@ -74,21 +77,22 @@ export function steps(ctx, list, did) {
       const set = Object.fromEntries(Object.entries(s.set).map(([k, v]) => [k, value(ctx, v)]).filter(([, v]) => v !== null && v !== ''));
       if (s.about) { const a = ctx.vars[s.about]; set.EntityType = a.table; set.EntityKey = a.row.Key; }
       if (s.once && ctx.store.one(s.add, set)) continue;
-      const row = ctx.store.save(s.add, set); did.rows.push({ table: s.add, key: row.Key }); if (s.as) ctx.vars[s.as] = { table: s.add, row }; continue;
+      const row = ctx.store.save(s.add, set, { key: madeKey(ctx, did, s.add) }); did.rows.push({ table: s.add, key: row.Key }); if (s.as) ctx.vars[s.as] = { table: s.add, row }; continue;
     }
     if (s.change) { const x = ctx.vars[s.change]; if (!x?.row) continue; const set = Object.fromEntries(Object.entries(s.set).map(([k, v]) => [k, value(ctx, v)])); const now = ctx.store.get(x.table, x.row.ID); if (Object.entries(set).every(([k, v]) => now[k] === v)) continue; x.row = ctx.store.save(x.table, set, { id: x.row.ID }); did.rows.push({ table: x.table, key: x.row.Key, changed: true }); continue; }
-    if (s.mark) { const x = ctx.vars[s.mark]; if (!x?.row) continue; const w = { EntityType: x.table, EntityKey: x.row.Key }; const m = ctx.store.save('RecordMarks', { ...w, ...s.set }, { id: ctx.store.one('RecordMarks', w)?.ID ?? null }); did.rows.push({ table: 'RecordMarks', key: m.Key }); continue; }
-    if (s.link) { const [a, b] = s.link.map((n) => ctx.vars[n]); if (!a?.row || !b?.row) continue; const w = { FromEntityType: a.table, FromEntityKey: a.row.Key, ToEntityType: b.table, ToEntityKey: b.row.Key, RelationType: s.as ?? 'Related' }; if (!ctx.store.one('RecordLinks', w)) { const r = ctx.store.save('RecordLinks', w); did.rows.push({ table: 'RecordLinks', key: r.Key }); } continue; }
-    if (s.checklist) { did.rows.push(...startChecklist(ctx.store, s.checklist, value(ctx, s.date ?? '{today}'), s.about ? ctx.vars[s.about] : null)); continue; }
+    if (s.mark) { const x = ctx.vars[s.mark]; if (!x?.row) continue; const w = { EntityType: x.table, EntityKey: x.row.Key }; const m = ctx.store.save('RecordMarks', { ...w, ...s.set }, { id: ctx.store.one('RecordMarks', w)?.ID ?? null, key: free(ctx.store, 'RecordMarks', `mark-${x.table}-${x.row.Key}`) }); did.rows.push({ table: 'RecordMarks', key: m.Key }); continue; }
+    if (s.link) { const [a, b] = s.link.map((n) => ctx.vars[n]); if (!a?.row || !b?.row) continue; const w = { FromEntityType: a.table, FromEntityKey: a.row.Key, ToEntityType: b.table, ToEntityKey: b.row.Key, RelationType: s.as ?? 'Related' }; if (!ctx.store.one('RecordLinks', w)) { const r = ctx.store.save('RecordLinks', w, { key: madeKey(ctx, did, 'RecordLinks', did.rows.length) }); did.rows.push({ table: 'RecordLinks', key: r.Key }); } continue; }
+    if (s.checklist) { did.rows.push(...startChecklist(ctx.store, s.checklist, value(ctx, s.date ?? '{today}'), s.about ? ctx.vars[s.about] : null, null, ctx.run ? `${ctx.run}-list` : null)); continue; }
     throw new Error(`unknown step ${JSON.stringify(s).slice(0, 80)}`);
   }
   return true;
 }
 /** Turns a saved set of steps into real tasks dated from the day. */
-export function startChecklist(store, key, day, about = null, notBefore = null) {
+export function startChecklist(store, key, day, about = null, notBefore = null, made = null) {
+  let n = 0; const keyed = (t) => (made ? { key: free(store, t, `${made}-${n++}`) } : {});
   const tpl = store.byKey('TaskTemplates', key); if (!tpl) throw new Error(`no checklist ${key}`);
-  const proj = store.save('Projects', { Name: tpl.Name, Status: 'In progress', StartDate: day, ...(about ? { EntityType: about.table, EntityKey: about.row.Key } : {}) }); const out = [{ table: 'Projects', key: proj.Key }];
-  for (const i of store.where('TaskTemplateItems', { TaskTemplateID: tpl.ID }).sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0))) { const r = store.save('Tasks', { Name: i.Name, Description: i.Description, Priority: i.Priority, ProjectID: proj.ID, TaskTemplateID: tpl.ID, ModuleCode: i.ModuleCode, RelatedURL: i.LinkURL, DueDate: i.DueOffsetDays === null ? null : [addTo(day, i.DueOffsetDays, 'day'), notBefore ?? ''].sort().at(-1), ...(about ? { EntityType: about.table, EntityKey: about.row.Key } : {}) }); out.push({ table: 'Tasks', key: r.Key }); }
+  const proj = store.save('Projects', { Name: tpl.Name, Status: 'In progress', StartDate: day, ...(about ? { EntityType: about.table, EntityKey: about.row.Key } : {}) }, keyed('Projects')); const out = [{ table: 'Projects', key: proj.Key }];
+  for (const i of store.where('TaskTemplateItems', { TaskTemplateID: tpl.ID }).sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0))) { const r = store.save('Tasks', { Name: i.Name, Description: i.Description, Priority: i.Priority, ProjectID: proj.ID, TaskTemplateID: tpl.ID, ModuleCode: i.ModuleCode, RelatedURL: i.LinkURL, DueDate: i.DueOffsetDays === null ? null : [addTo(day, i.DueOffsetDays, 'day'), notBefore ?? ''].sort().at(-1), ...(about ? { EntityType: about.table, EntityKey: about.row.Key } : {}) }, keyed('Tasks')); out.push({ table: 'Tasks', key: r.Key }); }
   return out;
 }
 
@@ -129,7 +133,7 @@ export class RuleEngine {
     const rule = this.rowOf(r); if (rule.RestDays && this.store.where('RuleRuns', (x) => x.RuleID === rule.ID && x.EntityKey === row.Key && x.Status !== 'Undone' && daysBetween(toDay(x.CreatedAt), today()) < rule.RestDays).length) return null;
     for (const s of r.look ?? []) if (steps(ctx, [s], { rows: [], counts: {} }) === false) return null;
     if (r.trigger.then && !test(ctx, r.trigger.then)) return null;
-    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: value(ctx, r.say)?.replace(/\$(\d{4,})(?=\D|$)/g, (_, n) => `$${Number(n).toLocaleString('en-US')}`), DedupeKey: dedupe, ...(r.wait ? { SnoozedUntil: addTo(clock.now(), r.wait, 'day') } : {}) });
+    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: value(ctx, r.say)?.replace(/\$(\d{4,})(?=\D|$)/g, (_, n) => `$${Number(n).toLocaleString('en-US')}`), DedupeKey: dedupe, ...(r.wait ? { SnoozedUntil: addTo(clock.now(), r.wait, 'day') } : {}) }, { key: free(this.store, 'RuleRuns', `run-${dedupe.replaceAll('|', '-')}`) });
     if (rule.Mode === 'By itself') this.act(run.ID, old);
     return run;
   }
@@ -139,8 +143,8 @@ export class RuleEngine {
     const row = this.store.byKey(run.EntityType, run.EntityKey); if (!r || !row) return null;
     const did = { rows: [], counts: {} }; const was = this.busy; this.busy = true;
     try {
-      const ctx = { store: this.store, vars: { row: { table: run.EntityType, row }, before: { table: run.EntityType, row: old } }, old };
-      const go = () => { for (const s of r.look ?? []) steps(ctx, [s], did); steps(ctx, r.do.filter((x) => !skip.includes(x.step)), did); };
+      const ctx = { store: this.store, vars: { row: { table: run.EntityType, row }, before: { table: run.EntityType, row: old } }, old, run: `by-${run.Key}` };
+      const go = () => { for (const s of r.look ?? []) steps(ctx, [s], did); for (const [i, x] of r.do.entries()) { if (skip.includes(x.step)) continue; did.made = (i + 1) * 100; if (steps(ctx, [x], did) === false) break; } };
       const outer = this.store.batch; const who = this.store.who; this.store.batch = null;
       this.store.group(run.Explanation, 'Rule', go, 'Rule'); this.store.batch = outer; this.store.who = who;
       this.store.save('RuleRuns', { Status: rule.Mode === 'By itself' ? 'Done' : 'Accepted', AnsweredAt: clock.now(), ChangeBatchID: did.rows.length ? this.store.lastBatch : null }, { id: runId });

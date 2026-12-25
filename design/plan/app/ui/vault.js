@@ -1,7 +1,7 @@
 // The lock. Your changes are kept on this device, encrypted with a key only your password (or recovery code) can open.
 // PBKDF2-SHA256 turns the password into a key that unwraps a random library key; AES-GCM encrypts the changes.
 import { app } from './base.js';
-import { applyRows, compareCopy, keepBefore, openCopy, plainRow } from '../core/backup.js';
+import { applyRows, compareCopy, keepBefore, matchCopy, openCopy, plainRow } from '../core/backup.js';
 
 const DB = 'seymour-prototype'; const ROUNDS = 600000; const enc = new TextEncoder(); const dec = new TextDecoder(); let mem = {}; let idb = null;
 const open = () => (idb ??= new Promise((ok) => { try { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch { ok(null); } }));
@@ -37,14 +37,14 @@ export function watch() { app.store.touched = (t, k) => { dirty.set(`${t}|${k}`,
 let saved = {};
 export async function flush() { clearTimeout(timer); if (!key || !dirty.size) return; for (const [id, [t, k]] of dirty) saved[id] = plain(t, k); dirty = new Map(); await put('data', await seal(key, JSON.stringify(saved))); app.ui.savedAt = Date.now(); }
 export async function restore() { const b = await get('data'); if (!b || !key) return 0; try { saved = JSON.parse(await unseal(key, b)); } catch { return -1; } return apply(saved); }
-export const apply = (o) => applyRows(app.store, o);
+export const apply = (o) => applyRows(app.store, matchCopy(app.store, o).rows);
 const b64 = (b) => { let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }; const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 /** One encrypted file with everything, opened only by the password you pick for it. */
 export async function exportFile(password) { const s = app.store; const salt = rnd(16); const k = await keyFrom(password, salt); const all = {}; for (const [n, d] of s.data) for (const r of d.rows.values()) all[`${n}|${r.Key}`] = plain(n, r.Key); const b = await seal(k, JSON.stringify(all)); return JSON.stringify({ format: 'seymour-export', version: 1, method: 'AES-256-GCM, key from PBKDF2-SHA256', iterations: ROUNDS, salt: b64(salt), iv: b64(b.iv), rows: Object.keys(all).length, savedAt: Date.now(), data: b64(b.data) }); }
 /** Opens a copy to look at it. Nothing changes here yet: { rows, savedAt, plan } says what it would do. */
 export async function readExport(text, password) {
   let f; try { f = JSON.parse(text); } catch { throw new Error("That file isn't a Seymour copy, or part of it is missing."); } if (f?.format !== 'seymour-export' || !f.salt || !f.iv || !f.data) throw new Error("That file isn't a Seymour copy."); if (f.version > 1) throw new Error('A newer Seymour made this copy. Update this one first.');
-  const k = await keyFrom(password, un64(f.salt)); let t; try { t = await unseal(k, { iv: un64(f.iv), data: un64(f.data) }); } catch { throw new Error("That password doesn't open this file. Nothing was changed."); } const rows = JSON.parse(t); return { rows, savedAt: f.savedAt ?? null, plan: compareCopy(app.store, rows) };
+  const k = await keyFrom(password, un64(f.salt)); let t; try { t = await unseal(k, { iv: un64(f.iv), data: un64(f.data) }); } catch { throw new Error("That password doesn't open this file. Nothing was changed."); } const rows = JSON.parse(t); return { rows, savedAt: f.savedAt ?? null, plan: compareCopy(app.store, rows), other: (keep) => compareCopy(app.store, rows, { keep }) };
 }
 /** Puts it in place. What was here is kept first, locked with your key, so it can come back even after a restart. */
 export async function putBack(plan, label) {

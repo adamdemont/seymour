@@ -1,3 +1,4 @@
+import { typedToo } from './typed-money.js';
 import { takeOut, takeOutFields } from './take-out.js'; import { planLoan, planLoanFields } from './in-trouble.js';
 import { sampled } from './samples.js';
 import { startHere } from './firsts.js';
@@ -18,7 +19,7 @@ const FAMILY = F.family(); const ADULTS = F.family((m) => !m.IsChild); const US 
 const LONG = ['On track for retirement', 'Income in retirement', 'Financial independence', 'Social Security timing'];
 const scenario = { key: 'plan', label: 'Start from', type: 'row', table: 'MoneyScenarios', where: [['ScenarioType', 'in', LONG]], default: key('MoneyScenarios', 'd1-what-retire') };
 
-export default {
+export default typedToo({
   code: 'D07', icon: 'chart-candlestick',
   blurb: 'What you own, what it costs you to hold it, and whether it will be enough.',
   glance: [
@@ -59,7 +60,7 @@ export default {
     onePlan,
     { key: 'match', basic: true, name: 'Full match check', icon: 'handshake', about: 'How much free employer money you are missing, and what it takes to get it.', features: ['D07-04'], fields: [{ key: 'account', label: 'Plan', type: 'row', table: 'Accounts', where: ACC(['Retirement']), default: key('Accounts', 'd1-acct-403b') }, { key: 'percent', label: 'If you put in (percent)', type: 'number', help: 'Empty = what you put in now.' }, { key: 'pay', label: 'Pay for a year', type: 'money', help: 'Empty = from your pay stubs.' }], run: match },
     { key: 'plan-loan', words: '401k loan borrow from my 401k 403b loan borrow from retirement', resultFirst: true, name: 'Borrow from my 401(k)', icon: 'hand-coins', about: 'The most the law allows, paying it back, and what happens if you leave the job.', features: ['D07-22'], fields: planLoanFields, run: planLoan },
-    { key: 'take-out', words: 'when can I take money out of my 401k early withdrawal penalty cash out retirement hardship withdrawal 59 and a half', name: 'When can I take money out?', icon: 'door-open', about: 'The age it is free of the extra tax, the exceptions, and what to ask first.', features: ['D07-22'], fields: takeOutFields, run: takeOut },
+    { key: 'take-out', words: 'when can I take money out of my 401k early withdrawal penalty cash out retirement hardship withdrawal 59 and a half roll over my old 401k rollover to an ira', name: 'When can I take money out?', icon: 'door-open', about: 'The age it is free of the extra tax, the exceptions, and what to ask first.', features: ['D07-22'], fields: takeOutFields, run: takeOut },
     { key: 'must-take', resultFirst: true, name: 'What must come out', icon: 'calendar-clock', about: 'From age 73, some money has to leave a before-tax plan each year. This shows how much, how much is left and by when.', features: ['D07-22'], fields: [{ key: 'year', label: 'Year', type: 'select', options: () => [thisYear(), thisYear() - 1, thisYear() + 1].map(String), default: () => String(thisYear()) }, { key: 'account', label: 'Account', type: 'row', table: 'Accounts', where: [['AccountType', 'is', 'Retirement'], ['IsClosed', 'isnt', 1]], optional: true, default: () => null }, { key: 'balance', label: 'Balance on December 31 of the year before', type: 'money', help: 'Empty = the one you saved.' }, { key: 'amount', label: 'Took out today', type: 'money' }], run: mustTake },
     { key: 'lost-plans', name: 'Find lost retirement money', icon: 'search', about: 'Old jobs with no account linked, their later names, and the official searches.', features: ['D07-05'], fields: [{ key: 'job', label: 'Old job', type: 'row', table: 'PersonOrganizations', optional: true, where: (c) => [['RoleKind', 'is', 'Job'], ['EndDate', 'filled'], ['PersonID.Key', ...US(c)[0].slice(1)]], default: key('PersonOrganizations', 'a2-job-courier') }, { key: 'site', label: 'Where you searched', type: 'select', options: searchNames }, { key: 'result', label: 'What it said', type: 'select', options: ['Not searched yet', 'Nothing found', 'Possible match', 'Found'] }], run: lost },
     { key: 'beneficiaries', name: 'Who is named?', icon: 'users', about: 'Every account that can name someone, and the ones that name nobody or the wrong person.', features: ['D07-06'], fields: [{ key: 'account', label: 'Account', type: 'row', table: 'Accounts', where: ACC(['Checking', 'Savings', 'Retirement', 'Investment', 'HSA', 'CD']), default: key('Accounts', 'd1-acct-403b') }, { key: 'act', label: 'What you did', type: 'select', options: ['Just looking', 'I checked it today', 'I sent a change', 'Remind me to fix it'] }], run: heirs },
@@ -114,4 +115,4 @@ export default {
     'D07-26': { s: 'works', go: 'tool:mix', try: "Choose Has it drifted? Inside the 5 percent limit so far. Type 4 as the limit and the parts that drifted show up, with one task to save." },
     'D07-27': { s: 'works', go: 'tool:learn', try: "Choose A word on my statement. Paste a line such as: Vested balance, sweep account, unrealized gain. It picks out the three terms and explains them." },
   },
-};
+});

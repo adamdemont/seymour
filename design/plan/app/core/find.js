@@ -38,8 +38,8 @@ const REAL = new Set('born wrote write written unfinished tail bone boil bean be
 const WEAK = new Set('time day days week month year today check start stop change check question ask know want way people person place work new big little lot money fix need call home house list plan family kid kids food buy pay cost free info information number name app page set stuff idea ideas problem trouble issue right wrong happen happened think say said tell read write open close add run turn come send leave wait try move mine own real bit half full whole kind sort part side end point long short high low small great nice okay sure enough else ready bring brought feel same different early late old open turned coming came getting looking trying long longer thats whats hey yeah stupid damn'.split(' ').map(stem));
 /** How much a word counts by where it is found: the name of a tool, the words people use for it, what it says about itself, its boxes, the page it is on. */
 const FIELD = { name: 1, words: 0.95, why: 0.55, tab: 0.4, boxes: 0.4, more: 0.3, topic: 0.3 };
-/** How the parts of a score add up. */
-export const MIX = { phrase: 0.66, bag: 0.6, idea: 0.13, mod: 0.16, same: 0.8, long: 0.7, goal: 0.08, run: 0.06, small: 0.7, q: 0.5, weak: 0.3, agree: 0.08, kin: 0.75 };
+/** How the parts of a score add up. thin: less for a place that knows only part of the words. lone: less still when it knows just one of them. */
+export const MIX = { phrase: 0.66, bag: 0.6, idea: 0.13, mod: 0.16, same: 0.8, long: 0.7, goal: 0.08, run: 0.06, small: 0.7, q: 0.5, weak: 0.3, agree: 0.08, kin: 0.75, thin: 0.1, lone: 0.15 };
 
 /** The last few sets of modules asked about: the ones that are on, and the ones that are off. */
 let memos = [];
@@ -54,10 +54,12 @@ function indexOf(mods, names) {
   let x = held(mods); if (!x) { x = { mods: [...mods], ix: null, work: build(mods, names) }; memos = [x, ...memos].slice(0, 3); } while (!x.ix) { const r = x.work.next(); if (r.done) { x.ix = r.value; x.work = null; } } return x.ix;
 }
 /** Builds the index while the search box is open and empty, a few milliseconds at a time, so the first letters never wait. Gives back a way to stop. */
-export function warmTools(mods, names) {
-  let x = held(mods); if (x?.ix) return () => {}; if (!x) { x = { mods: [...mods], ix: null, work: build(mods, names) }; memos = [x, ...memos].slice(0, 3); } let stop = false;
-  const step = () => { if (stop || x.ix) return; const t = performance.now(); while (!x.ix && performance.now() - t < 10) { const r = x.work.next(); if (r.done) { x.ix = r.value; x.work = null; } } if (!x.ix) setTimeout(step, 4); }; setTimeout(step, 30); return () => { stop = true; };
+export function warmTools(mods, names, done = () => {}) {
+  let x = held(mods); if (x?.ix) { done(); return () => {}; } if (!x) { x = { mods: [...mods], ix: null, work: build(mods, names) }; memos = [x, ...memos].slice(0, 3); } let stop = false;
+  const step = () => { if (stop) return; const t = performance.now(); while (!x.ix && performance.now() - t < 10) { const r = x.work.next(); if (r.done) { x.ix = r.value; x.work = null; } } if (x.ix) done(); else setTimeout(step, 4); }; setTimeout(step, 30); return () => { stop = true; };
 }
+/** Is the index for these modules built, so a search answers at once? */
+export const toolsReady = (mods) => !!held(mods)?.ix;
 function* build(mods, names) {
   const docs = []; const by = new Map(); const spelled = new Map(); const learn = (w) => { for (const x of w) if (x.length > 3 && !/\d/.test(x)) spelled.set(x, (spelled.get(x) ?? 0) + 1); };
   const put = (to, code, kind, name, why) => { const d = { to, code, kind, name, why, at: docs.length, has: new Map() }; docs.push(d); by.set(to, d); return d; };
@@ -106,20 +108,25 @@ function scores(q, mods, names, known) {
   for (const u of units.values()) { const y = root(u.k); for (const x of (y && ix.kin.get(y)) || []) if (x !== u.k) u.is.set(x, MIX.kin); }
   for (const c of found) { const v = c.n > 1 ? MIX.long : MIX.same; let any = false; for (let j = c.at; j < c.at + c.n; j++) if (says(j)) { any = true; const u = units.get(k[j]); u.is.set(`@${c.i}`, Math.max(u.is.get(`@${c.i}`) ?? 0, v)); u.ideas.set(c.i, Math.max(u.ideas.get(c.i) ?? 0, c.n > 1 ? 1 : 0.7)); if (c.n > 1 && WEAK.has(k[j])) u.w = Math.max(u.w, weigh(ix, `@${c.i}`) * 0.6); } if (!any && c.n > 1) units.set(`@${c.i}`, { k: `@${c.i}`, w: weigh(ix, `@${c.i}`), is: new Map([[`@${c.i}`, 1]]), ideas: new Map([[c.i, 1]]) }); }
   if (!units.size) k.forEach((x, i) => { if (raw[i].length > 3 && ix.inPhrase.has(x)) units.set(x, { k: x, w: 1, is: new Map([[x, 1]]), ideas: new Map() }); }); const l = [...units.values()]; const heard = l.filter((u) => [...u.is.keys()].some((x) => ix.post.has(x) || ix.inPhrase.has(x))); if (!heard.length) return null;
-  const sum = l.reduce((a, u) => a + u.w * (heard.includes(u) ? 1 : 0.5), 0); const N = ix.docs.length; const bag = new Float64Array(N); const idea = new Float64Array(N); const strong = new Float64Array(N); const mod = {}; const ph = new Map();
+  const sum = l.reduce((a, u) => a + u.w * (heard.includes(u) ? 1 : 0.5), 0); const N = ix.docs.length; const bag = new Float64Array(N); const idea = new Float64Array(N); const strong = new Float64Array(N); const hits = new Uint8Array(N); const mod = {}; const ph = new Map();
   for (const u of heard) {
     const best = new Map(); const inMod = {}; const inPh = new Map(); for (const [x, v] of u.is) { for (const [d, f] of ix.post.get(x) ?? []) if ((best.get(d) ?? 0) < v * f) best.set(d, v * f); const m = ix.share.get(x); if (m) for (const c in m) inMod[c] = Math.max(inMod[c] ?? 0, m[c] * v); for (const p of ix.inPhrase.get(x) ?? []) if ((inPh.get(p) ?? 0) < v) inPh.set(p, v); }
-    for (const [d, v] of best) { bag[d] += u.w * v; if (v > 0.55) strong[d] += u.w; } for (const [p, v] of inPh) ph.set(p, (ph.get(p) ?? 0) + u.w * v); const at = new Map(); for (const [i, v] of u.ideas) { for (const [d, f] of ix.ideas[i]) if ((at.get(d) ?? 0) < v * f) at.set(d, v * f); const m = ix.ideaMods[i]; for (const c in m) inMod[c] = Math.max(inMod[c] ?? 0, m[c] * v * 0.6); } for (const [d, v] of at) idea[d] += u.w * v; for (const c in inMod) mod[c] = (mod[c] ?? 0) + u.w * inMod[c];
+    for (const [d, v] of best) { bag[d] += u.w * v; if (v > 0.55) { strong[d] += u.w; hits[d]++; } } for (const [p, v] of inPh) ph.set(p, (ph.get(p) ?? 0) + u.w * v); const at = new Map(); for (const [i, v] of u.ideas) { for (const [d, f] of ix.ideas[i]) if ((at.get(d) ?? 0) < v * f) at.set(d, v * f); const m = ix.ideaMods[i]; for (const c in m) inMod[c] = Math.max(inMod[c] ?? 0, m[c] * v * 0.6); } for (const [d, v] of at) idea[d] += u.w * v; for (const c in inMod) mod[c] = (mod[c] ?? 0) + u.w * inMod[c];
   }
   const all = run(raw); const every = new Set(k); const said = new Float64Array(N); const exact = new Set(); for (const [i, v] of ph) { const p = ix.phrases[i]; let n = Math.pow(Math.min(1, v / sum), MIX.q) * Math.pow(Math.min(1, v / (p.w || 1)), 1 - MIX.q); if (n > 0.2) { let both = 0; for (const x of every) if (p.all.has(x)) both++; n += MIX.small * both / (every.size + p.all.size - both); } if (p.run === all) { n += 0.35; exact.add(p.d); } else if (p.own.length > 1 && (all.includes(p.run) || (l.length > 1 && p.run.includes(all)))) n += MIX.run * 2; if (n > said[p.d]) said[p.d] = n; }
   const n = new Float64Array(N); for (let d = 0; d < N; d++) { const o = ix.docs[d]; if (!bag[d] && !said[d] && !idea[d]) continue; n[d] = MIX.phrase * said[d] + MIX.bag * bag[d] / sum + MIX.idea * idea[d] / sum + MIX.mod * (mod[o.code] ?? 0) / sum - (o.kind === 'tool' ? 0 : o.kind === 'page' ? 0.05 : o.kind === 'module' ? 0.08 : 0); }
+  if (l.length > 1) for (let d = 0; d < N; d++) if (n[d]) { const c = strong[d] / sum; n[d] *= 1 - MIX.thin * (1 - c) - (hits[d] < 2 && c < 0.6 ? MIX.lone : 0); }
   { const top = [...n.keys()].sort((a, b) => n[b] - n[a]).slice(0, 12); const by = {}; let t = 0; for (const d of top) { const v = n[d] ** 2; by[ix.docs[d].code] = (by[ix.docs[d].code] ?? 0) + v; t += v; } for (let d = 0; d < N; d++) if (n[d]) n[d] += MIX.agree * (by[ix.docs[d].code] ?? 0) / (t || 1); }
-  return { ix, n, said, exact, whole: (d) => strong[d] > sum * 0.99 || said[d] > 0.99, mods: Object.entries(mod).map(([c, v]) => [c, v / sum]).sort((a, b) => b[1] - a[1]), as };
+  return { ix, n, said, exact, lone: (d) => l.length > 1 && hits[d] < 2 && strong[d] / sum < 0.6, whole: (d) => strong[d] > sum * 0.99 || said[d] > 0.99, mods: Object.entries(mod).map(([c, v]) => [c, v / sum]).sort((a, b) => b[1] - a[1]), as };
 }
 /** The modules the words belong to, likeliest first: [{ to, name, code }]. For a search that nothing answers well. */
 export function likelyModules(q, mods, { names = {}, known, most = 3 } = {}) { const r = scores(q, mods, names, known); return r ? r.mods.filter(([c, v]) => v > r.mods[0][1] * 0.45 && r.ix.by.has(`m-${c}`)).slice(0, most).map(([c]) => ({ to: `m-${c}`, code: c, name: r.ix.by.get(`m-${c}`).name })) : []; }
 /** Below this a match is only the closest there is, and the screen says so. On phrases nobody tuned for, the right place was in the top three for 44 in 100 below this line and 89 in 100 above it. */
-export const SURE = 0.9;
+export const SURE = 0.88;
+/** Two places this near each other are a toss-up: the first was right 45 times in 100, and one of the first three about 75. */
+export const TOSS = 6;
+/** Are these a few guesses to pick from, and not one answer? */
+export const tossUp = (l) => l.length > 1 && !l[0].low && l[0].n !== undefined && l[0].n - l[1].n < TOSS;
 /** A question about the world, not about what is written down here. */
 const WORLD = /^(?:what (?:is|are|was|were|does)|what's|who (?:is|was|wrote|made|invented|discovered|won)|why (?:is|are|do|does|did)|how (?:far|big|old|tall|deep|fast|hot|long ago)|when (?:was|did)|where (?:is|was)) (?!my|our|i |we |the best)/i;
 /** The best places for the words, best first: [{ to, name, why, code, n, whole, sure, low }]. sure: people say exactly this for it. low: only the closest. lift: extra points by place. */
@@ -129,5 +136,5 @@ export function findTools(q, mods, { names = {}, known, most = 8, pages = true, 
   if (world && ix.by.has('t-B03--look-up') && ![...out.values()].some((v) => v > 0.8)) out.set('t-B03--look-up', 0.81);
   // One telling word ("garnishment", "radon") that only a few places use is an answer, not a guess.
   const lone = main(plain(q)); const alone = lone.length === 1 && !WEAK.has(lone[0]) && (ix.post.get(lone[0]) ?? []).filter(([, f]) => f > 0.5).length < 9 ? lone[0] : null; if (alone) for (const [d, f] of ix.post.get(alone) ?? []) if (f > 0.5) out.set(ix.docs[d].to, (out.get(ix.docs[d].to) ?? 0) + 0.35 * f);
-  return [...out].sort((a, b) => b[1] - a[1]).slice(0, most).map(([to, v]) => { const d = ix.by.get(to); const near = !!alone && !!d && (d.has.get(alone) ?? 0) > 0.5; return { to, n: v * 60, sure: exact.has(d?.at) || said[d?.at] > 0.85, whole: d && r ? r.whole(d.at) : false, low: v < SURE && !near, name: d?.name ?? SCREENS[to] ?? null, why: d?.why ?? '', code: d?.code ?? /^[mt]-([A-Z]\d\d|X)/.exec(to)?.[1] ?? 'X', kind: d?.kind ?? 'screen', as: r?.as ?? null }; });
+  return [...out].sort((a, b) => b[1] - a[1]).slice(0, most).map(([to, v]) => { const d = ix.by.get(to); const near = !!alone && !!d && (d.has.get(alone) ?? 0) > 0.5; return { to, n: v * 60, sure: exact.has(d?.at) || said[d?.at] > 0.85, whole: d && r ? r.whole(d.at) : false, low: !near && (v < SURE || (!!d && !!r && !exact.has(d.at) && r.lone(d.at) && v < 1.2)), name: d?.name ?? SCREENS[to] ?? null, why: d?.why ?? '', code: d?.code ?? /^[mt]-([A-Z]\d\d|X)/.exec(to)?.[1] ?? 'X', kind: d?.kind ?? 'screen', as: r?.as ?? null }; });
 }

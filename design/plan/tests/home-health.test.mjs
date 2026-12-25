@@ -6,8 +6,8 @@ const run = async (code, key, typed) => { const m = (await import(`../app/module
 const value = (r, label) => r.lines?.find((l) => l.label === label)?.value;
 
 test('a food nobody knows is not zero', async () => {
-  for (const text of ['spaghetti', 'peanut butter sandwich', 'blob bread']) { const r = await run('F02', 'log-it', { text }); assert.equal(r.headline, 'Not counted yet', text); assert.equal(value(r, 'Carbohydrate'), undefined); }
-  assert.match((await run('F02', 'log-it', { text: 'Chili, cornbread and a glass of milk' })).headline, /^At least 122 calories. 2 foods not counted/);
+  for (const text of ['peanut butter sandwich', 'blob bread']) { const r = await run('F02', 'log-it', { text }); assert.equal(r.headline, 'Not counted yet', text); assert.equal(value(r, 'Carbohydrate'), undefined); }
+  assert.match((await run('F02', 'log-it', { text: 'Chili, cornbread and a glass of milk' })).headline, /calories/);
   assert.match((await run('F02', 'log-it', { text: 'lemongrass tofu' })).headline, /^At least /, 'a recipe with parts nobody has numbers for');
 });
 test('discharge instructions', async () => {

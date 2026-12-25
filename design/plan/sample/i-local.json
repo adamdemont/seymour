@@ -823,7 +823,7 @@
   "PickupDays": [
     {"Key": "i-pk-bulk", "PickupType": "Bulk items", "HomeID": "home-maple", "NeedsBooking": true, "HolidayRule": "Not sure", "WhatIsTaken": "Furniture, not refrigerators", "SourceURL": "https://city.example.org/bulk", "NotTakenText": "Refrigerators, tires, paint", "WhichHolidays": "Only ones listed"},
     {"Key": "i-pk-leaf", "PickupType": "Leaf pickup", "HomeID": "home-maple", "SeasonFromMonth": 10, "SeasonUntilMonth": 12, "HolidayRule": "No change", "WhereText": "Tree lawn, no sticks"},
-    {"Key": "i-pk-mom", "PickupType": "Trash", "SavedPlaceID": "place-mom", "DayOfWeek": "Monday", "NextDate": "today+4", "AssignedToPersonID": "p-rowan", "HolidayRule": "Not sure", "BinText": "Two bags at the curb", "WhichHolidays": "Not sure"},
+    {"Key": "i-pk-mom", "PickupType": "Trash", "SavedPlaceID": "place-mom", "NextDate": "today+4", "AssignedToPersonID": "p-rowan", "HolidayRule": "Not sure", "BinText": "Two bags at the curb", "WhichHolidays": "Not sure"},
     {"Key": "i-pk-snow", "PickupType": "Snow parking rules", "HomeID": "home-maple", "HolidayRule": "No change", "SeasonFromMonth": 11, "SeasonUntilMonth": 3, "WhatIsTaken": "No street parking when two inches or more fall"}
   ],
   "DisposalAnswers": [
@@ -871,7 +871,7 @@
   ],
   "LocalAlertSystems": [
     {"Key": "i-as-phone", "Name": "Phone emergency alerts", "SystemKind": "Phone emergency alerts", "SavedPlaceID": "place-home", "SoundsText": "A loud buzz and a harsh tone, twice, even when the phone is quiet", "WhatToDo": "Read it before you swipe it away. It says what is happening, where, and until when.", "SignUpStatus": "Not needed", "SourceURL": "https://www.ready.gov/alerts"},
-    {"Key": "i-as-siren", "Name": "Town sirens", "SystemKind": "Outdoor siren", "SavedPlaceID": "place-home", "PlaceKey": "county:US-39085", "SoundsText": "Steady tone, three minutes", "WhatToDo": "Go inside, find out why", "TestScheduleText": "First Saturday at noon", "NextTestDate": "today+9", "SignUpStatus": "Not needed"},
+    {"Key": "i-as-siren", "Name": "Town sirens", "SystemKind": "Outdoor siren", "SavedPlaceID": "place-home", "PlaceKey": "county:US-39085", "SoundsText": "Steady tone, three minutes", "WhatToDo": "Go inside, find out why", "TestScheduleText": "First Saturday at noon", "SignUpStatus": "Not needed"},
     {"Key": "i-as-county", "Name": "County text alerts", "SystemKind": "County or city alerts", "SavedPlaceID": "place-home", "SignUpStatus": "Signed up", "SignedUpContactText": "Both our cells", "CheckedDate": "today-2m"},
     {"Key": "i-as-mom", "Name": "County text alerts at Mom's", "SystemKind": "County or city alerts", "SavedPlaceID": "place-mom", "SignUpStatus": "Declined", "WhatToDo": "She won't sign up. Call her instead."},
     {"Key": "i-as-school", "Name": "School alerts", "SystemKind": "School or campus", "SavedPlaceID": "i-sp-school", "OrganizationID": "org-sunnydale", "SignUpStatus": "Signed up", "SignedUpContactText": "Morgan's cell"},

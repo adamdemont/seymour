@@ -1,5 +1,6 @@
 import { tidyModule } from './short.js';
 import { visits, stubIn } from './by-hand.js';
+import { shiftChange } from './typed-work.js';
 import { creditTotals, notRetired } from './career.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, toDay, today as now } from '../core/dates.js';
 import { letterFor } from '../core/letters.js';
@@ -383,8 +384,8 @@ export default wellSaid(tidyModule(asPages(mod, { warning: 'Answer to a warning'
     { key: 'pay-fair', name: 'Is my pay fair?', about: 'Your pay next to what others earn nearby, and next to what things cost now.', parts: [['pay-fair', 'Next to others nearby'], ['raises', 'Next to prices']], label: 'Compare it' },
   ],
   words: { 'extra-shift': 'swap trade cover pick up overtime shift', who: 'call off out sick late boss', clock: 'punch in timesheet', 'stub-check': 'paycheck short wrong underpaid', rights: 'boss break minimum wage unfair labor law', 'laid-off': 'fired lost my job unemployment', leaving: 'quit resign two weeks notice', 'raise-case': 'more money', 'time-off': 'vacation pto days', enroll: 'health plan benefits choose', miles: 'mileage between clients drive between jobs gas mileage drive', owed: 'reimburse expense report', warning: 'in trouble written up' },
-  groups: { 'This week': 'job-glance clock visits week extra-shift hours stub-check', 'Pay and what it is worth': 'pay-fair raise-case worth commute', 'Time off and benefits': 'time-off left-behind enroll', 'Money you spent for work': 'owed miles', 'Getting better at it': 'review-prep one-on-one credits who handover', 'When it goes wrong': 'rights warning incident burnout laid-off', 'A new job, or leaving': 'new-job first-90 leaving' },
-  add: [[visits(['A01-16'], jobPick), 'shifts'], [stubIn(['A01-09']), 'shifts']],
+  groups: { 'This week': 'job-glance clock visits week extra-shift hours stub-check', 'Pay and what it is worth': 'pay-fair raise-case worth commute', 'Time off and benefits': 'time-off left-behind enroll', 'Money you spent for work': 'owed miles', 'Getting better at it': 'review-prep one-on-one credits who handover', 'When it goes wrong': 'rights shift-change warning incident burnout laid-off', 'A new job, or leaving': 'new-job first-90 leaving' },
+  add: [[shiftChange(['A01-07'], [{ value: '', label: 'Pick your state' }, ...stateOptions]), 'shifts'], [visits(['A01-16'], jobPick), 'shifts'], [stubIn(['A01-09']), 'shifts']],
   basic: 'jobs shifts time-off / job-glance week hours stub-check time-off visits',
   suits: { shifts: [notRetired, 'You are retired and have no job here'], 'time-off': [notRetired, 'You are retired and have no job here'], wins: [notRetired, 'You are retired and have no job here'], expenses: [notRetired, 'You are retired and have no job here'] },
 }));

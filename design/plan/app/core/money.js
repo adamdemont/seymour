@@ -99,3 +99,9 @@ export function openCosts(store) {
 export function costFor(open, amount, date) { const l = open.filter((o) => o.amount === cents(-amount) && Math.abs(daysBetween(o.date, date)) <= 5); return l.length === 1 ? l[0] : null; }
 /** Money of these kinds between two days, each payment counted once. */
 export const spentBetween = (store, kinds, a, b) => { let x = 0; for (const l of store.money.values()) for (const m of l) if (kinds.includes(m.MoneyKind) && m.MoneyDate >= a && m.MoneyDate <= b && !(m.TransactionKey && m.EntityType !== 'Transactions')) x += m.Amount; return cents(x); };
+/** Payments no record stands behind ("paid electric 92.40"): money out, less refunds, never a transfer, a card bill's payment or a surprise. A cost written down for the same amount within five days is the same money. */
+export function otherPayments(store, from, until) {
+  const tied = new Set(); for (const l of store.money.values()) for (const m of l) if (m.TransactionKey) tied.add(m.TransactionKey); const open = openCosts(store); const hid = store.hidden(); let x = 0; const rows = [];
+  for (const t of store.all('Transactions')) { const n = Number(t.Amount ?? 0); if (!n || !(t.TransactionDate >= from && t.TransactionDate <= until) || tied.has(t.Key) || t.IsTransfer || t.TransferTransactionID || hid.has(`Transactions|${t.Key}`) || (n > 0 && !t.RefundOfTransactionID)) continue; const i = open.indexOf(costFor(open, n, t.TransactionDate)); if (i >= 0) { open.splice(i, 1); continue; } x -= n; rows.push(t); }
+  return { sum: cents(x), rows };
+}

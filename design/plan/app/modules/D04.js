@@ -1,3 +1,4 @@
+import { typedToo } from './typed-money.js';
 import { samples as withSamples } from './samples.js';
 import { forNow } from './firsts.js';
 import { foldAfter, inGroups } from './groups.js';
@@ -15,7 +16,7 @@ const card = (def) => ({ key: 'card', label: 'Library card', type: 'row', table:
 const NOTNOW = ['Passed', 'Ended', 'Not chosen'];
 const HELPS = ['Help program', 'Clinic', 'Food or meal'];
 
-export default withSamples({
+export default typedToo(withSamples({
   code: 'D04', icon: 'ticket-check',
   blurb: 'Free days, perks you already have, money you are owed, and what it all added up to.',
   glance: [
@@ -85,4 +86,4 @@ export default withSamples({
     'D04-19': { s: 'works', go: 'tool:library-ask', try: 'See what to ask Mom\'s library about, and the note to send. Pick one under They have this and save.' },
     'D04-20': { s: 'works', go: 'tool:days', try: 'Choose A year and Parks to see the national park free days. Then put one on the calendar.' },
   },
-});
+}));

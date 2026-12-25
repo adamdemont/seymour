@@ -56,6 +56,10 @@ export function day(v, type, whole = false) {
 /** A job named inside another record is known by the employer alone: "Serling Public Library", not the whole job title again. */
 export const jobAt = (table, row, tables, lookup) => (table === 'PersonOrganizations' && row?.OrganizationID ? lookup('Organizations', row.OrganizationID)?.Name ?? null : null);
 export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
+  // Money with nobody named is called by what it was for, never by its date alone.
+  if (t.name === 'Transactions' && !parts && !row.PayeeName && row.Notes) { const x = plainText(String(row.Notes)).split('\n')[0]; return `${x.length > 60 ? `${x.slice(0, 57).replace(/\s+\S*$/, '')}...` : x}${depth || !row.TransactionDate ? '' : `, ${nice(row.TransactionDate, { short: true })}`}`; }
+  // A ride is where someone is going: "Elliott Castle to Home, Dec 25".
+  if (t.name === 'Rides' && !parts) { const say = (...c) => { for (const n of c) { const x = row[n] ? titleOf(t, row, tables, lookup, [n], depth) : null; if (x) return x; } return null; }; const who = say('RiderPersonID'); const to = say('ToEstablishmentID', 'ToSavedPlaceID', 'ToText'); if (who && to) return `${who} to ${to}${row.PickupAt ? `, ${say('PickupAt')}` : ''}`; }
   const got = (parts ?? t.meta.title ?? guessTitle(t)).map((n) => {
     if (/^['"]/.test(n)) return { x: n.slice(1, -1), said: true };
     const c = t.columns.find((x) => x.name === n); const v = row[n];

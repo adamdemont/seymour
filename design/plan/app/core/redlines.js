@@ -23,7 +23,7 @@ const from = (k) => { const l = LINES[k]; const [, m, d] = (l.CheckedDate ?? '')
 const out = (level, k, head, warn, steps = []) => ({ level, head, warn, steps, ...from(k) });
 /** Signs that outrank any number. */
 export const BP_SIGNS = 'chest pain, trouble breathing, back pain, weakness, numbness, fainting, confusion, or trouble seeing or speaking';
-const FEVER_911 = 'Hard to wake, confused, a stiff neck, a seizure, blue lips or trouble breathing: call 911.';
+export const FEVER_911 = 'Hard to wake, confused, a stiff neck, a seizure, blue lips or trouble breathing: call 911.';
 const has = (x) => x !== null && x !== undefined && x !== '' && Number.isFinite(Number(x)); const n = (x) => (has(x) ? Number(x) : null); const r1 = (x) => Math.round(x * 10) / 10;
 
 /** A thermometer reading in °F. A number that can only be Celsius is turned over, and `said` tells the person so. */

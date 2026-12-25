@@ -5156,7 +5156,7 @@
    "CheckedDate": "today-2m",
    "SourceURL": "https://willoughby.example.org/code",
    "Question": "When is trash day?",
-   "ScheduleText": "Trash Monday, recycling every other Thursday. A holiday moves it one day."
+   "ScheduleText": "Trash every week, recycling every other week. A holiday that week moves it one day later. Your own next day is on My town, in Community."
   },
   {
    "Key": "e7-rule-snow",

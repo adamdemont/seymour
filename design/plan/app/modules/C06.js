@@ -1,5 +1,6 @@
 import { basics } from './fold.js';
 import { asDay, daysBetween, nice, today } from '../core/dates.js';
+import { gist } from './typed.js'; import { startShow } from './fun-tools.js';
 import { steady, span } from './live-fun.js';
 import { html } from '../ui/base.js';
 import { SoundPlayer } from './live-more.js';
@@ -73,7 +74,7 @@ export default wellSaid(basics(byTab(steady({
     ] },
     { id: 'support', name: 'Support', blocks: [
       { name: 'Ways to support shows', table: 'SupportOptions', addName: 'a way to support a show', view: 'board', group: 'MyStatus', where: [['WorkID', 'filled']], show: ['WorkID', 'Price', 'PricePer'] },
-      { tool: 'worth-it' },
+      { tool: 'worth-it' }, { tool: 'start-show', fold: true },
     ] },
   ],
   actions: {
@@ -97,6 +98,7 @@ export default wellSaid(basics(byTab(steady({
     ],
   },
   tools: [
+    startShow,
     { key: 'queue', resultFirst: true, name: 'What fits in the time you have', icon: 'list-music', about: 'How long your podcasts really take at your speeds, and which episodes fit the drive.', features: ['C06-03', 'C06-08'],
       fields: [
         { key: 'minutes', label: 'Minutes you have', type: 'number', default: 45, help: 'A commute, a walk, a sink full of dishes.' },
@@ -201,7 +203,7 @@ export default wellSaid(basics(byTab(steady({
         else if (v.as === 'Things to read, watch or hear') for (const g of got.filter(isWork)) { const w = store.all('Works').find((x) => x.Name.toLowerCase() === g.s.toLowerCase()); if (w && shelf(store, w.ID)) continue; let id = w?.ID; if (!id) { id = `@${rows.length}`; rows.push({ table: 'Works', set: { WorkType: type[g.kind] ?? 'Book', Name: g.s } }); } rows.push({ table: 'PersonWorks', set: { WorkID: id, Status: 'Want to', WhyAdded: `Heard about it on ${from}`, ...(key ? { FoundInEntityType: 'Works', FoundInEntityKey: key } : {}) } }); }
         else for (const g of got) rows.push({ table: 'Tasks', set: { Name: g.kind === 'Code' ? `Use code ${g.s}` : g.kind === 'Link' ? `Look at: ${g.about || g.url}`.slice(0, 120) : `Look up ${g.s}`, Description: `From ${from}, noted ${nice(now)}.`, RelatedURL: g.url ?? null, ...(key ? { EntityType: 'Works', EntityKey: key } : {}), ModuleCode: 'C06' } });
         const have = got.filter((g) => isWork(g) && store.all('Works').some((x) => x.Name.toLowerCase() === g.s.toLowerCase())).map((g) => g.s);
-        return { headline: `${got.length} things to follow up`, table: { cols: ['Kind', 'What', 'More'], rows: got.map((g) => [g.kind, g.kind === 'Link' ? g.url : g.s, g.by ? `by ${g.by}` : have.includes(g.s) ? 'Already in your library' : g.about || 'Mentioned in the notes']) }, ...(rows.length ? { save: { label: v.as === 'Tasks' ? `Save ${rows.length} tasks` : v.as === 'A coupon for each code' ? 'Save with my coupons' : 'Put them on my shelf', rows } } : { warn: 'Nothing of that kind is new here. Try saving as Tasks.' }) };
+        return { headline: `${got.length} ${got.length === 1 ? 'thing' : 'things'} to follow up`, table: { cols: ['Kind', 'What', 'More'], rows: got.map((g) => [g.kind, g.kind === 'Link' ? g.url : g.s, g.by ? `by ${g.by}` : have.includes(g.s) ? 'Already in your library' : g.about || 'Mentioned in the notes']) }, ...(rows.length ? { save: { label: v.as === 'Tasks' ? `Save ${rows.length} ${rows.length === 1 ? 'task' : 'tasks'}` : v.as === 'A coupon for each code' ? 'Save with my coupons' : 'Put them on my shelf', rows } } : { warn: 'Nothing of that kind is new here. Try saving as Tasks.' }) };
       } },
     { key: 'trim', name: 'Which shows do I keep skipping?', icon: 'scissors', about: 'Compares what came out in 90 days with what you started, and offers a gentle goodbye.', features: ['C06-15'],
       fields: [{ key: 'share', label: 'Flag a show when I start fewer than, percent', type: 'number', default: 20 }, { key: 'show', label: 'Answer for', type: 'select', options: showOptions }, { key: 'answer', label: 'My answer', type: 'select', options: ['Decide later', 'Keep it', 'Only episodes with these words', 'Unfollow'] }, { key: 'words', label: 'Words, separated by commas', type: 'text', help: 'Such as transit, bridges.' }],
@@ -225,12 +227,12 @@ export default wellSaid(basics(byTab(steady({
     { key: 'search-shows', words: 'podcast transcript, transcript of an episode, read a podcast', name: 'Search inside every show', icon: 'text-search', about: 'Titles, show notes and every word of the transcripts on this device, with the minute it was said.', features: ['C06-18', 'C06-12'],
       fields: [{ key: 'q', label: 'Words to find', type: 'text', sample: 'books' }, { key: 'show', label: 'Look in', type: 'select', options: showOptions }],
       run(v, { store }) {
-        const ws = String(v.q ?? '').toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return { headline: 'Type a word someone said' };
+        const g0 = gist(v.q, 'episode episodes podcast show talked said says talking'); const ws = g0.length ? g0 : String(v.q ?? '').toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return { headline: 'Type a word someone said' };
         const none = { headline: `Nobody says "${String(v.q).trim()}" in what is saved here`, lines: [{ label: 'What was searched', value: 'Titles, notes and transcripts on this device', note: 'Try one shorter word. Shows without a transcript only match on their title and notes.' }] }; const has = (s) => ws.every((w) => String(s ?? '').toLowerCase().includes(w)); const cut = (s) => { const i = Math.max(0, String(s).toLowerCase().indexOf(ws[0]) - 40); return `${i ? '... ' : ''}${String(s).slice(i, i + 110).trim()}${String(s).length > i + 110 ? ' ...' : ''}`; }; const rows = [];
         const eps = episodes(store).filter((e) => !v.show || showOf(store, e) === Number(v.show));
         for (const e of eps) { const n = name(store, e.WorkID); const sh = name(store, showOf(store, e)); if (has(n)) rows.push([n, sh, 'Title', 'In the title']); const d = store.get('Works', e.WorkID)?.Description; if (has(d)) rows.push([n, sh, 'Notes', cut(d)]); const p = notesOf(store, e.WorkID); if (has(p)) rows.push([n, sh, 'Notes', cut(p)]); for (const t of store.where('WorkTranscripts', { WorkID: e.WorkID })) { const l = timed(t).filter((x) => has(x.text)); for (const x of l) rows.push([n, sh, clockAt(x.at), `${x.who ? `${x.who}: ` : ''}${x.text}`]); if (!l.length && has(t.FullText)) rows.push([n, sh, 'Transcript', cut(t.FullText)]); } }
         const tr = eps.filter((e) => store.one('WorkTranscripts', { WorkID: e.WorkID })).length;
-        if (!rows.length) return none; return { headline: `${rows.length} ${rows.length === 1 ? 'place mentions' : 'places mention'} "${v.q}"`, table: { cols: ['Episode', 'Show', 'Where', 'Words'], rows: rows.slice(0, 40) }, lines: [{ label: 'Transcripts on this device', value: `${tr} of ${eps.length}`, note: 'The rest are searched by title and notes. The real app can fetch more when a show publishes them.' }] };
+        if (!rows.length && ws.length > 1) { const some = []; for (const e of eps) { const n = name(store, e.WorkID); const t = [n, store.get('Works', e.WorkID)?.Description, notesOf(store, e.WorkID), ...store.where('WorkTranscripts', { WorkID: e.WorkID }).map((x) => x.FullText)].join(' ').toLowerCase(); const hit = ws.filter((w) => new RegExp(`\\b${w.replace(/[^a-z0-9]/g, '.')}`).test(t)); if (hit.length) some.push([n, name(store, showOf(store, e)), hit.join(', ')]); } if (some.length) return { headline: `No episode has all of those words. ${some.length === 1 ? 'One has' : `${some.length} have`} some of them`, table: { cols: ['Episode', 'Show', 'Words in it'], rows: some.sort((a, b) => b[2].length - a[2].length).slice(0, 10) }, steps: ['Fewer words finds more. Names and places work best.'] }; } if (!rows.length) return none; return { headline: `${rows.length} ${rows.length === 1 ? 'place mentions' : 'places mention'} "${v.q}"`, table: { cols: ['Episode', 'Show', 'Where', 'Words'], rows: rows.slice(0, 40) }, lines: [{ label: 'Transcripts on this device', value: `${tr} of ${eps.length}`, note: 'The rest are searched by title and notes. The real app can fetch more when a show publishes them.' }] };
       } },
     { key: 'person', name: 'Everywhere this person talks', icon: 'user-round-search', about: 'Every episode a host or guest is on, across all your shows.', features: ['C06-14'],
       fields: [{ key: 'who', label: 'Person', type: 'select', options: ({ store }) => { const c = new Map(); for (const x of store.all('WorkCredits')) if (x.PersonID && ['Host', 'Guest'].includes(x.CreditRole)) c.set(x.PersonID, (c.get(x.PersonID) ?? 0) + (x.CreditRole === 'Guest' ? 10 : 1)); return [...c].sort((a, b) => b[1] - a[1]).map(([value]) => ({ value, label: store.title('People', store.get('People', value)) })); } }, { key: 'unheard', label: 'Only what I have not heard', type: 'checkbox' }],

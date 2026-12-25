@@ -85,6 +85,7 @@ export function options(s, day = today()) {
 /** Does one choice fit the day, the people and the limits? Says why, and what is in the way. */
 export function fit(s, c, o) {
   const no = []; const yes = []; const call = []; const { day, ids = [], w = weatherOf(s, day), free = blocks(s, day, o.ids).free } = o; const { i, e } = c; const m = e ? mine(s, e) : null; const kids = ids.map((id) => s.get('People', id)).filter((p) => isKid(p, day)); const mo = Number(day.slice(5, 7));
+  if (w && c.where === 'Outdoor' && /\b(?:stars?|stargaz\w*|planets?|saturn|jupiter|mars|venus|meteors?|moonrise|constellations?|telescope|northern lights|aurora|eclipse)\b/i.test(`${c.name ?? ''} ${i?.Name ?? ''}`) && !/^(?:mostly |partly )?(?:clear|sunny|cloudy)$|^clear|^partly/i.test(String(w.f.Conditions ?? '').replace(/^(?:mostly )?cloudy$/i, 'overcast'))) no.push(`needs a clear sky, and it says ${String(w.f.Conditions).toLowerCase()}`);
   if (i?.SnoozedUntilDate > day) no.push(`hidden until ${D(i.SnoozedUntilDate)}`);
   if (i?.SeasonFromMonth) { const a = i.SeasonFromMonth; const b = i.SeasonUntilMonth ?? a; if (!(a <= b ? mo >= a && mo <= b : mo >= a || mo <= b)) no.push(`best ${MON[a]} to ${MON[b]}`); else yes.push('in season'); }
   if (i?.RepeatAfterDays && c.last && daysBetween(c.last, day) < i.RepeatAfterDays) no.push(`last done ${D(asDay(c.last))}`);

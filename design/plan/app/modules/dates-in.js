@@ -14,7 +14,7 @@ export function readLine(line) {
   if ((m = /\b(\d{4})-(\d\d)-(\d\d)\b/.exec(s))) day = real(+m[1], +m[2], +m[3]);
   else if ((m = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d\d))?\b/.exec(s))) day = m[3] ? real(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[1], +m[2]) : soonest(+m[1], +m[2]);
   else if ((m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b/i.exec(s))) { const k = MON.indexOf(m[1].toLowerCase()) + 1; day = m[3] ? real(+m[3], k, +m[2]) : soonest(k, +m[2]); }
-  if (!day) return null; cut(m); let min = null; const t = /\b(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\b\.?/i.exec(s) ?? /\b(\d{1,2}):(\d\d)\b/.exec(s);
+  if (!day) return null; cut(m); let min = null; const t = /\b(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\b\.?/i.exec(s) ?? /\b(\d{1,2}):(\d\d)\b/.exec(s) ?? /\bat (\d{1,2})(?!\d|:| \w)/i.exec(s);
   if (t) { let h = +t[1]; const mm = +(t[2] ?? 0); if (/p/i.test(t[3] ?? '') && h < 12) h += 12; if (/a/i.test(t[3] ?? '') && h === 12) h = 0; if (h < 24 && mm < 60) { min = h * 60 + mm; cut(t); } }
   s = s.replace(/\b(mon|tues?|wed(nes)?|thu(rs?)?|fri|sat(ur)?|sun)(day)?\b\.?,?/i, ' '); return { day, min, text: clean(s) };
 }
@@ -27,10 +27,12 @@ function readIcs(text) {
     return day ? { day, min, text: plainText(get('SUMMARY')?.[2] ?? ''), place: plainText(get('LOCATION')?.[2] ?? '') || null } : null;
   }).filter(Boolean);
 }
+/** "Fri Jan 15 Akron, Sat Jan 16 Columbus" is two lines. "1/9 & 1/16 at 10" is two dates that share what follows. */
+const perDate = (line) => { const D1 = /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\d{1,2}\/\d{1,2}|\d{4}-\d\d-\d\d)/i; const bits = line.split(/\s*(?:[,;&]|\band\b)\s*(?=(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+)?(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\d{1,2}\/\d{1,2}))/i); if (bits.length < 2 || !bits.every((b) => D1.test(b))) return [line]; const bare = (b) => !b.replace(D1, '').replace(/\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i, '').trim(); const rest = bits.at(-1).replace(D1, ' '); return bits.map((b) => (bare(b) ? `${b} ${rest}` : b)); };
 /** Every date in the text, in order: { list: [{ day, min, text, place }], missed: lines with words but no date }. */
 export function readDates(text) {
   const t = String(text ?? ''); if (/BEGIN:VEVENT/.test(t)) return { list: readIcs(t).sort((a, b) => (a.day < b.day ? -1 : 1)), missed: 0 };
-  const lines = t.split('\n').filter((l) => l.trim()); const list = lines.map(readLine).filter(Boolean); return { list: list.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)), missed: lines.length - list.length };
+  const lines = t.split('\n').filter((l) => l.trim()).flatMap(perDate); const list = lines.map(readLine).filter(Boolean); return { list: list.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)), missed: lines.length - list.length };
 }
 export const whenOf = (x, usual = 0) => fromDay(x.day, 0) + (x.min ?? usual) * 6e4;
 export const isNext = (x) => asDay(x.day) >= today();

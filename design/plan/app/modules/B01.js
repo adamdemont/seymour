@@ -3,6 +3,7 @@ import * as AtHome from '../core/household.js';
 import { tells } from '../core/scamwords.js';
 import { tidyModule } from './short.js';
 import { whoSigns } from './by-hand.js';
+import { packList } from './typed-work.js';
 import { readSpan } from './said.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { holidayOn } from '../core/closed.js';
@@ -716,6 +717,6 @@ export default wellSaid(elseFor(tidyModule(asPages(mod, { 'homeschool': 'Homesch
     { key: 'cheapest-credits', name: 'Credits for less', about: 'The same class at a lower price, and credit for what you already know.', parts: [['cheapest-credits', 'A cheaper place'], ['credit-finder', 'What I already know']], label: 'Look for' },
   ],
   words: { 'school-day': 'lunch money bus teacher kid child', 'form-packet': 'school form due permission slip', 'days-off': 'no school snow day break childcare', absences: 'absent missed school sick note', 'service-gap': 'iep 504 speech special education', 'school-clock': 'iep 504 evaluation testing', 'four-years': 'afford college cost tuition', 'aid-letter': 'college financial aid', 'scholarship-check': 'scholarships money for college', fafsa: 'financial aid college', 'my-school': 'homework due student classes', 'compare-colleges': 'which college choose', 'ask-meeting': 'bullying bullied being picked on teacher meeting teacher conference counselor', homeschool: 'home school hours log' },
-  groups: { 'Children in school': 'school-day days-off absences ask-meeting new-year near-schools', 'Forms and bills': 'form-packet contact-sheet school-bills', 'Extra support': 'service-gap school-clock who-signs', 'Teach at home': 'homeschool', 'In high school or college': 'my-school gpa-what-if degree-progress cheapest-credits', 'Apply': 'application-ready essay-fit ask-recommendation compare-colleges transcript-request accredited', 'Pay for it': 'fafsa scholarship-check aid-letter four-years loan-view', 'Afterward': 'alumni' },
-  add: [[whoSigns(['B01-20', 'B01-25']), 'forms']],
+  groups: { 'Children in school': 'school-day days-off absences ask-meeting new-year pack near-schools', 'Forms and bills': 'form-packet contact-sheet school-bills', 'Extra support': 'service-gap school-clock who-signs', 'Teach at home': 'homeschool', 'In high school or college': 'my-school gpa-what-if degree-progress cheapest-credits', 'Apply': 'application-ready essay-fit ask-recommendation compare-colleges transcript-request accredited', 'Pay for it': 'fafsa scholarship-check aid-letter four-years loan-view', 'Afterward': 'alumni' },
+  add: [[packList(['B01-01']), 'forms'], [whoSigns(['B01-20', 'B01-25']), 'forms']],
 })));

@@ -38,7 +38,7 @@ test('a tax letter: what it means first, scams and levies loudly', async () => {
   assert.doesNotMatch(all(await run('D09', 'notice', { code: 'CP14' })), /Reply by|38\.40/);
 });
 test('words that match nothing do not get someone else\'s answer', async () => {
-  const w = (t) => run('D07', 'learn', { job: 'A word on my statement', terms_text: t }); assert.match((await w('guaranteed 20% return')).headline, /scam/); assert.match((await w('zzz')).headline, /None/); assert.equal((await w('your vested balance')).headline, 'Vested balance');
+  const w = (t) => run('D07', 'learn', { job: 'A word on my statement', terms_text: t }); assert.match((await w('guaranteed 20% return')).headline, /scam/); assert.match((await w('zzz')).headline, /I don't know "zzz"/); assert.equal((await w('your vested balance')).headline, 'Vested balance');
   const r = await run('D06', 'ask', { q: 'mole on my back' }); assert.match(r.headline, /No line/); assert.match(r.warn, /not the same as not covered/); assert.match((await run('D06', 'ask', { q: 'my dog bit someone' })).lines[1].label, /house/); assert.match((await run('D08', 'borrow', { q: 'crib' })).headline, /new/);
 });
 const mods = []; for (const f of readdirSync(new URL('app/modules/', dir)).sort()) if (/^[A-L]\d\d\.js$/.test(f)) mods.push([f.slice(0, 3), (await import(`../app/modules/${f}`)).default]);

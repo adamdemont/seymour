@@ -1,0 +1,20 @@
+# line | table | words the row must hold
+passport expires in march | PersonDocuments,Tasks | -03-01
+global entry expires november 2027 | PersonDocuments,Documents,Tasks |
+omeprazole 20 mg before breakfast | PersonMedications | meprazole
+gabapentin 300 three times a day | PersonMedications | abapentin
+zoloft 50 every night | PersonMedications | oloft
+i take blood pressure pills at 8am and 8pm | PersonMedications |
+my throat hurts and i have a fever | SymptomLog | sore throat
+bad headache since this morning | SymptomLog | headache
+applied for a cashier job at Target yesterday | JobApplications | target
+kids off school monday | CalendarEvents | off school
+dentist tuesday 2pm | CalendarEvents |
+buy milk, eggs and bread tomorrow | ListItems | eggs
+we are out of toothpaste | ListItems | toothpaste
+got a kitten named pepper | Pets | pepper
+2009 toyota corolla 143000 miles | Vehicles | corolla
+slept 5 hours | SleepLog | 5
+electric bill was 143 this month | Transactions | -143
+call the school about the bus | Tasks |
+walked 2 miles this morning | Workouts | 2

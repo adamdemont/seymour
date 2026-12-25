@@ -1092,6 +1092,7 @@
     {"Key":"f-nu-carbs","Name":"Carbohydrate","NutrientType":"Macronutrient","Unit":"g","DailyValue":275,"PlainText":"Starch and sugar. The number people with diabetes count.","SortOrder":2,"USDANumber":"1005"},
     {"Key":"f-nu-phosphorus","Name":"Phosphorus","NutrientType":"Mineral","Unit":"mg","DailyValue":1250,"PlainText":"Bones. Often limited with kidney disease.","SortOrder":8,"USDANumber":"1091"},
     {"Key":"f-nu-sugar","Name":"Added sugar","NutrientType":"Macronutrient","Unit":"g","DailyValue":50,"PlainText":"Sugar put in, not the sugar already in fruit or milk.","SortOrder":4,"USDANumber":"1235"},
+    {"Key":"f-nu-total-sugar","Name":"Sugar","NutrientType":"Macronutrient","Unit":"g","PlainText":"All the sugar in it, natural and added.","SortOrder":5,"USDANumber":"2000"},
     {"Key":"f-nu-fat","Name":"Fat","NutrientType":"Macronutrient","Unit":"g","DailyValue":78,"PlainText":"Energy, and it helps you feel full.","SortOrder":3,"USDANumber":"1004"},
     {"Key":"f-nu-satfat","Name":"Saturated fat","NutrientType":"Macronutrient","Unit":"g","DailyValue":20,"PlainText":"The fat in butter, cheese and fatty meat.","SortOrder":3,"USDANumber":"1258"}
   ],

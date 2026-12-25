@@ -104,8 +104,8 @@ export function warmWords(store) {
   if (words?.rev === store.rev) return () => {}; const rev = store.rev; const m = new Map(); const it = store.records.values(); let stop = false;
   const step = () => { if (stop || store.rev !== rev) return; const t = performance.now(); while (performance.now() - t < 12) { const x = it.next(); if (x.done) { words = { rev, m }; return; } addWords(m, x.value); } setTimeout(step, 4); }; setTimeout(step, 60); return () => { stop = true; };
 }
-/** The word the family really uses that is closest to a misspelled one, or null. */
+/** The word the family really uses that is closest to a misspelled one, or null. A word of four letters only counts with two of them swapped, so a name nobody here has ("Ruiz") never turns into "ruin". */
 export function nearWord(store, x) {
   if (x.length < 4 || /\d/.test(x)) return null; if (words?.rev !== store.rev) { const m = new Map(); for (const r of store.records.values()) addWords(m, r); words = { rev: store.rev, m }; } if (words.last?.x === x) return words.last.to;
-  const most = x.length > 7 ? 2 : 1; const ok = (k, d) => d < 2 || (k[0] === x[0] && Math.abs(k.length - x.length) < 2); let best = null; for (const [k, n] of words.m) { if (Math.abs(k.length - x.length) > most) continue; const d = apart(x, k, most); if (d <= most && ok(k, d)) { const s = d * 1000 + (k[0] === x[0] ? 0 : 500) - Math.min(n, 400); if (!best || s < best.s) best = { k, s }; } } words.last = { x, to: best?.k ?? null }; return words.last.to;
+  const most = x.length > 7 ? 2 : 1; const ok = (k, d) => d < 2 || (k[0] === x[0] && Math.abs(k.length - x.length) < 2); let best = null; for (const [k, n] of words.m) { if (Math.abs(k.length - x.length) > most || (x.length < 5 && [...k].sort().join('') !== [...x].sort().join(''))) continue; const d = apart(x, k, most); if (d <= most && ok(k, d)) { const s = d * 1000 + (k[0] === x[0] ? 0 : 500) - Math.min(n, 400); if (!best || s < best.s) best = { k, s }; } } words.last = { x, to: best?.k ?? null }; return words.last.to;
 }
