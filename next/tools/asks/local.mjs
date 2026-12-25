@@ -5,7 +5,7 @@ export const TRY = {
   'town-feeds': [{ url: 'https://www.wskg.org' }, { url: 'https://www.dublinohiousa.gov' }, { url: 'https://www.cityofmentor.com' }, { url: 'https://www.cooperhewitt.org' }], 'place-search': [(s) => ({ place: home(s), find: 'Library' }), (s) => ({ place: home(s), q: 'hardware store' })],
   'road-work': [F('route', 'SavedRoutes', 'l-iowa-route'), (s) => ({ route: id('SavedRoutes', 'l-route')(s) })], 'park-now': [F('park', 'Establishments', 'l-park')], 'area-census': [(s) => ({ place: home(s), other: id('SavedPlaces', 'l-columbus')(s) })],
   'old-places': [(s) => ({ place: home(s), miles: '5' }), F('place', 'SavedPlaces', 'l-columbus', { miles: '1', word: 'theatre' })], 'trip-stories': [F('trip', 'Trips', 'l-trip')], 'name-story': [{ name: 'Chagrin River' }, { name: 'High Street' }, { name: 'Willoughby' }],
-  'paper-search': [{ word: 'Willoughby', from: '1905', until: '1906' }, { word: 'Maple Street', from: '1910', until: '1912' }], 'front-page': [{ day: '2026-06-10', back: '100' }], 'old-photos': [{ q: 'Cleveland Ohio' }], 'old-maps': [{}], 'town-dates': [(s) => ({ place: home(s) }), F('place', 'SavedPlaces', 'l-columbus')],
+  'paper-search': [{ word: 'Willoughby', from: '1905', until: '1905' }, { word: 'Maple Street', from: '1910', until: '1911' }], 'front-page': [{ day: '2026-06-10', back: '100' }], 'old-photos': [{ q: 'Cleveland Ohio' }], 'old-maps': [{}], 'town-dates': [(s) => ({ place: home(s) }), F('place', 'SavedPlaces', 'l-columbus')],
 };
 /** Well-known public places: Columbus, Ohio; Iowa's interstates; a Boston subway stop; a New York bike dock; a national park. */
 export const before = (s) => {
