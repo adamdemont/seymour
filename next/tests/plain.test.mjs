@@ -1,0 +1,53 @@
+// Everyday sentences in the Add box, forms that take a typed name, and what a bill's own page offers, in a library as it is on the first day.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; process.env.TZ ??= 'America/New_York';
+import { clock } from '../app/core/dates.js'; clock.now = () => new Date(2026, 11, 25, 10, 0).getTime();
+const { Store, loadSample } = await import('../app/core/store.js'); const { starter } = await import('../app/core/starter.js'); const { guesses, saveGuess } = await import('../app/core/add.js'); const { splitList, addressOf } = await import('../app/core/plain.js'); const { usualTimes } = await import('../app/core/facts.js');
+const { app } = await import('../app/ui/base.js'); const { makeOne, canMake, sameName, startsWith, guessAbout, looseFor } = await import('../app/ui/record.js'); const { billNow, watchBills } = await import('../app/core/bills.js'); const { payBill } = await import('../app/core/budget.js'); const { saveFrom } = await import('../app/core/query.js');
+const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const files = readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)); const flat = files.flatMap((f) => Object.entries(f).filter(([, l]) => Array.isArray(l)).flatMap(([n, l]) => l.map((x) => [n, x])));
+const fresh = () => { const s = new Store(json('data/tables.json')); const rows = {}; for (const [n, r] of starter(json('data/tables.json'), flat)) (rows[n] ??= []).push({ ...r }); loadSample(s, [rows], () => {}); s.save('People', { FirstName: 'Rod', LastName: 'Serling' }, { id: s.me().ID }); app.store = s; return s; };
+const s = fresh(); const first = (q) => guesses(s, q)[0]; const need = (g, t) => g.needs?.find((n) => n.table === t)?.preset;
+
+for (const [q, name, from, to] of [['Trip to Syracuse Jan 12-15', 'Trip to Syracuse', '2027-01-12', '2027-01-15'], ['going to Denver next weekend', 'Trip to Denver', '2027-01-02', '2027-01-03'], ['flying to Boston March 3', 'Trip to Boston', '2027-03-03', undefined], ['flight to Orlando April 11', 'Trip to Orlando', '2027-04-11', undefined], ['camping at Letchworth Aug 3-5', 'Camping at Letchworth', '2027-08-03', '2027-08-05'], ['camping next weekend', 'Camping trip', '2027-01-02', '2027-01-03']]) test(`a trip: ${q}`, () => {
+  const g = first(q); assert.equal(g.table, 'Trips'); assert.equal(g.preset.Name, name); assert.equal(g.preset.StartDate, from); assert.equal(g.preset.EndDate, to); if (!to) assert.equal(g.asks.field, 'EndDate', 'the card asks what day you come back');
+});
+for (const q of ['going to Target', 'flight to Boston March 3 at 6am', 'check in for flight to Orlando April 11', 'going to bed early tonight', 'book camping for next weekend', 'hiking Saturday']) test(`not a trip: ${q}`, () => assert.notEqual(first(q)?.table, 'Trips'));
+test('the trip form asks for both days near the top', () => assert.deepEqual(s.t('Trips').meta.basic.slice(0, 3), ['Name', 'StartDate', 'EndDate']));
+
+for (const [x, l] of [['milk and eggs', ['Milk', 'Eggs']], ['milk, eggs and 2 gallons of water', ['Milk', 'Eggs', '2 gallons of water']], ['mac and cheese', ['Mac and cheese']], ['peanut butter and jelly', ['Peanut butter and jelly']], ['salt and pepper', ['Salt and pepper']], ['half and half', ['Half and half']], ['mac and cheese, salad and rolls', ['Mac and cheese', 'Salad', 'Rolls']], ['1,000 napkins', ['1,000 napkins']]]) test(`lines of a list: ${x}`, () => assert.deepEqual(splitList(x), l));
+test('groceries said in the Add box are one line each', () => { for (const [q, n] of [['milk and eggs', 2], ['milk, eggs and 2 gallons of water', 3], ['bread, eggs and dish soap', 3]]) { const g = first(q); assert.equal(g.table, 'ListItems', q); assert.equal(g.many.length, n, q); } });
+
+test('a renewal keeps its price and its day', () => { for (const q of ['Netflix 15.49 renews January 9', 'Netflix renews January 9 for 15.49']) { const g = first(q); assert.equal(g.table, 'RecurringTransactions', q); assert.equal(g.preset.Amount, -15.49); assert.equal(g.preset.NextDueDate, '2027-01-09'); } });
+test('a bill is named without its price', () => { for (const q of ['water bill 40 dollars due december 30', 'water bill is 40 bucks due december 30']) assert.equal(first(q).preset.PayeeName, 'Water bill', q); });
+test('hours worked are work hours', () => { for (const [q, n, d] of [['worked 5 hours today', 5, '2026-12-25'], ['worked 7.5 hours yesterday', 7.5, '2026-12-24']]) { const g = first(q); assert.equal(g.table, 'TimeEntries', q); assert.equal(g.preset.HoursTyped, n); assert.equal(g.preset.WorkDate, d); } });
+test('a job, however it is said', () => { for (const [q, org, title] of [['job at Wegmans as a cashier', 'Wegmans', 'Cashier'], ['I work at Corning', 'Corning', undefined], ['I started at Wegmans as a cashier', 'Wegmans', 'Cashier']]) { const g = first(q); assert.equal(g.table, 'PersonOrganizations', q); assert.equal(need(g, 'Organizations').Name, org); assert.equal(g.preset.JobTitle, title); } assert.notEqual(first('I started at the bottom')?.table, 'PersonOrganizations'); });
+test('a pet', () => { for (const [q, n, k] of [['Our dog Biscuit', 'Biscuit', 'Dog'], ['my cat Luna', 'Luna', 'Cat']]) { const g = first(q); assert.equal(g.table, 'Pets', q); assert.deepEqual([g.preset.Name, g.preset.Species], [n, k]); } assert.notEqual(first('my dog ran away')?.table, 'Pets'); });
+test('doctors', () => { for (const [q, spec, who] of [['Pediatrician Dr. Kim', 'Pediatrics'], ['my dentist is Dr. Patel', 'Dentist'], ['my gynecologist is Dr. Lane', 'Obstetrics and gynecology'], ['Dr. Nguyen is my moms eye doctor', 'Optometrist', 'Mom']]) { const g = first(q); assert.equal(g.table, 'PatientDoctors', q); assert.equal(need(g, 'Doctors').Specialty, spec); assert.ok(s.t('Doctors').byName.get('Specialty').options.includes(spec)); if (who) assert.equal(need(g, 'People').FirstName, who); } });
+test('money owed is never money spent', () => assert.equal(first('owe Jim 40 dollars').table, 'LoanDetails'));
+
+test('a medicine taken daily gets 8:00 AM, and the card says so', () => {
+  const g = first('I take vitamin D daily'); assert.equal(g.table, 'PersonMedications'); assert.equal(g.then[0].preset.TimeText, '08:00'); assert.match(g.why, /8:00 AM/); const f = fresh(); saveGuess(f, guesses(f, 'I take vitamin D daily')[0]); assert.equal(f.all('MedicationSchedules')[0].TimeText, '08:00'); app.store = s;
+  assert.deepEqual(usualTimes('Daily'), ['08:00']); assert.deepEqual(usualTimes('Twice daily'), ['08:00', '20:00']); assert.equal(first('Tylenol as needed').preset.Instructions ?? null, null);
+});
+
+test('a name typed in a picker becomes a row', () => {
+  const f = fresh(); assert.ok(canMake(f, 'Organizations', 'Wegmans')); assert.equal(makeOne(f, 'Organizations', 'Wegmans').Name, 'Wegmans'); assert.equal(sameName(f, 'Organizations', 'wegmans').length, 1, 'typed again, it is the one that is there');
+  const a = makeOne(f, 'Addresses', '14 Maple St, Ithaca, NY 14850'); assert.deepEqual([a.AddressLine1, a.CityText, a.PostalCodeText], ['14 Maple St', 'Ithaca', '14850']); assert.match(a.StateKey, /NY$/); const p = makeOne(f, 'People', 'Dana Reyes'); assert.deepEqual([p.FirstName, p.LastName], ['Dana', 'Reyes']);
+  const mom = makeOne(f, 'People', 'Mom'); assert.equal(f.where('PersonRelationships', { RelatedPersonID: mom.ID })[0]?.RelationshipType, 'Parent'); assert.equal(sameName(f, 'People', 'mom')[0]?.ID, mom.ID); app.store = s;
+});
+test('a name that is not enough goes into the small form', () => { const f = fresh(); assert.equal(canMake(f, 'JobApplications', 'Baker'), false); assert.deepEqual(looseFor(f, 'JobApplications', 'Baker'), { loose: { JobListingID: 'Baker' } }); assert.equal(canMake(f, 'JobListings', 'Baker'), false, 'it needs an employer too'); for (const x of f.tables.values()) if (!['People', 'Doctors', 'Addresses'].includes(x.name) && canMake(f, x.name, 'Zed')) assert.ok(makeOne(f, x.name, 'Zed'), x.name); app.store = s; });
+test('an address in its parts', () => { assert.deepEqual(addressOf('14 Maple St'), { AddressLine1: '14 Maple St' }); assert.equal(addressOf('14 Maple St, Apt 2, Ithaca, NY 14850').AddressLine2, 'Apt 2'); });
+test('job and medicine forms start as yours, and stay on the person they were opened from', () => {
+  const me = s.me().ID; for (const t of ['PersonOrganizations', 'PersonMedications']) { assert.equal(startsWith(s, t).PersonID, me, t); assert.equal(startsWith(s, t, { PersonID: 99 }).PersonID, undefined, t); assert.equal(startsWith(s, t, {}, { ask: 'Karen' }).PersonID, undefined, 'it asks who, never you by default'); } assert.equal(startsWith(s, 'EmergencyContacts').CallOrder, 1);
+});
+test('the card says whose fact it is, and what it replaces', () => {
+  const f = fresh(); assert.equal(guessAbout(guesses(f, 'blood type A+')[0]), 'For you'); assert.equal(guessAbout(guesses(f, 'moms blood type is A+')[0]), 'For Mom, a new person');
+  saveGuess(f, guesses(f, 'moms blood type is A+')[0]); const g = guesses(f, 'moms blood type is O-')[0]; assert.match(guessAbout(g), /^For Mom\. Blood type was A\+/); app.store = s;
+});
+
+test("a bill's own page: a day when it has none, and paid", () => {
+  const f = fresh(); watchBills(f); const t = '2026-12-25'; const r = f.save('RecurringTransactions', { PayeeName: 'Water', Frequency: 'Monthly', RecurringType: 'Bill', Amount: -40 }); let b = billNow(f, f.get('RecurringTransactions', r.ID)); assert.equal(b.ask, true); assert.equal(b.amount, 40);
+  let p = payBill({ ...b.pay, amount: b.amount, date: t }, { store: f, today: t }); saveFrom(f, { name: 'Mark a bill paid' }, p.save.rows); assert.equal(f.where('Transactions', { RecurringTransactionID: r.ID }).length, 1); assert.equal(f.where('ExpectedPayments', { RecurringTransactionID: r.ID, Status: 'Paid' }).length, 1);
+  const q = f.save('RecurringTransactions', { PayeeName: 'Gas', Frequency: 'Monthly', RecurringType: 'Bill', Amount: -60, NextDueDate: '2026-12-28' }); b = billNow(f, f.get('RecurringTransactions', q.ID)); assert.equal(b.ask, false); assert.equal(b.day, '2026-12-28');
+  p = payBill({ ...b.pay, amount: b.amount, date: t }, { store: f, today: t }); saveFrom(f, { name: 'Mark a bill paid' }, p.save.rows); assert.equal(billNow(f, f.get('RecurringTransactions', q.ID)).day, '2027-01-28', 'the next one waits a month on');
+  assert.equal(billNow(f, f.save('RecurringTransactions', { PayeeName: 'Work', Frequency: 'Monthly', RecurringType: 'Paycheck', Amount: 900 })), null); app.store = s;
+});

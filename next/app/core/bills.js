@@ -46,6 +46,11 @@ export function billsAhead(store) {
   if (!store.tables.has('RecurringTransactions')) return 0; const rec = store.recording; store.recording = false; let n = 0;
   try { for (const r of store.all('RecurringTransactions')) if (going(r) && !mine(store, r).some((e) => OPEN.includes(e.Status) && e.DueDate >= today()) && put(store, r, nextOn(r, today()))) n++; } finally { store.recording = rec; } return n;
 }
+/** What a bill's own page offers: the payment waiting on it, and whether it still needs a day. Null for money coming in, or a bill that has stopped. */
+export function billNow(store, r) {
+  if (!going(r) || Number(r.Amount) > 0 || ['Paycheck', 'Other income', 'Transfer', 'Savings'].includes(r.RecurringType)) return null; const open = mine(store, r).filter((e) => OPEN.includes(e.Status)).sort((a, b) => (a.DueDate < b.DueDate ? -1 : 1))[0] ?? null;
+  return { open, day: open?.DueDate ?? r.NextDueDate ?? null, ask: !open && !r.NextDueDate, pay: open ? { bill: open.ID } : { noday: r.ID }, amount: Math.abs(open?.AmountDue ?? r.Amount ?? 0) || null };
+}
 /** Days further out than the one waiting, for the calendar: [{ day, r, amount }]. */
 export const billDays = (store, until) => comingUp(store, until).filter((x) => x.rule && !x.bill).map((x) => ({ day: x.date, r: x.rule, amount: x.amount, name: x.name }));
 /** What each schedule comes to in a year, biggest first, money out only: { list: [{ r, year }], sum }. */

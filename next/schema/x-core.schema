@@ -1892,7 +1892,7 @@ use StorageLocations
 ~Code TEXT | A short number to write on it, e.g. B-12.
 @label LabelPrintedAt | Label printed on
 use Trips
-@basic Name TripKind Status StartDate EndDate EstimatedCost Notes
+@basic Name StartDate EndDate TripKind Status EstimatedCost Notes
 @list Status StartDate EndDate EstimatedCost
 @group Choosing dates: IsDateFlexible DecideByDate SeasonFromMonth SeasonUntilMonth DaysNeeded
 @group Getting there: HomeID VehicleID MaxDriveHoursPerDay HoursBetweenStops EmergencyPersonID Accessibility
