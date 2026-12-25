@@ -2,9 +2,18 @@
 // the library is encrypted in IndexedDB. A new version waits until you press Reload (ui/update.js). scripts/build.mjs fills in the list.
 const VERSION = '__VERSION__'; const FILES = '__FILES__'; const KEEP = `seymour-next-${VERSION}`; const HOME = new URL('./', self.location).pathname;
 // Files named by their contents are copied from the last version instead of being fetched again.
-self.addEventListener('install', (e) => { e.waitUntil((async () => { const c = await caches.open(KEEP); await Promise.all(FILES.map(async (f) => { const had = /\/assets\//.test(f) && (await caches.match(f)); if (had) await c.put(f, had); else { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f}: ${r.status}`); await c.put(f, r); } })); })()); });
+const keep = async (c, list) => { await Promise.all(list.map(async (f) => { const had = /\/assets\//.test(f) && (await caches.match(f)); if (had) await c.put(f, had); else { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f}: ${r.status}`); await c.put(f, r); } })); };
+self.addEventListener('install', (e) => { e.waitUntil((async () => { await keep(await caches.open(KEEP), FILES); })()); });
+// A browser may clear these files and leave this worker in place (Safari does), and then nothing opens offline. So every opening looks, and gets
+// what is gone, the page itself last. Only while the site still serves this version: files of two versions never mix.
+let filling = null;
+const fill = () => (filling ??= (async () => {
+  const c = await caches.open(KEEP); const have = new Set((await c.keys()).map((r) => new URL(r.url).pathname)); const gone = FILES.filter((f) => !have.has(f)); if (!gone.length) return;
+  const now = await fetch(new URL('sw.js', self.location), { cache: 'no-cache' }); if (!now.ok || !(await now.text()).includes(VERSION)) return;
+  await keep(c, gone.filter((f) => f !== HOME)); if (gone.includes(HOME)) await keep(c, [HOME]);
+})().catch(() => { /* no connection: the next opening tries again */ }).finally(() => { filling = null; }));
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('seymour-next-') && n !== KEEP) await caches.delete(n); await self.clients.claim(); })()); });
-self.addEventListener('message', (e) => { if (e.data === 'skip-waiting') self.skipWaiting(); });
+self.addEventListener('message', (e) => { if (e.data === 'skip-waiting') self.skipWaiting(); else if (e.data === 'fill') e.waitUntil(fill()); });
 self.addEventListener('fetch', (e) => {
   const q = e.request; const u = new URL(q.url); if (q.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(HOME)) return;
   e.respondWith((async () => { const c = await caches.open(KEEP); return (await c.match(q.mode === 'navigate' ? HOME : u.pathname, { ignoreSearch: true })) ?? fetch(q); })());

@@ -33,7 +33,7 @@ export const go = (h) => { if (location.hash === `#${h}`) redraw(); else locatio
 export const link = {
   mod: (c, tab) => `m-${c}${tab ? `--${tab}` : ''}`, tool: (c, k) => `t-${c}--${k}`, row: (t, r) => `r-${t}-${r.ID}`, table: (t, code) => `l-${t}${code ? `--${code}` : ''}`, x: (s) => (s === 'home' ? 'home' : `x-${s}`),
 };
-export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []); return h; }
+export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); f(); /* the address may have changed before this began to listen */ return () => removeEventListener('hashchange', f); }, []); return h; }
 // What was searched for goes along to the page opened from Search or Add, and is forgotten on the next move.
 let lastAt = globalThis.location?.hash.slice(1) || 'home'; globalThis.addEventListener?.('hashchange', () => { const to = location.hash.slice(1) || 'home'; const h = app.ui.hand; if (h?.to === to && !h.used) h.used = true; else app.ui.hand = lastAt === 'x-search' && String(app.ui.q ?? '').trim().length > 2 ? { q: app.ui.q, to, used: true } : null; lastAt = to; });
 /** The words that led to this page, or nothing. */

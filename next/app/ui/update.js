@@ -9,7 +9,7 @@ export async function startOffline() {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !again) { again = true; console.info('Opening again: a new version took over.'); location.reload(); } });
   try {
     const reg = await navigator.serviceWorker.register(worker(), { updateViaCache: 'none' }); const see = (w) => { if (w && navigator.serviceWorker.controller) { waiting = w; app.ui.newer = true; redraw(); } };
-    see(reg.waiting); reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') see(w); }); });
+    navigator.serviceWorker.controller?.postMessage('fill'); see(reg.waiting); reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') see(w); }); });
     const look = () => reg.update().catch(() => { /* offline */ }); setInterval(look, 36e5); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
   } catch (e) { console.warn('No offline copy:', e.message); }
 }
