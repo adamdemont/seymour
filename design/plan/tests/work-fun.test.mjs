@@ -202,3 +202,18 @@ test('one of a thing is said as one, and below zero is refused', async () => {
   assert.match((await run('C07', 'on-now', { hours: -5 })).headline, /zero or more/); assert.match((await run('J04', 'harvest', { pounds: 1 })).headline, /^1 pound,/);
   assert.match((await run('C03', 'next', { age: 7 })).headline, /easy readers/); assert.match((await run('B01', 'absences', { day: '2026-12-25' })).warn, /Christmas/);
 });
+
+test('a picked plant, pair or animal changes the answer', async () => {
+  const said = async (c, k, v) => JSON.stringify(await run(c, k, v));
+  const id = (name) => String(s.all('Species').find((x) => x.CommonName === name).ID);
+  assert.match(await said('J04', 'toxic', { plant: id('True Lilies') }), /Can kill/); assert.match(await said('J04', 'toxic', { plant: id('Pothos') }), /Pothos/);
+  assert.match(await said('J04', 'belongs', { plant: id('Common Milkweed') }), /Native here/); assert.doesNotMatch(await said('J04', 'belongs', { plant: id('Poison Ivy') }), /Plant it, or let it be/);
+  const pairs = s.where('SpeciesLookAlikes', (l) => s.get('Species', l.SpeciesID)?.Kingdom === 'Fungi'); assert.equal(new Set(await Promise.all(pairs.map((l) => said('J05', 'pairs', { pair: String(l.ID) })))).size, pairs.length);
+  assert.notEqual(await said('J03', 'animal', { group: 'Birds' }), await said('J03', 'animal', { group: 'Mammals' }));
+});
+test('letters leave a blank for what nobody said', async () => {
+  const words = (r) => { const seen = new WeakSet(); return JSON.stringify(r, (k, v) => { if (typeof v === 'function' || k.startsWith('__')) return undefined; if (v && typeof v === 'object') { if (seen.has(v)) return undefined; seen.add(v); } return v; }); };
+  const old = words(await run('A04', 'fair', { kind: 'Old case' })); assert.match(old, /Say if it is closed/); assert.doesNotMatch(old, /steady work/);
+  const tick = words(await run('J06', 'tick')); assert.match(tick, /____/); assert.doesNotMatch(tick, /that we have seen|we can keep it/);
+  assert.match(words(await run('A03', 'event', { met: 'Tangina Barrons, chamber, wants to sponsor the spring lunch' })), /You said you want to sponsor the spring lunch/);
+});

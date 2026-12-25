@@ -4,6 +4,7 @@ import { addTo, today, toDay, daysBetween, dayOf, nice, niceTime, clock, noonUTC
 import { openDay } from './closed.js';
 import { nextRepeat } from './repeat.js';
 import { canDo, doAction } from './query.js';
+import { billPaid, leftOn } from './finance.js';
 
 export const LIVE = new Set(['Due', 'Deadline', 'CancelBy', 'ReturnBy', 'Expires', 'Renews', 'Service', 'FollowUp', 'Appointment', 'Expected', 'SupportEnds', 'Ends']);
 const DO = new Set(['Due', 'Deadline', 'Service']);
@@ -33,7 +34,7 @@ const TUNE = {
   PickupDays: (r, l, s) => { const c = s.where('PickupChanges', (x) => x.PickupDayID === r.ID && x.NormalDate === l.set && !x.IsDone)[0]; const to = c?.WhatChanged === 'Moved' ? c.NewDate : c?.WhatChanged === 'Skipped' ? c.NewDate ?? addTo(l.set, /INTERVAL=2/.test(r.RecurrenceRule ?? '') ? 14 : 7, 'day') : null; return to ? { date: to, moved: c.Reason ?? `${c.WhatChanged} that week` } : {}; },
   Tasks: (r, l) => (r.IsSomeday || r.Status === 'On hold' || (r.StartDate && r.StartDate > today()) ? null : { priority: r.Priority, canWait: r.CanWait === 1, timed: r.HasDueTime ? r.DueDate : null, who: r.AssignedToPersonID, ...(l.field === 'DueDate' && (r.WaitingOnID || r.WaitingOnOrganizationID || r.WaitingFor) ? { waiting: true } : {}) }),
   RecordReminders: (r, l, s) => ({ priority: { Important: 'High', Quiet: 'Low' }[r.Priority] ?? 'Medium', timed: r.RemindAt, who: adults(s).has(r.ForPersonID) ? r.ForPersonID : null, plain: true, routine: r.RecurrenceRule === 'FREQ=DAILY' && r.Priority !== 'Important', about: r.EntityType && [r.EntityType, r.EntityKey] }),
-  ExpectedPayments: (r) => (Number(r.AmountDue) > 0 ? { kind: 'Expected', label: 'Payment to you' } : r.Status === 'Scheduled' && r.DueDate >= today() ? { quiet: true, label: 'Autopay' } : { label: 'Payment due' }),
+  ExpectedPayments: (r) => (Number(r.AmountDue) > 0 ? { kind: 'Expected', title: r.Name, label: 'Payment to you' } : r.Status === 'Scheduled' && r.DueDate >= today() ? { quiet: true, title: r.Name, label: 'Autopay' } : r.Status === 'Scheduled' ? { kind: 'Expected', title: r.Name, label: 'Autopay', ask: ['Did it go through?', 'It did'] } : { title: r.Name, label: 'Payment due' }),
   Interactions: (r, l, s) => { const who = s.title('People', s.get('People', r.ContactPersonID)) || s.title('Organizations', s.get('Organizations', r.OrganizationID)); return l.field === 'PromisedByDate' ? (r.PromisedText ? { title: r.PromisedText, sub: who && `${who} promised this`, ask: ['Did they do it?', 'They did'] } : r.MyPromiseText ? { title: r.MyPromiseText, sub: who && `You promised ${who}`, kind: 'Due', label: 'Due' } : { sub: who }) : l.field === 'FollowUpDate' ? { title: `Follow up${who ? ` with ${who}` : ''}`, sub: r.Topic, label: 'Follow up' } : {}; },
   SentDocuments: (r) => ({ ask: ['Did they answer?', 'They did'], about: r.EntityType && [r.EntityType, r.EntityKey] }),
   Contacts: (r, l, s) => { const who = s.title('People', s.get('People', r.PersonID)); return who ? { title: `Get in touch with ${who}` } : {}; },
@@ -190,6 +191,7 @@ const OWN = { MaintenanceSchedules: { last: 'LastDoneDate', next: 'NextDueDate',
 const liveDates = (t) => t.meta.dates.filter((d) => LIVE.has(d.kind)).length;
 /** The field that says this one date is settled. A status that settles the whole record counts only when this is its one date, or when it was a bill and you paid it. */
 const doneCol = (store, l) => {
+  if (l.table === 'ExpectedPayments' && l.field === 'DueDate') return { col: 'Status', value: 'Paid' };
   const t = store.t(l.table); const paid = (store.money.get(`${l.table}|${l.key}`) ?? []).some((m) => m.MoneyKind === 'Owed' && m.MoneyDate === l.set);
   for (const d of t.meta.done ?? []) {
     if (d.not || d.col.includes('.') || (d.dates && !d.dates.includes(l.field))) continue; const c = t.byName.get(d.col); if (!c || c.references) continue; const own = !!d.dates && d.dates.length < 3;
@@ -198,6 +200,12 @@ const doneCol = (store, l) => {
   }
   return null;
 };
+/** Marks a bill paid. Its cost is written down once: on the thing it is for, or as money spent when no bank account of yours will bring the line in. */
+function paid(store, e) {
+  const r = store.get('RecurringTransactions', e.RecurringTransactionID); const n = leftOn(store, e); const plain = n < 0 && !e.ToAccountID && !r?.ToAccountID && !e.AccountID && !r?.AccountID && !(r ?? e).EntityType && !r?.ServiceSubscriptionID;
+  const t = plain && store.save('Transactions', { TransactionDate: today(), Amount: n, PayeeName: e.Name, PayeeOrganizationID: e.PayeeOrganizationID ?? r?.PayeeOrganizationID ?? null, CategoryID: e.CategoryID ?? r?.CategoryID ?? null, RecurringTransactionID: r?.ID ?? null, ExpectedPaymentID: e.ID });
+  if (!n) { store.save('ExpectedPayments', { Status: 'Paid', PaidDate: today() }, { id: e.ID }); return; } for (const x of billPaid(store, { bill: e, txn: t?.ID ?? null, amount: n, date: today() })) store.save(x.table, x.set, x.id ? { id: x.id } : {});
+}
 const BUTTON = { CancelBy: 'Decided', ReturnBy: 'Returned', Expires: 'Handled', Renews: 'Got it', Birthday: 'Got it', Anniversary: 'Got it', Starts: 'Got it' };
 /** The button that settles a line: { label, run }. Everything that stands for the same thing is settled with it, as one step. */
 export function finisher(store, l, actions = []) {
@@ -209,7 +217,7 @@ export function finisher(store, l, actions = []) {
     const dayNow = (m) => (store.dates.get(`${m.table}|${m.key}`) ?? []).find((x) => x.DateField === m.field)?.DateValue; const was = new Map((l.also ?? []).map((m) => [m, dayNow(m)]));
     const still = () => { const d = (store.dates.get(`${l.table}|${l.key}`) ?? []).find((x) => x.DateField === l.field); return d && !d.IsDone && d.DateValue === l.set; };
     if (l.table === 'RecordReminders') finishReminder(store, row); else if (l.table === 'Tasks') finishTask(store, row); else if (act) doAction(store, l.table, row, act);
-    if (still() && l.table !== 'RecordReminders') { if (rule?.RepeatEvery) again(store, l, rule); else if (own?.every(row)) { let d = today(); d = addTo(d, ...own.every(row)); store.save(l.table, { [own.last]: t.byName.get(own.last).type === 'DATE' ? today() : clock.now(), [own.next]: d }, { id: row.ID }); } else if (col) { try { store.save(l.table, { [col.col]: col.value }, { id: row.ID }); } catch { /* the plain mark below settles it */ } } }
+    if (still() && l.table !== 'RecordReminders') { if (rule?.RepeatEvery) again(store, l, rule); else if (own?.every(row)) { let d = today(); d = addTo(d, ...own.every(row)); store.save(l.table, { [own.last]: t.byName.get(own.last).type === 'DATE' ? today() : clock.now(), [own.next]: d }, { id: row.ID }); } else if (l.table === 'ExpectedPayments' && col) paid(store, row); else if (col) { try { store.save(l.table, { [col.col]: col.value }, { id: row.ID }); } catch { /* the plain mark below settles it */ } } }
     if (still() && l.table !== 'RecordReminders') settle(store, l);
     for (const r of l.reminders) if (!r.DoneAt) finishReminder(store, store.get('RecordReminders', r.ID));
     for (const m of l.also) if (m.table === 'Tasks') { const x = store.byKey('Tasks', m.key); if (x && x.Status !== 'Completed') finishTask(store, x, { record: l.table === 'Tasks' }); } else if (m.table === 'RecordReminders') { const x = store.byKey('RecordReminders', m.key); if (x) finishReminder(store, x); } else if (m.table !== 'CalendarEvents' && !(m.table === l.table && m.key === l.key)) { const d = (store.dates.get(`${m.table}|${m.key}`) ?? []).find((x) => x.DateField === m.field); const c = doneCol(store, m); if (d && !d.IsDone && d.DateValue === was.get(m)) { if (c) store.save(m.table, { [c.col]: c.value }, { id: store.byKey(m.table, m.key).ID }); else settle(store, m); } }

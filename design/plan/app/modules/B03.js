@@ -46,7 +46,7 @@ export function convert(store, text) {
 }
 /** A calculator that only knows numbers, + - x / ^ % and brackets. It never runs what you type. */
 export function work(text) {
-  const src = String(text).toLowerCase().replace(/^(what is|what's|calculate|how much is)\s+/, '').replace(/[=?]\s*$/, '').replace(/[$,]/g, '').replace(/×|(?<=[\d) ])x(?=[\d( ])/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/−/g, '-').trim(); if (!/^[\d.+\-*/^%() sqrtpi]+$/.test(src) || !/\d/.test(src)) return null;
+  const src = String(text).toLowerCase().replace(/^(what is|what's|calculate|how much is)\s+/, '').replace(/[=?]\s*$/, '').replace(/[$,]/g, '').replace(/×|(?<=[\d) ])x(?=[\d( ])/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/^(?:the )?square root of\s*/, 'sqrt ').replace(/(\d)\s+squared\b/g, '$1^2').replace(/(\d)\s+cubed\b/g, '$1^3').replace(/−/g, '-').trim(); if (!/^[\d.+\-*/^%() sqrtpi]+$/.test(src) || !/\d/.test(src)) return null;
   const bits = src.match(/\d+\.?\d*|\.\d+|sqrt|pi|[+\-*/^%()]/g); if (!bits || bits.join('') !== src.replace(/\s/g, '')) return null; if (!bits.some((b) => /[+*/^%-]|sqrt|pi/.test(b))) return null; let i = 0;
   const atom = () => { const b = bits[i++]; if (b === '(') { const r = plus(); if (bits[i++] !== ')') throw 0; return r; } if (b === 'sqrt') return Math.sqrt(atom()); if (b === 'pi') return Math.PI; if (b === '-') return -power(); if (b === '+') return power(); if (b === undefined || !/^[\d.]/.test(b)) throw 0; return Number(b); };
   const post = () => { let r = atom(); while (bits[i] === '%' && !/^[\d(.]/.test(bits[i + 1] ?? '')) { i++; r /= 100; } return r; };

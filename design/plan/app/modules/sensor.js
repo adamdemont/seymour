@@ -59,7 +59,7 @@ const chooser = () => html`<label class="btn primary" style="cursor:pointer">Cho
 export const SENSOR = {
   key: 'meter-file', icon: 'file-input', name: 'Bring in a meter or sensor file', about: 'Blood sugar, insulin and carbs from a Dexcom, Libre or meter file, put beside each meal.', features: ['F05-13'],
   words: 'cgm dexcom clarity libre libreview freestyle glucose meter sensor pump insulin blood sugar import upload readings type 1 diabetes',
-  fields: [who('Whose'), { key: 'text', label: 'The file, or paste it here', type: 'textarea', help: 'In Dexcom Clarity or LibreView on the web, look for Export or Download. Any table with a time and a glucose column works.' }],
+  fields: [{ ...who('Whose'), when: (v) => String(v.text ?? '').trim() }, { key: 'text', label: 'The file, or paste it here', type: 'textarea', help: 'In Dexcom Clarity or LibreView on the web, look for Export or Download. Any table with a time and a glucose column works.' }],
   run(v, { store: s }) {
     const show = !String(v.text ?? '').trim(); const o = readFile(show ? EXAMPLE : v.text); const id = v.who ?? meId(s); const later = 'Reading a sensor live over Bluetooth needs the real app. A file does the same job here.';
     if (!o || !(o.glucose.length || o.fast.length || o.long.length)) return { headline: 'No blood sugar numbers found', pictureName: 'Choose the file', picture: chooser(), steps: ['The first lines need a heading with a time and "glucose" in it.', 'One number at a time? Type it under Readings.'], links: [{ label: 'Readings and averages', to: 't-F05--readings' }] };

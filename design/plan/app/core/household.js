@@ -21,3 +21,9 @@ export const any = (...tables) => (s) => tables.some((t) => s.all(t).length > 0)
 /** Someone here who acts, sings, plays, tells jokes or works a show, not only watches one. */
 export const performs = (s) => s.all('PersonOrganizations').some((j) => active(j) && j.RoleKind === 'Performer or member') || any('Auditions', 'ScriptLines', 'ComedySets', 'ProductionConflicts')(s);
 export const partner = (s, me) => s.all('PersonRelationships').some((r) => ['Spouse', 'Partner'].includes(r.RelationshipType) && (r.PersonID === ID(me) || r.RelatedPersonID === ID(me)));
+/** Everyone the emergency page is for, you first: your family and household, anyone you or a care team look after, and anyone living whose allergies, medicines or conditions are written down. */
+export function forEmergency(s) {
+  const me = s.me(); const ids = [me?.ID]; const T = (t, f = () => true) => (s.tables.has(t) ? s.all(t).filter(f) : []); ids.push(...T('FamilyMembers', (f) => f.IsActive !== 0).sort((a, b) => (a.SortOrder ?? 99) - (b.SortOrder ?? 99)).map((f) => f.PersonID), ...T('HouseholdMembers', (m) => ['Active', 'Invited'].includes(m.Status) && !['Sitter', 'Other'].includes(m.Role)).map((m) => m.PersonID), ...T('CareTeamMembers', (c) => c.IsActive !== 0).map((c) => c.CaredForPersonID));
+  ids.push(...T('Allergies', (r) => !['Outgrown', 'Ruled out'].includes(r.Status)).map((r) => r.PersonID), ...T('PersonMedications', (r) => !r.EndDate && !['Not started', 'Stopped', 'Finished', 'Considering'].includes(r.Status)).map((r) => r.PersonID), ...T('MedicalConditions', (r) => !/Resolved|Past|Ruled out/.test(r.Status ?? '')).map((r) => r.PersonID));
+  return [...new Set(ids.filter(Boolean))].map((id) => s.get('People', id)).filter((p) => p && !p.TrashedAt && !p.IsDeceased && !p.DeathDate && (p.PersonKind ?? 'Private') === 'Private');
+}

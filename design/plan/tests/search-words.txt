@@ -635,3 +635,15 @@ is there school today | B01/school-day
 what should i do now | K03/now
 first date safety | K07/date
 book for a 7 year old | C03/next
+somebody took 60 dollars out of my checking and it wasn't me | D01/first-aid
+a man says he is from my bank and wants me to move my money | D01/first-aid
+mom can't make decisions anymore | G02/parent, H02/family
+gym took money after I cancelled | H01/keep-leave
+lost my social security card | E04/errand
+I got served papers | E07/deadline
+I'm being sued | E07/deadline
+they say I was overpaid | E06/appeal
+food stamp overpayment letter | E06/appeal
+street not plowed | E04/who-handles, E04/report
+service dog not allowed in restaurant | E05/accommodation
+did he really say that | E03/promise

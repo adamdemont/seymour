@@ -105,3 +105,9 @@ test('round 8: old choices, doubles and units', async () => {
 test('a runner\'s usual week is where the plan starts, when the days can hold it', async () => {
   const { racePlan } = await import('../app/modules/race.js'); const p = racePlan({ goal: 26.2, now: 14, per: 5, usual: 38, weeks: 20 }); assert.ok(p.weeks[0].total >= 36 && p.weeks[0].total <= 41.8);
 });
+test('round 9: papers say only what was typed, and small answers fit the words', async () => {
+  const bill = await run('G06', 'bill-of-sale', { price: 15000 }); assert.match(bill.text, /claims on it: a loan from/); assert.doesNotMatch(bill.text, /no one else/);
+  const fix = await run('G01', 'repair', { what: 'The sink leaks', home: null }); assert.doesNotMatch(fix.text, /most evenings|enclosed/); assert.match(fix.text, /first noticed it: _{5,}/);
+  const seen = await run('F05', 'after-visit', { said: 'See cardiology in 10 days. Walk 5 minutes three times a day.' }); assert.match(seen.lines[0].value, /^Visit to book/); assert.equal(seen.lines[1].value, 'Home care');
+  assert.match((await run('G02', 'change', { what: 'Moving', when: null })).table.rows[0][0], /before|day/);
+});

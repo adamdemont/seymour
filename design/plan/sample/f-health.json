@@ -3779,6 +3779,7 @@
     {"Key":"f-ct-tina","ToolType":"Reach out","Name":"Call Tina","ContactPersonID":"p-tina","CrisisPlanID":"f-cr2-me","PlanStep":4,"HelpfulRating":5},
     {"Key":"f-ct-reyes","ToolType":"Professional","Name":"Deanna Reyes","DoctorID":"f-dr-reyes","Phone":"440-555-0125","CrisisPlanID":"f-cr2-me","PlanStep":5,"ContactPersonID":"f-p-reyes"},
     {"Key":"f-ct-988","ToolType":"Professional","Name":"988 Suicide and Crisis Lifeline","Phone":"988","CrisisPlanID":"f-cr2-me","PlanStep":5,"IsBuiltIn":true,"HelpLineID":"i-hl-988"},
+    {"Key":"f-ct-oldpills","ToolType":"Safer home","Name":"Take the old pain pills to the pharmacy drop box","CrisisPlanID":"f-cr2-me","PlanStep":6},
     {"Key":"f-ct-pills","ToolType":"Safer home","Name":"Morgan keeps the extra medicine locked","ContactPersonID":"p-morgan","CrisisPlanID":"f-cr2-me","PlanStep":6,"DoneDate":"today-7m"},
     {"Key":"f-ct-shower","ToolType":"Small step","Name":"Wash my face and open the curtains","EffortLevel":"Tiny","Minutes":2,"HelpfulRating":3}
   ],
@@ -3828,6 +3829,7 @@
     {"Key":"f-th2-1","HappenedAt":"today-24 16:30","Situation":"Missed therapy because of a migraine and forgot to call.","ThoughtText":"I ruin everything people do for me.","BeliefBefore":85,"ThinkingHabit":"All or nothing","ForText":"I did miss it.","AgainstText":"One of seven. She waived the fee. I was in bed with the lights off.","FairerThought":"I was sick, and I can set a rule to text first.","BeliefAfter":35,"MoodLogID":"f-mo-24","IsForTherapy":true},
     {"Key":"f-th2-2","HappenedAt":"today-9 11:00","Situation":"My supervisor said \"we need to talk Friday.\"","ThoughtText":"I am being let go.","BeliefBefore":70,"ThinkingHabit":"Fortune telling","ForText":"It happened at Weyland-Yutani.","AgainstText":"My review was good. She says that about the coffee machine too.","FairerThought":"It is probably the holiday schedule.","BeliefAfter":30},
     {"Key":"f-th2-3","HappenedAt":"today-20 15:00","Situation":"Tina did not text back all day.","ThoughtText":"She is tired of me.","BeliefBefore":60,"ThinkingHabit":"Mind reading","ForText":"No answer in eight hours.","AgainstText":"She was on a plane. She told me last week.","FairerThought":"Check the calendar before the verdict.","BeliefAfter":10,"IsForTherapy":true,"AppointmentID":"f-ap-therapy-7"},
+    {"Key":"f-th2-5","HappenedAt":"today-1 17:20","Situation":"My editor said we should talk Monday.","ThoughtText":"The piece is dead.","BeliefBefore":70},
     {"Key":"f-th2-4","HappenedAt":"today-2 08:40","Situation":"Mom put the pill bottle in the fridge.","ThoughtText":"This is the beginning of the end.","BeliefBefore":75,"ForText":"It is the second odd thing this month.","AgainstText":"The label says keep cool. She read it.","FairerThought":"Tell Dr. McCoy about both and keep a list.","BeliefAfter":40,"IsForTherapy":true}
   ],
   "PersonalBoundaries": [

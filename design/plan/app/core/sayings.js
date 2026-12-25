@@ -403,7 +403,7 @@ until-payday: make it to friday, how much can i spend before payday, will i run 
 cash-flow: will i have enough next month, money coming in and out, big bills coming, months ahead
 pays-what: which card is netflix on, what comes out of this account, automatic payments, what is on autopay, closing an account what breaks
 lost-card: dropped my card, new card came, card number changed, update my card everywhere, wallet gone
-first-aid: money missing from my account, someone drained my account, bank says fraud, zelle stolen, charge i never made, call the bank
+first-aid: money missing from my account, someone drained my account, bank says fraud, zelle stolen, charge i never made, call the bank, somebody took money out of my checking, somebody took 60 dollars, someone took money from my account and it wasnt me, somebody took dollars out of my checking and it wasnt me, a charge that wasnt me, says he is from my bank wants me to move my money, bank called told me to move my money, caller says move my money to a safe account
 fees: bank charged me 35 dollars, why did the bank charge me, atm fee, maintenance fee, get a fee back
 reconcile: bank balance doesnt match, balance the checkbook, off by a few dollars, match my statement
 pots: save for vacation, christmas money, set aside for, saving for a car, separate money for
@@ -660,7 +660,7 @@ same-story: how does fox and cnn cover this, other side of the news, compare hea
 poll: is this poll any good, margin of error, who did they ask, poll legit
 news-diet: is my news one sided, where do i get my news, only read one side
 parties: what do republicans want, democrats platform, third party, party platforms
-promise: did he keep his promise, he said he would lower prices, campaign promises
+promise: did he keep his promise, he said he would lower prices, campaign promises, did he really say that, did she really say that, is this quote real
 who-paid: who paid for this ad, nasty political ad, mailer about a candidate, text from a campaign
 involved: get involved in politics, join a campaign, start a petition, protest, what can one person do
 talk: argue with my dad about politics, thanksgiving politics, talk to someone who disagrees
@@ -668,14 +668,14 @@ terms: what is a filibuster, what is gerrymandering, what does bipartisan mean, 
 budget: where do my taxes go, city budget, how much on schools, government spending
 break: sick of politics, stop political news, mute the election, need a break from the news
 E04
-who-handles: which office do i go to, who do i call for a birth certificate, where do i get a license, who takes care of
+who-handles: which office do i go to, who do i call for a birth certificate, where do i get a license, who takes care of, street not plowed who do i call, who plows my road, street not plowed
 waiting: sent in my application months ago, still waiting on the government, mailed my form, track my passport
 is-it-real: irs called me, social security called, government text, is this letter really from, fake government
 numbers: real irs number, right phone number for social security, official number, number for the dmv
 before-you-go: what do i bring to the dmv, dmv hours, line at the dmv, appointment at the social security office
 closings: is the post office open today, bank holiday, are government offices closed, mail on monday
-errand: get a copy of my birth certificate, renew my passport, replace my social security card, steps to get a real id
-report: pothole on my street, streetlight is out, report illegal dumping, tree down on the road, dead animal on the road
+errand: get a copy of my birth certificate, renew my passport, replace my social security card, steps to get a real id, lost my social security card, replace social security card
+report: pothole on my street, streetlight is out, report illegal dumping, tree down on the road, dead animal on the road, street not plowed, street hasnt been plowed, my street hasnt been plowed, plow never came, road not plowed, snow plow missed my street, icy road report, city didnt plow
 speak: talk at the city council, three minutes to speak, school board meeting speak, comment at a hearing
 records: ask for public records, get the police report, body cam, foia letter
 complaint: complain about a landlord to the state, report a contractor, complain about my bank, who do i complain to
@@ -693,7 +693,7 @@ tenant: landlord walks in without asking, landlord wont give notice, no heat lan
 worker: fired for being pregnant, can they fire me, boss wont pay overtime law, union rights, equal pay
 consumer: store wont take it back, lemon law, car dealer lied, charged for something i didnt order, false advertising
 patient: hospital wont give me my records, say no to treatment, er turned me away, doctor wouldnt listen, visitor in the hospital
-accommodation: need a ramp, service dog denied, need a chair at work, ask for large print, need extra time
+accommodation: need a ramp, service dog denied, need a chair at work, ask for large print, need extra time, service dog not allowed in restaurant, restaurant wont let my service dog in, store kicked out my service dog, wont let my dog in
 school: can the school search his backpack, suspended from school, expelled, school records rights, dress code rights
 languages: my rights in spanish, need an interpreter, red card, rights card
 helper: notario, paid someone for immigration papers, immigration consultant, is my immigration lawyer real
@@ -710,7 +710,7 @@ local: food near me tonight, free diapers, help with utility bill, church pantry
 packet: papers for food stamps, proof of income, what do i need to apply, apply for medicaid
 followup: application still pending, caseworker wont call back, been 30 days, call the welfare office
 interview: food stamp interview, phone interview with caseworker, what will they ask me at the benefits office
-appeal: they denied my medicaid, cut my food stamps, ask for a hearing, turned down for disability, stopped my benefits
+appeal: they denied my medicaid, cut my food stamps, ask for a hearing, turned down for disability, stopped my benefits, they say i was overpaid, overpaid benefits, overpayment letter, food stamp overpayment letter, snap overpayment, they want food stamps back, social security says i owe them, benefits office says i owe money
 change: i got a raise do i tell them, moved tell snap, someone moved in with me, report a new job, had a baby tell welfare
 amount: my food stamps went down, why did my check change, less this month from social security, overpayment letter
 card: ebt balance, lost my ebt card, when do food stamps load, food stamps gone, what can i buy with ebt
@@ -731,7 +731,7 @@ place: rules in my town, city code, quiet hours, local ordinance, parking overni
 driving: when can my kid sit up front law, helmet law, phone while driving, window tint, child seat law, golf cart on road
 travel: laws in another state, can i bring my gun to, drive through states, weed on a plane, medicine to another country
 notice: hoa letter about my fence, hoa fine, answer the hoa, violation notice, hoa says my trash cans
-deadline: how many days to respond, time limit to sue, statute of limitations, is it too late to
+deadline: how many days to respond, time limit to sue, statute of limitations, is it too late to, i got served papers, got served papers, served papers, being sued, im being sued, someone is suing me, got sued, how long to answer a lawsuit, papers say i am being sued, sued by a debt collector
 permit: do i need a permit for a deck, permit for a fence, water heater permit, business permit
 papers: what do the hoa rules say about, search the bylaws, covenants say about paint
 bill: did the bill pass, status of a bill, where is that law now, sb 123
@@ -1007,7 +1007,7 @@ milestones: she took her first steps, first word, baby rolled over, lost first t
 growth: how tall is my son, weight percentile, growth spurt, measure the kids, height on the wall
 baby: when did the baby last eat, wet diapers, last feeding, baby wont stop crying, which side, bottle ounces, how long did she nap
 pickup-list: add grandma to the school pickup list, allowed to take my child from school, authorized pickup
-parent: how is mom doing today, dads day, did mom eat, check on my dad
+parent: how is mom doing today, dads day, did mom eat, check on my dad, mom cant make decisions anymore, dad cant make decisions anymore, parent cant make decisions, cant decide for herself anymore
 breaks: need a break from taking care of mom, exhausted caregiver, someone to sit with dad, respite care
 visit: inlaws are coming, mom is staying with us, grandma visiting, get the guest room ready
 meeting: talk as a family, family meeting sunday, agenda for the family
@@ -1142,7 +1142,7 @@ bike: flat on my bicycle, bike chain, tune up my bike, bike brakes, kids bike si
 season: store the motorcycle for winter, put the mower away, get the camper out, winterize the rv
 H01
 dates: contract ends soon, when does my contract renew, notice deadline, promise i made
-keep-leave: break my contract, get out of my phone contract, is it worth staying, fee to cancel early, stuck in a contract
+keep-leave: break my contract, get out of my phone contract, is it worth staying, fee to cancel early, stuck in a contract, gym took money after i cancelled, took money after i cancelled, still charging me after i cancelled, charged after canceling
 before: about to sign something, should i sign this, sales guy wants me to sign today, sign a lease tomorrow
 change-mind: signed yesterday and regret it, three days to cancel, door to door salesman, timeshare, buyers remorse
 read-it: what does this contract say, find the catch, gym contract fine print, long agreement, scary words in a contract, arbitration
@@ -1171,7 +1171,7 @@ order: restraining order against my ex, protective order expires, he broke the o
 money: what will this lawsuit cost, how much could i win, collect a judgment, he owes me from court
 settle: they offered to settle, take the settlement, settlement offer too low
 lawyer: lawyer bill too high, lawyer wont call me back, retainer, how much is my lawyer charging
-family: child support late, change custody, modify child support, papers for the divorce, adopt my stepson
+family: child support late, change custody, modify child support, papers for the divorce, adopt my stepson, mom cant make decisions anymore, dad cant make decisions anymore, parent cant make decisions, cant decide for herself anymore
 mediation: mediator, meet with a mediator, work it out without court
 new-name: change my last name, back to my maiden name, change my childs name, legal name change
 immigration: green card application, visa expires, citizenship interview, daca, uscis case, sponsor my wife

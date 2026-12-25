@@ -3,6 +3,7 @@ import { dangerTyped } from './typed-danger.js';
 import { sampled } from './samples.js';
 import { oneOf, tableName } from '../core/names.js';
 import { inGroups } from './groups.js';
+import { today } from '../core/dates.js';
 import { timeOfDay } from './typed.js';
 import { elses, sane } from './something-else.js';
 
@@ -77,12 +78,12 @@ const GROUPS = {
   G02: { Us: 'two-of-us on-my-own far-apart load away', 'This week': 'board week pickup activities payday rewards kid-page list', Kids: 'sitter planner two-homes milestones growth baby pickup-list', 'Parents and guests': 'parent still-driving breaks visit', 'House rules and big changes': 'meeting agreement tradition change', 'Family story': 'person tree interview story gedcom records health-tree dna' },
   G03: { 'Find it': 'where parts label tag', 'List it': 'inventory start-five capture name receipt value', 'Is it covered or recalled': 'recall warranty claim theft', 'Look after it': 'repair care setup storage', 'Lend it or let it go': 'lending five one-out sell heirs', Clothes: 'closet pack' },
   G04: { 'Find a place': 'compare scam tour questions street listing cities', Rent: 'packet roommates starter deposit', 'Buy or sell': 'afford rent-buy buying findings selling', 'The move': 'next plan boxes lighten tell services day first-month kids-pets', 'Money and trouble': 'budget movers held-load claim help abroad' },
-  G05: { 'Something is wrong': 'emergency chocolate safe first lost evacuate', 'Every day': 'today due food recalls record vet-visit training behavior wellbeing', 'Money and helpers': 'costs insurance help-paying visits sitter', Papers: 'license travel', 'New, old and remembered': 'adopt meet birthday remember', 'Tanks, hens and hives': 'tank flock hive' },
+  G05: { 'Something is wrong': 'emergency chocolate safe first lost evacuate', 'Every day': 'today due food recalls record vet-visit training behavior coat wellbeing', 'Money and helpers': 'costs insurance help-paying visits sitter', Papers: 'license travel', 'New, old and remembered': 'adopt meet birthday remember', 'Tanks, hens and hives': 'tank flock hive' },
   G06: { 'On the road': 'roadside light crash parked stations', 'Keep it running': 'first next ideas tires recalls diy', 'At the shop': 'shop-sheet fair-price repair-or-replace', 'What it costs': 'mpg real-cost', 'Papers and drivers': 'papers glove-box teen car-seat history', 'Buy or sell': 'look-over compare vin crash-facts sale-safe bill-of-sale', 'Boats, bikes and seasons': 'boat bike season' },
   F01: { 'It hurts': 'tooth-pain dental-emergency denture', Visits: 'who-is-due before-my-visit comfort-card move-my-x-rays', 'My teeth': 'tooth-chart one-tooth this-week kids-teeth wear-time', Money: 'my-share what-was-that-code compare-plans second-opinion-packet use-it-or-lose-it dental-spending find-affordable-care' },
   F02: { 'Eat tonight': 'the-week cook-with-what-i-have cooking-mode scale-and-swap lunch-ideas cook-with-a-kid', 'Shop and save': 'shopping-list cheapest-store good-price meal-costs in-season freezer-day', 'Is it safe': 'check-a-dish safe-food recall-check barcode use-soon leftovers power-cut allergy-card pregnancy-and-baby', Health: 'carbs-and-sugar prediabetes goals log-it drinks week-in-food food-without-numbers symptom-detective elimination weight-trend fasting for-the-clinic', 'Recipes and guests': 'read-a-recipe recipe-book dish-list big-meal ask-for-a-menu' },
   F03: { Today: 'active-week quick-session log-it repeat-last desk-breaks best-window', 'It hurts, or I stopped': 'sore-spot other-ways therapy-round therapy-report falls-check easy-return missed-a-day', 'Exercises and plans': 'find-exercise start-a-program plan-to-event guided coach-draft', 'How I am doing': 'next-weights bests training-load my-zones then-and-now challenge', 'Places and gear': 'places-to-move gym-cost shoes plates read-a-route read-a-file' },
-  F04: { 'Every day': 'todays-care for-kids teen-guide sunscreen', 'What I use': 'check-a-label replace-soon open-or-finish shelf-cleanout year-of-care wash-bag', Skin: 'spot-check skin-diary suspects patch-test', Hair: 'show-the-barber next-cut hair-color', 'Home and helping': 'wash-a-load fresh-linens house-nudge care-log free-help' },
+  F04: { 'Every day': 'todays-care for-kids teen-guide sunscreen', 'What I use': 'check-a-label replace-soon open-or-finish shelf-cleanout year-of-care wash-bag', Skin: 'spot-check skin-diary suspects patch-test together', Hair: 'show-the-barber next-cut hair-color', 'Home and helping': 'wash-a-load fresh-linens house-nudge care-log free-help' },
   F05: { 'Something is wrong': 'first-aid took-too-much ran-out find-care emergency-card rescue-ready', Medicines: 'todays-doses can-i-take-another refills add-a-medicine label-check which-pill medicine-chart list-checkup pay-less old-medicine time-zones', Visits: 'before-visit questions-to-ask after-visit book-a-visit surgery-planner doctor-report clinician-page', 'Track it': 'readings meter-file log-symptom symptom-timeline test-results explain-result condition-page cycle pregnancy', 'Stay well': 'whats-due shot-record allergy-history eyes hearing equipment access-card', 'Papers and bills': 'bill-check before-the-reset get-records import-records family-care trials' },
   F06: { 'Right now': 'help-now calm safety-plan craving', 'A hard day': 'low-day check-in worry-time one-thing enough thought-record', 'Getting help': 'find-support therapy mood-meds phq-9 gad-7', 'What I notice': 'patterns early-signs what-helps helped-before gratitude reflect', People: 'loved-one boundaries grief hard-date', 'Staying off something': 'recovery', Privacy: 'extra-lock' },
   F07: { Tonight: 'bedtime wind-down sounds caffeine night-mode', 'After a bad night': 'tired-today nap easing', 'What helps': 'diary trend what-affects bedroom sleep-window dreams', Breathing: 'snoring-check machine clinic-diary', 'Everyone at home': 'household night-feeds child-sleep body-clock import-sleep' },
@@ -125,15 +126,25 @@ function readsTimes(m, t) {
   };
 }
 /** Wraps a module so every tool copes with an empty library. With rows in place it changes nothing. */
+/** Whole phrases people type, kept apart by commas so each one counts by itself. */
+const PHRASES = {
+  G01: { fix: 'railing on the stairs, loose stair railing, fix a stair railing, wobbly handrail' },
+  G03: { closet: 'kid outgrew his boots, kid outgrew her shoes, outgrown clothes, outgrew his clothes, save it for the younger one, hand me downs, pass down clothes' },
+  G04: { boxes: 'how many boxes do i need, how many boxes for a two bedroom, how many moving boxes, boxes for a one bedroom apartment' },
+  F04: { 'spot-check': 'ringworm, ring shaped rash, round itchy patch, itchy ring on my skin, jock itch, athletes foot', 'teen-guide': 'razor bumps, razor burn', 'wash-a-load': 'wash gym clothes, wash a wool sweater, how to wash wool, how to wash silk' },
+};
 export function startWith(m) {
   elses(m); if (/^(?:G0|F0)/.test(m.code)) sane(m);
   for (const t of m.tools) {
+    // A picker that works out its own rows (rows: a function) shows only those rows, not the whole table.
+    for (const f of Array.isArray(t.fields) ? t.fields : []) if (f.type === 'row' && typeof f.rows === 'function') { const own = f.rows; f.where = ({ store }) => [['ID', 'in', (own({ store, today: today() }) ?? []).map((x) => x.ID)]]; }
     readsTimes(m, t);
     for (const k of HINTS[m.code]?.[t.key] ?? []) { const f = t.fields.find?.((x) => x.key === k); if (f?.default) { if (typeof f.default === 'string') f.help = f.help ?? `For example: ${f.default.split('\n')[0]}`; delete f.default; f.optional = true; } }
     const egs = (EXAMPLES[m.code]?.[t.key] ?? []).map((k) => t.fields.find?.((x) => x.key === k)).filter((f) => f && f.default !== undefined);
     // The sample family sees a marked example until the first word is typed. Your own library starts with a plain empty box.
     if (egs.length) { for (const f of egs) { f.sample = f.default; delete f.default; } const own = t.run; const eg = sampled({ ...t }); t.fields = eg.fields; t.resultFirst = false; t.run = (v, ctx) => (sampleHere(ctx.store) ? eg.run(v, ctx) : own(v, ctx)); }
     const box = SAMPLE_WHEN_EMPTY[m.code]?.[t.key];
+    if (PHRASES[m.code]?.[t.key]) t.words = [t.words, PHRASES[m.code][t.key]].filter(Boolean).join(', ');
     if (WORDS[m.code]?.[t.key]) t.words = `${t.words ?? ''} ${WORDS[m.code][t.key]}`.trim();
     const run = t.run; const need = NEEDS[m.code]?.[t.key];
     t.run = (v, ctx) => {

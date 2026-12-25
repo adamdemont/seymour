@@ -25,7 +25,7 @@ export class Store {
     this.poly = [...this.tables.values()].flatMap((t) => t.columns.filter((c) => /EntityType$/.test(c.name) && t.byName.has(c.name.replace(/Type$/, 'Key'))).map((c) => ({ table: t.name, type: c.name, key: c.name.replace(/Type$/, 'Key') })));
   }
   t(n) { const t = this.tables.get(n); if (!t) throw new Error(`No table ${n}`); return t; }
-  get(n, id) { return id === null || id === undefined ? null : this.data.get(n).rows.get(id) ?? null; }
+  get(n, id) { return id === null || id === undefined ? null : this.data.get(n).rows.get(typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id) ?? null; }
   byKey(n, key) { const d = this.data.get(n); return d ? d.rows.get(d.keys.get(key)) ?? null : null; }
   /** Every row of a table, less what is a surprise for you. Payments stay, so balances still add up; the lists that show them leave them out. */
   all(n, { trashed = false } = {}) { const out = []; const hid = this.quiet || n === 'People' || n === 'Transactions' ? null : this.hidden(); for (const r of this.data.get(n).rows.values()) if ((trashed || !r.TrashedAt) && !(hid?.size && hid.has(`${n}|${r.Key}`))) out.push(r); return out; }

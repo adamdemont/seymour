@@ -76,7 +76,8 @@ where did i put, can't find my, misplaced, lost my keys, where is my > G03/where
 closet, clothes, outfit, wardrobe, wear > G03/closet I05/wear
 mold, mildew, black mold, musty > J05/mold G01/repair
 bugs in the house, roach, roaches, cockroach, ants, bed bugs, bedbugs, termites, pest, exterminator, spiders in the house, fleas in the house > J03/bug G01/pros E05/tenant
-mice, mouse, rats, rodent, raccoon in attic, squirrel in attic > J03/yard G01/pros J03/animal
+mice, mouse, rats, rodent > J03/bug J03/yard G01/pros
+raccoon in attic, squirrel in attic > J03/yard G01/pros J03/animal
 break in, burglary, burglar, robbed, stolen, theft, stole > G03/theft D06/claim G03/claim
 house sitter, guests staying, airbnb guests, house guest, wifi for guests > G01/guests L03/guest-card
 deed, title fraud, property records, title > G01/fraud

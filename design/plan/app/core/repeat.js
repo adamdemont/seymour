@@ -18,6 +18,21 @@ export function repeatDays(rule, start, from, to) {
   }
   return out;
 }
+const NAMED = { SU: 'Sunday', MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday' }; const nthWord = (n) => ({ 1: 'first', 2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth', '-1': 'last' }[n] ?? ''); const th = (n) => (n < 0 ? 'last day' : `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`); const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
+/** A repeat in plain words: "Every two weeks on Tuesday", "The second Thursday of every month". Null when it isn't a repeat rule. */
+export function repeatWords(rule) {
+  if (!/^(?:RRULE:)?FREQ=/.test(String(rule ?? ''))) return null; const r = Object.fromEntries(String(rule).replace(/^RRULE:/, '').split(';').map((x) => x.split('='))); const unit = UNIT[r.FREQ]; if (!unit) return 'Repeats'; const n = Math.max(1, Number(r.INTERVAL) || 1); const every = n === 1 ? `Every ${unit}` : `Every ${{ 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' }[n] ?? n} ${unit}s`;
+  const by = String(r.BYDAY ?? '').split(',').map((x) => /^(-?\d)?([A-Z]{2})$/.exec(x)).filter(Boolean); const dom = String(r.BYMONTHDAY ?? '').split(',').map(Number).filter(Boolean); const days = by.map((m) => m[2]).sort().join(); const of = n === 1 ? 'every month' : `every ${{ 2: 'two', 3: 'three', 6: 'six' }[n] ?? n} months`;
+  const end = r.UNTIL ? `, until ${new Date(Date.UTC(+r.UNTIL.slice(0, 4), +r.UNTIL.slice(4, 6) - 1, +r.UNTIL.slice(6, 8))).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : r.COUNT ? `, ${r.COUNT} times` : '';
+  if (unit === 'month' && by.length) return (by.every((m) => m[1]) ? `The ${and(by.map((m) => `${nthWord(m[1])} ${NAMED[m[2]]}`))} of ${of}` : `${and(by.map((m) => NAMED[m[2]]))}s of ${of}`) + end; if (unit === 'month' && dom.length) return `The ${and(dom.map(th))} of ${of}${end}`;
+  if (unit === 'week' && by.length) return (n === 1 && days === 'FR,MO,TH,TU,WE' ? 'Every weekday' : n === 1 ? `Every ${and(by.map((m) => NAMED[m[2]]))}` : `${every} on ${and(by.map((m) => NAMED[m[2]]))}`) + end; return every + end;
+}
+/** The usual ways to repeat, for a day: [[rule, words]]. The picker shows these, and keeps one it doesn't list. */
+export function repeatChoices(day, now = null) {
+  const d = String(day ?? '').length === 10 ? day : null; const T = d && Object.keys(TWO).find((k) => TWO[k] === weekday(d)); const k = d && Math.ceil(Number(d.slice(8)) / 7); const last = d && nth(d, -1);
+  const l = ['FREQ=DAILY', 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', ...(d ? [`FREQ=WEEKLY;BYDAY=${T}`, `FREQ=WEEKLY;INTERVAL=2;BYDAY=${T}`, `FREQ=MONTHLY;BYMONTHDAY=${Number(d.slice(8))}`, ...(k < 5 ? [`FREQ=MONTHLY;BYDAY=${k}${T}`] : []), ...(last ? [`FREQ=MONTHLY;BYDAY=-1${T}`] : [])] : ['FREQ=WEEKLY', 'FREQ=WEEKLY;INTERVAL=2', 'FREQ=MONTHLY']), 'FREQ=MONTHLY;INTERVAL=3', 'FREQ=YEARLY'];
+  if (now && !l.includes(now)) l.unshift(now); return l.map((r) => [r, repeatWords(r) ?? r]);
+}
 /** The next day of a rule after a day, or null when it's over. */
 export const nextRepeat = (rule, start, after) => repeatDays(rule, start, addTo(after, 1, 'day'), addTo(after, 400, 'day'))[0] ?? null;
 /** Every event that touches the days from..to, soonest first: { e, day, until, at, whole }. Repeats are worked out; a day off is skipped or moved the way the event says. */

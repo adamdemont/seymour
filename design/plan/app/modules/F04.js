@@ -1,4 +1,5 @@
 // Hygiene: routines, the shelf, labels, hair, skin, laundry, travel and hands-on care.
+import { togetherTool } from './brush.js';
 import { WASH_LOAD } from './right-now.js';
 import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
@@ -94,7 +95,7 @@ export default startWith({
       { label: 'It reacted', icon: 'thumbs-down', if: [['Verdict', 'is', 'Waiting']], do: [{ change: 'row', set: { Result48: 'Red or bumpy', Verdict: "Don't use" } }] },
     ],
   },
-  tools: [...CARE, WASH_LOAD],
+  tools: [...CARE, togetherTool, WASH_LOAD],
   features: {
     'F04-01': { s: 'works', go: 'tool:todays-care', try: 'Pick Night teeth and face. Four steps show with the brush and lotion to use. Tap All done and the list is finished for today.' },
     'F04-02': { s: 'partly', go: 'tool:open-or-finish', try: 'Keep Quiet Soap. It shows about 13 cents a use after 50 days. Pick Opened it today and type 12 months, and it sets the replace-by date.', gap: 'You type the product. Scanning a barcode needs the real app and the open product list.' },

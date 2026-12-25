@@ -6139,7 +6139,7 @@
  "LegalTimeLimits": [
   {
    "Key": "e7-lim-1",
-   "Name": "Return a security deposit",
+   "Name": "Return a security deposit in Ohio",
    "LimitTopic": "Return a deposit",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 30,
@@ -6153,7 +6153,7 @@
   },
   {
    "Key": "e7-lim-2",
-   "Name": "Sue over a written contract",
+   "Name": "Sue over a written contract in Ohio",
    "LimitTopic": "Sue over a contract",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 6,
@@ -6165,7 +6165,7 @@
   },
   {
    "Key": "e7-lim-2s",
-   "Name": "Sue over a spoken deal",
+   "Name": "Sue over a spoken deal in Ohio",
    "LimitTopic": "Sue over a contract",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 4,
@@ -6177,7 +6177,7 @@
   },
   {
    "Key": "e7-lim-3",
-   "Name": "Sue over an injury",
+   "Name": "Sue over an injury in Ohio",
    "LimitTopic": "Sue over an injury",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 2,
@@ -6207,7 +6207,7 @@
   },
   {
    "Key": "e7-lim-co-return-a-deposit",
-   "Name": "Return a security deposit",
+   "Name": "Return a security deposit in Colorado",
    "LimitTopic": "Return a deposit",
    "PlaceKey": "state:US-CO",
    "LimitNumber": 1,
@@ -6221,7 +6221,7 @@
   },
   {
    "Key": "e7-lim-ny-return-a-deposit",
-   "Name": "Return a security deposit",
+   "Name": "Return a security deposit in New York",
    "LimitTopic": "Return a deposit",
    "PlaceKey": "state:US-NY",
    "LimitNumber": 14,
@@ -6235,7 +6235,7 @@
   },
   {
    "Key": "e7-lim-pa-return-a-deposit",
-   "Name": "Return a security deposit",
+   "Name": "Return a security deposit in Pennsylvania",
    "LimitTopic": "Return a deposit",
    "PlaceKey": "state:US-PA",
    "LimitNumber": 30,
@@ -6249,7 +6249,7 @@
   },
   {
    "Key": "e7-lim-mi-return-a-deposit",
-   "Name": "Return a security deposit",
+   "Name": "Return a security deposit in Michigan",
    "LimitTopic": "Return a deposit",
    "PlaceKey": "state:US-MI",
    "LimitNumber": 30,
@@ -6263,7 +6263,7 @@
   },
   {
    "Key": "e7-lim-co-sue-over-an-injury",
-   "Name": "Sue over an injury",
+   "Name": "Sue over an injury in Colorado",
    "LimitTopic": "Sue over an injury",
    "PlaceKey": "state:US-CO",
    "LimitNumber": 2,
@@ -6275,7 +6275,7 @@
   },
   {
    "Key": "e7-lim-ny-sue-over-an-injury",
-   "Name": "Sue over an injury",
+   "Name": "Sue over an injury in New York",
    "LimitTopic": "Sue over an injury",
    "PlaceKey": "state:US-NY",
    "LimitNumber": 3,
@@ -6287,7 +6287,7 @@
   },
   {
    "Key": "e7-lim-pa-sue-over-an-injury",
-   "Name": "Sue over an injury",
+   "Name": "Sue over an injury in Pennsylvania",
    "LimitTopic": "Sue over an injury",
    "PlaceKey": "state:US-PA",
    "LimitNumber": 2,
@@ -6299,7 +6299,7 @@
   },
   {
    "Key": "e7-lim-mi-sue-over-an-injury",
-   "Name": "Sue over an injury",
+   "Name": "Sue over an injury in Michigan",
    "LimitTopic": "Sue over an injury",
    "PlaceKey": "state:US-MI",
    "LimitNumber": 3,
@@ -6312,7 +6312,7 @@
   },
   {
    "Key": "e7-lim-oh-answer",
-   "Name": "Answer a lawsuit",
+   "Name": "Answer a lawsuit in Ohio",
    "LimitTopic": "Answer a lawsuit",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 28,
@@ -6324,7 +6324,7 @@
   },
   {
    "Key": "e7-lim-co-answer",
-   "Name": "Answer a lawsuit",
+   "Name": "Answer a lawsuit in Colorado",
    "LimitTopic": "Answer a lawsuit",
    "PlaceKey": "state:US-CO",
    "LimitNumber": 21,
@@ -6336,7 +6336,7 @@
   },
   {
    "Key": "e7-lim-pa-answer",
-   "Name": "Answer a lawsuit",
+   "Name": "Answer a lawsuit in Pennsylvania",
    "LimitTopic": "Answer a lawsuit",
    "PlaceKey": "state:US-PA",
    "LimitNumber": 20,
@@ -6347,7 +6347,7 @@
   },
   {
    "Key": "e7-lim-ny-answer",
-   "Name": "Answer a lawsuit",
+   "Name": "Answer a lawsuit in New York",
    "LimitTopic": "Answer a lawsuit",
    "PlaceKey": "state:US-NY",
    "LimitNumber": 20,
@@ -6360,7 +6360,7 @@
   },
   {
    "Key": "e7-lim-mi-answer",
-   "Name": "Answer a lawsuit",
+   "Name": "Answer a lawsuit in Michigan",
    "LimitTopic": "Answer a lawsuit",
    "PlaceKey": "state:US-MI",
    "LimitNumber": 21,
@@ -6373,7 +6373,7 @@
   },
   {
    "Key": "e7-lim-oh-appeal",
-   "Name": "Appeal a court ruling",
+   "Name": "Appeal a court ruling in Ohio",
    "LimitTopic": "Appeal a ruling",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 30,
@@ -6398,7 +6398,7 @@
   },
   {
    "Key": "e7-lim-co-contract",
-   "Name": "Sue over a written contract",
+   "Name": "Sue over a written contract in Colorado",
    "LimitTopic": "Sue over a contract",
    "PlaceKey": "state:US-CO",
    "LimitNumber": 3,
@@ -6410,7 +6410,7 @@
   },
   {
    "Key": "e7-lim-ny-contract",
-   "Name": "Sue over a written contract",
+   "Name": "Sue over a written contract in New York",
    "LimitTopic": "Sue over a contract",
    "PlaceKey": "state:US-NY",
    "LimitNumber": 6,
@@ -6423,7 +6423,7 @@
   },
   {
    "Key": "e7-lim-pa-contract",
-   "Name": "Sue over a written contract",
+   "Name": "Sue over a written contract in Pennsylvania",
    "LimitTopic": "Sue over a contract",
    "PlaceKey": "state:US-PA",
    "LimitNumber": 4,
@@ -6435,7 +6435,7 @@
   },
   {
    "Key": "e7-lim-mi-contract",
-   "Name": "Sue over a written contract",
+   "Name": "Sue over a written contract in Michigan",
    "LimitTopic": "Sue over a contract",
    "PlaceKey": "state:US-MI",
    "LimitNumber": 6,
@@ -6463,7 +6463,7 @@
   },
   {
    "Key": "e7-lim-oh-repairs",
-   "Name": "Make a repair after written notice",
+   "Name": "Make a repair after written notice in Ohio",
    "LimitTopic": "Repairs by a landlord",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 30,
@@ -6478,7 +6478,7 @@
   },
   {
    "Key": "e7-lim-oh-evict",
-   "Name": "Notice before an eviction case",
+   "Name": "Notice before an eviction case in Ohio",
    "LimitTopic": "Eviction notice",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 3,
@@ -6618,7 +6618,7 @@
   },
   {
    "Key": "e7-lim-oh-ui-appeal",
-   "Name": "Appeal an unemployment decision",
+   "Name": "Appeal an unemployment decision in Ohio",
    "LimitTopic": "Benefits appeal",
    "PlaceKey": "state:US-OH",
    "LimitNumber": 21,
@@ -9700,12 +9700,12 @@
    "Name": "Earned Income Tax Credit",
    "ProgramType": "Tax credit",
    "WhatItGives": "A refund at tax time, even if you owe no tax.",
-   "WhoQualifies": "People who worked and earned under a yearly limit, which rises with children.",
-   "SourceURL": "https://www.irs.gov/tax-professionals/eitc-central/eitc-facts-to-share",
+   "WhoQualifies": "People who worked and earned under a yearly limit, which rises with children and is higher for a couple filing together. With no children you must be 25 to 64.",
+   "SourceURL": "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables",
    "GovernmentBodyID": "e4-body-irs",
    "SeasonText": "When you file a federal tax return. You must file one to get it, even if you do not have to file",
    "CaseProgram": "Tax credit",
-   "CheckedDate": "2026-12-24"
+   "CheckedDate": "2026-12-25"
   },
   {
    "Key": "e6-prog-unemployment",

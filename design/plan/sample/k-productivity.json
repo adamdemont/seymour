@@ -9829,7 +9829,7 @@
 "StepText": "Call, and mostly listen",
 "HowToReach": "Call",
 "DaysAfter": 0,
-"SampleWords": "I'm so sorry about your dad. I don't need anything. I just wanted to hear your voice.",
+"SampleWords": "I'm so sorry about [who they lost]. I don't need anything. I just wanted to hear your voice.",
 "AvoidText": "At least...",
 "SortOrder": 1
 },
