@@ -1,5 +1,5 @@
 // Locks inside the open app: a module's own lock, a lock on one record, and the way out in a hurry.
-import { html, render, useState, app, redraw, Icon, Badge, modName, oneOf } from './base.js';
+import { html, hides, render, useState, app, redraw, Icon, Badge, modName, oneOf } from './base.js';
 import * as vault from './vault.js';
 
 const ask = (lock) => (lock.table ? 'A locked record' : `${modName(lock.code)} has its own lock`);
@@ -26,6 +26,10 @@ export function canLeave(route) {
   if ((m = /^r-(\w+)-(\d+)$/.exec(route)) && app.store.tables.has(m[1])) return !!app.store.lockOf(m[1], app.store.get(m[1], Number(m[2])));
   return false;
 }
+const QUIET = /^(?:F0[14567]|H0[23])$/;
+/** Pages whose address stays out of the browser's history: every page above, and all of health and legal matters. */
+export const isHidden = (route) => { if (!app.store || !app.mods) return false; if (canLeave(route)) return true; const m = /^[mt]-([A-Z]\d\d)/.exec(route); if (m) return QUIET.test(m[1]); const t = /^[rl]-(\w+?)(?:-|$)/.exec(route)?.[1]; return !!t && app.store.tables.has(t) && QUIET.test(app.store.t(t).meta.home ?? ''); };
+hides.is = isHidden;
 /** Escape twice on a private page leaves it. An Escape that closed something (a form, a list, a menu) never counts, and neither does one within a second after it. */
 export const twice = () => { let last = 0; let shut = -1e9; return (now, closes) => { if (closes) { shut = now; last = 0; return false; } if (now - shut < 1000) return false; const both = now - last < 600; last = both ? 0 : now; return both; }; };
 /** Is something open that Escape closes, or a box where the key means something else? */

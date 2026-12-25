@@ -8,7 +8,7 @@ on every deploy, beside today's app, until Adam says to put it live.
 | Build everything | `npm run build` (this app alone: `node next/tools/site.mjs && npx vite build --config next/vite.config.js`) |
 | Look at it | `npm run build && node next/browser/serve.mjs 8123`, then http://127.0.0.1:8123/next/ (same security headers as the live site) |
 | Test | `node --test "next/tests/*.mjs" "next/library/*.test.mjs"`, `node next/tools/ui-check.mjs`, `node next/tools/sample.mjs` |
-| Test in a browser | `node next/browser/library.mjs chromium` (or `firefox`, `webkit`; add `phone`), `node --test next/browser/new-library.test.mjs` |
+| Test in a browser | `node next/browser/library.mjs chromium` (or `firefox`, `webkit`; add `phone`), `node --test next/browser/new-library.test.mjs`, `node next/browser/keys.mjs` (everything by keyboard) |
 | Open and press everything | `node next/browser/crawl.mjs 1/10` to `10/10` (add `phone`; `new` for a new library; `only=G06` for some) |
 | Change a table | Edit `schema/`, then `node next/tools/check.mjs && node next/tools/site.mjs --tables` (needs commons beside this repository) |
 | Use a new icon | `LUCIDE=<lucide's icon-nodes.json> node next/tools/site.mjs` |

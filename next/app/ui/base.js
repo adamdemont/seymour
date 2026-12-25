@@ -31,17 +31,26 @@ export function Icon({ name, size = 20, cls = '' }) {
 }
 
 // Where you are: #home, #x-calendar, #m-D01--tab, #t-D01--tool, #r-Vehicles-3, #l-Vehicles
-export const go = (h) => { if (location.hash === `#${h}`) redraw(); else location.hash = h; };
+// A private page (safety, abuse, health, legal) shows as #page, so its name is never in the browser's history or its address bar. Where it is goes along with the entry, so Back, Forward and Reload work as ever.
+export const hides = { is: () => false }; const COVER = 'page';
+/** The page you are on, whatever the address bar says. */
+export const placeNow = () => { const h = location.hash.slice(1); return h === COVER ? history.state?.at ?? 'home' : h || 'home'; };
+const moved = () => dispatchEvent(new Event('hashchange'));
+export const go = (h) => { if (placeNow() === h) redraw(); else if (hides.is(h)) { history.pushState({ at: h }, '', `#${COVER}`); moved(); } else location.hash = h; };
+/** An address typed, or opened from outside, is covered as soon as it is read. */
+const coverUp = () => { const h = location.hash.slice(1); if (h && h !== COVER && hides.is(h)) history.replaceState({ at: h }, '', `#${COVER}`); };
+globalThis.document?.addEventListener?.('click', (e) => { if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const a = e.target.closest?.('a[href^="#"]'); if (!a || a.target || a.hasAttribute('download')) return; const h = a.getAttribute('href').slice(1); if (hides.is(h)) { e.preventDefault(); go(h); } });
+globalThis.addEventListener?.('popstate', () => setTimeout(() => { if (placeNow() !== lastAt) moved(); }, 0));
 export const link = {
   mod: (c, tab) => `m-${c}${tab ? `--${tab}` : ''}`, tool: (c, k) => `t-${c}--${k}`, row: (t, r) => `r-${t}-${r.ID}`, table: (t, code) => `l-${t}${code ? `--${code}` : ''}`, x: (s) => (s === 'home' ? 'home' : `x-${s}`),
 };
 /** A printed label names its record by Key, which is the same on every device. On this one the page goes by number. */
 const byLabel = (h) => { const m = /^r-([A-Za-z0-9]+)-(?!\d+$)(.+)$/.exec(h); if (!m || !app.store?.tables.has(m[1])) return h; let k = m[2]; try { k = decodeURIComponent(k); } catch { /* as it is */ } const r = app.store.byKey(m[1], k); return r ? link.row(m[1], r) : h; };
-export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); f(); /* the address may have changed before this began to listen */ return () => removeEventListener('hashchange', f); }, []); return byLabel(h); }
+export function useRoute() { const [h, set] = useState(placeNow); useEffect(() => { const f = () => { coverUp(); set(placeNow()); }; addEventListener('hashchange', f); f(); /* the address may have changed before this began to listen */ return () => removeEventListener('hashchange', f); }, []); return byLabel(h); }
 // What was searched for goes along to the page opened from Search or Add, and is forgotten on the next move.
-let lastAt = globalThis.location?.hash.slice(1) || 'home'; globalThis.addEventListener?.('hashchange', () => { const to = location.hash.slice(1) || 'home'; const h = app.ui.hand; if (h?.to === to && !h.used) h.used = true; else app.ui.hand = lastAt === 'x-search' && String(app.ui.q ?? '').trim().length > 2 ? { q: app.ui.q, to, used: true } : null; lastAt = to; });
+let lastAt = globalThis.location ? placeNow() : 'home'; globalThis.addEventListener?.('hashchange', () => { const to = placeNow(); const h = app.ui.hand; if (h?.to === to && !h.used) h.used = true; else app.ui.hand = lastAt === 'x-search' && String(app.ui.q ?? '').trim().length > 2 ? { q: app.ui.q, to, used: true } : null; lastAt = to; });
 /** The words that led to this page, or nothing. */
-export const askedHere = () => { const h = app.ui.hand; return h && h.to === (location.hash.slice(1) || 'home') ? h.q : ''; };
+export const askedHere = () => { const h = app.ui.hand; return h && h.to === placeNow() ? h.q : ''; };
 export const A = ({ to, children, cls = '', ...r }) => html`<a href=${`#${to}`} class=${cls} ...${r}>${children}</a>`;
 
 /** Every date in the library, flat, once per change. */
@@ -161,7 +170,11 @@ export const tone = (s) => (BAD.test(s) ? 'bad' : WAIT.test(s) ? 'wait' : GOOD.t
 
 // Messages at the bottom of the screen, with Undo when there is something to undo.
 let toastSet = null; let toastTimer = null;
-export function toast(message, { undo = false, action = null } = {}) { const b = undo === true ? app.store.lastBatch : undo; toastSet?.({ message, undo: b, action }); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastSet?.(null), undo || action ? 7000 : 4000); toastAt = Date.now(); }
+/** It stays while the pointer or the focus is on it. */
+const letGo = () => { if (document.querySelector('.toast')?.matches(':hover,:focus-within')) toastTimer = setTimeout(letGo, 1500); else toastSet?.(null); };
+export function toast(message, { undo = false, action = null } = {}) { const b = undo === true ? app.store.lastBatch : undo; toastSet?.({ message, undo: b, action }); clearTimeout(toastTimer); toastTimer = setTimeout(letGo, undo || action ? 7000 : 4000); toastAt = Date.now(); }
+/** Takes the message away at once, for what would open under it. */
+export const hush = () => toastSet?.(null);
 // A message belongs to the page it was made on. The Undo button at the top still works after it goes.
 let toastAt = 0; globalThis.addEventListener?.('hashchange', () => { if (Date.now() - toastAt > 900) toastSet?.(null); });
 export function Toast() {
@@ -175,7 +188,7 @@ export const openSheet = (draw) => { toastSet?.(null); sheets = [...sheets, { id
 const goBackTo = (from) => { const under = sheets.at(-1)?.id; last = from; setTimeout(() => { last = null; if (sheets.at(-1)?.id !== under) return; if (from?.isConnected && from !== document.body) from.focus(); else if (!document.activeElement || document.activeElement === document.body) (sheets.length ? [...document.querySelectorAll('.sheet')].at(-1)?.querySelector('input,select,textarea,button') : document.getElementById('main'))?.focus({ preventScroll: true }); }, 0); };
 /** Closes the sheet on top, saved or thrown away. The X, Escape and a press outside use leaveSheet. */
 export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); if (s) goBackTo(s.from); };
-export const closeSheets = () => { sheets = []; sheetSet?.(sheets); };
+const clear = () => { sheets = []; sheetSet?.(sheets); }; export const closeSheets = () => { const from = sheets[0]?.from; const some = sheets.length; clear(); if (some) goBackTo(from); };
 /** What a form holds, box by box, noticed just before each press or key. A box that reads differently later was typed in. */
 const boxesOf = (el) => [...(el?.querySelectorAll('input:not([type=search]):not([data-quiet]),textarea:not([readonly]),select,form [aria-pressed]') ?? [])];
 const reads = (b) => (b.type === 'checkbox' || b.type === 'radio' ? String(b.checked) : 'value' in b && b.tagName !== 'BUTTON' ? b.value : b.getAttribute('aria-pressed'));
@@ -187,7 +200,7 @@ const wrote = () => sheets.some(typedIn);
 export const leaveSheet = () => { const s = sheets.at(-1); if (typedIn(s)) keepAsk(() => closeSheet()); else closeSheet(); };
 const keepAsk = (go) => { if (sheets.at(-1)?.asks) return; openSheet(() => html`<${SheetHead} title="Keep what you wrote?" /><div class="sbody"><p>It is not saved yet.</p></div><footer class="sfoot"><button class="danger" onClick=${() => { closeSheet(); go(); }}>Throw away</button><button class="primary" data-first onClick=${closeSheet}>Keep writing</button></footer>`); sheets.at(-1).asks = true; };
 /** The page behind is changing (Back was pressed). True when a form with typed words stays open over it, and asks. */
-export const holdSheets = () => { if (!wrote()) { closeSheets(); return false; } keepAsk(closeSheets); return true; };
+export const holdSheets = () => { if (!wrote()) { clear(); return false; } keepAsk(closeSheets); return true; };
 globalThis.addEventListener?.('beforeunload', (e) => { if (wrote()) e.preventDefault(); });
 export function Sheets() {
   const [l, set] = useState(sheets); sheetSet = set;
@@ -251,8 +264,8 @@ export const mark = (table, key, set) => quietSave('RecordMarks', { EntityType: 
 /** Keeps one broken part from taking the page with it. It says so in plain words, and tries again when what it shows changes or the page does. */
 export class Safe extends Component {
   constructor() { super(); this.state = { e: null, at: null }; }
-  componentDidCatch(e) { console.error(e); this.setState({ e, at: `${location.hash}|${app.ver}|${this.props.on ?? ''}` }); }
-  componentDidUpdate() { if (this.state.e && this.state.at !== `${location.hash}|${app.ver}|${this.props.on ?? ''}`) this.setState({ e: null, at: null }); }
+  componentDidCatch(e) { console.error(e); this.setState({ e, at: `${placeNow()}|${app.ver}|${this.props.on ?? ''}` }); }
+  componentDidUpdate() { if (this.state.e && this.state.at !== `${placeNow()}|${app.ver}|${this.props.on ?? ''}`) this.setState({ e: null, at: null }); }
   render() { if (!this.state.e) return this.props.children; const words = `${this.props.what ?? 'This part'} couldn't be shown. Nothing was lost, and the rest of the page still works.`; return this.props.row ? html`<li class="row"><span class="rmain"><span class="rs">${words}</span></span></li>` : html`<p class="warn" role="status"><span>${words}</span> <button type="button" onClick=${() => this.setState({ e: null, at: null })}>Try again</button></p>`; }
 }
 /** What f gives, or `or` when it fails. */

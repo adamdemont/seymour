@@ -1054,7 +1054,6 @@ one-out: bought new shoes get rid of a pair, stop collecting stuff, one in one o
 sell: sell my couch, facebook marketplace, sell old clothes, ebay, pawn, what price to ask
 heirs: who gets grandmas ring, give my things to my kids, moms china
 closet: nothing to wear, clothes i never wear, cost per wear, too many clothes, capsule wardrobe
-pack: what clothes to pack, pack for cold weather, outfit for the trip
 G04
 held-load: movers wont give me my furniture, movers holding my things, movers want more money before they unload, movers raised the price
 compare: which apartment is better, saw three houses, two places we like
@@ -1221,7 +1220,7 @@ cancel: cancel the hotel free, last day to cancel, refundable booking, cancel my
 fly: what time to leave for the airport, flight tomorrow, gate, tsa rules, check in for my flight, seat on the plane, bring this on a plane
 stay: hotel or airbnb, which hotel, compare rentals for vacation, resort fee
 rights: flight got canceled, airline lost my bag, delayed five hours, bumped from my flight, missed connection
-pack: what to pack for the beach, packing list, forgot my charger, carry on only, pack for kids
+pack: what to pack for the beach, packing list, forgot my charger, carry on only, pack for kids, what clothes to pack, pack for cold weather, outfit for the trip
 folk: fly with a baby, stroller on the plane, wheelchair at the airport, kid flying alone, fly pregnant, car seat on the plane
 access: roll in shower, hotel wheelchair, elevator at the hotel, walker on a cruise
 card: emergency info while traveling, embassy number, lost passport abroad, hospital overseas
@@ -2763,7 +2762,6 @@ one-out: stop buying stuff
 sell: get rid of this treadmill for money, how much should i ask for my couch
 heirs: which grandkid gets the piano
 closet: i have nothing to wear, never wear this
-pack: three days in the cold what clothes
 G04
 compare: apartment downtown or the one by work
 scam: he wants money before showing me the place, rent is way too cheap
@@ -2929,7 +2927,7 @@ cancel: cant go anymore get my money back hotel
 fly: fly out at 7am, can i bring peanut butter through security, what gate
 stay: which place to stay, is this airbnb any good
 rights: stuck at the airport, they lost my suitcase, flight is five hours late, airline owes me
-pack: what am i forgetting, going somewhere cold, bag for the weekend
+pack: what am i forgetting, going somewhere cold, bag for the weekend, three days in the cold what clothes
 folk: flying with a toddler, grandma needs a wheelchair at the gate
 access: is there an elevator, room for my chair
 card: if something happens to me overseas

@@ -561,7 +561,7 @@ accounts after death, facebook after death, digital accounts > H03/digital H03/t
 trip, vacation, travel, traveling, itinerary, getaway > I01/trip I01/ready I01/ideas
 flight, flights, airport, airplane, plane, boarding, tsa, carry on > I01/fly I01/rights
 flight canceled, delayed flight, missed connection, lost luggage, lost bag, bumped > I01/rights
-packing, what to pack, suitcase, packing list > I01/pack G03/pack
+packing, what to pack, suitcase, packing list > I01/pack
 hotel, hotels, airbnb, place to stay, motel > I01/stay
 road trip, driving to, long drive > I01/drive C06/car-ride
 trip cost, travel budget, cost of the trip, how much will the trip > I01/budget

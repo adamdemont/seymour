@@ -10,3 +10,7 @@ test('what was chosen on the way to a form is said, not asked', () => {
   assert.deepEqual(toldIn(s.t('Works'), { WorkType: 'Book' }), ['WorkType']); assert.deepEqual(toldIn(s.t('FuelLogs'), { VehicleID: 3 }), ['VehicleID']);
   assert.deepEqual(toldIn(s.t('PersonWorks'), { Status: 'Want to' }), []); assert.deepEqual(toldIn(s.t('Vehicles'), { ModelYear: 2019, VehicleType: null }), []); assert.deepEqual(toldIn(s.t('Tasks'), { EntityType: 'Vehicles', EntityKey: 'x' }), []);
 });
+test('a button that names a kind and a state never asks for them again', async () => {
+  const { presetOf, helpOf } = await import('../app/ui/record.js'); const s = new Store(JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url)))); const where = [['Status', 'is', 'In progress'], ['WorkID.WorkType', 'in', ['Magazine', 'Book']]];
+  assert.equal(presetOf(where, 'a book I’m reading').links.WorkID.WorkType, 'Book'); assert.equal(presetOf(where).links.WorkID.WorkType, 'Magazine'); assert.deepEqual(toldIn(s.t('PersonWorks'), { Status: 'In progress' }, true), ['Status']); assert.equal(helpOf("Shown in each module's own words: Want to read, Playing, Seen."), null);
+});

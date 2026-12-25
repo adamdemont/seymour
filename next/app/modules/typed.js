@@ -7,7 +7,7 @@ import { samples } from './samples.js';
 
 const blank = (x) => x === null || x === undefined || x === '';
 /** An empty box that must name one of your own records: ask, rather than answer about a different one. `urgent: true` on a tool turns this off, so help is never held back. */
-const missing = (t, v, store) => (t.urgent || !Array.isArray(t.fields) ? null : t.fields.find((f) => f.type === 'row' && !f.optional && blank(v[f.key]) && (!f.when || f.when(v)) && rowsFor(store, f).length));
+const missing = (t, v, store) => (t.urgent || !Array.isArray(t.fields) ? null : t.fields.find((f) => f.type === 'row' && !f.optional && f.key !== t.openUntil && blank(v[f.key]) && (!f.when || f.when(v)) && rowsFor(store, f).length));
 /** Reads "7", "7pm", "7:30 p.m.", "730", "noon" or "19:30" as 24-hour text. With no am or pm, 1 to 11 is the half of the day named by `half`; for a meal, 1 to 9 is afternoon or evening; for a night, 1 to 4 is after midnight. */
 export function timeOfDay(text, half = 'pm') {
   const x = String(text ?? '').toLowerCase().replace(/^\s*(at|by|around|about)\s+/, '').trim(); if (x === 'noon' || x === 'midday') return '12:00'; if (x === 'midnight') return '00:00';

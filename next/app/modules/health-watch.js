@@ -1,5 +1,5 @@
 // Three things that go on while Seymour is open: the screen going dark at bedtime, your own limit on Feeds, and one key that hides Mental Health. Only in your own library. Not a module.
-import { html, app, SheetHead, openSheet, closeSheet, go, setting } from '../ui/base.js';
+import { html, app, placeNow, SheetHead, openSheet, closeSheet, go, setting } from '../ui/base.js';
 import { canLeave, escCloses, leaveNow, twice } from '../ui/gate.js';
 import { clock, today } from '../core/dates.js';
 import { isSample } from './live-fun.js';
@@ -17,7 +17,7 @@ export function enoughNow(s, now = clock.now()) {
   const d = new Date(now); const n = d.getHours() * 60 + d.getMinutes(); const used = s.where('DigitalUseDays', { UseDate: today(), ModuleCode: 'K01' })[0]?.Minutes ?? 0;
   for (const l of s.where('DigitalLimits', (x) => x.IsOn !== 0 && (!x.ModuleCode || x.ModuleCode === 'K01'))) { const a = mins(l.FromTimeText); const b = mins(l.UntilTimeText); if (l.ModuleCode && l.MinutesPerDay && used >= l.MinutesPerDay) return { l, why: `You have spent ${used} minutes here today. Your limit is ${l.MinutesPerDay}.` }; if (a !== null && b !== null && within(a, b, n) && onDay(l.DaysText, a > b && n < b ? (d.getDay() + 6) % 7 : d.getDay())) return { l, why: `You closed Feeds from ${l.FromTimeText} to ${l.UntilTimeText}.` }; } return null;
 }
-const inFeeds = () => /^#(?:[mt]-K01)/.test(location.hash); let let1 = 0; let showing = false; let five = null;
+const inFeeds = () => /^(?:[mt]-K01)/.test(placeNow()); let let1 = 0; let showing = false; let five = null;
 const count = (s, set) => { const had = s.where('DigitalUseDays', { UseDate: today(), ModuleCode: 'K01' })[0]; const was = s.recording; s.recording = false; try { s.save('DigitalUseDays', { UseDate: today(), ModuleCode: 'K01', Minutes: (had?.Minutes ?? 0) + (set.min ?? 0), ItemsSeen: had?.ItemsSeen ?? 0, StopsShown: (had?.StopsShown ?? 0) + (set.shown ?? 0), StopsKept: (had?.StopsKept ?? 0) + (set.kept ?? 0) }, had ? { id: had.ID } : {}); } finally { s.recording = was; } };
 function stop(s, head, why, more, strict) {
   if (showing) return; showing = true; count(s, { shown: 1 }); const leave = () => { showing = false; count(s, { kept: 1 }); closeSheet(); go('home'); };
@@ -31,5 +31,5 @@ function check() {
 const minute = () => { const s = app.store; if (!s || isSample(s) || !inFeeds() || document.visibilityState !== 'visible' || !s.where('DigitalLimits', (x) => x.IsOn !== 0 && x.ModuleCode === 'K01').length) return; count(s, { min: 1 }); check(); };
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && window.addEventListener) {
   setInterval(check, 20000); setInterval(minute, 60000); window.addEventListener('hashchange', () => setTimeout(check, 300)); const both = twice();
-  window.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.repeat || !app.store) return; const h = location.hash.slice(1); if (both(Date.now(), escCloses()) && (canLeave(h) || /^[mt]-F06/.test(h))) leaveNow(); }, true); // Looked at first, while what it is about to close is still open.
+  window.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.repeat || !app.store) return; const h = placeNow(); if (both(Date.now(), escCloses()) && (canLeave(h) || /^[mt]-F06/.test(h))) leaveNow(); }, true); // Looked at first, while what it is about to close is still open.
 }
