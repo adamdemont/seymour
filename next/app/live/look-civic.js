@@ -1,17 +1,10 @@
-const SEE = [
-  ['https://unitedstates.github.io/congress-legislators/legislators-current.csv', 0, 300], ['https://unitedstates.github.io/congress-legislators/legislators-district-offices.csv', 0, 300],
-  ['https://data.openstates.org/people/current/oh.csv', 0, 1800], ['https://data.openstates.org/people/current/ma.csv', 0, 900], ['https://data.openstates.org/people/current/ne.csv', 0, 900], ['https://data.openstates.org/people/current/nh.csv', 0, 900],
-  ['https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=4600%20Silver%20Hill%20Rd%2C%20Washington%2C%20DC%2020233&benchmark=Public_AR_Current&vintage=Current_Current&layers=all&format=json', /"geographies"/, 6000],
-  ['https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=1%20Capitol%20Square%2C%20Columbus%2C%20OH%2043215&benchmark=Public_AR_Current&vintage=Current_Current&layers=54,56,58,14,16,18,24,26,28,80,82&format=json', /Legislative|Congressional/, 5000],
-  ['https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('SELECT ?c ?p ?pLabel ?start ?site WHERE { VALUES ?c { "US-NY" "US-OH" } ?a wdt:P300 ?c; p:P6 ?s . ?s ps:P6 ?p . FILTER NOT EXISTS { ?s pq:P582 ?e } OPTIONAL { ?s pq:P580 ?start } OPTIONAL { ?p wdt:P856 ?site } SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } LIMIT 20'), 0, 1800],
-  ['https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('SELECT ?p ?pLabel ?n ?site ?abbr WHERE { ?p wdt:P31 wd:Q7278; wdt:P17 wd:Q30; wikibase:sitelinks ?n . FILTER(?n >= 8) FILTER NOT EXISTS { ?p wdt:P576 ?d } OPTIONAL { ?p wdt:P856 ?site } OPTIONAL { ?p wdt:P1813 ?abbr } SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } ORDER BY ?pLabel LIMIT 60'), 'names', 0],
-  ['https://clerk.house.gov/evs/2026/index.asp', /rollnumber/i, 1600], ['https://clerk.house.gov/evs/2026/roll100.xml', 0, 3200],
-  ['https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_2.xml', 0, 1500], ['https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00100.xml', 0, 2600],
-  ['https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1461.xml', 0, 5000], ['https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s5.xml', /<laws>|<textVersions>/, 1600], ['https://www.govinfo.gov/rss/bills.xml', 0, 2500],
-  ['https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=housing&conditions%5Btype%5D%5B%5D=PRORULE&conditions%5Btype%5D%5B%5D=RULE&order=newest&per_page=2&fields%5B%5D=title&fields%5B%5D=type&fields%5B%5D=abstract&fields%5B%5D=document_number&fields%5B%5D=html_url&fields%5B%5D=publication_date&fields%5B%5D=comments_close_on&fields%5B%5D=comment_url&fields%5B%5D=effective_on&fields%5B%5D=agency_names&fields%5B%5D=docket_ids&fields%5B%5D=citation', 0, 2500],
-  ['https://www.supremecourt.gov/opinions/slipopinion/25', /<table/i, 3500], ['https://www.supremecourt.gov/RSS/Cases/JSON/25-123.json', 0, 1500],
-  ['https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_9?sort=-record_date&page%5Bsize%5D=60', 'mts', 0],
-  ['https://api.usaspending.gov/api/v2/recipient/state/39/?year=latest', 0, 1500], ['https://api.usaspending.gov/api/v2/references/toptier_agencies/', 0, 900], ['https://api.usaspending.gov/api/v2/agency/075/budget_function/?fiscal_year=2025', 0, 1200], ['https://www.gao.gov/rss/reports.xml', 0, 1500],
-];
-export const jobs = [];
-export const lookups = [{ id: 'civraw', service: 'places', label: 'x', tools: ['E01/find'], ask: () => ({ key: 'x' }), async get(net) { for (const [u, from, n] of SEE) { try { const t = await net.text('places', 'raw', u); let out; if (from === 'names') out = JSON.parse(t).results.bindings.map((b) => `${b.pLabel?.value}|${b.n?.value}|${b.site?.value}|${b.p?.value.split('/').at(-1)}`).join('; '); else if (from === 'mts') out = JSON.parse(t).data.map((r) => JSON.stringify(Object.values(r))).join('\n') + JSON.stringify(JSON.parse(t).data[0]); else { const i = from ? Math.max(0, t.search(from)) : 0; out = t.slice(i, i + n); } console.log(`@@ ${t.length} ${u.slice(0, 120)}\n${out}\n`); } catch (e) { console.log(`@@ FAIL ${u.slice(0, 120)} ${e.message}`); } } return {}; }, show: () => ({ headline: 'x' }) }];
+// Outside facts for officials, elections, issues, agencies, laws, courts, legal papers. See look-places.js (a lookup), recalls.js (a job) and README.md, "Live data", for the shape.
+import * as people from './look-civic-people.js';
+import * as votes from './look-civic-votes.js';
+import * as rules from './look-civic-rules.js';
+import { showUnder } from './feeds.js';
+
+showUnder('feed-posts', ['E01/follow-posts']);
+
+export const jobs = [...people.jobs, ...votes.jobs, ...rules.jobs];
+export const lookups = [...people.lookups, ...votes.lookups, ...rules.lookups];

@@ -13,6 +13,8 @@ export function starter(tables, sample) {
   const first = sample.filter(([n, r]) => (ref.has(n) || KEEP.has(n) || (n === 'Templates' && r.LibraryKey)) && !(n === 'Rules' && own.has(r.Key)) && !(n === 'RuleActions' && own.has(String(r.RuleID ?? '').slice(1))));
   // Ready-made rows in lists of your own come too, unless they lean on something that is the sample family's.
   const had = new Set(first.map(([, r]) => `@${r.Key}`)); const names = new Set(first.map(([n]) => n)); const rows = [...first, ...sample.filter(([n, r]) => r.IsBuiltIn && n !== 'Templates' && n !== 'Rules' && !names.has(n) && Object.values(r).every((v) => typeof v !== 'string' || v[0] !== '@' || had.has(v)))];
+  // The two sides of a ready-made issue come with it.
+  const issues = new Set(rows.filter(([n]) => n === 'Issues').map(([, r]) => r.Key)); rows.push(...sample.filter(([n, r]) => n === 'IssuePoints' && issues.has(String(r.IssueID).replace(/^@/, '')) && !r.LawID));
   // Someone starting from nothing sees the few most useful pages and tools first.
   // Pretend companies, prices and flaws belong to the sample family only. Anything that leans on one goes too.
   const gone = new Set(rows.filter(([n, r]) => n !== 'TechGuideSteps' && n !== 'ScamSigns' && Object.values(r).some((v) => typeof v === 'string' && PRETEND.test(v))).map(([, r]) => `@${r.Key}`)); for (let n = -1; n !== gone.size;) { n = gone.size; for (const [, r] of rows) if (Object.values(r).some((v) => gone.has(v))) gone.add(`@${r.Key}`); } const real = rows.filter(([, r]) => !gone.has(`@${r.Key}`)).map(([n, r]) => (n === 'TechGuideSteps' && Object.values(r).some((v) => PRETEND.test(v)) ? [n, Object.fromEntries(Object.entries(r).filter(([, v]) => !PRETEND.test(v)))] : [n, r]));

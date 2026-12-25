@@ -2330,28 +2330,28 @@
    "ParentIssueID": "e3-iss-housing"
   },
   {
-   "Key": "e3-iss-abortion",
+   "Key": "e3-iss-abortion", "IsBuiltIn": true,
    "Name": "Abortion",
    "OneLine": "Whether, and until when, the law should allow it, and who decides.",
    "Keywords": "abortion, pro life, pro choice, reproductive, roe, dobbs, pregnancy",
    "CheckedDate": "2026-12-24"
   },
   {
-   "Key": "e3-iss-guns",
+   "Key": "e3-iss-guns", "IsBuiltIn": true,
    "Name": "Gun background checks",
    "OneLine": "Whether every gun sale should need a background check, not only sales by a licensed dealer.",
    "Keywords": "gun, firearm, second amendment, background check, shooting, weapon, nra, gun control, gun laws",
    "CheckedDate": "2026-12-24"
   },
   {
-   "Key": "e3-iss-minwage",
+   "Key": "e3-iss-minwage", "IsBuiltIn": true,
    "Name": "Minimum wage",
    "OneLine": "How low an hour's pay may legally be, and whether Congress should raise the national floor.",
    "Keywords": "minimum wage, pay, wages, fight for 15, low pay",
    "CheckedDate": "2026-12-24"
   },
   {
-   "Key": "e3-iss-status",
+   "Key": "e3-iss-status", "IsBuiltIn": true,
    "Name": "A path to legal status",
    "OneLine": "Whether people living here without permission should be able to earn legal status.",
    "Keywords": "immigration, immigrants, amnesty, citizenship, undocumented, illegal, border, deportation, dreamers",

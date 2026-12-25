@@ -1,7 +1,7 @@
 // Shared by the seven Government modules: names, dates, links, letters and the plain-word texts they all use.
 import { addTo, asDay, daysBetween, nice, niceTime, today as now } from '../core/dates.js';
 import { mailing } from '../core/letters.js';
-import { STATES, placeName } from '../core/places.js';
+import { STATES, placeChain, placeName } from '../core/places.js';
 import { closedOn } from '../core/closed.js';
 import { hoursOn } from './community.js';
 
@@ -60,7 +60,9 @@ export const best = (asked, l, textOf) => l.map((x) => [x, hits(asked, textOf(x)
 // ---- Places ----------------------------------------------------------------------------------------------------
 /** A ZIP you saved knows its state through its address or its county. */
 const STATE_OF_ZIP = (store, k) => { if (!/^postal:/.test(k)) return null; for (const p of store.where('SavedPlaces', { PlaceKey: k })) { const a = store.get('Addresses', p.AddressID); if (a?.StateKey) return a.StateKey; if (p.CountyKey) return stateOf(store, p.CountyKey); } return store.all('Addresses').find((a) => a.StateKey && k.endsWith(`-${a.PostalCodeText}`))?.StateKey ?? null; };
-export const stateOf = (store, placeKey) => { const k = String(placeKey ?? ''); if (/^state:/.test(k)) return k; const code = STATE_OF_ZIP(store, k); if (code) return code; const zip = /postal:US-(\d{5})/.exec(k)?.[1]; if (zip) { const z = Number(zip.slice(0, 3)); return z >= 430 && z <= 459 ? 'state:US-OH' : z >= 800 && z <= 816 ? 'state:US-CO' : z >= 100 && z <= 149 ? 'state:US-NY' : z >= 150 && z <= 196 ? 'state:US-PA' : z >= 480 && z <= 499 ? 'state:US-MI' : null; } const c = /county:US-(\d\d)/.exec(k)?.[1]; return { 39: 'state:US-OH', '08': 'state:US-CO', 36: 'state:US-NY', 42: 'state:US-PA', 26: 'state:US-MI' }[c] ?? null; };
+export const stateOf = (store, placeKey) => { const k = String(placeKey ?? ''); if (/^state:/.test(k)) return k; const code = STATE_OF_ZIP(store, k); if (code) return code; const known = placeChain(k).find((x) => /^state:/.test(x)); if (known) return known; const zip = /postal:US-(\d{5})/.exec(k)?.[1]; if (zip) { const z = Number(zip.slice(0, 3)); return z >= 430 && z <= 459 ? 'state:US-OH' : z >= 800 && z <= 816 ? 'state:US-CO' : z >= 100 && z <= 149 ? 'state:US-NY' : z >= 150 && z <= 196 ? 'state:US-PA' : z >= 480 && z <= 499 ? 'state:US-MI' : null; } const c = /county:US-(\d\d)/.exec(k)?.[1]; return { 39: 'state:US-OH', '08': 'state:US-CO', 36: 'state:US-NY', 42: 'state:US-PA', 26: 'state:US-MI' }[c] ?? null; };
+/** The districts one of your places is in today. What the Census said for the exact address wins over the usual district of the ZIP. */
+export const districtsOf = (store, placeId, today = now()) => { const l = store.where('PlaceDistricts', { SavedPlaceID: placeId }).filter((d) => !d.ValidUntilDate || d.ValidUntilDate > today); const exact = new Set(l.filter((d) => d.Key.startsWith('addr:')).map((d) => d.DistrictType)); return l.filter((d) => !(d.Key.startsWith('about:') && exact.has(d.DistrictType))); };
 export const stateName = (k) => { if (!k) return 'Your state'; const c = String(k ?? '').split('-').at(-1); return k === 'state:CA-ON' ? 'Ontario' : STATES.find((s) => s.code === c)?.name ?? placeName(k) ?? c; };
 export const RULE_STATES = ['state:US-OH', 'state:US-CO', 'state:US-NY', 'state:US-PA', 'state:US-MI', 'state:CA-ON'];
 export const stateOptions = (keys = RULE_STATES) => keys.map((k) => ({ value: k, label: stateName(k) }));

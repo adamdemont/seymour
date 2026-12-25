@@ -238,7 +238,7 @@ export default heedPlace(orElse(samples({
   ])),
   features: {
     'E05-01': { s: 'works', go: 'tool:situation', try: 'It opens on a traffic stop. Pick "Deposit not returned" to get Ohio\'s own card, then change the state and see the national one.' },
-    'E05-02': { s: 'partly', go: 'tab:now', try: 'Scroll to the quick cards. Traffic stop, arrest and polling place cards open with no signal, saved ones first.', gap: 'They work offline, but opening them from the lock screen without unlocking needs a button in the shared lock screen.' },
+    'E05-02': { s: 'works', go: 'tab:now', try: 'Scroll to the quick cards. They open with no signal. Lock Seymour, and "Know your rights cards" opens them with no password.' },
     'E05-03': { s: 'works', go: 'tool:tenant', try: 'Ohio gives 30 days for a deposit. Switch to New York and it drops to 14. Then pick Repairs for a dated letter.' },
     'E05-04': { s: 'works', go: 'tool:worker', try: 'Pick "Punished for a safety report" and see the 30-day limit from the date, and who to call. Type what happened to save it.' },
     'E05-05': { s: 'works', go: 'tool:consumer', try: 'The Hill Valley Outfitters charge has days left to dispute and a finished letter. Pick another purchase and watch the date move.' },
