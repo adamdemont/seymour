@@ -3,7 +3,10 @@
 const FLAG = 'seymour-sample';
 export const isSample = () => { try { return sessionStorage.getItem(FLAG) === '1'; } catch { return false; } };
 export const setSample = (on) => { try { if (on) sessionStorage.setItem(FLAG, '1'); else sessionStorage.removeItem(FLAG); } catch { /* private window */ } };
-const KEEP = new Set('OutsideServices DateRules Rules RuleActions TemplateFields TemplateFieldSources TemplateParts GapQuestions ImportFormats CaptureHints TaskTemplates TaskTemplateItems JournalPrompts EventDefaults Categories'.split(' '));
+const KEEP = new Set('OutsideServices DateRules Rules RuleActions TemplateFields TemplateFieldSources TemplateParts GapQuestions ImportFormats CaptureHints TaskTemplates TaskTemplateItems JournalPrompts EventDefaults Categories Species SpeciesHazards SpeciesLookAlikes SpeciesPlaces SpeciesRelations PlantSpecies PlantCompanions'.split(' '));
+/** The field guide comes along, but nobody's wishes do, and a date that moves with today is not a real check. */
+const GUIDE = /^(?:Species|PlantSpecies|PlantCompanions)/; const guide = (r) => ({ ...r, ...(r.IsWanted ? { IsWanted: false } : {}), ...(/^today/.test(r.CheckedDate ?? '') ? { CheckedDate: null } : {}), ...(/^today/.test(r.HazardCheckedDate ?? '') ? { HazardCheckedDate: null } : {}), ...(/sample copy|club card|class handout/i.test(r.SourceName ?? '') ? { SourceName: "Seymour's draft, not yet compared with a source" } : {}) });
+const PRETEND = /(^|[/.@])example\.(com|org|net|edu|gov)\b|\(made up\)/i;
 /** Only the rows a new library comes with. tables: the parsed table list; sample: [[table, row]]. */
 export function starter(tables, sample) {
   const ref = new Set(tables.filter((t) => t.meta?.reference || t.reference).map((t) => t.name)); const own = new Set(sample.filter(([n, r]) => n === 'Rules' && (!r.IsBuiltIn || r.RuleKey?.startsWith('own-'))).map(([, r]) => r.Key));
@@ -11,5 +14,7 @@ export function starter(tables, sample) {
   // Ready-made rows in lists of your own come too, unless they lean on something that is the sample family's.
   const had = new Set(first.map(([, r]) => `@${r.Key}`)); const names = new Set(first.map(([n]) => n)); const rows = [...first, ...sample.filter(([n, r]) => r.IsBuiltIn && n !== 'Templates' && n !== 'Rules' && !names.has(n) && Object.values(r).every((v) => typeof v !== 'string' || v[0] !== '@' || had.has(v)))];
   // Someone starting from nothing sees the few most useful pages and tools first.
-  return [['People', { Key: 'me', FirstName: 'You', IsMe: 1 }], ['Calendars', { Key: 'my-calendar', Name: 'My calendar' }], ...sample.filter(([n, r]) => n === 'Settings' && r.SettingKey === 'simple' && !ref.has('Settings') && !KEEP.has('Settings')).map(([n, r]) => [n, { ...r, SettingValue: '1' }]), ['Journals', { Key: 'my-journal', Name: 'My journal' }], ['Lists', { Key: 'my-groceries', Name: 'Groceries', ListType: 'Groceries' }], ...rows];
+  // Pretend companies, prices and flaws belong to the sample family only. Anything that leans on one goes too.
+  const gone = new Set(rows.filter(([n, r]) => n !== 'TechGuideSteps' && n !== 'ScamSigns' && Object.values(r).some((v) => typeof v === 'string' && PRETEND.test(v))).map(([, r]) => `@${r.Key}`)); for (let n = -1; n !== gone.size;) { n = gone.size; for (const [, r] of rows) if (Object.values(r).some((v) => gone.has(v))) gone.add(`@${r.Key}`); } const real = rows.filter(([, r]) => !gone.has(`@${r.Key}`)).map(([n, r]) => (n === 'TechGuideSteps' && Object.values(r).some((v) => PRETEND.test(v)) ? [n, Object.fromEntries(Object.entries(r).filter(([, v]) => !PRETEND.test(v)))] : [n, r]));
+  return [['People', { Key: 'me', FirstName: 'You', IsMe: 1 }], ['Calendars', { Key: 'my-calendar', Name: 'My calendar' }], ...sample.filter(([n, r]) => n === 'Settings' && r.SettingKey === 'simple' && !ref.has('Settings') && !KEEP.has('Settings')).map(([n, r]) => [n, { ...r, SettingValue: '1' }]), ['Journals', { Key: 'my-journal', Name: 'My journal' }], ['Lists', { Key: 'my-groceries', Name: 'Groceries', ListType: 'Groceries' }], ...real.map(([n, r]) => (GUIDE.test(n) ? [n, guide(r)] : [n, r]))];
 }
