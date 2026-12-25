@@ -277,18 +277,6 @@
    "SortOrder": 50
   },
   {
-   "Key": "x-os-gdelt",
-   "ServiceKey": "gdelt",
-   "Name": "GDELT Project",
-   "Purpose": "News stories about a claim",
-   "WhatIsSent": "The main words of the claim. Seymour's relay asks for you, so the site never sees this device.",
-   "ServiceURL": "https://www.gdeltproject.org",
-   "License": "Free to use with credit to the GDELT Project",
-   "RouteType": "Through Seymour",
-   "IsOn": true,
-   "SortOrder": 50
-  },
-  {
    "Key": "x-os-wiktionary",
    "ServiceKey": "wiktionary",
    "Name": "Wiktionary",
