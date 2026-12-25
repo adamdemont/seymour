@@ -30,7 +30,7 @@ export const links = (...l) => { const seen = new Set(); return l.flat().filter(
 export const linkOf = (r, label) => (r?.SourceURL ? { label: label ?? String(r.SourceName ?? 'Official page').replace(/ \(sample copy\)/, ''), url: r.SourceURL } : r?.InfoURL ? { label: label ?? 'Read more', url: r.InfoURL } : null);
 export const NOT_SAFE = "This can't tell you it is safe.";
 
-// ---------------------------------------------------------------- facts copied from public services (sample copies in the prototype)
+// ---------------------------------------------------------------- facts copied from public services (sample copies in the example library)
 export function facts(s, prefix, place) {
   const keys = new Set([place?.PlaceKey, place?.CountyKey].filter(Boolean)); return s.where('Facts', (f) => String(f.FactKey).startsWith(prefix) && (!place || keys.has(f.PlaceKey) || (f.EntityType === 'SavedPlaces' && f.EntityKey === place.Key)));
 }
@@ -38,7 +38,8 @@ export const factVal = (f) => `${f.ValueText ?? f.ValueNumber ?? 'Not known'}${f
 export const factLine = (f) => ({ label: f.Label, value: factVal(f), note: `${f.SourceName}${f.AsOfDate ? `, ${d(f.AsOfDate)}` : ''}` });
 
 // ---------------------------------------------------------------- places, distance, sky
-export const home = (s) => s.byKey('SavedPlaces', 'place-home') ?? s.all('SavedPlaces')[0] ?? null;
+export { STATES, stateCode, stateOfPlace } from '../live/look-nature-near.js';
+export const home = (s) => s.byKey('SavedPlaces', 'place-home') ?? s.where('SavedPlaces', { IsDefault: 1 })[0] ?? s.all('SavedPlaces')[0] ?? null;
 export const homeId = ({ store }) => home(store)?.ID ?? null;
 export const placeField = (more = {}) => ({ key: 'place', label: 'Which place', type: 'row', table: 'SavedPlaces', default: homeId, ...more });
 export function pointOf(s, row) { if (row?.Latitude !== null && row?.Latitude !== undefined && row?.Longitude !== null) return { lat: row.Latitude, lng: row.Longitude, own: true }; const h = home(s); return h?.Latitude ? { lat: h.Latitude, lng: h.Longitude, own: false } : null; }
