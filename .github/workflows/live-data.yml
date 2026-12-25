@@ -4,13 +4,13 @@ name: Live data
 on:
   push:
     branches: ['claude/**']
-    paths: ['next/app/live/**', 'next/tools/probe*.mjs', 'next/browser/**', 'relay/src/**', '.github/workflows/live-data.yml']
+    paths: ['next/app/live/**', 'next/tools/probe*.mjs', 'next/tools/asks/**', 'next/browser/**', 'relay/src/**', '.github/workflows/live-data.yml']
   workflow_dispatch:
 permissions:
   contents: read
   checks: read
 concurrency:
-  group: live-data-${{ github.ref }}
+  group: live-data-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[probe ') && github.sha || '' }}
   cancel-in-progress: true
 jobs:
   sites:
@@ -22,8 +22,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - run: node next/tools/site.mjs
-      - run: node next/tools/probe.mjs
+      # A commit message with [probe words] asks only the checks and lookups whose id holds one of the words, and shows the answers.
+      - run: ONLY=$(printf '%s' "$MESSAGE" | sed -n 's/.*\[probe \([a-z0-9, -]*\)\].*/\1/p' | head -1) node next/tools/probe.mjs
+        env: { MESSAGE: '${{ github.event.head_commit.message }}' }
   preview:
+    if: ${{ !contains(github.event.head_commit.message, '[probe ') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:

@@ -18,6 +18,22 @@ and `library.js` (a log of sealed changes, folded into 512 sealed pages; damage,
 Ready-made lists come with the app (`tools/site.mjs`, `app/core/starter.js`), so a library holds only what the person added or changed. The sample
 family opens without a password, and nothing done there is kept.
 
+## Live data
+
+What an outside site answers becomes ordinary rows in the tables every tool already reads, so a tool needs no change. Everything is asked through
+Seymour's relay, so the site never sees the device; each question belongs to one `OutsideServices` row (its switch is in Privacy) and is listed there.
+
+- **A job** runs by itself: `{ id, service, name, every (minutes), atMost?, onlyAsked?, tools: ['I05/now'], needs(s), missing?(s), get(net, x, s), keep(s, x, answer, w) }`.
+  `recalls.js` is a good one to read.
+- **A lookup** runs on a button under a tool: `{ id, service, label, sends?, tools, ask(v, s), get(net, x, s), keep?(s, x, answer, w), show?(answer, s, x) }`.
+  `ask` gives `{ key, ... }`, `{ say }` when something is missing, or null for no button. `show` gives `{ headline, lines, items, credit, none }`; an item fills
+  fields (`set`) or saves rows (`rows`) when pressed. `look-places.js` is a short one.
+- **Asking**: `net.json(service, words, url)` for any public address, `net.text` for its text, `net.relay` for the relay's own services, and
+  `net.keyed(service, words, who, path)` for data that needs Seymour's key (`relay/src/keyed.js` lists them; the key never leaves the relay).
+- **Saving**: `w.put(table, key, set, { first })` with a fixed Key, `w.fill(table, row, set)` for empty fields of the person's own row, and
+  `w.sweep(table, filter, keepKeys)` for old answers. What a person typed is never written over.
+- **Checking**: `next/tests/live*.test.mjs` with answers in the site's own shape, a real question in `tools/asks/`, and the Live data workflow, which asks the real sites.
+
 ## The plan it is built from
 
 | Path | What it is |
