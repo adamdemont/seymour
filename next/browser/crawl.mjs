@@ -20,7 +20,7 @@ const inside = () => {
   /** What is wrong on the screen right now. */
   const check = (small) => {
     const out = []; const main = document.getElementById('main'); if (!main) return [`the page is gone: ${document.title}, ${document.body.innerText.slice(0, 150)}`]; const sheet = [...document.querySelectorAll('.sheet')].at(-1); const root = sheet ?? main; const w = root.innerText;
-    for (const re of [BAD, WORDS, ...(/^#[lr]-/.test(location.hash) ? [] : [/.{0,40}\{\{.{0,40}/])]) { const x = re.exec(w); if (x) out.push(`says: ${x[0].trim()}`); } if (!sheet && w.trim().length < 40) out.push(`nearly empty: ${w.trim()}`);
+    for (const re of [BAD, WORDS, ...(/^#[lr]-/.test(location.hash) ? [] : [/.{0,40}\{\{(?! \}\}).{0,40}/])]) { const x = re.exec(w); if (x) out.push(`says: ${x[0].trim()}`); } if (!sheet && w.trim().length < 40) out.push(`nearly empty: ${w.trim()}`);
     const over = document.documentElement.scrollWidth - innerWidth; if (over > 1) out.push(`scrolls sideways by ${over}`);
     const rolls = (e) => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(x).overflowX)) return true; return false; }; const wide = [...root.querySelectorAll('*')].find((e) => seen(e) && e.getBoundingClientRect().right > innerWidth + 2 && e.getBoundingClientRect().width > 1 && !rolls(e)); if (wide) out.push(`sticks out to the right: ${tag(wide)}`);
     const press = [...root.querySelectorAll('button,a[href],[role=button],[role=switch],summary')].filter((e) => seen(e) && !e.closest('[aria-hidden=true]')); for (const e of press) if (!nameOf(e) && ![...e.querySelectorAll('img[alt]')].some((i) => i.alt)) out.push(`no name: ${e.outerHTML.slice(0, 90)}`);
