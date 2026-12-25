@@ -6,6 +6,7 @@ import { TODO } from '../core/words.js';
 import { GED } from '../content/ged.js';
 import { TWO, WHEN, PAPER_WORDS, JOBS_ES } from '../content/phrases.js';
 import { QuizPlayer } from './play.js';
+import { SayBack } from './record-here.js';
 import { OpenFile, isSample } from './live-fun.js';
 import { shrink } from './live-more.js';
 
@@ -111,7 +112,7 @@ export const listen = (features) => ({ key: 'listen', name: 'Study by ear', icon
     const text = String(v.text ?? '').trim(); const d = s.get('FlashcardDecks', v.deck); const plain = (x) => String(x ?? '').replace(/\{\{(.+?)\}\}/g, 'blank').replace(/[#*_[\]]/g, ''); const full = (x) => String(x ?? '').replace(/\{\{(.+?)\}\}/g, '$1');
     const items = text ? (text.match(/[^.!?\n]+[.!?]*/g) ?? []).map((x, i) => ({ key: `t${i}`, front: x.trim() })).filter((x) => x.front) : d ? s.where('Flashcards', { FlashcardDeckID: d.ID }).map((c) => ({ key: c.ID, front: plain(c.Front), back: c.Back ? plain(c.Back) : full(c.Front) })).filter((c) => c.front) : [];
     if (!items.length) return { headline: 'Pick a deck, or paste a lesson', links: [{ label: 'Make cards from notes', url: '#t-B02--note-cards' }] }; const code = !text && d?.LanguageID ? s.get('Languages', d.LanguageID)?.Code ?? null : null;
-    return { headline: text ? 'Your lesson, read out loud' : d.Name, pictureName: 'Listen', picture: html`<${Listener} items=${items} gap=${Math.max(1, Math.min(30, n0(v.gap) || 5))} lang=${code} />`, steps: ['Driving? Press Start before you pull out, and leave the phone alone after that.', 'It uses your phone\'s own voice, so it works through the car speaker. Keep this page open. A locked phone may stop it.', 'Listening does not change when a card is due. Study cards does that.'] };
+    return { headline: text ? 'Your lesson, read out loud' : d.Name, pictureName: 'Listen', picture: html`<div><${Listener} items=${items} gap=${Math.max(1, Math.min(30, n0(v.gap) || 5))} lang=${code} />${code && !/^en/.test(code) && html`<details style="padding:.2rem .7rem"><summary><b>Say it yourself</b></summary><${SayBack} items=${items} lang=${code} /></details>`}</div>`, steps: ['Driving? Press Start before you pull out, and leave the phone alone after that.', 'It uses your phone\'s own voice, so it works through the car speaker. Keep this page open. A locked phone may stop it.', 'Listening does not change when a card is due. Study cards does that.'] };
   } });
 
 // ---------- Photo first

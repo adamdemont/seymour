@@ -2,6 +2,7 @@
 import { startWith } from './start.js';
 import { residents } from './house.js';
 import { HAVE, LOOK, SHOWS, HARM, CURVES, roomsOf, covered, inventory, claim, capture, namePile, warranty, recall, FIVE, startFive } from './things.js';
+import { withFiles } from './home-with.js';
 import { DECIDE, TAG, CARES, sampleReceipt, fromReceipt, whereIs, lending, fiveOptions, five, oneOut, tag, careFor, parts, storage, repair } from './things-do.js';
 import { SIZES, sell, sellMany, closet, trips, pack, label, heirs, value, theft, setups, setup } from './things-more.js';
 
@@ -69,7 +70,7 @@ export default startWith({
     StorageLocations: [{ label: 'Looked through it', icon: 'eye', do: [{ change: 'row', set: { LastCheckedDate: '{today}' } }] }],
     StorageUnits: [{ label: 'Ask me again in 3 months', icon: 'clock', if: [{ any: [[['EndDate', 'empty']], [['EndDate', 'after', '{today}']]] }], do: [{ change: 'row', set: { WorthItCheckDate: '{today + 3 months}' } }] }],
   },
-  tools: [
+  tools: withFiles('G03', [
     { key: 'inventory', resultFirst: true, name: 'What we own', icon: 'clipboard-list', about: 'Totals by room, what still needs proof, the costly things, and what to grab in ten minutes.', features: ['G03-01', 'G03-17'], fields: [{ key: 'home', label: 'Home', type: 'row', table: 'Homes', where: [['HomeUse', 'isnt', 'Past home']], default: key('Homes', 'home-maple') }, { key: 'show', label: 'Show', type: 'select', options: SHOWS, buttons: true }], run: inventory },
     { key: 'start-five', name: 'Start with five', icon: 'hand', about: 'The five things you would miss most, what they cost to replace, and what you get for typing them.', words: 'student dorm renters insurance one room first apartment what i own quick start laptop phone bike worth', features: ['G03-02'], fields: FIVE.flatMap(([k, label]) => [{ key: k, label, type: 'text' }, { key: `${k}c`, label: 'To buy it again', type: 'money', when: (v) => !!v[k] }]), run: startFive },
     { key: 'capture', name: 'Quick capture', icon: 'camera', about: 'Walk a room and list what you see. Sort it out sitting down.', features: ['G03-02'], fields: [{ key: 'room', label: 'Room', type: 'row', table: 'Rooms', where: [HOME], default: key('Rooms', 'room-garage') }, { key: 'text', label: 'What you see, one line each', type: 'textarea', help: 'Add a number in front for how many, and a price at the end if you know it.' }], run: capture },
@@ -96,7 +97,7 @@ export default startWith({
     { key: 'theft', resultFirst: true, name: 'Theft card', icon: 'siren', about: 'One page for the police and the insurer: serial numbers, photos, prices and who to call.', features: ['G03-26'], fields: [{ key: 'list', label: 'What was taken, one line each', type: 'textarea', help: 'Empty = things already marked stolen.' }, { key: 'day', label: 'When you noticed', type: 'date' }, { key: 'report', label: 'Police report number', type: 'text' }], run: theft },
     { key: 'heirs', resultFirst: true, name: 'Heirlooms and who gets what', icon: 'gem', about: 'The story, the person, the backup and the appraisal, with a letter to go with it.', features: ['G03-23'], fields: [{ key: 'item', label: 'Thing', type: 'row', table: 'Belongings', where: [['IsHeirloom', 'is', 1], HERE], sort: 'Name', default: key('Belongings', 'g3-b-desk') }, { key: 'to', label: 'Goes to', type: 'row', table: 'People', sort: 'FirstName', optional: true }, { key: 'backup', label: 'Or, if not', type: 'row', table: 'People', sort: 'FirstName', optional: true }, { key: 'story', label: 'The story', type: 'textarea' }, { key: 'told', label: 'Do they know', type: 'select', options: ['Not yet', 'Told them', "They'd rather not"] }], run: heirs },
     { key: 'value', resultFirst: true, name: 'What is it worth now?', icon: 'trending-down', about: 'A curve from the price you paid. Your own number or an appraisal always wins.', features: ['G03-24'], fields: [{ key: 'item', label: 'Thing', type: 'row', table: 'Belongings', where: [HERE], sort: 'Name', default: key('Belongings', 'g3-b-sofa'), optional: true }, { key: 'how', label: 'It loses value', type: 'select', options: ['As saved', ...CURVES] }, { key: 'life', label: 'Over how many years', type: 'number' }, { key: 'now', label: 'My own number', type: 'money' }, { key: 'act', label: 'Then', type: 'select', options: ['Just looking', 'Save this value', 'Send it to Finances'] }], run: value },
-  ],
+  ]),
   features: {
     'G03-01': { s: 'works', go: 'tool:inventory', try: 'Totals for 22 Maple Street by room. Pick Missing proof to see what needs a photo, or Costly single things for the policy\'s small limits.' },
     'G03-02': { s: 'phone', go: 'tool:capture', try: 'Pick the garage and type "2 bikes 150" and "Ladder". Both go to the pile. Then open Name the pile.', gap: 'Shooting photo after photo needs the phone app. Here you type a line for each thing and attach photos on its page.' },

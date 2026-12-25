@@ -14,7 +14,9 @@ const fill = () => (filling ??= (async () => {
 })().catch(() => { /* no connection: the next opening tries again */ }).finally(() => { filling = null; }));
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('seymour-next-') && n !== KEEP) await caches.delete(n); await self.clients.claim(); })()); });
 self.addEventListener('message', (e) => { if (e.data === 'skip-waiting') self.skipWaiting(); else if (e.data === 'fill') e.waitUntil(fill()); });
+// The readers for barcodes and for words in a photo are big, so they come the first time someone uses them, and stay from then on.
+const first = async (c, u) => { if (!/\/ocr\/|\/assets\/(?:zxing_reader|tesseract)/.test(u.pathname)) return null; const r = await fetch(u.pathname); if (r.ok) await c.put(u.pathname, r.clone()); return r; };
 self.addEventListener('fetch', (e) => {
   const q = e.request; const u = new URL(q.url); if (q.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(HOME)) return;
-  e.respondWith((async () => { const c = await caches.open(KEEP); return (await c.match(q.mode === 'navigate' ? HOME : u.pathname, { ignoreSearch: true })) ?? fetch(q); })());
+  e.respondWith((async () => { const c = await caches.open(KEEP); return (await c.match(q.mode === 'navigate' ? HOME : u.pathname, { ignoreSearch: true })) ?? (await first(c, u)) ?? fetch(q); })());
 });

@@ -1,5 +1,6 @@
 // Live pieces for the entertainment tools: things that tick, listen, speak, roll or open a file. A tool puts one in its `picture`.
 // Nothing here is saved unless a button says so, and sound from the microphone never leaves the page.
+import { whyNot } from '../ui/capture.js';
 import { html, useEffect, useRef, useState, app, toast, saveFile } from '../ui/base.js';
 import { saveFrom } from '../core/query.js';
 import { careful } from './typed.js';
@@ -64,17 +65,17 @@ export function pitchOf(buf, rate) {
 }
 /** Plays each open string, and listens to yours if you let it. */
 export function Tuner({ strings }) {
-  const [on, setOn] = useState(false); const [hear, setHear] = useState(null); const [err, setErr] = useState(null); const stop = useRef(null); useEffect(() => () => stop.current?.(), []);
+  const [on, setOn] = useState(false); const [hear, setHear] = useState(null); const [err, setErr] = useState(null); const stop = useRef(null); const gone = useRef(false); useEffect(() => { gone.current = false; const away = () => { if (document.hidden && stop.current) { stop.current(); stop.current = null; setOn(false); setHear(null); } }; document.addEventListener('visibilitychange', away); return () => { gone.current = true; document.removeEventListener('visibilitychange', away); stop.current?.(); }; }, []);
   const listen = async () => {
     if (on) { stop.current?.(); stop.current = null; setOn(false); setHear(null); return; } setErr(null);
     try {
-      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); const a = audio(); const src = a.createMediaStreamSource(st); const an = a.createAnalyser(); an.fftSize = 4096; src.connect(an); const buf = new Float32Array(an.fftSize); let last = 0;
+      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); stop.current = () => st.getTracks().forEach((x) => x.stop()); if (gone.current || document.hidden) { stop.current(); stop.current = null; return; } const a = audio(); const src = a.createMediaStreamSource(st); const an = a.createAnalyser(); an.fftSize = 4096; src.connect(an); const buf = new Float32Array(an.fftSize); let last = 0;
       const t = setInterval(() => { an.getFloatTimeDomainData(buf); const hz = pitchOf(buf, a.sampleRate); if (hz) { last = Date.now(); setHear(hz); } else if (Date.now() - last > 1500) setHear(null); }, 90); stop.current = () => { clearInterval(t); st.getTracks().forEach((x) => x.stop()); src.disconnect(); }; setOn(true);
-    } catch { setErr('No microphone here. Allow it in the browser, or play each string above and match it by ear.'); }
+    } catch (e) { stop.current?.(); stop.current = null; setErr(`${whyNot(e, 'microphone')} Or play each string above and match it by ear.`); }
   };
   const near = hear ? [...strings].sort((a, b) => Math.abs(Math.log2(hear / a.hz)) - Math.abs(Math.log2(hear / b.hz)))[0] : null; const off = near ? Math.round(1200 * Math.log2(hear / near.hz)) : 0; const ok = Math.abs(off) <= 5;
-  return html`<div class="live-tuner"><p style=${small}>Press a string to hear its note.</p><div style=${row}>${strings.map((x, i) => html`<button onClick=${() => beep(x.hz, audio().currentTime, 2.4, 0.5, 'triangle')} aria-label=${`Play string ${strings.length - i}, ${x.label}`}>${x.label}</button>`)}<button class="primary" onClick=${listen}>${on ? 'Stop listening' : 'Listen to my string'}</button></div>
-    ${on && html`<div role="status"><p style=${big}>${near ? near.label : 'Play one string'}</p><div style="position:relative;height:14px;max-width:340px;border-radius:9px;background:var(--sunk)" aria-hidden="true"><span style="position:absolute;left:50%;top:-4px;height:22px;width:2px;background:var(--muted)"></span>${near && html`<span style=${`position:absolute;top:0;height:14px;width:14px;border-radius:50%;margin-left:-7px;left:${Math.max(0, Math.min(100, 50 + off))}%;background:${ok ? 'var(--good)' : 'var(--bad)'}`}></span>`}</div><p style=${small}>${!near ? 'Listening. The sound stays on this device and is never kept.' : ok ? 'In tune.' : off < 0 ? `Too low by ${-off} cents. Tighten a little.` : `Too high by ${off} cents. Loosen, then come back up.`}</p></div>`}${err && html`<p class="warn">${err}</p>`}</div>`;
+  return html`<div class="live-tuner" style="padding:.5rem .8rem;white-space:normal"><p style=${small}>Press a string to hear its note.</p><div style=${row}>${strings.map((x, i) => html`<button onClick=${() => beep(x.hz, audio().currentTime, 2.4, 0.5, 'triangle')} aria-label=${`Play string ${strings.length - i}, ${x.label}`}>${x.label}</button>`)}<button class="primary" onClick=${listen}>${on ? 'Stop listening' : 'Listen to my string'}</button></div>
+    ${on && html`<span class="micon"><i aria-hidden="true"></i>Microphone is on</span><div role="status"><p style=${big}>${near ? near.label : 'Play one string'}</p><div style="position:relative;height:14px;max-width:340px;border-radius:9px;background:var(--sunk)" aria-hidden="true"><span style="position:absolute;left:50%;top:-4px;height:22px;width:2px;background:var(--muted)"></span>${near && html`<span style=${`position:absolute;top:0;height:14px;width:14px;border-radius:50%;margin-left:-7px;left:${Math.max(0, Math.min(100, 50 + off))}%;background:${ok ? 'var(--good)' : 'var(--bad)'}`}></span>`}</div><p style=${small}>${!near ? 'Listening. The sound stays on this device and is never kept.' : ok ? 'In tune.' : off < 0 ? `Too low by ${-off} cents. Tighten a little.` : `Too high by ${off} cents. Loosen, then come back up.`}</p></div>`}${err && html`<p class="warn">${err}</p>`}</div>`;
 }
 
 /** Dice, a coin and turn order. Nothing rolls until someone presses. */

@@ -1,6 +1,9 @@
 // Things you do rather than read: study cards, quizzes, math facts and spoken practice. One question at a time, one press each.
 import { html, useState, useEffect, useRef, app, redraw, toast, Icon } from '../ui/base.js';
 import { saveFrom } from '../core/query.js';
+import { today } from '../core/dates.js';
+import { Player, blobOf, useBlob, useMic } from '../ui/files.js';
+import { keepSound } from './record-here.js';
 
 const box = { padding: 'clamp(1rem, 4vw, 1.8rem)', display: 'grid', gap: '1rem', minHeight: '15rem', alignContent: 'center', justifyItems: 'center', textAlign: 'center' };
 const big = { fontFamily: 'Fraunces, Georgia, serif', fontSize: 'clamp(1.3rem, 1rem + 2.4vw, 2.1rem)', lineHeight: 1.25, overflowWrap: 'anywhere', maxWidth: '34rem' };
@@ -9,13 +12,14 @@ const saveNow = (tool, save) => { const l = saveFrom(app.store, tool, save.rows 
 /** Number and letter keys, unless the person is typing somewhere. */
 const useKeys = (f) => { const now = useRef(f); now.current = f; useEffect(() => { const k = (e) => { if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? '') || document.querySelector('dialog[open], .sheet')) return; if (now.current(e.key)) e.preventDefault(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []); };
 
+const CardPic = ({ at, alt }) => { const { url } = useBlob(() => blobOf(at), [at.Key]); return url && html`<img src=${url} alt=${alt} style=${{ maxWidth: '100%', maxHeight: '18rem', borderRadius: '12px' }} />`; };
 /** One card. Turn it over, say how it went, and the next one is there. card: { id, front, hint, back, more: [[label, text]], next: { Again: 'tomorrow' } } */
 export function CardPlayer({ tool, card, left, done, rate }) {
   const [open, setOpen] = useState(null); const shown = open === card.id; const grades = Object.keys(card.next); const say = { Again: 'Missed it', Hard: 'Hard', Good: 'Knew it', Easy: 'Easy' };
   const pick = (g) => { try { saveNow(tool, rate(g)); setOpen(null); } catch (e) { toast(e.message); } };
   useKeys((k) => { if (!shown && (k === ' ' || k === 'Enter')) { setOpen(card.id); return true; } const g = shown && grades[Number(k) - 1]; if (g) { pick(g); return true; } return false; });
-  return html`<div style=${box} aria-live="polite">${done ? html`<small>${done} done today</small>` : null}<div style=${big}>${card.front}</div>${!shown && card.hint && html`<small>Hint: ${card.hint}</small>`}
-    ${shown ? html`<div style=${{ ...big, fontWeight: 700, borderTop: '1px solid var(--rule)', paddingTop: '.9rem', width: '100%' }}>${card.back}</div>${card.more.map(([l, t]) => html`<p><small>${l}: </small>${t}</p>`)}<div class="sugb" style=${{ justifyContent: 'center' }}>${grades.map((g, i) => html`<button type="button" class=${g === 'Good' ? 'primary' : ''} style=${{ display: 'grid', minWidth: '6.4rem', minHeight: '56px' }} aria-keyshortcuts=${String(i + 1)} onClick=${() => pick(g)}><strong>${say[g] ?? g}</strong><small style=${{ color: 'inherit' }}>${card.next[g]}</small></button>`)}</div>`
+  return html`<div style=${box} aria-live="polite">${done ? html`<small>${done} done today</small>` : null}${card.pic && html`<${CardPic} at=${card.pic} alt="The picture on this card" />`}<div style=${big}>${card.front}</div>${card.sound && (card.listen || shown) && html`<div style=${{ width: '100%', maxWidth: '24rem' }}><${Player} key=${card.id} at=${card.sound} /></div>`}${!shown && card.hint && html`<small>Hint: ${card.hint}</small>`}
+    ${shown ? html`<div style=${{ ...big, fontWeight: 700, borderTop: '1px solid var(--rule)', paddingTop: '.9rem', width: '100%' }}>${card.back}</div>${card.backPic && html`<${CardPic} at=${card.backPic} alt="The picture with the answer" />`}${card.more.map(([l, t]) => html`<p><small>${l}: </small>${t}</p>`)}<div class="sugb" style=${{ justifyContent: 'center' }}>${grades.map((g, i) => html`<button type="button" class=${g === 'Good' ? 'primary' : ''} style=${{ display: 'grid', minWidth: '6.4rem', minHeight: '56px' }} aria-keyshortcuts=${String(i + 1)} onClick=${() => pick(g)}><strong>${say[g] ?? g}</strong><small style=${{ color: 'inherit' }}>${card.next[g]}</small></button>`)}</div>`
     : html`<button type="button" class="primary" style=${{ minWidth: '12rem', minHeight: '52px' }} onClick=${() => setOpen(card.id)}>Show the answer</button>`}</div>`;
 }
 
@@ -35,12 +39,13 @@ export function QuizPlayer({ tool, qs, finish, again = 'Another round', numeric 
 }
 
 /** Say it out loud with a clock running, then one press to rate it. rate(seconds, score) gives what to save. */
-export function TalkTimer({ tool, question, rate, next }) {
-  const [from, setFrom] = useState(null); const [secs, setSecs] = useState(null); const [, tick] = useState(0);
+export function TalkTimer({ tool, question, rate, next, last = null }) {
+  const [from, setFrom] = useState(null); const [secs, setSecs] = useState(null); const [, tick] = useState(0); const [got, setGot] = useState(null); const mic = useMic((b) => setGot({ blob: b, url: URL.createObjectURL(b) })); useEffect(() => () => { if (got) URL.revokeObjectURL(got.url); }, [got]);
   useEffect(() => { if (!from) return undefined; const t = setInterval(() => tick((n) => n + 1), 500); return () => clearInterval(t); }, [from]);
   const sec = from ? Math.round((Date.now() - from) / 1000) : secs ?? 0; const clock = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; const word = sec < 30 ? 'Keep going' : sec <= 120 ? 'Good length' : 'Wrap it up';
-  const save = (n) => { try { saveNow(tool, rate(secs, n)); setSecs(null); next(); } catch (e) { toast(e.message); } };
+  const save = async (n) => { try { const l = saveNow(tool, rate(secs, n)); const a = l.find((x) => x.table === 'InterviewPracticeAnswers')?.row; if (got && a) { await keepSound(got.blob, secs, null, { table: 'InterviewPracticeAnswers', key: a.Key, title: `Practice answer, ${today()}`, more: (f) => [{ table: 'InterviewPracticeAnswers', id: a.ID, set: { AttachmentID: f.ID } }] }); toast('Saved with your recording, encrypted.'); redraw(); } setGot(null); setSecs(null); next(); } catch (e) { toast(e.message); } };
+  const begin = async (rec) => { setGot(null); if (rec && !(await mic.start())) return; setSecs(null); setFrom(Date.now()); };
   return html`<div style=${box}><div style=${big}>${question}</div>${from || secs !== null ? html`<div style=${{ ...big, fontVariantNumeric: 'tabular-nums' }}>${clock}</div>` : html`<p>Answer out loud, as if they were across the table. One to two minutes is right.</p>`}
-    ${from ? html`<small>${word}</small><button type="button" class="primary" style=${{ minWidth: '12rem', minHeight: '52px' }} onClick=${() => { setSecs(sec); setFrom(null); }}>I am done</button>` : secs === null ? html`<button type="button" class="primary" style=${{ minWidth: '12rem', minHeight: '52px' }} onClick=${() => setFrom(Date.now())}>Start talking</button>`
-    : html`<p>How did it go? Pick one to save it.</p><div class="sugb" style=${{ justifyContent: 'center' }}>${[[1, 'Start over'], [2, 'Shaky'], [3, 'Fine'], [4, 'Good'], [5, 'Ready']].map(([n, l]) => html`<button type="button" onClick=${() => save(n)}>${l}</button>`)}<button type="button" class="tiny" onClick=${() => { setSecs(null); setFrom(Date.now()); }}>Try again</button></div>`}</div>`;
+    ${from ? html`<small>${word}</small><button type="button" class="primary" style=${{ minWidth: '12rem', minHeight: '52px' }} onClick=${() => { mic.stop(); setSecs(sec); setFrom(null); }}>I am done</button>${mic.on && html`<span class="micon" role="status"><i aria-hidden="true"></i>Microphone is on</span>`}` : secs === null ? html`<button type="button" class="primary" style=${{ minWidth: '12rem', minHeight: '52px' }} onClick=${() => begin(false)}>Start talking</button>${mic.can && html`<button type="button" onClick=${() => begin(true)}><${Icon} name="mic" size=${17} />Start and record me</button>`}${last && html`<div style=${{ width: '100%', maxWidth: '26rem' }}><small>Your last recorded try</small><${Player} at=${last} /></div>`}`
+    : html`${got && html`<audio controls src=${got.url} aria-label="Your answer" style=${{ width: '100%', maxWidth: '26rem' }}></audio>`}<p>How did it go? Pick one to save it${got ? ', with the recording' : ''}.</p><div class="sugb" style=${{ justifyContent: 'center' }}>${[[1, 'Start over'], [2, 'Shaky'], [3, 'Fine'], [4, 'Good'], [5, 'Ready']].map(([n, l]) => html`<button type="button" onClick=${() => save(n)}>${l}</button>`)}<button type="button" class="tiny" onClick=${() => begin(!!got)}>Try again</button></div>`}</div>`;
 }

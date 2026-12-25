@@ -3,6 +3,7 @@ import { html, useEffect, useRef, useState, app, toast, saveFile, Icon } from '.
 import { saveFrom } from '../core/query.js';
 import { asDay, nice } from '../core/dates.js';
 import { shrink } from './live-more.js';
+import { Camera, mayUse } from '../ui/capture.js';
 
 export const row = 'display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0';
 const small = 'color:var(--muted);font-size:.95rem;margin:.25rem 0'; const box = 'padding:.6rem .8rem;white-space:normal'; const face = 'font-family:Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;line-height:1.05';
@@ -80,9 +81,9 @@ const isPhoto = (a) => /^data:image\//.test(a?.FileURL ?? '');
 /** Photos with a real picture in them, oldest first. l: [{ a, day, label }] */
 export const real = (l) => l.filter((x) => isPhoto(x.a)).sort((x, y) => (x.day < y.day ? -1 : 1));
 /** The button that keeps a photo. rows(attachment) says what else to write; '@0' is the photo. */
-export function AddPhoto({ name, about = {}, rows = () => [], label = 'Add a photo' }) {
+export function AddPhoto({ name, about = {}, rows = () => [], label = 'Add a photo', ghost = null }) {
   const add = async (f) => { if (!f) return; try { const data = await shrink(f, 1000); saveFrom(app.store, { name: 'Add a photo' }, [{ table: 'Attachments', set: { FileName: `${name}.jpg`, Name: name, MediaType: 'image/jpeg', DocumentType: 'Photo', FileURL: data, SizeBytes: Math.round(data.length * 0.75), IsSensitive: 1, CapturedFrom: 'Upload', ...about } }, ...rows()]); toast('Photo kept on this device, marked private.', { undo: true }); app.redraw(); } catch (e) { toast(e.message); } };
-  return html`<label class="btn"><${Icon} name="camera" size=${17} />${label}<input type="file" accept="image/*" onChange=${(e) => { add(e.target.files?.[0]); e.target.value = ''; }} style=${hide} /></label>`;
+  return html`<label class="btn"><${Icon} name="camera" size=${17} />${label}<input type="file" accept="image/*" onChange=${(e) => { add(e.target.files?.[0]); e.target.value = ''; }} style=${hide} /></label>${ghost && mayUse('camera') && html`<${Camera} label="Line it up with the last one" hint="The last photo shows faintly. Match the pose, then take the picture." ghost=${ghost} onShot=${add} />`}`;
 }
 /** Two photos of the same thing. Drag the slider to wipe one over the other. */
 export function Compare({ photos, add, none = 'Two photos taken the same way can be laid over each other here.' }) {

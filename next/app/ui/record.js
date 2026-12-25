@@ -3,6 +3,7 @@ import { moduleOf, partOf } from '../core/kinds.js';
 import { STATES } from '../core/places.js';
 import { repeatChoices } from '../core/repeat.js';
 import { hidesScore, scoreHeld } from '../core/spoilers.js';
+import { SCANFIELD, ScanCode } from './capture.js';
 import { Fold, isPhone, isPercent, shown, fact, html, useState, useMemo, useEffect, useLayoutEffect, useRef, app, Icon, A, Val, Blur, Badge, PageHead, SheetHead, Empty, openSheet, closeSheet, link, go, text, label, tableName, oneOf, aOne, plainText, redraw, isMoney, isBlurred, money, when, toast, copy, saveFile, colorVar, homeOf, markOf, mark, isOn, Bars, setting, modLocked, dial } from './base.js';
 import { asDay, nice, niceTime, today, addTo, daysBetween, fromDay, utcDay, noonUTC, dayOf, isDayOnly } from '../core/dates.js';
 import { lines, sayWhen, titleFor } from '../core/reminders.js';
@@ -62,7 +63,7 @@ export function Field({ t, c: c0, value, set, row, error, bare = false, first = 
   else if (LONG.test(c.name) && !bare && (tall || !SHORT.test(c.name))) ctl = html`<textarea ...${base} rows=${/^(Notes?|Description|Body|Content)$/.test(c.name) ? 3 : 2} value=${v} onInput=${(e) => set(e.target.value || null)} />`;
   else { const own = bare ? [] : [...new Set(s.all(t.name).map((r) => r[c.name]).filter(Boolean))].slice(0, 40); const seen = t.name === 'Vehicles' && c.name === 'MakeModelText' && !bare ? [...new Set([...own, ...s.all('VehicleModels').map((m) => s.title('VehicleModels', m))])].slice(0, 400) : own; const last4 = /LastFour$/.test(c.name); ctl = html`<input ...${base} value=${v} maxlength=${last4 ? 4 : undefined} list=${seen.length ? `${id}-l` : undefined} type=${/URL$/.test(c.name) ? 'url' : 'text'} placeholder=${t.name === 'Vehicles' && c.name === 'MakeModelText' ? 'Such as Honda Civic' : exampleOf(c0.note)} autocomplete="off" onInput=${(e) => set(e.target.value || null)} />${seen.length > 0 && html`<datalist id=${`${id}-l`}>${seen.map((x) => html`<option value=${x} />`)}</datalist>`}`; }
   if (bare) return ctl;
-  return html`<div class=${`fld ${error ? 'bad' : ''}`}><label for=${id}>${label(t, c.name)}${c.required && c.default === undefined && html`<em>needed</em>`}</label>${ctl}${(error || c.note) && html`<small id=${`${id}-h`} class=${error ? 'err' : ''}>${error ?? c.note}</small>`}</div>`;
+  return html`<div class=${`fld ${error ? 'bad' : ''}`}><label for=${id}>${label(t, c.name)}${c.required && c.default === undefined && html`<em>needed</em>`}</label>${ctl}${(error || c.note) && html`<small id=${`${id}-h`} class=${error ? 'err' : ''}>${error ?? c.note}</small>`}${SCANFIELD[c.name] && html`<${ScanCode} kind=${SCANFIELD[c.name]} onCode=${set} />`}</div>`;
 }
 /** Several choices at once. The usual ones are buttons, and you can add your own. */
 function Pills({ t, c, value, set }) {

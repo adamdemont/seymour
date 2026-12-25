@@ -59,7 +59,7 @@ await import('../next/tools/site.mjs');
 await build({ configFile: join(root, 'next/vite.config.js'), logLevel: 'error' });
 {
   const at = join(dist, 'next');
-  const list = ['/next/', ...['manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png', ...['tables', 'starter', 'icons', 'plan'].map((n) => `data/${n}.json`), ...readdirSync(join(at, 'assets')).map((n) => `assets/${n}`)].map((n) => `/next/${n}`)];
+  const list = ['/next/', ...['manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png', ...['tables', 'starter', 'icons', 'plan'].map((n) => `data/${n}.json`), ...readdirSync(join(at, 'assets')).filter((n) => !/^(zxing_reader|tesseract)/.test(n)).map((n) => `assets/${n}`)].map((n) => `/next/${n}`)];
   const mark = createHash('sha256').update(Buffer.concat(list.map((f) => readFileSync(join(dist, f === '/next/' ? 'next/index.html' : f))))).digest('hex').slice(0, 12);
   writeFileSync(join(at, 'sw.js'), readFileSync(join(root, 'next/app/sw.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(mark)).replace("'__FILES__'", JSON.stringify(list)));
   const size = list.reduce((n, f) => n + gzipSync(readFileSync(join(dist, f === '/next/' ? 'next/index.html' : f))).length, 0);

@@ -4,7 +4,8 @@ import { saveFrom } from '../core/query.js';
 import { asDay, clock, today } from '../core/dates.js';
 import { PhotoWall, photoOf, shrink } from './live-more.js';
 import { span } from './live-fun.js';
-import { BIG, Player, isSealed, keepFile } from '../ui/files.js';
+import { Player, isSealed } from '../ui/files.js';
+import { PracticeSound } from './record-here.js';
 
 const row = 'display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0'; const small = 'color:var(--muted);font-size:.92rem;margin:.25rem 0'; const hide = 'position:absolute;width:1px;height:1px;opacity:0'; const box = 'padding:.4rem .7rem;white-space:normal';
 /** The bytes inside a kept file (data:...;base64,...). */
@@ -38,11 +39,10 @@ export function Gallery({ title, items }) {
 
 /* ---------- Practice: then and now ---------- */
 function One({ x }) {
-  const [f, setF] = useState(null); useEffect(() => () => { if (f) URL.revokeObjectURL(f.url); }, [f]); const s = app.store; const a = x.session.RecordingAttachmentID ? s.get('Attachments', x.session.RecordingAttachmentID) : null; const has = isSealed(a) || /^data:(audio|video)\//.test(a?.FileURL ?? '');
-  const keep = async () => { try { await keepFile(f.file, { EntityType: 'PracticeSessions', EntityKey: x.session.Key, FileName: f.file.name, Name: `Practice, ${asDay(x.session.PracticeDate)}`, MediaType: f.file.type || 'audio/mp4', DocumentType: 'Audio' }, { label: 'Keep a recording', more: (r) => [{ table: 'PracticeSessions', id: x.session.ID, set: { RecordingAttachmentID: r.ID } }] }); setF(null); toast('Kept with that practice, encrypted.', { undo: true }); app.redraw(); } catch (e) { toast(e.message); } };
-  return html`<div style="flex:1 1 15rem;border:1px solid var(--rule);border-radius:14px;padding:.6rem .8rem"><b>${x.label}</b><p style=${small}>${x.note}</p>${has ? html`<${Player} at=${a} />` : html`${f && html`<audio controls src=${f.url} aria-label=${x.label} style="width:100%"></audio>`}<div style=${row}><${File1} label=${f ? 'Open another' : 'Open its sound file'} accept="audio/*,video/mp4,.m4a,.mp3,.ogg,.wav" onFiles=${(l) => setF({ file: l[0], url: URL.createObjectURL(l[0]) })} />${f && (f.file.size <= BIG ? html`<button type="button" class="primary" onClick=${keep}>Keep it here</button>` : html`<span style=${small}>It is over 60 MB, so it plays but is not kept here.</span>`)}</div>`}</div>`;
+  const s = app.store; const a = x.session.RecordingAttachmentID ? s.get('Attachments', x.session.RecordingAttachmentID) : null; const has = isSealed(a) || /^data:(audio|video)\//.test(a?.FileURL ?? '');
+  return html`<div style="flex:1 1 15rem;border:1px solid var(--rule);border-radius:14px;padding:.6rem .8rem"><b>${x.label}</b><p style=${small}>${x.note}</p>${has ? html`<${Player} at=${a} />` : html`<${PracticeSound} session=${x.session} />`}</div>`;
 }
-/** Recordings beside each other. A kept one is sealed with the library; a very long one only plays from this device. */
+/** Recordings beside each other, sealed with the library. */
 export const ThenNow = ({ list }) => html`<div style=${`${box};${row};align-items:stretch`}>${list.map((x) => html`<${One} key=${x.session.ID} x=${x} />`)}</div>`;
 
 /* ---------- Sheet music full screen ---------- */
@@ -57,10 +57,10 @@ export function MusicStand({ sheet }) {
 }
 
 /* ---------- A whole listening history ---------- */
-/** The files inside a ZIP: [{ name, read() }]. Reads the list at its end, so nothing is unpacked until asked for. */
+/** The files inside a ZIP: [{ name, size, read() for its words, bytes() }]. Reads the list at its end, so nothing is unpacked until asked for. */
 export function readZip(buf) {
   const d = new DataView(buf); const u = new Uint8Array(buf); let e = buf.byteLength - 22; while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('That ZIP file is cut short. Download it again.'); const n = d.getUint16(e + 10, true); let at = d.getUint32(e + 16, true); const out = [];
-  for (let i = 0; i < n && at + 46 <= buf.byteLength && d.getUint32(at, true) === 0x02014b50; i++) { const way = d.getUint16(at + 10, true); const size = d.getUint32(at + 20, true); const full = d.getUint32(at + 24, true); const nl = d.getUint16(at + 28, true); const from = d.getUint32(at + 42, true); const name = new TextDecoder().decode(u.subarray(at + 46, at + 46 + nl)); at += 46 + nl + d.getUint16(at + 30, true) + d.getUint16(at + 32, true); out.push({ name, size: full, async read() { const s = from + 30 + d.getUint16(from + 26, true) + d.getUint16(from + 28, true); const raw = u.subarray(s, s + size); if (way === 0) return new TextDecoder().decode(raw); if (way !== 8 || typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open that ZIP. Unpack it first, then pick the files.'); return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); } }); } return out;
+  for (let i = 0; i < n && at + 46 <= buf.byteLength && d.getUint32(at, true) === 0x02014b50; i++) { const way = d.getUint16(at + 10, true); const size = d.getUint32(at + 20, true); const full = d.getUint32(at + 24, true); const nl = d.getUint16(at + 28, true); const from = d.getUint32(at + 42, true); const name = new TextDecoder().decode(u.subarray(at + 46, at + 46 + nl)); at += 46 + nl + d.getUint16(at + 30, true) + d.getUint16(at + 32, true); const bytes = async () => { const s = from + 30 + d.getUint16(from + 26, true) + d.getUint16(from + 28, true); const raw = u.subarray(s, s + size); if (way === 0) return raw.slice(); if (way !== 8 || typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open that ZIP. Unpack it first, then pick the files.'); return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then((b) => new Uint8Array(b)); }; out.push({ name, size: full, bytes, read: async () => new TextDecoder().decode(await bytes()) }); } return out;
 }
 const HEARD = /(streaming_?history|endsong|play activity|listens?)[^/]*\.(json|jsonl|csv)$|(^|\/)listens\/.*\.jsonl$/i; const MOST = 40000;
 /** The song files in what was picked, unpacked. Video and account files are left alone. */

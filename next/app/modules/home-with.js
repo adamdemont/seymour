@@ -1,9 +1,9 @@
 // The photo and file parts of the home and money tools: a barcode read from a photo, photos kept with a place, a pet, a crash or a job, and one PDF to send. Not a module.
-import { html, app, Icon, saveFile, toast, useEffect, useRef, useState } from '../ui/base.js';
+import { html, app, go, Icon, saveFile, toast, useEffect, useRef, useState } from '../ui/base.js';
 import { clock, today } from '../core/dates.js';
 import { saveFrom } from '../core/query.js';
-import { AddPhoto, BigPhotos, Compare, fill, photoLabel, real, row } from './health-live.js';
-import { readBars } from './health-bars.js';
+import { AddPhoto, BigPhotos, Compare, photoLabel, real, row } from './health-live.js';
+import { ScanCode } from '../ui/capture.js';
 import { JoinFiles, heldFiles } from './join-files.js';
 
 const pad = 'padding:.4rem .8rem;white-space:normal';
@@ -15,8 +15,9 @@ const filesOf = (l) => heldFiles(l.map((a) => ({ table: 'Attachments', id: a.ID 
 /** Photos kept with one row, biggest first, and the button that adds one. */
 const album = (s, code, table, x, name, label) => ({ pictureName: label, picture: html`<${BigPhotos} key=${x.ID} photos=${photosOf(s, table, x.Key).reverse()} none="No photos here yet." add=${html`<${AddPhoto} name=${name} label=${label} about=${about(table, x.Key, code)} />`} />` });
 
-/** Fills the barcode box from a photo. The photo is read and forgotten. */
-const scanBox = html`<div style=${`${row};${pad}`}><label class="btn"><${Icon} name="scan-barcode" size=${17} />Read it from a photo<input type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0" onChange=${async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { const c = await readBars(f); if (c) fill('scan', 'code', c); else toast('No barcode could be read. Fill the picture with it, flat and in good light, or type the numbers.'); } catch (x) { toast(x.message); } }} /></label><small>The photo stays on this device and is not kept.</small></div>`;
+/** Opens the box, bin or thing a printed Seymour label belongs to. */
+const openLabel = (t) => { const m = /#(r-(\w+)-(.+))$/.exec(t); if (!m) { toast('That is not a Seymour label.'); return; } if (!app.store.byKey(m[2], decodeURIComponent(m[3]))) { toast('That label is from another library, or its record is gone.'); return; } go(m[1]); };
+const labelScan = { pictureName: 'Scan a label', picture: html`<div style=${pad}><${ScanCode} kind="label" onCode=${openLabel} /></div>` };
 
 /** The flyer as one picture: big words, the photo, then the rest. */
 function Flyer({ text, photo, name, add }) {
@@ -42,10 +43,10 @@ function Walk({ s, walk }) {
 }
 
 const WITH = {
-  'D08/scan': () => ({ pictureName: 'Read a barcode', picture: scanBox }),
+  'G03/where': () => labelScan, 'G04/boxes': () => labelScan,
   'G04/tour': (r, v, s) => { const l = s.get('PropertyListings', v.place); return l && album(s, 'G04', 'PropertyListings', l, v.room || v.saw || 'Tour photo', 'Add a photo of this place'); },
   'G05/lost': (r, v, s) => { const p = s.get('Pets', v.pet); if (!p || !r.text) return null; const pic = photosOf(s, 'Pets', p.Key).at(-1) ?? real([s.get('Attachments', p.PhotoAttachmentID)].filter(Boolean).map(seen))[0]; return { pictureName: 'The flyer, ready to print or post', picture: html`<${Flyer} text=${r.text} photo=${pic?.a.FileURL ?? null} name=${`Lost, ${p.Name}.png`} add=${html`<${AddPhoto} name=${p.Name} label=${pic ? 'Use another photo' : 'Add the photo'} about=${about('Pets', p.Key, 'G05')} />`} />` }; },
-  'G05/birthday': (r, v, s) => { const p = s.get('Pets', v.pet); return p && { pictureName: 'Then and now', picture: html`<${Compare} key=${p.ID} photos=${photosOf(s, 'Pets', p.Key)} none="Add a photo each year, taken the same way. Then slide from one to the other." add=${html`<${AddPhoto} name=${p.Name} label="Add this year's photo" about=${about('Pets', p.Key, 'G05')} />`} />` }; },
+  'G05/birthday': (r, v, s) => { const p = s.get('Pets', v.pet); return p && { pictureName: 'Then and now', picture: html`<${Compare} key=${p.ID} photos=${photosOf(s, 'Pets', p.Key)} none="Add a photo each year, taken the same way. Then slide from one to the other." add=${html`<${AddPhoto} name=${p.Name} label="Add this year's photo" ghost=${photosOf(s, 'Pets', p.Key).at(-1)?.a.FileURL ?? null} about=${about('Pets', p.Key, 'G05')} />`} />` }; },
   'G06/crash': (r, v, s) => { const c = s.get('Vehicles', v.car); return c && album(s, 'G06', 'Vehicles', c, 'After the crash', 'Add a photo from the scene'); },
   'G06/diy': (r, v, s) => { const l = s.get('MaintenanceLogs', v.job); return l && album(s, 'G06', 'MaintenanceLogs', l, l.Description, 'Add a photo of a step'); },
   'D06/packet': (r, v, s) => {

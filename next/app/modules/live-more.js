@@ -42,7 +42,7 @@ export function QuickPlay({ games }) {
 }
 
 export async function shrink(file, most = 640) {
-  const url = URL.createObjectURL(file); try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That file is not a photo this device can open.')); i.src = url; }); const k = Math.min(1, most / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.75); } finally { URL.revokeObjectURL(url); }
+  const url = URL.createObjectURL(file); try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That file is not a photo this device can open.')); i.src = url; }); const k = Math.min(1, most / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.75); } finally { URL.revokeObjectURL(url); }
 }
 export const photoOf = (s, table, key) => s.where('Attachments', (a) => a.EntityType === table && a.EntityKey === key && /^data:image\//.test(a.FileURL ?? '')).at(-1) ?? null;
 /** Each piece with its photo beside its name and value. Adding a photo makes a small copy and keeps it with the piece. */

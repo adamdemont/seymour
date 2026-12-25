@@ -22,4 +22,11 @@ export function applyTheme() {
   for (const [g, c] of Object.entries(app.plan?.groups ?? {})) st.setProperty(`--g-${g.toLowerCase()}`, c[t.set]);
   if (!app.store) return; try { localStorage.setItem('seymour-theme', setting('theme', 'auto')); } catch { /* only a convenience */ }
   st.setProperty('--font', FONTS[setting('font', 'clear')]); st.fontSize = `${Math.max(Number(setting('text-size', '16')) || 16, setting('simple') === '1' ? 17 : 0)}px`; r.dataset.big = Number(setting('text-size', '16')) >= 24 ? '1' : '0'; r.dataset.density = setting('density', 'normal'); r.dataset.motion = setting('motion', 'on'); r.dataset.simple = setting('simple', '0');
+  st.setProperty('--ls', `${(Number(setting('letter-spacing', '0')) || 0) / 100}em`); st.setProperty('--lh', String((Number(setting('line-spacing', '150')) || 150) / 100)); lineGuide(setting('line-guide', 'off') === 'on');
+}
+/** A quiet band that follows the pointer, the finger or the focus, so a line of reading keeps its place. It takes no presses and says nothing to a screen reader. */
+let band = null; const follow = (e) => { if (!band) return; const y = e.clientY ?? (() => { const b = e.target?.getBoundingClientRect?.(); return b && b.height < 120 ? b.top + b.height / 2 : null; })(); if (y === null || y === undefined) return; band.style.transform = `translateY(${Math.round(y)}px)`; band.hidden = false; };
+export function lineGuide(on) {
+  if (on === !!band) return; for (const n of ['pointermove', 'pointerdown', 'focusin']) document[on ? 'addEventListener' : 'removeEventListener'](n, follow, { passive: true });
+  if (!on) { band.remove(); band = null; return; } band = document.createElement('div'); band.className = 'lguide'; band.setAttribute('aria-hidden', 'true'); band.hidden = true; document.body.append(band);
 }
