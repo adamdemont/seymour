@@ -11,10 +11,11 @@ const KINDS = [[/\b(?:passport|licen[cs]e|id card|social security)\b/i, 'ID'], [
 const baseOf = (n) => n.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim(); const isPdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name); const isPic = (f) => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name);
 /** The kind a file most likely is, from its name and type, held to the kinds the list has. */
 export function kindFor(f, options) { const w = ` ${baseOf(f.name).replace(/-/g, ' ')} `; const k = KINDS.find(([re]) => re.test(w))?.[1] ?? (isPic(f) ? 'Photo' : /^audio\//.test(f.type) ? 'Audio' : /^video\//.test(f.type) ? 'Video' : null); return options.includes(k) ? k : options.includes('Other') ? 'Other' : null; }
-/** The words in a file that is words already: plain text, or a Word file. A PDF or a photo gives none. */
+/** The words in a file that is words already: plain text, a Word file, or a PDF that holds words. A photo gives none until someone asks. */
 export async function wordsOf(f) {
   try {
     if (/^text\//.test(f.type) || /\.(txt|md|csv)$/i.test(f.name)) return (await f.slice(0, TEXT * 4).text()).slice(0, TEXT).trim() || null;
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { const { wordsInPdf } = await import('../modules/pdf-words.js'); return (await wordsInPdf(new Uint8Array(await f.arrayBuffer()))).slice(0, TEXT) || null; }
     if (/\.docx$/i.test(f.name)) { const x = (await unzip(f)).find((z) => z.name === 'word/document.xml'); if (!x) return null; const t = await new Response(await x.open()).text(); return t.replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, '\'').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim().slice(0, TEXT) || null; }
   } catch { /* not readable: the file is still kept */ } return null;
 }

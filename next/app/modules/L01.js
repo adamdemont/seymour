@@ -130,7 +130,7 @@ const mod = {
     'L01-02': { s: 'works', go: 'tool:first', try: 'Look for devices past their last update. Phones and computers rank above the TV.' },
     'L01-03': { s: 'works', go: 'tool:fix', try: 'Pick "My computer is slow" and HAL. The free storage reading tells you which answer to give. Press Yes, and the next step comes up. That fixed it keeps what worked.' },
     'L01-04': { s: 'works', go: 'tool:let-go', try: "Pick Mom's laptop, Deep Thought. It says the backup is not ready before it lets you think about erasing." },
-    'L01-05': { s: 'partly', go: 'tool:backups', try: 'See which devices have three copies. The phone photo sync does not count, and the note says why.', gap: 'You mark when a backup ran. Seymour cannot look inside another backup app yet.' },
+    'L01-05': { s: 'partly', go: 'tool:backups', try: 'See which devices have three copies. The phone photo sync does not count, and the note says why.', gap: "You mark when a backup ran. A web page cannot look inside another backup app." },
     'L01-06': { s: 'works', go: 'tool:health', try: 'Pick HAL and Free storage. The line falls and it guesses the month the drive fills up. Type a new number and save it.' },
     'L01-07': { s: 'works', go: 'tool:new-device', try: 'Pick Joshua as the new one and KITT as the old one. The sign-in codes on the old phone come first.' },
     'L01-08': { s: 'works', go: 'tool:easier', try: 'Pick captions, then a device. The path matches that device, and saving it repeats the setting on the next one.' },
@@ -152,7 +152,7 @@ const mod = {
     'L01-24': { s: 'works', go: 'tool:manual', try: "Open HAL to see the owner's guide, the page you marked and the reset steps together." },
     'L01-25': { s: 'works', go: 'tool:how-to', try: 'Type "earbuds" or pick a job. Change the device and the steps change with its system.' },
     'L01-26': { s: 'partly', go: 'tab:fix', try: "Scroll to the pages you marked in HAL's guide, with your note about the panel that sticks.", gap: 'You type the page and the words. Marking right on the PDF page is not here yet.' },
-    'L01-27': { s: 'partly', go: 'tool:guide-search', try: 'Search for "panel" or "toner". Your own marks come first, then your notes and reset steps.', gap: 'It searches names, notes, marks and any saved text. It cannot read the words in a scanned PDF.' },
+    'L01-27': { s: 'works', go: 'tool:guide-search', try: 'Search for "panel" or "toner". Your own marks come first, then your notes, reset steps and the words inside a PDF you added.' },
   },
 };
 

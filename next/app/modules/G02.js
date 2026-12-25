@@ -126,7 +126,7 @@ export default startWith({
     'G02-25': { s: 'works', go: 'tool:dna', try: "H. West shares 212.4 cM with Agatha, most likely a second cousin, and Marsh is in both trees. Type 1743 to see how a close surprise is handled." },
     'G02-26': { s: 'premium', go: 'x:privacy', try: "See which records are private or stay on this device. Those would never be shared.", gap: "Sharing with another person's device is approved for later." },
     'G02-27': { s: 'works', go: 'tool:pickup', try: "Ask if Erich may pick up Newt, then ask about Tina. Pick the day of her next swim ride to see swim night and who needs a booster, and open a text to the driver." },
-    'G02-28': { s: 'partly', go: 'tool:kid-page', try: "Newt sees her jobs, points, plans and book. Pick Make your bed under I did it and save, and her points go up.", gap: "This page can not lock the device yet, so a child can still leave it." },
+    'G02-28': { s: 'partly', go: 'tool:kid-page', try: "Newt sees her jobs, points, plans and book. Pick Make your bed under I did it and save, and her points go up.", gap: "A web page cannot lock a device. The page says how to turn on Guided Access or app pinning, which can." },
     'G02-29': { s: 'works', go: 'tool:visit', try: "Frida's visit remembers how she slept last time. Dinners are checked against tree nuts, and one tap makes a get-ready list." },
     'G02-30': { s: 'works', go: 'tool:interview', try: "Newt's answers at 8 and 9 sit side by side. Type something she just said and it is kept with her age." },
   },

@@ -1,6 +1,6 @@
 // The camera, photos of words, recordings and Anki files: what is worked out here, without a camera.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { readFileSync, readdirSync, rmSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import { deflateRawSync } from 'node:zlib';
-import { PICKS, READS, SCANS, SCANFIELD, meaning, modelIn, tidyWords, vinFits } from '../app/ui/capture.js'; import { cardsOf, openAnki, readTables } from '../app/modules/anki.js'; import { makeIcs } from '../app/modules/events.js'; import { phoneAlarm } from '../app/modules/phone-alarm.js';
+import { PICKS, READS, SCANS, SCANFIELD, meaning, modelIn, tidyWords, vinFits } from '../app/ui/capture.js'; import { cardsOf, openAnki, readTables } from '../app/modules/anki.js'; import { makeIcs } from '../app/modules/events.js'; import { wordsInPdf, picturesInPdf } from '../app/modules/pdf-words.js'; import { phoneAlarm } from '../app/modules/phone-alarm.js';
 const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url), 'utf8'));
 
 test('a code means something only in the box it belongs to', () => {
@@ -19,6 +19,18 @@ test('the model number comes out of the words on a label, and nothing is guessed
 });
 test('an alarm for the calendar app rings at its time, and only when that is ahead', () => {
   const x = makeIcs([{ uid: 'a', title: 'Walk back', at: Date.UTC(2027, 0, 2, 15), end: Date.UTC(2027, 0, 2, 15, 5), alarm: '0' }], 'Meter'); assert.match(x, /DTSTART:20270102T150000Z/); assert.match(x, /TRIGGER:-PT0M/); assert.equal(phoneAlarm([{ uid: 'b', title: 'x', at: Date.now() - 1000 }]), null); assert.ok(phoneAlarm([{ uid: 'b', title: 'x', at: Date.now() + 6e5 }]));
+});
+
+/** A PDF written by hand: each object in order, streams packed or not. */
+const pdf = (...objs) => Uint8Array.from(Buffer.from(`%PDF-1.4\n${objs.map((o, i) => `${i + 1} 0 obj\n${typeof o === 'string' ? o : `<<${o.dict ?? ''}/Length ${o.body.length}>>\nstream\n${o.body}\nendstream`}\nendobj\n`).join('')}trailer\n<</Root 1 0 R>>\n`, 'latin1'));
+test('the words come out of a PDF: line by line, by the font\'s own table, and never guessed', async () => {
+  const page = (body, font, dict = '') => pdf('<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1/Resources<</Font<</F1 4 0 R>>>>>>', '<</Type/Page/Parent 2 0 R/Contents 5 0 R>>', font, { body, dict }, { body: 'begincodespacerange <0000> <FFFF> endcodespacerange 2 beginbfrange <0001> <0003> <0041> <0004> <0005> [<00E9> <00660069>] endbfrange' });
+  const plain = '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>';
+  assert.equal(await wordsInPdf(page('BT /F1 12 Tf 72 700 Td (Rent \\(due\\) ) Tj 0 -14 Td [(on)-300(the)20( 1st)] TJ ET', plain)), 'Rent (due)\non the 1st');
+  assert.equal(await wordsInPdf(page('BT /F1 10 Tf 1 0 0 1 72 700 Tm <000100020003> Tj 15 0 Td <0004> Tj 30 0 Td <0005> Tj ET', '<</Type/Font/Subtype/Type0/ToUnicode 6 0 R/DescendantFonts[<</W[1[500 500 500 500 500]]>>]>>')).then((t) => t.replace(/\s/g, '')), 'ABC\u00e9fi');
+  const z = (await import('node:zlib')).deflateSync(Buffer.from('BT /F1 12 Tf (Packed words) Tj ET')).toString('latin1'); assert.equal(await wordsInPdf(page(z, plain, '/Filter/FlateDecode')), 'Packed words');
+  assert.equal(await wordsInPdf(page('q 100 0 0 100 0 0 cm /Im1 Do Q', plain)), ''); assert.deepEqual(await picturesInPdf(page('q Q', plain)), []);
+  await assert.rejects(wordsInPdf(Uint8Array.from(Buffer.from('hello'))), /not a PDF/); await assert.rejects(wordsInPdf(Uint8Array.from(Buffer.from('%PDF-1.4 trailer <</Encrypt 9 0 R>>'))), /password/);
 });
 
 /** A small .apkg, made with a real SQLite. */

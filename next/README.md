@@ -103,6 +103,17 @@ Money: Spent, Refunded (lowers what you spent), Earned, Owed, OwedToYou, Owned, 
 Owed, OwedToYou and Planned amounts stop counting when the table's `@done` line says the row is settled. How every dollar is
 counted once is written at the top of `schema/d1-finances.schema`.
 
+## Camera, microphone and reading words
+
+Everything here runs on the device, and nothing opens the camera or microphone without a press.
+
+- `app/ui/capture.js`: `Camera` (says it is on, and lets go when done, hidden or left), `ScanCode` (store barcodes, VINs, Seymour labels) and
+  `PhotoWords` (printed words from photos and PDFs). To add a button to a tool, add a line to `READS`, `SCANS` or `PICKS`.
+- `app/modules/record-here.js` and `useMic` in `app/ui/files.js`: recordings, kept in the library like any other file.
+- `app/modules/pdf-words.js` reads the words in a PDF; `app/modules/anki.js` reads an Anki file; `app/modules/phone-alarm.js` hands a time to the
+  calendar app, because a closed web page cannot ring.
+- Readers: zxing-wasm (MIT) and Tesseract (Apache 2.0), loaded on first use from Seymour's own site and kept for offline use.
+
 ## Records that stay on one device
 `@device` tables never sync. Four Settings keys let a person choose otherwise: `sync-cycle`, `sync-pregnancy`, `sync-recovery`,
 `sync-ballot-notes`. While a key is off, everything about those rows stays too: reminders, files, notes, tasks, history and rule

@@ -67,7 +67,7 @@ export default typedToo(withSamples({
   features: {
     'D04-01': { s: 'link', go: 'tool:lost', try: 'See one search for each state and name. Type another name and more appear. Save one as Nothing found, and it asks again in a year.', gap: 'Each state runs its own search page. You look there and type back what it said.' },
     'D04-02': { s: 'works', go: 'tool:birthday', try: 'See the week that Newt\'s birthday slice is good. Tap We used it. It joins the year\'s total.' },
-    'D04-03': { s: 'partly', go: 'tool:spend', try: 'Pick the store credit in the kitchen drawer and type 12. It shows what is left. Save, and the balance goes down.', gap: "It can not remind you when you walk into the store yet." },
+    'D04-03': { s: 'partly', go: 'tool:spend', try: 'Pick the store credit in the kitchen drawer and type 12. It shows what is left. Save, and the balance goes down.', gap: "A web page cannot tell when you walk into a store. The tool lists what to spend first, so look before you shop." },
     'D04-04': { s: 'works', go: 'tool:days', try: "Choose a month. A talk on horror films says why you would like it. Pick one to put on the calendar, or find the parks, museums and libraries near home." },
     'D04-05': { s: 'works', go: 'tool:points', try: 'See the warning about Morgan\'s hotel points. Pick them, type a new balance, check the box and see the new end date.' },
     'D04-06': { s: 'works', go: 'tool:library', try: 'See two film services you pay for that the library card may cover, and a warning that the card ends soon.' },

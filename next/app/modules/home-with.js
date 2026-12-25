@@ -1,6 +1,7 @@
 // The photo and file parts of the home and money tools: a barcode read from a photo, photos kept with a place, a pet, a crash or a job, and one PDF to send. Not a module.
 import { html, app, go, link, Icon, saveFile, toast, useEffect, useRef, useState } from '../ui/base.js';
 import { clock, today } from '../core/dates.js';
+import { maskNumbers } from '../core/hints.js';
 import { saveFrom } from '../core/query.js';
 import { AddPhoto, BigPhotos, Compare, photoLabel, real, row, useAwake } from './health-live.js';
 import { Camera, ScanCode, mayUse, whyNot, wordsIn } from '../ui/capture.js';
@@ -87,16 +88,16 @@ function RoomPhotos({ s, room }) {
   return html`<div style=${pad}><div style=${row}><label class="btn"><${Icon} name="camera" size=${17} />${busy ?? 'Add photos of things'}<input type="file" accept="image/*" multiple disabled=${!!busy} class="fhide" onChange=${(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ''; add(l); }} /></label>${mayUse('camera') && !busy && html`<${Camera} label="Take one now" hint="One thing in each photo. Press again for the next." onShot=${(b) => add([b])} />`}</div><p style="margin:.2rem 0;color:var(--muted)">Each photo joins the pile as its own thing. You can pick up to 40 at once.</p>${pics.length > 0 && html`<div style=${row}>${pics.map((x) => html`<img src=${x.p.a.FileURL} alt=${x.b.Name} style="height:5.5rem;border-radius:10px" />`)}</div>`}</div>`;
 }
 
-/** Reads the printed words in photos already kept, so a search finds them. Photos of people and places usually have none, and are not asked about again on this visit. */
-const looked = new Set(); const blobOf = (u) => new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), (c) => c.charCodeAt(0))], { type: /^data:([^;,]+)/.exec(u)?.[1] ?? 'image/jpeg' });
+/** Reads the printed words in photos and PDFs already kept, so a search finds them. Photos of people and places usually have none, and are not asked about again on this visit. */
+const looked = new Set(); const READABLE = /^data:(?:image\/|application\/pdf)/; const blobOf = (u) => new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), (c) => c.charCodeAt(0))], { type: /^data:([^;,]+)/.exec(u)?.[1] ?? 'image/jpeg' });
 function ReadKept({ s }) {
-  const [busy, setBusy] = useState(null); const gone = useRef(false); useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []); const l = s.where('Attachments', (a) => /^data:image\//.test(a.FileURL ?? '') && !String(a.FullText ?? '').trim() && !looked.has(a.ID)); if (!l.length && !busy) return html`<p style=${`${pad};color:var(--muted)`}>Every photo kept here has been read.</p>`;
-  const go = async () => { let n = 0; const all = l.slice(0, 25); for (const [i, a] of all.entries()) { if (gone.current) break; setBusy(`Reading ${i + 1} of ${all.length}...`); try { const t = await wordsIn([blobOf(a.FileURL)]); looked.add(a.ID); if (t.replace(/[^\p{L}\p{N}]/gu, '').length > 11) { saveFrom(app.store, { name: 'Read the words in a photo' }, [{ table: 'Attachments', id: a.ID, set: { FullText: t } }]); n += 1; } } catch (e) { toast(e.message); break; } } if (!gone.current) { setBusy(null); app.redraw(); } if (n) toast(`${n === 1 ? '1 photo' : `${n} photos`} can now be found by the words inside.`); else toast('No printed words were found in those photos.'); };
-  return html`<div style=${pad}><div style=${row}><button type="button" disabled=${!!busy} onClick=${go}><${Icon} name="scan-text" size=${17} />${busy ?? 'Read them'}</button><span style="color:var(--muted)">${l.length === 1 ? '1 photo has' : `${l.length} photos have`} not been read for words. It happens on this device.</span></div></div>`;
+  const [busy, setBusy] = useState(null); const gone = useRef(false); useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []); const l = s.where('Attachments', (a) => READABLE.test(a.FileURL ?? '') && !String(a.FullText ?? '').trim() && !looked.has(a.ID)); if (!l.length && !busy) return html`<p style=${`${pad};color:var(--muted)`}>Every photo and PDF kept here has been read.</p>`;
+  const go = async () => { let n = 0; const all = l.slice(0, 25); for (const [i, a] of all.entries()) { if (gone.current) break; setBusy(`Reading ${i + 1} of ${all.length}...`); try { const t = await wordsIn([blobOf(a.FileURL)]); looked.add(a.ID); if (t.replace(/[^\p{L}\p{N}]/gu, '').length > 11) { saveFrom(app.store, { name: 'Read the words in a photo' }, [{ table: 'Attachments', id: a.ID, set: { FullText: maskNumbers(t) } }]); n += 1; } } catch (e) { if (/could not be loaded/.test(e.message)) { toast(e.message); break; } looked.add(a.ID); } } if (!gone.current) { setBusy(null); app.redraw(); } if (n) toast(`${n === 1 ? '1 file' : `${n} files`} can now be found by the words inside.`); else toast('No printed words were found in those.'); };
+  return html`<div style=${pad}><div style=${row}><button type="button" disabled=${!!busy} onClick=${go}><${Icon} name="scan-text" size=${17} />${busy ?? 'Read them'}</button><span style="color:var(--muted)">${l.length === 1 ? '1 photo or PDF has' : `${l.length} photos and PDFs have`} not been read for words. It happens on this device.</span></div></div>`;
 }
 
 const WITH = {
-  'K06/find': (r, v, s) => (s.where('Attachments', (a) => /^data:image\//.test(a.FileURL ?? '')).length ? { pictureName: 'Words inside your photos', picture: html`<${ReadKept} s=${s} />` } : null),
+  'K06/find': (r, v, s) => (s.where('Attachments', (a) => READABLE.test(a.FileURL ?? '')).length ? { pictureName: 'Words inside your photos and PDFs', picture: html`<${ReadKept} s=${s} />` } : null),
   'G03/capture': (r, v, s) => { const x = s.get('Rooms', v.room); return x && { pictureName: 'Or just take photos', picture: html`<${RoomPhotos} key=${x.ID} s=${s} room=${x} />` }; },
   'J06/lab': (r, v, s) => { const x = s.get('NatureExperiments', v.exp); return x && { pictureName: 'Photos of it', picture: html`<${LapsePhotos} key=${x.ID} s=${s} x=${x} />` }; },
   'G03/where': () => labelScan, 'G04/boxes': () => labelScan,
