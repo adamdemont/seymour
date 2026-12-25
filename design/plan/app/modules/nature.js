@@ -84,6 +84,15 @@ export function narrow(s, group, ans) {
     for (const [kind, v] of asked) { const l = tr.filter((t) => t.TraitKind === kind); const hit = l.find((t) => t.TraitValue === v); if (hit && hit.HowOften !== 'Never') { score += W[hit.HowOften]; why.push(`${kind.toLowerCase()}: ${low(v)}${hit.HowOften === 'Sometimes' ? ' (sometimes)' : ''}`); } else if (hit) { score -= 5; against.push(`never ${low(v)}`); } else if (l.length) { score -= l.some((t) => t.HowOften === 'Always') ? 4 : 2; against.push(`${kind.toLowerCase()} is ${low(l[0].TraitValue)}`); } else open.push(kind.toLowerCase()); }
     return { sp, score, why, against, open, tr }; }).filter((x) => x.why.length && x.score > 0).sort((a, b) => b.score - a.score || a.against.length - b.against.length);
 }
+/** What the answers allow us to say: never one name while others fit as well, or while an answer speaks against it. */
+export function verdict(l, asked, name = (x) => x.sp.CommonName) {
+  if (!l.length) return 'Not sure. Nothing in our guide fits that.';
+  const or = (q) => (q.length < 3 ? q.join(' or ') : `${q.slice(0, -1).join(', ')} or ${q.at(-1)}`); const no = (x) => x.against?.length ?? 0; const top = l[0]; const close = l.filter((x) => x.score >= top.score - 1 && no(x) <= no(top)); const names = [...new Set(close.map(name))];
+  if (no(top)) return `Not sure. Nothing fits all your answers. Nearest: ${or(names.slice(0, 3))}.`;
+  if (names.length > 1) return `Not sure yet. It could be ${or(names.slice(0, 4))}${names.length > 4 ? `, and ${names.length - 4} more fit too` : ''}.`;
+  return asked < 3 ? `Maybe ${names[0]}. Answer ${3 - asked === 1 ? 'one more question' : 'two more questions'} to be surer.` : `Best fit in our guide: ${names[0]}.`;
+}
+export const askedOf = (ans) => Object.values(ans).filter(Boolean).length;
 /** Look-alikes, dangerous ones first, from both sides of the pair. */
 export function lookAlikes(s, sp) {
   const ids = new Set(up(s, sp).map((x) => x.ID)); return s.where('SpeciesLookAlikes', (l) => ids.has(l.SpeciesID) || ids.has(l.LookAlikeSpeciesID)).map((l) => ({ l, other: s.get('Species', ids.has(l.SpeciesID) ? l.LookAlikeSpeciesID : l.SpeciesID) })).filter((x) => x.other).sort((a, b) => Number(b.l.IsDangerousMixUp ?? 0) - Number(a.l.IsDangerousMixUp ?? 0));

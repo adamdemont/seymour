@@ -1,7 +1,7 @@
 // Shared helpers for Events (K02) and Tasks (K03): days as they really are, words to dates, repeats, open hours and calendar files. Not a module.
 import { addTo, asDay, clock, dayOf, daysBetween, fromDay, nice, niceTime, noonUTC, today } from '../core/dates.js';
 import { eventsBetween, repeatDays } from '../core/repeat.js';
-import { closedOn, openDay, weekday } from '../core/closed.js';
+import { closedOn, holidayOn, openDay, weekday } from '../core/closed.js';
 import { adults } from '../core/reminders.js';
 import { readSay, groceries, assumed, PART } from '../core/words.js';
 import { by, first, mins, pl, and } from './entertainment.js';
@@ -74,7 +74,7 @@ export function busySpans(store, from, to, { me = true } = {}) { return occurren
 export function openTimes(store, { from, to, minutes, call = false, person = null, step = 30, perDay = 2, most = 6, hours = null }) {
   const me = store.me()?.ID; const mine = store.where('AvailabilityRules', (r) => !r.PersonID || r.PersonID === me); const theirs = person ? store.where('AvailabilityRules', { PersonID: person.ID }) : []; const busy = busySpans(store, from, to); const out = []; const len = minutes * 6e4;
   for (let d = from, g = 0; d <= to && g < 90; d = addTo(d, 1, 'day'), g++) {
-    let wins = hours ? [hours] : mine.filter((r) => (r.RuleType === 'Open for plans' || !r.RuleType || (call && r.RuleType === 'Calls only')) && onDay(r, d)).map((r) => [hm(r.StartTime), hm(r.EndTime)]).filter((w) => w[1] > w[0]).sort((a, b) => a[0] - b[0]); if (!hours && !mine.length) wins = [[540, 1200]]; let n = 0; let last = 0; const off = store.where('CalendarEvents', (e) => e.ShowAs === 'Away' && dayOf('CalendarEvents', e, 'StartAt') <= d && (dayOf('CalendarEvents', e, 'EndAt') ?? dayOf('CalendarEvents', e, 'StartAt')) >= d).length; if (off) continue;
+    let wins = hours ? [hours] : mine.filter((r) => (r.RuleType === 'Open for plans' || !r.RuleType || (call && r.RuleType === 'Calls only')) && onDay(r, d)).map((r) => [hm(r.StartTime), hm(r.EndTime)]).filter((w) => w[1] > w[0]).sort((a, b) => a[0] - b[0]); if (!hours && !mine.length) wins = [[540, 1200]]; let n = 0; let last = 0; const off = store.where('CalendarEvents', (e) => e.ShowAs === 'Away' && dayOf('CalendarEvents', e, 'StartAt') <= d && (dayOf('CalendarEvents', e, 'EndAt') ?? dayOf('CalendarEvents', e, 'StartAt')) >= d).length; if (off || (!hours && holidayOn(store, d))) continue;
     for (const [a, b] of wins) for (let m = a; m + minutes <= b && n < perDay; m += step) { const s = at(d, m); const e = s + len; if (s < clock.now() + 36e5 || s < last || busy.some((x) => x.from < e && x.to > s)) continue; if (theirs.length && !theirs.some((r) => { const z = inZone(s, r.TimeZone ?? 'America/New_York'); return onDay(r, z.day) && hm(r.StartTime) <= z.min && z.min + minutes <= hm(r.EndTime); })) continue; out.push({ day: d, at: s, end: e }); n++; last = hours ? 0 : e + 36e5; }
     if (out.length >= most) break;
   }

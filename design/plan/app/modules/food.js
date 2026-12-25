@@ -2,6 +2,7 @@
 import { asDay, daysBetween, today } from '../core/dates.js';
 import { meId, mine, name, num, range } from './health.js';
 import { sourceLine, sourceLinks } from './facts.js';
+import { foreign, hides, kindsOf, look } from './allergens.js';
 
 export const key = (t) => String(t ?? '').toLowerCase();
 export const one = (n) => Math.round(n * 10) / 10;
@@ -61,7 +62,17 @@ export const costOf = (s, food, g) => { const p = pricesOf(s, food)[0]; const x 
 export function recipeCost(s, r) { const l = s.where('RecipeIngredients', { RecipeID: r.ID }).filter((i) => !i.IsOptional); let cost = 0; let priced = 0; for (const i of l) { const f = s.get('Foods', i.FoodID); const c = f ? costOf(s, f, ingGrams(s, i)) ?? (f.IsStaple ? 0.05 : null) : null; if (c !== null) { cost += c; priced++; } } return { cost, priced, total: l.length, each: cost / Math.max(1, num(r.Servings, 1)) }; }
 
 // ---- The allergy check ----
-const wordsFor = (a) => [key(a.Name).replace(/s$/, ''), ...String(a.LabelNamesText ?? '').split('\n').map((x) => key(x).trim().replace(/([^s])s$/, '$1'))].filter((x) => x.length > 2);
+/** One allergy's words: the shipped lists for the nine major allergens, plus names saved with it and its names in other languages. */
+const kindsFor = (s, al) => { const more = [...String(al.LabelNamesText ?? '').split('\n'), ...(al.ID ? s.where('AllergenNames', { AllergenID: al.ID }) : []).flatMap((n) => String(n.Name).split(/[()/,]| y | et /))].map((x) => x.trim()).filter((x) => x.length > 2 || /[^\u0000-\u024f]/.test(x)); const l = kindsOf(al.Name); return l.length ? l.map((k, i) => [k, i ? [] : more]) : [[{}, [String(al.Name).trim().replace(/s$/i, ''), ...more]]]; };
+const RANK = { has: 6, may: 5, nuts: 4, often: 3, like: 2, coconut: 1, claim: 1 };
+/** What some words say about one allergy: the most serious finding, or null. Null is never "safe". */
+export const reads = (s, al, text) => kindsFor(s, al).map(([k, more]) => look(text, k, more)).filter(Boolean).sort((a, b) => RANK[b.how] - RANK[a.how])[0] ?? null;
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/** One finding from words, as { level, text }. The level follows how serious the allergy is and the person's own "may contain" rule. */
+export function finding(r, { label, grave, rule }) {
+  const top = grave ? 3 : 1; const soft = grave ? 2 : 1;
+  return { has: [top, `Has ${label}: "${r.word}".`], may: [rule === 'OK' ? 1 : grave && rule === 'Avoid' ? 3 : soft, `May have ${label}: "${r.word}".${grave && rule === 'Avoid' ? ' The rule on file is to avoid that.' : ''}`], nuts: [soft, `Says "nuts" without saying which. Ask about ${label}.`], often: [soft, `${cap(r.word)}: can be made with ${label}.${grave ? ' Don\'t eat it until you know.' : ' Ask, or read the whole list.'}`], like: [soft, `"${r.word}" looks like ${r.of}. Check the spelling.`], coconut: [soft, `Coconut is not a tree nut for most people. Ask the allergy doctor about it.`], claim: [soft, `"${cap(r.word)}" is a claim, not a promise about traces. Read the label for ${label}.`] }[r.how];
+}
 /** The words left once "no peanuts" and "peanut-free" are taken out, so "no peanuts, peanut oil" still counts. */
 const without = (text, w) => { const x = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return text.replace(new RegExp(`\\b(?:no|without|free of|not)\\s+(?:any\\s+|added\\s+)?${x}(?:s|es)?\\b|\\b${x}s?[- ]free\\b`, 'gi'), ' '); };
 const says = (text, w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|es)?\\b`, 'i').test(text);
@@ -80,29 +91,35 @@ export function check(s, id, { text = '', food = null, recipe = null, dish = nul
   const parts = recipe ? s.where('RecipeIngredients', { RecipeID: recipe.ID }).sort((a, b) => a.SortOrder - b.SortOrder).map((i) => ({ label: i.Name, food: s.get('Foods', i.FoodID), optional: !!i.IsOptional, swap: s.get('Foods', i.SwapFoodID) })) : food ? [{ label: food.Name, food }] : [];
   const row = recipe ? ['Recipes', recipe] : dish ? ['EventMenuItems', dish] : null; const rowMarks = row ? marksOn(s, ...[row[0], row[1].Key]) : []; const words = [text, dish?.ContainsText, dish?.Name, recipe?.Name].filter(Boolean).join(', ');
   for (const a of allergies) {
-    const al = s.get('Allergens', a.AllergenID) ?? (a.Name ? { ID: 0, Name: a.Name } : null); if (!al) continue; const grave = a.AllergyKind !== 'Intolerance' && a.AllergyKind !== 'Sensitivity'; const top = grave ? 3 : 1; const label = key(al.Name); const w = wordsFor(al); let hit = false;
+    const al = s.get('Allergens', a.AllergenID) ?? (a.Name ? { ID: 0, Name: a.Name } : null); if (!al) continue; const grave = a.AllergyKind !== 'Intolerance' && a.AllergyKind !== 'Sensitivity'; const top = grave ? 3 : 1; const label = key(al.Name); const rule = a.MayContainRule; const say = (r) => finding(r, { label, grave, rule }); let hit = false;
     const own = rowMarks.find((x) => x.AllergenID === al.ID);
-    if (own?.Mark === 'Contains') { add(top, `Has ${label}.`); hit = true; } else if (own?.Mark === 'May contain' && a.MayContainRule !== 'OK') { add(2, `May have ${label}.`); hit = true; } else if (own?.Mark === 'Not sure') { add(2, `Nobody is sure about ${label}. Ask.`); hit = true; }
-    if (!hit && words) { const x = w.find((y) => says(without(words, y), y)); if (x) { add(top, /may contain|made in|shared/i.test(words) ? `Mentions "${x}" (${label}).` : `Has ${label}: "${x}".`); hit = true; } }
-    if (!hit && words && /^(?:peanuts?|tree nuts?|nuts?)$/.test(label) && says(without(words, 'nut'), 'nut')) { add(grave ? 2 : 1, `Says "nuts" without saying which. Ask about ${label}.`); hit = true; }
+    if (own?.Mark === 'Contains') { add(top, `Has ${label}.`); hit = true; } else if (own?.Mark === 'May contain' && a.MayContainRule !== 'OK') { add(grave && rule === 'Avoid' ? 3 : 2, `May have ${label}.`); hit = true; } else if (own?.Mark === 'Not sure') { add(2, `Nobody is sure about ${label}. Ask.`); hit = true; }
+    if (!hit && words) { const r = reads(s, al, words); if (r && !(['often', 'claim', 'like'].includes(r.how) && (own?.Mark === 'Free from' || parts.length))) { add(...say(r)); hit = true; } }
+    if (!hit && text && grave && foreign(text)) { add(2, `Not in letters I can read. Get it translated, then check for ${label}.`); hit = true; }
+    if (!hit && text && grave && (a.Severity === 'Life-threatening' || a.Severity === 'Severe')) { const x = hides(text); if (x) { add(2, `"${cap(x)}" doesn't say what is in it. Ask about ${label}.`); hit = true; } }
     if (!hit && dish && !recipe && !dish.ContainsText && !rowMarks.length && grave) add(2, 'Nobody has said what is in it. Ask.');
     const unread = []; const plain = [];
     for (const p of parts) {
       const mk = p.food ? marksOn(s, 'Foods', p.food.Key).find((x) => x.AllergenID === al.ID) : null; const tx = [p.food?.Name, p.food?.IngredientsText, p.label].filter(Boolean).join(', ');
-      const has = mk?.Mark === 'Contains' || (!mk && w.some((y) => says(tx, y)) && !(al.Name === 'Milk' && /oat milk|almond milk|soy milk/i.test(tx)));
-      if (has) { const fix = p.optional ? ' You can leave it out.' : p.swap ? ` Your swap: ${key(p.swap.Name)}.` : ''; if (fix) add(p.optional ? Math.min(top, 2) : top, `${p.label} has ${label}.${fix}`); else plain.push(p.label); hit = true; } else if (mk && ['May contain', 'Not sure'].includes(mk.Mark) && a.MayContainRule !== 'OK') { add(2, `${p.label}: ${mk.Mark === 'May contain' ? `may have ${label}` : `check the label for ${label}`}.`); hit = true; } else if (!mk && grave && !p.food?.IsStaple && !PLAIN.includes(p.food?.StoreSection)) unread.push(p.label);
+      const r = mk ? null : reads(s, al, tx); const has = mk?.Mark === 'Contains' || r?.how === 'has';
+      if (has) { const fix = p.optional ? ' You can leave it out.' : p.swap ? ` Your swap: ${key(p.swap.Name)}.` : ''; if (fix) add(p.optional ? Math.min(top, 2) : top, `${p.label} has ${label}.${fix}`); else plain.push(p.label); hit = true; } else if (mk && ['May contain', 'Not sure'].includes(mk.Mark) && a.MayContainRule !== 'OK') { add(mk.Mark === 'May contain' && grave && rule === 'Avoid' ? 3 : 2, `${p.label}: ${mk.Mark === 'May contain' ? `may have ${label}` : `check the label for ${label}`}.`); hit = true; } else if (r) { const [n, why] = say(r); add(n, why.includes(`"${key(p.label)}"`) || why.startsWith(p.label) ? why : `${p.label}: ${why}`); hit = true; } else if (!mk && grave && !p.food?.IsStaple && !PLAIN.includes(p.food?.StoreSection)) unread.push(p.label);
     }
     if (plain.length) add(top, plain.length === 1 && key(plain[0]) === label ? `Has ${label}.` : `Has ${label}: ${plain.join(', ')}.`);
     if (unread.length && a.MayContainRule !== 'OK') add(2, `Read the label for ${label}: ${unread.slice(0, 4).join(', ')}${unread.length > 4 ? ` and ${unread.length - 4} more` : ''}.`);
   }
   for (const d of diets) {
     const diet = s.get('Diets', d.DietID); if (!diet) continue; const soft = d.Strictness !== 'Always';
-    for (const r of s.where('DietRules', { DietID: diet.ID, Rule: 'Avoid' })) { if (r.AllergenID && allergies.some((a) => a.AllergenID === r.AllergenID)) continue; const l = [...String(r.LabelWordsText ?? '').split('\n'), ...(r.LabelWordsText ? [] : String(r.WhatText).split(/,| and /))].map((x) => key(x).trim()).filter((x) => x.length > 2); const tx = [words, ...parts.map((p) => `${p.food?.Name ?? ''}, ${p.food?.IngredientsText ?? ''}, ${p.label}`)].join(', '); const x = l.find((y) => says(tx, y)); if (x) add(soft ? 1 : 2, `Has ${x}. ${who}'s diet: ${key(diet.Name)}${soft ? `, ${key(d.Strictness)}` : ''}.`); }
+    for (const r of s.where('DietRules', { DietID: diet.ID, Rule: 'Avoid' })) { if (r.AllergenID && allergies.some((a) => a.AllergenID === r.AllergenID)) continue; const l = [...String(r.LabelWordsText ?? '').split('\n'), ...(r.LabelWordsText ? [] : String(r.WhatText).split(/,| and /))].map((x) => key(x).trim()).filter((x) => x.length > 2); const tx = [words, ...parts.map((p) => `${p.food?.Name ?? ''}, ${p.food?.IngredientsText ?? ''}, ${p.label}`)].join(', '); const x = l.find((y) => says(without(tx, y), y)); if (x) add(soft ? 1 : 2, `Has ${x}. ${who}'s diet: ${key(diet.Name)}${soft ? `, ${key(d.Strictness)}` : ''}.`); }
   }
   for (const p of dislikes) { const x = key(p.FoodName).replace(/s$/, ''); if (says([words, ...parts.map((q) => q.label)].join(', '), x) || (p.FoodID && parts.some((q) => q.food?.ID === p.FoodID))) add(1, `${who} ${p.Feeling === 'Refuses' ? 'refuses' : 'doesn\'t like'} ${key(p.FoodName)}.`); }
   return out.sort((a, b) => b.level - a.level);
 }
-export const verdict = (l) => (!l.length ? 'No match found' : { 3: 'No', 2: 'Check first', 1: 'Fine, with a note' }[l[0].level]);
+export const verdict = (l) => (!l.length ? 'Not cleared' : { 3: 'No', 2: 'Check first', 1: 'See the note' }[l[0].level]);
+/** The answer for one person, in words that never read as "safe". */
+export function answer(s, id, l) {
+  const a = needs(s, id).allergies.map((x) => key(s.get('Allergens', x.AllergenID)?.Name ?? x.Name)); if (l.length) return [verdict(l), l.map((y) => y.text).join(' ')];
+  return a.length ? ['Not cleared', `I looked for ${a.join(', ')} by the names I know and found none. That doesn't mean it's safe.`] : ['No food allergy on file', 'Nothing was checked for this person.'];
+}
 /** The worst answer for a group of people. */
 export const worst = (s, ids, x) => Math.max(0, ...ids.map((id) => check(s, id, x)[0]?.level ?? 0));
 
@@ -120,7 +137,8 @@ export function fits(s, r, only = null) { const l = s.where('RecipeIngredients',
 // ---- Guides, from the FoodKeeping, FoodSeasons, NutrientGuidelines and AllergenNames rows ----
 const wordsOf = (t) => key(t).split(/[^a-z]+/).filter((x) => x.length > 2).map((x) => (/ss$/.test(x) ? x : x.replace(/s$/, '')));
 /** The keeping rows that match what was typed, best first. */
-export const guideFor = (s, text) => { const w = wordsOf(text); return s.all('FoodKeeping').map((k) => { const own = new Set(wordsOf(`${k.FoodName} ${k.SearchWords ?? ''}`)); const phrases = String(k.SearchWords ?? '').split('\n').filter((x) => x.includes(' ') && key(text).includes(key(x))).length; return { k, n: w.filter((x) => own.has(x)).length + phrases * 2 }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.k); };
+const NOISE = new Set('the and with for from fridge freezer overnight still good left out some old day days safe eat can this that how long does last keep'.split(' '));
+export const guideFor = (s, text) => { const w = wordsOf(text).filter((x) => !NOISE.has(x)); return s.all('FoodKeeping').map((k) => { const own = new Set(wordsOf(`${k.FoodName} ${k.SearchWords ?? ''}`)); const phrases = String(k.SearchWords ?? '').split('\n').filter((x) => x.includes(' ') && key(text).includes(key(x))).length; return { k, n: w.filter((x) => own.has(x)).length + phrases * 2 }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.k); };
 /** What the guide says about one thing in the kitchen: by its food's own link first, then by its name. */
 export const keepingOf = (s, p) => s.get('FoodKeeping', s.get('Foods', p.FoodID)?.FoodKeepingID && !p.IsLeftover ? s.get('Foods', p.FoodID).FoodKeepingID : null) ?? (p.IsLeftover ? guideFor(s, p.Name).sort((a, b) => (/^Other/.test(a.FoodName) ? 1 : 0) - (/^Other/.test(b.FoodName) ? 1 : 0)).find((k) => k.FoodState === 'Cooked or leftover') ?? guideFor(s, 'leftover')[0] : guideFor(s, p.Name)[0]) ?? null;
 export const cookTo = (k) => [k.CookToF ? `${k.CookToF} °F${k.RestMinutes ? `, then rest ${k.RestMinutes} minutes` : ''}` : null, k.CookText?.replace(/\.$/, '')].filter(Boolean).join('. ');

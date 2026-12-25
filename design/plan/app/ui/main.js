@@ -27,7 +27,7 @@ const SCREENS = { home: H.Home, search: S.Search, calendar: H.CalendarScreen, re
 function Screen({ route }) {
   let m;
   if ((m = /^m-([A-Z]\d\d)(?:--(.+))?$/.exec(route))) return html`<${Gate} code=${m[1]} open=${m[2] === 'help'}><${ModulePage} key=${m[1]} code=${m[1]} tab=${m[2]} /><//>`;
-  if ((m = /^t-([A-Z]\d\d|X)--(.+)$/.exec(route))) return html`<${Gate} code=${m[1]} open=${/^help-/.test(m[2])}><${ToolPage} key=${route} code=${m[1]} k=${m[2]} /><//>`;
+  if ((m = /^t-([A-Z]\d\d|X)--(.+)$/.exec(route))) return html`<${Gate} code=${m[1]} open=${/^help-/.test(m[2]) || (m[1] === 'F05' && m[2] === 'first-aid')}><${ToolPage} key=${route} code=${m[1]} k=${m[2]} /><//>`;
   if ((m = /^r-([A-Za-z0-9]+)-(\d+)$/.exec(route)) && app.store.tables.has(m[1])) return html`<${Gate} key=${route} code=${app.store.t(m[1]).meta.home} table=${m[1]} id=${Number(m[2])}><${RecordPage} key=${route} table=${m[1]} id=${Number(m[2])} /><//>`;
   if ((m = /^l-([A-Za-z0-9]+)$/.exec(route)) && app.store.tables.has(m[1])) return html`<${Gate} code=${app.store.t(m[1]).meta.home}><${TablePage} key=${route} table=${m[1]} /><//>`;
   if ((m = /^x-money-([A-Za-z0-9]+)-(\d+)$/.exec(route))) return html`<${S.MoneyScreen} key=${route} table=${m[1]} id=${Number(m[2])} />`;

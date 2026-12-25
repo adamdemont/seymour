@@ -21,6 +21,9 @@ export function closedOn(store, day, group = null) {
   const map = closings(store); const holiday = map.get(group)?.get(day) ?? (!group || (FEDERAL.has(group) && !map.has(group)) ? map.get('Federal offices')?.get(day) : null);
   if (holiday) return holiday; return (WEEKEND[group] ?? [0, 6]).includes(weekday(day)) ? (weekday(day) === 6 ? 'a Saturday' : 'a Sunday') : null;
 }
+const EVES = { '12-24': 'Christmas Eve', '12-31': 'New Year\'s Eve' };
+/** A legal holiday, its eve or the day after Thanksgiving, by name. Null on any other day. Weekends don't count. */
+export function holidayOn(store, day) { const f = closings(store).get('Federal offices'); return f?.get(day) ?? EVES[day.slice(5)] ?? (/thanksgiving/i.test(f?.get(addTo(day, -1, 'day')) ?? '') ? 'the day after Thanksgiving' : null); }
 /** Moves a day off a closed one. { day, why } where why is null when nothing moved. */
 export function openDay(store, day, how, group = null) {
   if (!how || how === 'Keep the date' || day?.length !== 10) return { day, why: null };

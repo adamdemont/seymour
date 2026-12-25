@@ -17,6 +17,13 @@ const mod = {
     { label: 'Next name to renew', kind: 'next', table: 'Domains', field: 'ExpirationDate', where: [['Status', 'isnt', 'Letting it go']] },
   ],
   tabs: [
+    { id: 'help', name: 'Help', blocks: [
+      { tool: 'status' },
+      { tool: 'app-help' },
+      { tool: 'shortcuts' },
+      { name: 'Problems and reports', table: 'SupportTickets', view: 'list', sort: 'OpenedAt down', where: [['SoftwareProductID', 'filled']], show: ['TicketType', 'Status', 'ReplyText', 'FixedInVersionID'], addName: 'a problem' },
+      { tool: 'bug' },
+    ] },
     { id: 'apps', name: 'Apps and updates', blocks: [
       { tool: 'updates' },
       { name: 'Every app and system', table: 'SoftwareProducts', view: 'cards', group: 'MyStatus', sort: 'Name', where: [['SoftwareType', 'isnt', 'Library/Framework']], show: ['SoftwareType', 'ForWhat', 'PriceText', 'WorksOffline', 'EndsDate'], addName: 'an app', add: { MyStatus: 'Using', SoftwareType: 'Application' } },
@@ -32,13 +39,6 @@ const mod = {
       { tool: 'licenses' },
       { tool: 'overlap' },
       { tool: 'instead' },
-    ] },
-    { id: 'help', name: 'Help', blocks: [
-      { tool: 'status' },
-      { tool: 'app-help' },
-      { tool: 'shortcuts' },
-      { name: 'Problems and reports', table: 'SupportTickets', view: 'list', sort: 'OpenedAt down', where: [['SoftwareProductID', 'filled']], show: ['TicketType', 'Status', 'ReplyText', 'FixedInVersionID'], addName: 'a problem' },
-      { tool: 'bug' },
     ] },
     { id: 'data', name: 'My data and new devices', blocks: [
       { tool: 'get-data' },
@@ -102,7 +102,7 @@ const mod = {
     { key: 'tech-bill', resultFirst: true, name: 'What our tech costs', icon: 'receipt-text', about: 'Internet, phones, apps, websites and electricity, in one yearly number.', features: ['L02-13'], fields: [], run: techBill },
     { key: 'overlap', resultFirst: true, name: 'Two apps, one job', icon: 'layers-2', about: 'Apps that do the same thing, what each costs and when you last opened it.', features: ['L02-13'], run: overlap },
     { key: 'get-data', resultFirst: true, name: 'Get my data out', icon: 'download', about: 'Ask, save, open. A copy you never opened is a guess.', features: ['L02-04'], fields: [{ key: 'from', label: 'From', type: 'row', table: 'DataExports' }], run: getData },
-    { key: 'status', resultFirst: true, name: 'Is it down, or is it me?', icon: 'activity', about: 'Two quick checks, then the honest answer from their own page.', features: ['L02-06'], fields: [{ key: 'svc', label: 'Service', type: 'row', table: 'ITServices', sort: 'Name', default: byKey('ITServices', 'l-svc-memex') }, { key: 'others', label: 'Do two other sites load?', type: 'select', options: ['Not sure', 'Yes, they load', 'No, nothing loads'] }], run: status },
+    { key: 'status', resultFirst: true, name: 'Is it down, or is it me?', icon: 'activity', about: 'Two quick checks, then the honest answer from their own page.', features: ['L02-06'], fields: [{ key: 'name', label: 'App or site', type: 'text', help: 'Such as Gmail, Netflix or your bank.' }, { key: 'svc', label: 'Or one you saved', type: 'row', table: 'ITServices', sort: 'Name', optional: true, default: byKey('ITServices', 'l-svc-memex'), when: (v) => !v.name }, { key: 'others', label: 'Do two other sites load?', type: 'select', options: ['Not sure', 'Yes, they load', 'No, nothing loads'] }], run: status },
     { key: 'permissions', resultFirst: true, name: 'What each app can use', icon: 'eye', about: 'The strongest ones first, and where to switch them off on this device.', features: ['L02-07'], fields: [{ key: 'app', label: 'App on a device', type: 'row', table: 'SoftwareInstallations', where: [['Status', 'isnt', 'Removed'], RUNNING] }], run: permissions },
     { key: 'app-help', name: 'Help for one app', icon: 'life-buoy', about: 'The official page, with your notes, settings and shortcuts beside it.', features: ['L02-26', 'L02-10'], fields: [app('l-sw-libre'), { key: 'note', label: 'Add a tip for yourself', type: 'textarea' }, { key: 'url', label: 'Or a better help page', type: 'text' }], run: appHelp },
     { key: 'shortcuts', name: 'Shortcuts', icon: 'keyboard', about: 'Find one, add your own, or practice the ones you are learning.', features: ['L02-10'], fields: [app(null, { optional: true }), { key: 'find', label: 'What it does', type: 'text' }, { key: 'quiz', label: 'Practice', type: 'checkbox' }, { key: 'does', label: 'Add one: what it does', type: 'text' }, { key: 'keys', label: 'Its keys', type: 'text', help: 'Such as Ctrl+Shift+V.' }], run: shortcuts },
@@ -166,7 +166,7 @@ export default tidyModule(mod, {
     { key: 'overlap', name: 'Pay less for apps', about: 'Two apps that do one job, and free choices for what you pay for.', parts: [['overlap', 'Two apps, one job'], ['instead', 'Free instead']], label: 'Look for' },
     { key: 'command', name: 'Command helper', about: 'Say it in plain words, or fill in one you saved. Works with no internet.', parts: [['command', 'Find a command'], ['snippet', 'Use one I saved']], label: 'Do this' },
   ],
-  words: { trials: 'cancel subscription free trial', updates: 'update software', status: 'app website not working down', 'get-data': 'download my photos google takeout', 'kids-app': 'app for kids safe game', bug: 'crash', overlap: 'cheaper save money apps' },
+  words: { trials: 'cancel subscription free trial', updates: 'update software', status: 'app website not working down gmail email not working netflix facebook won\'t open is it down', 'get-data': 'download my photos google takeout', 'kids-app': 'app for kids safe game', bug: 'crash', overlap: 'cheaper save money apps' },
   groups: { 'Help': 'status app-help shortcuts bug which-app', 'Updates': 'updates systems can-it before-update', 'What it costs': 'trials tech-bill licenses overlap', 'My data and new devices': 'get-data permissions reinstall switch settings convert', 'Kids and AI': 'kids-app ai-tools', 'Websites and code': 'site self-hosted command project' },
   suits: { code: [(s) => !onlyPhones(s), 'You have only phones and tablets here'] },
   basic: 'help apps paid / status app-help updates trials kids-app',

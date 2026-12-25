@@ -41,7 +41,7 @@ const features = {
   'X-16': { s: 'partly', go: 'x:year', try: 'Hide one part with the crossed-out eye, then press Copy. The hidden part is left out.', gap: 'You can hide, copy and print it with the browser. Freezing the numbers and making a picture come later.' },
   'X-17': { s: 'works', go: 'x:timeline', try: 'Turn off Trips and Pets to leave work, school and homes. Press Whole family to see everyone.' },
   'X-18': { s: 'works', go: 'tool:patterns', try: 'Leave both on Anything to see what moves together. Then pick Caffeine and Hours slept, the day after: it says how many days, how often, and how sure.' },
-  'X-19': { s: 'works', go: 'tool:L04/scam', try: 'Read what it found in the sample text. Then clear it: six questions appear. Say Yes to gift cards, and choose I paid: the first step is to call the bank.' },
+  'X-19': { s: 'works', go: 'tool:L04/scam', try: 'Read what it found in the sample text. Then clear it: ten quick questions appear. Say Yes to gift cards, and choose I paid: the first step is to call the bank.' },
   'X-20': { s: 'net', go: 'tool:free-first', try: 'Leave Drill: you own one, and it says who has it. Then type Ladder: Sam lends his, with a message to send.', gap: 'It looks through your things, neighbors, library card and saved free apps. A live library catalog comes in the real app.' },
   'X-21': { s: 'works', go: 'x:letters', try: 'Find "refund", open a letter and pick the record it is about. Most blanks fill in, and it asks for the rest.' },
   'X-22': { s: 'partly', go: 'x:letters', try: 'Find "packet" and open the Rental application packet. It ticks what you have and says how to get the rest.', gap: 'It gathers and tracks the parts. Joining them into one PDF comes with the real app.' },

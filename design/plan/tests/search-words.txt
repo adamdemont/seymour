@@ -580,3 +580,31 @@ printer offline | L01
 how to update windows | L01, L02
 router reset | L03
 was my password leaked | L04
+CPAP mask leak | F07, F05
+trouble sleeping | F07
+movers holding my stuff | G04
+can I break my lease | E05, G01
+locked keys in car | G06
+sold my car | G06
+brakes grinding | G06
+who has my drill | G03/lending, I03
+we keep fighting about money | D02/couple
+collect a judgment | H02/money
+wage garnishment | D03/collections, H02
+service dog denied | E05/accommodation
+Medicaid cut off | E06
+my grandson needs bail money | L04/scam
+my kid is being bullied | B01, A01
+gmail not working | L02
+cable modem return | L03
+my boss wrote me up | A01
+wheelchair seats theater | C11/access
+kids show ok for 5 year old | C04, C10
+is it safe to walk on ice | J01/ice
+dog met coyote | J03
+letters of administration | H03/executor
+do I need renters insurance | D06/gaps
+certificate of insurance | D06, K06/proof
+filibuster | E03/terms
+my tooth fell out | F01
+tree fell on my roof | D06, I05

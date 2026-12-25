@@ -6,7 +6,7 @@ import { list, name } from './health.js';
 export const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 export const words = (t) => String(t ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !['the', 'and', 'for', 'new', 'with'].includes(w)).map((w) => w.replace(/s$/, ''));
 /** Rows whose text shares a word with the search, best first. */
-export const search = (rows, q, text) => { const w = words(q); return rows.map((r) => { const t = words(text(r)); return { r, n: w.filter((x) => t.some((y) => y === x || (x.length > 3 && y.startsWith(x)))).length }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.r); };
+export const search = (rows, q, text) => { const w = words(q); return rows.map((r) => { const t = words(text(r)); return { r, n: w.filter((x) => t.some((y) => y === x || (x.length > 3 && y.startsWith(x) && y.length - x.length < 4))).length }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.r); };
 
 // ---------------------------------------------------------------- unit prices
 const UNIT = { oz: ['w', 1], lb: ['w', 16], g: ['w', 0.035274], kg: ['w', 35.274], 'fl oz': ['v', 1], pt: ['v', 16], qt: ['v', 32], gal: ['v', 128], ml: ['v', 0.033814], L: ['v', 33.814] };

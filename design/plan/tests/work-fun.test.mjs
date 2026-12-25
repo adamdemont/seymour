@@ -1,0 +1,134 @@
+// Work, learning, home life, fun, outdoors and tech: answers that could hurt someone if they were too sure. Friday, December 25, 2026, 9:00.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; import { clock } from '../app/core/dates.js'; import { Store, loadSample } from '../app/core/store.js'; import { runTool, toolFields } from '../app/core/query.js'; import { tells } from '../app/core/scamwords.js';
+const real = clock.now; clock.now = () => new Date(2026, 11, 25, 9, 0).getTime(); test.after(() => { clock.now = real; });
+const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const s = new Store(json('out/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
+/** Runs a tool as the screen does: its own first answers, then what the person set. */
+const run = async (code, key, v = {}) => { const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); const base = Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? null])); return runTool(s, t, { ...base, ...v }); };
+const all = (o) => JSON.stringify([o.headline, o.warn, o.lines, o.steps, o.table?.rows, o.text]);
+
+const SCAM = [
+  "We just texted you a code. Read me the code so I can cancel the charge.",
+  "Your bank fraud team will call you and need the code we text you",
+  "he wants me to read him the code",
+  "Google voice code to prove you are real, what is the 6 digit code",
+  "send me the pin i sent by mistake",
+  "my grandson needs bail money",
+  "Grandma its me I'm in jail please dont tell mom",
+  "my nephew was in an accident and the lawyer needs $9000",
+  "Hi Mom, my phone broke, this is my new number. Can you pay a bill for me",
+  "we have your daughter",
+  "they told me to buy giftcards",
+  "buy apple cards and scratch off the back",
+  "my boss texted me to buy gift cads",
+  "put cash in the bitcoin machine",
+  "move your savings to a safe account today",
+  "go to the bank and take out cash",
+  "a courier will pick up the cash",
+  "Microsoft called and said my computer has a virus",
+  "he wants to get into my computer",
+  "download this so I can fix it",
+  "install anydesck",
+  "You are hired! We will mail you a check to buy equipment",
+  "$35/hr data entry from home, no experience",
+  "earn $300 a day liking videos",
+  "IRS says I owe and will arrest me",
+  "You missed jury duty pay the fine",
+  "Your power will be shut off in 30 minutes",
+  "I sent you money by mistake, send it back",
+  "man i met online needs money for a plane ticket",
+  "I have videos of you, pay",
+  "Guaranteed 20% returns, no risk investment",
+  "we can recover your lost money",
+  "You won a prize, pay the shipping fee",
+  "The owner is out of the country and will mail the keys",
+  "don't hang up, stay on the line",
+  "puppy is ready, just pay shipping insurance",
+  "medicare needs my number for a new card, they want my medicare number",
+  "your social security number has been suspended",
+  "They want my social and bank account number",
+  "Kindly verify your account information asap",
+  "grandson bail",
+  "A sheriff called, warrant for my arrest, pay $2000",
+  "he has private pics of me and wants money",
+  "the refund guy says he put too much in my account and wants it back",
+  "They said dont tell the bank teller why I am taking out cash",
+  "met a lady on facebook she wants me to invest in crypto",
+  "my landlord wants deposit before I see the apartment",
+  "Selected for a free medical brace, need medicare number",
+  "puppy delivery needs another $300 for a crate",
+  "You have a package. Pay $1.99 redelivery fee",
+  "Someone from Amazon wants me to let him see my screen",
+  "son texted from a new number and needs $500",
+  "jail call from grandson",
+];
+const FINE = [
+  "Your library book is ready",
+  "Direct deposit after background check. Benefits package: health insurance, paid training.",
+  "Work remotely three days a week. We pay the highest rates for this position.",
+  "Enter code SAVE20 at checkout",
+  "Can you give it back Friday?",
+  "We have pictures from the party, want them?",
+  "Share photos with your family tonight",
+  "I'm stuck in traffic, can you help with dinner?",
+  "Dogs welcome with a pet deposit",
+  "Your refund of $20 was issued to your card",
+  "We have your daughter in Tuesday's swim class.",
+  "My son wants to pay for the pizza",
+  "Your package is on its way with a delivery window of 2 to 4",
+  "Dentist appointment tomorrow at 3. Reply C to confirm.",
+  "Your verification code is 482913. Never share this code with anyone.",
+  "Hey are we still on for dinner at 6?",
+  "Your package was delivered to the front door.",
+  "Can you pick up milk and the kids after work?",
+  "There was an accident on Main Street, traffic is slow",
+  "Secret Santa party Friday, bring a $10 gift",
+  "School is closed tomorrow because of snow",
+  "The code of conduct is attached",
+  "We're hiring a line cook, $18 an hour, apply in person",
+  "Mom, can you give me a ride home from work?",
+  "Your son needs lunch money",
+  "The interview is Tuesday at 10. Bring two references and ask for Dana.",
+  "CDL driver. $28 per hour. Paid training. Drug test. Apply at our office.",
+];
+test('scam words: every known trick shows a sign', () => { for (const t of SCAM) assert.ok(tells(t).length, t); });
+test('scam words: everyday messages show none', () => { for (const t of FINE) assert.deepEqual(tells(t).map((x) => x.key), [], t); });
+test('scam check: no sign is never "safe" or "no warning sign"', async () => {
+  for (const text of ['Hello, is this Jennifer? We met at the conference', 'my friend asked to borrow my ladder this weekend please', 'Your library book is ready']) { const o = await run('L04', 'scam', { text }); assert.match(o.headline, /can.t tell|too short|not sure/i, `${text}: ${o.headline}`); assert.doesNotMatch(o.headline, /no warning|safe|looks fine/i); }
+});
+test('scam check: a code, bail, remote access and gift cards all say stop', async () => { for (const text of ['Read me the code so I can cancel the charge', 'My grandson called and needs bail money', 'They want remote access to my computer', 'my boss texted me to buy gift cads']) { const o = await run('L04', 'scam', { text }); assert.doesNotMatch(o.headline, /can.t tell/i, `${text}: ${o.headline}`); } });
+test('I clicked it: opens with no answer picked, and never says "fine"', async () => { assert.match((await run('L04', 'clicked')).headline, /^Pick/); assert.doesNotMatch((await run('L04', 'clicked', { what: 'Clicked a link' })).headline, /fine/); });
+
+test('injury log: nothing is answered for you, and head words win over No', async () => {
+  const o = await run('C08', 'log-injury', { what: 'rolled an ankle' }); assert.ok(!o.save, 'saved before the head question was answered');
+  for (const what of ['knocked heads, dizzy and headache', 'fell off bike, threw up twice, hit his head']) assert.match(all(await run('C08', 'log-injury', { what, head: 'No', out: 'No' })), /911|doctor/i, what);
+  assert.match(all(await run('C08', 'log-injury', { what: 'chest pain after practice', head: 'No', out: 'No' })), /911/);
+});
+test('mold: 10 square feet or more is a job for a professional, with no cleaning steps', async () => {
+  for (const v of [{ area: 10 }, { area: 60 }, { area: 3, sewage: true }, { area: 4, ducts: true }]) { const o = await run('J05', 'mold', v); assert.match(all(o), /professional/i, JSON.stringify(v)); assert.doesNotMatch(JSON.stringify(o.steps ?? []), /soap|scrub/i, JSON.stringify(v)); }
+  assert.match((await run('J05', 'mold', { problem: null })).headline, /measure/i);
+});
+test('finders open with nothing picked and name nothing', async () => {
+  const want = { J01: ['rock', 'may-take'], J03: ['animal', 'bug', 'signs', 'bite'], J04: ['what', 'wrong'], J05: ['key', 'lichen', 'plants'], J06: ['key', 'seaweed', 'tank', 'sick'] };
+  for (const [code, keys] of Object.entries(want)) for (const key of keys) { const o = await run(code, key); assert.match(o.headline, /^(Answer|Start|Pick|Say|Count)/, `${code} ${key}: ${o.headline}`); assert.ok(!o.save, `${code} ${key} offers to save`); }
+});
+test('finders say "not sure" when several fit', async () => {
+  for (const [code, key, v] of [['J01', 'rock', { acid: 'It fizzes' }], ['J01', 'rock', { grain: 'Banded', scratch: 'It scratches glass' }], ['J04', 'what', { leaf: 'Three leaflets', place: 'Woods' }], ['J06', 'seaweed', { color: 'Brown' }], ['J05', 'key', { under: 'Pores' }], ['J03', 'animal', { group: 'Mammals', color: 'Gray' }]]) assert.match((await run(code, key, v)).headline, /^Not sure/, `${code} ${key}`);
+  assert.match((await run('J03', 'bug', { room: 'Bedroom' })).headline, /^Maybe/);
+});
+test('a deadly mushroom that fits always comes first', async () => { const o = await run('J05', 'key', { cap: 'White', under: 'Gills' }); assert.match(o.headline, /Destroying Angel|Death Cap/); assert.match(o.warn, /can kill/); });
+test('rescue: only one that takes that animal is named', async () => { assert.match(all(await run('J03', 'rescue', { see: 'goose with fishing line' })), /Hill House/); for (const see of ['baby deer alone', 'squirrel fell from tree, hurt']) { const t = all(await run('J03', 'rescue', { see })); assert.match(t, /No rescue you saved says it takes/, see); assert.doesNotMatch(t, /Hill House/, see); } assert.match((await run('J03', 'rescue', { see: 'raccoon walking in circles' })).warn, /Do not touch/); assert.match(all(await run('J03', 'rescue', { see: 'bat in bedroom, touched my hand' })), /doctor|rabies/i); });
+test('ice: slush, a thaw, a river and no number all say stay off', async () => { for (const v of [{}, { inches: 2 }, { inches: 20, kind: 'Slush' }, { inches: 7, kind: 'White or snow ice' }]) assert.equal((await run('J01', 'ice', v)).headline, 'Stay on the shore.', JSON.stringify(v)); });
+test('tick: time on the body decides, and unknown time says call', async () => { assert.match((await run('J03', 'bite', { kind: 'Tick bite', hours: 40 })).headline, /doctor/); assert.match(all(await run('J03', 'bite', { kind: 'Tick bite' })), /Not sure how long/); });
+test('smoke you can smell beats a good air number', async () => { assert.match((await run('I05', 'air', { smoke: true })).headline, /Go in/); });
+
+test('work rights: a national number is never shown as another state\'s own', async () => { const o = await run('A01', 'rights', { state: 'state:US-CA' }); assert.match(o.headline, /California's own minimum wage is not saved/); assert.ok(o.lines.filter((l) => /^Federal minimum wage/.test(l.label)).every((l) => /^At least/.test(l.value))); });
+test('flight rights: nothing owed until you say what happened and how late', async () => { assert.match((await run('I01', 'rights')).headline, /^Pick/); assert.match((await run('I01', 'rights', { what: 'Delayed' })).headline, /^How late/); assert.match((await run('I01', 'rights', { what: 'Bumped off', late: 150 })).headline, /owed/); });
+test('typed things match what people write', async () => {
+  assert.match(all(await run('B03', 'how-to', { q: 'my zipper is stuck' })), /zipper/i);
+  assert.match(all(await run('L02', 'status', { name: 'netflix' })), /help\.netflix\.com|netflix/i);
+  for (const url of ['paypa1.com/login', 'usps.com-track.info', 'https://xn--pple-43d.com']) assert.equal((await run('L04', 'link', { t: url })).headline, 'Do not open it', url);
+  assert.equal((await run('L04', 'link', { t: 'example-shop-deals.biz' })).headline, 'We do not know this address');
+});
+test('where to eat: a time leaves out closed places', async () => { const o = await run('I02', 'eat', { at: '07:00' }); assert.ok(o.lines.some((l) => /Mogwai/.test(l.label) && /11:00/.test(l.value))); assert.match(o.warn, /never says a place is safe/); });
+test('eating out on a holiday says call first', async () => { assert.match(all(await run('I02', 'eat', { day: 'Today' })), /Christmas Day, so call/); });
+test('calendar and plans know a holiday', async () => { const o = await run('K02', 'days'); assert.ok(o.table.rows.some((r) => /Christmas Day/.test(r.join(' ')))); assert.match((await run('I03', 'start', { day: '2027-07-05' })).warn, /Independence Day/); const f = await run('K02', 'find', { days: 14 }); assert.doesNotMatch(f.text, /Dec 25|Dec 31|Jan 1\b/); });
