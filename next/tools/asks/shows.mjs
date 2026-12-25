@@ -7,7 +7,7 @@ export const TRY = {
   'radio-find': [{ q: 'WNYC' }, { genre: 'Jazz' }], 'radio-near': [{}], 'radio-world': [{ by: 'l:is' }, { by: 'c:country:JP' }],
   'team-find': [{ find: 'Bills' }, { find: 'Arsenal' }, { find: 'New York Liberty' }], 'team-schedule': [(s) => ({ team: team(s, 'Duke Blue Devils'), text: ICS })], 'player-find': [{ name: 'Caitlin Clark' }], 'event-schedule': [{ url: ICS }],
   'tv-find': [{ new: 'Severance' }], 'tv-antenna': [{}],
-  'tour-page': [(s) => ({ who: who(s, 'Birbiglia'), text: 'https://www.birbigs.com/' })], 'special-find': [{ new: 'Baby J' }], 'theaters-near': [{ miles: 20 }], 'play-story': [(s) => ({ night: s.one('Events', { Name: 'Our Town, the probe' })?.ID })],
+  'tour-page': [(s) => ({ who: who(s, 'Birbiglia'), text: 'https://www.birbigs.com/' })], 'special-find': [{ new: 'Baby J' }], 'theaters-near': [{ miles: 25 }], 'play-story': [(s) => ({ night: s.one('Events', { Name: 'Our Town, the probe' })?.ID })],
 };
 export const before = (s) => {
   const follow = (kind, id, name, group) => { const q = LOOKUPS.find((x) => x.id === 'team-find'); const rows = q.show([{ kind, id, name, group }], s).items[0].rows; for (const r of typeof rows === 'function' ? rows(s) : rows) s.save(r.table, r.set); }; follow('nfl', 'BUF', 'Buffalo Bills', 'AFC East'); follow('soccer', 'en.1', 'Arsenal FC');
