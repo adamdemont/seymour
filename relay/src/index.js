@@ -14,7 +14,7 @@ import { keyed, keyedReady, keyedRoute } from './keyed.js';
 import { openData, openReady, openRoute } from './open-data.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
-import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
+import { headersFor, HTTPS_ONLY } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
 //
@@ -152,7 +152,7 @@ async function token(request, env, url) {
   let body;
   try { body = JSON.parse(text); } catch { return fail(400, 'invalid_request', 'Request is not valid JSON.'); }
 
-  const provider = PROVIDERS[body.provider];
+  const provider = body && Object.hasOwn(PROVIDERS, body.provider) ? PROVIDERS[body.provider] : null;
   if (!provider) return fail(400, 'invalid_request', 'Unknown provider.');
   const clientId = provider.clientId(env);
   const secret = provider.secret(env);
@@ -494,7 +494,7 @@ async function app(request, env, url) {
 
 function withAppHeaders(response, url) {
   const h = new Headers(response.headers);
-  for (const [k, v] of Object.entries(appHeaders())) h.set(k, v);
+  for (const [k, v] of Object.entries(headersFor(url.pathname))) h.set(k, v);
   if (url.protocol === 'https:') for (const [k, v] of Object.entries(HTTPS_ONLY)) h.set(k, v);
   // The build's own files carry a hash of what's in them in their names (/assets/name-hash.js),
   // so a copy never goes stale: kept a year without asking again. Everything else is checked.

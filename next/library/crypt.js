@@ -7,20 +7,24 @@ const enc = new TextEncoder(); const dec = new TextDecoder();
 export const KDF = Object.freeze({ name: 'argon2id', memory: 65536, passes: 3, lanes: 1 });
 export const random = (n) => crypto.getRandomValues(new Uint8Array(n));
 
-/** The key a password makes. Settings come from the lock itself, so a later version can raise them; weaker ones are refused. */
+/** The key a password makes. Settings come from the lock itself, so a later version can raise them; weaker ones are refused, and so are ones so big that a hostile copy could freeze the device. */
 async function keyFrom(secret, salt, kdf) {
-  if (kdf?.name !== 'argon2id' || !(kdf.memory >= 19456) || !(kdf.passes >= 2) || kdf.memory > 1048576 || kdf.passes > 20) throw new Error('This lock was made in a way this version does not accept.');
+  if (kdf?.name !== 'argon2id' || !(kdf.memory >= 19456) || !(kdf.passes >= 2) || !(kdf.memory <= 262144) || !(kdf.passes <= 10) || !(kdf.lanes >= 1 && kdf.lanes <= 4) || !Number.isInteger(kdf.lanes)) throw new Error('This lock was made in a way this version does not accept.');
   const raw = await argon2id({ password: secret.normalize('NFKC'), salt, memorySize: kdf.memory, iterations: kdf.passes, parallelism: kdf.lanes, hashLength: 32, outputType: 'binary' });
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); raw.fill(0); return key;
 }
-const zip = async (bytes, T) => new Uint8Array(await new Response(new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } }).pipeThrough(new T('gzip'))).arrayBuffer());
+const through = (bytes, T) => new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } }).pipeThrough(new T('gzip'));
+const zip = async (bytes) => new Uint8Array(await new Response(through(bytes, CompressionStream)).arrayBuffer());
+/** A small file can hold a huge one. No text here is ever longer than this, so past it the reading stops instead of filling the memory. */
+export const MOST = 5e8;
+export async function unzip(bytes, most = MOST) { const l = []; let n = 0; const r = through(bytes, DecompressionStream).getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > most) { r.cancel().catch(() => {}); throw new RangeError('Too big to open.'); } l.push(value); } const out = new Uint8Array(n); let at = 0; for (const x of l) { out.set(x, at); at += x.length; } return out; }
 
 /** Seals bytes. `about` names what this is (which library, which page, which version), so one box can't stand in for another. */
 export async function sealBytes(key, about, bytes) { const iv = random(12); return { iv, data: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(about) }, key, bytes)) }; }
 export async function openBytes(key, about, box) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.iv, additionalData: enc.encode(about) }, key, box.data)); }
 /** The same for anything JSON can hold, made smaller first. */
-export const seal = async (key, about, value) => sealBytes(key, about, await zip(enc.encode(JSON.stringify(value)), CompressionStream));
-export const unseal = async (key, about, box) => JSON.parse(dec.decode(await zip(await openBytes(key, about, box), DecompressionStream)));
+export const seal = async (key, about, value) => sealBytes(key, about, await zip(enc.encode(JSON.stringify(value))));
+export const unseal = async (key, about, box) => JSON.parse(dec.decode(await unzip(await openBytes(key, about, box))));
 
 async function wrap(raw, secret, about) { const salt = random(16); return { kdf: { ...KDF }, salt, ...(await sealBytes(await keyFrom(secret, salt, KDF), about, raw)) }; }
 const unwrap = async (w, secret, about) => openBytes(await keyFrom(secret, w.salt, w.kdf), about, w);
@@ -59,11 +63,12 @@ export async function sealFile(password, head, body) {
 export class NotACopy extends Error {}
 export async function openFile(password, text) {
   let f; try { f = JSON.parse(text); } catch { throw new NotACopy("That file isn't a Seymour copy, or part of it is missing."); }
-  if (f?.format !== 'seymour-export' || !f.salt || !f.iv || !f.data) throw new NotACopy("That file isn't a Seymour copy."); if (f.version > 2) throw new NotACopy('A newer Seymour made this copy. Update this one first.');
+  if (f?.format !== 'seymour-export' || [f.salt, f.iv, f.data].some((x) => typeof x !== 'string' || !x)) throw new NotACopy("That file isn't a Seymour copy."); if (f.version > 2) throw new NotACopy('A newer Seymour made this copy. Update this one first.');
   const wrong = () => new NotACopy("That password doesn't open this file, or the file was changed. Nothing here was touched.");
+  let salt; let iv0; let box; try { [salt, iv0, box] = [f.salt, f.iv, f.data].map(un64); } catch { throw new NotACopy('Part of that file is damaged. Try another copy of it.'); }
   if (f.version === 1) { // made by the prototype
-    const base = await crypto.subtle.importKey('raw', enc.encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']); const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un64(f.salt), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    try { return { head: f, body: JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(f.iv) }, k, un64(f.data)))) }; } catch { throw wrong(); }
+    const base = await crypto.subtle.importKey('raw', enc.encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']); const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try { return { head: f, body: JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv0 }, k, box))) }; } catch { throw wrong(); }
   }
-  const { iv, data, ...h } = f; const k = await keyFrom(password, un64(f.salt), f.kdf); try { return { head: h, body: await unseal(k, JSON.stringify(h), { iv: un64(iv), data: un64(data) }) }; } catch { throw wrong(); }
+  const { iv: _, data: __, ...h } = f; let k; try { k = await keyFrom(password, salt, f.kdf); } catch { throw new NotACopy('That file was locked in a way this version does not accept, so it was not opened.'); } try { return { head: h, body: await unseal(k, JSON.stringify(h), { iv: iv0, data: box }) }; } catch { throw wrong(); }
 }

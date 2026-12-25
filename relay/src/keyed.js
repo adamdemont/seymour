@@ -17,7 +17,7 @@ export const KEYED = {
   foods: { base: 'https://api.nal.usda.gov', paths: /^\/fdc\/v1\/(foods?|foods\/search|foods\/list)(\/|\?|$)/, vars: [DATA_GOV], key: 'query:api_key', keep: 30 * DAY },
   govinfo: { base: 'https://api.govinfo.gov', paths: /^\/(collections|packages|published|related)(\/|\?|$)/, vars: [DATA_GOV], key: 'query:api_key', keep: DAY },
   regulations: { base: 'https://api.regulations.gov', paths: /^\/v4\/(documents|dockets|comments)(\/|\?|$)/, vars: [DATA_GOV], key: 'query:api_key', keep: 6 * HOUR },
-  openstates: { base: 'https://v3.openstates.org', paths: /^\/(jurisdictions|people|people\.geo|bills|committees|events)(\/|\?|$)/, vars: ['OPENSTATES_API_KEY'], key: 'header:x-api-key', keep: 12 * HOUR },
+  openstates: { base: 'https://v3.openstates.org', paths: /^\/(jurisdictions|people|people\.geo|bills|committees|events)(\/|\?|$)/, vars: ['OPENSTATES_API_KEY'], key: 'header:x-api-key', keep: 12 * HOUR, personal: /^\/people\.geo/ },
   openfda: { base: 'https://api.fda.gov', paths: /^\/(drug|food|device|cosmetic|animalandveterinary)\/(label|enforcement|recall|ndc|event)\.json(\?|$)/, vars: ['OPENFDA_API_KEY'], key: 'query:api_key', keep: 12 * HOUR },
   // Polling places and ballots may be kept a day at most (Google's terms); an address is never cached.
   civic: { base: 'https://www.googleapis.com', paths: /^\/civicinfo\/v2\/(elections|voterinfo|divisionsByAddress)(\?|$)/, vars: ['GOOGLE_CIVIC_API_KEY'], key: 'query:key', keep: 6 * HOUR, personal: /[?&]address=/ },
@@ -64,6 +64,7 @@ export async function keyed(request, env, ctx, url, who) {
   const kept = cache && ask.keep ? await cache.match(key) : null; if (kept) return new Response(kept.body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   let r; try { r = await fetch(/** @type {string} */ (ask.href), { headers: ask.headers, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT) }); } catch { return answer({ error: 'unavailable', error_description: "The service didn't answer." }, 502); }
   if (!r.ok) { r.body?.cancel(); return r.status === 404 ? answer({ error: 'not_found' }, 404) : r.status === 429 ? answer({ error: 'slow_down' }, 429) : r.status === 401 || r.status === 403 ? answer({ error: 'bad_key', error_description: 'The service refused the key.' }, 502) : answer({ error: 'unavailable', error_description: `The service answered ${r.status}.` }, 502); }
-  const text = await r.text(); if (cache && ask.keep) ctx?.waitUntil?.(cache.put(key, new Response(text, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${ask.keep}` } })));
+  // A service that repeats the question in its answer must not hand the key on, to a device or to the cache.
+  let text = await r.text(); for (const v of KEYED[who].vars) { const k = secret(env, v); if (k.length > 5) for (const x of new Set([k, encodeURIComponent(k)])) text = text.replaceAll(x, ''); } if (cache && ask.keep) ctx?.waitUntil?.(cache.put(key, new Response(text, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${ask.keep}` } })));
   return new Response(text, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }

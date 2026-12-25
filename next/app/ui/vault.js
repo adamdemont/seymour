@@ -1,7 +1,7 @@
 // The lock, between the screens and the encrypted library (library/library.js). Your rows are saved a moment after each change.
 // The ready-made lists come with the app, so only what you add or change is kept.
 import { app, closeDown, redraw } from './base.js';
-import { applyRows, compareCopy, keepBefore, matchCopy, openCopy, plainRow } from '../core/backup.js';
+import { applyRows, cleanCopy, compareCopy, keepBefore, matchCopy, openCopy, plainRow } from '../core/backup.js';
 import { Library } from '../../library/library.js';
 import { openIdb } from '../../library/idb.js';
 import { newCode, openFile, sealFile } from '../../library/crypt.js';
@@ -26,8 +26,16 @@ export const changeCode = async (secret, code) => (await library()).change(secre
 export async function shut() { try { await flush(); } finally { closeDown(); clearTimeout(timer); app.store = null; known = new Set(); if (lib) await lib.forget(); } }
 /** Locks. What could not be saved is never dropped without asking. */
 export async function lock() { if (SAMPLE) { setSample(false); location.hash = ''; location.reload(); return; } await flush(); if (app.ui.unsaved) { redraw(); return; } closeDown(); await lib.forget(); location.reload(); }
-export async function erase() { closeDown(); dirty.clear(); app.store = null; await (await library()).erase(); }
-export const strength = (p) => { if (!p) return [0, '']; let n = Math.log2((/[a-z]/.test(p) ? 26 : 0) + (/[A-Z]/.test(p) ? 26 : 0) + (/\d/.test(p) ? 10 : 0) + (/[^\w]/.test(p) ? 20 : 0) || 1) * new Set(p).size; if (/^(password|seymour|12345|qwerty|letmein)/i.test(p)) n = 5; return n < 35 ? [1, 'Too easy to guess'] : n < 55 ? [2, 'Fair. Longer is better'] : n < 75 ? [3, 'Good'] : [4, 'Strong']; };
+export async function erase() { closeDown(); dirty.clear(); app.store = null; await (await library()).erase(); await leftovers(); }
+/** What lies outside the library: episodes saved as they are, the folder picked for papers, and when this device was last used. */
+async function leftovers() { try { await (await navigator.storage.getDirectory()).removeEntry('seymour-sound', { recursive: true }); } catch { /* none here */ } try { indexedDB.deleteDatabase('seymour-folder'); localStorage.removeItem('seymour-seen'); } catch { /* none here */ } }
+/** What people pick first, and what is tried first. Each counts for little, however long it is. */
+const FIRST = /password|passwort|seymour|iloveyou|letmein|welcome|qwerty?(?:uiop)?|asdf(?:ghjkl)?|zxcv(?:bnm)?|1q2w3e4r(?:5t)?|admin|login|master|monkey|dragon|shadow|football|baseball|basketball|soccer|hockey|sunshine|princess|superman|batman|starwars|pokemon|michael|jessica|jordan|charlie|summer|winter|spring|autumn|january|february|march|april|june|july|august|september|october|november|december|monday|friday|sunday|(?:19|20)\d\d/g;
+const runs = (t) => { let out = ''; for (let i = 0, j; i < t.length; i = j) { j = i + 1; const d = t.charCodeAt(j) - t.charCodeAt(i); if (Math.abs(d) <= 1) while (j < t.length && t.charCodeAt(j) - t.charCodeAt(j - 1) === d) j++; if (j - i < 3) j = i + 1; out += t[i]; } return out; };
+/** How many things there are to guess: each well-known word or run (1234, abcd, aaaa) counts as three letters, once. */
+const worth = (p) => { const t = p.toLowerCase(); const l = (x) => { const hit = new Set(); const rest = x.replace(FIRST, (m) => { hit.add(m); return ''; }); return hit.size * 3 + new Set(runs(rest)).size; }; return Math.min(l(t), l(t.replace(/@/g, 'a').replace(/0/g, 'o').replace(/3/g, 'e').replace(/[$5]/g, 's').replace(/[1!]/g, 'i'))); };
+export const SHORTEST = 12;
+export const strength = (p) => { if (!p) return [0, '']; if (p.length < SHORTEST) return [1, `At least ${SHORTEST} characters. Four words in a row work well`]; if (worth(p) < 9) return [1, 'Too easy to guess']; let n = Math.log2((/[a-z]/.test(p) ? 26 : 0) + (/[A-Z]/.test(p) ? 26 : 0) + (/\d/.test(p) ? 10 : 0) + (/[^\w]/.test(p) ? 20 : 0) || 1) * new Set(p).size; return n < 35 ? [1, 'Too easy to guess'] : n < 55 ? [2, 'Fair. Longer is better'] : n < 75 ? [3, 'Good'] : [4, 'Strong']; };
 
 const cut = (id) => { const i = id.indexOf('|'); return [id.slice(0, i), id.slice(i + 1)]; };
 /** What is saved for one row: its fields, links as keys, and its number here, so addresses keep working. */
@@ -83,14 +91,14 @@ export let copyHeld = { files: 0, left: 0 };
 /** One encrypted file with everything, opened only by the password you pick for it. */
 export async function exportFile(password) { const s = app.store; const all = {}; for (const [n, d] of s.data) for (const r of d.rows.values()) all[`${n}|${r.Key}`] = plainRow(s, n, r.Key); const rows = Object.keys(all).length; let size = 0; copyHeld = { files: 0, left: 0 }; for (const id of await fileIds()) { const f = await getFile(id).catch(() => null); if (!f || size + f.length > COPY_MOST) { copyHeld.left++; continue; } size += f.length; copyHeld.files++; all[FILE + id] = await b64(f); } return sealFile(password, { rows, savedAt: Date.now() }, all); }
 /** Opens a copy to look at it. Nothing changes here yet: { rows, savedAt, plan } says what it would do. */
-export async function readExport(text, password) { const { head, body } = await openFile(password, text); heldFiles = {}; for (const k of Object.keys(body)) if (k.startsWith(FILE)) { heldFiles[k.slice(FILE.length)] = body[k]; delete body[k]; } return { rows: body, savedAt: head.savedAt ?? null, plan: compareCopy(app.store, body), other: (keep) => compareCopy(app.store, body, { keep }) }; }
+export async function readExport(text, password) { const { head, body: all } = await openFile(password, text); heldFiles = {}; for (const [k, v] of Object.entries(all ?? {})) if (k.startsWith(FILE) && typeof v === 'string') heldFiles[k.slice(FILE.length)] = v; const body = cleanCopy(all); if (!Object.keys(body).length && Object.keys(all ?? {}).length) throw new Error('That copy holds nothing Seymour can read. Nothing here was touched.'); return { rows: body, savedAt: Number.isFinite(head.savedAt) ? head.savedAt : null, plan: compareCopy(app.store, body), other: (keep) => compareCopy(app.store, body, { keep }) }; }
 let heldFiles = {}; let held = null; // the same step in the sample library, where nothing is kept
 const keepOwn = async (n, v) => { if (SAMPLE) held = { ...held, [n]: v }; else await lib.keep(n, v); }; const kept = async (n) => (SAMPLE ? held?.[n] ?? null : lib?.key ? lib.kept(n) : null);
 /** Puts it in place. What was here is kept first, locked with your key, so it can come back even after a restart. */
 export async function putBack(plan, label) {
   await keepOwn('before', { at: Date.now(), label, rows: keepBefore(app.store, plan) }); if (!(await kept('before'))) throw new Error('Seymour could not keep what is here first, so nothing was changed.');
   const batch = openCopy(app.store, plan, label); await keepOwn('before-step', batch ? app.store.get('ChangeBatches', batch)?.Key ?? null : null); await flush();
-  const have = new Set(await fileIds()); let no = 0; for (const [id, t] of Object.entries(heldFiles)) if (!have.has(id)) await putFile(id, un64(t)).catch(() => { no++; }); heldFiles = {}; if (no) throw new Error(`The records are in place, but ${no} of the recordings did not fit on this device.`); return batch;
+  const have = new Set(await fileIds()); let no = 0; for (const [id, t] of Object.entries(heldFiles)) if (!have.has(id)) try { await putFile(id, un64(t)); } catch { no++; } heldFiles = {}; if (no) throw new Error(`The records are in place, but ${no} of the recordings did not fit on this device.`); return batch;
 }
 /** The last time a copy was opened: { at, label, count }, or null. */
 export async function lastOpened() { try { const x = await kept('before'); if (!x) return null; const step = await kept('before-step'); if (step && app.store.byKey('ChangeBatches', step)?.UndoneAt) return null; return { at: x.at, label: x.label, count: Object.keys(x.rows).length }; } catch { return null; } }

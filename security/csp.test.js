@@ -9,7 +9,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { APP, SPIKE, headers, HTTPS_ONLY } from './csp.js';
+import { APP, SPIKE, NEXT, headers, headersFor, HTTPS_ONLY } from './csp.js';
 import { CLOUDS } from '../sync/cloud/signin.js';
 
 test('the app\'s policy is exactly this', () => {
@@ -93,4 +93,13 @@ test('the only frames are YouTube\'s two players (3.10.5): no other YouTube or G
   for (const loose of ['https:', '*', "'self'"]) assert.ok(!APP['frame-src'].includes(loose));
   // YouTube's script never runs in the page; its player is controlled by messages.
   assert.ok(!allows(APP['script-src'], 'https://www.youtube.com/iframe_api'));
+});
+
+test('the new app (/next/): it can reach nobody but Seymour, and only this site itself may ask for the camera or microphone', () => {
+  assert.deepEqual(NEXT, { ...APP, 'connect-src': ["'self'"], 'img-src': ["'self'", 'data:', 'blob:'], 'frame-src': ["'none'"], 'trusted-types': ['seymour-url'] });
+  const h = headersFor('/next/');
+  assert.deepEqual(h['Permissions-Policy'].split(', '), ['camera=(self)', 'microphone=(self)', 'geolocation=(self)', 'payment=()', 'usb=()', 'browsing-topics=()', 'autoplay=(self)', 'fullscreen=(self)', 'picture-in-picture=(self)', 'encrypted-media=(self)']);
+  for (const p of ['/next', '/next/', '/next/sw.js', '/next/assets/main-abcdefgh.js']) assert.deepEqual(headersFor(p), h, p);
+  for (const p of ['/', '/nextdoor', '/items/next/', '/settings']) assert.deepEqual(headersFor(p), headers(), p);
+  assert.match(headers()['Permissions-Policy'], /^camera=\(\), microphone=\(\)/);
 });

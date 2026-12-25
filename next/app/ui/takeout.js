@@ -2,12 +2,12 @@
 import { html, useEffect, useState, app, Icon, toast, saveFile, redraw } from './base.js';
 import * as vault from './vault.js';
 import { blobOf, hasFile } from './files.js';
-import { zip } from '../core/docfile.js';
+import { cell, zip } from '../core/docfile.js';
 import { toTakeOut } from '../core/yours.js';
 import { plainRow } from '../core/backup.js';
 import { today } from '../core/dates.js';
 
-const cell = (x) => { const s = x === null || x === undefined ? '' : typeof x === 'boolean' ? (x ? 'Yes' : 'No') : String(x); const t = /^[=+@]|^-(?![\d.])/.test(s) ? `'${s}` : s; return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+
 const safe = (n) => String(n ?? '').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\.{2,}/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 100) || 'File';
 /** Names inside a ZIP, never the same twice. */
 export const namer = () => { const had = new Set(); return (path) => { const m = /^(.*?)(\.[a-z0-9]{1,5})?$/i.exec(path); let p = path; for (let i = 2; had.has(p.toLowerCase()); i++) p = `${m[1]} ${i}${m[2] ?? ''}`; had.add(p.toLowerCase()); return p; }; };

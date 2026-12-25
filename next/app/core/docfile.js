@@ -64,3 +64,5 @@ export function pdf(parts, title = 'Page', when = new Date()) {
   let out = '%PDF-1.4\n'; const at = obj.map((o, i) => { const n = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return n; }); const x = out.length;
   out += `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${obj.length + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${x}\n%%EOF\n`; return utf.encode(out);
 }
+/** A cell a spreadsheet would run as a formula (=, +, -, @, also after a space or tab, or written wide) gets a ' in front. A plain number stays a number. */
+export const cell = (x) => { const s = x === null || x === undefined ? '' : typeof x === 'boolean' ? (x ? 'Yes' : 'No') : String(x); const t = /^\s*[=+@\-\uFF1D\uFF0B\uFF0D\uFF20]/.test(s) && !/^-?[\d.,]+%?$/.test(s) ? `'${s}` : s; return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };

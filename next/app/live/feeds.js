@@ -34,20 +34,22 @@ const DAY = 24 * 60;
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', mdash: '—', ndash: '–', hellip: '…', copy: '©', reg: '®', trade: '™', eacute: 'é', bull: '•', middot: '·' };
 const code = (n) => (n > 0 && n < 0x110000 && !(n >= 0xd800 && n < 0xe000) ? String.fromCodePoint(n) : '');
 export const unescape = (t) => (t.includes('&') ? t.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? code(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : NAMED[e.toLowerCase()] ?? m)) : t);
+const DEEP = 400; // no feed goes further down than this
 /** Forgiving on purpose: a stray tag or a missing end never loses the rest of the feed. */
 export function readXml(src, { most = 400000 } = {}) {
-  const root = { n: '', a: {}, k: [], t: '' }; const open = [root]; let i = 0; let count = 0; const end = src.length;
+  const root = { n: '', a: {}, k: [], t: '' }; const open = [root]; const within = new Map(); /* how many of each name are open, so a stray ending costs nothing */ let i = 0; let count = 0; const end = src.length;
   const say = (t) => { open.at(-1).t += t; };
   while (i < end) {
     const lt = src.indexOf('<', i); if (lt < 0) { say(unescape(src.slice(i))); break; } if (lt > i) say(unescape(src.slice(i, lt)));
     if (src.startsWith('<![CDATA[', lt)) { const e = src.indexOf(']]>', lt); say(src.slice(lt + 9, e < 0 ? end : e)); i = e < 0 ? end : e + 3; continue; }
     if (src.startsWith('<!--', lt)) { const e = src.indexOf('-->', lt); i = e < 0 ? end : e + 3; continue; }
     if (src[lt + 1] === '?' || src[lt + 1] === '!') { const e = src.indexOf('>', lt); i = e < 0 ? end : e + 1; continue; }
-    if (src[lt + 1] === '/') { const e = src.indexOf('>', lt); if (e < 0) break; const n = src.slice(lt + 2, e).trim().toLowerCase(); let d = open.length - 1; while (d > 0 && open[d].n !== n) d--; if (d > 0) open.length = d; i = e + 1; continue; }
+    if (src[lt + 1] === '/') { const e = src.indexOf('>', lt); if (e < 0) break; const n = src.slice(lt + 2, e).trim().toLowerCase(); if (within.get(n)) for (let x = null; x !== n;) { x = open.pop().n; within.set(x, within.get(x) - 1); } i = e + 1; continue; }
+    const m = /^([a-z_][\w:.-]*)/i.exec(src.slice(lt + 1, lt + 80)); if (!m) { say('<'); i = lt + 1; continue; }
     let e = lt + 1; let q = null; while (e < end && (q || src[e] !== '>')) { if (q) { if (src[e] === q) q = null; } else if (src[e] === '"' || src[e] === "'") q = src[e]; e++; } if (e >= end) break;
-    const m = /^([a-z_][\w:.-]*)/i.exec(src.slice(lt + 1, Math.min(e, lt + 80))); if (!m) { say('<'); i = lt + 1; continue; } if (++count > most) break;
-    const node = { n: m[1].toLowerCase(), a: {}, k: [], t: '' }; for (const x of src.slice(lt + 1 + m[1].length, e).matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) node.a[x[1].toLowerCase()] = unescape(x[2] ?? x[3]);
-    open.at(-1).k.push(node); if (src[e - 1] !== '/') open.push(node); i = e + 1;
+    if (++count > most) break;
+    const node = { n: m[1].toLowerCase(), a: {}, k: [], t: '' }; for (const x of src.slice(lt + 1 + m[1].length, e).matchAll(/(?<![\w:.-])([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) node.a[x[1].toLowerCase()] = unescape(x[2] ?? x[3]);
+    open.at(-1).k.push(node); if (src[e - 1] !== '/' && open.length < DEEP) { open.push(node); within.set(node.n, (within.get(node.n) ?? 0) + 1); } i = e + 1;
   }
   return root;
 }
@@ -120,7 +122,7 @@ const hour = (d, at) => { const t = new Date(at); const [y, m, x] = d.split('-')
 /** Reads the text of any feed, or null when it isn't one. */
 export function tryFeed(text, { url = null, most = 200 } = {}) { const t = String(text ?? '').replace(/^\uFEFF/, '').trimStart(); if (/^BEGIN:VCALENDAR/i.test(t)) return calendarFile(t, url, Math.max(most, 600)); if (t[0] === '{') return jsonFeed(t, url, most); return /<(rss|feed|rdf:rdf|channel)[\s>]/i.test(t.slice(0, 3000)) && !/^<!doctype html|^<html/i.test(t) ? xmlFeed(t, url, most) : null; }
 export function parseFeed(text, o) { const f = tryFeed(text, o); if (!f) throw new NoAnswer('none', 'That address is not a feed or a calendar.'); return f; }
-export function feedLinks(html, base) { const out = []; for (const m of String(html ?? '').slice(0, 600000).matchAll(/<link\b[^>]*>/gi)) { const a = Object.fromEntries([...m[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((x) => [x[1].toLowerCase(), unescape(x[2] ?? x[3] ?? x[4])])); if (!/\balternate\b/i.test(a.rel ?? '') || !/rss|atom|feed\+json|calendar/i.test(a.type ?? '') || /comments/i.test(a.title ?? '')) continue; const url = link(a.href, base); if (url && !out.some((o) => o.url === url)) out.push({ url, title: line(a.title, 120), type: a.type }); } return out; }
+export function feedLinks(html, base) { const out = []; const page = String(html ?? '').slice(0, 600000); for (const m of page.slice(0, page.lastIndexOf('>') + 1).matchAll(/<link\b[^>]*>/gi)) { const a = Object.fromEntries([...m[0].matchAll(/(?<![\w:-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((x) => [x[1].toLowerCase(), unescape(x[2] ?? x[3] ?? x[4])])); if (!/\balternate\b/i.test(a.rel ?? '') || !/rss|atom|feed\+json|calendar/i.test(a.type ?? '') || /comments/i.test(a.title ?? '')) continue; const url = link(a.href, base); if (url && !out.some((o) => o.url === url)) out.push({ url, title: line(a.title, 120), type: a.type }); } return out; }
 /** webcal: and feed: addresses are https ones with another name. */
 export const feedAddress = (v) => { const t = String(v ?? '').trim().replace(/^(webcals?|feed):(\/\/)?(?=https?:)/i, '').replace(/^(webcals?|feed|http):\/\//i, 'https://'); return https(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(t) ? `https://${t}` : t); };
 export async function readFeed(net, saying, address, { service = 'feeds', most = 200 } = {}) {

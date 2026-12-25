@@ -5,13 +5,16 @@ const n0 = (v) => { const x = Number(v); return v !== '' && v !== null && v !== 
 const said = (t) => String(t ?? '').replace(/[,\t;\r\n]+/g, ' ').trim(); const un = (t) => String(t ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&');
 
 // ---- Zip files: watches and phones often send one
-/** The files inside a zip: [{ name, open() }]. open gives a stream, so a very big one is never held in memory. */
+const MOST = 3e8;
+/** Stops a file that turns out far bigger than it said: a small zip can hold more than any device has. */
+const upTo = (most) => { let n = 0; return new TransformStream({ transform(x, c) { n += x.byteLength; if (n > most) c.error(new Error('A file in that zip is too big to open here. Unzip it first.')); else c.enqueue(x); } }); };
+/** The files inside a zip: [{ name, open(most) }]. open gives a stream. Only what is read a piece at a time may ask for more than MOST. */
 export async function unzip(file) {
   const tail = new DataView(await file.slice(Math.max(0, file.size - 66000)).arrayBuffer()); let e = tail.byteLength - 22; while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('That zip file could not be opened. It may not have finished downloading.');
   const count = tail.getUint16(e + 10, true); const size = tail.getUint32(e + 12, true); const from = tail.getUint32(e + 16, true); if (from === 0xffffffff) throw new Error('That zip is too big to open here. Unzip it first, then open the file inside.');
   const dir = new DataView(await file.slice(from, from + size).arrayBuffer()); const out = []; let p = 0;
   for (let i = 0; i < count && p + 46 <= dir.byteLength; i++) { if (dir.getUint32(p, true) !== 0x02014b50) break; const how = dir.getUint16(p + 10, true); const packed = dir.getUint32(p + 20, true); const nl = dir.getUint16(p + 28, true); const at = dir.getUint32(p + 42, true); const name = new TextDecoder().decode(new Uint8Array(dir.buffer, dir.byteOffset + p + 46, nl)); p += 46 + nl + dir.getUint16(p + 30, true) + dir.getUint16(p + 32, true);
-    if (!name.endsWith('/') && (how === 0 || how === 8)) out.push({ name, open: async () => { const h = new DataView(await file.slice(at, at + 30).arrayBuffer()); const start = at + 30 + h.getUint16(26, true) + h.getUint16(28, true); const s = file.slice(start, start + packed).stream(); return how ? s.pipeThrough(new DecompressionStream('deflate-raw')) : s; } }); }
+    if (!name.endsWith('/') && (how === 0 || how === 8)) out.push({ name, open: async (most = MOST) => { const h = new DataView(await file.slice(at, at + 30).arrayBuffer()); const start = at + 30 + h.getUint16(26, true) + h.getUint16(28, true); const s = file.slice(start, start + packed).stream(); return how ? s.pipeThrough(new DecompressionStream('deflate-raw')).pipeThrough(upTo(most)) : s; } }); }
   return out;
 }
 const textOf = async (x) => new Response(await x.open()).text();
@@ -83,7 +86,7 @@ export function workoutTable(text) {
   return [HEAD, ...rows.map((r) => ({ day: dayIn(r[c.d]), type: said(r[c.t]), min: strava ? (n0(r[c.m] ?? '') ?? n0(r[c.s])) / 60 : mins(r[c.s]), miles: strava ? (n0(r[c.mi]) ?? 0) / 1.609344 : n0(String(r[c.mi] ?? '').replace(/,/g, '')), hr: n0(r[c.h]) ? Math.round(r[c.h]) : null })).filter((x) => x.day && x.min).map(line)].join('\n');
 }
 export async function workoutFile(f, tell) {
-  if (/\.zip$/i.test(f.name)) { const l = await unzip(f); const x = l.find((y) => /(^|\/)export\.xml$/i.test(y.name)); if (x) return appleRows(await readApple(await x.open(), tell)); const c = l.find((y) => /activities\.csv$/i.test(y.name)); if (c) return workoutTable(await textOf(c)); const one = l.filter((y) => /\.(fit|tcx)$/i.test(y.name)); if (one.length) { const out = [HEAD]; for (const y of one.slice(0, 400)) try { out.push((await workoutFile(new File([await new Response(await y.open()).arrayBuffer()], y.name))).split('\n')[1]); } catch { /* one damaged file does not stop the rest */ } return out.join('\n'); } throw new Error('No workouts were found in that zip. Open the export from Apple Health, Garmin or Strava.'); }
+  if (/\.zip$/i.test(f.name)) { const l = await unzip(f); const x = l.find((y) => /(^|\/)export\.xml$/i.test(y.name)); if (x) return appleRows(await readApple(await x.open(Infinity), tell)); const c = l.find((y) => /activities\.csv$/i.test(y.name)); if (c) return workoutTable(await textOf(c)); const one = l.filter((y) => /\.(fit|tcx)$/i.test(y.name)); if (one.length) { const out = [HEAD]; for (const y of one.slice(0, 400)) try { out.push((await workoutFile(new File([await new Response(await y.open()).arrayBuffer()], y.name))).split('\n')[1]); } catch { /* one damaged file does not stop the rest */ } return out.join('\n'); } throw new Error('No workouts were found in that zip. Open the export from Apple Health, Garmin or Strava.'); }
   if (/\.xml$/i.test(f.name)) return appleRows(await readApple(f.stream(), tell)); if (/\.fit$/i.test(f.name)) return oneRow(readFit(await f.arrayBuffer())); const t = await f.text(); return /<TrainingCenterDatabase/.test(t) ? oneRow(readTcx(t)) : workoutTable(t);
 }
 
@@ -108,7 +111,7 @@ export function sheetNights(text) {
 }
 export async function sleepFile(f, tell) {
   const plain = (t) => { if (/^\s*[[{]/.test(t)) { let j; try { j = JSON.parse(t); } catch { throw new Error('That file is damaged or cut short.'); } const n = jsonNights(j); if (!n) throw new Error('No nights were found in that file.'); return n; } return sheetNights(t); };
-  if (/\.zip$/i.test(f.name)) { const l = await unzip(f); const x = l.find((y) => /(^|\/)export\.xml$/i.test(y.name)); if (x) return appleNights((await readApple(await x.open(), tell)).sleep); const some = l.filter((y) => /sleep[^/]*\.(json|csv)$/i.test(y.name) && !/score|profile/i.test(y.name)); const out = []; for (const y of some.slice(0, 200)) try { const t = plain(await textOf(y)); if (t.startsWith(SLEEP)) out.push(...t.split('\n').slice(1)); } catch { /* a file with no nights in it */ } if (!out.length) throw new Error('No nights were found in that zip.'); return [SLEEP, ...new Set(out)].join('\n'); }
+  if (/\.zip$/i.test(f.name)) { const l = await unzip(f); const x = l.find((y) => /(^|\/)export\.xml$/i.test(y.name)); if (x) return appleNights((await readApple(await x.open(Infinity), tell)).sleep); const some = l.filter((y) => /sleep[^/]*\.(json|csv)$/i.test(y.name) && !/score|profile/i.test(y.name)); const out = []; for (const y of some.slice(0, 200)) try { const t = plain(await textOf(y)); if (t.startsWith(SLEEP)) out.push(...t.split('\n').slice(1)); } catch { /* a file with no nights in it */ } if (!out.length) throw new Error('No nights were found in that zip.'); return [SLEEP, ...new Set(out)].join('\n'); }
   if (/\.xml$/i.test(f.name)) return appleNights((await readApple(f.stream(), tell)).sleep); return plain(await f.text());
 }
 

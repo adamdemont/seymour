@@ -3,6 +3,7 @@ import { html, useMemo, useState, app, Icon, A, SheetHead, openSheet, closeSheet
 import { openForm } from './record.js';
 import { BIG, Player, blobOf, hasFile, keepFile, useBlob } from './files.js';
 import { shrink } from '../modules/live-more.js';
+import { maskNumbers } from '../core/hints.js';
 import { unzip } from '../modules/health-files.js';
 
 const PDFS = 3e6; const TEXT = 100000;
@@ -22,7 +23,7 @@ const asData = (f, type) => new Promise((yes, no) => { const r = new FileReader(
 /** Keeps one file with its row. Gives the row. */
 export async function addOne(f, set) {
   const s = app.store; if (!f.size) throw new Error(`${f.name} is empty.`); if (f.size > BIG) throw new Error(`${f.name} is over 60 MB. Leave it where it is, and write down where that is.`);
-  const more = { FileName: f.name.slice(0, 200), CapturedFrom: 'Upload', FileModifiedAt: f.lastModified || null, Checksum: await mark(f), FullText: await wordsOf(f), ...set };
+  const more = { FileName: f.name.slice(0, 200), CapturedFrom: 'Upload', FileModifiedAt: f.lastModified || null, Checksum: await mark(f), FullText: maskNumbers(await wordsOf(f)), ...set };
   if (isPic(f)) { let u = null; try { u = await shrink(f, 2000); } catch { /* a kind this browser can't open: kept as it is */ } if (u) return s.save('Attachments', { ...more, FileURL: u, MediaType: 'image/jpeg', SizeBytes: Math.round((u.length - u.indexOf(',') - 1) * 0.75) }); }
   if (isPdf(f) && f.size <= PDFS) return s.save('Attachments', { ...more, FileURL: await asData(f, 'application/pdf'), MediaType: 'application/pdf', SizeBytes: f.size });
   return keepFile(f, { ...more, MediaType: f.type || null }, { label: 'Add a file' });
@@ -39,9 +40,9 @@ export function AddFile({ preset, files, onSaved }) {
 const typeOf = (a) => a.MediaType ?? ''; const nameFor = (a) => { const n = a.FileName || a.Name || 'File'; return /\.[a-z0-9]{1,5}$/i.test(n) ? n : `${n}${{ 'image/jpeg': '.jpg', 'application/pdf': '.pdf', 'audio/webm': '.webm', 'audio/mp4': '.m4a' }[typeOf(a)] ?? ''}`; };
 /** The file itself on its own page: the picture, the sound, or a button that opens it. */
 export function FileView({ row: a }) {
-  const pic = /^image\//.test(typeOf(a)) || /^data:image\//.test(a.FileURL ?? ''); const sound = /^audio\//.test(typeOf(a)); const pdf = typeOf(a) === 'application/pdf'; const { url, done } = useBlob(() => (sound ? null : blobOf(a)), [a.Key, a.FileURL]); if (!hasFile(a)) return null;
+  const pic = /^image\//.test(typeOf(a)) || /^data:image\//.test(a.FileURL ?? ''); const sound = /^audio\//.test(typeOf(a)); const pdf = typeOf(a) === 'application/pdf'; const opens = /^image\/(?:jpeg|png|gif|webp|avif|bmp|hei[cf])$/.test(typeOf(a) || /^data:([^;,]*)/.exec(a.FileURL ?? '')?.[1]); // any other kind (a drawing with code in it, a web page) is only ever shown as a picture or saved const { url, done } = useBlob(() => (sound ? null : blobOf(a)), [a.Key, a.FileURL]); if (!hasFile(a)) return null;
   const save = async () => { const b = await blobOf(a); if (b) await saveFile(nameFor(a), b); else toast('This file is not on this device. A saved copy of your library has it.'); };
-  return html`<section class="fview" aria-label="The file">${sound ? html`<${Player} at=${a} />` : pic && url ? html`<a href=${url} target="_blank" rel="noopener"><img src=${url} alt=${a.PictureText || a.Name || 'The picture'} /></a>` : done && !url ? html`<p class="bnote">This file is not on this device. A saved copy of your library has it.</p>` : null}<p>${pdf && url && html`<a class="btn" href=${url} target="_blank" rel="noopener"><${Icon} name="external-link" size=${17} />Open it</a>`}<button type="button" onClick=${save}><${Icon} name="download" size=${17} />Save a copy</button></p></section>`;
+  return html`<section class="fview" aria-label="The file">${sound ? html`<${Player} at=${a} />` : pic && url ? (opens ? html`<a href=${url} target="_blank" rel="noopener"><img src=${url} alt=${a.PictureText || a.Name || 'The picture'} /></a>` : html`<img src=${url} alt=${a.PictureText || a.Name || 'The picture'} />`) : done && !url ? html`<p class="bnote">This file is not on this device. A saved copy of your library has it.</p>` : null}<p>${pdf && url && html`<a class="btn" href=${url} target="_blank" rel="noopener"><${Icon} name="external-link" size=${17} />Open it</a>`}<button type="button" onClick=${save}><${Icon} name="download" size=${17} />Save a copy</button></p></section>`;
 }
 /** Files that belong to a record, shown on its page when there are some. */
 export function FileStrip({ table, row }) {

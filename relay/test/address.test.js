@@ -12,6 +12,7 @@ const refused = [
   'http://100.64.0.1/', 'http://100.127.255.255/', 'http://192.0.0.1/', 'http://198.18.0.1/', 'http://224.0.0.1/', 'http://255.255.255.255/',
   'http://[::1]/', 'http://[::]/', 'http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:1]/', 'http://[::ffff:10.0.0.1]/', 'http://[fc00::1]/', 'http://[fd12:3456::1]/',
   'http://[fe80::1]/', 'http://[ff02::1]/', 'http://[64:ff9b::7f00:1]/', 'http://[2002:7f00:1::]/', 'http://[2001:db8::1]/',
+  'http://[64:ff9b:1::a00:1]/', 'http://[::ffff:0:10.0.0.1]/', 'http://[fec0::1]/', 'http://[100::1]/', 'http://[3fff::1]/', 'http://[5f00::1]/',
   'ftp://example.com/', 'file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,hi', 'gopher://example.com/',
   'http://user:pass@example.com/', 'http://example.com:22/', 'http://example.com:6379/', 'https://example.com:3000/',
   'not a url', '', `https://example.com/${'a'.repeat(2100)}`,

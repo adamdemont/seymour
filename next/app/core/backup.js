@@ -7,6 +7,16 @@ const SETUP = new Set(['Settings', 'ModuleSettings', 'Rules', 'RuleActions', 'Re
 const cut = (id) => { const i = id.indexOf('|'); return [id.slice(0, i), id.slice(i + 1)]; };
 /** One row with its links written as keys, so it means the same on another device. */
 export function plainRow(s, table, k) { const r = s.byKey(table, k); if (!r) return null; const t = s.t(table); const o = { ...r }; delete o.ID; for (const c of t.columns) if (c.references && o[c.name]) o[c.name] = `@${s.get(c.references, o[c.name])?.Key}`; return o; }
+/** A copy is a file, so it may hold anything. Only rows shaped like ours go on: plain values under their own Key, and a number that is one. The rest is left out. */
+export function cleanCopy(o) {
+  const out = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  for (const [id, r] of Object.entries(o)) {
+    const [t, k] = cut(id); if (!id.includes('|') || !/^\w+$/.test(t) || !k || k.length > 1000 || !r || typeof r !== 'object' || Array.isArray(r)) continue; const y = {};
+    for (const [c, v] of Object.entries(r)) if (/^[A-Za-z]\w*$/.test(c) && (v === null || typeof v === 'string' || typeof v === 'boolean' || Number.isFinite(v))) y[c] = v;
+    y.Key = k; if (!(Number.isInteger(y.ID) && y.ID > 0 && y.ID < 1e12)) delete y.ID; for (const c of ['CreatedAt', 'UpdatedAt', 'TrashedAt']) if (y[c] !== undefined && typeof y[c] !== 'number') y[c] = null; out[id] = y;
+  }
+  return out;
+}
 export function applyRows(s, o) {
   s.recording = false; s.quiet = true; let n = 0;
   try {

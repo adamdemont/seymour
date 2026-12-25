@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Library, PAGES, pageOf, lineUp } from './library.js'; import { memoryIdb, Full } from './idb.js'; import { newCode, openFile, sealFile, tidyCode } from './crypt.js';
+import { Library, PAGES, pageOf, lineUp } from './library.js'; import { memoryIdb, Full } from './idb.js'; import * as C from './crypt.js'; import { newCode, openFile, sealFile, tidyCode } from './crypt.js';
 const PW = 'a dimension of sound'; const make = async (disk = memoryIdb()) => { const code = newCode(); const l = new Library(disk, { turn: lineUp('t') }); await l.create(PW, code); return { l, disk, code }; };
 const again = async (disk, secret = PW) => { const l = new Library(disk, { turn: lineUp('t') }); assert.equal(await l.unlock(secret), true); return { l, rows: await l.load() }; };
 const row = (k, o = {}) => ({ Key: k, Name: `Row ${k}`, ...o });
@@ -51,3 +51,9 @@ test('files are sealed one by one', async () => { const { l, disk } = await make
 test('staying open runs out, and locking ends it', async () => { const { l, disk } = await make(); await l.write({ 'People|a': row('a') }); await l.stay(50); const x = new Library(disk); assert.equal(await x.stayed(), true); assert.equal((await x.load()).size, 1); await new Promise((r) => { setTimeout(r, 60); }); assert.equal(await new Library(disk).stayed(), false); await l.stay(5000); await l.forget(); assert.equal(await new Library(disk).stayed(), false); await assert.rejects(l.write({ 'People|b': row('b') }), /locked/); });
 test('a saved copy opens only with its own password, whole', async () => { const text = await sealFile('witching', { rows: 1, savedAt: 5 }, { 'People|a': row('a') }); assert.ok(!text.includes('Row a')); assert.deepEqual((await openFile('witching', text)).body, { 'People|a': row('a') }); await assert.rejects(openFile('Witching', text), /password/); const f = JSON.parse(text); f.rows = 2; await assert.rejects(openFile('witching', JSON.stringify(f)), /changed/); await assert.rejects(openFile('witching', text.slice(0, -40)), /missing/); });
 test('rows spread over the pages', () => { const n = new Set(Array.from({ length: 5000 }, (_, i) => pageOf(`Tasks|${i}`))); assert.ok(n.size > PAGES * 0.95); });
+test('a copy made to freeze or fill the device is refused at once', async () => {
+  const good = JSON.parse(await C.sealFile('a dimension of sound', {}, { a: 1 })); const t = Date.now();
+  for (const kdf of [{ memory: 1048576, passes: 20 }, { memory: 65536, passes: 1e9 }, { lanes: 1e6 }, { lanes: 1.5 }, { memory: '65536x' }, { name: 'none' }]) await assert.rejects(C.openFile('a dimension of sound', JSON.stringify({ ...good, kdf: { ...good.kdf, ...kdf } })), C.NotACopy);
+  for (const x of [{ salt: '%%%' }, { salt: 5 }, { iv: {} }, { data: '*' }, { kdf: null }]) await assert.rejects(C.openFile('a dimension of sound', JSON.stringify({ ...good, ...x })), C.NotACopy); assert.ok(Date.now() - t < 2000);
+  const big = new Uint8Array(await new Response(new Blob([new Uint8Array(5e6)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); await assert.rejects(C.unzip(big, 1e6), RangeError); assert.equal((await C.unzip(big)).length, 5e6);
+});

@@ -1,4 +1,5 @@
 // Small helpers the games, hobbies, books, films and music modules share. Not a module itself.
+import { cell } from '../core/docfile.js';
 import { addTo, asDay, daysBetween, nice, today } from '../core/dates.js';
 
 export const usd = (n) => `${n < 0 ? '-' : ''}$${Math.abs(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -32,7 +33,7 @@ export function readCsv(text) {
   for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; } else if (c === '"') q = true; else if (c === sep) { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell); out.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c; }
   row.push(cell); out.push(row); const cols = out.shift().map((c) => c.trim()); return { cols, rows: out.filter((r) => r.some((c) => c.trim())).map((r) => Object.fromEntries(cols.map((c, i) => [c, (r[i] ?? '').trim()]))) };
 }
-export const toCsv = (rows) => rows.map((r) => r.map((c) => (/[",\n]/.test(String(c ?? '')) ? `"${String(c).replace(/"/g, '""')}"` : c ?? '')).join(',')).join('\n');
+export const toCsv = (rows) => rows.map((r) => r.map(cell).join(',')).join('\n');
 /** Minutes to a clock time such as 9:05 PM, with "next day" after midnight. */
 export const clockAt = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 export const atTime = (dayText, hhmm) => { const [y, m, d] = String(dayText).split('-').map(Number); const t = /^(\d{1,2})(?::(\d\d))?\s*(am|pm)?$/i.exec(String(hhmm ?? '').trim()); if (!t || !d) return null; let h = Number(t[1]); if (/pm/i.test(t[3] ?? '') && h < 12) h += 12; if (/am/i.test(t[3] ?? '') && h === 12) h = 0; if (h > 23) return null; return new Date(y, m - 1, d, h, Number(t[2] ?? 0)).getTime(); };
