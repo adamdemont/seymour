@@ -112,7 +112,7 @@ export default startWith({
     'G02-11': { s: 'works', go: 'tool:meeting', try: "Pick Can K-9 sleep upstairs?, type a decision and choose A house rule. It is saved in the House rules." },
     'G02-12': { s: 'works', go: 'tool:agreement', try: "Pick Ages 9 to 12 and save. Version 3 starts today, and version 2 is kept as Replaced." },
     'G02-13': { s: 'works', go: 'tool:tradition', try: "Henry's peanut brittle sets off a warning for Newt before anyone brings it. Dad's birthday movie is on the list too." },
-    'G02-14': { s: 'partly', go: 'record:LaterLetters:h3-ll-1', try: "This is Rowan's letter for Newt, for when she drives. All of them are listed under Letters for later on the Tree and stories tab.", gap: "The words still show on the record. Hiding a sealed letter until its day belongs to the Journal module and the shell." },
+    'G02-14': { s: 'works', go: 'record:LaterLetters:h3-ll-1', try: "This is Rowan's letter for Newt, for when she drives. Press Seal it and the words are hidden until someone opens it. All of them are listed under Letters for later on the Tree and stories tab." },
     'G02-15': { s: 'works', go: 'tool:parent', try: "Agatha's fall comes first, because the last note was marked for the next helper. Her medicines are in time order, and a weekly note for Frida is ready to copy." },
     'G02-16': { s: 'works', go: 'tool:load', try: "Rowan carries most of the noticing. Pick School forms and emails, choose Morgan, and save the handover with a date to look again. Then open If one of us is away to see what stops when Rowan leaves for a week." },
     'G02-17': { s: 'works', go: 'tool:two-homes', try: "Christie's year is counted night by night. Agree to Erich's swap on the Kids tab and the handoffs change." },

@@ -1,3 +1,4 @@
+import { withFiles } from './home-with.js';
 import { hear, PET_ATE, PET_KIND } from './hears.js';
 import { petNow } from '../core/redlines.js';
 import * as AtHome from '../core/household.js';
@@ -45,7 +46,7 @@ export default startWith({
     PetTrainingSkills: [{ label: 'Works anywhere now', icon: 'award', if: [['Status', 'in', ['Learning', 'Works at home']]], do: [{ change: 'row', set: { Status: 'Works anywhere' } }] }],
     PetAdoptions: [{ label: 'We adopted', icon: 'heart', if: [['Status', 'in', ['Looking', 'Applied', 'Meeting', 'Approved']]], done: 'Welcome home. Open Meet the new pet for the first month.', do: [{ add: 'Pets', as: 'new', set: { Name: '{AnimalName}', Species: '{Species}', Breed: '{BreedText}', Sex: '{Sex}', GoodWithText: '{GoodWithText}', AcquiredDate: '{today}', AcquiredFromOrganizationID: '{OrganizationID}', Status: 'With us' } }, { change: 'row', set: { Status: 'Adopted', PetID: '{new}' } }, { add: 'Tasks', set: { Name: 'Book the first vet visit for {AnimalName}', DueDate: '{today + 3 days}', Priority: 'High', Status: 'Not started', ModuleCode: 'G05' }, about: 'row' }] }, { label: 'Not this one', icon: 'x', if: [['Status', 'in', ['Looking', 'Applied', 'Meeting', 'Approved']]], do: [{ change: 'row', set: { Status: 'Not this one' } }] }],
   },
-  tools: [
+  tools: withFiles('G05', [
     { key: 'first', resultFirst: true, name: 'What needs you first', icon: 'list-ordered', about: 'Poison risks, recalls, late medicine, weight and food, worst first.', features: ['G05-01'], fields: [], run: overview },
     { key: 'safe', resultFirst: true, name: 'Is this safe for my pet?', icon: 'skull', about: 'Type a food, plant, medicine or cleaner. The answer is for that animal, with the first step.', features: ['G05-04'], fields: [{ ...text('what', 'What is it?', 'Such as grapes, lily, ibuprofen or a snake plant.'), hears: PET_ATE }, pet('Cat', { hears: PET_KIND }), { ...yes('ate', 'They already ate it'), hears: (w) => (PET_ATE(w) && !/\b(?:can|should|may)\b/i.test(w) ? true : null) }], run: safe },
     { key: 'chocolate', name: 'They ate chocolate', icon: 'candy', about: 'How bad it is, from their weight, the kind and the ounces.', features: ['G05-04'], fields: [{ key: 'kind', label: 'Kind', type: 'select', options: ['White', 'Milk', 'Dark', 'Baking', 'Cocoa powder'], buttons: true, default: null, hears: hear([[/white/i, 'White'], [/baking|unsweet/i, 'Baking'], [/cocoa/i, 'Cocoa powder'], [/dark/i, 'Dark'], [/milk/i, 'Milk']]) }, num('oz', 'Ounces eaten', 'A usual bar is about 1.5 ounces. Not sure? Guess high.'), pet(), num('lb', 'Weight in pounds', 'Empty = the last one saved.')], run: (v, x) => safe({ ...v, what: 'chocolate', ate: true }, x) },
@@ -78,7 +79,7 @@ export default startWith({
     { key: 'tank', resultFirst: true, name: 'Tank and terrarium check', icon: 'fish', about: 'Heat, humidity and water against the safe range.', features: ['G05-14'], fields: [{ key: 'home', label: 'Which one', type: 'row', table: 'PetHabitats', where: [['HabitatType', 'notin', ['Coop', 'Hive', 'Barn or stall', 'Pasture']]], default: key('PetHabitats', 'j-hab-tank') }, num('nitrate', 'Nitrate you measured', 'For tanks with water.'), num('ammonia', 'Ammonia you measured'), num('nitrite', 'Nitrite you measured'), num('temp', 'Cool side, degrees'), num('bask', 'Warm spot, degrees'), num('hum', 'Humidity, percent')], run: tank },
     { key: 'flock', resultFirst: true, name: 'Eggs and feed', icon: 'egg', about: 'Eggs from each hen, and what a dozen really costs.', features: ['G05-13'], fields: [num('hens', 'How many hens', 'Empty = the number on the coop.'), num('eggs', 'Eggs today'), yes('sick', 'Birds are sick or dying')], run: flock },
     { key: 'hive', resultFirst: true, name: 'Mite count', icon: 'hexagon', about: 'Your count against the line where most keepers treat.', features: ['G05-13'], fields: [num('mites', 'Mites you counted'), num('bees', 'Bees in the sample', 'Half a cup is about 300.'), { key: 'season', label: 'Season', type: 'select', options: ['Spring', 'Summer or fall'], default: 'Summer or fall' }], run: hive },
-  ],
+  ]),
   features: {
     'G05-01': { s: 'works', go: 'record:Pets:pet-k9', try: "K-9's whole page: looks, vet, chip, food, medicines and shots. Then open Today to see what needs you across every pet." },
     'G05-02': { s: 'works', go: 'tool:record', try: "K-9's page for boarding, with who may approve care. Type a date in 2029: it says which shot would run out first." },
@@ -86,7 +87,7 @@ export default startWith({
     'G05-04': { s: 'works', go: 'tool:safe', try: "Type lily for Jonesy. Then open They ate chocolate and pick 3 ounces of baking for K-9. Back in the first one, type something odd: it says unknown and gives the numbers." },
     'G05-05': { s: 'works', go: 'tab:health', try: "K-9's flea medicine is late, and his heartworm chew has two left. Open the flea job and press Done just now: the next one counts from today." },
     'G05-06': { s: 'works', go: 'tool:sitter', try: "Laurie's page for New Year's Eve writes itself. Change the spending limit to 250 and the signed line changes with it." },
-    'G05-07': { s: 'partly', go: 'tool:lost', try: "The flyer for K-9 leaves off one white toe, so you can test a caller. Type where he was last seen and add a reward.", gap: "Seymour does not keep photos yet. Tape a clear one to the printed flyer." },
+    'G05-07': { s: 'partly', go: 'tool:lost', try: "The flyer for K-9 leaves off one white toe, so you can test a caller. Type where he was last seen and add a reward.", gap: "There is no map of sightings yet. The flyer with the photo is ready to print or post." },
     'G05-08': { s: 'works', go: 'tool:evacuate', try: "K-9's emergency food ran out of date, and Gizmo has none packed. Change the days to 7 and see who falls short." },
     'G05-09': { s: 'link', go: 'tool:help-paying', try: "A shot clinic and a pet pantry near home. Type an estimate of 900 and what you can pay today, and it writes what to say to the vet.", gap: 'It shows the places you save. Finding new ones happens on the linked sites.' },
     'G05-10': { s: 'works', go: 'tab:money', try: "See the year for each pet, then K-9's insurance: what it cost against the sock claim. Change the what-if bill to 1000." },
@@ -105,6 +106,6 @@ export default startWith({
     'G05-23': { s: 'works', go: 'tool:visits', try: "K-9's next bath is due in early January, Jonesy could not be found, and Sam has a key. Press I booked it." },
     'G05-24': { s: 'works', go: 'tool:wellbeing', try: "Jonesy's good, mixed and bad days, and the thing that is lowest. Pick Good, type a few numbers and save today." },
     'G05-25': { s: 'works', go: 'tool:meet', try: "Pick Cat and Baby. You already own a carrier, and one house plant should move first. Make it a project with dates." },
-    'G05-26': { s: 'partly', go: 'tool:birthday', try: "K-9's birthday is in February, with the same pose as last year. Pick Jonesy to start one for him.", gap: "Seymour does not keep photos yet. It keeps the dates and the pose, so you can match last year’s." },
+    'G05-26': { s: 'partly', go: 'tool:birthday', try: "K-9's birthday is in February, with the same pose as last year. Pick Jonesy to start one for him.", gap: "Showing last year’s pose faintly over the camera needs the phone app. Here you slide between the two photos." },
   },
 });

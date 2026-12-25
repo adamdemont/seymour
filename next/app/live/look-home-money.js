@@ -1,7 +1,7 @@
 // Money facts from the government: the national savings rate and the official bank list (FDIC), the price index (BLS), refunds the FTC is paying, and how old a website is (the public domain registry).
 import { asDay, daysBetween, nice, today } from '../core/dates.js';
 import { https, num, plain, round, str, when } from './keep.js';
-import { serviceOf } from './net.js';
+import { NoAnswer, serviceOf } from './net.js';
 
 const DAY = 24 * 60; const enc = encodeURIComponent; const list = (x) => (Array.isArray(x) ? x : x ? [x] : []); const many = (n, w) => `${n} ${n === 1 ? w : `${w}s`}`;
 /** The rows of every table on a page, as plain words. */

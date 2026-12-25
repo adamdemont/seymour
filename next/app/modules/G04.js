@@ -1,3 +1,4 @@
+import { withFiles } from './home-with.js';
 import { HELD } from './right-now.js';
 import { startWith } from './start.js';
 import { addTo, today } from '../core/dates.js';
@@ -44,7 +45,7 @@ export default startWith({
     PropertyInspections: [{ label: 'Sent to the landlord', icon: 'send', if: [['InspectionType', 'in', ['Move-in', 'Move-out']], ['SentToLandlordDate', 'empty']], do: [{ change: 'row', set: { SentToLandlordDate: '{today}' } }] }],
     RentalApplications: [{ label: 'Withdraw it', icon: 'undo-2', if: [['Status', 'in', ['Preparing', 'Submitted']]], do: [{ change: 'row', set: { Status: 'Withdrawn' } }] }],
   },
-  tools: [
+  tools: withFiles('G04', [
     HELD,
     { key: 'next', resultFirst: true, name: 'What comes next', icon: 'list-ordered', about: 'Every date from the move, the hunt and any claim.', features: ['G04-01'], fields: [], run: overview },
     { key: 'plan', resultFirst: true, name: 'Moving plan by week', icon: 'calendar-days', about: 'The steps that fit this move, dated back from the day you leave.', features: ['G04-01'], fields: [move(), { key: 'on', label: 'Move out on', type: 'date', default: null, help: 'Try another day. Finished steps stay put.' }], run: plan },
@@ -77,7 +78,7 @@ export default startWith({
     { key: 'help', resultFirst: true, name: 'Help with a move', icon: 'heart-handshake', about: 'Deposits, boxes, storage and a safe way out.', features: ['G04-16'], fields: [yes('unsafe', 'I am leaving someone who hurts me'), num('months', 'Months of storage', 'Empty = 3.')], run: help },
     { key: 'cities', name: 'Compare two places', icon: 'map-pinned', about: 'Rent, income, the trip to work and the weather, side by side.', features: ['G04-18'], fields: [{ key: 'a', label: 'From', type: 'row', table: 'SavedPlaces', where: [['PlaceKey', 'filled']], default: key('SavedPlaces', 'place-home') }, { key: 'b', label: 'To', type: 'row', table: 'SavedPlaces', where: [['PlaceKey', 'filled']], default: key('SavedPlaces', 'i-sp-overlook') }, cash('pay', 'You bring home a year', 'Empty = your regular pay.')], run: cities },
     { key: 'abroad', name: 'Moving to another country', icon: 'plane', about: 'In order of what takes longest.', features: ['G04-26'], fields: [move({ where: [['MoveType', 'is', 'To another country']], default: key('Moves', 'g4-move-abroad') }), { key: 'on', label: 'Leave on', type: 'date', default: null }], run: abroad },
-  ],
+  ]),
   features: {
     'G04-01': { s: 'works', go: 'tool:plan', try: "Mom's move by week, with no school steps, since only she is moving. Type a day three weeks from now: the list shrinks to what can't wait." },
     'G04-02': { s: 'works', go: 'tool:tell', try: "It found more names than were on the list, from Mom's papers. Add them. Then pick Elm Street to Maple Street to see a finished one." },
@@ -86,7 +87,7 @@ export default startWith({
     'G04-05': { s: 'partly', go: 'tool:boxes', try: "Type kettle: it is in box 3. Then type a new box of books for the den and save. The number is picked for you.", gap: "Pointing the camera at a box to open it is not here yet. Labels to print are in Belongings, Make a label." },
     'G04-06': { s: 'works', go: 'tool:day', try: "Mom's day from coffee to beds, with both addresses and the mover's phone. Pick 10:00 and every time moves." },
     'G04-07': { s: 'works', go: 'tool:afford', try: "It starts from your real pay. Change the rate to 8 and watch the price fall. Then switch to Rent." },
-    'G04-08': { s: 'partly', go: 'tool:tour', try: "Vine Street has your must-haves at the top. Pick Harmony Court to see the three steps you found. Add one more thing you saw.", gap: "Seymour does not keep photos yet. Take them on your phone and write what you saw here." },
+    'G04-08': { s: 'works', go: 'tool:tour', try: "Vine Street has your must-haves at the top. Pick Harmony Court to see the three steps you found. Add one more thing you saw." },
     'G04-09': { s: 'works', go: 'tool:budget', try: "The true cost leaves out the 100 dollars the movers give back. Type 80 for pizza, save, and the total moves." },
     'G04-10': { s: 'works', go: 'tool:lighten', try: "Dad's piano is there, with what it weighs and what it is worth. Type a couch, 180 pounds, 50 dollars: give it away." },
     'G04-11': { s: 'works', go: 'tool:services', try: "Mom's landline has nobody at our house. Press the button for electric: it saves the stop date and the day you asked." },

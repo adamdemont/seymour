@@ -1,3 +1,4 @@
+import { withFiles } from './home-with.js';
 import { LIGHT_ON, ROAD_NOW } from './hears.js';
 import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
@@ -47,7 +48,7 @@ export default startWith({
     VehicleStorageSeasons: [{ label: 'Back on the road', icon: 'play', if: [['Status', 'is', 'Put away']], do: [{ change: 'row', set: { Status: 'Back in use', WakeUpDate: '{today}' } }] }],
     LearnerDriverPlans: [{ label: 'Told the insurer', icon: 'phone', if: [['InsuranceToldDate', 'empty']], do: [{ change: 'row', set: { InsuranceToldDate: '{today}' } }] }, { label: 'Passed the road test', icon: 'award', if: [['Status', 'in', ['Learning', 'Ready to test']]], done: 'Licensed. The limits for the first year are on the rule page.', do: [{ change: 'row', set: { Status: 'Licensed', LicenseDate: '{today}', RestrictionsEndDate: '{today + 12 months}' } }] }],
   },
-  tools: [
+  tools: withFiles('G06', [
     { key: 'first', resultFirst: true, name: 'What needs you first', icon: 'shield-alert', about: 'Everything on every vehicle in one order: recalls, tires and brakes, then the rest.', features: ['G06-01'], fields: [car({ label: 'Only this one', optional: true, default: null })], run: first },
     { key: 'next', resultFirst: true, name: 'Service due, and log it', icon: 'calendar-clock', about: 'Miles, months or engine hours, whichever comes first, at the miles you really drive.', features: ['G06-02', 'G06-09'], fields: [car({ label: 'Only this one', optional: true, default: null }), { key: 'did', label: 'I just did', type: 'row', table: 'MaintenanceSchedules', where: [['VehicleID', 'filled'], ['IsActive', 'is', 1]], sort: 'NextDueDate', default: key('MaintenanceSchedules', 'g6-ms-cabin') }, { key: 'on', label: 'On', type: 'date', default: 'today' }, { key: 'miles', label: 'Miles, or engine hours for a boat', type: 'number', help: 'Empty = the latest reading.' }, { key: 'cost', label: 'Cost', type: 'money' }, { key: 'who', label: 'Done by', type: 'select', options: ['Me', 'A shop'] }], run: nextService },
     { key: 'ideas', resultFirst: true, name: 'What should be on the schedule?', icon: 'list-plus', about: 'The usual jobs for a car, boat, bike, trailer or RV, for when there is no manual.', features: ['G06-09'], fields: [car(), { key: 'how', label: 'How it is used', type: 'select', buttons: true, options: [{ value: 'Normal', label: 'Mostly normal trips' }, { value: 'Hard', label: 'Short trips, towing, heat or dust' }] }], run: serviceIdeas },
@@ -78,12 +79,12 @@ export default startWith({
     { key: 'boat', resultFirst: true, name: 'Is the boat ready?', icon: 'ship', about: 'Safety gear, papers and engine hours, for the boat and its trailer.', features: ['G06-07'], fields: [{ key: 'boat', label: 'Boat', type: 'row', table: 'Vehicles', where: [MINE, ['VehicleType', 'in', ['Boat', 'Personal watercraft']]] }, { key: 'hours', label: 'Engine hours now', type: 'number' }], run: boat },
     { key: 'bike', resultFirst: true, name: 'Bike check', icon: 'bike', about: 'What is due by miles, the quick check, and proof if it is stolen.', features: ['G06-18'], fields: [{ key: 'bike', label: 'Bike', type: 'row', table: 'Vehicles', where: [MINE, ['VehicleType', 'in', ['Bicycle', 'Electric bike', 'Scooter']]] }, { key: 'ride', label: 'Add miles you rode', type: 'number' }], run: bike },
     { key: 'season', resultFirst: true, name: 'Put away or wake up', icon: 'snowflake', about: 'The list for a car, boat or bike, with last season\'s notes.', features: ['G06-24'], fields: [car({ default: key('Vehicles', 'car-christine'), where: [MINE, ['VehicleType', 'notin', ['Trailer', 'Kayak or canoe', 'Tractor or mower', 'Other']]] }), { key: 'way', label: 'Which way', type: 'select', options: ['Wake it up', 'Put it away'] }, { key: 'on', label: 'Day', type: 'date' }], run: season },
-  ],
+  ]),
   features: {
     'G06-01': { s: 'partly', go: 'tab:garage', try: "Everything on every vehicle in one order. Newt's car seat, the recall and Christine's old tires are at the top. Then open Check a VIN and change one letter: it catches it.", gap: "Typing a VIN fills in the engine and trim. Reading it with the camera is not here yet." },
     'G06-02': { s: 'works', go: 'tab:care', try: "The cabin air filter is picked and overdue. Type 18 as the cost and press Log it: it moves from overdue to a year out, and shows in Service history." },
     'G06-03': { s: 'works', go: 'tool:mpg', try: "Type 73000 miles and 11 gallons. The tank works out to 28.2 miles a gallon. Now type 30 gallons: it knows Ecto's tank holds 18.5." },
-    'G06-04': { s: 'partly', go: 'tool:crash', try: "Tap Yes for hurt and 911 jumps to the top. Your insurance card, claim number and plate are ready to share below the steps. Glove box card, on Papers, prints them.", gap: "Seymour does not keep photos yet. Take them on your phone at the scene." },
+    'G06-04': { s: 'works', go: 'tool:crash', try: "Tap Yes for hurt and 911 jumps to the top. Your insurance card, claim number and plate are ready to share below the steps. Glove box card, on Papers, prints them." },
     'G06-05': { s: 'works', go: 'tool:real-cost', try: "Ecto by the month and by the mile, with loan interest but not the loan itself. Then open Fix it or replace it and raise the repair to 6000." },
     'G06-06': { s: 'works', go: 'tab:buy', try: "The Mazda3 against the Honda Fit whose title is in his mother's name. Look over a used car has 15 checks: mark one a problem. Then try Bill of sale for Ecto, and turn on It is sold now to see what gets saved." },
     'G06-07': { s: 'works', go: 'tool:boat', try: "The Orca II is not ready: the flares ran out. Type 255 engine hours and the oil is 5 hours over." },
@@ -93,7 +94,7 @@ export default startWith({
     'G06-11': { s: 'works', go: 'tool:light', try: "Compare the check engine light steady and flashing. Then pick the horseshoe: it remembers the cold night this week. Save one with a code." },
     'G06-12': { s: 'works', go: 'tool:roadside', try: "Flat tire on a highway: it tells you where to stand, where the jack goes, and that the insurance already covers a tow. Press Say where I am to read your spot to the driver." },
     'G06-13': { s: 'works', go: 'tab:tires', try: "The front tires reach 4/32 inch at about 76,000 miles, and it says when that is. Pick Christine: good tread, but the rubber is over 10 years old." },
-    'G06-14': { s: 'partly', go: 'tool:diy', try: "Oil on the outboard, with last year's steps, tools and time. Add what you wish you had known, save, and it is there next time.", gap: "Seymour does not keep photos yet." },
+    'G06-14': { s: 'works', go: 'tool:diy', try: "Oil on the outboard, with last year's steps, tools and time. Add what you wish you had known, save, and it is there next time." },
     'G06-15': { s: 'works', go: 'tab:shop', try: "The sheet for the tire visit is written. Then pick the November oil visit: the bill beside the estimate, line by line, with the tax and why it changed. Say if it fixed the problem." },
     'G06-16': { s: 'works', go: 'tool:fair-price', try: "The brake quote adds up from parts and hours. Type 700 in the total: it stands alone, so it asks for the part, the hours and the rate." },
     'G06-17': { s: 'works', go: 'tool:stations', try: "Eight extra miles only pay off if the gas is that many cents cheaper. Switch to Charging to compare home power with gas by the mile, then find stations near home." },
