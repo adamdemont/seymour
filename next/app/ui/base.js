@@ -1,5 +1,5 @@
 // Shared pieces: drawing (preact + htm), icons, wording, moving between screens, messages and small controls.
-import { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
+import { options, html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
 import { nice, niceTime, asDay, today, daysBetween, isDayOnly, utcDay } from '../core/dates.js';
 import { isPlaceKey, placeName } from '../core/places.js';
 import { fieldLabel, moneyColumn, abroad, plainText } from '../core/registry.js';
@@ -7,6 +7,8 @@ import { tableName, oneOf, aOne } from '../core/names.js';
 import { scoreCover } from '../core/spoilers.js';
 import { tabsKey } from '../core/tabs.js';
 import { together, unitLabel } from '../core/units.js';
+// A button only sends its form when it says so (type="submit"). A browser takes the first button of a form for its send button otherwise, so Enter would press the X.
+const drawn = options.vnode; options.vnode = (v) => { if (v.type === 'button' && v.props && !v.props.type) v.props.type = 'button'; drawn?.(v); };
 export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 
 /** Everything the screens share. main.js fills it in. */
@@ -167,21 +169,43 @@ export function Toast() {
   return html`<div class="toastbox" role="status" aria-live="polite">${t && html`<div class="toast"><span>${t.message}</span>${t.undo && html`<button onClick=${() => { const what = app.store.get('ChangeBatches', t.undo)?.Label; const ok = app.store.undo(t.undo); set(null); toast(ok ? (what ? `Undone. ${what}` : 'Undone.') : 'That was already undone.'); }}>Undo</button>`}${t.action && html`<button onClick=${() => { set(null); t.action.run(); }}>${t.action.label}</button>`}<button class="x" aria-label="Close" onClick=${() => set(null)}><${Icon} name="x" size=${18} /></button></div>`}</div>`;
 }
 // Sheets: forms and pickers slide over the page. Several can stack.
-let sheets = []; let sheetSet = null;
-export const openSheet = (draw) => { toastSet?.(null); sheets = [...sheets, { id: Math.random(), draw, from: document.activeElement }]; sheetSet?.(sheets); };
-export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); if (s) setTimeout(() => { if (!sheets.length && s.from?.isConnected && s.from !== document.body) s.from.focus(); else if (!sheets.length && document.activeElement === document.body) document.getElementById('main')?.focus({ preventScroll: true }); }, 0); };
+let sheets = []; let sheetSet = null; let last = null; // the button that opened a sheet that closed a moment ago, for the next sheet it leads to
+export const openSheet = (draw) => { toastSet?.(null); sheets = [...sheets, { id: Math.random(), draw, from: last ?? document.activeElement }]; sheetSet?.(sheets); };
+/** Back to where you were: the button that opened the sheet, else the sheet under it, else the page. */
+const goBackTo = (from) => { const under = sheets.at(-1)?.id; last = from; setTimeout(() => { last = null; if (sheets.at(-1)?.id !== under) return; if (from?.isConnected && from !== document.body) from.focus(); else if (!document.activeElement || document.activeElement === document.body) (sheets.length ? [...document.querySelectorAll('.sheet')].at(-1)?.querySelector('input,select,textarea,button') : document.getElementById('main'))?.focus({ preventScroll: true }); }, 0); };
+/** Closes the sheet on top, saved or thrown away. The X, Escape and a press outside use leaveSheet. */
+export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); if (s) goBackTo(s.from); };
 export const closeSheets = () => { sheets = []; sheetSet?.(sheets); };
+/** What a form holds, box by box, noticed just before each press or key. A box that reads differently later was typed in. */
+const boxesOf = (el) => [...(el?.querySelectorAll('input:not([type=search]):not([data-quiet]),textarea:not([readonly]),select,form [aria-pressed]') ?? [])];
+const reads = (b) => (b.type === 'checkbox' || b.type === 'radio' ? String(b.checked) : 'value' in b && b.tagName !== 'BUTTON' ? b.value : b.getAttribute('aria-pressed'));
+const notice = (s, el) => { s.was ??= new Map(); if (el?.querySelector('form,.sfoot .primary,[data-typed]')) for (const b of boxesOf(el)) if (!s.was.has(b)) s.was.set(b, reads(b)); };
+/** Has something been typed or picked in this sheet that is not saved? */
+const typedIn = (s) => !!s && (!!s.el?.querySelector('[data-unsaved]') || [...(s.was ?? [])].some(([b, x]) => reads(b) !== x));
+const wrote = () => sheets.some(typedIn);
+/** Closes the sheet, but asks first when something typed in it would be lost. */
+export const leaveSheet = () => { const s = sheets.at(-1); if (typedIn(s)) keepAsk(() => closeSheet()); else closeSheet(); };
+const keepAsk = (go) => { if (sheets.at(-1)?.asks) return; openSheet(() => html`<${SheetHead} title="Keep what you wrote?" /><div class="sbody"><p>It is not saved yet.</p></div><footer class="sfoot"><button class="danger" onClick=${() => { closeSheet(); go(); }}>Throw away</button><button class="primary" data-first onClick=${closeSheet}>Keep writing</button></footer>`); sheets.at(-1).asks = true; };
+/** The page behind is changing (Back was pressed). True when a form with typed words stays open over it, and asks. */
+export const holdSheets = () => { if (!wrote()) { closeSheets(); return false; } keepAsk(closeSheets); return true; };
+globalThis.addEventListener?.('beforeunload', (e) => { if (wrote()) e.preventDefault(); });
 export function Sheets() {
   const [l, set] = useState(sheets); sheetSet = set;
-  useEffect(() => { const f = (e) => { if (e.key === 'Escape' && sheets.length) { e.preventDefault(); closeSheet(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
+  useEffect(() => { const f = (e) => { if (e.key === 'Escape' && sheets.length) { e.preventDefault(); leaveSheet(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
   return l.map((s) => html`<${SheetBox} key=${s.id} s=${s} />`);
 }
+const SEE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex="0"]';
 function SheetBox({ s }) {
-  const ref = useRef(); useEffect(() => { const el = ref.current; const h = el.querySelector('.shead h2'); if (h) { h.id = `sheet-${String(s.id).slice(2)}`; el.setAttribute('aria-labelledby', h.id); } (el.querySelector('[data-first]') ?? el.querySelector('input:not([type=checkbox]),select,textarea,button'))?.focus({ preventScroll: true }); }, []);
-  const trap = (e) => { if (e.key !== 'Tab') return; const f = [...ref.current.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter((x) => x.offsetParent); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } };
-  return html`<div class="scrim" onMouseDown=${(e) => { if (e.target === e.currentTarget) closeSheet(); }}><div class="sheet" ref=${ref} role="dialog" aria-modal="true" onKeyDown=${trap}>${s.draw()}</div></div>`;
+  const ref = useRef(); useLayoutEffect(() => { const el = ref.current; s.el = el; const h = el.querySelector('.shead h2'); if (h) { h.id = `sheet-${String(s.id).slice(2)}`; el.setAttribute('aria-labelledby', h.id); } (el.querySelector('[data-first]') ?? el.querySelector('.sbody :is(input:not([type=checkbox]),select,textarea)') ?? el.querySelector('input:not([type=checkbox]),select,textarea,button'))?.focus({ preventScroll: true }); notice(s, el); }, []);
+  const look = () => notice(s, ref.current);
+  const keys = (e) => {
+    // Enter in a one-line box is the main button, in a sheet that isn't a form too.
+    if (e.key === 'Enter' && !e.isComposing && !e.defaultPrevented && e.target.matches('input:not([type=checkbox]):not([type=file])') && !e.target.form) { const b = ref.current.querySelector('[data-enter],.sfoot .primary'); if (b) { e.preventDefault(); if (!b.disabled) b.click(); } return; }
+    if (e.key !== 'Tab') return; const f = [...ref.current.querySelectorAll(SEE)].filter((x) => x.offsetParent && x.tabIndex >= 0); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+  };
+  return html`<div class="scrim" onMouseDown=${(e) => { if (e.target === e.currentTarget) { e.preventDefault(); leaveSheet(); } }}><div class="sheet" ref=${ref} role="dialog" aria-modal="true" tabindex="-1" onPointerDownCapture=${look} onKeyDownCapture=${look} onKeyDown=${keys}>${s.draw()}</div></div>`;
 }
-export const SheetHead = ({ title, sub, code }) => html`<header class="shead">${code && html`<${Badge} code=${code} size=${36} />`}<div><h2>${title}</h2>${sub && html`<p>${sub}</p>`}</div><button class="iconb" aria-label="Close" onClick=${closeSheet}><${Icon} name="x" /></button></header>`;
+export const SheetHead = ({ title, sub, code }) => html`<header class="shead">${code && html`<${Badge} code=${code} size=${36} />`}<div><h2>${title}</h2>${sub && html`<p>${sub}</p>`}</div><button class="iconb" aria-label="Close" onClick=${leaveSheet}><${Icon} name="x" /></button></header>`;
 /** Asks before something that can't be taken back. */
 export const ask = (title, body, yes, f) => openSheet(() => html`<${SheetHead} title=${title} /><div class="sbody"><p>${body}</p></div><footer class="sfoot"><button onClick=${closeSheet}>Cancel</button><button class="danger" data-first onClick=${() => { closeSheet(); f(); }}>${yes}</button></footer>`);
 

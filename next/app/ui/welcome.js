@@ -1,5 +1,5 @@
 // The first minute of a new library: your name, then where you live. Both can be skipped, and each answer is a record you can change later. The rest is asked later, one quiet line at a time, on Home.
-import { html, useState, app, SheetHead, closeSheet, closeSheets, openSheet, go, toast } from './base.js';
+import { html, useState, app, SheetHead, closeSheet, leaveSheet, closeSheets, openSheet, go, toast } from './base.js';
 import { STATES } from '../core/places.js';
 
 const s = () => app.store;
@@ -31,5 +31,5 @@ export function Welcome({ only = null }) {
   ]; const [t, body] = steps[i]; const last = i === steps.length - 1;
   const keep = (x) => { try { if (Object.values(x).some((y) => y.trim())) saveStart(s(), x); return true; } catch (e) { toast(e.message); return false; } }; const next = () => { const { name, ...place } = v; if (keep(last ? place : { name })) { if (only !== null) { closeSheet(); if (Object.values(place).some((y) => y.trim())) toast('Saved where you live.', { undo: true }); } else if (last) to('home'); else setI(1); } };
   const skip = () => (last ? to('home') : setI(1));
-  return html`<${SheetHead} title=${t} sub=${only === null ? `Step ${i + 1} of ${steps.length}` : null} /><form id="wform" class="sbody welcome" key=${i} onSubmit=${(e) => { e.preventDefault(); next(); }}>${body()}</form><footer class="sfoot">${i > 0 && only === null && html`<button onClick=${() => setI(i - 1)}>Back</button>`}<span class="grow" />${only === null ? html`<button class="skipb" onClick=${skip}>Skip</button>` : html`<button onClick=${closeSheet}>Cancel</button>`}<button class="primary" type="submit" form="wform">${last ? only === null ? 'Done' : 'Save' : 'Next'}</button></footer>`;
+  return html`<${SheetHead} title=${t} sub=${only === null ? `Step ${i + 1} of ${steps.length}` : null} /><form id="wform" class="sbody welcome" key=${i} onSubmit=${(e) => { e.preventDefault(); next(); }}>${body()}</form><footer class="sfoot">${i > 0 && only === null && html`<button onClick=${() => setI(i - 1)}>Back</button>`}<span class="grow" />${only === null ? html`<button class="skipb" onClick=${skip}>Skip</button>` : html`<button onClick=${leaveSheet}>Cancel</button>`}<button class="primary" type="submit" form="wform">${last ? only === null ? 'Done' : 'Save' : 'Next'}</button></footer>`;
 }
