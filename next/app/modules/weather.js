@@ -1,11 +1,12 @@
 // Logic for Weather (I05), first part: the forecast, and what it touches at this house: pipes, plants, pets, people and plans. Not a module.
 // Everything here reads the saved forecast rows, so it works with no signal and says how old they are.
 import { nextPickup } from './community.js';
+import { placeName } from '../core/places.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { and, ask, by, d, meId, n0, phoneOf, r1, residents, T, who } from './house.js';
 import { bearing, days2000, facing, height, midnightIn, moonAt, moonLit, nextPhase, phaseName, planetAt, PLANETS, sunAt, windows } from './sky.js';
 
-export const NWS = 'National Weather Service'; export const OM = 'Open-Meteo'; const HOUR = 36e5;
+export const NWS = 'National Weather Service'; export const OM = 'MET Norway'; const HOUR = 36e5;
 export const LINK = { nws: { label: 'National Weather Service', url: 'https://www.weather.gov' }, radar: { label: 'Official radar', url: 'https://radar.weather.gov' }, alerts: { label: 'Official warnings', url: 'https://www.weather.gov/alerts' }, safety: { label: 'Weather safety, by hazard', url: 'https://www.weather.gov/safety/' }, ready: { label: 'Ready.gov', url: 'https://www.ready.gov' }, air: { label: 'AirNow air quality', url: 'https://www.airnow.gov' } };
 export const wd = (day) => nice(day, { short: true, weekday: true });
 export const hr = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric' });
@@ -36,17 +37,24 @@ export const hoursBetween = (s, p, from, until) => { const q = source(s, p); ret
 export const hoursOf = (s, p, day) => hoursBetween(s, p, fromDay(day, 0), fromDay(addTo(day, 1, 'day'), 0));
 export const hoursAhead = (s, p, n = 24) => hoursBetween(s, p, clock.now() - 59 * 6e4, clock.now() + n * HOUR);
 export function ageOf(s, p) {
-  const l = allDays(s, p); const at = Math.max(0, ...l.map((f) => n0(f.IssuedAt))); if (!at) return 'No forecast is saved for this place';
+  const l = [...allDays(s, p), ...allDays(s, p, OM)]; const at = Math.max(0, ...l.map((f) => n0(f.IssuedAt))); if (!at) return 'No forecast is saved for this place';
   const h = Math.round((clock.now() - at) / HOUR); const q = source(s, p);
-  return `Sample forecast${q.borrowed ? ` for ${q.p.Name}, the nearest one saved` : ''}, ${h < 1 ? 'less than an hour old' : h < 36 ? `${count(h, 'hour')} old` : `${count(Math.round(h / 24), 'day')} old`}`;
+  return `${q.borrowed ? `For ${q.p.Name}, the nearest one saved: ` : ''}${h < 1 ? 'less than an hour old' : h < 36 ? `${count(h, 'hour')} old` : `${count(Math.round(h / 24), 'day')} old`}`;
 }
 /** The sample forecast starts on the day the samples were loaded. This slides every row forward so today has one. */
 export function refresh(s, t = today()) {
+  if (s.all('WeatherForecasts').some((f) => /^(nws|met):/.test(f.Key))) return null; // fetched ones are never moved
   const all = s.where('WeatherForecasts', (f) => f.PeriodType === 'Day'); const first = homePlace(s) && allDays(s, homePlace(s))[0]; if (!all.length || !first) return null;
   const n = daysBetween(asDay(first.ForecastFor), t); if (n < 1) return null;
   return { label: 'Move the sample forecast to today', rows: s.all('WeatherForecasts').map((f) => ({ table: 'WeatherForecasts', id: f.ID, set: { ForecastFor: addTo(f.ForecastFor, n, 'days'), IssuedAt: clock.now() - (f.Provider === OM ? 3 : 2) * HOUR } })) };
 }
-export const noForecast = (s, p) => ({ headline: `No forecast is saved for ${p?.Name ?? 'this place'}`, lines: [{ label: 'In the real app', value: 'It is fetched when you open Seymour', note: 'This prototype carries a few days of sample weather for home and for Mom\'s.' }], links: [LINK.nws], ...(refresh(s) ? { save: refresh(s) } : {}) });
+export const noForecast = (s, p) => ({ headline: `No forecast is saved for ${p?.Name ?? 'this place'}`, lines: [{ label: 'How it gets here', value: 'By itself, once the place has a town or ZIP', note: 'It comes from the National Weather Service while Seymour is open and connected.' }], links: [LINK.nws], ...(refresh(s) ? { save: refresh(s) } : {}) });
+
+/** The places weather is kept for, above the box that finds another one. */
+export function addPlace(v, { store: s }) {
+  const l = s.where('SavedPlaces', (p) => !['Childhood', 'Wish'].includes(p.PlaceType)); const w = l.filter((p) => !has(p.Latitude));
+  return { headline: l.length ? `${count(l.length, 'place')} saved` : 'No places yet. Add the town you live in first', lines: l.slice(0, 12).map((p) => ({ label: p.Name, value: p.PlaceKey ? placeName(p.PlaceKey) : 'No town or ZIP yet', note: p.IsDefault ? 'Used when you don\'t pick one' : null })), ...(w.length ? { warn: `${w.map((p) => p.Name).join(', ')}: Seymour does not know where this is yet, so there is no weather for it. Add its town or ZIP.` } : {}), links: [{ label: 'All your places', url: '#l-SavedPlaces' }] };
+}
 
 /* ---------- Public scales, read from the SafetyLevels table ---------- */
 export const levelOf = (s, scale, x) => (has(x) ? s.where('SafetyLevels', (l) => l.ScaleName === scale && !(n0(l.FromValue, -999) > x) && x < n0(l.UntilValue, 9999)).sort(by((l) => l.SortOrder))[0] ?? null : null);

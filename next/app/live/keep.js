@@ -1,0 +1,28 @@
+// Puts what a site answered into the lists every screen reads. A row keeps one Key, so the same news is never added twice, and nothing is written when nothing changed.
+const same = (a, b) => (a ?? null) === (b ?? null) || (a === 1 && b === true) || (a === 0 && b === false) || (a !== null && b !== null && typeof a !== typeof b && String(a) === String(b));
+
+/** put(table, key, set, { only }) saves one row. only: fields filled just the first time, so what the person changed later stays. */
+export function keeper(s) {
+  let changed = 0;
+  return {
+    get changed() { return changed; },
+    put(table, key, set, { first = {} } = {}) {
+      const old = s.byKey(table, key); if (old && Object.entries(set).every(([k, v]) => same(s.clean(s.t(table), s.t(table).byName.get(k), v), old[k]))) return old;
+      changed++; return s.save(table, old ? set : { ...first, ...set }, old ? { id: old.ID } : { key });
+    },
+    /** Changes a row the person owns, only where it is still empty. */
+    fill(table, row, set) { const add = Object.fromEntries(Object.entries(set).filter(([k, v]) => v !== null && v !== undefined && (row[k] === null || row[k] === ''))); if (!Object.keys(add).length) return row; changed++; return s.save(table, add, { id: row.ID }); },
+    /** Old answers go away for good, not to the Trash: they were never the person's. */
+    sweep(table, f, keep = new Set()) { for (const r of s.where(table, f, { trashed: true })) if (!keep.has(r.Key)) { changed++; s.drop(table, r.ID); } },
+  };
+}
+export const num = (v) => { const n = typeof v === 'string' && !v.trim() ? NaN : Number(v ?? NaN); return Number.isFinite(n) ? n : null; };
+export const str = (v, max = 300) => (typeof v === 'string' && v.trim() ? v.replace(/\s+/g, ' ').trim().slice(0, max) : null);
+export const long = (v, max = 4000) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+export const when = (v) => { const n = Date.parse(v ?? ''); return Number.isFinite(n) ? n : null; };
+export const https = (v) => (typeof v === 'string' && /^https?:\/\/[^\s"<>]+$/i.test(v) && v.length < 500 ? v.replace(/^http:/i, 'https:') : null);
+export const round = (n, d = 0) => (n === null || n === undefined ? null : Math.round(n * 10 ** d) / 10 ** d);
+/** Words out of a page or feed, with the markup gone. Never put on a page as HTML. */
+export const plain = (v, max = 4000) => { if (typeof v !== 'string') return null; const t = v.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>|<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|rdquo|ldquo|mdash|ndash|hellip);/gi, (m, e) => { const N = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', mdash: '—', ndash: '–', hellip: '…' }; if (e[0] !== '#') return N[e.toLowerCase()]; const c = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; }).replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim(); return t ? t.slice(0, max) : null; };
+/** The first `n` of a list, one at a time, so a site is never asked many things at once. */
+export async function each(list, f) { const out = []; for (const x of list) out.push(await f(x)); return out; }

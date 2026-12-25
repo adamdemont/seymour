@@ -162,6 +162,8 @@ export class Store {
     this.recording = rec; this.changed(null); return true;
   }
   trash(n, id) { return this.save(n, { TrashedAt: clock.now() }, { id }); }
+  /** Takes a row away for good, with no Trash and no history. Only for answers from outside that went stale (live/), never for something a person made. */
+  drop(n, id) { const d = this.data.get(n); const r = d.rows.get(id); if (!r) return; this.touched?.(n, r.Key); this.rev++; d.rows.delete(id); d.keys.delete(r.Key); const k = `${n}|${r.Key}`; for (const m of [this.records, this.dates, this.money, this.search, this.parts]) m.delete(k); this.changed(n, null, r); }
   untrash(n, id) { return this.save(n, { TrashedAt: null }, { id }); }
   changed(...a) { if (!this.quiet) for (const f of this.listeners) f(...a); }
 

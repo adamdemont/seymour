@@ -7709,10 +7709,10 @@
    "ServiceKey": "nws",
    "Name": "National Weather Service",
    "Purpose": "Forecasts and alerts for your saved places",
-   "WhatIsSent": "A latitude and longitude, rounded to about a mile. The site also sees your internet address.",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://api.weather.gov",
    "License": "Public domain",
-   "RouteType": "Direct",
+   "RouteType": "Through Seymour",
    "LastUsedAt": "now-2h"
   },
   {
@@ -7720,21 +7720,21 @@
    "ServiceKey": "places",
    "Name": "Seymour places data",
    "Purpose": "Finds cities, ZIP codes, counties and holidays",
-   "WhatIsSent": "A ZIP, city or place key",
+   "WhatIsSent": "The town, ZIP or place key you picked, never an address. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://data.adamdemont.com",
    "License": "Public domain and open licenses",
-   "RouteType": "Direct",
+   "RouteType": "Through Seymour",
    "LastUsedAt": "now-3d"
   },
   {
    "Key": "x-os-cpsc",
    "ServiceKey": "cpsc",
    "Name": "CPSC recalls",
-   "Purpose": "Checks things you own for recalls",
-   "WhatIsSent": "A product or brand name",
+   "Purpose": "Recalls of household products",
+   "WhatIsSent": "Nothing about you for the daily list. A brand name when it looks for older recalls. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://www.saferproducts.gov/RestWebServices",
    "License": "Public domain",
-   "RouteType": "Direct",
+   "RouteType": "Through Seymour",
    "LastUsedAt": "now-1d"
   },
   {
@@ -7742,10 +7742,10 @@
    "ServiceKey": "nhtsa",
    "Name": "NHTSA vehicle recalls",
    "Purpose": "Checks your cars and car seats",
-   "WhatIsSent": "Year, make and model. The VIN only when you tap Look up",
+   "WhatIsSent": "Year, make and model. Never the VIN. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://api.nhtsa.gov",
    "License": "Public domain",
-   "RouteType": "Direct",
+   "RouteType": "Through Seymour",
    "LastUsedAt": "now-1d"
   },
   {
@@ -7753,11 +7753,11 @@
    "ServiceKey": "wikipedia",
    "Name": "Wikipedia summaries",
    "Purpose": "Short background on people, places and works",
-   "WhatIsSent": "The title you open",
+   "WhatIsSent": "The title you look up. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://en.wikipedia.org/api/rest_v1",
    "License": "CC BY-SA 4.0",
-   "RouteType": "Direct",
-   "IsOn": false
+   "RouteType": "Through Seymour",
+   "IsOn": true
   },
   {
    "Key": "x-os-osm",
@@ -7782,6 +7782,18 @@
    "License": "CC BY-SA 4.0",
    "RouteType": "Link only",
    "SortOrder": 1
+  },
+  {
+   "Key": "x-os-met-norway",
+   "ServiceKey": "met-norway",
+   "SortOrder": 8,
+   "IsOn": true,
+   "RouteType": "Through Seymour",
+   "Name": "MET Norway",
+   "Purpose": "The days past the Weather Service's seven, and places outside the United States",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://api.met.no",
+   "License": "CC BY 4.0"
   }
  ],
  "OutsideRequests": [

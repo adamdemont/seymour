@@ -13,6 +13,7 @@ export function saveStart(store, { name, town, zip, state, own, folk }) {
       const a = town.trim() || z || state ? store.save('Addresses', { CityText: town.trim() || null, StateKey: state || null, PostalCodeText: z, PostalCodeKey: z ? `postal:US-${z}` : null, CountryKey: 'country:US' }) : null;
       if (z && !store.one('PlaceNames', { PlaceKey: `postal:US-${z}` })) store.save('PlaceNames', { PlaceKey: `postal:US-${z}`, Name: town.trim() ? `${town.trim()} ${z}` : z, ShortName: town.trim() || z, PlaceKind: 'ZIP or postal code', StateKey: state || null, CountryKey: 'country:US' });
       home = store.save('Homes', { Name: 'My home', HomeUse: 'Main home', Ownership: own || null, AddressID: a?.ID ?? null, PlaceKey: z ? `postal:US-${z}` : state || null });
+      if (z || town.trim()) store.save('SavedPlaces', { Name: 'Home', PlaceType: 'Home', IsDefault: 1, HomeID: home.ID, AddressID: a.ID, PlaceKey: z ? `postal:US-${z}` : null, Icon: 'house' });
     }
     for (const f of folk) {
       if (!f.name.trim()) continue; if (PET[f.who]) { store.save('Pets', { Name: f.name.trim(), Species: PET[f.who], Status: 'With us', HomeID: home?.ID ?? null }); continue; }

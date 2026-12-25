@@ -137,3 +137,5 @@ td.pre{white-space:pre-line}
 
 .pastdue{display:flex;align-items:center;gap:.6rem;width:100%;min-height:44px;padding:.5rem .8rem;margin:.2rem 0 .7rem;border:1px solid var(--bad);border-radius:var(--r);background:var(--bad-bg);color:inherit;text-align:left;text-decoration:none;font:inherit}.pastdue span{flex:1}.howline{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;color:var(--muted);margin:-.9rem 0 .5rem}.howmuch{padding:.6rem .9rem;border-top:1px solid var(--rule)}.howmuch small{display:block;margin-bottom:.3rem}
 .frame:has(.emerg) .leaveb{position:static}.keepwrap{overflow-wrap:anywhere}
+
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;color:var(--muted);font-size:.9rem;margin:.9rem 0 0;padding-top:.6rem;border-top:1px solid var(--rule)}.live>span{flex:1;min-width:12rem}.live .ic{flex:none}.lookup{margin-bottom:1rem}.lookup .saves{align-items:center}.lookup small{color:var(--muted);flex:1;min-width:12rem}

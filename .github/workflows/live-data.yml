@@ -1,0 +1,42 @@
+# Live data for the new app (next/): asks each outside site a question or two with the relay's own code, so a changed site is noticed
+# here and not by a person. Then opens the branch's preview in a real browser. Sends made-up places and titles only. Free: public repository.
+name: Live data
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['next/app/live/**', 'next/tools/probe*.mjs', 'next/browser/**', 'relay/src/**', '.github/workflows/live-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  checks: read
+concurrency:
+  group: live-data-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sites:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: node next/tools/site.mjs
+      - run: node next/tools/probe.mjs
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SITE: https://claude-project-thread-8ix528-seymour.adam-demont.workers.dev
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Wait for this commit's preview
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: for i in $(seq 1 40); do c=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '[.check_runs[]|select(.name|startswith("Workers Builds"))|.conclusion]|first // ""'); echo "try $i $c"; [ "$c" = success ] && exit 0; [ "$c" = failure ] && exit 1; sleep 20; done; exit 1
+      - run: node next/browser/live.mjs chromium
+      - run: node next/browser/live.mjs chromium phone

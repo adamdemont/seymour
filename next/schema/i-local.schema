@@ -3353,7 +3353,7 @@ use WeatherForecasts | The latest forecast for each of your places, by hour and 
 @label UVIndex | UV index
 -IconURL
 ~PlaceKey TEXT | A places key from data.adamdemont.com.
-~Provider TEXT! =National Weather Service [National Weather Service, Open-Meteo, National Hurricane Center, My guess] | My guess = your own, to see how you score against the others.
+~Provider TEXT! =National Weather Service [National Weather Service, MET Norway, National Hurricane Center, My guess] | My guess = your own, to see how you score against the others.
 +SavedPlaceID -> SavedPlaces!
 +PeriodType TEXT! =Hour [Quarter hour, Hour, Half day, Day] | Quarter hours show when rain starts and stops in the next two hours, where a source has them.
 +TemperatureF DECIMAL(5,1) | For an hour.
@@ -4100,6 +4100,7 @@ DisposeAfterDate DATE | Ask the insurer in writing before you throw it out.
 Notes TEXT
 
 # ============================================================ outside sources
+source met-norway | MET Norway forecasts | https://api.met.no/weatherapi/locationforecast/2.0 | none | CC BY 4.0 with credit, commercial use allowed (checked Dec 11, 2026) | free | A latitude and longitude, rounded to about a mile, from Seymour's relay
 source open-meteo | Open-Meteo forecasts and past weather | https://api.open-meteo.com | none | CC BY 4.0 with credit; the free service is non-commercial only, and an app with subscriptions or ads needs its paid plan (checked Dec 24, 2026) | free under 10,000 calls a day | A latitude and longitude, rounded to about a mile
 source open-meteo-air | Open-Meteo air quality, UV and pollen (pollen covers Europe only) | https://air-quality-api.open-meteo.com | none | CC BY 4.0 with credit; the free service is non-commercial only, and an app with subscriptions or ads needs its paid plan (checked Dec 24, 2026) | free under 10,000 calls a day | A latitude and longitude, rounded to about a mile
 source airnow | AirNow air quality | https://docs.airnowapi.org | key | US government data; credit the agencies and AirNow, label it preliminary, do not alter it (checked Dec 24, 2026) | free, hourly limit per key | A ZIP code or rounded location

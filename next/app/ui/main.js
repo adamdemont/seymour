@@ -14,6 +14,8 @@ import { Lock } from './lock.js';
 import { startOffline, takeUpdate } from './update.js';
 import { Welcome } from './welcome.js';
 import { restWait } from './screens2.js';
+import { Live } from '../live/engine.js';
+import { JOBS } from '../live/jobs.js';
 import { Gate, canLeave, LeaveButton } from './gate.js';
 import { applyTheme, THEMES, themeNow } from './theme.js';
 import { ModulePage, ToolPage, ToolsScreen, TablePage } from './module.js';
@@ -88,7 +90,7 @@ async function start() {
   hurry = true; const [, , ...mods] = await coming;
   step('Opening your library', 88); await new Promise((r) => { setTimeout(r, 20); }); for (const m of mods) if (m) app.mods[m.code] = m; let got = await ready; if (got.day !== today()) got = await prepare(); const { store } = got; app.store = store; store.recording = false; store.quiet = true; seedChecklists(store); watchDates(store); watchBills(store); app.engine = new RuleEngine(store, [...rules]); if (!SAMPLE) for (const d of store.data.values()) d.next = Math.max(d.next, OWN_FROM); vault.watch(); const had = await vault.restore(); if (had.damaged.length) app.ui.damaged = had.damaged;
   store.recording = true; app.ui.privacy = setting('privacy') === '1' || !!store.where('AppDevices', (d) => d.IsThisDevice && d.OpensBlurred).length; step('Checking today', 95); app.engine.daily(); billsAhead(store); store.quiet = false; store.listeners.add(redraw); addEventListener('pagehide', () => vault.flush()); document.addEventListener('visibilitychange', () => { if (document.hidden) vault.flush(); });
-  applyTheme(); document.getElementById('loading').remove(); render(html`<${Frame} />`, root); if (fresh) openSheet(() => html`<${Welcome} />`); if (SAMPLE) window.seymour = app; quietLock(); S.warmSearch();
+  applyTheme(); document.getElementById('loading').remove(); render(html`<${Frame} />`, root); if (fresh) openSheet(() => html`<${Welcome} />`); app.live = new Live(store, JOBS); if (SAMPLE) window.seymour = app; else app.live.start(); quietLock(); S.warmSearch();
 }
 startOffline();
 start().catch((e) => { console.error(e); const el = document.getElementById('loading'); if (el) { el.hidden = false; el.querySelector('p').textContent = `Seymour couldn't start: ${e.message}`; } });
