@@ -1373,12 +1373,12 @@
   "TimelineMapItems": [
     {"Key":"b-ti-1","TimelineMapID":"b-tm-space","Label":"Thales is said to foretell an eclipse","DateText":"585 BC","SortYear":-585,"SortOrder":1,"IsApproximate":true},
     {"Key":"b-ti-2","TimelineMapID":"b-tm-space","Label":"Galileo spots four moons of Jupiter","DateText":"January 1610","SortYear":1610,"SortOrder":2,"StartDate":"1610-01","EntityType":"KnowledgeCards","EntityKey":"b-kc-europa"},
-    {"Key":"b-ti-3","TimelineMapID":"b-tm-space","Label":"Sputnik 1 reaches orbit","DateText":"October 4, 1957","SortYear":1957,"SortOrder":3,"StartDate":"1957-10-04"},
+    {"Key":"b-ti-3","Latitude":45.92,"Longitude":63.34,"TimelineMapID":"b-tm-space","Label":"Sputnik 1 reaches orbit","DateText":"October 4, 1957","SortYear":1957,"SortOrder":3,"StartDate":"1957-10-04"},
     {"Key":"b-ti-4","TimelineMapID":"b-tm-space","Label":"Apollo 11 lands","DateText":"July 20, 1969","SortYear":1969,"SortOrder":4,"StartDate":"1969-07-20","BodyText":"Mom watched it at a neighbor's."},
-    {"Key":"b-ti-5","TimelineMapID":"b-tm-space","Label":"Voyager 1 leaves","DateText":"September 5, 1977","SortYear":1977,"SortOrder":5,"StartDate":"1977-09-05","Latitude":28.58,"Longitude":-80.58},
+    {"Key":"b-ti-5","Latitude":28.58,"Longitude":-80.58,"TimelineMapID":"b-tm-space","Label":"Voyager 1 leaves","DateText":"September 5, 1977","SortYear":1977,"SortOrder":5,"StartDate":"1977-09-05","Latitude":28.58,"Longitude":-80.58},
     {"Key":"b-ti-6","TimelineMapID":"b-tm-space","Label":"The Webb telescope launches","DateText":"December 25, 2021","SortYear":2021,"SortOrder":6,"StartDate":"2021-12-25"},
     {"Key":"b-ti-7","TimelineMapID":"b-tm-mom","Label":"Born, late summer","DateText":"August 1952","StartDate":"1952-08","SortYear":1952,"EntityType":"People","EntityKey":"p-agatha"},
-    {"Key":"b-ti-8","TimelineMapID":"b-tm-mom","Label":"Moved to Peaksville Road","DateText":"early 1970s, she thinks","StartDate":"1971","SortYear":1971,"IsApproximate":true,"EntityType":"Homes","EntityKey":"home-agatha"}
+    {"Key":"b-ti-8","SavedPlaceID":"place-mom","TimelineMapID":"b-tm-mom","Label":"Moved to Peaksville Road","DateText":"early 1970s, she thinks","StartDate":"1971","SortYear":1971,"IsApproximate":true,"EntityType":"Homes","EntityKey":"home-agatha"}
   ],
   "ReferencePacks": [
     {"Key":"b-rp-1","PackKey":"b-first-aid","Name":"First aid basics","PackType":"First aid","Version":"2.1","LatestVersion":"2.2","SizeBytes":18400000,"LanguageID":"b-lang-en","Status":"Update ready","DownloadedAt":"today-150 10:00","LastOpenedAt":"today-31 18:20","SourceName":"Seymour starter shelf","License":"CC BY 4.0"},

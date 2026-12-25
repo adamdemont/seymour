@@ -94,7 +94,7 @@ export default startWith({
     'G01-04': { s: 'works', go: 'tool:wear', try: 'The dishwasher and the furnace are near or past the usual age. It adds up what to set aside each month from your own prices.' },
     'G01-05': { s: 'works', go: 'tool:pros', try: 'Pick General contractor. Usher Remodeling has a checked license, and it tells you not to call Banana Stand Builders and why.' },
     'G01-06': { s: 'works', go: 'tool:trouble', try: 'Pick Water is pouring in. It says where the red wheel is, what to do in order, and gives the plumber\'s number.' },
-    'G01-07': { s: 'phone', go: 'tool:manual', try: 'The dishwasher is picked. It says where the label hides and gives the right words to search. Paste a link and save it on the item.', gap: 'Reading the label with the camera needs the phone app. Typing the model works now.' },
+    'G01-07': { s: 'works', go: 'tool:manual', try: 'The dishwasher is picked. It says where the label hides and gives the right words to search. Paste a link and save it on the item.' },
     'G01-08': { s: 'works', go: 'tool:lease', try: 'The Elm Street lease shows May rent paid in three tries, one of them bounced, and a deposit the landlord kept until a judge gave it back. Type a day under Moving out on, and a notice letter is ready to copy.' },
     'G01-09': { s: 'works', go: 'tool:G04/deposit', try: 'Four long scratches were there on the first day, so all $925 came back. Type a new date under I gave back the keys on, and the letter that asks for the money is ready.' },
     'G01-10': { s: 'works', go: 'tool:jump', try: 'Electricity is up about 66 percent a day from a year ago. Switch to Water to see the overnight leak test.' },

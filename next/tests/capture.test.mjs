@@ -1,6 +1,6 @@
 // The camera, photos of words, recordings and Anki files: what is worked out here, without a camera.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { readFileSync, readdirSync, rmSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import { deflateRawSync } from 'node:zlib';
-import { READS, SCANS, SCANFIELD, meaning, tidyWords, vinFits } from '../app/ui/capture.js'; import { cardsOf, openAnki, readTables } from '../app/modules/anki.js';
+import { PICKS, READS, SCANS, SCANFIELD, meaning, modelIn, tidyWords, vinFits } from '../app/ui/capture.js'; import { cardsOf, openAnki, readTables } from '../app/modules/anki.js'; import { makeIcs } from '../app/modules/events.js'; import { phoneAlarm } from '../app/modules/phone-alarm.js';
 const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url), 'utf8'));
 
 test('a code means something only in the box it belongs to', () => {
@@ -10,8 +10,15 @@ test('a code means something only in the box it belongs to', () => {
 test('words from a photo lose the specks and keep the lines', () => { assert.equal(tidyWords('  Yard   Sale\r\n~~ |\n\n\n\n9 AM\n—\n'), 'Yard Sale\n\n9 AM'); assert.equal(tidyWords(null), ''); });
 test('every photo and scan button sits under a box that is there', async () => {
   const mods = {}; for (const f of readdirSync(new URL('../app/modules/', import.meta.url))) if (/^([A-Z]\d\d|X)\.js$/.test(f)) mods[f.slice(0, -3)] = (await import(`../app/modules/${f}`)).default; const field = (at, key) => { const [c, t] = at.split('/'); return mods[c].tools.find((x) => x.key === t)?.fields.find((f) => f.key === key); };
-  for (const [at, key] of Object.entries(READS)) assert.equal(field(at, key)?.type, 'textarea', `${at} ${key}`); for (const [at, [key]] of Object.entries(SCANS)) assert.ok(['text', 'textarea'].includes(field(at, key)?.type), `${at} ${key}`);
+  for (const [at, key] of Object.entries(READS)) assert.equal(field(at, key)?.type, PICKS[at] ? 'text' : 'textarea', `${at} ${key}`); for (const [at, [key]] of Object.entries(SCANS)) assert.ok(['text', 'textarea'].includes(field(at, key)?.type), `${at} ${key}`);
   for (const c of Object.keys(SCANFIELD)) assert.ok(tables.some((t) => t.columns.some((x) => x.name === c)), c);
+});
+
+test('the model number comes out of the words on a label, and nothing is guessed', () => {
+  assert.equal(modelIn('WHIRLPOOL CORP.\nMODEL NO. WDT750SAKZ\nSERIAL F91234567'), 'WDT750SAKZ'); assert.equal(modelIn('Model: SD-426\nMade in USA'), 'SD-426'); assert.equal(modelIn('Mod. No: 665.13743K700'), '665.13743K700'); assert.equal(modelIn('MODEL YEAR WARRANTY\nSERIAL F9123'), null); assert.equal(modelIn(''), null);
+});
+test('an alarm for the calendar app rings at its time, and only when that is ahead', () => {
+  const x = makeIcs([{ uid: 'a', title: 'Walk back', at: Date.UTC(2027, 0, 2, 15), end: Date.UTC(2027, 0, 2, 15, 5), alarm: '0' }], 'Meter'); assert.match(x, /DTSTART:20270102T150000Z/); assert.match(x, /TRIGGER:-PT0M/); assert.equal(phoneAlarm([{ uid: 'b', title: 'x', at: Date.now() - 1000 }]), null); assert.ok(phoneAlarm([{ uid: 'b', title: 'x', at: Date.now() + 6e5 }]));
 });
 
 /** A small .apkg, made with a real SQLite. */

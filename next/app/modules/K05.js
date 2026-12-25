@@ -230,7 +230,7 @@ const mod = {
   features: {
     'K05-01': { s: 'works', go: 'tab:mine', try: 'Check off Eggs under the list with a day coming up. Then open any list card to number it, group it or add a note to one line.' },
     'K05-02': { s: 'works', go: 'tool:know', try: 'Type Piranesi as one line and it is found among your books. Pick a list to see which lines already point at a page.' },
-    'K05-03': { s: 'partly', go: 'tool:add', try: 'Six pasted lines are read as headings, amounts and prices. Milk is already there, so it gets checked instead of added twice.', gap: 'Seymour cannot read a photo. Your phone can: press and hold the words in its Photos app, copy, and paste them here.' },
+    'K05-03': { s: 'works', go: 'tool:add', try: 'Six pasted lines are read as headings, amounts and prices. Milk is already there, so it gets checked instead of added twice.' },
     'K05-04': { s: 'works', go: 'tool:again', try: 'Cabin packing says the board game went unused last time. Leave it out and start a copy, or pick Soylent Market to uncheck it all.' },
     'K05-05': { s: 'works', go: 'tool:print', try: 'Soylent Market is laid out by section with boxes. Switch to Spreadsheet, or pick Telescopes compared to get its extra columns too.' },
     'K05-06': { s: 'works', go: 'tool:rank', try: 'Pick The first or The second for two Twilight Zone episodes and save. The scores move and the next pair comes up.' },

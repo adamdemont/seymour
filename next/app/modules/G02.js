@@ -119,7 +119,7 @@ export default startWith({
     'G02-18': { s: 'works', go: 'tool:tree', try: "Elliott's tree goes back to Obed Marsh. Then open Bring in a tree: the sample file has two people you know and one new one, Zadok." },
     'G02-19': { s: 'works', go: 'tool:change', try: "Pick Moving and a date. Steps come out dated from the day, and saving makes a project with the tasks in it." },
     'G02-20': { s: 'works', go: 'tool:activities', try: "Elliott's basketball fee is on the list of dates. Pick Newt to see her year, with help and refunds taken off." },
-    'G02-21': { s: 'phone', go: 'tool:story', try: "Pick Agatha and Growing up. Paste 1:14 Where did you live as a little girl? and save the story with a spot to jump to.", gap: "Recording and typing out the words need the phone app. The questions, times and permission work now." },
+    'G02-21': { s: 'partly', go: 'tool:story', try: "Pick Agatha and Growing up. Paste 1:14 Where did you live as a little girl? and save the story with a spot to jump to.", gap: 'Recording works here. Typing out what was said does not: no free service does it privately, so type the parts you want to find, or use a phone’s own voice typing.' },
     'G02-22': { s: 'link', go: 'tool:records', try: "Obed Marsh gets three spellings, his census years and five free sites. Say Nothing found and save, so nobody looks there twice.", gap: "The searching happens on each site." },
     'G02-23': { s: 'works', go: 'tool:health-tree', try: "Rowan's father had a heart attack at 66, so it says if that counts as early. The page for the doctor is ready to copy." },
     'G02-24': { s: 'works', go: 'tool:planner', try: "Next summer has weeks with nobody watching Newt. Pick a week, choose Camp and 285, save, and one black block goes away." },

@@ -127,6 +127,6 @@ export default startWith({
     'F03-23': { s: 'phone', go: 'tab:together', try: 'Look at Where the numbers come from. The watch export is first choice and the phone step counter second, ready for live data.', gap: 'A website can\'t read the phone\'s health store. The phone app will, into these same tables.' },
     'F03-24': { s: 'ai', go: 'tool:coach-draft', try: 'Read the text that would be sent. Then paste "run 300 min" and "lunge 3 x 10". The lunge is turned down for the sore knee, and the minutes are over your cap.', gap: 'Needs your own AI account. Here you copy the text out and paste the answer back.' },
     'F03-25': { s: 'works', go: 'tool:easy-return', try: 'Pick Surgery. It says to get cleared first. Tick A clinician cleared me and a plan starts at half of your usual minutes.' },
-    'F03-26': { s: 'partly', go: 'tool:desk-breaks', try: 'Pick 3 breaks. It spreads them over the desk shift. Pick 2 for times you said not now and it stops for the day.', gap: 'It saves the reminders, and the two minutes run on a clock. A web page can\'t pop up a reminder while it is closed. That needs the phone app.' },
+    'F03-26': { s: 'partly', go: 'tool:desk-breaks', try: 'Pick 3 breaks. It spreads them over the desk shift. Pick 2 for times you said not now and it stops for the day.', gap: 'The two minutes run on a clock. A web page cannot ring while it is closed, so a button adds the times to your calendar app.' },
   },
 });

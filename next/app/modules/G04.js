@@ -84,7 +84,7 @@ export default startWith({
     'G04-02': { s: 'works', go: 'tool:tell', try: "It found more names than were on the list, from Mom's papers. Add them. Then pick Elm Street to Maple Street to see a finished one." },
     'G04-03': { s: 'works', go: 'tool:compare', try: "Vine Street leads. Pick Harmony Court, the step rule and 1 point, then save: it breaks a must-have and drops to the bottom." },
     'G04-04': { s: 'works', go: 'tool:scam', try: "Pick the Gingerbread Cottage. It costs about half of the others. Turn on the wire and the mailed keys, then save it: it is ruled out." },
-    'G04-05': { s: 'partly', go: 'tool:boxes', try: "Type kettle: it is in box 3. Then type a new box of books for the den and save. The number is picked for you.", gap: "Pointing the camera at a box to open it is not here yet. Labels to print are in Belongings, Make a label." },
+    'G04-05': { s: 'works', go: 'tool:boxes', try: "Type kettle: it is in box 3. Then type a new box of books for the den and save. The number is picked for you." },
     'G04-06': { s: 'works', go: 'tool:day', try: "Mom's day from coffee to beds, with both addresses and the mover's phone. Pick 10:00 and every time moves." },
     'G04-07': { s: 'works', go: 'tool:afford', try: "It starts from your real pay. Change the rate to 8 and watch the price fall. Then switch to Rent." },
     'G04-08': { s: 'works', go: 'tool:tour', try: "Vine Street has your must-haves at the top. Pick Harmony Court to see the three steps you found. Add one more thing you saw." },

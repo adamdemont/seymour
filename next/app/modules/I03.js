@@ -104,7 +104,7 @@ const mod = {
     'I03-03': { s: 'works', go: 'tool:groups', try: 'Find The Obsolete Readers and its $10 dues. Open it, press "I paid $10.00", and the due date moves a year.' },
     'I03-04': { s: 'works', go: 'tool:who-to-call', try: 'Pick Roofer. It warns you off Storm Chasers, and shows what Steve said about the other one.' },
     'I03-05': { s: 'link', go: 'tool:help-near', try: 'Pick Food. A saved pantry shows its hours, if it is open now and what to bring, under the 211 line.', gap: 'Only places you saved are listed. 211 and the official finders open in the browser.' },
-    'I03-06': { s: 'partly', go: 'tool:read-flyer', try: 'Paste "Yard sale Sat 9 to 2 at 14 Elm Street, 440-555-0190". It finds the kind, day, times and phone.', gap: 'Type or paste the words. Reading them off a photo comes with the phone app.' },
+    'I03-06': { s: 'works', go: 'tool:read-flyer', try: 'Paste "Yard sale Sat 9 to 2 at 14 Elm Street, 440-555-0190". It finds the kind, day, times and phone.' },
     'I03-07': { s: 'works', go: 'tool:street', try: 'Press "The power is out". Barbara and her two-hour battery move to the top, with her niece\'s number.' },
     'I03-08': { s: 'link', go: 'tool:volunteer', try: 'Pick Newt, then Elliott. Roles they are too young for drop to the bottom and say why.', gap: 'Matches the roles you saved. New ones come from the finders it links to.' },
     'I03-09': { s: 'works', go: 'tool:whats-on', try: 'Find the story hour that two calendars list. It shows once, with both names. Pick an event and press Going.' },

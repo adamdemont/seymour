@@ -310,7 +310,7 @@ const mod = steady({
     'C02-03': { s: 'works', go: 'tab:stash', try: 'Fathom wool shows on two lines because lots 4C7 and 9A1 do not match. Open What each project needs to see what is set aside. Open a yarn and press Buy more.' },
     'C02-04': { s: 'works', go: 'record:Patterns:c1-pat-hat', try: 'Open Many-Eyed Beanie for its sizes, gauge and needs. Your place, page 3 row 34, is on the hat project, so a second try keeps its own.' },
     'C02-05': { s: 'works', go: 'tab:collections', try: 'Open Every item. Saga #1 shows its 9.4 grade, what you paid and its room. Open Trades: the tin rocket went for the flying saucer, so the rocket is no longer in the list.' },
-    'C02-06': { s: 'partly', gap: 'Recordings under 2 MB can be kept and played here side by side. A longer one plays from your device each time. Recording inside Seymour is not built, so use your device\'s own recorder.', go: 'tool:practice-look', try: 'Pick Guitar. See minutes by week, then Elliott\'s first Starman recording at 60 beside the newest at 85.' },
+    'C02-06': { s: 'works', go: 'tool:practice-look', try: 'Pick Guitar. See minutes by week, then Elliott\'s first Starman recording at 60 beside the newest at 85.' },
     'C02-07': { s: 'works', go: 'tool:counter', try: 'The hat is on row 10 of 12. Press the big button twice: at 12 it says to place eyes and switch charts. Press again and repeats go from 2 to 3.' },
     'C02-08': { s: 'works', go: 'tool:have-it', try: 'Type Saga 1: you have it twice. Change it to Saga 2 with a price of $15 and it says buy. Try $25 and it says skip.' },
     'C02-09': { s: 'works', go: 'tab:practice', try: 'Open Gear for the sewing machine\'s settings and needle size, then Care coming up for new guitar strings and oiling the machine.' },

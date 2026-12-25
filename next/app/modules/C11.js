@@ -386,7 +386,7 @@ const mod = steady({
     'C11-14': { s: 'works', go: 'tool:rehearse', try: 'Pick the rehearsal where the plant is called. Elliott has basketball, and Seymour names a scene everyone can do instead. The call sheet is ready to copy. How did it run times each performance. The cue sheet and props are one tab over.' },
     'C11-15': { s: 'premium', go: 'tool:to-see', try: 'See it before it closes lists the same tours and dates when you open the app.', gap: 'A push for a new tour stop or an opening drawing needs the premium service.' },
     'C11-16': { s: 'works', go: 'tool:today', try: 'Tonight’s rush and standing room are listed by the hour, each with its price. Pick one under I tried and choose Got tickets. It joins your nights, your luck and Every time I tried.' },
-    'C11-17': { s: 'phone', go: 'tool:program', try: 'Copy the example under the box and paste it in. It gives six names and the slip about Imani Harker. Press the button to add them. Mina isn’t added twice for the night.', gap: 'Paste or type the text here. Reading it from a photo comes with the phone app.' },
+    'C11-17': { s: 'works', go: 'tool:program', try: 'Copy the example under the box and paste it in. It gives six names and the slip about Imani Harker. Press the button to add them. Mina isn’t added twice for the night.' },
   },
 });
 

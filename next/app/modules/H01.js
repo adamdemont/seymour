@@ -142,7 +142,7 @@ export default orElse(samples({
     'H01-16': { s: 'partly', go: 'tool:compare', try: 'Pick Signed copy as the older version, paste a few changed words, and save them as their new terms with your choice still open.', gap: 'It reads the company\'s page when you give the address, or you paste the notice. It does not read your email.' },
     'H01-17': { s: 'works', go: 'tool:compare', try: 'Estimate and draft against Signed copy finds the guarantee that was added. Save the list with the newer version.' },
     'H01-18': { s: 'ai', go: 'tool:ask-ai', try: 'North roof repair is picked. See the exact text that would be sent, with names covered, and copy it if you like.', gap: 'It covers the private details and writes the question. Sending it needs your own AI connection, which is a later step.' },
-    'H01-19': { s: 'phone', go: 'tool:read-it', try: 'Change the end date in the sample text. The dates, notice and speak-up day follow, and they are saved only after you tick that you checked them.', gap: 'Your phone can already copy words out of a photo; paste them here. The camera button comes with the phone app.' },
+    'H01-19': { s: 'works', go: 'tool:read-it', try: 'Change the end date in the sample text. The dates, notice and speak-up day follow, and they are saved only after you tick that you checked them.' },
     'H01-20': { s: 'works', go: 'tab:signed', try: 'Open the science center field trip form and press Form sent back. The climbing waiver shows what you gave up.' },
   },
 }));

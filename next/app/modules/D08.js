@@ -78,7 +78,7 @@ export default typedToo(samples({
     'D08-01': { s: 'works', go: 'tab:want', try: 'Add something you want with a price and who it is for. Then open it and tap Let it go.' },
     'D08-02': { s: 'works', go: 'tool:aisles', try: 'Pick apples under I got, and an aisle. Save. It leaves the list, and the aisle is remembered.' },
     'D08-03': { s: 'works', go: 'tool:returns', try: 'Pick an item, then Start a return and save. It shows as on its way back, with the refund due.' },
-    'D08-04': { s: 'partly', go: 'tool:receipt', try: 'Change a price on the sample receipt. It warns that the lines do not add up. Fix it and save.', gap: "It can not read a photo yet. Type or paste the words." },
+    'D08-04': { s: 'works', go: 'tool:receipt', try: 'Change a price on the sample receipt. It warns that the lines do not add up. Fix it and save.' },
     'D08-05': { s: 'works', go: 'tool:recalls', try: 'Find the talking doll on the list. It matches a recall by model. Save it to make a task.' },
     'D08-06': { s: 'works', go: 'tool:gifts', try: 'Look at the New Year gift swap budget. Type an idea with a price and save. The amount left goes down.' },
     'D08-07': { s: 'works', go: 'tool:wait', try: 'Type something for $120. It suggests 14 days. Save, then answer Let it go for the theremin kit.' },

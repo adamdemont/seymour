@@ -87,7 +87,7 @@ export default startWith({
     'G05-04': { s: 'works', go: 'tool:safe', try: "Type lily for Jonesy. Then open They ate chocolate and pick 3 ounces of baking for K-9. Back in the first one, type something odd: it says unknown and gives the numbers." },
     'G05-05': { s: 'works', go: 'tab:health', try: "K-9's flea medicine is late, and his heartworm chew has two left. Open the flea job and press Done just now: the next one counts from today." },
     'G05-06': { s: 'works', go: 'tool:sitter', try: "Laurie's page for New Year's Eve writes itself. Change the spending limit to 250 and the signed line changes with it." },
-    'G05-07': { s: 'partly', go: 'tool:lost', try: "The flyer for K-9 leaves off one white toe, so you can test a caller. Type where he was last seen and add a reward.", gap: "There is no map of sightings yet. The flyer with the photo is ready to print or post." },
+    'G05-07': { s: 'works', go: 'tool:lost', try: "The flyer for K-9 leaves off one white toe, so you can test a caller. Type where he was last seen and add a reward. Keep a sighting and it joins the map." },
     'G05-08': { s: 'works', go: 'tool:evacuate', try: "K-9's emergency food ran out of date, and Gizmo has none packed. Change the days to 7 and see who falls short." },
     'G05-09': { s: 'link', go: 'tool:help-paying', try: "A shot clinic and a pet pantry near home. Type an estimate of 900 and what you can pay today, and it writes what to say to the vet.", gap: 'It shows the places you save. Finding new ones happens on the linked sites.' },
     'G05-10': { s: 'works', go: 'tab:money', try: "See the year for each pet, then K-9's insurance: what it cost against the sock claim. Change the what-if bill to 1000." },
@@ -106,6 +106,6 @@ export default startWith({
     'G05-23': { s: 'works', go: 'tool:visits', try: "K-9's next bath is due in early January, Jonesy could not be found, and Sam has a key. Press I booked it." },
     'G05-24': { s: 'works', go: 'tool:wellbeing', try: "Jonesy's good, mixed and bad days, and the thing that is lowest. Pick Good, type a few numbers and save today." },
     'G05-25': { s: 'works', go: 'tool:meet', try: "Pick Cat and Baby. You already own a carrier, and one house plant should move first. Make it a project with dates." },
-    'G05-26': { s: 'partly', go: 'tool:birthday', try: "K-9's birthday is in February, with the same pose as last year. Pick Jonesy to start one for him.", gap: "Showing last year’s pose faintly over the camera needs the phone app. Here you slide between the two photos." },
+    'G05-26': { s: 'works', go: 'tool:birthday', try: "K-9's birthday is in February, with the same pose as last year. Pick Jonesy to start one for him." },
   },
 });
