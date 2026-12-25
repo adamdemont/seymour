@@ -19,7 +19,7 @@ export class Live {
   }
   async run(j, x) {
     const k = `${j.id}|${x.key}`; if (this.busy.has(k)) return null; this.busy.add(k); this.tell(); let out;
-    try { const a = await j.get(this.ask, x, this.s); quietly(this.s, () => { const now = j.needs(this.s).find((y) => y.key === x.key) ?? null; if (now) j.keep(this.s, now, a, keeper(this.s)); }); out = { at: clock.now(), ok: 1 }; } catch (e) { if (!(e instanceof NoAnswer)) console.error(j.id, e); out = { at: clock.now(), ok: 0, kind: e.kind ?? 'failed', why: e instanceof NoAnswer ? e.message : 'Seymour could not read the answer.' }; }
+    try { const a = await j.get(this.ask, x, this.s); if (this.stopped) return null; quietly(this.s, () => { const now = j.needs(this.s).find((y) => y.key === x.key) ?? null; if (now) j.keep(this.s, now, a, keeper(this.s)); }); out = { at: clock.now(), ok: 1 }; } catch (e) { if (this.stopped) return null; if (!(e instanceof NoAnswer)) console.error(j.id, e); out = { at: clock.now(), ok: 0, kind: e.kind ?? 'failed', why: e instanceof NoAnswer ? e.message : 'Seymour could not read the answer.' }; }
     if (out.kind !== 'offline' && out.kind !== 'off') { this.log[k] = out; this.remember(); } this.busy.delete(k); this.tell(); return out;
   }
   /** Everything that is due, one question at a time, so nothing else has to wait. */
@@ -29,5 +29,9 @@ export class Live {
   }
   /** The Update button: these jobs now, whatever their age. */
   async now(jobs, only = null) { const out = []; for (const j of jobs) for (const x of j.needs(this.s).filter((y) => !only || y.row?.ID === only || y.key === only).slice(0, 8)) out.push(await this.run(j, x)); return out; }
-  start() { const tick = () => { if (!document.hidden) this.round().catch((e) => console.error(e)); }; setTimeout(tick, 1200); setInterval(tick, 5 * MIN); let soon; this.s.listeners.add(() => { if (this.going) return; clearTimeout(soon); soon = setTimeout(tick, 1500); }); document.addEventListener('visibilitychange', tick); addEventListener('online', tick); }
+  start() {
+    const tick = () => { if (!document.hidden && !this.stopped) this.round().catch((e) => console.error(e)); }; let soon = setTimeout(tick, 1200); const each = setInterval(tick, 5 * MIN); const heard = () => { if (this.going || this.stopped) return; clearTimeout(soon); soon = setTimeout(tick, 1500); }; this.s.listeners.add(heard); document.addEventListener('visibilitychange', tick); addEventListener('online', tick);
+    /** Nothing is asked or saved once the library is closed, even when an answer was on its way. */
+    this.stop = () => { this.stopped = true; clearTimeout(soon); clearInterval(each); this.s.listeners.delete(heard); this.listeners.clear(); document.removeEventListener('visibilitychange', tick); removeEventListener('online', tick); };
+  }
 }

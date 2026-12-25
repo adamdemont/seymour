@@ -1,6 +1,6 @@
 // Three things that go on while Seymour is open: the screen going dark at bedtime, your own limit on Feeds, and one key that hides Mental Health. Only in your own library. Not a module.
 import { html, app, SheetHead, openSheet, closeSheet, go, setting } from '../ui/base.js';
-import { canLeave, leaveNow } from '../ui/gate.js';
+import { canLeave, escCloses, leaveNow, twice } from '../ui/gate.js';
 import { clock, today } from '../core/dates.js';
 import { isSample } from './live-fun.js';
 import { mine } from './health.js';
@@ -30,6 +30,6 @@ function check() {
 /** A minute on Feeds counts only while you can see it, and only if you set a limit. */
 const minute = () => { const s = app.store; if (!s || isSample(s) || !inFeeds() || document.visibilityState !== 'visible' || !s.where('DigitalLimits', (x) => x.IsOn !== 0 && x.ModuleCode === 'K01').length) return; count(s, { min: 1 }); check(); };
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && window.addEventListener) {
-  setInterval(check, 20000); setInterval(minute, 60000); window.addEventListener('hashchange', () => setTimeout(check, 300)); let last = 0;
-  window.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.repeat) return; const h = location.hash.slice(1); if (Date.now() - last < 600 && (canLeave(h) || /^[mt]-F06/.test(h))) leaveNow(); last = Date.now(); });
+  setInterval(check, 20000); setInterval(minute, 60000); window.addEventListener('hashchange', () => setTimeout(check, 300)); const both = twice();
+  window.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.repeat || !app.store) return; const h = location.hash.slice(1); if (both(Date.now(), escCloses()) && (canLeave(h) || /^[mt]-F06/.test(h))) leaveNow(); }, true); // Looked at first, while what it is about to close is still open.
 }

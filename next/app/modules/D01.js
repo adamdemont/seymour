@@ -3,6 +3,7 @@ import * as AtHome from '../core/household.js';
 import { foldAfter, inGroups } from './groups.js';
 import { addTo, daysBetween, nice, today, asDay } from '../core/dates.js';
 import * as F from '../core/finance.js';
+import { moneyStart } from '../core/budget.js';
 import { writeLetter } from '../core/letters.js';
 import { CHECK_KINDS, checkHelp, hold, holdFields } from './checks.js';
 import { orElse } from './money-else.js';
@@ -73,7 +74,7 @@ function balances(v, { store, today: t }) {
 }
 
 function untilPayday(v, { store, today: t }) {
-  const s = F.safeToSpend(store, { holdCards: false, now: t }); if (!s.have.length) return { headline: 'Mark an account as everyday money to see this.' };
+  const start = moneyStart(store, t); if (start) return start; const s = F.safeToSpend(store, { holdCards: false, now: t });
   const left = r2(s.total - s.parts.bills - s.parts.checks); const alert = numOr(v.alert, 300); let run = r2(s.total - s.parts.checks); let low = null; let first = null;
   for (const x of F.comingUp(store, addTo(t, 60, 'day')).filter(F.hitsCash)) { run = r2(run + x.amount); if (!low || run < low.run) low = { run, x }; if (run < alert && !first) first = { run, x }; }
   return { headline: `${usd(left)} for ${plural(s.days, 'day')}`, warn: first ? `${nice(first.x.date, { weekday: true })} drops you to ${say(first.run)}, under your ${usd0(alert)} line. The cause: ${first.x.name}.` : left < 0 ? 'Bills are more than you have before payday. Open If money is short in Budgeting.' : null,

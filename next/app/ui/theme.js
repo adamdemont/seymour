@@ -21,5 +21,5 @@ export function applyTheme() {
   for (const [n, [r1, g, b]] of Object.entries(dark ? { good: ['#8fd6a0', '#16331f', ''], bad: ['#ff9c96', '#43191a', ''], wait: ['#f3c66b', '#3a2c0c', ''] } : { good: ['#1d6235', '#dff1e4', ''], bad: ['#a11d22', '#fbe3e2', ''], wait: ['#75500a', '#fbeecd', ''] })) { st.setProperty(`--${n}`, r1); st.setProperty(`--${n}-bg`, g); }
   for (const [g, c] of Object.entries(app.plan?.groups ?? {})) st.setProperty(`--g-${g.toLowerCase()}`, c[t.set]);
   if (!app.store) return; try { localStorage.setItem('seymour-theme', setting('theme', 'auto')); } catch { /* only a convenience */ }
-  st.setProperty('--font', FONTS[setting('font', 'clear')]); st.fontSize = `${Math.max(Number(setting('text-size', '16')) || 16, setting('simple') === '1' ? 17 : 0)}px`; r.dataset.density = setting('density', 'normal'); r.dataset.motion = setting('motion', 'on'); r.dataset.simple = setting('simple', '0');
+  st.setProperty('--font', FONTS[setting('font', 'clear')]); st.fontSize = `${Math.max(Number(setting('text-size', '16')) || 16, setting('simple') === '1' ? 17 : 0)}px`; r.dataset.big = Number(setting('text-size', '16')) >= 24 ? '1' : '0'; r.dataset.density = setting('density', 'normal'); r.dataset.motion = setting('motion', 'on'); r.dataset.simple = setting('simple', '0');
 }

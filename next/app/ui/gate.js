@@ -26,10 +26,17 @@ export function canLeave(route) {
   if ((m = /^r-(\w+)-(\d+)$/.exec(route)) && app.store.tables.has(m[1])) return !!app.store.lockOf(m[1], app.store.get(m[1], Number(m[2])));
   return false;
 }
-/** Takes everything off the screen, shows an empty note page, then locks. Seymour's name isn't on it. */
+/** Escape twice on a private page leaves it. An Escape that closed something (a form, a list, a menu) never counts, and neither does one within a second after it. */
+export const twice = () => { let last = 0; let shut = -1e9; return (now, closes) => { if (closes) { shut = now; last = 0; return false; } if (now - shut < 1000) return false; const both = now - last < 600; last = both ? 0 : now; return both; }; };
+/** Is something open that Escape closes, or a box where the key means something else? */
+export const escCloses = (el = document.activeElement) => !!document.querySelector('.sheet,.drawer,[role=menu],[role=listbox],[role=dialog],.pick ul,.wall-screen') || !!document.fullscreenElement || /^(?:SELECT)$/.test(el?.tagName ?? '') || (el?.tagName === 'INPUT' && /^(?:search|date|time|month|datetime-local)$/.test(el.type)) || el?.getAttribute?.('role') === 'combobox';
+const LIST = 'Groceries\n\nMilk\nEggs\nBread\nCoffee\nBananas\nPaper towels\n';
+/** Takes everything off the screen, shows an ordinary page of notes, then locks. Seymour's name isn't on it. "Open" on that page, or loading it again, comes back to the password. */
 export function leaveNow() {
   render(null, document.getElementById('app')); document.title = 'Notes'; const icon = document.querySelector('link[rel=icon]'); if (icon) icon.href = 'data:,';
-  const el = (n, o, ...kids) => { const x = Object.assign(document.createElement(n), o); x.append(...kids); return x; }; const note = el('textarea', { ariaLabel: 'Notes', autocomplete: 'off' }); document.body.replaceChildren(el('main', { className: 'blanknote' }, el('h1', { textContent: 'Notes' }), note)); note.focus();
-  const tidy = () => history.replaceState(null, '', location.pathname + location.search); tidy(); addEventListener('hashchange', tidy); delete window.seymour; vault.shut();
+  const el = (n, o, ...kids) => { const x = Object.assign(document.createElement(n), o); x.append(...kids); return x; }; const note = el('textarea', { ariaLabel: 'Note', autocomplete: 'off', spellcheck: false, value: LIST }); const btn = (textContent, onclick) => el('button', { type: 'button', textContent, onclick });
+  const bar = el('div', { className: 'notebar' }, el('h1', { textContent: 'Notes' }), btn('New', () => { note.value = ''; note.focus(); }), btn('Open', () => location.reload())); const day = el('p', { textContent: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) }); const page = el('main', { className: 'blanknote' }, bar, day, note);
+  const tidy = () => history.replaceState(null, '', location.pathname + location.search); tidy(); addEventListener('hashchange', tidy); delete window.seymour;
+  document.body.replaceChildren(page); document.documentElement.classList.add('noted'); note.focus(); note.setSelectionRange(note.value.length, note.value.length); scrollTo(0, 0); vault.shut();
 }
-export const LeaveButton = () => html`<button class="leaveb" onClick=${leaveNow} title="Clears the screen, shows an empty note page and locks Seymour"><${Icon} name="log-out" size=${18} />Leave quickly</button>`;
+export const LeaveButton = () => html`<button class="leaveb" onClick=${leaveNow} aria-describedby="leavehow"><${Icon} name="log-out" size=${18} />Leave quickly<small id="leavehow">or press Esc twice</small></button>`;

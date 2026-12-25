@@ -1,6 +1,6 @@
 // The lock, between the screens and the encrypted library (library/library.js). Your rows are saved a moment after each change.
 // The ready-made lists come with the app, so only what you add or change is kept.
-import { app, redraw } from './base.js';
+import { app, closeDown, redraw } from './base.js';
 import { applyRows, compareCopy, keepBefore, matchCopy, openCopy, plainRow } from '../core/backup.js';
 import { Library } from '../../library/library.js';
 import { openIdb } from '../../library/idb.js';
@@ -23,10 +23,10 @@ export const stayed = async () => (await library()).stayed();
 export const changePassword = async (old, next) => (await library()).change(old, { password: next });
 export const changeCode = async (secret, code) => (await library()).change(secret, { code });
 /** Forgets the key without loading the page again. */
-export async function shut() { try { await flush(); } finally { app.store = null; known = new Set(); if (lib) await lib.forget(); } }
+export async function shut() { try { await flush(); } finally { closeDown(); clearTimeout(timer); app.store = null; known = new Set(); if (lib) await lib.forget(); } }
 /** Locks. What could not be saved is never dropped without asking. */
-export async function lock() { if (SAMPLE) { setSample(false); location.hash = ''; location.reload(); return; } await flush(); if (app.ui.unsaved) { redraw(); return; } await lib.forget(); location.reload(); }
-export async function erase() { dirty.clear(); app.store = null; await (await library()).erase(); }
+export async function lock() { if (SAMPLE) { setSample(false); location.hash = ''; location.reload(); return; } await flush(); if (app.ui.unsaved) { redraw(); return; } closeDown(); await lib.forget(); location.reload(); }
+export async function erase() { closeDown(); dirty.clear(); app.store = null; await (await library()).erase(); }
 export const strength = (p) => { if (!p) return [0, '']; let n = Math.log2((/[a-z]/.test(p) ? 26 : 0) + (/[A-Z]/.test(p) ? 26 : 0) + (/\d/.test(p) ? 10 : 0) + (/[^\w]/.test(p) ? 20 : 0) || 1) * new Set(p).size; if (/^(password|seymour|12345|qwerty|letmein)/i.test(p)) n = 5; return n < 35 ? [1, 'Too easy to guess'] : n < 55 ? [2, 'Fair. Longer is better'] : n < 75 ? [3, 'Good'] : [4, 'Strong']; };
 
 const cut = (id) => { const i = id.indexOf('|'); return [id.slice(0, i), id.slice(i + 1)]; };

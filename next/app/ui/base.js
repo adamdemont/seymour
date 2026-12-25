@@ -12,6 +12,13 @@ export { html, render, Component, createContext, useState, useEffect, useRef, us
 /** Everything the screens share. main.js fills it in. */
 export const app = { store: null, engine: null, mods: {}, plan: null, icons: {}, ui: { privacy: false }, ver: 0 };
 const watchers = new Set();
+// What runs by itself (timers, listeners, checks) belongs to the open library, and stops with it.
+const stops = new Set();
+export const onClose = (f) => { stops.add(f); return () => stops.delete(f); };
+export const every = (ms, f) => { const t = setInterval(f, ms); onClose(() => clearInterval(t)); };
+export const listen = (on, type, f, o) => { on.addEventListener(type, f, o); onClose(() => on.removeEventListener(type, f, o)); };
+/** The library is closing: stops everything of the kind above, and takes the screen down so nothing draws from what is gone. */
+export function closeDown() { for (const f of [...stops]) { try { f(); } catch (e) { console.error(e); } } stops.clear(); clearTimeout(toastTimer); toastSet = null; const el = document.getElementById('app'); if (el) render(null, el); watchers.clear(); sheets = []; }
 app.redraw = () => redraw();
 export const redraw = () => { app.ver++; for (const f of [...watchers]) f(app.ver); };
 export function useApp() { const [, set] = useState(0); useEffect(() => { watchers.add(set); return () => watchers.delete(set); }, []); return app; }
@@ -201,7 +208,7 @@ export function QR({ text: q }) {
   return html`<svg class="qr" role="img" aria-label="A code to scan with a phone camera" viewBox=${`0 0 ${n + 8} ${n + 8}`} shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff" /><path d=${d} fill="#000" /></svg>`;
 }
 export const isOn = (code) => app.store.one('ModuleSettings', { ModuleCode: code })?.IsOn !== 0;
-export const setting = (k, d = null) => app.store.one('Settings', { SettingKey: k })?.SettingValue ?? d;
+export const setting = (k, d = null) => app.store?.one('Settings', { SettingKey: k })?.SettingValue ?? d;
 export function saveSetting(k, v, l = k) { const s = app.store; const r = s.one('Settings', { SettingKey: k }); const rec = s.recording; s.recording = false; s.save('Settings', { SettingKey: k, SettingLabel: r?.SettingLabel ?? l, SettingValue: String(v), Description: r?.Description ?? l }, { id: r?.ID ?? null }); s.recording = rec; redraw(); }
 /** Saves a row without a line in the history: opens, switches, layout. */
 export function quietSave(table, find, set) { const s = app.store; const rec = s.recording; s.recording = false; try { const r = s.one(table, find); return s.save(table, r ? set : { ...find, ...set }, { id: r?.ID ?? null }); } finally { s.recording = rec; redraw(); } }

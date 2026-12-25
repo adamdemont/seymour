@@ -135,7 +135,7 @@ export default heedPlace(orElse({
     'H02-07': { s: 'works', go: 'tool:ticket', try: '48 mph in a 35 zone is open. Compare paying with court and a class, then pick one and save it as a task.' },
     'H02-08': { s: 'works', go: 'tool:court-day', try: 'The traffic hearing says what to wear, say and bring, and that work has not been told yet.' },
     'H02-09': { s: 'works', go: 'tool:jury', try: 'Morgan\'s summons needs an answer. Type a reason and better weeks, and the letter asks for a new date.' },
-    'H02-10': { s: 'works', go: 'tool:safe', try: 'Pick each line and see the numbers change. "Leave quickly" clears the screen, shows an empty note page and locks Seymour. The order itself is under Private.' },
+    'H02-10': { s: 'works', go: 'tool:safe', try: 'Pick each line and see the numbers change. "Leave quickly" clears the screen, shows an ordinary page of notes and locks Seymour. The order itself is under Private.' },
     'H02-11': { s: 'works', go: 'tool:hide', try: 'Pick Debt that isn\'t ours, choose Extra private and a cover name, and save. It leaves My matters and search, and opening it asks for your password.' },
     'H02-12': { s: 'works', go: 'tool:small-claims', try: 'The roof fits under Ohio\'s limit. Type 9,000 to see what you would give up, then pick I want a thing back.' },
     'H02-13': { s: 'works', go: 'tool:lawyer', try: 'One line on the estate bill looks 26 dollars too high, and the letter asking about it is written.' },

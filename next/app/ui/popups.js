@@ -1,5 +1,5 @@
 // Messages from this device while Seymour is open, even behind another window: what starts soon, and once a day how much needs you. Nothing is sent anywhere.
-import { html, app, setting, saveSetting, toast } from './base.js';
+import { every, html, app, setting, saveSetting, toast } from './base.js';
 import { current, listed } from '../core/reminders.js';
 import { inQuiet } from '../core/quiet.js';
 import { occurrences, niceTime } from '../modules/events.js';
@@ -17,7 +17,7 @@ export const canPop = () => typeof globalThis.Notification === 'function' && win
 const on = () => setting('popups') === 'on' && canPop() && Notification.permission === 'granted';
 async function show(x) { const o = { body: x.body, tag: x.id, icon: LOGO }; try { const n = new Notification(x.title, o); n.onclick = () => { window.focus(); location.hash = 'x-reminders'; n.close(); }; } catch { const r = await navigator.serviceWorker?.ready; await r?.showNotification(x.title, o); } }
 function look() { if (!app.store || !on()) return; const l = due(app.store, Date.now(), { from: setting('quiet-from', '22:00'), until: setting('quiet-until', '07:00'), morning: setting('popups-day'), privacy: app.ui.privacy }); for (const x of l) { if (told.has(x.id)) continue; told.add(x.id); if (x.day) saveSetting('popups-day', x.day); show(x).catch(() => {}); } }
-export const startPopups = () => { setInterval(() => { try { look(); } catch (e) { console.error(e); } }, 60000); };
+export const startPopups = () => { every(60000, () => { try { look(); } catch (e) { console.error(e); } }); };
 export function PopupSwitch() {
   if (!canPop()) return null; const is = on(); const flip = async () => { if (is) { saveSetting('popups', 'off'); app.redraw(); return; } const p = await Notification.requestPermission(); if (p !== 'granted') { toast('Your browser blocks messages from this page. Allow them in its settings first.'); return; } saveSetting('popups', 'on'); app.redraw(); };
   return html`<p class="bnote">${is ? 'This device shows a message when something is about to start. Only while Seymour is open.' : 'Want a message on this device when something is about to start? It works while Seymour is open.'} <button type="button" class="tiny" onClick=${flip}>${is ? 'Turn it off' : 'Turn it on'}</button></p>`;

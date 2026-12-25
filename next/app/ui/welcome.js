@@ -1,5 +1,5 @@
 // The first minute of a new library: your name, then where you live. Both can be skipped, and each answer is a record you can change later. The rest is asked later, one quiet line at a time, on Home.
-import { html, useState, app, SheetHead, closeSheets, go, toast } from './base.js';
+import { html, useState, app, SheetHead, closeSheet, closeSheets, openSheet, go, toast } from './base.js';
 import { STATES } from '../core/places.js';
 
 const s = () => app.store;
@@ -21,13 +21,15 @@ export function saveStart(store, { name = '', town = '', zip = '', state = '', o
     }
   });
 }
-export function Welcome() {
-  const [i, setI] = useState(0); const [v, setV] = useState({ name: '', town: '', zip: '', state: '' }); const put = (k) => (e) => setV({ ...v, [k]: e.target.value }); const to = (h) => { closeSheets(); go(h); };
+/** The second question by itself, for a page that needs a town and has none. */
+export const askHome = () => openSheet(() => html`<${Welcome} only=${1} />`);
+export function Welcome({ only = null }) {
+  const [i, setI] = useState(only ?? 0); const [v, setV] = useState({ name: '', town: '', zip: '', state: '' }); const put = (k) => (e) => setV({ ...v, [k]: e.target.value }); const to = (h) => { closeSheets(); go(h); };
   const steps = [
-    ['What should Seymour call you?', () => html`<label class="fld"><span>Your name</span><input id="wname" data-first autocomplete="name" value=${v.name} onInput=${put('name')} /></label><p class="fine2">Already have a Seymour library? <button type="button" class="linkb" onClick=${() => to('x-backup')}>Open your saved copy</button></p>`],
+    ['What should Seymour call you?', () => html`<label class="fld"><span>Your name</span><input id="wname" data-first autocomplete="name" value=${v.name} onInput=${put('name')} /></label><p class="fine2">Already have a Seymour library? <button type="button" class="linkb" onClick=${() => { app.ui.openCopy = true; to('x-backup'); }}>Open your saved copy</button></p>`],
     ['Where do you live?', () => html`<label class="fld"><span>City or town</span><input data-first autocomplete="address-level2" value=${v.town} onInput=${put('town')} /></label><div class="two1"><label class="fld"><span>State</span><select value=${v.state} autocomplete="address-level1" onChange=${put('state')}><option value="">Pick one</option>${STATES.map((x) => html`<option value=${x.key}>${x.name}</option>`)}</select></label><label class="fld"><span>ZIP</span><input inputmode="numeric" maxlength="5" autocomplete="postal-code" value=${v.zip} onInput=${put('zip')} /></label></div><p class="fine2">For your weather and your state's rules. No street address is needed.</p>`],
   ]; const [t, body] = steps[i]; const last = i === steps.length - 1;
-  const keep = (x) => { try { if (Object.values(x).some((y) => y.trim())) saveStart(s(), x); return true; } catch (e) { toast(e.message); return false; } }; const next = () => { const { name, ...place } = v; if (keep(last ? place : { name })) { if (last) to('home'); else setI(1); } };
+  const keep = (x) => { try { if (Object.values(x).some((y) => y.trim())) saveStart(s(), x); return true; } catch (e) { toast(e.message); return false; } }; const next = () => { const { name, ...place } = v; if (keep(last ? place : { name })) { if (only !== null) { closeSheet(); if (Object.values(place).some((y) => y.trim())) toast('Saved where you live.', { undo: true }); } else if (last) to('home'); else setI(1); } };
   const skip = () => (last ? to('home') : setI(1));
-  return html`<${SheetHead} title=${t} sub=${`Step ${i + 1} of ${steps.length}`} /><form id="wform" class="sbody welcome" key=${i} onSubmit=${(e) => { e.preventDefault(); next(); }}>${body()}</form><footer class="sfoot">${i > 0 && html`<button onClick=${() => setI(i - 1)}>Back</button>`}<span class="grow" /><button class="skipb" onClick=${skip}>Skip</button><button class="primary" type="submit" form="wform">${last ? 'Done' : 'Next'}</button></footer>`;
+  return html`<${SheetHead} title=${t} sub=${only === null ? `Step ${i + 1} of ${steps.length}` : null} /><form id="wform" class="sbody welcome" key=${i} onSubmit=${(e) => { e.preventDefault(); next(); }}>${body()}</form><footer class="sfoot">${i > 0 && only === null && html`<button onClick=${() => setI(i - 1)}>Back</button>`}<span class="grow" />${only === null ? html`<button class="skipb" onClick=${skip}>Skip</button>` : html`<button onClick=${closeSheet}>Cancel</button>`}<button class="primary" type="submit" form="wform">${last ? only === null ? 'Done' : 'Save' : 'Next'}</button></footer>`;
 }
