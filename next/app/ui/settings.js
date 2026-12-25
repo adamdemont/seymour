@@ -5,7 +5,7 @@ import { applyTheme } from './theme.js';
 const s = () => app.store;
 
 /** Kept by Seymour, or shown with their own control somewhere better: the Settings page, Theme, Reminders or the Trash. */
-const ELSEWHERE = new Set(['simple', 'live-checked', 'text-size', 'density', 'font', 'motion', 'theme', 'privacy', 'quiet-from', 'quiet-until', 'reminders-a-day', 'trash-days', 'lock-after']);
+const ELSEWHERE = new Set(['simple', 'live-checked', 'text-size', 'density', 'font', 'motion', 'theme', 'privacy', 'quiet-from', 'quiet-until', 'reminders-a-day', 'trash-days', 'lock-after', 'popups', 'popups-day']);
 const rowsOf = (code) => s().all('Settings').filter((r) => (r.ModuleCode ?? null) === code && !ELSEWHERE.has(r.SettingKey) && (r.Description !== r.SettingLabel || r.ChoicesText || r.DefaultValue !== null)).sort((a, b) => (a.SettingLabel < b.SettingLabel ? -1 : 1));
 export const hasRows = (code = null) => rowsOf(code).length > 0;
 const yes = (v) => /^(1|true|on|yes)$/i.test(v ?? '');

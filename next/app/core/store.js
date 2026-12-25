@@ -38,18 +38,20 @@ export class Store {
   marks() {
     if (this.markMemo?.rev === this.rev) return this.markMemo; const by = new Map(); const locked = new Set(); const noSearch = new Set();
     for (const m of this.data.get('RecordMarks')?.rows.values() ?? []) { if (m.TrashedAt) continue; const k = `${m.EntityType}|${m.EntityKey}`; by.set(k, m); if (m.IsLocked) locked.add(k); if (m.IsHiddenFromSearch) noSearch.add(k); }
-    return (this.markMemo = { rev: this.rev, by, locked, noSearch });
+    const books = new Set(); for (const j of this.data.get('Journals')?.rows.values() ?? []) if (j.IsLocked && !j.TrashedAt && !locked.has(`Journals|${j.Key}`)) books.add(`Journals|${j.Key}`); for (const k of books) locked.add(k); // A locked journal asks for the password, and so does everything in it. Its own name still shows.
+    return (this.markMemo = { rev: this.rev, by, locked, noSearch, books });
   }
-  /** The locked record that covers this row: itself, or the legal matter it belongs to. Null when nothing locks it. */
+  /** The locked record that covers this row: itself, the journal it is in, or the legal matter it belongs to. Null when nothing locks it. */
   lockOf(n, row) {
     const { locked } = this.marks(); if (!row || !locked.size) return null; const own = `${n}|${row.Key}`; if (locked.has(own)) return own;
+    const book = n === 'JournalEntries' ? row.JournalID : n === 'PrivatePassages' ? this.get('JournalEntries', row.JournalEntryID)?.JournalID : row.EntityType === 'JournalEntries' ? this.byKey('JournalEntries', row.EntityKey)?.JournalID : null; if (book) { const j = this.get('Journals', book); if (j && locked.has(`Journals|${j.Key}`)) return `Journals|${j.Key}`; }
     if (row.EntityType === 'LegalMatters' && locked.has(`LegalMatters|${row.EntityKey}`)) return `LegalMatters|${row.EntityKey}`;
     const id = row.LegalMatterID ?? row.ParentMatterID; const m = id ? this.get('LegalMatters', id) : null; return m && locked.has(`LegalMatters|${m.Key}`) ? `LegalMatters|${m.Key}` : null;
   }
   /** Is it locked right now? Opening one with the password lasts a few minutes. */
   isShut(n, row) { const k = this.lockOf(n, row); return !!k && !(this.opened?.[k] > clock.now()); }
   /** What a locked record is called until it's opened: its own cover name, or nothing telling. */
-  cover(n, row) { return this.marks().locked.size && this.isShut(n, row) ? (this.lockOf(n, row) === `${n}|${row.Key}` && row.CoverName) || 'A locked record' : null; }
+  cover(n, row) { return this.marks().locked.size && !this.marks().books.has(`${n}|${row.Key}`) && this.isShut(n, row) ? (this.lockOf(n, row) === `${n}|${row.Key}` && row.CoverName) || 'A locked record' : null; }
 
   /** Turns a typed-in value into what the column stores, or throws a Problem the form can show. */
   clean(t, c, v) {

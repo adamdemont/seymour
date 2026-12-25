@@ -1,16 +1,18 @@
 // Reads a screen's block (which table, which rows, which order) and a module's headline numbers. No drawing here.
 import { near } from './near.js';
 import { pick, steps, test } from './rules.js';
-import { today, asDay } from './dates.js';
+import { addTo, today, asDay } from './dates.js';
 import { yearlyCost } from './money.js';
 
 const ctxOf = (store) => ({ store, vars: { row: { table: null, row: null } }, old: null });
 /** Does a row fit saved filters? {"Status": ["Sent", "No answer"], "PurchasePrice": {"over": 100}, "AnsweredAt": null}. A link is matched by the other record's Key. */
+/** A day in a saved filter: a date, or "@today" with days added, so "the next 30 days" keeps moving. */
+const dayAt = (x) => { const m = /^@today([+-]\d+)?$/.exec(x); return m ? addTo(today(), Number(m[1] ?? 0), 'days') : x; };
 export function fits(store, table, row, filters) {
   const f = typeof filters === 'string' ? (() => { try { return JSON.parse(filters); } catch { return {}; } })() : filters ?? {};
   return Object.entries(f).every(([path, want]) => {
     let t = store.t(table); let v = row; let id = null; const ps = path.split('.'); for (const [i, p] of ps.entries()) { const c = t?.byName.get(p); v = v?.[p] ?? null; if (c?.references && v !== null) { const r = store.get(c.references, v); if (i < ps.length - 1) { v = r; t = store.t(c.references); } else { v = r?.Key ?? null; id = r?.ID ?? null; } } }
-    const one = (w) => (w === null || w === 'empty' ? v === null || v === '' : w === 'filled' ? v !== null && v !== '' : typeof w === 'object' ? Object.entries(w).every(([k, x]) => (v === null ? false : k === 'over' ? Number(v) > x : k === 'under' ? Number(v) < x : k === 'atLeast' ? Number(v) >= x : k === 'atMost' ? Number(v) <= x : k === 'after' ? asDay(v) > x : k === 'before' ? asDay(v) < x : k === 'not' ? v !== x : true)) : typeof w === 'boolean' ? !!v === w : String(v) === String(w) || (id !== null && String(id) === String(w)));
+    const one = (w) => (w === null || w === 'empty' ? v === null || v === '' : w === 'filled' ? v !== null && v !== '' : typeof w === 'object' ? Object.entries(w).every(([k, x]) => (v === null ? false : k === 'over' ? Number(v) > x : k === 'under' ? Number(v) < x : k === 'atLeast' ? Number(v) >= x : k === 'atMost' ? Number(v) <= x : k === 'after' ? asDay(v) > dayAt(x) : k === 'before' ? asDay(v) < dayAt(x) : k === 'year' ? asDay(v)?.slice(0, 4) === String(Number(today().slice(0, 4)) + x) : k === 'not' ? v !== x : true)) : typeof w === 'boolean' ? !!v === w : String(v) === String(w) || (id !== null && String(id) === String(w)));
     return Array.isArray(want) ? want.some(one) : one(want);
   });
 }
