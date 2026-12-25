@@ -4,7 +4,7 @@ import { clock } from '../core/dates.js';
 import { keeper } from './keep.js';
 import { net, NoAnswer, online, quietly, serviceOf } from './net.js';
 
-const SETTING = 'live-checked'; const MIN = 6e4;
+export const SETTING = 'live-checked'; const MIN = 6e4;
 export class Live {
   constructor(store, jobs, { ask = net(store), wait = (ms) => new Promise((r) => { setTimeout(r, ms); }) } = {}) { this.s = store; this.jobs = jobs; this.ask = ask; this.wait = wait; this.busy = new Set(); this.listeners = new Set(); this.byTool = new Map(); for (const j of jobs) for (const t of j.tools ?? []) this.byTool.set(t, [...(this.byTool.get(t) ?? []), j]); try { this.log = JSON.parse(store.one('Settings', { SettingKey: SETTING })?.SettingValue ?? '{}'); } catch { this.log = {}; } }
   tell() { for (const f of this.listeners) f(); }
@@ -15,7 +15,7 @@ export class Live {
   isOn(j) { return !!serviceOf(this.s, j.service)?.IsOn; }
   remember() {
     const known = new Set(this.jobs.flatMap((j) => j.needs(this.s).map((x) => `${j.id}|${x.key}`))); for (const k of Object.keys(this.log)) if (!known.has(k) && this.log[k].at < clock.now() - 60 * 864e5) delete this.log[k];
-    const old = this.s.one('Settings', { SettingKey: SETTING }); const set = { SettingValue: JSON.stringify(this.log) }; quietly(this.s, () => this.s.save('Settings', old ? set : { SettingKey: SETTING, SettingLabel: 'When outside facts were last checked', DataType: 'Text', Description: 'Kept by Seymour, so it asks no more than it needs to.', Scope: 'This device', ...set }, old ? { id: old.ID } : {}));
+    const kept = this.s.where('Settings', { SettingKey: SETTING }, { trashed: true }); const old = kept.find((r) => r.Key === SETTING) ?? kept[0]; const set = { SettingValue: JSON.stringify(this.log) }; quietly(this.s, () => { for (const r of kept) if (r !== old) this.s.drop('Settings', r.ID); this.s.save('Settings', old ? set : { SettingKey: SETTING, SettingLabel: 'When outside facts were last checked', DataType: 'Text', Description: 'Kept by Seymour, so it asks no more than it needs to.', Scope: 'This device', ...set }, old ? { id: old.ID } : { key: SETTING }); });
   }
   async run(j, x) {
     const k = `${j.id}|${x.key}`; if (this.busy.has(k)) return null; this.busy.add(k); this.tell(); let out;
@@ -29,5 +29,5 @@ export class Live {
   }
   /** The Update button: these jobs now, whatever their age. */
   async now(jobs, only = null) { const out = []; for (const j of jobs) for (const x of j.needs(this.s).filter((y) => !only || y.row?.ID === only || y.key === only).slice(0, 8)) out.push(await this.run(j, x)); return out; }
-  start() { const tick = () => { if (!document.hidden) this.round().catch((e) => console.error(e)); }; setTimeout(tick, 1200); setInterval(tick, 5 * MIN); document.addEventListener('visibilitychange', tick); addEventListener('online', tick); }
+  start() { const tick = () => { if (!document.hidden) this.round().catch((e) => console.error(e)); }; setTimeout(tick, 1200); setInterval(tick, 5 * MIN); let soon; this.s.listeners.add(() => { if (this.going) return; clearTimeout(soon); soon = setTimeout(tick, 1500); }); document.addEventListener('visibilitychange', tick); addEventListener('online', tick); }
 }

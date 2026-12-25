@@ -57,7 +57,7 @@ async function save() {
 function other(rows) { if (!app.store) return; const mine = Object.fromEntries(Object.entries(rows).filter(([id]) => !flying.has(id) && !dirty.has(id))); applyRows(app.store, mine); for (const [id, r] of Object.entries(rows)) if (r) known.add(id); else known.delete(id); app.store.changed(null); }
 /** This window slept while another moved on: read everything again. */
 async function again() { const rows = await lib.load(); const o = Object.fromEntries(rows); for (const id of known) if (!rows.has(id)) o[id] = null; other(o); }
-async function stale(why) { if (why === 'folded') return; if (why === 'locked') await flush().catch(() => {}); if (!app.ui.unsaved) location.reload(); }
+async function stale(why) { if (why === 'folded') return; if (why === 'locked') await flush().catch(() => {}); if (!app.ui.unsaved) { console.info(`Opening again: another window said ${why}.`); location.reload(); } }
 
 /** Puts your rows on top of the ready-made ones. Returns { count, damaged }. */
 export async function restore() {

@@ -13,7 +13,7 @@ async function keyFrom(secret, salt, kdf) {
   const raw = await argon2id({ password: secret.normalize('NFKC'), salt, memorySize: kdf.memory, iterations: kdf.passes, parallelism: kdf.lanes, hashLength: 32, outputType: 'binary' });
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); raw.fill(0); return key;
 }
-const zip = async (bytes, T) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
+const zip = async (bytes, T) => new Uint8Array(await new Response(new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } }).pipeThrough(new T('gzip'))).arrayBuffer());
 
 /** Seals bytes. `about` names what this is (which library, which page, which version), so one box can't stand in for another. */
 export async function sealBytes(key, about, bytes) { const iv = random(12); return { iv, data: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(about) }, key, bytes)) }; }
