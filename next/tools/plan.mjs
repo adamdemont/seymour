@@ -1,4 +1,4 @@
-// Reads design/plan/schema/*.schema (commons' table format plus a few directives) and returns every table of the
+// Reads next/schema/*.schema (commons' table format plus a few directives) and returns every table of the
 // planned library. See ../README.md for the format. commons is private, so its checkout path comes from COMMONS
 // (default: ../commons beside this repository); out/tables.json keeps the result for anyone without it.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMMONS = process.env.COMMONS || path.resolve(HERE, '../../../commons');
+const COMMONS = process.env.COMMONS || path.resolve(HERE, '../../commons');
 const { parseSpec } = await import(pathToFileURL(path.join(COMMONS, 'lib/schema/parse.js')));
 const { loadCatalog } = await import(pathToFileURL(path.join(COMMONS, 'lib/schema/catalog.js')));
 

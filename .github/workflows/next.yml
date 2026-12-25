@@ -1,0 +1,44 @@
+# The new app (next/): its tests, and its encrypted library in Chromium, Firefox and WebKit, at computer and phone sizes.
+# Runs on a push that changes it, and by hand. Reads the code only, calls no outside service, and costs nothing (public repository).
+name: New app
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['next/**', 'security/csp.js', '.github/workflows/next.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: next-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --test "next/tests/*.mjs" "next/library/*.test.mjs"
+  library:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright-core install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: node next/browser/library.mjs ${{ matrix.browser }}
+      - run: node next/browser/library.mjs ${{ matrix.browser }} phone
+        if: always()
+      - run: node --test next/browser/new-library.test.mjs
+        if: matrix.browser == 'chromium'

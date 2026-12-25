@@ -1,7 +1,7 @@
 // Everyday words typed into the Home and Health tools: an unknown food is never zero, a time nobody can read is never swapped for an old one, a warning sign has no end date.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { Store, loadSample } from '../app/core/store.js'; import { runTool, toolFields } from '../app/core/query.js'; import { check } from '../app/modules/food.js';
-const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url))); const store = new Store(json('out/tables.json')); loadSample(store, readdirSync(new URL('../sample/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
+const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url))); const store = new Store(json('data/tables.json')); loadSample(store, readdirSync(new URL('../sample/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 const run = async (code, key, typed) => { const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); return runTool(store, t, { ...Object.fromEntries(toolFields(store, t).map((f) => [f.key, f.default])), ...typed }); };
 const value = (r, label) => r.lines?.find((l) => l.label === label)?.value;
 

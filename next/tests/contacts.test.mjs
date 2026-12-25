@@ -1,7 +1,7 @@
 // Contacts from Google, Apple and Outlook: names split, and every phone, email, birthday and address kept.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import { Store } from '../app/core/store.js'; import { asDay, nice } from '../app/core/dates.js';
 import { readText, lineUp, bringIn, guessTable } from '../app/core/importer.js'; import { splitName, birthday } from '../app/core/contacts.js';
-const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url)));
+const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url)));
 const go = (text, format = null, picked = null) => { const s = new Store(structuredClone(tables)); s.save('People', { FirstName: 'Ellen', IsMe: true }); const g = readText(text, format, picked); const r = bringIn(s, { table: g.table, map: lineUp(s, g.table, g.head, (t, c) => c), head: g.head, data: g.data, fileName: 'x.csv' }); const of = (first) => { const p = s.one('People', { FirstName: first }); return p && { p, tel: s.where('PersonPhones', (x) => x.PersonID === p.ID).map((x) => `${x.Phone} ${x.PhoneType}`), mail: s.where('PersonEmails', (x) => x.PersonID === p.ID).map((x) => `${x.Email} ${x.EmailType}`), home: s.where('PersonAddresses', (x) => x.PersonID === p.ID).map((x) => { const a = s.get('Addresses', x.AddressID); return [a.AddressLine1, a.CityText, a.StateKey, a.PostalCodeText, x.AddressType].join(', '); }) }; }; return { s, r, of, g }; };
 test('names split the way people write them', () => {
   const n = (x) => { const o = splitName(x); return [o.Prefix, o.FirstName, o.KnownBy && `(${o.KnownBy})`, o.MiddleName, o.LastName, o.Suffix].filter(Boolean).join('|'); };

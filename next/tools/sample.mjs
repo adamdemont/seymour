@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'; import { createRequire } fr
 import { Store, loadSample } from '../app/core/store.js';
 process.removeAllListeners('warning'); const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 const dir = new URL('../', import.meta.url); const only = process.argv[2];
-const tables = JSON.parse(readFileSync(new URL('out/tables.json', dir)));
+const tables = JSON.parse(readFileSync(new URL('data/tables.json', dir)));
 const files = readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).sort();
 const store = new Store(tables); const errs = []; const seen = new Map();
 const parsed = []; for (const f of files) { try { const o = JSON.parse(readFileSync(new URL(`sample/${f}`, dir))); parsed.push(o); for (const [t, l] of Object.entries(o)) if (t[0] !== '_') for (const r of l) { if (!r.Key) errs.push(`${f}: ${t} row without a Key`); const k = `${t}|${r.Key}`; if (seen.has(k)) errs.push(`${f}: ${t} ${r.Key} is also in ${seen.get(k)}`); seen.set(k, f); } } catch (e) { errs.push(`${f}: ${e.message}`); } }

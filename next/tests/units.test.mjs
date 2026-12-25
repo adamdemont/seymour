@@ -1,7 +1,7 @@
 // A number and its unit are one fact, worked out from any table's own columns.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { together, folded, unitWords, perWords, withUnit, pairs } from '../app/core/units.js'; import { moneyColumn } from '../app/core/registry.js';
-const tables = new Map(JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url))).map((t) => [t.name, t]));
+const tables = new Map(JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url))).map((t) => [t.name, t]));
 const say = (n, col, row) => { const t = tables.get(n); return together(t, col, row, (c) => { const v = row[c]; if (v === null || v === undefined) return ''; const k = t.columns.find((x) => x.name === c); return moneyColumn(t, k, row) ? `$${v}` : String(v); }); };
 test('number and unit read as one', () => {
   for (const [n, c, r, out] of [

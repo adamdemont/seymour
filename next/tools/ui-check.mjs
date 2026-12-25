@@ -3,13 +3,14 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { Store, loadSample } from '../app/core/store.js'; import { rowsFor, glance, toolFields, runTool, canDo, doAction, saveFrom } from '../app/core/query.js';
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir)));
 const plan = json('plan.json'); const want = process.argv.slice(2).filter((x) => /^([A-Z]\d\d|X)$/.test(x)); const codes = want.length ? want : [...Object.keys(plan.mods), 'X'];
-const tables = json('out/tables.json'); const files = readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`));
+const tables = json('data/tables.json'); const files = readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`));
 const fresh = () => { const s = new Store(tables); loadSample(s, files, () => {}); return s; };
 let store = fresh(); const bare = new Store(structuredClone(tables)); const VIEWS = ['list', 'table', 'cards', 'board', 'calendar', 'timeline', 'checklist', 'chart', 'gallery', 'tree'];
 const SCREENS = ['home', 'search', 'calendar', 'reminders', 'money', 'year', 'timeline', 'people', 'places', 'rules', 'trash', 'settings', 'privacy', 'letters', 'files', 'tags', 'modules', 'history', 'backup', 'inbox', 'gaps', 'emergency', 'ai', 'import', 'themes', 'life', 'plan', 'testing', 'details', 'fields'];
 const STATUS = ['works', 'partly', 'link', 'net', 'phone', 'premium', 'ai'];
 const BANNED = /\b(church|bible|prayer|worship|mosque|synagogue|veteran|military|army|navy|gambl|fantasy league|betting|casino|lottery)/i;
-const icons = '/tmp/feat/luc/package/icons'; const OWN_ICONS = new Set(['icons-own.json', '../tools/icon-names.json'].flatMap((f) => Object.keys(JSON.parse(readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8'))))); const count = {}; let bad = 0; let tabsN = 0; let toolsN = 0;
+const KNOWN = new Set(); // the icons in data/icons.json (tools/site.mjs with LUCIDE set adds new ones)
+const icons = process.env.LUCIDE_ICONS ?? ''; for (const x of json('data/icons.json')) KNOWN.add(x.n); const OWN_ICONS = new Set(['icons-own.json', '../tools/icon-names.json'].flatMap((f) => Object.keys(JSON.parse(readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8'))))); const count = {}; let bad = 0; let tabsN = 0; let toolsN = 0;
 const mods = {}; for (const f of readdirSync(new URL('app/modules/', dir)).filter((x) => /^([A-Z]\d\d|X)\.js$/.test(x))) try { mods[f.slice(0, -3)] = (await import(new URL(`app/modules/${f}`, dir))).default; } catch (e) { mods[f.slice(0, -3)] = { error: e.message }; }
 const tabOf = (c, id) => mods[c]?.tabs?.some((t) => t.id === id);
 for (const code of codes) {

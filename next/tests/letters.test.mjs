@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { Store, loadSample } from '../app/core/store.js'; import { fits } from '../app/core/query.js';
 import { blanks, fill, plain, stillBlank, startTables, templatesFor, bestStart, opensOn, writeLetter, packetParts, letterTo } from '../app/core/letters.js';
 
-const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url))); const dir = new URL('../sample/', import.meta.url);
+const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url))); const dir = new URL('../sample/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(new URL(f, dir))));
 // A sample row another file still needs is that file's problem, not a letter's.
 const s = new Store(tables); loadSample(s, files, () => {}); const all = s.all('Templates');

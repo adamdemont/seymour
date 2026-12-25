@@ -6,7 +6,7 @@ import { Store, loadSample } from '../app/core/store.js';
 import { choiceIn, heard } from '../app/core/heard.js';
 import { toolCtx, toolFields } from '../app/core/query.js';
 const D = new URL('../', import.meta.url); const j = (p) => JSON.parse(readFileSync(new URL(p, D)));
-const s = new Store(j('out/tables.json')); loadSample(s, readdirSync(new URL('sample/', D)).filter((f) => f.endsWith('.json')).map((f) => j(`sample/${f}`)), () => {});
+const s = new Store(j('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', D)).filter((f) => f.endsWith('.json')).map((f) => j(`sample/${f}`)), () => {});
 const on = async (code, key, q) => { const m = (await import(`../app/modules/${code}.js`)).default; const tool = m.tools.find((t) => t.key === key); assert.ok(tool, `${code} ${key}`); return heard(s, toolFields(s, tool), q, toolCtx(s)); };
 // code, tool, words, field, what it starts on ("none" keeps the box as it was)
 const CASES = [

@@ -31,7 +31,7 @@ test('time to spare gets a runner far enough, and too little time is called that
 });
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url)));
 test('the page and the saved plan say the same as the plan', async () => {
-  const store = new Store(json('out/tables.json')); loadSample(store, readdirSync(new URL('../sample/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
+  const store = new Store(json('data/tables.json')); loadSample(store, readdirSync(new URL('../sample/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
   const t = (await import('../app/modules/F03.js')).default.tools.find((x) => x.key === 'plan-to-event'); const base = Object.fromEntries(toolFields(store, t).map((f) => [f.key, f.default]));
   for (const [miles, long, per] of [[3.1, 1, '2'], [3.1, 3.1, '3'], [6.2, 4, '3'], [13.1, 8, '4'], [26.2, 14, '3'], [26.2, 20, '5']]) for (let weeks = 4; weeks <= 30; weeks++) {
     const day = addTo(today(), weeks * 7, 'days'); const r = runTool(store, t, { ...base, miles, long, per, day }); const id = `${miles} from ${long}, ${weeks} weeks`; assert.ok(!/undefined|NaN/.test(JSON.stringify([r.headline, r.table, r.lines, r.steps])), id);

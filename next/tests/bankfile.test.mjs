@@ -1,7 +1,7 @@
 // Bank files brought in: both ways, two equal payments, separate debit and credit columns, and never "already have" for a different amount or payee.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import { Store } from '../app/core/store.js';
 import { readText, guessTable, lineUp, planRows, bringIn, needsSign } from '../app/core/importer.js'; import { guessColumns, planImport, readFile, samePayee } from '../app/core/bankfile.js';
-const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url))); const lab = (t, c) => c;
+const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url))); const lab = (t, c) => c;
 const lib = (rows = []) => { const s = new Store(structuredClone(tables)); s.save('People', { FirstName: 'Ellen', IsMe: true }); const a = s.save('Accounts', { Name: 'Checking', AccountType: 'Checking' }); for (const r of rows) s.save('Transactions', { AccountID: a.ID, ...r }); return { s, a: a.ID }; };
 const take = (x, text, more = {}) => { const g = readText(text); const table = g.table ?? guessTable(g.head); const map = lineUp(x.s, table, g.head, lab, null, g.data); return { g, table, map, ...bringIn(x.s, { table, map, head: g.head, data: g.data, fileName: 'bank.csv', account: x.a, ...more }) }; };
 const pays = (x) => x.s.all('Transactions').map((t) => `${t.TransactionDate} ${t.PayeeName} ${t.Amount}`);

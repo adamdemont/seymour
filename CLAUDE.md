@@ -51,3 +51,10 @@ freely to match commons, with no backward compatibility: change `db/v2/schema.sq
 How commons fits that (adapting `add`, the `migrations/` copy, `commons.json`
 and the `db:check` exceptions): [docs/commons.md](docs/commons.md). The rest of the project's rules are in
 `docs/` (start with `docs/data-model.md`).
+
+## The new app: `next/`
+
+`next/` is the approved prototype (December 25) becoming the real app, served at `/next/` until Adam says to put it live. It shares nothing with
+`app/` but the relay, the headers and the build. Start with `next/README.md`. The library is encrypted (`next/library/`), and rows save by table and Key.
+Check: `node --test "next/tests/*.mjs" "next/library/*.test.mjs"`, `node next/tools/ui-check.mjs`, then `npm run build` and
+`node next/browser/library.mjs chromium` (add `phone`); `.github/workflows/next.yml` runs the same in Firefox and WebKit.

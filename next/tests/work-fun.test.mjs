@@ -1,7 +1,7 @@
 // Work, learning, home life, fun, outdoors and tech: answers that could hurt someone if they were too sure. Friday, December 25, 2026, 9:00.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; import { clock } from '../app/core/dates.js'; import { Store, loadSample } from '../app/core/store.js'; import { runTool, toolFields } from '../app/core/query.js'; import { tells } from '../app/core/scamwords.js';
 const real = clock.now; clock.now = () => new Date(2026, 11, 25, 9, 0).getTime(); test.after(() => { clock.now = real; });
-const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const s = new Store(json('out/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
+const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 /** Runs a tool as the screen does: its own first answers, then what the person set. */
 const run = async (code, key, v = {}) => { const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); const base = Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? null])); return runTool(s, t, { ...base, ...v }); };
 const all = (o) => JSON.stringify([o.headline, o.warn, o.lines, o.steps, o.table?.rows, o.text]);

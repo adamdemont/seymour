@@ -1,7 +1,7 @@
 // The shell's later fixes: what counts as money, plain names, finishing a repeating task, locks, search and private words.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Store } from '../app/core/store.js'; import { moneyColumn, plainText } from '../app/core/registry.js'; import { oneOf, aOne } from '../app/core/names.js'; import { finishTask, reopenTask, watchDates } from '../app/core/reminders.js'; import { today, addTo, dayOf } from '../app/core/dates.js';
-const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url)));
+const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url)));
 const make = () => { const s = new Store(structuredClone(tables)); watchDates(s); s.save('People', { FirstName: 'Ellen', IsMe: true }); return s; };
 test('counts and scores are not money, prices are', () => {
   const by = new Map(tables.map((t) => [t.name, t])); const is = (t, c, row) => !!moneyColumn(by.get(t), by.get(t).columns.find((x) => x.name === c), row);

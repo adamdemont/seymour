@@ -2,7 +2,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { Store, loadSample } from '../app/core/store.js'; import { answers, nearWord } from '../app/core/answers.js';
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir)));
-const s = new Store(json('out/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {}); const code = (t) => s.t(t).meta.home;
+const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {}); const code = (t) => s.t(t).meta.home;
 const ask = (q, more = {}) => answers(s, q, { code, ...more });
 test('a phone number, a document and a cost are answered from their records', () => {
   assert.match(ask("Samwise's phone")[0].value, /\d{3}-\d{3}-\d{4}/); assert.match(ask('passport expires')[0].value, /^Expire[sd] /); assert.match(ask('how much did we spend on Jonesy')[0].value, /^\$/);

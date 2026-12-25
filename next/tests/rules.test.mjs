@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Store } from '../app/core/store.js'; import { RuleEngine, value } from '../app/core/rules.js'; import { scheduledDay, copyRule } from '../app/core/myrules.js'; import { rules } from '../app/rules/rules.js'; import { seedChecklists } from '../app/content/checklists.js';
 import { today, addTo, fromDay, asDay } from '../app/core/dates.js';
-const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url)));
+const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url)));
 const day = (n, u = 'day') => addTo(today(), n, u);
 function world() {
   const s = new Store(structuredClone(tables)); seedChecklists(s); const e = new RuleEngine(s, rules); e.strict = true;

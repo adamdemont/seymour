@@ -1,14 +1,32 @@
-# The planned library
+# Seymour's new app
 
-Every table, field, rule and feature link for the framework Adam approved on December 23, 2026: 12 groupings,
-72 modules, 1,757 features. It is a design, not the live app: `db/v2/schema.sql` still runs Seymour.
+The prototype Adam approved on December 25, 2026, becoming the real app: 12 groupings, 70 modules, 1,757 features. It is served at `/next/`
+on every deploy, beside today's app, until Adam says to put it live.
+
+| To do | Command |
+|---|---|
+| Build everything | `npm run build` (this app alone: `node next/tools/site.mjs && npx vite build --config next/vite.config.js`) |
+| Look at it | `npm run build && node next/browser/serve.mjs 8123`, then http://127.0.0.1:8123/next/ (same security headers as the live site) |
+| Test | `node --test "next/tests/*.mjs" "next/library/*.test.mjs"`, `node next/tools/ui-check.mjs`, `node next/tools/sample.mjs` |
+| Test in a browser | `node next/browser/library.mjs chromium` (or `firefox`, `webkit`; add `phone`), `node --test next/browser/new-library.test.mjs` |
+| Change a table | Edit `schema/`, then `node next/tools/check.mjs && node next/tools/site.mjs --tables` (needs commons beside this repository) |
+| Use a new icon | `LUCIDE=<lucide's icon-nodes.json> node next/tools/site.mjs` |
+
+**How it keeps things.** `app/core/store.js` holds the open library in memory, and every screen reads it there. `app/ui/vault.js` watches it and
+saves each change to the encrypted library in `library/`: `crypt.js` (Argon2id, AES-256-GCM, the password and recovery code), `idb.js` (IndexedDB)
+and `library.js` (a log of sealed changes, folded into 512 sealed pages; damage, missing pieces and old copies are noticed, never written over).
+Ready-made lists come with the app (`tools/site.mjs`, `app/core/starter.js`), so a library holds only what the person added or changed. The sample
+family opens without a password, and nothing done there is kept.
+
+## The plan it is built from
 
 | Path | What it is |
 |---|---|
 | `schema/*.schema` | The tables, in commons' format plus the directives below. One file per grouping; `x-core` is shared. |
 | `features/*.map` | One line per feature: what it reads, writes and fetches, how it works, what it connects to. |
 | `rules/*.json` | The connection rules, as data the app runs. |
-| `sample/*.json` | Made-up rows for the prototype and the tests. |
+| `sample/*.json` | The ready-made lists, and the made-up family for looking around and the tests. |
+| `data/` | Generated and kept in Git, so a build needs neither commons nor Lucide: the tables and icons the app reads. |
 | `tools/check.mjs` | Checks all of it and builds the SQL in a real SQLite. `node tools/check.mjs F` for one area. |
 | `tools/show.mjs` | Look up a table, a word, or a module's features. |
 | `plan.json` | The approved modules, features, rules and one-home merges. |

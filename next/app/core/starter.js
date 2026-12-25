@@ -1,7 +1,8 @@
-// A library with nothing of yours in it: the ready-made lists stay (letters, checklists, rules, facts), the sample family goes. For looking around only.
-const FLAG = 'seymour-empty';
-export const isEmpty = () => { try { return sessionStorage.getItem(FLAG) === '1'; } catch { return false; } };
-export const setEmpty = (on) => { try { if (on) sessionStorage.setItem(FLAG, '1'); else sessionStorage.removeItem(FLAG); } catch { /* private window */ } };
+// What a new library starts with: the ready-made lists (letters, checklists, rules, facts), and nobody's records.
+// The sample family is only for looking around: it opens without a password, and nothing done there is kept.
+const FLAG = 'seymour-sample';
+export const isSample = () => { try { return sessionStorage.getItem(FLAG) === '1'; } catch { return false; } };
+export const setSample = (on) => { try { if (on) sessionStorage.setItem(FLAG, '1'); else sessionStorage.removeItem(FLAG); } catch { /* private window */ } };
 const KEEP = new Set('OutsideServices DateRules Rules RuleActions TemplateFields TemplateFieldSources TemplateParts GapQuestions ImportFormats CaptureHints TaskTemplates TaskTemplateItems JournalPrompts EventDefaults Categories'.split(' '));
 /** Only the rows a new library comes with. tables: the parsed table list; sample: [[table, row]]. */
 export function starter(tables, sample) {

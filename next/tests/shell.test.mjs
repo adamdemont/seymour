@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { Store } from '../app/core/store.js'; import { today, addTo, dayOf, fromDay, asDay, noonUTC } from '../app/core/dates.js';
 import { lines, current, forHome, finisher, snooze, settleMany, sayWhen, titleFor, watchDates, alerts } from '../app/core/reminders.js';
 import { repeatDays, eventsBetween } from '../app/core/repeat.js'; import { openDay, closedOn, weekday } from '../app/core/closed.js'; import { fits } from '../app/core/query.js';
-const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url)));
+const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url)));
 const day = (n, u = 'day') => addTo(today(), n, u);
 /** An empty library that fills whatever else a table insists on. */
 function world() {

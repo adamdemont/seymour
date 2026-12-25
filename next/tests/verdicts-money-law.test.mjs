@@ -7,7 +7,7 @@ test('40 contracts, each read from both sides', () => { assert.equal(PAPERS.leng
 
 import { readFileSync, readdirSync } from 'node:fs'; import { Store, loadSample } from '../app/core/store.js'; import { toolFields, runTool } from '../app/core/query.js'; import { findTools } from '../app/core/find.js';
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir)));
-const s = new Store(json('out/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
+const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 const run = async (c, k, v = {}) => { const m = (await import(`../app/modules/${c}.js`)).default; const t = m.tools.find((x) => x.key === k); const f = Object.fromEntries(toolFields(s, t).map((x) => [x.key, x.default ?? null])); return runTool(s, t, { ...f, ...v }); };
 const all = (r) => JSON.stringify([r.headline, r.warn, r.lines, r.steps, r.table, r.save]); const id = (t, k) => s.all(t).find((r) => r.Key === k || r.key === k)?.ID;
 test('a private loan or sale asks, a bank or dealer does not', () => {

@@ -11,7 +11,7 @@ function standing(code, table, id) {
 /** A module or a record with its own lock asks for the password again. */
 export function Gate({ code, open, table = null, id = null, children }) {
   const [p, setP] = useState(''); const [bad, setBad] = useState(false); const lock = open ? null : standing(code, table, id); if (!lock) return children;
-  const go = async (e) => { e.preventDefault(); if (!(await vault.unlock(p))) { setBad(true); return; } const until = Date.now() + lock.minutes * 6e4; app.ui.opened = { ...app.ui.opened, [code]: until }; const row = table && app.store.get(table, id); const key = row && app.store.lockOf(table, row); if (key) app.store.opened = { ...app.store.opened, [key]: until }; setP(''); redraw(); };
+  const go = async (e) => { e.preventDefault(); if (!(await vault.check(p))) { setBad(true); return; } const until = Date.now() + lock.minutes * 6e4; app.ui.opened = { ...app.ui.opened, [code]: until }; const row = table && app.store.get(table, id); const key = row && app.store.lockOf(table, row); if (key) app.store.opened = { ...app.store.opened, [key]: until }; setP(''); redraw(); };
   return html`<form class="gate" onSubmit=${go}><${Badge} code=${code} size=${54} /><h1>${ask(lock)}</h1><p>Enter your Seymour password to open ${lock.table ? 'this one' : 'it'} for ${lock.minutes} minutes.</p><label class="fld"><span>Password</span><input type="password" autocomplete="current-password" value=${p} aria-invalid=${bad ? 'true' : undefined} onInput=${(e) => { setP(e.target.value); setBad(false); }} /></label>${bad && html`<p class="err" role="alert">That isn't it. Try again.</p>`}<button class="primary">Open</button>${/^F0[56]$/.test(code) && html`<p>In a crisis, call or text <a href="tel:988">988</a>. In danger, call <a href="tel:911">911</a>. Took or swallowed too much? Poison Help is <a href="tel:18002221222">1-800-222-1222</a>.${app.mods[code]?.tabs?.some((t) => t.id === 'help') && html` <a href=${`#m-${code}--help`}>Help now</a> opens without the password.`}</p>`}</form>`;
 }
 /** Shown in place of a tool's answer when the record it's about is locked. */
@@ -29,7 +29,7 @@ export function canLeave(route) {
 /** Takes everything off the screen, shows an empty note page, then locks. Seymour's name isn't on it. */
 export function leaveNow() {
   render(null, document.getElementById('app')); document.title = 'Notes'; const icon = document.querySelector('link[rel=icon]'); if (icon) icon.href = 'data:,';
-  document.body.innerHTML = '<main class="blanknote"><h1>Notes</h1><textarea aria-label="Notes" autocomplete="off"></textarea></main>'; document.body.querySelector('textarea').focus();
+  const el = (n, o, ...kids) => { const x = Object.assign(document.createElement(n), o); x.append(...kids); return x; }; const note = el('textarea', { ariaLabel: 'Notes', autocomplete: 'off' }); document.body.replaceChildren(el('main', { className: 'blanknote' }, el('h1', { textContent: 'Notes' }), note)); note.focus();
   const tidy = () => history.replaceState(null, '', location.pathname + location.search); tidy(); addEventListener('hashchange', tidy); delete window.seymour; vault.shut();
 }
 export const LeaveButton = () => html`<button class="leaveb" onClick=${leaveNow} title="Clears the screen, shows an empty note page and locks Seymour"><${Icon} name="log-out" size=${18} />Leave quickly</button>`;

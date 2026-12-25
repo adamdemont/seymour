@@ -1,7 +1,7 @@
 // Every dollar is counted once, on the sample family.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { runTool, toolFields } from '../app/core/query.js'; import { Store, loadSample } from '../app/core/store.js'; import { costLines, costKeys, oddDates, sharedPayments, total, yearlyCost } from '../app/core/money.js'; import { addTo, today } from '../app/core/dates.js';
-const at = (p) => new URL(`../${p}`, import.meta.url); const s = new Store(JSON.parse(readFileSync(at('out/tables.json'))));
+const at = (p) => new URL(`../${p}`, import.meta.url); const s = new Store(JSON.parse(readFileSync(at('data/tables.json'))));
 loadSample(s, readdirSync(at('sample/')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(at(`sample/${f}`)))));
 const car = s.byKey('Vehicles', 'car-ecto'); const cost = () => yearlyCost(s, 'Vehicles', car).total;
 test('a cost with the same payment on two records counts once', () => {
@@ -92,7 +92,7 @@ test('a bill part paid is what is left, a fine is owed once you choose to pay, a
   assert.deepEqual([real('DentalTreatments', 'f-dt-crown19'), real('DentalTreatments', 'f-dt-onlay19')], [[], []]); assert.deepEqual(real('Outages', 'i-out-storm'), []); assert.deepEqual(real('Outages', 'l-out-net'), ['CreditAsked OwedToYou 5']);
 });
 // ---------------------------------------------------------------- one payment, several records
-const fresh = () => { const x = new Store(JSON.parse(readFileSync(at('out/tables.json')))); loadSample(x, readdirSync(at('sample/')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(at(`sample/${f}`))))); return x; };
+const fresh = () => { const x = new Store(JSON.parse(readFileSync(at('data/tables.json')))); loadSample(x, readdirSync(at('sample/')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(at(`sample/${f}`))))); return x; };
 const paidOnce = (amount, parts) => { const q = fresh(); const v = q.byKey('Vehicles', 'car-ecto'); const x = q.save('Transactions', { AccountID: q.all('Accounts')[0].ID, TransactionDate: today(), Amount: -amount }); const b = yearlyCost(q, 'Vehicles', v).total; for (const p of parts) q.save('RecordCosts', { EntityType: 'Vehicles', EntityKey: v.Key, CostDate: today(), Amount: p, TransactionID: x.ID }); return Math.round((yearlyCost(q, 'Vehicles', v).total - b) * 100) / 100; };
 test('rows naming one payment never add up to more than it was', () => { assert.deepEqual([paidOnce(100, [100, 60]), paidOnce(80, [40, 40]), paidOnce(80, [80, 80]), paidOnce(100, [30, 30, 30]), paidOnce(100, [60, 60])], [100, 80, 80, 90, 100]); });
 test('a cost row about a record that names the same payment and amount is the same cost', () => {

@@ -486,7 +486,7 @@ function withAppHeaders(response, url) {
   if (url.protocol === 'https:') for (const [k, v] of Object.entries(HTTPS_ONLY)) h.set(k, v);
   // The build's own files carry a hash of what's in them in their names (/assets/name-hash.js),
   // so a copy never goes stale: kept a year without asking again. Everything else is checked.
-  if (response.ok && /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(url.pathname)) h.set('Cache-Control', 'public, max-age=31536000, immutable');
+  if (response.ok && /^\/(?:next\/)?assets\/[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(url.pathname)) h.set('Cache-Control', 'public, max-age=31536000, immutable');
   else h.set('Cache-Control', h.get('Cache-Control') || 'public, max-age=0, must-revalidate, no-transform');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
 }

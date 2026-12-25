@@ -11,7 +11,7 @@ export function applyRows(s, o) {
   s.recording = false; s.quiet = true; let n = 0;
   try {
     const l = Object.entries(o).filter(([id]) => s.tables.has(cut(id)[0]));
-    for (const [id, r] of l) { const [t, k] = cut(id); const d = s.data.get(t); const cur = s.byKey(t, k); if (r === null) { if (cur) { d.rows.delete(cur.ID); d.keys.delete(k); for (const m of [s.records, s.dates, s.money, s.search, s.parts]) m.delete(id); } continue; } const ID = cur?.ID ?? d.next++; d.rows.set(ID, { ...cur, ID, Key: k }); d.keys.set(k, ID); n++; }
+    for (const [id, r] of l) { const [t, k] = cut(id); const d = s.data.get(t); const cur = s.byKey(t, k); if (r === null) { if (cur) { d.rows.delete(cur.ID); d.keys.delete(k); for (const m of [s.records, s.dates, s.money, s.search, s.parts]) m.delete(id); } continue; } const ID = cur?.ID ?? (r.ID && !d.rows.has(r.ID) ? r.ID : d.next); d.next = Math.max(d.next, ID + 1); d.rows.set(ID, { ...cur, ID, Key: k }); d.keys.set(k, ID); n++; }
     for (const [id, r] of l) { if (r === null) continue; const [name] = cut(id); const t = s.t(name); const row = s.byKey(name, r.Key); for (const c of t.columns) { let v = r[c.name] ?? null; if (c.references && typeof v === 'string') v = s.byKey(c.references, v.slice(1))?.ID ?? null; row[c.name] = v; } row.TrashedAt = r.TrashedAt ?? null; row.CreatedAt = r.CreatedAt; row.UpdatedAt = r.UpdatedAt; }
     for (const [id, r] of l) if (r) { const [name] = cut(id); s.index(s.t(name), s.byKey(name, r.Key)); } s.rev++;
   } finally { s.recording = true; s.quiet = false; }

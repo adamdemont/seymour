@@ -1,7 +1,7 @@
 // node tools/dead-fields.mjs [D01 ...] : finds choices that change nothing. Runs each tool with every choice of each list and
 // record picker, and names the fields where the answer never moves, and where the old choice's name stays in the answer.
 import { readFileSync, readdirSync } from 'node:fs'; import { Store, loadSample } from '../app/core/store.js'; import { toolFields, toolCtx } from '../app/core/query.js';
-const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const store = new Store(json('out/tables.json'));
+const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const store = new Store(json('data/tables.json'));
 loadSample(store, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 const want = process.argv.slice(2).filter((x) => /^([A-Z]\d\d|X)$/.test(x)); const files = readdirSync(new URL('app/modules/', dir)).filter((f) => /^([A-Z]\d\d|X)\.js$/.test(f) && (!want.length || want.includes(f.slice(0, -3))));
 const flat = (r) => { const seen = new WeakSet(); return JSON.stringify(r, (k, v) => { if (typeof v === 'function' || k === '__' || k === '__v') return undefined; if (v && typeof v === 'object') { if (seen.has(v)) return undefined; seen.add(v); } return v; }) ?? ''; };
