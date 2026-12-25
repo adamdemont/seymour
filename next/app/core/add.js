@@ -135,6 +135,8 @@ export function guesses(store, q0) {
 }
 /** Somebody nobody here knows is asked about on the card, and saved with the rest. Their medicine is never yours. */
 function whoIs(s, q, g) {
+  // "Dr. Patel 607-555-0142" with nobody named is your own doctor.
+  if (g.table === 'PatientDoctors' && g.ask === 'your doctor') return { ...g, ask: undefined, loose: undefined, preset: { ...g.preset, PersonID: s.me().ID }, why: /^For you/.test(g.why) ? g.why : 'For you' };
   if (g.pick || g.have || g.form || g.tied) return g; const name = g.loose?.PersonID; const t = s.t(g.table); if (g.ask && name && !/'s |^(?:the|your|my) /i.test(name) && !new RegExp(`^${RELWORD}$`, 'i').test(name)) return { ...g, why: g.why.replace(/^Say who first\. Seymour doesn't know who .+? is(?:\. |, )?/, ''), pick: askWho(s, g.table, name) };
   if (g.table !== 'CalendarEvents' || g.preset.ForPersonID || g.preset.EntityKey || g.id || !/^(?:Appointment|Class|Game|Service visit|Other)$/.test(g.preset.EventKind ?? 'Other') || !t.byName.has('ForPersonID')) return g; const one = strangerIn(s, q, { first: true, lower: true }); return one && VISITS.test(q) ? { ...g, pick: askWho(s, g.table, one, 'ForPersonID', false, /\b(?:vet|groom\w*|rabies)\b/i.test(q)) } : g;
 }

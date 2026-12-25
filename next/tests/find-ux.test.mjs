@@ -60,3 +60,7 @@ test('the tip tool says nothing until a bill is typed, and a split is never shor
   assert.equal(tipSplit({ pct: '20%' }).lines, undefined); assert.equal(tipSplit({ bill: 60, pct: '20%' }).headline, '$72.00 with the tip'); const r = tipSplit({ bill: 100, pct: 'No tip', ways: 3 }); assert.equal(r.headline, '$33.34 each'); assert.match(r.lines.at(-1).note, /2 cents more/); assert.match(tipSplit({ bill: 10, ways: 0 }).headline, /between 1 and 100/);
   const live = [['D02', D02]]; for (const q of ['tip', 'split the bill']) assert.match(JSON.stringify(startHere(q, live, {})[0] ?? null), /D02--tip/, q);
 });
+test('a doctor typed alone is yours and saves in one press, and hours open their own page', async () => {
+  const { pageAsked } = await import('../app/core/find.js'); for (const q of ['Dr. Patel 607-555-0142', 'Dr. Susan Chen', 'my doctor is Dr. Patel']) { const s = fresh(); const g = first(s, q); assert.equal(g.table, 'PatientDoctors', q); assert.equal(g.ask, undefined, q); const r = saveGuess(s, g); assert.equal(r.PersonID, s.me().ID, q); assert.ok(s.get('Doctors', r.DoctorID), q); }
+  for (const q of ['track my hours', 'log my hours', 'enter hours worked']) assert.equal(pageAsked(q).to, 't-A01--log', q); assert.equal(pageAsked('track my package'), null);
+});
