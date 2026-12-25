@@ -545,7 +545,7 @@ HiddenInText TEXT | Foods or products it turns up in by surprise, e.g. soy sauce
 SourceURL TEXT
 
 table Allergies | One allergy, intolerance or bad drug reaction for a person or pet. Recipes, pantry scans, medicines, menus, care products and sitter pages all check against it.
-@basic Name AllergenType PersonID Severity UsualReaction AllergyKind RescueMedicationID
+@basic Name PersonID Severity UsualReaction AllergenType AllergyKind RescueMedicationID
 @list PersonID UsualReaction Status
 @group What counts: ContactLevel MayContainRule CrossReactText AllergenID
 @group How you know: Status ConfirmedBy ConfirmedByDoctorID ConfirmedDate FirstNoticedDate RetestDate
@@ -916,7 +916,7 @@ use MedicationNutrients | Vitamins and minerals in one dose, so supplements coun
 ~AmountPerDose DECIMAL(10,3) | In the nutrient's own unit, as on the bottle.
 
 use PersonMedications | The medicine list: one medicine one person (or pet) takes, why, how, and who ordered it. Times, refills and dose changes hang on it.
-@basic MedicationID PersonID Dosage Frequency ReasonText PrescribedByDoctorID StartDate QuantityOnHand PharmacyEstablishmentID
+@basic MedicationID Dosage Frequency PersonID ReasonText PrescribedByDoctorID StartDate QuantityOnHand PharmacyEstablishmentID
 @list PersonID Status Frequency NextRefillDate
 @group How to take it: Instructions Route TakeWith LabelAvoidText IfMissedText MinHoursBetween MaxPerDay MaxDaysPerWeek AskAgainAtPounds DoseUnit AppearanceText HealthDeviceID StorageLocationID
 @group Refills: NextRefillDate NextCoveredDate QuantityCheckedAt LowStockDays IsAutoRefill PrescriptionLastFour PrescriptionExpiresDate

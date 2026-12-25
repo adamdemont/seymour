@@ -362,7 +362,7 @@ use MaintenanceLogs | Service history for everything: what was done to the house
 @date DoneDate | Happened
 @date WorkWarrantyEndDate | Expires | 30 | Warranty on the work ends
 @money Cost | Spent | DoneDate
-@basic Description DoneDate BelongingID VehicleID HomeID WorkType Cost LocalServiceID Odometer
+@basic Description DoneDate Cost VehicleID HomeID BelongingID LocalServiceID WorkType Odometer
 @list Cost LocalServiceID VehicleID BelongingID WorkWarrantyEndDate
 @group What it was for: ApplianceID RoomID HardwareItemID ServiceType MaintenanceScheduleID ProblemID ShopVisitID RecallMatchID ProjectID
 @group Money: LaborCost CoveredAmount CoveredBy TransactionID ServiceQuoteID CurrencyCode
@@ -3347,7 +3347,7 @@ use Belongings | Every physical thing you own, borrow or keep for someone, once.
 @money EstimatedValue | Owned | ValueAsOfDate | Status = In use, Stored, Lent out, Being repaired, For sale | HeldAs = Owned, Shared | not OwnerPersonID
 @money EstimatedValue | Owned | ValueAsOfDate | Status = In use, Stored, Lent out, Being repaired, For sale | HeldAs = Owned, Shared | OwnerPersonID.IsMe
 @money EstimatedValue | Owned | ValueAsOfDate | Status = In use, Stored, Lent out, Being repaired, For sale | HeldAs = Owned, Shared | OwnerPersonID.SharesMyMoney | not OwnerPersonID.IsMe
-@basic Name PhotoAttachmentID Category RoomID BrandID ModelNumber PurchaseDate PurchasePrice Status
+@basic Name Category RoomID PurchasePrice PurchaseDate BrandID ModelNumber PhotoAttachmentID Status
 @list Category RoomID Status EstimatedValue
 @group Where it is: HomeID StorageLocationID LocationNote PartOfBelongingID VehicleID LabelText LabelPrintedAt
 @group Details: SerialNumber Quantity Condition Color Size Material WidthInches DepthInches HeightInches WeightPounds ProductID UPC CareNotes NeedsDetails StaysWithHome BuyingGuideID
@@ -5006,8 +5006,8 @@ use Pets | A pet, or a group you count together (a flock, a school of fish, a hi
 @date AcquiredDate | Anniversary | 3 | Adoption day
 @date ChipCheckDate | FollowUp | 0 | Confirm the chip has your address
 @blur MicrochipID RemembranceText Birthdate TagNumber
-@basic Name PhotoAttachmentID Species Breed Sex Birthdate VetEstablishmentID MicrochipID
-@list Species Birthdate Status VetEstablishmentID
+@basic Name Species Birthdate Breed VetEstablishmentID Sex MicrochipID PhotoAttachmentID
+@list Status Species VetEstablishmentID Birthdate
 @group About them: SpeciesText AnimalBreedID SecondBreedID IsBirthdateGuess IsSpayedNeutered GroupCount ColorText MarkingsText GearSizesText GoalWeightPounds RegisteredName HomeID PetHabitatID LivesWhere PetRole SpayedNeuteredDate KeeperPersonID
 @group Chip and safety: ChipRegistryOrganizationID ChipRegistryURL ChipAddressCheckedDate ChipCheckDate NeedsLicense EscapeRiskText EmergencyVetEstablishmentID TagNumber
 @group For sitters: DietText QuirksText GoodWithText
@@ -5990,8 +5990,8 @@ use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you 
 @date PurchaseDate | Happened
 @date TellStateByDate | Deadline | 3 | Tell the state it isn't yours anymore
 @money PurchasePrice | Spent | PurchaseDate | HeldAs = Own, Paying it off | not BelongingID.PurchasePrice
-@basic VehicleType ModelYear VehicleModelID MakeModelText Nickname LicensePlate VIN PhotoAttachmentID
-@list LicensePlate Status OwnerPersonID HeldAs
+@basic ModelYear MakeModelText VehicleType Nickname LicensePlate VIN PhotoAttachmentID
+@list Status LicensePlate OwnerPersonID HeldAs
 @group Plate and location: PlateStateKey PlateType HomeID OwnerPersonID Status KeyCount
 @group Buying, loan or lease: HeldAs PurchaseDate PurchasePrice PurchaseMileage BoughtFromOrganizationID BoughtFromPersonID FirstSoldDate LoanAccountID ContractID LeaseEndDate LeaseMilesAllowed LeaseExtraMileFee AssetID EndedDate
 @group Specs: Trim Color BodyText EngineText FuelType DriveType Transmission Seats RatedMPG TankGallons TowCapacityPounds HeightFeet WeightPounds
@@ -6004,8 +6004,8 @@ use Vehicles | A car, truck, motorcycle, bike, scooter, boat, trailer or RV you 
 @label VehicleType | Kind
 @label BelongingID | Same thing in belongings
 @label ModelYear | Year
-@label VehicleModelID | Make and model
-@label MakeModelText | Or type make and model
+@label VehicleModelID | Same model in the list
+@label MakeModelText | Make and model
 @label PhotoAttachmentID | Photo
 @label PlateStateKey | Plate state
 @label PlateType | Kind of plate
@@ -6134,7 +6134,7 @@ use FuelLogs | A fill-up or a charge. Miles per gallon and cost per mile come fr
 @date FilledAt | Happened
 @money TotalCost | Spent | FilledAt | not EnergyType = Home charge, Free charge
 @money TotalCost | Price | FilledAt | EnergyType = Home charge
-@basic VehicleID Odometer Gallons PricePerUnit TotalCost IsFullTank EstablishmentID FilledAt EnergyType
+@basic VehicleID TotalCost Gallons Odometer FilledAt PricePerUnit IsFullTank EstablishmentID EnergyType
 @list TotalCost Gallons Odometer EstablishmentID
 @group Charging: EnergyKWh StartPercent EndPercent EndedAt ChargerKW
 @group Mileage math: MissedOneBefore CityPercent FuelGrade

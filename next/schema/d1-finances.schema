@@ -309,7 +309,7 @@ use Transactions | Every movement of money, once. In is positive, out is negativ
 @subtitle CategoryID, AccountID
 @date TransactionDate | Happened
 @blur Amount PayeeName OriginalText Notes
-@basic Amount PayeeName TransactionDate CategoryID AccountID Notes
+@basic Amount PayeeName TransactionDate Notes CategoryID AccountID
 @list Amount CategoryID AccountID Status
 @group What it was for: PayeeOrganizationID PayeePersonID EstablishmentID SpentByPersonID OrderID IsOneTime IsBudgetHidden BudgetLineID RecurringTransactionID ExpectedPaymentID IsPrivate
 @group Transfers, refunds and problems: IsTransfer TransferTransactionID RefundOfTransactionID MoneyDisputeID FeeType IsReviewed
@@ -834,8 +834,8 @@ use ServiceSubscriptions | Every subscription and plan you pay for, or get free 
 @date AccessEndsDate | Ends | 3 | Access ends
 @date PausedUntilDate | Starts | 5 | Starts charging again
 @money Cost | Price | RenewalDate
-@basic Name SubscriptionType Cost BillingFrequency RenewalDate Status TrialEndDate PaymentCardID
-@list Cost BillingFrequency RenewalDate Status WorthIt
+@basic Name Cost BillingFrequency RenewalDate TrialEndDate SubscriptionType PaymentCardID Status
+@list Cost RenewalDate BillingFrequency Status WorthIt
 @group Price: PriceAfterTrial ChargesAfterTrial PromoEndDate PriceAfterPromo SetupFee EquipmentFee CurrencyCode IsAutoRenew BundleSubscriptionID
 @group Who pays and who uses it: OrganizationID BilledByOrganizationID PaymentMethodText AccountID PersonID MaxUsers AccountLastFour ManageURL ProviderPhone OnlineAccountID
 @group Do you still use it: LastUsedDate UsageLevel WorthIt PauseOption PausedUntilDate

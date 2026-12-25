@@ -38,6 +38,8 @@ let flat = null; let flatRev = -1;
 export function allDates() { if (flatRev !== app.store.rev || !flat) { flat = []; const hid = app.store.hidden(); for (const l of app.store.dates.values()) for (const d of l) if (!hid.has(`${d.EntityType}|${d.EntityKey}`)) flat.push(d); flatRev = app.store.rev; } return flat; }
 export const modName = (c) => app.plan.mods[c]?.name ?? 'Everywhere';
 export const groupOf = (code) => app.plan.mods[code]?.group;
+/** A grouping's name as people see it. The one called Home in the plan is Household, so it is never mistaken for the Home page. */
+export const groupName = (g) => (g === 'Home' ? 'Household' : g);
 export const colorVar = (code) => `var(--g-${(groupOf(code) ?? 'Productivity').toLowerCase()})`;
 /** True while a module with its own lock is shut: nothing from it may show anywhere else. */
 export const modLocked = (code) => { const m = app.store.one('ModuleSettings', { ModuleCode: code }); return !!m?.LockLevel && m.LockLevel !== 'None' && !(app.ui.opened?.[code] > Date.now()); };
@@ -65,9 +67,9 @@ export const fact = (t, col, row) => { const s = text(t, col, row); if (s === ''
 /** Is this a phone-sized window? Lower blocks fold and lists start shorter there. */
 export const isPhone = () => innerWidth < 700;
 /** One line that opens to more. body is a function, so nothing inside is drawn until it is opened; it stays as you left it while Seymour is open. */
-export function Fold({ k, name, count = null, hint = null, open = false, icon = null, side = null, body }) {
+export function Fold({ k, name, count = null, hint = null, open = false, icon = null, side = null, keep = false, body }) {
   const [on, set] = useState(app.ui.folds?.[k] ?? open);
-  return html`<section class=${`fold ${on ? 'on' : ''}`}><div class="foldh"><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button>${!on && side}</div>${on && html`<div class="foldin">${body()}</div>`}</section>`;
+  return html`<section class=${`fold ${on ? 'on' : ''}`}><div class="foldh"><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button>${(!on || keep) && side}</div>${on && html`<div class="foldin">${body()}</div>`}</section>`;
 }
 
 export const isMoney = moneyColumn;
@@ -125,15 +127,21 @@ export function Blur({ on, children }) {
 /** Words a tool wrote: while Privacy mode is on, anything with a dollar amount in it is covered, or all of it when the module asks for that. */
 export const veiled = (x, code = null) => { if (!app.ui.privacy || x === null || x === undefined || typeof x === 'object' || x === '') return false; const level = levelOf(code); return level === 'Everything' || (level !== 'Nothing' && /\$\s?\d/.test(String(x))); };
 export const Veil = ({ x, code }) => html`<${Blur} on=${veiled(x, code)}>${typeof x === 'string' ? plainText(x) : x}<//>`;
+/** Only a state that needs someone to act gets a colored chip. Everything else is plain words. */
+const ACT = /^(?:Overdue|Past due|Late|Failed|Expired|Lapsed|Broken|Problem|Disputed|Severe|Life-threatening|Urgent|Bounced|Suspended|Action needed)$/i;
+/** A phone number, an email address or a street address opens the thing you use it with. */
+export const dial = (x) => { const m = /(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}/.exec(String(x)); return m ? `tel:${m[0].replace(/[^\d+]/g, '')}` : null; };
+export const mapTo = (x) => `https://www.openstreetmap.org/search?query=${encodeURIComponent(x)}`;
+const reach = (t, c, s) => { if (c?.references === 'Addresses') return { href: mapTo(s), target: '_blank', rel: 'noopener', title: 'Open a map' }; if (c?.type !== 'TEXT' || c.options) return null; if (/(?:Phone|PhoneNumber)$/.test(c.name)) { const h = dial(s); return h ? { href: h } : null; } if (/Email$/.test(c.name) && /^\S+@\S+\.\S+$/.test(s)) return { href: `mailto:${s}` }; if (c.name === 'AddressText' && /\d/.test(s)) return { href: mapTo(s), target: '_blank', rel: 'noopener', title: 'Open a map' }; return null; };
 /** A field's value on screen: links go to the record, web addresses open, private ones are covered. */
 export function Val({ t, col, row, plain = false }) {
   const c = t.byName.get(col); const s = fact(t, col, row); if (s === '') return html`<span class="none">Not set</span>`;
   let inner = s;
   if (!plain) {
-    if (c?.references) inner = html`<${A} to=${link.row(c.references, { ID: row[col] })}>${s}<//>`;
+    const to = reach(t, c, s); if (to) inner = html`<a ...${to}>${s}</a>`; else if (c?.references) inner = html`<${A} to=${link.row(c.references, { ID: row[col] })}>${s}<//>`;
     else if (/EntityKey$/.test(col)) { const x = app.store.byKey(row[col.replace(/Key$/, 'Type')], row[col]); if (x) inner = html`<${A} to=${link.row(row[col.replace(/Key$/, 'Type')], x)}>${s}<//>`; } else if (/^https:\/\//.test(s)) inner = html`<a href=${s} target="_blank" rel="noopener">${s.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)}</a>`;
   }
-  const chip = c?.options && !/^\d/.test(s); return html`<${Blur} on=${isBlurred(t, col, row)}>${chip ? html`<span class=${`chip s-${tone(s)}`}>${s}</span>` : inner}<//>`;
+  const chip = c?.options && ACT.test(s); return html`<${Blur} on=${isBlurred(t, col, row)}>${chip ? html`<span class=${`chip s-${tone(s)}`}>${s}</span>` : inner}<//>`;
 }
 const GOOD = /^(Done|Completed|Paid|Active|Yes|Received|Went|Watched|Read|Finished|Current|Good|Excellent|Approved|Resolved|Kept|Have it|Using|In use|Owned|Reconciled|Accepted|Passed|Works|Bought)/i; const BAD = /^(Overdue|Late|Failed|Denied|Expired|Refused|Broken|Lost|Declined|Poor|Problem|Disputed|Severe|Urgent|High|Canceled|Bounced)/i; const WAIT = /^(Waiting|Pending|Open|Asked|On hold|Applied|Submitted|Medium|Partly|Fair|Due|Promised|To |Not yet|In progress)/i;
 export const tone = (s) => (BAD.test(s) ? 'bad' : WAIT.test(s) ? 'wait' : GOOD.test(s) ? 'good' : 'plain');
@@ -145,7 +153,7 @@ export function toast(message, { undo = false, action = null } = {}) { const b =
 let toastAt = 0; globalThis.addEventListener?.('hashchange', () => { if (Date.now() - toastAt > 900) toastSet?.(null); });
 export function Toast() {
   const [t, set] = useState(null); toastSet = set;
-  return html`<div class="toastbox" role="status" aria-live="polite">${t && html`<div class="toast"><span>${t.message}</span>${t.undo && html`<button onClick=${() => { const ok = app.store.undo(t.undo); set(null); toast(ok ? 'Undone.' : 'That was already undone.'); }}>Undo</button>`}${t.action && html`<button onClick=${() => { set(null); t.action.run(); }}>${t.action.label}</button>`}<button class="x" aria-label="Close" onClick=${() => set(null)}><${Icon} name="x" size=${18} /></button></div>`}</div>`;
+  return html`<div class="toastbox" role="status" aria-live="polite">${t && html`<div class="toast"><span>${t.message}</span>${t.undo && html`<button onClick=${() => { const what = app.store.get('ChangeBatches', t.undo)?.Label; const ok = app.store.undo(t.undo); set(null); toast(ok ? (what ? `Undone. ${what}` : 'Undone.') : 'That was already undone.'); }}>Undo</button>`}${t.action && html`<button onClick=${() => { set(null); t.action.run(); }}>${t.action.label}</button>`}<button class="x" aria-label="Close" onClick=${() => set(null)}><${Icon} name="x" size=${18} /></button></div>`}</div>`;
 }
 // Sheets: forms and pickers slide over the page. Several can stack.
 let sheets = []; let sheetSet = null;
@@ -167,7 +175,7 @@ export const SheetHead = ({ title, sub, code }) => html`<header class="shead">${
 export const ask = (title, body, yes, f) => openSheet(() => html`<${SheetHead} title=${title} /><div class="sbody"><p>${body}</p></div><footer class="sfoot"><button onClick=${closeSheet}>Cancel</button><button class="danger" data-first onClick=${() => { closeSheet(); f(); }}>${yes}</button></footer>`);
 
 export async function copy(s, what = 'Copied.') { try { await navigator.clipboard.writeText(s); toast(what); return true; } catch { openSheet(() => html`<${SheetHead} title="Copy this" sub="Your browser blocked the copy button. Select the text and copy it." /><div class="sbody"><textarea readonly rows="14" class="wide" onFocus=${(e) => e.target.select()}>${s}</textarea></div>`); return false; } }
-/** Offers a file. In this prototype the page asks the viewer first. */
+/** Offers a file. Inside another page, that page asks first. */
 export async function saveFile(name, data) { if (!window.claude && window.top === window) { try { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'application/octet-stream' })); const a = Object.assign(document.createElement('a'), { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return true; } catch { toast('The file was not saved.'); return false; } } const d = await Promise.race([window.claude?.use?.('downloads') ?? null, new Promise((r) => { setTimeout(() => r(null), 4000); })]); if (!d && typeof data === 'string' && data.length > 200000) { toast("This window can't save files, so nothing was saved. Open Seymour in a browser tab and try again."); return false; } if (!d) return typeof data === 'string' ? copy(data, 'Saving files is not available here, so the text was copied instead.') : (toast('Saving files is not available in this window.'), false); try { await d.save({ filename: name, data }); return true; } catch { toast('The file was not saved.'); return false; } }
 export const Seg = ({ value, options, onChange, name }) => html`<div class="seg" role="group" aria-label=${name}>${options.map((o) => { const v = o.value ?? o; return html`<button type="button" aria-pressed=${v === value} onClick=${() => onChange(v)}>${o.icon && html`<${Icon} name=${o.icon} size=${17} />`}<span>${o.label ?? o}</span></button>`; })}</div>`;
 export const Switch = ({ on, onChange, label: l, id }) => html`<button type="button" role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${l} id=${id} class="switch" onClick=${() => onChange(!on)}><i /></button>`;

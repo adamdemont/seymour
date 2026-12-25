@@ -2,8 +2,8 @@
 
 # ------------------------------------------------------------ people
 use People | Everyone: you, family, contacts, doctors, authors, artists, officials. One row per person, however many roles they have.
-@basic FirstName LastName KnownBy Birthdate PhotoAttachmentID Description
-@list KnownBy Description Birthdate PersonKind
+@basic FirstName LastName Birthdate Description KnownBy PhotoAttachmentID
+@list Description KnownBy Birthdate PersonKind
 @group Name: Prefix MiddleName Suffix BirthName NamePronunciation Pronouns
 @group Birth and remembrance: IsBirthYearKnown IsBirthdateGuess BirthLocalityKey DeathDate IsDeceased DeathLocalityKey RemembranceMode
 @group Talking with them: PreferredLanguageCode TimeZone
@@ -111,7 +111,7 @@ use Contacts | A person in your address book: how you know them and how you stay
 
 use PersonAddresses
 @basic PersonID AddressID AddressType IsPrimary
-@list PersonID IsPrimary ValidUntilDate
+@list ValidUntilDate PersonID IsPrimary
 ~AddressType TEXT! [Home, Work, School, Mailing, Billing, Seasonal, Other]
 @home K07
 @blur AddressID
@@ -129,7 +129,7 @@ use PersonAddresses
 @label IsPrimary | Main one
 use PersonPhones
 @basic PersonID Phone PhoneType Extension IsPrimary CanText
-@list PersonID Label CanText IsOld
+@list Label IsOld CanText PersonID
 @home K07
 @blur Phone
 @part People
@@ -676,7 +676,7 @@ use Calendars
 +DayOffGroup TEXT [Federal offices, State offices, County offices, City offices, Courts, Schools, Banks, Mail, Stock markets, Trash pickup] | For a holiday calendar: whose closings it shows, from Closed days. Empty = federal offices.
 @label DayOffGroup | Whose holidays
 use CalendarEvents | Anything on your calendar: appointments, interviews, classes, visits, deadlines you block time for. Modules add their details in their own tables.
-@basic Title StartAt EndAt IsAllDay CalendarID EventKind EstablishmentID LocationText Notes
+@basic Title StartAt EndAt LocationText Notes IsAllDay EventKind EstablishmentID CalendarID
 @list StartAt LocationText EventKind Status
 @group Getting there: HowItHappens AddressID MeetingURL CallInText TravelMode TravelMinutes TravelTimeFrom ArriveEarlyMinutes GetReadyMinutes RecoverMinutes FromSavedPlaceID LeaveByAt
 @group Who and what for: ForPersonID CoveredByPersonID OrganizationID EntityType EntityKey DateField EventID TripID MyAnswer AnswerByDate BringText PrepareURL ConfirmationNumber
@@ -724,7 +724,7 @@ use CalendarEvents | Anything on your calendar: appointments, interviews, classe
 @label IsAllDay | All day
 @label EventKind | Kind
 @label EstablishmentID | Place
-@label LocationText | Or where, in words
+@label LocationText | Where
 @label HowItHappens | In person, video or phone
 @label CallInText | Number to call
 @label MeetingURL | Video link
@@ -945,7 +945,7 @@ use Projects | One project engine: home repairs, crafts, job searches, school pr
 +ForPersonID -> People | Who it is for, when it isn't you: a parent's move, a child's science fair, a baby quilt. It shows on their page.
 @label ForPersonID | For
 use Tasks | Everything to do, from every module, in one list. A rule or template says where it came from.
-@basic Name DueDate Priority ProjectID Frequency AssignedToPersonID Description Status
+@basic Name DueDate RecurrenceRule Description Priority ProjectID AssignedToPersonID Status
 @list DueDate Status Priority AssignedToPersonID
 @group When: HasDueTime StartDate DoOnDate TimeOfDay IsDateFixed DueOffsetDays IfDayOff DayOffGroup IsSomeday SomedayReviewDate
 @group Repeats: RecurrenceRule RepeatFrom RepeatUntilDate LastCompletedAt
@@ -996,8 +996,8 @@ use Tasks | Everything to do, from every module, in one list. A rule or template
 @label ParentTaskID | Part of (task)
 @label RelatedPersonID | Person it's about
 @label RelatedOrganizationID | Company it's about
-@label Frequency | Repeats
-@label RecurrenceRule | Repeats in another pattern
+@label Frequency | How often, roughly
+@label RecurrenceRule | Repeats
 @label RepeatFrom | Count the next one from
 @label RepeatUntilDate | Repeats until
 @label IfDayOff | On a weekend or holiday
@@ -1248,7 +1248,7 @@ unique AttachmentID, EntityType, EntityKey
 @label EntityKey | Which one
 @label SortOrder | Order
 use Notes | A note on any record, or on its own.
-@basic Name Content NoteKind NoteDate
+@basic Content Name NoteKind NoteDate
 @list NoteDate NoteKind IsPinned
 @group A question to ask: AskPersonID AskOrganizationID PlannedForDate AnsweredAt AnswerText ExplainedInCardID
 @group Where it belongs: EntityType EntityKey CategoryID SourceURL
@@ -1807,8 +1807,8 @@ ScheduleCLine TEXT [Advertising, Car and truck, Commissions and fees, Contract l
 @label IncomeSourceID | Cost of side work
 @label ScheduleCLine | Business cost type
 use Homes
-@basic Name AddressID HomeUse HomeType Ownership MoveInDate
-@list HomeUse HomeType Ownership AddressID
+@basic Name AddressID Ownership MoveInDate HomeUse HomeType
+@list AddressID Ownership HomeUse HomeType
 @group Size and build: YearBuilt SquareFeet Bedrooms Bathrooms Stories LotSizeAcres FoundationType ExteriorType RoofType RoofInstalledDate HasPool HasYard
 @group Heat, water and power: HeatingType HeatingFuel CoolingType ThermostatNotes ElectricServiceAmps HasGasService WaterSource PublicWaterSystemID SewerType GuestNetworkID
 @group Health and safety: FloodZone FloodZoneCheckedDate EvacuationZone LeadPaintStatus ServiceLineMaterial RadonLevel RadonTestedDate
