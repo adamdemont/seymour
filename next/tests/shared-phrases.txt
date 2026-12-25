@@ -119,4 +119,4 @@ blood pressure 128 over 82 | HealthMeasurements
 my shoe size is 9 | PersonSizes
 I live at 14 Elm Street, Mentor, OH 44060 | PersonAddresses
 Mom's phone is 440-555-0142 | PersonPhones,People
-Priya's birthday is June 4 | People
+Priya's birthday is June 4 | CalendarEvents

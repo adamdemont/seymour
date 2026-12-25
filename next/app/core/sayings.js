@@ -421,6 +421,7 @@ export: spreadsheet of my spending, send to my accountant, download my transacti
 kids: my kids savings, open an account for my son, birthday money for kids, custodial
 switch-banks: open a bank account, move direct deposit, leave my bank, first checking account, change my direct deposit
 D02
+tip: tip, tip calculator, calculate the tip, how much to tip, 20 percent tip, split the bill, split the check, split dinner, split a restaurant bill, tip on 60 dollars, how much is each person
 safe: how much can i spend today, can i buy lunch, can i buy this, whats left to spend, ok to spend
 moves: extra 200 what should i do with it, smartest thing to do with my money, where should money go first
 short: cant pay everything this month, which bill first, not enough for rent, bills more than paycheck, lost income what bills can wait

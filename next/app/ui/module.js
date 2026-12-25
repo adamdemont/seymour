@@ -98,7 +98,7 @@ const statesRule = (r) => says(r) && RULEWORDS.test([r.headline, ...(r.lines ?? 
 function ToolBox0({ code, tool, inline }) {
   const s = app.store; const every = useMemo(() => toolFields(s, tool), [tool, app.ver]); const [v, setV] = useState(() => { const d = Object.fromEntries(every.map((f) => [f.key, f.default])); Object.assign(d, heard(s, every, askedHere(), toolCtx(s))); const pre = app.ui.preTool; if (pre?.key === `${code}/${tool.key}`) { Object.assign(d, pre.set); app.ui.preTool = null; } return d; });
   // A field can wait for another answer: when: (v) => v.topic === 'Repairs'.
-  const fields = every.filter((f) => { try { return !f.when || f.when(v); } catch { return true; } });
+  const fields = every.filter((f) => { try { return !f.when || f.when(v, toolCtx(s)); } catch { return true; } });
   const set = (k) => (x) => setV((o) => ({ ...o, [k]: x })); const [show, setShow] = useState(false); const first = !!tool.resultFirst && !tool.first?.[0].split(' ').every((k) => [null, undefined, '', false].includes(v[k])); const kept = fields.find((f) => f.type === 'row' && v[f.key] && s.isShut(f.table, s.get(f.table, v[f.key])));
   const [loose, setLoose] = useState({}); const away = fields.map((f) => loose[f.key]).find(Boolean) ?? null;
   const soon = useWaiting(code, tool);

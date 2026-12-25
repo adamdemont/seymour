@@ -3,6 +3,9 @@ import { near } from './near.js';
 import { pick, steps, test } from './rules.js';
 import { addTo, today, asDay } from './dates.js';
 import { yearlyCost } from './money.js';
+import { isDone } from './registry.js';
+import { readyMade } from './yours.js';
+import { tableName } from './names.js';
 
 const ctxOf = (store) => ({ store, vars: { row: { table: null, row: null } }, old: null });
 /** Does a row fit saved filters? {"Status": ["Sent", "No answer"], "PurchasePrice": {"over": 100}, "AnsweredAt": null}. A link is matched by the other record's Key. */
@@ -21,7 +24,22 @@ export function viewRows(store, view) {
   const l = store.all(view.TableName).filter((r) => !store.secret(view.TableName, r) && (!view.CustomModuleID || r.CustomModuleID === view.CustomModuleID) && fits(store, view.TableName, r, view.Filters)); const m = /^(\w+)(?:\s+(asc|desc))?$/i.exec(view.Sort ?? ''); if (m && store.t(view.TableName).byName.has(m[1])) l.sort((a, b) => ((a[m[1]] ?? '') < (b[m[1]] ?? '') ? -1 : 1) * (/desc/i.test(m[2] ?? '') ? -1 : 1)); return l;
 }
 const open = (store, table, l) => (l.some((r) => store.secret(table, r)) ? l.filter((r) => !store.secret(table, r)) : l);
-export const rowsFor = (store, block) => { const l = open(store, block.table, pick(ctxOf(store), { table: block.table, where: (typeof block.where === 'function' ? block.where({ store }) : block.where) ?? [], sort: block.sort ?? null, limit: block.limit ?? 2000 })); return block.type === 'row' || block.everywhere ? l : near(store, block.table, l); };
+const AHEAD = new Set(['Expires', 'Due', 'Renews', 'CancelBy', 'ReturnBy', 'Starts', 'Ends', 'FollowUp', 'Appointment', 'Expected', 'Service', 'SupportEnds', 'Deadline']);
+const OVER = /^(?:Ended|Cancell?ed|Completed|Finished|Done|Closed|Declined|Denied|Rejected|Dropped|Past|Stopped|Returned|Sold|Paid(?: off)?|Not repeating|Used|Withdrawn|Resolved|Settled|Went|Skipped|Given away|Not a fit)$/i;
+/** Is this row over with: finished, canceled, ended? */
+export function isOver(store, t, row) {
+  if (OVER.test(row.Status ?? '') || row.IsActive === 0 || ['CompletedAt', 'FinishedAt', 'CompletedDate', 'FinishedDate', 'CanceledDate', 'EndedDate'].some((c) => t.byName.has(c) && row[c])) return true;
+  if (isDone(t, row, '', store.tables, (a, b) => store.get(a, b))) return true; const end = t.byName.has('EndDate') && row.EndDate ? asDay(row.EndDate) : null; return !!end && end.length === 10 && end < today();
+}
+/** The day a row next needs someone, or null. */
+const nextDay = (store, t, row) => (store.dates.get(`${t.name}|${row.Key}`) ?? []).filter((d) => !d.IsDone && AHEAD.has(d.DateKind) && d.DateValue.length === 10 && d.DateValue >= (d.DateKind === 'Starts' ? today() : addTo(today(), -400, 'days'))).map((d) => d.DateValue).sort()[0] ?? null;
+/** What is due soonest leads, then what is going on with no date, then ready-made rows, then what is finished or canceled. Rows that tie keep their order. */
+export function dueFirst(store, table, rows) {
+  const t = store.t(table); const l = rows.map((r, i) => { const over = isOver(store, t, r); const day = over ? null : nextDay(store, t, r); return { r, i, day, n: over ? 3 : readyMade(t, r) ? 2 : day ? 0 : 1 }; }); return l.sort((a, b) => a.n - b.n || (a.n === 0 && a.day !== b.day ? (a.day < b.day ? -1 : 1) : a.i - b.i)).map((x) => x.r);
+}
+/** Lists on a page put what is due first, unless the person picked an order or the page asks for its own (by name, by rating, newest first). */
+const wantsDue = (store, b) => { if (!b.view || b.picked) return false; const t = store.t(b.table); if (!t.meta.dates.some((d) => AHEAD.has(d.kind)) && !t.byName.has('IsBuiltIn')) return false; const [c, dir] = (b.sort ?? '').split(' '); return !c || b.name === tableName(b.table) && !!b.everywhere || (dir !== 'down' && t.meta.dates.some((d) => d.col === c && AHEAD.has(d.kind))); };
+export const rowsFor = (store, block) => { const due = wantsDue(store, block); let l = open(store, block.table, pick(ctxOf(store), { table: block.table, where: (typeof block.where === 'function' ? block.where({ store }) : block.where) ?? [], sort: block.sort ?? null, limit: due ? 1e5 : block.limit ?? 2000 })); if (due) l = dueFirst(store, block.table, l).slice(0, block.limit ?? 2000); return block.type === 'row' || block.everywhere ? l : near(store, block.table, l); };
 /** One headline number: { label, kind, table, where, field, ... } gives { value, note, table, row }. */
 /** Whose job, visit or bill a record is, when it says so itself or through the job it belongs to. */
 const personOf = (store, r) => { const id = r.PersonID ?? r.PatientPersonID ?? (r.PersonOrganizationID ? store.get('PersonOrganizations', r.PersonOrganizationID)?.PersonID : null); return id ? store.get('People', id) : null; };
@@ -39,6 +57,13 @@ export function glance(store, g, tools = {}) {
     return { date: top[g.field], value: who && who.ID !== me ? `${store.title('People', who)}, ${name}` : name, table: g.table, row: top };
   }
   throw new Error(`glance kind ${g.kind}`);
+}
+/** The number that reaches a record: its own, or the one on the person or office it points at. { phone, row, table } or null. */
+export function phoneOf(store, table, row) {
+  if (!row || store.isShut(table, row)) return null; const person = (id) => { const r = id && store.tables.has('PersonPhones') ? store.where('PersonPhones', { PersonID: id }).filter((x) => !x.IsOld && !x.IsSecret && x.PhoneType !== 'Fax' && x.Phone).sort((a, b) => (b.IsPrimary ? 1 : 0) - (a.IsPrimary ? 1 : 0))[0] : null; return r ? { phone: r.Phone, table: 'PersonPhones', row: r } : null; };
+  const place = (t, id) => { const r = id && store.tables.has(t) ? store.get(t, id) : null; return r?.Phone ? { phone: r.Phone, table: t, row: r } : null; }; const doctor = (d) => (d ? person(d.PersonID) ?? place('Establishments', d.EstablishmentID) ?? place('Organizations', d.OrganizationID) : null);
+  if (table === 'People') return person(row.ID); if (table === 'Doctors') return doctor(row); if (table === 'PatientDoctors') return doctor(store.get('Doctors', row.DoctorID)) ?? place('Establishments', row.EstablishmentID) ?? place('Organizations', row.OrganizationID);
+  return ['Establishments', 'Organizations', 'LocalServices'].includes(table) && row.Phone ? { phone: row.Phone, table, row } : null;
 }
 const call = (v, ctx) => (typeof v === 'function' ? v(ctx) : v);
 export const toolCtx = (store) => ({ store, today: today() });

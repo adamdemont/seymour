@@ -86,7 +86,7 @@ export function text(t, col, row) {
   if (t.name === 'LaterLetters' && c.type === 'TEXT' && /^(Content|Body|Text|LetterText)$/.test(col) && !row.OpenedAt && (row.OpenOnDate > today() || row.SealedAt)) return row.OpenOnDate > today() ? `Sealed until ${nice(row.OpenOnDate)}` : 'Sealed. Press Open it to read it.';
   if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
   if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
-  if (c.type === 'DATE') return nice(v, { short: true });
+  if (c.type === 'DATE') return nice(col === 'Birthdate' && row.IsBirthYearKnown === 0 && String(v).length === 10 ? `0000${String(v).slice(4)}` : v, { short: true });
   if (c.type === 'DATETIME') return isDayOnly(t.name, col, row) ? nice(utcDay(v), { short: true }) : `${nice(v, { short: true })}, ${niceTime(v)}`;
   if (/ModuleCodes$/.test(col)) return String(v).split(/\s*,\s*/).map((x) => app.plan.mods[x]?.name ?? x).join(', ');
   if (isMoney(t, c, row)) return abroad(t, c, row) ? `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${abroad(t, c, row)}` : money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (isPercent(t, col, row)) return `${num(v)}%`; const u = unitOf(t, col).unit; if (u) return `${num(v)}${u === '°F' ? '' : ' '}${u === 'miles' && Number(v) === 1 ? 'mile' : u}`;
