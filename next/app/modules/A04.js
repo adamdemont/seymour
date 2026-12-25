@@ -525,7 +525,7 @@ const mod = {
       } },
   ],
   features: {
-    'A04-01': { s: 'net', go: 'tool:search', try: 'Type librarian under Or just search for. Saved postings are checked at once, and links open the same search on USAJOBS and CareerOneStop.', gap: 'Remote jobs come in now, and so do openings at companies you follow. Searching USAJOBS from here needs a free key that Seymour does not have yet, so that one opens as a link.' },
+    'A04-01': { s: 'partly', go: 'tool:search', try: 'Type librarian under Or just search for. Saved postings are checked at once, and links open the same search on USAJOBS and CareerOneStop.', gap: 'Remote jobs come in now, and so do openings at companies you follow. Searching USAJOBS from here needs a free key that Seymour does not have yet, so that one opens as a link.' },
     'A04-02': { s: 'works', go: 'tab:postings', try: 'Run Archives and records near home. It lists the matches and says why others were left out, such as an employer you skip.' },
     'A04-03': { s: 'works', go: 'tab:board', try: 'Drag the Innsmouth card from Applied to Interviewing. Closed ones wait in the list below the board.' },
     'A04-04': { s: 'works', go: 'tool:scam', try: 'It opens on the fake data clerk job. It finds the mailed check and the look-alike web address. Then paste any ad: only your words are judged.' },
