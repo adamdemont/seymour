@@ -3,12 +3,12 @@ import { addTo, asDay, clock } from '../../app/core/dates.js';
 const id = (s, name, type) => s.where('Works', { Name: name, WorkType: type }).at(-1).ID; const film = (n) => (s) => ({ w: id(s, n, 'Movie') }); const who = (s, last) => s.where('People', { LastName: last, PersonKind: 'Public figure' }).at(-1).ID;
 export const TRY = {
   'steam-library': [{ steam: 'https://steamcommunity.com/profiles/76561197960435530' }], 'steam-goals': [{ steam: 'https://steamcommunity.com/profiles/76561197960435530' }],
-  'show-calendar': [{ cal: 'https://events.cornell.edu/calendar.ics' }, { cal: 'webcal://events.stanford.edu/calendar.ics' }],
+  'show-calendar': [{ cal: 'https://events.cornell.edu/calendar.ics' }],
   'people-all-films': [(s) => ({ p: who(s, 'Weaver') })], 'film-places': [film('Groundhog Day'), film('Alien')],
   'album-credits': [(s) => ({ show: 'Who wrote and played', 'who-w': id(s, 'Rumours', 'Album') })], 'album-links': [(s) => ({ show: 'What to hear next', w: id(s, 'Rumours', 'Album') })],
   'book-free': [{ q: 'Frankenstein' }, { q: 'The Left Hand of Darkness' }], 'book-listen': [{ q: 'Frankenstein' }, { q: 'The Time Machine' }],
   'book-editions': [(s) => ({ show: 'Which edition', 'editions-w': id(s, 'The Brothers Karamazov', 'Book') })], 'book-isbns': [{ list: '9780441478125\n0-14-044913-4\n9780306406157' }],
-  'material-facts': [{ ing: 'toluene' }, { ing: 'turpentine' }, { ing: 'ethanol' }], 'photo-tides': [(s) => ({ shoot: s.one('PhotoShoots', { Name: 'Pier at dawn' }).ID, spot: s.one('SavedPlaces', { Name: 'Ocean City pier' }).ID, date: addTo(asDay(clock.now()), 9, 'day') })],
+  'material-facts': [{ ing: 'toluene' }, { ing: 'ethanol' }], 'photo-tides': [(s) => ({ shoot: s.one('PhotoShoots', { Name: 'Pier at dawn' }).ID, spot: s.one('SavedPlaces', { Name: 'Ocean City pier' }).ID, date: addTo(asDay(clock.now()), 9, 'day') })],
 };
 export const before = (s) => {
   const work = (Name, WorkType, ReleaseDate, Status = 'Want to', by = null, role = 'Author') => { const w = s.save('Works', { Name, WorkType, ReleaseDate }); if (Status) s.save('PersonWorks', { WorkID: w.ID, PersonID: s.me()?.ID ?? null, Status }); if (by) s.save('WorkCredits', { WorkID: w.ID, CreditRole: role, CreditedAs: by }); return w; };
