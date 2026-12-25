@@ -265,18 +265,6 @@
    "SortOrder": 50
   },
   {
-   "Key": "x-os-gutendex",
-   "ServiceKey": "gutendex",
-   "Name": "Project Gutenberg, by Gutendex",
-   "Purpose": "Old books that are free to read",
-   "WhatIsSent": "The title. Seymour's relay asks for you, so the site never sees this device.",
-   "ServiceURL": "https://gutendex.com",
-   "License": "Public domain in the United States",
-   "RouteType": "Through Seymour",
-   "IsOn": true,
-   "SortOrder": 50
-  },
-  {
    "Key": "x-os-openalex",
    "ServiceKey": "openalex",
    "Name": "OpenAlex",
