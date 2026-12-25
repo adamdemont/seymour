@@ -67,7 +67,7 @@ export default startWith({
     { id: 'guides', name: 'Food safety', blocks: [
       { tool: 'recall-check' },
       { tool: 'safe-food' },
-      { name: 'Recall notices', table: 'Recalls', view: 'cards', where: [['RecallKind', 'is', 'Food']], show: ['Summary', 'LotNumbers', 'FixText', 'IssuedDate'], add: false, note: 'From the FDA and USDA lists, checked once a day while Seymour is open.' },
+      { name: 'Recall notices', table: 'Recalls', view: 'cards', where: [['RecallKind', 'is', 'Food']], show: ['Summary', 'LotNumbers', 'FixText', 'IssuedDate'], add: false, note: 'From the FDA, checked once a day while Seymour is open. Meat, poultry and eggs are on the USDA\'s own list.' },
       { name: 'Swaps that work', table: 'FoodSwaps', view: 'table', show: ['SwapText', 'GoodFor', 'WorkedForMe', 'NoteText'] },
     ] },
   ],
@@ -113,7 +113,7 @@ export default startWith({
     'F02-10': { s: 'works', go: 'tool:cook-with-what-i-have', try: 'Recipes you can make now come first, with what each one uses up. Type 20 for minutes and see the list shrink.' },
     'F02-11': { s: 'works', go: 'tool:cooking-mode', try: 'Pick a recipe. Press Next step, or start a step\'s timer and it rings. Tick Hands busy and each step is read out loud, then the next one comes when the timer ends.' },
     'F02-12': { s: 'works', go: 'tool:meal-costs', try: 'See the cost per serving of each recipe, cheapest first, from your own prices. Change People at the table to 8.' },
-    'F02-13': { s: 'works', go: 'tool:recall-check', try: 'It finds the canned stew by its lot number. Press the button: the stew leaves the pantry and a refund task is made. New notices from the FDA and USDA come in once a day.' },
+    'F02-13': { s: 'partly', go: 'tool:recall-check', try: 'It finds the canned stew by its lot number. Press the button: the stew leaves the pantry and a refund task is made. New notices from the FDA come in once a day.', gap: 'Meat, poultry and egg recalls come from the USDA, whose list does not answer other apps. A button opens it.' },
     'F02-14': { s: 'works', go: 'tool:power-cut', try: 'It starts with the ice storm. The fridge read 39 °F, so everything stays. Clear the outage, type 6 hours, and the chili, milk, chicken and spinach go while the carrots and cheddar stay. Safe food guide has the temperatures.' },
     'F02-15': { s: 'works', go: 'tool:weight-trend', try: 'See one smooth line instead of daily bounces. Press Hide my weight, and this page, lists and single records say only that it is hidden.' },
     'F02-16': { s: 'works', go: 'tool:lunch-ideas', try: 'Newt gets five lunches with no peanuts, and broccoli or black beans as the tiny try. Pick Elliott and see his instead.' },

@@ -81,7 +81,7 @@ export const numberOff = (t, col, row) => { const food = (t.name === 'FoodLog' |
 export function text(t, col, row) {
   const c = t.byName.get(col); const v = row[col]; if (!c) return col === 'title' ? app.store.title(t.name, row) : String(v ?? '');
   if (v === null || v === undefined || v === '') return ''; if (numberOff(t, col, row)) return 'Hidden'; const shh = scoreCover(app.store, t.name, col, row); if (shh) return shh;
-  if (t.name === 'LaterLetters' && c.type === 'TEXT' && /^(Content|Body|Text|LetterText)$/.test(col) && row.OpenOnDate > today()) return `Sealed until ${nice(row.OpenOnDate)}`;
+  if (t.name === 'LaterLetters' && c.type === 'TEXT' && /^(Content|Body|Text|LetterText)$/.test(col) && !row.OpenedAt && (row.OpenOnDate > today() || row.SealedAt)) return row.OpenOnDate > today() ? `Sealed until ${nice(row.OpenOnDate)}` : 'Sealed. Press Open it to read it.';
   if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
   if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
   if (c.type === 'DATE') return nice(v, { short: true });
