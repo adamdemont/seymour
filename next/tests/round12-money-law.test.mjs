@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; import { clock } from '../app/core/dates.js'; import { Store, loadSample } from '../app/core/store.js'; import { runTool, toolFields } from '../app/core/query.js'; import { findTools } from '../app/core/find.js'; import { placeSaid } from '../app/modules/place-said.js';
 const real = clock.now; clock.now = () => new Date(2026, 11, 25, 9, 0).getTime(); test.after(() => { clock.now = real; });
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
-const run = async (id, v = {}) => { const [c, k] = id.split('/'); const m = (await import(`../app/modules/${c}.js`)).default; const t = m.tools.find((x) => x.key === k); return runTool(s, t, { ...Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? null])), ...v }); };
+const run = async (id, v = {}) => { const [c, k] = id.split('/'); const m = (await import(`../app/modules/${c}.js`)).default; const t = m.tools.find((x) => x.key === k); return runTool(s, t, { ...Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? f.sample ?? null])), ...v }); };
 const all = (r) => JSON.stringify([r.headline, r.warn, r.lines, r.table, r.text]); const line = (r, l) => r.lines.find((x) => x.label === l)?.value; const caseOf = (k) => s.all('BenefitCases').find((c) => c.Key === k).ID;
 
 test('a deposit on a closed day counts as made the next bank day', async () => {

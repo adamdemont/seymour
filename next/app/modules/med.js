@@ -124,7 +124,7 @@ const shift = (hm, h) => { const [a, b] = hm.split(':').map(Number); const m = (
 /** Is this medicine, for this person, in a go-bag? */
 const inKit = (s, pm) => s.where('EmergencyKitItems', { PersonMedicationID: pm.ID }).some((k) => num(k.QuantityHave, 1) > 0);
 const ZONE = {
-  key: 'time-zones', icon: 'globe', name: 'Medicines across time zones', about: 'Both clocks side by side, and how much to pack.', features: ['F05-03'],
+  key: 'time-zones', first: ['zone', 'Pick where you are going'], icon: 'globe', name: 'Medicines across time zones', about: 'Both clocks side by side, and how much to pack.', features: ['F05-03'],
   fields: [who('Who is going'), { key: 'zone', label: 'Going to', type: 'select', options: ZONES.map(([value, label]) => ({ value, label })), default: 'America/Denver' }, { key: 'days', label: 'Days away', type: 'number', default: 5 }],
   run(v, { store: s, today: day }) {
     const id = v.who ?? meId(s); const h = offset(v.zone ?? 'America/Denver', clock.now()) - offset(homeZone(s), clock.now()); const all = dosesOn(s, id, day); const days = num(v.days, 5); const city = ZONES.find((z) => z[0] === v.zone)?.[1] ?? 'there'; const strict = all.filter((d) => d.x.WhenTraveling !== 'Local time');
@@ -226,7 +226,7 @@ const CHECKUP = {
 
 const LAST = (s, pm) => s.where('MedicationDoses', (d) => d.PersonMedicationID === pm.ID && DRANK.includes(d.Status) && d.TakenAt && d.TakenAt <= clock.now()).sort((a, b) => b.TakenAt - a.TakenAt)[0] ?? null;
 const CHART = {
-  key: 'medicine-chart', icon: 'calendar-check', name: 'Medicine chart for a helper', about: 'One page so someone else can cover a day: every dose by time, what to do if one is missed, and what never to give.', features: ['F05-24', 'F05-02', 'F05-03'],
+  key: 'medicine-chart', icon: 'calendar-check', name: 'Medicine chart for a helper', about: 'Every dose by time, what to do if one is missed, and what never to give.', more: 'page someone else cover day', features: ['F05-24', 'F05-02', 'F05-03'],
   fields: [who('Whose', 'p-agatha'), { key: 'for', label: 'Who is covering', type: 'text', optional: true, help: 'Their name goes at the top.' }, { key: 'days', label: 'Boxes to tick, days', type: 'select', options: ['1 day', '3 days', '7 days'], default: '7 days' }, { key: 'more', label: 'Anything they should know', type: 'textarea', optional: true }],
   run(v, { store: s, today: day }) {
     const id = v.who ?? meId(s); const nm = name(s, id); const n = parseInt(v.days ?? '7', 10) || 7; const on = medsOf(s, id); if (!on.length) return { headline: `${nm} has no medicines on the list` };

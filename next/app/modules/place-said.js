@@ -21,7 +21,7 @@ const NOT = /^(january|february|march|april|may|june|july|august|september|octob
 
 /** What the words say about the place: { name, key, state, city } with key null when nothing here knows its state, rest (the question without the place), or { many } when two are named. Null when no place is named. */
 export function placeSaid(text, store) {
-  const q = ` ${String(text ?? '').replace(/\s+/g, ' ')} `; const hits = []; const own = store.all('PlaceNames').filter((p) => /^(postal:US|county:)/.test(p.PlaceKey ?? '') && /, /.test(p.Name ?? '')).map((p) => ({ word: p.Name.split(',')[0], key: p.PlaceKey, state: p.StateKey ?? 'state:US-OH' }));
+  const q = ` ${String(text ?? '').replace(/\s+/g, ' ')} `; const hits = []; const own = store.all('PlaceNames').filter((p) => /^(postal:US|county:)/.test(p.PlaceKey ?? '') && /, /.test(p.Name ?? '')).map((p) => ({ word: p.Name.split(',')[0], key: p.PlaceKey, state: p.StateKey ?? null }));
   const take = (i, len, r) => { if (!hits.some((h) => i < h.i + h.len && h.i < i + len)) hits.push({ i, len, ...r }); };
   const before = (i) => q.slice(0, i); const moved = (i) => MOVE.test(before(i)) && !/\bmoved to\s+$/i.test(before(i)) && !new RegExp(`\\b(on|${PLACE})\\s+(an?|my|our|the)\\s+$`, 'i').test(before(i));
   for (const p of own) for (const m of q.matchAll(new RegExp(`(?<![\\w'])${esc(p.word)}(?:,? (?:ohio|OH))?(?![\\w'])`, 'gi'))) { const cap = /^[A-Z]/.test(m[0]); if ((cap || new RegExp(`\\b${PLACE}\\s+$`, 'i').test(before(m.index))) && !moved(m.index)) take(m.index, m[0].length, { key: p.key, name: p.word, state: p.state, city: true }); }

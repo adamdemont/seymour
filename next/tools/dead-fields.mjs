@@ -10,7 +10,7 @@ let fields = 0; const dead = []; const stale = [];
 for (const f of files) {
   const code = f.slice(0, -3); const m = (await import(new URL(`app/modules/${f}`, dir))).default;
   for (const t of m.tools ?? []) {
-    const l = toolFields(store, t); const base = Object.fromEntries(l.map((x) => [x.key, x.default])); const run = (v) => { try { return flat(t.run(v, toolCtx(store)) ?? {}); } catch (e) { return `stopped: ${e.message}`; } };
+    const l = toolFields(store, t); const base = Object.fromEntries(l.map((x) => [x.key, x.default ?? x.sample ?? null])); const run = (v) => { try { return flat(t.run(v, toolCtx(store)) ?? {}); } catch (e) { return `stopped: ${e.message}`; } };
     for (const x of l) {
       if (x.when) try { if (!x.when(base)) continue; } catch { continue; }
       const picks = x.type === 'row' ? x.rows.slice(0, 12).map((r) => r.ID) : x.type === 'select' ? (x.options ?? []).map((o) => (o && typeof o === 'object' ? o.value : o)) : x.type === 'checkbox' ? [false, true] : []; if (picks.length < 2) continue; fields++;

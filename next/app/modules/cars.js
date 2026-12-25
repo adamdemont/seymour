@@ -1,4 +1,6 @@
 // The math and words behind the Vehicles tools. Not a module. Safety comes first in every answer here.
+import { homeState } from './civic.js';
+import { noneFound } from '../core/checked.js';
 import { addTo, asDay, daysBetween, nice, niceTime, today } from '../core/dates.js';
 import { usd, usd0, numOr, plural, payment, balance, PER_YEAR } from '../core/finance.js';
 import { list, sum, num, name as personName } from './health.js';
@@ -10,7 +12,7 @@ const mi = (n) => Math.round(n).toLocaleString('en-US');
 const NAME = (s, r) => (r ? r.Nickname ?? s.title('Vehicles', r) : 'Your vehicle');
 const owed = (s, id) => { const a = id && s.get('Accounts', id); return a ? Math.max(0, -balance(s, a).value) : 0; };
 /** Rules for the places that cover your home: the state, the county, the city. */
-export function rulesHere(s, topics) { const p = s.where('SavedPlaces', (x) => x.IsDefault)[0]; const a = p && s.get('Addresses', p.AddressID); const k = new Set([p?.PlaceKey, p?.CountyKey, a?.StateKey ?? 'state:US-OH']); return s.where('LocalRules', (r) => topics.includes(r.Topic) && (!r.PlaceKey || k.has(r.PlaceKey))); }
+export function rulesHere(s, topics) { const p = s.where('SavedPlaces', (x) => x.IsDefault)[0]; const a = p && s.get('Addresses', p.AddressID); const k = new Set([p?.PlaceKey, p?.CountyKey, a?.StateKey ?? homeState(s)]); return s.where('LocalRules', (r) => topics.includes(r.Topic) && (!r.PlaceKey || k.has(r.PlaceKey))); }
 export const phoneOf = (s) => s.where('PersonPhones', (p) => p.PersonID === s.me()?.ID && !p.IsOld).sort((a, b) => num(b.IsPrimary) - num(a.IsPrimary))[0]?.Phone ?? '________';
 export const HAVE = ['Active', 'Stored', 'Not running', 'For sale'];
 const PEDAL = ['Bicycle', 'Electric bike', 'Scooter'];
@@ -199,7 +201,7 @@ export function recalls(v, { store: s }) {
   const cars = s.where('Vehicles', (r) => HAVE.includes(r.Status) && [...ROAD, 'Trailer'].includes(r.VehicleType));
   return {
     warn: open.length ? `${NAME(s, open[0].v)}: ${open[0].r?.Summary ?? 'open recall'} ${open[0].r?.Hazard ?? ''}`.trim() : null,
-    headline: open.length ? `${plural(open.length, 'recall')} to check. The repair is free at any dealer of that brand.` : 'No recall is saved here. Check the VIN to be sure.',
+    headline: open.length ? `${plural(open.length, 'recall')} to check. The repair is free at any dealer of that brand.` : noneFound(s, 'open recalls', ['recalls-vehicles'], cars.map((c) => c.Key)),
     lines: cars.map((c) => ({ label: NAME(s, c), value: c.VIN ? 'VIN saved' : 'No VIN yet', note: c.VIN ? 'Copy it into the NHTSA page below' : 'Read it at the bottom of the windshield, driver side. Only the VIN gives a sure answer.' })),
     table: { cols: ['Recall', 'Vehicle', 'Match', 'Status', 'Date'], rows: l.map((x) => [x.r?.Component ?? 'Recall', NAME(s, x.v), x.m.Confidence, x.m.Status, sh(x.m.FixedDate ?? x.r?.IssuedDate ?? x.m.CheckedDate) || 'No date']) },
     steps: ['Type the VIN at the NHTSA page. It lists recalls that are not repaired yet on that exact car.', 'If yours is there, call a dealer for the brand and ask for a recall repair. It costs nothing, even if you bought the car used.', 'If the notice says do not drive, or to park outside, do that today.', 'If a dealer says no or tries to charge you, report it to NHTSA at 888-327-4236.'],

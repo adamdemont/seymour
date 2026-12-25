@@ -117,7 +117,7 @@ test('when a person starts sharing your money, what they paid is counted right a
 test('amounts with no date or a day still to come are found', () => { const q = fresh(); const c = q.save('RecordCosts', { EntityType: 'Vehicles', EntityKey: car.Key, CostDate: addTo(today(), 9, 'days'), Amount: 5 }); assert.ok(oddDates(q).later.some((m) => m.EntityKey === c.Key)); assert.ok(!oddDates(q, addTo(today(), 9, 'days')).later.some((m) => m.EntityKey === c.Key)); });
 
 // ---- the finance tools, against sums worked out by hand
-const tool = async (code, key, over = {}, q = fresh()) => { const t = (await import(at(`app/modules/${code}.js`))).default.tools.find((x) => x.key === key); const v = Object.fromEntries(toolFields(q, t).map((f) => [f.key, f.default])); return runTool(q, t, { ...v, ...over }); };
+const tool = async (code, key, over = {}, q = fresh()) => { const t = (await import(at(`app/modules/${code}.js`))).default.tools.find((x) => x.key === key); const v = Object.fromEntries(toolFields(q, t).map((f) => [f.key, f.default ?? f.sample ?? null])); return runTool(q, t, { ...v, ...over }); };
 const has = (r, x) => assert.ok(JSON.stringify(r).includes(x), `expected ${x}`);
 test('the official figures come from their table, not from code', async () => {
   const q = fresh(); const before = (await tool('D09', 'figures', { year: '2026', group: 'Deduction' }, q)).table.rows.find((r) => r[0] === 'Standard deduction' && r[1] === 'Married filing jointly'); assert.equal(before[2], '$32,200');

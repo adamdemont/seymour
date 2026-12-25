@@ -70,7 +70,7 @@ function* build(mods, names) {
   for (const [code, m] of mods) {
     const about = Object.values(m.features ?? {}); const pages = new Map(); for (const t of m.tabs ?? []) for (const b of t.blocks ?? []) if (b.tool && !pages.has(b.tool)) pages.set(b.tool, t.name);
     for (const t of m.tools ?? []) {
-      const d = put(`t-${code}--${t.key}`, code, 'tool', t.name, t.about); text(d, t.name, FIELD.name); phrase(d, t.name); text(d, t.about, FIELD.why); const said = String(t.words ?? ''); text(d, said, FIELD.words); if (/[,;\n]/.test(said)) for (const x of said.split(/[,;\n]/)) phrase(d, x);
+      const d = put(`t-${code}--${t.key}`, code, 'tool', t.name, t.about); text(d, t.name, FIELD.name); phrase(d, t.name); text(d, t.about, FIELD.why); const said = String(t.words ?? ''); text(d, t.more ?? '', FIELD.why); text(d, said, FIELD.words); if (/[,;\n]/.test(said)) for (const x of said.split(/[,;\n]/)) phrase(d, x);
       text(d, pages.get(t.key) ?? '', FIELD.tab); if (Array.isArray(t.fields)) for (const f of t.fields) for (const x of labels(f)) text(d, x, FIELD.boxes); for (const id of t.features ?? []) text(d, m.features?.[id]?.try ?? '', FIELD.more);
     }
     for (const t of m.tabs ?? []) { const d = put(`m-${code}--${t.id}`, code, 'page', t.name, t.about ?? t.note ?? ''); text(d, t.name, FIELD.name); phrase(d, t.name); text(d, d.why, FIELD.why); for (const b of t.blocks ?? []) { if (b.name) { text(d, b.name, FIELD.words); phrase(d, b.name); } const u = b.tool && (m.tools ?? []).find((x) => x.key === b.tool); if (u) text(d, u.name, FIELD.boxes); } }

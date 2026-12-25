@@ -1,6 +1,6 @@
 // node tools/ui-check.mjs [D01 D02 ...] : checks each module's screens and tools against the tables and the sample family.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { Store, loadSample } from '../app/core/store.js'; import { rowsFor, glance, toolFields, runTool, canDo, doAction, saveFrom } from '../app/core/query.js';
+import { Store, loadSample } from '../app/core/store.js'; import { rowsFor, glance, toolFields, runTool, tryValues, canDo, doAction, saveFrom } from '../app/core/query.js';
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir)));
 const plan = json('plan.json'); const want = process.argv.slice(2).filter((x) => /^([A-Z]\d\d|X)$/.test(x)); const codes = want.length ? want : [...Object.keys(plan.mods), 'X'];
 const tables = json('data/tables.json'); const files = readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`));
@@ -35,7 +35,7 @@ for (const code of codes) {
     toolsN++; const w = `tool ${t.key}`; if (!/^[a-z][a-z0-9-]*$/.test(t.key)) E(`${w}: key`); if (!t.name || !t.about) E(`${w}: needs name and about`); if (!t.features?.length) E(`${w}: needs features`);
     try {
       for (const f of toolFields(store, t)) { if (!f.key || !f.label || !['text', 'secret', 'textarea', 'number', 'money', 'date', 'select', 'checkbox', 'row'].includes(f.type)) E(`${w}: field ${f.key} ${f.type}`); if (f.type === 'row' && !f.rows.length) E(`${w}: ${f.key} has no rows to pick`); }
-      const r = runTool(store, t); if (!(r.headline || r.lines?.length || r.table?.rows?.length || r.text || r.picture || r.chart?.items?.length || r.steps?.length)) E(`${w}: shows nothing with its first values`);
+      const r = runTool(store, t, tryValues(store, t)); if (!(r.headline || r.lines?.length || r.table?.rows?.length || r.text || r.picture || r.chart?.items?.length || r.steps?.length)) E(`${w}: shows nothing with its first values`);
       if (/undefined|NaN|\[object|null/.test(JSON.stringify([r.headline, r.lines?.map((l) => [l.label, l.value, l.note ?? '']), r.table, r.text, r.steps, r.chart], (k, v) => v ?? '').replace(/"[^"]*":/g, ''))) E(`${w}: shows undefined, NaN or null`);
       if (r.table) for (const x of r.table.rows) if (x.length !== r.table.cols.length) { E(`${w}: table row width`); break; }
       if (r.save) { const s = fresh.cached ??= fresh(); saveFrom(s, t, r.save.rows ?? [r.save]); s.undo(); if (!r.save.label) E(`${w}: save needs a label`); }

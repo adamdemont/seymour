@@ -5,6 +5,7 @@ import { openDay } from './closed.js';
 import { nextRepeat } from './repeat.js';
 import { canDo, doAction } from './query.js';
 import { billPaid, leftOn } from './finance.js';
+import { near } from './near.js';
 
 export const LIVE = new Set(['Due', 'Deadline', 'CancelBy', 'ReturnBy', 'Expires', 'Renews', 'Service', 'FollowUp', 'Appointment', 'Expected', 'SupportEnds', 'Ends']);
 const DO = new Set(['Due', 'Deadline', 'Service']);
@@ -29,7 +30,10 @@ export function dateRules(store) {
 const ASK = [[/refund|deposit|pay(ment|out)?\b|money|credit/i, 'Did the money come?', 'It came'], [/promised/i, 'Did they do it?', 'They did'], [/repl(y|ies)|answer|response|decision/i, 'Did they answer?', 'They did'], [/ready/i, 'Is it ready?', 'It is'], [/test|score|grade/i, 'Did it come in?', 'It did']];
 const askOf = (l) => ASK.find(([re]) => re.test(l.label)) ?? [null, 'Did it come?', 'It came'];
 /** Small facts about a few tables that a date alone can't say. Returns changes to the line, or null to leave it out. */
+/** Tax days wait until there is something to file: income, a job or a tax record. */
+const files = (s) => ['TaxReturns', 'TaxDocuments', 'IncomeSources', 'PayStubs', 'EstimatedTaxPayments', 'PersonOrganizations'].some((n) => s.all(n).some((r) => n !== 'PersonOrganizations' || ['Job', 'Gig or side work', 'Self-employment', 'Internship'].includes(r.RoleKind)));
 const TUNE = {
+  TaxDeadlines: (r, l, s) => (near(s, 'TaxDeadlines', [r]).length && files(s) ? {} : null),
   // A pickup the town moved or skipped shows on its new day everywhere: Home, the calendar and search.
   PickupDays: (r, l, s) => { const c = s.where('PickupChanges', (x) => x.PickupDayID === r.ID && x.NormalDate === l.set && !x.IsDone)[0]; const to = c?.WhatChanged === 'Moved' ? c.NewDate : c?.WhatChanged === 'Skipped' ? c.NewDate ?? addTo(l.set, /INTERVAL=2/.test(r.RecurrenceRule ?? '') ? 14 : 7, 'day') : null; return to ? { date: to, moved: c.Reason ?? `${c.WhatChanged} that week` } : {}; },
   Tasks: (r, l) => (r.IsSomeday || r.Status === 'On hold' || (r.StartDate && r.StartDate > today()) ? null : { priority: r.Priority, canWait: r.CanWait === 1, timed: r.HasDueTime ? r.DueDate : null, who: r.AssignedToPersonID, ...(l.field === 'DueDate' && (r.WaitingOnID || r.WaitingOnOrganizationID || r.WaitingFor) ? { waiting: true } : {}) }),

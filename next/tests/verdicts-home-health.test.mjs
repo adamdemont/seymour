@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { Store, loadSample } from '../app/core/store.js'; import { runTool, toolFields } from '../app/core/query.js'; import { judge, LINES, petNow, pressure, wound } from '../app/core/redlines.js';
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url))); const store = new Store(json('data/tables.json')); loadSample(store, readdirSync(new URL('../sample/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 const id = (t, k) => store.byKey(t, k)?.ID; const bpCondition = store.where('MedicalConditions', (c) => /blood pressure/i.test(`${c.Name} ${c.PlainName}`) && !c.PetID)[0].ID;
-const run = async (code, key, typed) => { const t = (await import(`../app/modules/${code}.js`)).default.tools.find((x) => x.key === key); assert.ok(t, `${code}/${key}`); return runTool(store, t, { ...Object.fromEntries(toolFields(store, t).map((f) => [f.key, f.default])), ...typed }); };
+const run = async (code, key, typed) => { const t = (await import(`../app/modules/${code}.js`)).default.tools.find((x) => x.key === key); assert.ok(t, `${code}/${key}`); return runTool(store, t, { ...Object.fromEntries(toolFields(store, t).map((f) => [f.key, f.default ?? f.sample ?? null])), ...typed }); };
 const med = (n) => store.where('PersonMedications', (m) => m.Status === 'As needed' && !m.PetID && new RegExp(n, 'i').test(store.title('PersonMedications', m)))[0].ID;
 const spot = store.where('BodySpots', (b) => /sore spot/i.test(b.Name))[0].ID;
 const calf = store.where('Anatomy', (a) => a.Name === 'Calf')[0].ID;

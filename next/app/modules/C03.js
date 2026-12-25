@@ -134,7 +134,7 @@ const mod = steady({
     AvoidedTopics: [{ label: 'Skip these completely', icon: 'eye-off', if: [['Wish', 'is', 'Tell me first']], do: [{ change: 'row', set: { Wish: 'Skip it' } }] }],
   },
   tools: [
-    { key: 'next', name: 'What should I read next?', icon: 'sparkles', about: 'Three picks from your own list, loans about to end first, each with a reason. Or type a child\'s age for a book to ask for.', features: ['C03-15'],
+    { key: 'next', name: 'What should I read next?', icon: 'sparkles', about: 'Three picks from your own list, loans about to end first. Or type a child\'s age.', more: 'each reason book ask', features: ['C03-15'],
       fields: [{ key: 'age', label: 'For a child? Their age', type: 'number', min: 0, max: 17, help: 'Leave it empty for yourself.', hears: (w) => Number(/\b(\d{1,2})[ -]?(?:years?|yrs?|yr|yo)\b/i.exec(w)?.[1] ?? /\bage[ds]? (\d{1,2})\b/i.exec(w)?.[1] ?? NaN) || null }, { key: 'likes', label: 'What they love, or a book you loved', type: 'text', placeholder: 'Dogs, space, or a book like Piranesi' }, { key: 'mood', label: 'Mood', type: 'select', options: ({ store: s }) => ['Any', ...new Set(s.all('WorkMoods').filter((m) => isBook(s, m.WorkID)).map((m) => m.Mood))] }, { key: 'energy', label: 'Energy', type: 'select', options: ['Any', 'Light', 'Medium', 'Deep'] }, { key: 'free', label: 'Only what I can have free right now', type: 'checkbox' }, { key: 'again', label: 'Rereads too', type: 'checkbox', default: true }],
       run(v, { store: s }) {
         if (v.age !== null && v.age !== undefined && v.age !== '') return kidBook(s, Number(v.age), String(v.likes ?? '').trim()); if (String(v.likes ?? '').trim()) return likeBook(s, String(v.likes).trim());

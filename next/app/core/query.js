@@ -1,4 +1,5 @@
 // Reads a screen's block (which table, which rows, which order) and a module's headline numbers. No drawing here.
+import { near } from './near.js';
 import { pick, steps, test } from './rules.js';
 import { today, asDay } from './dates.js';
 import { yearlyCost } from './money.js';
@@ -18,7 +19,7 @@ export function viewRows(store, view) {
   const l = store.all(view.TableName).filter((r) => !store.secret(view.TableName, r) && (!view.CustomModuleID || r.CustomModuleID === view.CustomModuleID) && fits(store, view.TableName, r, view.Filters)); const m = /^(\w+)(?:\s+(asc|desc))?$/i.exec(view.Sort ?? ''); if (m && store.t(view.TableName).byName.has(m[1])) l.sort((a, b) => ((a[m[1]] ?? '') < (b[m[1]] ?? '') ? -1 : 1) * (/desc/i.test(m[2] ?? '') ? -1 : 1)); return l;
 }
 const open = (store, table, l) => (l.some((r) => store.secret(table, r)) ? l.filter((r) => !store.secret(table, r)) : l);
-export const rowsFor = (store, block) => open(store, block.table, pick(ctxOf(store), { table: block.table, where: (typeof block.where === 'function' ? block.where({ store }) : block.where) ?? [], sort: block.sort ?? null, limit: block.limit ?? 2000 }));
+export const rowsFor = (store, block) => { const l = open(store, block.table, pick(ctxOf(store), { table: block.table, where: (typeof block.where === 'function' ? block.where({ store }) : block.where) ?? [], sort: block.sort ?? null, limit: block.limit ?? 2000 })); return block.type === 'row' || block.everywhere ? l : near(store, block.table, l); };
 /** One headline number: { label, kind, table, where, field, ... } gives { value, note, table, row }. */
 /** Whose job, visit or bill a record is, when it says so itself or through the job it belongs to. */
 const personOf = (store, r) => { const id = r.PersonID ?? r.PatientPersonID ?? (r.PersonOrganizationID ? store.get('PersonOrganizations', r.PersonOrganizationID)?.PersonID : null); return id ? store.get('People', id) : null; };
@@ -44,16 +45,22 @@ export function toolFields(store, tool) {
   const ctx = toolCtx(store);
   return (tool.fields ?? []).map((f) => {
     const o = { ...f, options: call(f.options, ctx), default: call(f.default, ctx) };
-    // Sample words in a big box: the page says so, and the first thing typed or pasted takes their place. Mark a worked-out one with example: true.
-    if (f.type === 'textarea') o.example = !!o.default && (f.example ?? typeof f.default === 'string');
+    // Example words show in gray inside the empty box, and are never read or saved. A long one shows its first lines.
+    o.sample = call(f.sample, ctx) ?? null; if (o.sample !== null && f.type !== 'date') { const l = String(o.sample).split('\n'); const few = l.slice(0, 3).join('\n'); o.placeholder ??= `Such as ${few.length > 160 ? `${few.slice(0, 150).trim()}...` : `${few}${l.length > 3 ? '\n...' : ''}`}`; }
     if (f.type === 'row') { o.rows = rowsFor(store, f); if (o.default === undefined || o.default === null) o.default = f.optional ? null : o.rows[0]?.ID ?? null; }
     if (f.type === 'date' && o.default === 'today') o.default = today();
     if (f.type === 'select' && o.default === undefined) o.default = (typeof o.options?.[0] === 'object' ? o.options[0].value : o.options?.[0]) ?? null;
     if (f.type === 'checkbox') o.default ??= false;
     if (o.default === undefined) o.default = null;
+    // The one thing a tool has to be told before it answers (first: [keys, 'what to ask']) is never filled in with a guess.
+    if (tool.first?.[0].split(' ').includes(f.key) && (typeof f.default !== 'function' || (call(f.default, ctx) ?? null) === null)) o.default = null;
+    // A list with nothing chosen says so, instead of showing its first choice as if it were picked. Few short choices are buttons, and none is pressed.
+    if (f.type === 'select' && o.default === null && o.options?.length > (f.buttons ? 9 : 5) && !o.options.some((x) => ['', null, undefined].includes(x !== null && typeof x === 'object' ? x.value : x))) o.options = [{ value: null, label: 'Pick one' }, ...o.options];
     return o;
   });
 }
+/** What a tool's boxes hold when its gray examples are typed in: for checks and tests. */
+export const tryValues = (store, tool) => Object.fromEntries(toolFields(store, tool).map((f) => [f.key, f.default ?? f.sample ?? null]));
 export function runTool(store, tool, values = null) {
   const v = values ?? Object.fromEntries(toolFields(store, tool).map((f) => [f.key, f.default]));
   return tool.run(v, toolCtx(store)) ?? {};

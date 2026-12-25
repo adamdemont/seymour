@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { Store, loadSample } from '../app/core/store.js'; import { runTool, toolFields } from '../app/core/query.js'; import { check } from '../app/modules/food.js';
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url))); const store = new Store(json('data/tables.json')); loadSample(store, readdirSync(new URL('../sample/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
-const run = async (code, key, typed) => { const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); return runTool(store, t, { ...Object.fromEntries(toolFields(store, t).map((f) => [f.key, f.default])), ...typed }); };
+const run = async (code, key, typed) => { const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); return runTool(store, t, { ...Object.fromEntries(toolFields(store, t).map((f) => [f.key, f.default ?? f.sample ?? null])), ...typed }); };
 const value = (r, label) => r.lines?.find((l) => l.label === label)?.value;
 
 test('a food nobody knows is not zero', async () => {
@@ -98,7 +98,7 @@ test('round 8: old choices, doubles and units', async () => {
   for (const p of store.where('FitnessPrograms', (x) => !x.PersonID)) { const r = await run('F03', 'start-a-program', { pg: p.ID }); assert.doesNotMatch(JSON.stringify(r.table?.rows ?? ''), /\b\d+:\d\d\b|[AP]M\b/, p.Name); }
   assert.equal(value(await run('F01', 'my-share', { fee: 900 }), 'The office guessed the plan pays'), undefined);
   const med = (await import('../app/modules/F05.js')).default.tools.find((t) => t.key === 'can-i-take-another').fields[0]; const names = med.options({ store }).map((o) => o.label); assert.equal(new Set(names).size, names.length); assert.ok(names.every((n) => /^\w+: /.test(n)));
-  const morgan = store.all('People').find((p) => p.FirstName === 'Morgan').ID; assert.match((await run('F05', 'book-a-visit', { who: morgan })).headline, /^Morgan/); assert.doesNotMatch((await run('F05', 'get-records', { who: morgan })).text, /records of Rowan/);
+  const morgan = store.all('People').find((p) => p.FirstName === 'Morgan').ID; assert.match((await run('F05', 'book-a-visit', { who: morgan, date: '2027-01-08' })).headline, /^Morgan/); assert.doesNotMatch((await run('F05', 'get-records', { who: morgan })).text, /records of Rowan/);
   assert.equal((await run('G06', 'papers', { car: store.byKey('Vehicles', 'car-christine').ID })).save?.rows.some((r) => r.set.VehicleID === 1), undefined);
   const other = await run('G06', 'roadside', { what: 'Something else', elseText: 'deer ran into us' }); assert.match(other.headline, /out of traffic/);
 });

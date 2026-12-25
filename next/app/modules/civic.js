@@ -65,9 +65,11 @@ export const stateOf = (store, placeKey) => { const k = String(placeKey ?? ''); 
 export const districtsOf = (store, placeId, today = now()) => { const l = store.where('PlaceDistricts', { SavedPlaceID: placeId }).filter((d) => !d.ValidUntilDate || d.ValidUntilDate > today); const exact = new Set(l.filter((d) => d.Key.startsWith('addr:')).map((d) => d.DistrictType)); return l.filter((d) => !(d.Key.startsWith('about:') && exact.has(d.DistrictType))); };
 export const stateName = (k) => { if (!k) return 'Your state'; const c = String(k ?? '').split('-').at(-1); return k === 'state:CA-ON' ? 'Ontario' : STATES.find((s) => s.code === c)?.name ?? placeName(k) ?? c; };
 export const RULE_STATES = ['state:US-OH', 'state:US-CO', 'state:US-NY', 'state:US-PA', 'state:US-MI', 'state:CA-ON'];
-export const stateOptions = (keys = RULE_STATES) => keys.map((k) => ({ value: k, label: stateName(k) }));
-export const homePlace = (store) => store.byKey('SavedPlaces', 'place-home') ?? store.all('SavedPlaces')[0] ?? null;
-export const homeState = (store) => stateOf(store, homePlace(store)?.PlaceKey) ?? 'state:US-OH';
+/** Every state, since people live in all of them. One without rules saved says so. */
+export const stateOptions = () => [...STATES.map((x) => ({ value: x.key, label: x.name })), { value: 'state:CA-ON', label: 'Ontario' }];
+export const homePlace = (store) => store.byKey('SavedPlaces', 'place-home') ?? store.where('SavedPlaces', (p) => p.IsDefault)[0] ?? store.all('SavedPlaces')[0] ?? null;
+/** The state you live in, from your own place, or null: nothing is ever guessed. */
+export const homeState = (store) => { const p = homePlace(store); return stateOf(store, p?.PlaceKey) ?? store.get('Addresses', p?.AddressID)?.StateKey ?? store.where('Homes', (h) => !h.MoveOutDate).map((h) => stateOf(store, h.PlaceKey) ?? store.get('Addresses', h.AddressID)?.StateKey).find(Boolean) ?? null; };
 
 // ---- Officials -------------------------------------------------------------------------------------------------
 export const serving = (store, today = now()) => store.all('OfficeHolders').filter((h) => !h.EndDate || h.EndDate > today);

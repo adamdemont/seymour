@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; import { clock } from '../app/core/dates.js'; import { Store, loadSample } from '../app/core/store.js'; import { runTool, toolFields } from '../app/core/query.js';
 const real = clock.now; clock.now = () => new Date(2026, 11, 25, 9, 0).getTime(); test.after(() => { clock.now = real; });
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
-const run = async (id, v = {}) => { const [code, key] = id.split('/'); const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); assert.ok(t, `${id} exists`); return runTool(s, t, { ...Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? null])), ...v }); };
+const run = async (id, v = {}) => { const [code, key] = id.split('/'); const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); assert.ok(t, `${id} exists`); return runTool(s, t, { ...Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? f.sample ?? null])), ...v }); };
 const all = (o) => JSON.stringify([o.headline, o.warn, o.lines, o.steps, o.table?.rows, o.text, o.save]);
 
 /** [tool, box, what is typed, must be in the answer, must never be in it] */
@@ -36,7 +36,7 @@ const ROWS = [
   // Cars
   ['G06/repair-or-replace', 'what', 'head gasket $2200', /a year/, /Type what the repair costs/], ['G06/parked', 'place', 'forgot', /find the car/, /Parked at forgot/], ['G06/parked', 'place', 'by the red door', /Parked by the red door/], ['G06/tires', 'code', '5219 and 0120', /week 52 of 2019/], ['G06/vin', 'vin', '1HGCM82633A00435', /17 characters/, /checks out/],
 ];
-for (const [id, box, x, must, never] of ROWS) test(`${id}: "${x}"`, async () => { const r = all(await run(id, { [box]: x })); assert.match(r, must); if (never) assert.doesNotMatch(r, never); });
+for (const [id, box, x, must, never] of ROWS) test(`${id}: "${x}"`, async () => { const r = all(await run(id, { [box]: x, ...(id === 'F05/book-a-visit' ? { date: '2027-01-08' } : {}) })); assert.match(r, must); if (never) assert.doesNotMatch(r, never); });
 test('a sore place in plain words: danger first, and no harder swap', async () => {
   for (const [part, want] of [['Neck', /./], ['Shoulder', /./], ['Upper arm', /./], ['Upper back', /./]]) { const m = (await import('../app/modules/F03.js')).default.tools.find((t) => t.key === 'sore-spot'); const f = toolFields(s, m).find((x) => /^(?:where|part|spot|place|sore)$/.test(x.key)); const id = (s.all('Anatomy').find((a) => a.Name === part) ?? {}).ID; assert.ok(id && f, part); const r = await run('F03/sore-spot', { [f.key]: id }); assert.match(r.headline, want); assert.doesNotMatch(r.headline, /get help first/i, part); assert.doesNotMatch(JSON.stringify(r.lines), /"value":"[^"]*shoulder press/i, part); }
 });

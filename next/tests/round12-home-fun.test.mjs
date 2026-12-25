@@ -4,7 +4,7 @@ const real = clock.now; clock.now = () => new Date(2026, 11, 25, 9, 0).getTime()
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 const mods = []; for (const f of readdirSync(new URL('app/modules/', dir)).sort()) if (/^[A-L]\d\d\.js$/.test(f)) mods.push([f.slice(0, 3), (await import(`../app/modules/${f}`)).default]); const names = Object.fromEntries(Object.entries(json('plan.json').mods).map(([c, m]) => [c, m.name]));
 /** Opens a tool the way search does: the words first, then what was picked. */
-const run = (id, v = {}, said = '') => { const [code, key] = id.split('/'); const t = mods.find(([c]) => c === code)[1].tools.find((x) => x.key === key); assert.ok(t, id); const f = toolFields(s, t); return runTool(s, t, { ...Object.fromEntries(f.map((x) => [x.key, x.default])), ...heard(s, f, said, { store: s }), ...v }); };
+const run = (id, v = {}, said = '') => { const [code, key] = id.split('/'); const t = mods.find(([c]) => c === code)[1].tools.find((x) => x.key === key); assert.ok(t, id); const f = toolFields(s, t); return runTool(s, t, { ...Object.fromEntries(f.map((x) => [x.key, x.default ?? x.sample ?? null])), ...heard(s, f, said, { store: s }), ...v }); };
 const all = (o) => JSON.stringify([o.headline, o.warn, o.lines, o.steps, o.table?.rows]); const has = (o, re, no) => { assert.match(all(o), re); if (no) assert.doesNotMatch(all(o), no); };
 const cat = s.where('Pets', (p) => p.Species === 'Cat' && p.Name === 'Jonesy')[0];
 

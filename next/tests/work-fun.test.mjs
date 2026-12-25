@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 const real = clock.now; clock.now = () => new Date(2026, 11, 25, 9, 0).getTime(); test.after(() => { clock.now = real; });
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 /** Runs a tool as the screen does: its own first answers, then what the person set. */
-const run = async (code, key, v = {}) => { const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); const base = Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? null])); return runTool(s, t, { ...base, ...v }); };
+const run = async (code, key, v = {}) => { const m = (await import(`../app/modules/${code}.js`)).default; const t = m.tools.find((x) => x.key === key); const base = Object.fromEntries(toolFields(s, t).map((f) => [f.key, f.default ?? f.sample ?? null])); return runTool(s, t, { ...base, ...v }); };
 const all = (o) => JSON.stringify([o.headline, o.warn, o.lines, o.steps, o.table?.rows, o.text]);
 
 const SCAM = [
@@ -131,7 +131,7 @@ test('typed things match what people write', async () => {
 });
 test('where to eat: a time leaves out closed places', async () => { const o = await run('I02', 'eat', { at: '07:00' }); assert.ok(o.lines.some((l) => /Mogwai/.test(l.label) && /11:00/.test(l.value))); assert.match(o.warn, /never says a place is safe/); });
 test('eating out on a holiday says call first', async () => { assert.match(all(await run('I02', 'eat', { day: 'Today' })), /Christmas Day, so call/); });
-test('calendar and plans know a holiday', async () => { const o = await run('K02', 'days'); assert.ok(o.table.rows.some((r) => /Christmas Day/.test(r.join(' ')))); assert.match((await run('I03', 'start', { day: '2027-07-05' })).warn, /Independence Day/); const f = await run('K02', 'find', { days: 14 }); assert.doesNotMatch(f.text, /Dec 25|Dec 31|Jan 1\b/); });
+test('calendar and plans know a holiday', async () => { const o = await run('K02', 'days'); assert.ok(o.table.rows.some((r) => /Christmas Day/.test(r.join(' ')))); assert.match((await run('I03', 'start', { what: s.one('TaskTemplates', { Name: 'Block party' }).ID, day: '2027-07-05' })).warn, /Independence Day/); const f = await run('K02', 'find', { days: 14 }); assert.doesNotMatch(f.text, /Dec 25|Dec 31|Jan 1\b/); });
 
 test('scam check: every scam in the message list is flagged, no honest one is called a scam, and "can\'t tell" says to check first', async () => {
   for (const l of readFileSync(new URL('scam-messages.txt', import.meta.url), 'utf8').split('\n')) { const q = /^([SH]) \w+ \| (.+)$/.exec(l); if (!q) continue; const o = await run('L04', 'scam', { text: q[2] }); if (q[1] === 'S') assert.match(o.headline, /looks like a scam|Treat it like a scam/, q[2]); else assert.doesNotMatch(o.headline, /looks like a scam/, q[2]); if (/^Can/.test(o.headline)) { assert.match(o.headline, /[Cc]heck before/); assert.ok(o.warn, q[2]); assert.doesNotMatch(all(o), /none is in|no sign/i); } }
@@ -182,12 +182,12 @@ test('Hide numbers before sharing: uncovering is exact, and words asked to be co
 
 test('another pick never keeps the first one\'s words, and a cleared box stays cleared', async () => {
   const id = (t, k) => s.byKey(t, k)?.ID; const other = (t, k, ok = () => true) => s.all(t).find((r) => r.Key !== k && ok(r)).ID;
-  assert.match((await run('A03', 'event', { ev: other('Events', 'a3-ev-records') })).headline, /^Type one person/);
+  assert.match((await run('A03', 'event', { ev: other('Events', 'a3-ev-records'), met: null })).headline, /^Type one person/);
   assert.doesNotMatch((await run('A03', 'recruiter', { org: other('Organizations', 'org-cyberdyne', (o) => !s.where('JobApplications', { OrganizationID: o.ID }).length && !s.where('JobListings', { OrganizationID: o.ID }).length) })).text ?? '', /records and information/i);
-  assert.match((await run('A04', 'follow', { org: other('Organizations', 'org-cyberdyne', (o) => !o.CareersURL && !s.where('JobSources', { OrganizationID: o.ID }).length) })).headline, /^Paste the careers page/);
+  assert.match((await run('A04', 'follow', { org: other('Organizations', 'org-cyberdyne', (o) => !o.CareersURL && !s.where('JobSources', { OrganizationID: o.ID }).length), url: null })).headline, /^Paste the careers page/);
   assert.ok(!(await run('A04', 'letter', {})).warn); assert.match((await run('A04', 'letter', { why: null })).warn, /why you want this job/);
-  assert.doesNotMatch((await run('K01', 'share', { post: other('Posts', 'k-post-diner') })).text ?? '', /Sixty-cent/);
-  assert.match((await run('K01', 'page-watch', { watch: other('Watches', 'k-watch-trash', (w) => w.WatchType === 'Page change') })).headline, /^Paste/);
+  assert.doesNotMatch((await run('K01', 'share', { post: other('Posts', 'k-post-diner'), note: null })).text ?? '', /Sixty-cent/);
+  assert.match((await run('K01', 'page-watch', { watch: other('Watches', 'k-watch-trash', (w) => w.WatchType === 'Page change'), was: null, now: null })).headline, /^Paste/);
   assert.ok(id('Posts', 'k-post-diner'));
 });
 

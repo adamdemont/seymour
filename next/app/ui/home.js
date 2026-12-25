@@ -71,7 +71,7 @@ function closedNote() {
 }
 const Part = ({ f }) => f();
 /** What was just put on a list, so it never seems to vanish from a new library. */
-function OnLists() { const l = s().all('Lists').map((x) => ({ x, items: s().where('ListItems', (i) => i.ListID === x.ID && !i.IsChecked) })).filter((y) => y.items.length); return l.length ? html`<ul class="rows">${l.slice(0, 3).map(({ x, items }) => html`<li class="row"><${Icon} name="list-checks" size=${20} /><a class="rmain" href=${`#${link.row('Lists', x)}`}><span class="rt">${x.Name}</span><span class="rs">${items.slice(-4).map((i) => i.Text).join(', ')}${items.length > 4 ? `, and ${items.length - 4} more` : ''}</span></a></li>`)}</ul>` : null; }
+function OnLists() { const l = s().all('Lists').filter((x) => !x.IsBuiltIn).map((x) => ({ x, items: s().where('ListItems', (i) => i.ListID === x.ID && !i.IsChecked) })).filter((y) => y.items.length); return l.length ? html`<ul class="rows">${l.slice(0, 3).map(({ x, items }) => html`<li class="row"><${Icon} name="list-checks" size=${20} /><a class="rmain" href=${`#${link.row('Lists', x)}`}><span class="rt">${x.Name}</span><span class="rs">${items.slice(-4).map((i) => i.Text).join(', ')}${items.length > 4 ? `, and ${items.length - 4} more` : ''}</span></a></li>`)}</ul>` : null; }
 /** A person, then how they are related: with that, "Mom" finds them, and they are on the emergency page. */
 export const addFamily = () => openForm('People', null, {}, (p) => openSheet(() => html`<${Relate} p=${p} />`));
 function Relate({ p }) {

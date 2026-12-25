@@ -27,8 +27,6 @@ const EXAMPLES = {
 };
 // Boxes that only add to a page: they start empty, with the example under them, so it never lands in a letter or a list.
 const HINTS = { F01: { 'tooth-pain': ['tooth'] }, F02: { 'ask-for-a-menu': ['extra'] }, F03: { 'therapy-report': ['ask'], 'coach-draft': ['ask'] }, F05: { 'questions-to-ask': ['add'] }, F06: { 'early-signs': ['offer'] } };
-/** These show a sample file while the box is empty: fine to look at, never to save. */
-const SAMPLE_WHEN_EMPTY = { F03: { 'read-a-route': 'text', 'read-a-file': 'text' } };
 const SAVED_AS = { PersonMedications: 'medicines', CustodySchedules: 'parenting schedules', PropertyListings: 'homes to look at', MaintenanceLogs: 'service records', PersonSymptoms: 'symptoms', PreventiveCare: 'checkups' };
 // What people type when something is wrong, so search can bring the right tool: their words, not ours.
 const WORDS = {
@@ -46,7 +44,6 @@ const WORDS = {
   F06: { 'help-now': 'suicide hurt myself crisis panic emergency 988 he wants to die she wants to die friend says he wants to die wants to kill himself someone suicidal', 'low-day': 'sad depressed cannot get up', 'worry-time': 'anxious anxiety worried', calm: 'panic attack breathe anxious stressed', grief: 'died death loss funeral', craving: 'quit smoking drinking urge relapse', 'find-support': 'therapist counselor therapy cost', 'loved-one': 'friend says he wants to die he wants to die worried about a friend my friend is suicidal', 'safety-plan': 'suicidal thoughts' },
   F07: { 'machine': 'cpap bipap apap mask leak sleep apnea machine cpap mask leaks cpap mask hurts cpap supplies', bedtime: 'cannot sleep insomnia cant fall asleep trouble sleeping', 'wind-down': 'cannot sleep awake', 'tired-today': 'exhausted slept badly no sleep', 'snoring-check': 'snore apnea gasping snoring snores stops breathing sleep apnea', 'child-sleep': 'baby will not sleep nap', 'body-clock': 'night shift jet lag' },
 };
-const sampleHere = (s) => !!s.byKey('People', 'p-rowan');
 /** What Simple shows: up to four pages and about five tools for each module, the ones used most weeks. */
 const BASIC = {
   G01: ['', ''], G02: ['us week people kids', 'board two-of-us on-my-own week person'], G03: ['things find cover', 'start-five where inventory lending recall'], G04: ['move places tell', 'next compare scam budget deposit'], G05: ['today safe health', 'emergency first today safe due'], G06: ['garage care papers', 'first roadside light next papers'],
@@ -151,18 +148,16 @@ export function startWith(m) {
     // A picker that works out its own rows (rows: a function) shows only those rows, not the whole table.
     for (const f of Array.isArray(t.fields) ? t.fields : []) if (f.type === 'row' && typeof f.rows === 'function') { const own = f.rows; f.where = ({ store }) => [['ID', 'in', (own({ store, today: today() }) ?? []).map((x) => x.ID)]]; }
     readsTimes(m, t);
-    for (const k of HINTS[m.code]?.[t.key] ?? []) { const f = t.fields.find?.((x) => x.key === k); if (f?.default) { if (typeof f.default === 'string') f.help = f.help ?? `For example: ${f.default.split('\n')[0]}`; delete f.default; f.optional = true; } }
+    for (const k of HINTS[m.code]?.[t.key] ?? []) { const f = t.fields.find?.((x) => x.key === k); if (f?.default) { if (typeof f.default === 'string') f.sample = f.default; delete f.default; f.optional = true; } }
     const egs = (EXAMPLES[m.code]?.[t.key] ?? []).map((k) => t.fields.find?.((x) => x.key === k)).filter((f) => f && f.default !== undefined);
-    // The sample family sees a marked example until the first word is typed. Your own library starts with a plain empty box.
-    if (egs.length) { for (const f of egs) { f.sample = f.default; delete f.default; } const own = t.run; const eg = sampled({ ...t }); t.fields = eg.fields; t.resultFirst = false; t.run = (v, ctx) => (sampleHere(ctx.store) ? eg.run(v, ctx) : own(v, ctx)); }
-    const box = SAMPLE_WHEN_EMPTY[m.code]?.[t.key];
+    // These boxes start empty, with the example in gray inside them.
+    if (egs.length) { for (const f of egs) { f.sample = f.default; delete f.default; } Object.assign(t, sampled({ ...t })); }
     if (MORE[m.code]?.[t.key]) t.words = [t.words, MORE[m.code][t.key]].filter(Boolean).join(', ');
     if (PHRASES[m.code]?.[t.key]) t.words = [t.words, PHRASES[m.code][t.key]].filter(Boolean).join(', ');
     if (WORDS[m.code]?.[t.key]) t.words = `${t.words ?? ''} ${WORDS[m.code][t.key]}`.trim();
     const run = t.run; const need = NEEDS[m.code]?.[t.key];
     t.run = (v, ctx) => {
       const s = ctx.store; const r = run(v, ctx) ?? {}; const head = String(r.headline ?? '');
-      if (box && !v[box] && !sampleHere(s)) return { ...r, headline: `A sample: ${head}`, save: undefined };
       if (/^Add your home first/.test(head) && none(s, 'Homes')) return HOME;
       if (need && none(s, need[0])) { const at = where(m, [need[0]].flat()[0]); if (m.code === 'G03' && t.key === 'inventory') return { headline: need[1], steps: ['Your phone, your laptop, your bike. That already covers a claim and a theft report.', 'The rest can wait, or never come.'], links: [{ label: 'Start with five', to: 't-G03--start-five' }] }; return { ...r, headline: need[1] ?? head, table: undefined, warn: undefined, save: undefined, text: undefined, steps: [...(at ? [at] : []), ...(r.steps ?? [])] }; }
       if (/^(Pick|Add|Plan|Mark) /.test(head) && !/birthday|a date /.test(head) && !r.warn && !r.steps?.length) { const f = (typeof t.fields === 'object' ? t.fields : []).find((x) => x.type === 'row' && none(s, x.table)); if (f?.table === 'Homes') return HOME; const at = f && where(m, f.table); if (at) return { ...r, headline: `No ${SAVED_AS[f.table] ?? tableName(f.table).toLowerCase()} yet`, steps: [at] }; }

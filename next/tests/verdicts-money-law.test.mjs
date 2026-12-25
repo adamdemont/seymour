@@ -8,7 +8,7 @@ test('40 contracts, each read from both sides', () => { assert.equal(PAPERS.leng
 import { readFileSync, readdirSync } from 'node:fs'; import { Store, loadSample } from '../app/core/store.js'; import { toolFields, runTool } from '../app/core/query.js'; import { findTools } from '../app/core/find.js';
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir)));
 const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
-const run = async (c, k, v = {}) => { const m = (await import(`../app/modules/${c}.js`)).default; const t = m.tools.find((x) => x.key === k); const f = Object.fromEntries(toolFields(s, t).map((x) => [x.key, x.default ?? null])); return runTool(s, t, { ...f, ...v }); };
+const run = async (c, k, v = {}) => { const m = (await import(`../app/modules/${c}.js`)).default; const t = m.tools.find((x) => x.key === k); const f = Object.fromEntries(toolFields(s, t).map((x) => [x.key, x.default ?? x.sample ?? null])); return runTool(s, t, { ...f, ...v }); };
 const all = (r) => JSON.stringify([r.headline, r.warn, r.lines, r.steps, r.table, r.save]); const id = (t, k) => s.all(t).find((r) => r.Key === k || r.key === k)?.ID;
 test('a private loan or sale asks, a bank or dealer does not', () => {
   for (const [t, asks] of [['PROMISSORY NOTE\nBorrower will repay Lender $5,000 by bank transfer to the bank account of Lender.', true], ['BILL OF SALE\nSeller is not a dealer. Seller sells the car to Buyer for $4,000 as is.', true], ['LOAN AGREEMENT\nBorrower shall pay First Bank a late charge of $35 on the principal.', false], ['VEHICLE PURCHASE AGREEMENT\nBuyer agrees to pay the Dealer $15,000. The vehicle is sold as is.', false]]) assert.equal(readContract(t).asks, asks, t);
@@ -26,7 +26,7 @@ test('no heat gets one short date everywhere; an ordinary repair does not', asyn
     if (fix) { const g = await run('G01', 'repair', { what: fix, how: 'Go by my words' }); assert.match(JSON.stringify(g.lines), new RegExp(`asks for ${n} days?\\.`), `G01 ${fix}`); }
     if (n === 1) assert.match(r.warn, /911/, fix);
   }
-  assert.match((await run('E05', 'tenant', { what: 'Repairs', side: 'The renter', fix: '' })).headline, /^Example/);
+  const blank = await run('E05', 'tenant', { what: 'Repairs', side: 'The renter', fix: '', st: 'state:US-OH' }); assert.doesNotMatch(blank.headline, /Example/);
   const o = await run('E05', 'tenant', { what: 'Repairs', side: 'The landlord', st: 'state:US-OH', fix: 'No heat' }); assert.match(all(o), /3 days at most/); assert.match(all(await run('E05', 'situation', { sit: 'Repairs not made', st: 'state:US-OH' })), /Three days/);
 });
 test('police and your phone: a warrant, the code, and nothing promised', async () => { for (const [c, k] of [['situation', 'situation'], ['police', 'police']]) { const r = await run('E05', k, { sit: 'Police and my phone' }); assert.match(all(r), /warrant/, c); assert.match(all(r), /code/); assert.match(all(r), /Courts disagree/); assert.match(all(r), /Not checked yet|not checked/i); } for (const sit of ['Traffic stop', 'Police at the door', 'Questioned or arrested']) assert.match(all(await run('E05', 'police', { sit })), /warrant to look in it/); });

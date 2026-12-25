@@ -70,7 +70,7 @@ const MOOD = ['Very low', 'Low', 'Okay', 'Good', 'Great']; const FEEL = ['', 'ca
 const DOING = ['family', 'friends', 'work', 'time outside', 'exercise', 'chores', 'reading', 'scrolling', 'resting', 'alone time'];
 const part = (h) => (h < 5 ? 'Night' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : h < 22 ? 'Evening' : 'Night');
 const CHECK = {
-  key: 'check-in', icon: 'smile', name: 'How are you?', about: 'Three taps and it is saved. Words are optional.', features: ['F06-02', 'F06-12', 'F06-06'],
+  key: 'check-in', first: ['mood', 'How are you today?'], icon: 'smile', name: 'How are you?', about: 'Three taps and it is saved. Words are optional.', features: ['F06-02', 'F06-12', 'F06-06'],
   fields: [scale('mood', 'Mood', MOOD, 4), scale('energy', 'Energy', ['Empty', 'Low', 'Some', 'Good', 'Lots']), scale('stress', 'Stress', ['None', 'A little', 'Some', 'A lot', 'Too much'], 2),
     { key: 'more', label: 'Say more', type: 'checkbox' }, { key: 'feel', when: (v) => v.more, label: 'One word for it', type: 'select', options: FEEL, optional: true, default: () => null }, { key: 'doing', when: (v) => v.more, label: 'What you were doing', type: 'select', optional: true, default: () => null, options: ({ store }) => ['', ...new Set([...store.all('MoodActivities').map((a) => a.ActivityText), ...DOING])] },
     { key: 'after', when: (v) => v.more, label: 'It left you', type: 'select', options: ['Same', 'Lifted up', 'Drained'] }, { key: 'note', when: (v) => v.more, label: 'Anything else', type: 'textarea', optional: true }],

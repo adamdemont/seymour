@@ -1,5 +1,5 @@
 // What people type into a tool, handled the same way everywhere. Not a module.
-// careful(module): a sample never mixes with your words, a long sample can be copied and tried, and a name that isn't on the list is never answered with another one.
+// careful(module): a sample never mixes with your words, and a name that isn't on the list is never answered with another one.
 // titleField() and chosen(): the logging tools take a title that isn't in the library yet.
 import { rowsFor } from '../core/query.js';
 import { and, plain } from './entertainment.js';
@@ -18,13 +18,12 @@ export function timeOfDay(text, half = 'pm') {
 /** A box marked time: 'am' or 'pm' reaches the tool as 24-hour text, or the tool says it can't read it. Never a quiet guess at another time. */
 export function careful(m) {
   for (const t of m.tools) {
-    const run = t.run; const long = (Array.isArray(t.fields) ? t.fields : []).find((f) => f.type === 'textarea' && f.sample !== undefined);
+    const run = t.run;
     const times = (Array.isArray(t.fields) ? t.fields : []).filter((f) => f.time);
     t.run = (v0, ctx) => {
       const v = { ...v0 }; for (const f of times) if (!blank(v[f.key])) { const x = timeOfDay(v[f.key], f.time); if (!x) return { headline: `${f.label}: "${v[f.key]}" isn't a time I can read`, steps: ['Type it like 7:30 PM, 7pm or noon.'] }; v[f.key] = x; }
       const f = missing(t, v, ctx.store); if (f) return { headline: `${f.label.replace(/[?.]$/, '')}: nothing picked yet`, steps: ['Pick one from the list. If it isn\'t there, add it first. Nothing is saved or answered until you do.'] };
-      const r = run(v, ctx) ?? {}; if (!long || r.text) return r; const ex = typeof long.sample === 'function' ? long.sample(ctx) : long.sample;
-      return ex && v[long.key] === ex ? { ...r, text: ex, steps: [...(r.steps ?? []), 'To try it for real, copy the example below and paste it into the box. Undo takes it all back.'] } : r;
+      return run(v, ctx) ?? {};
     };
   }
   return samples(m);
