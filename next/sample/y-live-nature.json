@@ -184,7 +184,7 @@
    "Key": "y-os-nps",
    "ServiceKey": "nps",
    "Name": "National Park Service",
-   "Purpose": "Alerts for a national park.",
+   "Purpose": "Fees and alerts for a national park.",
    "WhatIsSent": "Only a park's name, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://www.nps.gov",
    "License": "Public domain",

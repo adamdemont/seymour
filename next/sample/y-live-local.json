@@ -1,1 +1,160 @@
-{ "OutsideServices": [] }
+{
+ "OutsideServices": [
+  {
+   "Key": "x-os-noaa-daily",
+   "ServiceKey": "noaa-daily",
+   "Name": "NOAA daily weather records",
+   "Purpose": "What the weather really was, day by day",
+   "WhatIsSent": "A box about 40 miles wide around each saved place, and the last weeks' dates. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 60
+  },
+  {
+   "Key": "x-os-nifc",
+   "ServiceKey": "nifc",
+   "Name": "National Interagency Fire Center",
+   "Purpose": "Wildfires burning now, and how much is contained",
+   "WhatIsSent": "Nothing about you. The whole country's list comes, and the ones near you are picked out here. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.nifc.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 61
+  },
+  {
+   "Key": "x-os-nhc",
+   "ServiceKey": "nhc",
+   "Name": "National Hurricane Center",
+   "Purpose": "Tropical storms and hurricanes: where they are and how strong",
+   "WhatIsSent": "Nothing about you. Every storm in the list comes, and the distance is worked out here. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.nhc.noaa.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 62
+  },
+  {
+   "Key": "x-os-celestrak",
+   "ServiceKey": "celestrak",
+   "Name": "CelesTrak",
+   "Purpose": "Where the space station is, so its passes can be worked out",
+   "WhatIsSent": "Nothing about you. The passes over your town are worked out here. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://celestrak.org",
+   "License": "Free to use, with credit to CelesTrak",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 63
+  },
+  {
+   "Key": "x-os-swpc",
+   "ServiceKey": "swpc",
+   "Name": "NOAA Space Weather Prediction Center",
+   "Purpose": "The solar storm forecast, for the northern lights",
+   "WhatIsSent": "Nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.swpc.noaa.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 64
+  },
+  {
+   "Key": "x-os-fema",
+   "ServiceKey": "fema",
+   "Name": "FEMA disasters and flood maps",
+   "Purpose": "Past disasters in a county, and the flood zone at a spot",
+   "WhatIsSent": "A county, and for the flood zone the map point of the place you pick, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.fema.gov/about/openfema",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 65
+  },
+  {
+   "Key": "x-os-state-travel",
+   "ServiceKey": "state-travel",
+   "Name": "State Department travel advisories",
+   "Purpose": "How careful to be in each country",
+   "WhatIsSent": "Nothing about you. Every country comes, and the ones on your trips are picked out here. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://travel.state.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 66
+  },
+  {
+   "Key": "x-os-cdc-travel",
+   "ServiceKey": "cdc-travel",
+   "Name": "CDC travel health notices",
+   "Purpose": "Outbreaks and health notices for travelers",
+   "WhatIsSent": "Nothing about you. The whole list comes, and your countries are picked out here. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://wwwnc.cdc.gov/travel/notices",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 67
+  },
+  {
+   "Key": "x-os-bike-share",
+   "ServiceKey": "bike-share",
+   "Name": "Bike share stations",
+   "Purpose": "Bikes and open docks at the stations near you",
+   "WhatIsSent": "A map point near you, rounded to about 100 yards, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://gbfs.org",
+   "License": "Each city's bike share publishes its own open feed",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 68
+  },
+  {
+   "Key": "x-os-transit-live",
+   "ServiceKey": "transit-live",
+   "Name": "Live bus and train times",
+   "Purpose": "When the next bus or train really leaves",
+   "WhatIsSent": "Nothing about you or your stop. The transit agency's whole feed comes, and your stop is picked out here. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://gtfs.org",
+   "License": "Each transit agency publishes its own open feed",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 69
+  },
+  {
+   "Key": "x-os-osm-search",
+   "ServiceKey": "osm-search",
+   "Name": "OpenStreetMap place search",
+   "Purpose": "Finds places by kind or name, near a town",
+   "WhatIsSent": "The words you typed and the town, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://nominatim.org",
+   "License": "ODbL, © OpenStreetMap contributors",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 70
+  },
+  {
+   "Key": "x-os-work-zones",
+   "ServiceKey": "work-zones",
+   "Name": "State road work feeds",
+   "Purpose": "Road work and closures, from states that publish them",
+   "WhatIsSent": "Only which state's list to ask for. The distance is worked out here. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.transportation.gov/av/data/wzdx",
+   "License": "Public data from each state",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 71
+  },
+  {
+   "Key": "x-os-loc",
+   "ServiceKey": "loc",
+   "Name": "Library of Congress",
+   "Purpose": "Old newspapers and photographs",
+   "WhatIsSent": "The words, dates and state you search for, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.loc.gov",
+   "License": "Newspapers before 1931 are in the public domain. Each picture says its own rights.",
+   "RouteType": "Through Seymour",
+   "IsOn": true,
+   "SortOrder": 72
+  }
+ ]
+}

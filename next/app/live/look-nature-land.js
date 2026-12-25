@@ -131,7 +131,7 @@ const camps = {
 
 const BIG = 300; const quake = 'usgs-quakes';
 export const quakes = {
-  id: 'nat-quakes', service: quake, name: 'Earthquakes', every: 720, tools: ['J01/quakes'], needs: (s) => (s.all('SavedPlaces').some((p) => spot(p)) ? [{ key: 'week', label: 'This week’s earthquakes' }] : []), missing: () => 'Save the town you live in, and earthquakes near it show up by themselves.',
+  id: 'nat-quakes', service: quake, name: 'Earthquakes', every: 720, tools: ['J01/quakes', 'I05/nearby'], needs: (s) => (s.all('SavedPlaces').some((p) => spot(p)) ? [{ key: 'week', label: 'This week’s earthquakes' }] : []), missing: () => 'Save the town you live in, and earthquakes near it show up by themselves.',
   get: (net) => net.json(quake, 'Earthquakes of 2.5 and up this week, whole world', 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson').then((a) => a.features ?? []),
   keep(s, x, a, w) { for (const p of s.all('SavedPlaces').filter((q) => spot(q)).slice(0, 8)) for (const f of a) keepQuake(s, w, p, f, BIG); const old = clock.now() - 30 * DAY; w.sweep('HazardEvents', (h) => h.Key.startsWith('nat-quake:') && h.HappenedAt < old); return 1; },
 };

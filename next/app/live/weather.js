@@ -1,5 +1,5 @@
 // The forecast, warnings and the nearest station's reading for each saved place, from the National Weather Service (US); past its seven days, and outside the US, MET Norway.
-import { asDay, clock, fromDay } from '../core/dates.js';
+import { addTo, asDay, clock, fromDay } from '../core/dates.js';
 import { NoAnswer } from './net.js';
 import { long, num, round, str, when } from './keep.js';
 
@@ -50,8 +50,14 @@ const lately = (p, now) => !p.UntilDate || p.UntilDate >= asDay(now); const WATC
 /** Places the weather is kept for: near-duplicates share one. */
 export const spots = (s) => s.where('SavedPlaces', (p) => has(p.Latitude) && has(p.Longitude) && !WATCHED.includes(p.PlaceType) && lately(p, clock.now())).sort((a, b) => Number(!!b.IsDefault) - Number(!!a.IsDefault) || (a.SortOrder ?? 99) - (b.SortOrder ?? 99)).slice(0, 8);
 
+/** What each source said 1, 3 and 7 days ahead, kept once (the day's first answer) so it can be checked against the real day later. */
+function guesses(s, p, w, now) {
+  const t = asDay(now); for (const n of [1, 3, 7]) { const day = addTo(t, n, 'days'); for (const [id, prov] of [['nws', NWS], ['met', MET]]) { const f = s.byKey('WeatherForecasts', `${id}:${p.Key}:d:${day}`); if (!f || !has(f.HighF) || !has(f.LowF) || s.where('ForecastChecks', { SavedPlaceID: p.ID, Provider: prov, TargetDate: day, DaysAhead: n }, { trashed: true }).length) continue; w.put('ForecastChecks', `check:${id}:${p.Key}:${day}:${n}`, { SavedPlaceID: p.ID, Provider: prov, TargetDate: day, DaysAhead: n, SavedAt: now, HighF: f.HighF, LowF: f.LowF, RainChancePercent: f.PrecipitationChancePercent, RainInches: f.PrecipitationInches, SnowInches: f.SnowInches, Conditions: f.Conditions }); } }
+  const old = addTo(t, -400, 'days'); w.sweep('ForecastChecks', (c) => c.Key.startsWith('check:') && c.TargetDate < old);
+}
+
 export const forecast = {
-  id: 'forecast', service: 'nws', name: 'Forecast', every: 60, tools: ['I05/now', 'I05/forecast', 'I05/wear', 'I05/best-hour', 'I05/move-plans', 'I05/drive', 'I05/trip-weather', 'F03/best-window', 'J04/frost'],
+  id: 'forecast', service: 'nws', name: 'Forecast', every: 60, tools: ['I05/now', 'I05/forecast', 'I05/wear', 'I05/best-hour', 'I05/move-plans', 'I05/drive', 'I05/trip-weather', 'I05/school', 'I05/wall', 'I05/score', 'F03/best-window', 'J04/frost', 'C02/light'],
   needs: (s) => spots(s).map((p) => ({ key: p.Key, row: p, label: p.Name })), missing: (s) => (s.all('SavedPlaces').length ? null : 'Save the town you live in, and the forecast fills in by itself.'),
   async get(net, { row: p, label }) {
     const at = spot(p); const out = { us: true }; const about = `The forecast near ${label}`;
@@ -72,7 +78,7 @@ export const forecast = {
       for (const [day, l] of by) { if (day < asDay(now) || l.length < 3) continue; const noon = l.reduce((x, h) => (Math.abs(new Date(h.at).getHours() - 13) < Math.abs(new Date(x.at).getHours() - 13) ? h : x)); const night = all.filter((h) => h.at >= fromDay(day, 18) && h.at < fromDay(day, 18) + 14 * HOUR); const HighF = top(l, 'TemperatureF'); put(`met:${p.Key}:d:${day}`, { ForecastFor: fromDay(day, 12), PeriodType: 'Day', Provider: MET, IssuedAt: at, HighF, LowF: least(night.length ? night : l, 'TemperatureF'), FeelsLikeF: HighF >= 80 ? top(l, 'FeelsLikeF') : least(l, 'FeelsLikeF'), PrecipitationInches: sum(l, 'PrecipitationInches'), WindSpeedMph: top(l, 'WindSpeedMph'), WindGustMph: top(l, 'WindGustMph'), HumidityPercent: mean(l, 'HumidityPercent'), Conditions: noon.Conditions, PeriodName: null }); }
       if (!a.us) for (const { at: t, n, ...h } of all) if (n === 1 && t > now - 2 * HOUR) put(`met:${p.Key}:h:${t}`, { ForecastFor: t, PeriodType: 'Hour', Provider: MET, ...h });
     }
-    w.sweep('WeatherForecasts', (r) => r.SavedPlaceID === p.ID && r.Provider !== 'My guess' && r.Provider !== 'National Hurricane Center', mine); return last;
+    w.sweep('WeatherForecasts', (r) => r.SavedPlaceID === p.ID && r.Provider !== 'My guess' && r.Provider !== 'National Hurricane Center', mine); if (p.ID === spots(s)[0]?.ID) guesses(s, p, w, now); return last;
   },
 };
 export const warnings = {

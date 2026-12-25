@@ -30,6 +30,8 @@ export const KEYED = {
   careeronestop: { base: 'https://api.careeronestop.org', paths: /^\/v\d\/(occupation|training|certificationfinder|license|ajcfinder|scholarshipfinder|comparesalaries|skillsmatcher|lmi)\/\{user\}\//i, vars: ['CAREERONESTOP_API_TOKEN', 'CAREERONESTOP_USER_ID'], key: 'careeronestop', keep: 7 * DAY },
   // A person's own public Steam library, asked for by them; a profile is never cached.
   steam: { base: 'https://api.steampowered.com', paths: /^\/(ISteamUser\/ResolveVanityURL|IPlayerService\/GetOwnedGames|ISteamUserStats\/GetPlayerAchievements)\/v1\/?(\?|$)/, vars: ['STEAM_API_KEY'], key: 'query:key', keep: HOUR, personal: /[?&](steamid|vanityurl)=/ },
+  nps: { base: 'https://developer.nps.gov', paths: /^\/api\/v1\/(parks|alerts|events|visitorcenters|campgrounds|thingstodo)(\/|\?|$)/, vars: ['NPS_API_KEY'], key: 'query:api_key', keep: 6 * HOUR },
+  census: { base: 'https://api.census.gov', paths: /^\/data\/20\d\d\/acs\/acs5(\/profile)?(\?|$)/, vars: ['CENSUS_API_KEY'], key: 'query:key', keep: 30 * DAY },
   fuel: { base: 'https://developer.nlr.gov', paths: /^\/api\/alt-fuel-stations\/v1(\/nearest)?\.json(\?|$)/, vars: ['NREL_API_KEY'], key: 'query:api_key', keep: DAY },
 };
 const TIMEOUT = 15_000; const answer = (/** @type {any} */ body, /** @type {number} */ status) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
