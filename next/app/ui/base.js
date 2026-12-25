@@ -71,7 +71,7 @@ export const isPhone = () => innerWidth < 700;
 /** One line that opens to more. body is a function, so nothing inside is drawn until it is opened; it stays as you left it while Seymour is open. */
 export function Fold({ k, name, count = null, hint = null, open = false, icon = null, side = null, keep = false, body }) {
   const [on, set] = useState(app.ui.folds?.[k] ?? open);
-  return html`<section class=${`fold ${on ? 'on' : ''}`}><div class="foldh"><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button>${(!on || keep) && side}</div>${on && html`<div class="foldin">${body()}</div>`}</section>`;
+  return html`<section class=${`fold ${on ? 'on' : ''}`}><div class="foldh"><h2 class="foldt"><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button></h2>${(!on || keep) && side}</div>${on && html`<div class="foldin">${body()}</div>`}</section>`;
 }
 
 export const isMoney = moneyColumn;

@@ -111,3 +111,5 @@ test('round 9: papers say only what was typed, and small answers fit the words',
   const seen = await run('F05', 'after-visit', { said: 'See cardiology in 10 days. Walk 5 minutes three times a day.' }); assert.match(seen.lines[0].value, /^Visit to book/); assert.equal(seen.lines[1].value, 'Home care');
   assert.match((await run('G02', 'change', { what: 'Moving', when: null })).table.rows[0][0], /before|day/);
 });
+
+test('a project someone else pays for in full shows no percent', async () => { const r = await run('G01', 'remodel', { cost: 700, help: 700, adds: 700 }); assert.doesNotMatch(JSON.stringify(r.lines), /Infinity|NaN|percent back/); assert.match(JSON.stringify((await run('G01', 'remodel', { cost: 1000, adds: 700 })).lines), /70 percent back/); });
