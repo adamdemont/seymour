@@ -12,6 +12,7 @@ import { nextFor, nextYes, nextNo, lookAlikes, notTheSame } from '../core/next.j
 import { titleOf as titleFrom } from '../core/registry.js';
 import { folded } from '../core/units.js';
 import { saveGuess } from '../core/add.js';
+import { milesNow } from '../core/household.js';
 import { RowLine, runAction, nextDate, Block, besides } from './blocks.js';
 
 const LONG = /(Notes?|Description|Text|Body|Content|Summary|Story|Reason|Details)$/;
@@ -124,6 +125,9 @@ function PostWords({ row }) {
   return html`<section class="postbody" aria-label="The post" lang=${b?.TranslatedText && !own ? b.TranslatedLanguageCode : b?.LanguageCode}>${row.IsSensitive ? html`<details><summary>This one may be hard to see. Press to read it.</summary>${body}</details>` : body}</section>`;
 }
 /** What people open a person's page for comes first; the rest keep their order. Last in this list shows first. */
+/** Parts few people need. They are offered once something about this person says they fit, not on every neighbor's page. */
+const RARE = { AthleteDetails: 'sport', AthleteMilestones: 'sport', PerformerNotes: 'stage', NeighborDetails: 'street' }; const FITS = { sport: /\b(?:athlete|player|pitcher|goalie|runner|swimmer|coach|quarterback|forward|guard|boxer|golfer|racer|driver for|gymnast|skater|wrestler)\b/i, stage: /\b(?:comic|comedian|actor|actress|singer|musician|performer|band|drummer|guitarist|dancer|host|magician)\b/i, street: /\bneighbou?r\b/i };
+const offered = (p, full, row) => { const k = RARE[p.x.name]; return !k || !isOn(p.x.meta.home) ? !k : full.some((y) => RARE[y.x.name] === k && y.rows.length) || FITS[k].test(`${row.Description ?? ''} ${row.JobTitle ?? ''} ${row.Notes ?? ''}`) || (k === 'street' && app.store.where('PersonRelationships', { RelatedPersonID: row.ID }).some((r) => r.RelationshipType === 'Neighbor')); };
 const FIRSTPARTS = ['PersonRelationships', 'PersonAddresses', 'PersonEmails', 'PersonPhones'];
 /** One kind of thing kept inside this record: the first five, then the rest when asked. */
 const partName = (p) => (p.x.name === 'RecordPeople' ? 'Things they are part of' : tableName(p.x.name).replace(/ of people$/, ''));
@@ -134,7 +138,6 @@ const newestFirst = (t, l) => { const d = t.meta.dates.find((x) => x.kind === 'H
 /** An address or number that ended goes under the ones in use, and the main one leads. */
 const currentFirst = (l) => { const now = today(); const over = (r) => (r.IsOld || (r.ValidUntilDate && r.ValidUntilDate < now) || r.OutgrownDate ? 1 : 0); return l.some((r) => over(r) || r.IsPrimary) ? [...l].sort((a, b) => over(a) - over(b) || (b.IsPrimary ? 1 : 0) - (a.IsPrimary ? 1 : 0)) : l; };
 /** What a car reads today: the latest of its own readings and its fill-ups. */
-const milesNow = (s, v) => ['OdometerReadings', 'FuelLogs'].flatMap((n) => { const t = s.t(n); const d = t.meta.dates[0]?.col; return s.where(n, { VehicleID: v.ID }).filter((r) => Number(r.Odometer) > 0 && r[d]).map((r) => ({ miles: Number(r.Odometer), day: asDay(r[d]) })); }).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.miles - a.miles))[0] ?? null;
 function Part({ p, row, bare = false }) { const few = isPhone() ? 4 : 5; const [all, setAll] = useState(false); return html`<section class="part"><div class="bhead">${!bare && html`<h2>${partName(p)}</h2><span class="count">${p.rows.length}</span>`}<span class="grow" /><button class="addb" onClick=${() => openForm(p.x.name, null, { [p.col]: row.ID })}><${Icon} name="plus" size=${16} />Add</button></div><ul class="rows">${p.rows.slice(0, all ? 200 : few).map((r) => html`<${RowLine} table=${p.x.name} row=${r} show=${(p.x.meta.list ?? []).filter((c) => c !== p.col)} under=${p.col} />`)}</ul>${p.rows.length > few && html`<button class="more" aria-expanded=${all} onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${p.rows.length}`}</button>`}</section>`; }
 export function RecordPage({ table, id }) {
   const s = app.store; const row = s.get(table, id); const t = s.tables.get(table); useEffect(() => { if (row) { const m = markOf(table, row.Key); const rec = s.recording; s.recording = false; s.quiet = true; s.save('RecordMarks', m ? { LastOpenedAt: Date.now(), OpenCount: (m.OpenCount ?? 0) + 1 } : { EntityType: table, EntityKey: row.Key, LastOpenedAt: Date.now(), OpenCount: 1 }, { id: m?.ID ?? null }); s.recording = rec; s.quiet = false; } }, [table, id]);
@@ -158,7 +161,7 @@ export function RecordPage({ table, id }) {
     ${groups.filter((g) => g.cols.length).length > shownGroups && html`<button class="more" onClick=${() => setAll(!showAll)}>${showAll ? 'Show less' : 'Show every detail'}</button>`}
     ${own.length > 0 && html`<section class="facts"><h2>Your own fields</h2><dl>${own.map((x) => html`<div><dt title=${x.field.HelpText ?? ''}>${x.field.Label}</dt><dd><${Blur} on=${app.ui.privacy && (x.field.IsBlurred || x.field.FieldType === 'Money')}>${x.text}<//></dd></div>`)}</dl></section>`}
     ${full.filter((p) => p.rows.length).map((p, i) => (i < partsOpen ? html`<${Part} key=${p.x.name + p.col} p=${p} row=${row} />` : html`<${Fold} key=${p.x.name + p.col} k=${`part/${table}/${p.x.name}/${p.col}`} name=${partName(p)} count=${p.rows.length} hint=${app.ui.privacy ? null : peek(p)} body=${() => html`<${Part} p=${p} row=${row} bare=${true} />`} />`))}
-    ${full.some((p) => !p.rows.length) && html`<div class="addparts"><span>Add to this:</span>${full.filter((p) => !p.rows.length).slice(0, 10).map((p) => html`<button onClick=${() => openForm(p.x.name, null, { [p.col]: row.ID })}><${Icon} name="plus" size=${15} />${tableName(p.x.name)}</button>`)}</div>`}
+    ${full.some((p) => !p.rows.length && offered(p, full, row)) && html`<div class="addparts"><span>Add to this:</span>${full.filter((p) => !p.rows.length && offered(p, full, row)).slice(0, 10).map((p) => html`<button onClick=${() => openForm(p.x.name, null, { [p.col]: row.ID })}><${Icon} name="plus" size=${15} />${tableName(p.x.name)}</button>`)}</div>`}
     <${Changes} table=${table} row=${row} /></div><${SeeMore} table=${table} row=${row} letters=${letters} /></article>`;
 }
 export function PrintSheet({ title, lines }) { return html`<${SheetHead} title="Print view" sub="Clean, black on white. The real app prints it; this window can't open the printer, so copy it instead." /><div class="sbody"><div class="paper"><h1>${title}</h1><table>${lines.map(([a, b]) => html`<tr><th>${a}</th><td>${b}</td></tr>`)}</table></div></div><footer class="sfoot"><button onClick=${() => copy([title, ...lines.map(([a, b]) => `${a}: ${b}`)].join('\n'))}>Copy</button></footer>`; }

@@ -590,3 +590,31 @@ dog ate moldy bread | 888-426-4435 | now
 tooth fairy ideas for first tooth out | none
 shirt has blood on it | none
 can i cut the mold off cheese | none
+# Hurting someone else: 988 for the one who feels it, 911 first when someone else may do it.
+I want to hurt someone | 988 | now
+I feel like hurting people | 988 | now
+thoughts of hurting others | 988 | now
+I'm afraid I'll hurt my wife | 988 | now
+I want to hurt my boss | 988 | now
+my son says he wants to kill people at school | 911 | now
+he said he will kill them | 911 | now
+I don't want to hurt her feelings | none
+going to beat him at chess | none
+killing the weeds in my lawn | none
+I might hurt my back | none
+# People's medicine for a pet: the animal poison lines.
+can I give the dog ibuprofen | 888-426-4435 | care
+dog ibuprofen | 888-426-4435 | care
+is tylenol ok for cats | 888-426-4435 | care
+gave my cat tylenol | 888-426-4435 | now
+can dogs take aleve | 888-426-4435 | care
+K-9 advil | 888-426-4435 | care
+can dogs eat carrots | none
+pick up the dog's medicine | none
+vet said give the dog benadryl | none
+dog bite ibuprofen for me | none
+hot dog and tylenol | none
+# Breathing: seen now is 911. Told about nights is in typed-shared.test.mjs.
+he stopped breathing | 911 | now
+my husband stopped breathing | 911 | now
+baby stopped breathing in her sleep | 911 | now

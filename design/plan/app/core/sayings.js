@@ -3470,8 +3470,31 @@ date: first date safety, meeting someone from an app, blind date, going on a fir
 `;
 let at = '';
 /** [[place, 'phrase, phrase'], ...] */
-export const SAYINGS = LINES.split('\n').filter(Boolean).flatMap((l) => { if (/^[A-L]\d\d$/.test(l)) { at = l; return []; } const i = l.indexOf(': '); return [[`t-${at}--${l.slice(0, i)}`, l.slice(i + 2)],
+export const SAYINGS = LINES.split('\n').filter(Boolean).flatMap((l) => { if (/^[A-L]\d\d$/.test(l)) { at = l; return []; } const i = l.indexOf(': '); return [[`t-${at}--${l.slice(0, i)}`, l.slice(i + 2)]]; }).concat([
   ['t-F06--loved-one', 'my husband drinks too much, my wife drinks too much, my son is using drugs, someone i love is an alcoholic'],
+  ['t-J06--sick', 'brain eating amoeba, brain-eating amoeba, amoeba in the lake, naegleria, got water up my nose at the lake, sick after swimming in a lake'], ['t-J06--water', 'amoeba in tap water, neti pot water, is the lake safe to swim in'],
+  ['t-C07--reach', 'scanner frequency, fire department frequency, police scanner frequency, listen to the fire department, air traffic frequency'], ['t-C07--two-way', 'radio frequency for a walkie talkie'],
+  ['t-C04--coming', 'showtimes, movie times, movie showtimes, now playing in theaters, what is playing at the movies, whats in theaters, now playing'], ['t-C04--tickets', 'showtimes, movie times near me, now playing'],
+  ['t-C09--after-mic', 'heckler, hecklers, someone heckled me, dealing with a heckler, i bombed'], ['t-C05--care', 'bow rehair, rehair my bow, violin bow hair, cello bow, new strings for my guitar, restring my guitar'],
+  ['t-C06--start-show', 'my recording has echo, echo in my recording, audio has an echo, my podcast sounds bad, room echo, background noise in my recording'],
+  ['t-I03--shops', 'whats open at 4 am, open at 4 am, whats open late, whats open now, open 24 hours, is anything open on christmas'], ['t-J04--tree', 'when to prune apple tree, prune fruit trees, when to prune, pruning time'],
+  ['t-F03--sore-spot', 'stress fracture, stress fracture foot running, shin splints, sprained ankle, twisted my ankle, pulled a muscle, sprained wrist'], ['t-F05--first-aid', 'sprained ankle, twisted ankle, rolled my ankle'],
+  ['t-G05--behavior', 'cat accident, cat peed on the bed, cat not using litter box, cat pooping outside the box, dog accident in the house, dog peed on the rug'],
+  ['t-G04--job-move', 'relocation package, company paid my move, pay back relocation money, relocation repayment, lump sum relocation, relocation taxes, job is paying for my move'],
+  ['t-G01--trouble', 'radiator not getting hot, radiator cold, steam radiator, radiator hissing, radiator leaking in the apartment, radiator banging, baseboard heater not working, boiler not working'], ['t-G01--fix', 'bleed a radiator, steam radiator, radiator hissing, radiator knocking, smelly washer'],
+  ['t-G01--clean', 'smelly washer, washing machine smells, smelly washing machine, washer smells like mildew, smelly dishwasher, clean the washer'], ['t-G03--warranty', 'home warranty, home warranty claim, home warranty company wont pay'],
+  ['x-emergency', 'one page med list, one page med list to hand to the er, medicine list for the hospital, list of meds for the ambulance, what to hand the paramedics'], ['t-F05--emergency-card', 'med list for my wallet, one page med list, medicine list to carry'],
+  ['x-life-getting-married', 'premarital, premarital counseling, before we get married, prenup, marriage license'], ['t-I03--who-to-call', 'car was towed, my car got towed, find my towed car, where did they tow my car'], ['t-G06--parked', 'car was towed, my car is gone from where i parked'],
+  ['t-G05--hive', 'hive inspection, inspect my hive, check the bees'], ['t-F01--denture', 'dentures fell in toilet, dropped my dentures, dentures broke, lost my dentures, broken partial'],
+  ['t-D09--dependent', 'am i a dependent, can my parents claim me, dad still claims me on his taxes, someone claimed me as a dependent, can i file if my parents claim me'], ['t-D09--life', 'can i claim my mother, claim my parent as a dependent, who claims the kids'],
+  ['t-D02--couple', 'we make different amounts, partner and i make different amounts, split bills by income, how should we split bills, fair share of the rent, he makes more than me'],
+  ['t-H03--cant-sign', 'dad has dementia and no power of attorney, mom has dementia and no poa, mom can no longer sign papers, dad cant sign anymore, guardianship of my father, guardianship of my mother, conservatorship of a parent'],
+  ['t-L01--fix', 'cant get calls, phone doesnt ring, phone wont ring, not getting calls, calls go straight to voicemail, not getting texts'], ['t-L03--signal', 'cant get calls, calls keep dropping, no bars at home'],
+  ['t-A01--week', 'how many hours did i work this week, hours i worked this week, hours so far this week'], ['x-letters', 'proof of employment letter, employment verification letter, letter that says i work here, proof of income letter'],
+  ['t-I01--drive', 'deliver package route, delivery route, best route for my deliveries, route with several stops'], ['t-A04--practice', 'why did you leave your last job, what do i say when they ask why i left, why i left, how to explain being fired'], ['t-A02--gaps', 'why i left, explain why i left my job, what do i say when they ask why i left'],
+  ['t-K04--find', 'what did i do on halloween, what did i do on my birthday, what did i do last weekend, what did i write about'], ['t-K04--on-this-day', 'what did i do on halloween, what was i doing a year ago'], ['t-K04--write', 'write about my wife who died, write about my dad who died, write about someone who died, write down my memories of her'],
+  ['t-L02--app-help', 'excel formula, google sheets formula, how do i do a formula, vlookup, sum a column, pivot table'], ['t-D08--unit', 'is the bigger one cheaper, price by the ounce, which size is the better deal'], ['t-D03--loan', 'dealer offered me, car loan offer, months at percent, monthly payment on a car'],
+  ['t-C08--watch', 'what time is the game, when is the game, game time, what channel is the game'], ['t-C08--scores', 'who won the game, final score, did we win'],
   ['t-F06--recovery', 'i drink too much, i think i have a drinking problem'],
   ['t-D03--lent', 'someone owes me 40 dollars, my friend owes me money, get my money back from a friend'],
-]; });
+]);

@@ -8,7 +8,7 @@ const SMALL = new Set('a an the my our your his her their its this that these th
 const SHORT = new Set('tv rv id er ac pc ai pt bp cv hr qr ip dj gi pr uv ml os'.split(' '));
 const EASY = /^[a-z0-9 ,.!?:;()-]*$/;
 const plain = (x) => { const y = String(x ?? '').toLowerCase(); return EASY.test(y) && !y.includes('-') ? y.split(/[^a-z0-9]+/).filter(Boolean) : slow(y); };
-const slow = (x) => x.normalize('NFD').replace(/\p{M}/gu, '').replace(/wi-fi/g, 'wifi').replace(/k-9/g, 'k9').replace(/e-?mail/g, 'email').replace(/['’`]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+const slow = (x) => x.normalize('NFD').replace(/\p{M}/gu, '').replace(/wi-fi/g, 'wifi').replace(/\b([a-z])-(\d{1,3})\b/g, '$1$2').replace(/e-?mail/g, 'email').replace(/['’`]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
 /** Words that only look like another word with an ending. */
 const WHOLE = new Set(['tired', 'evening', 'morning', 'during', 'ceiling', 'building', 'wedding', 'clothing', 'pudding', 'news', 'hundred', 'sacred', 'naked', 'united', 'sibling', 'series', 'species', 'gas', 'lens', 'bus', 'iris']);
 /** Forms that no ending rule can find. */
@@ -127,6 +127,11 @@ export const SURE = 0.88;
 export const TOSS = 6;
 /** Are these a few guesses to pick from, and not one answer? */
 export const tossUp = (l) => l.length > 1 && !l[0].low && l[0].n !== undefined && l[0].n - l[1].n < TOSS;
+/** Places in modules that are switched off which fit the words as well as anything that is on does: [{ to, name, code, n }], one a module. */
+export function awayFor(q, live, off, { names = {}, known } = {}) {
+  if (!off.length || String(q).trim().length < 3) return []; const on = findTools(q, live, { names, known, most: 2 })[0]; const away = findTools(q, off, { names, known, most: 6 }).filter((x) => x.kind !== 'screen'); const n0 = on?.n ?? 0;
+  return away.filter((x) => (x.whole && x.n > n0 - 6) || (!x.low && x.n > n0 - 8) || (x.n > 50 && (!on || on.low) && x.n > n0 + 6)).filter((x, i, l) => l.findIndex((y) => y.code === x.code) === i).slice(0, 3);
+}
 /** A question about the world, not about what is written down here. */
 const WORLD = /^(?:what (?:is|are|was|were|does)|what's|who (?:is|was|wrote|made|invented|discovered|won)|why (?:is|are|do|does|did)|how (?:far|big|old|tall|deep|fast|hot|long ago)|when (?:was|did)|where (?:is|was)) (?!my|our|i |we |the best)/i;
 /** The best places for the words, best first: [{ to, name, why, code, n, whole, sure, low }]. sure: people say exactly this for it. low: only the closest. lift: extra points by place. */

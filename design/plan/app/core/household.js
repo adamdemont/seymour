@@ -1,6 +1,8 @@
 // Plain yes or no questions about who and what is at home, for a page's `for`. Each answers false only when Seymour is sure enough:
 // a new library has said nothing about its home yet, so "we don't know" keeps home, car and work pages. Children and pets are only there once added.
-import { today, addTo } from './dates.js';
+import { today, addTo, asDay } from './dates.js';
+/** The newest miles written down for a car, from a reading or a fill: { miles, day }, or null. */
+export const milesNow = (s, v) => ['OdometerReadings', 'FuelLogs'].filter((n) => s.tables.has(n)).flatMap((n) => { const d = s.t(n).meta.dates[0]?.col; return s.where(n, { VehicleID: v.ID }).filter((r) => Number(r.Odometer) > 0 && r[d]).map((r) => ({ miles: Number(r.Odometer), day: asDay(r[d]) })); }).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.miles - a.miles))[0] ?? null;
 
 const ID = (me) => me?.ID ?? null;
 const active = (r) => !r.TrashedAt && (!r.UntilDate || r.UntilDate >= today());

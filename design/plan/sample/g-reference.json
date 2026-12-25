@@ -1288,6 +1288,9 @@
    "SourceName": "Seymour's wording, not yet compared with a source",
    "SortOrder": 4
   },
+  {"Key": "g1-art-fix-steam-radiator", "Title": "Steam radiator: cold, hissing or banging", "NeedText": "steam radiator\nradiator hissing\nradiator banging\none pipe radiator", "ArticleType": "Troubleshooting", "GuideKey": "fix-steam-radiator", "MinutesNeeded": 20, "ToolsText": "A level, an old towel, a new air vent if yours is stuck", "StopIfText": "You smell gas, the carbon monoxide alarm sounds, steam sprays out, or the boiler itself is off or leaking. Renting? Report it to the landlord in writing.", "CallTrade": "Heating and air", "Difficulty": "Easy", "IsBuiltIn": true, "SourceName": "This Old House: how to maintain a steam radiator", "SortOrder": 11, "SourceURL": "https://www.thisoldhouse.com/heating-cooling/21016809/how-to-maintain-a-steam-radiator"},
+  {"Key": "g1-art-fix-hot-water-radiator", "Title": "Hot water radiator: cold at the top", "NeedText": "radiator not getting hot\nbleed a radiator\nradiator cold at the top\nbaseboard heat", "ArticleType": "Troubleshooting", "GuideKey": "fix-hot-water-radiator", "MinutesNeeded": 20, "ToolsText": "A radiator key or flat screwdriver, a bowl, a rag, gloves", "StopIfText": "Water keeps coming after you close the valve, the valve will not budge, or every radiator is cold. Renting? Report it to the landlord in writing.", "CallTrade": "Heating and air", "Difficulty": "Easy", "IsBuiltIn": true, "SourceName": "This Old House: how to bleed a radiator", "SortOrder": 12, "SourceURL": "https://www.thisoldhouse.com/plumbing/21509350/how-to-bleed-a-radiator"},
+  {"Key": "g1-art-fix-washer-smells", "Title": "Washer smells bad", "NeedText": "smelly washer\nmusty washing machine\nclothes smell after washing", "ArticleType": "Troubleshooting", "GuideKey": "fix-washer-smells", "MinutesNeeded": 30, "ToolsText": "Washer cleaner or the cleaner your manual names, a cloth", "StopIfText": "You see black mold you cannot wipe off, water leaks, or it smells burned. Unplug it for a burning smell.", "CallTrade": "Handyman", "Difficulty": "Easy", "IsBuiltIn": true, "SourceName": "Seymour's wording, not yet compared with a source", "SortOrder": 13},
   {
    "Key": "g1-art-fix-furnace-will-not-start",
    "Title": "Furnace will not start",
@@ -1519,6 +1522,26 @@
   }
  ],
  "ArticleSteps": [
+  {"Key": "g1-art-fix-steam-radiator-1", "ArticleID": "g1-art-fix-steam-radiator", "SortOrder": 1, "StepText": "Hot parts burn. Work on it only when it is cold."},
+  {"Key": "g1-art-fix-steam-radiator-2", "ArticleID": "g1-art-fix-steam-radiator", "SortOrder": 2, "StepText": "Is the heat on, and is another radiator hot? If all are cold, the trouble is the boiler. Call."},
+  {"Key": "g1-art-fix-steam-radiator-3", "ArticleID": "g1-art-fix-steam-radiator", "SortOrder": 3, "StepText": "Turn the valve at the floor all the way open. On steam it is open or closed, never half way."},
+  {"Key": "g1-art-fix-steam-radiator-4", "ArticleID": "g1-art-fix-steam-radiator", "SortOrder": 4, "StepText": "Cold: look at the small air vent on the side. Paint or dirt can block it. With the valve closed and the heat off, brush it clean, or screw on a new one pointing up."},
+  {"Key": "g1-art-fix-steam-radiator-5", "ArticleID": "g1-art-fix-steam-radiator", "SortOrder": 5, "StepText": "Hissing that never stops: the vent is likely worn. Put on a new one the same size."},
+  {"Key": "g1-art-fix-steam-radiator-6", "ArticleID": "g1-art-fix-steam-radiator", "SortOrder": 6, "StepText": "Banging: water is trapped. Set a level on top. It should lean a little toward the pipe the steam comes in by."},
+  {"Key": "g1-art-fix-steam-radiator-7", "ArticleID": "g1-art-fix-steam-radiator", "SortOrder": 7, "StepText": "A drip at the valve: tighten the nut under the handle a little. Still dripping? Call."},
+  {"Key": "g1-art-fix-hot-water-radiator-1", "ArticleID": "g1-art-fix-hot-water-radiator", "SortOrder": 1, "StepText": "Turn the heat off and let it cool. The water can burn, and a running pump pulls in more air."},
+  {"Key": "g1-art-fix-hot-water-radiator-2", "ArticleID": "g1-art-fix-hot-water-radiator", "SortOrder": 2, "StepText": "Check that the valve on the radiator is open."},
+  {"Key": "g1-art-fix-hot-water-radiator-3", "ArticleID": "g1-art-fix-hot-water-radiator", "SortOrder": 3, "StepText": "Find the small bleed valve near the top at one end. Hold a bowl or rag under it."},
+  {"Key": "g1-art-fix-hot-water-radiator-4", "ArticleID": "g1-art-fix-hot-water-radiator", "SortOrder": 4, "StepText": "Turn it slowly to the left with the key until it hisses. That is air coming out."},
+  {"Key": "g1-art-fix-hot-water-radiator-5", "ArticleID": "g1-art-fix-hot-water-radiator", "SortOrder": 5, "StepText": "When a steady stream of water comes, close it snugly and wipe up."},
+  {"Key": "g1-art-fix-hot-water-radiator-6", "ArticleID": "g1-art-fix-hot-water-radiator", "SortOrder": 6, "StepText": "Do the others too, starting with the one farthest from the boiler. Then turn the heat back on."},
+  {"Key": "g1-art-fix-hot-water-radiator-7", "ArticleID": "g1-art-fix-hot-water-radiator", "SortOrder": 7, "StepText": "Look at the boiler gauge. If the pressure is lower than before, or it is still cold, call a heating pro."},
+  {"Key": "g1-art-fix-washer-smells-1", "ArticleID": "g1-art-fix-washer-smells", "SortOrder": 1, "StepText": "Empty it, and wipe the rubber door seal, the soap drawer and under the lid. Pull out hair and lint."},
+  {"Key": "g1-art-fix-washer-smells-2", "ArticleID": "g1-art-fix-washer-smells", "SortOrder": 2, "StepText": "Run the empty tub clean cycle, or the hottest cycle, with washer cleaner. Never mix bleach with vinegar or anything else."},
+  {"Key": "g1-art-fix-washer-smells-3", "ArticleID": "g1-art-fix-washer-smells", "SortOrder": 3, "StepText": "Clean the drain filter if yours has one. The manual shows where. Put a towel down first."},
+  {"Key": "g1-art-fix-washer-smells-4", "ArticleID": "g1-art-fix-washer-smells", "SortOrder": 4, "StepText": "Leave the door and drawer open between loads. Small children around? Keep the door shut when you are not there."},
+  {"Key": "g1-art-fix-washer-smells-5", "ArticleID": "g1-art-fix-washer-smells", "SortOrder": 5, "StepText": "Use less soap, and the kind marked HE if the washer says HE."},
+  {"Key": "g1-art-fix-washer-smells-6", "ArticleID": "g1-art-fix-washer-smells", "SortOrder": 6, "StepText": "Take wet clothes out right away. Smell again after three loads."},
   {
    "Key": "g1-art-fix-toilet-keeps-running-1",
    "ArticleID": "g1-art-fix-toilet-keeps-running",

@@ -14,7 +14,7 @@ export const list = (l) => (l.length < 2 ? l.join('') : l.length === 2 ? l.join(
 export const flat = (...l) => l.flat(3).filter((x) => x !== null && x !== undefined && x !== false && x !== '' && x !== 0);
 export const by = (f, down = false) => (a, b) => { const x = f(a) ?? ''; const y = f(b) ?? ''; return (x < y ? -1 : x > y ? 1 : 0) * (down ? -1 : 1); };
 export const sum = (l, f) => l.reduce((s, x) => s + num(f ? f(x) : x), 0);
-export const low = (s) => (s ? s[0].toLowerCase() + s.slice(1) : '');
+export const low = (s) => (s ? (/^I(['’ ]|$)/.test(s) ? s : s[0].toLowerCase() + s.slice(1)) : '');
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 export const trim = (s) => String(s ?? '').trim().replace(/[.!?]+$/, '');
 export const lines = (s) => String(s ?? '').split('\n').map((x) => x.trim()).filter(Boolean);

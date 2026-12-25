@@ -174,6 +174,13 @@ export function forHome(store, { limit = 8, must = false } = {}) {
 }
 /** What the long list of reminders holds, before any chip is pressed: no everyday rows, appointments or endings. */
 export const listed = (x) => !x.routine && !(['Appointment', 'Ends', 'SupportEnds'].includes(x.kind) || (x.kind === 'Starts' && !x.yearly));
+/** What comes after the days a list shows, soonest first: a task 26 days off is written down, not lost. days: how far the list already looks. */
+export const comingLater = (store, { days = 14, home = false, most = 5 } = {}) => { const seen = new Set(); return current(store, { home, days: 730 }).filter((x) => listed(x) && !x.plain && x.n > days && !seen.has(`${x.table}|${x.key}`) && seen.add(`${x.table}|${x.key}`)).sort((a, b) => a.n - b.n).slice(0, most); };
+/** Reminders that switched-off modules hold back, past due or in the next days: [{ code, n, next }], most first. codes: modules to ask about, on or off. */
+export function heldBack(store, { codes = null, days = 365 } = {}) {
+  const off = new Set(codes ?? store.all('ModuleSettings').filter((m) => m.IsOn === 0).map((m) => m.ModuleCode)); if (!off.size) return []; const by = new Map(); const end = addTo(today(), days, 'day');
+  for (const l of lines(store)) { if (!off.has(l.code) || !listed(l) || l.plain || l.date > end || !['ahead', 'late', 'open', 'ask'].includes(l.status)) continue; const x = by.get(l.code) ?? { code: l.code, n: 0, next: null }; x.n++; if (l.n >= 0 && (!x.next || l.date < x.next.date)) x.next = l; by.set(l.code, x); } return [...by.values()].sort((a, b) => b.n - a.n);
+}
 /** Everything past due, the same count on Home and in Reminders. */
 export const pastDue = (store) => current(store, { days: 14 }).filter((x) => listed(x) && x.status === 'late');
 /** Warnings that come before any list: a recall that may be yours, a storm on the way. */

@@ -129,6 +129,16 @@ function readsTimes(m, t) {
 }
 /** Wraps a module so every tool copes with an empty library. With rows in place it changes nothing. */
 /** Whole phrases people type, kept apart by commas so each one counts by itself. */
+// More of the same, from what testers typed.
+const MORE = {"G05": {"hive": "hive inspection, inspect the hive, inspect my bees, open the hive"},
+  "F01": {"denture": "dentures fell in the toilet, dropped my dentures, denture fell in toilet, clean dirty dentures"},
+  "F03": {"sore-spot": "stress fracture, stress fracture foot running, stress fracture shin, stress reaction, hairline fracture, metatarsal pain, bone hurts when i run, shin splints, sprained ankle, twisted my ankle, rolled my ankle, foot hurts when i run"},
+  "F04": {},
+  "F07": {"snoring-check": "husband says i stop breathing, wife says i stop breathing, partner says i stop breathing, i stop breathing in my sleep, he stops breathing when he sleeps, she stops breathing in her sleep, i choke in my sleep, gasp in my sleep, wake up choking, signs of sleep apnea, do i have sleep apnea, tired all day and snore"},
+  "F05": {"clinician-page": "one page med list to hand to the er, med list for the er, medicine list for the hospital, one page for the emergency room"},
+  "G02": {"two-of-us": "premarital, premarital counseling, before we get married, things to talk about before marriage, questions before marriage, engaged and planning"},
+  "G03": {"warranty": "home warranty claim denied, home warranty denied my claim, home warranty wont cover, warranty claim denied, warranty company said no"},
+  "G06": {"roadside": "car was towed, my car got towed, car towed, tow yard, impound lot, car impounded, get my car back from the tow yard", "bill-of-sale": "tolls after i sold the car, tickets after i sold the car, still getting tolls for a car i sold", "fair-price": "car radiator leaking, truck radiator, radiator leak in my car, coolant leak"}};
 const PHRASES = {
   G01: { fix: 'railing on the stairs, loose stair railing, fix a stair railing, wobbly handrail' },
   G03: { closet: 'kid outgrew his boots, kid outgrew her shoes, outgrown clothes, outgrew his clothes, save it for the younger one, hand me downs, pass down clothes' },
@@ -146,6 +156,7 @@ export function startWith(m) {
     // The sample family sees a marked example until the first word is typed. Your own library starts with a plain empty box.
     if (egs.length) { for (const f of egs) { f.sample = f.default; delete f.default; } const own = t.run; const eg = sampled({ ...t }); t.fields = eg.fields; t.resultFirst = false; t.run = (v, ctx) => (sampleHere(ctx.store) ? eg.run(v, ctx) : own(v, ctx)); }
     const box = SAMPLE_WHEN_EMPTY[m.code]?.[t.key];
+    if (MORE[m.code]?.[t.key]) t.words = [t.words, MORE[m.code][t.key]].filter(Boolean).join(', ');
     if (PHRASES[m.code]?.[t.key]) t.words = [t.words, PHRASES[m.code][t.key]].filter(Boolean).join(', ');
     if (WORDS[m.code]?.[t.key]) t.words = `${t.words ?? ''} ${WORDS[m.code][t.key]}`.trim();
     const run = t.run; const need = NEEDS[m.code]?.[t.key];

@@ -271,3 +271,42 @@ wifi bad upstairs | L03/dead-spots
 someone is in my email account | L04/hacked
 clicked a weird link in a text | L04/clicked
 microsoft called about a virus | L04/scam,L04/clicked
+# Round 12: what people typed on the vote, and near relatives.
+brain eating amoeba | J06/sick
+scanner frequency for the fire department | C07/find-station
+showtimes | C04/coming
+heckler | C09/heckled
+bow rehair | C05/care
+my recording has echo | C06/start-show
+what's open at 4 am | I03/shops
+when to prune apple tree | J04/tree
+sprained ankle | F05/first-aid,C08/log-injury,F03/sore-spot
+stress fracture | F03/sore-spot,F05/first-aid
+cat accident | G05/behavior
+relocation package | G04/job-move
+radiator not getting hot | G01/trouble
+home warranty claim denied | G03/warranty
+one page med list to hand to the ER | F05/clinician-page
+smelly washer | G01/clean
+premarital | x-life-getting-married
+car was towed | G06/roadside
+hive inspection | G05/hive
+dentures fell in toilet | F01/denture
+my food stamps stopped | E06/appeal
+they stopped my food stamps, I want a hearing | E06/appeal
+dad has dementia and no power of attorney | H03/cant-sign
+guardianship of my father | H03/cant-sign
+am I a dependent | D09/dependent
+dealer offered me 72 months at 11 percent | D03/loan
+is 24 oz for 5.99 better than 40 oz for 8.99 | D08/unit
+write about my wife who died | K04/write
+can't get calls | L01/fix
+proof of employment letter | x-letters
+deliver package route | I01/drive
+what do I say when they ask why I left | A04/practice
+excel formula | L02/app-help
+w2 | D09/forms
+W-2 | D09/forms
+basketball game Tuesday | C08/my-teams
+soccer practice canceled | K02/once
+Krakens score | C08/scores

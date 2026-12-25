@@ -18,3 +18,18 @@ slept 5 hours | SleepLog | 5
 electric bill was 143 this month | Transactions | -143
 call the school about the bus | Tasks |
 walked 2 miles this morning | Workouts | 2
+# Round 12: names after "is my daughter", invoices, mileage, dates.
+Rosa is my daughter, born May 4 2017 | People | Rosa
+My daughter Rosa was born May 4 2017 | People | 2017-05-04
+Maria Lopez is my sister, birthday June 3 1980 | People | Lopez
+Leo is my son, he is 6 | People | Leo
+invoiced Dale Hutchins $1,840 | Invoices | 1840
+billed the Garcias $300 for the fence | Invoices | 300
+sent an invoice to Acme Corp for $900 for the logo, due January 15 | Invoices | -01-15
+got invoiced $200 by the plumber | Tasks | Pay the plumber $200
+invoiced by the electrician $90 | Tasks | electrician
+I have a 2012 Civic with 131,000 miles | Vehicles | 131000
+my Civic has 131,000 miles | Vehicles | 131000
+my truck is a Ford F-150 with 90,000 miles | Vehicles | 90000
+vacation Jan 3 to Jan 9 | CalendarEvents | Vacation
+dinner at half past six tomorrow | CalendarEvents |

@@ -6,6 +6,7 @@ import { folded, saysItself } from '../core/units.js';
 import { asDay, today, nice, addTo, fromDay, toDay, dayOf } from '../core/dates.js';
 import { finishTask, reopenTask } from '../core/reminders.js';
 import { jobAt, titleOf } from '../core/registry.js';
+import { milesNow } from '../core/household.js';
 import { openForm, Field, presetOf, looseIn, looseNow, looseSays } from './record.js';
 
 export const VIEW = { list: ['List', 'list'], table: ['Table', 'table-2'], cards: ['Cards', 'layout-grid'], gallery: ['Tiles', 'images'], board: ['Board', 'square-kanban'], calendar: ['Calendar', 'calendar-days'], timeline: ['Timeline', 'milestone'], checklist: ['Checklist', 'list-checks'], chart: ['Chart', 'chart-column'], tree: ['Tree', 'list-tree'] };
@@ -35,17 +36,19 @@ const Mark = ({ table, row }) => { const m = markOf(table, row.Key); return html
 function RowLine0({ table, row, show, picked, onPick, extra, code, under, plain = false, bare = null }) {
   const t = app.store.t(table); const cols = (show ?? t.meta.list ?? []).slice(0, 5); const locked = app.store.isShut(table, row); const sub = locked ? 'Asks for your password' : app.store.records.get(`${table}|${row.Key}`)?.Subtitle;
   const f = facts(t, cols, row); const d = nextDate(table, row);
+  const miles = table === 'Vehicles' ? milesNow(app.store, row) : null;
   return html`<li class=${`row ${picked ? 'picked' : ''}`}>${onPick && html`<input type="checkbox" checked=${picked} aria-label=${`Pick ${app.store.title(table, row)}`} onChange=${onPick} />`}
     ${code && html`<${Badge} code=${code} size=${32} />`}
     <a class="rmain" href=${`#${link.row(table, row)}`}><span class="rt"><${Title} table=${table} row=${row} under=${under} /><${Mark} table=${table} row=${row} /></span>
-      <span class="rs">${f.length ? f.map((x) => (isYes(t, x) ? html`<span class="yes1">${labelAt(t, x.c).replace(/\?$/, '')}</span>` : html`<span>${(plain && t.byName.get(x.c)?.type === 'TEXT') || saysItself(t, x.c, row) || bare?.includes(x.c) ? '' : html`<small>${labelAt(t, x.c)}</small> `}<${ValAt} t=${t} path=${x.c} row=${row} plain=${true} /></span>`)) : sub && html`<span>${sub}</span>`}</span></a>
+      <span class="rs">${miles && html`<span><small>Miles</small> ${miles.miles.toLocaleString('en-US')}</span>`}${f.length ? f.map((x) => (isYes(t, x) ? html`<span class="yes1">${labelAt(t, x.c).replace(/\?$/, '')}</span>` : html`<span>${(plain && t.byName.get(x.c)?.type === 'TEXT') || saysItself(t, x.c, row) || bare?.includes(x.c) ? '' : html`<small>${labelAt(t, x.c)}</small> `}<${ValAt} t=${t} path=${x.c} row=${row} plain=${true} /></span>`)) : sub && html`<span>${sub}</span>`}</span></a>
     ${extra}${d && html`<${DateBadge} d=${d} />`}</li>`;
 }
 const Card = ({ table, row, show, big }) => {
   const t = app.store.t(table); const f = facts(t, (show ?? t.meta.list ?? []).slice(0, big ? 3 : 5), row); const d = nextDate(table, row); const s = app.store.title(table, row);
+  const odo = table === 'Vehicles' ? milesNow(app.store, row) : null;
   return html`<a class=${`card ${big ? 'tile' : ''}`} href=${`#${link.row(table, row)}`} style=${big ? { '--h': [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7) } : {}}>
     ${big && html`<span class="mono" aria-hidden="true">${s.replace(/^(The|A|An) /, '').slice(0, 2)}</span>`}<strong><${Title} table=${table} row=${row} /><${Mark} table=${table} row=${row} /></strong>
-    <dl>${f.map((x) => (isYes(t, x) ? html`<div class="yes1"><dt>${labelAt(t, x.c).replace(/\?$/, '')}</dt><dd><${Icon} name="check" size=${16} /><span class="sr">Yes</span></dd></div>` : html`<div><dt>${labelAt(t, x.c)}</dt><dd><${ValAt} t=${t} path=${x.c} row=${row} plain=${true} /></dd></div>`))}</dl>${d && html`<${DateBadge} d=${d} />`}</a>`;
+    <dl>${odo && html`<div><dt>Miles</dt><dd>${odo.miles.toLocaleString('en-US')} <small>on ${nice(odo.day, { short: true })}</small></dd></div>`}${f.map((x) => (isYes(t, x) ? html`<div class="yes1"><dt>${labelAt(t, x.c).replace(/\?$/, '')}</dt><dd><${Icon} name="check" size=${16} /><span class="sr">Yes</span></dd></div>` : html`<div><dt>${labelAt(t, x.c)}</dt><dd><${ValAt} t=${t} path=${x.c} row=${row} plain=${true} /></dd></div>`))}</dl>${d && html`<${DateBadge} d=${d} />`}</a>`;
 };
 
 function filterable(t) { return t.columns.filter((c) => c.options || c.references || c.type === 'BOOLEAN' || c.type === 'DATE' || c.type === 'DATETIME'); }

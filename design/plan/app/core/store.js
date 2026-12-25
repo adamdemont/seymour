@@ -195,7 +195,7 @@ export class Store {
   /** Rows that live inside another one (a line on a list, a size, a part number), for when the search above has room left. The same hidden and locked rules hold. */
   findParts(text, limit = 20) {
     const ws = text.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return []; const out = []; const hid = this.hidden(); const { noSearch, locked } = this.marks();
-    for (const [k, x] of this.parts) { if (!ws.every((w) => x.includes(w)) || hid.has(k) || noSearch.has(k)) continue; const i = k.indexOf('|'); const n = k.slice(0, i); if (QUIET.has(n)) continue; const row = this.byKey(n, k.slice(i + 1)); if (!row || (locked.size && this.isShut(n, row))) continue; out.push({ ...this.records.get(k), score: ws.every((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x)) ? 1 : 0 }); }
+    for (const [k, x] of this.parts) { if (!ws.every((w) => (w.length < 4 ? new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x) : x.includes(w))) || hid.has(k) || noSearch.has(k)) continue; const i = k.indexOf('|'); const n = k.slice(0, i); if (QUIET.has(n)) continue; const row = this.byKey(n, k.slice(i + 1)); if (!row || (locked.size && this.isShut(n, row))) continue; out.push({ ...this.records.get(k), score: ws.every((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(x)) ? 1 : 0 }); }
     return out.sort((a, b) => b.score - a.score || (b.UpdatedAt ?? 0) - (a.UpdatedAt ?? 0)).slice(0, limit);
   }
   /** A surprise someone is keeping from you (a gift another person already bought) stays out of sight until its day, with everything that would give it away. */

@@ -1,3 +1,4 @@
+import { heedPlace } from './place-said.js';
 import { samples } from './samples.js';
 import { orElse } from './money-else.js';
 import { forNow } from './firsts.js';
@@ -90,7 +91,7 @@ const owner = ({ bad, fix, st, w, on, today, lim, r, only, amt, who }) => {
 };
 /** Today's words for what the old papers call something else. */
 const OLD = [[/\bguns?\b|firearm|weapon/, /\barms\b/], [/speech|press|protest|assembl/, /speech|assembl/], [/slave/, /slave|servitude/], [/privacy|phone search|house search|search/, /search/], [/lawyer|attorney/, /counsel/], [/\bvot|election/, /\bvot/], [/silent|miranda|self.?incrim/, /witness against/], [/jury|trial/, /jury|trial/], [/bail|punish/, /bail|punish/]];
-export default orElse(samples({
+export default heedPlace(orElse(samples({
   code: 'E05', icon: 'shield',
   blurb: 'What you can do, say and ask for, in the moment. General information, not legal advice.',
   glance: [
@@ -258,4 +259,4 @@ export default orElse(samples({
     'E05-20': { s: 'works', go: 'tool:write-down', try: 'Type what happened and the list of missing pieces gets shorter. The leaf blower notes show for the same neighbor.' },
     'E05-21': { s: 'works', go: 'tool:changed', try: 'Seven steps in the right to vote, from 1870 to 2013. Pick "Student speech at school" for the court decisions.' },
   },
-}));
+})), { situation: { state: 'st', text: ['sit_else', 'sit'] }, tenant: { state: 'st', text: ['what_else', 'fix'] }, worker: { text: ['what_else'] }, consumer: { text: ['what_else'] }, school: { text: ['what_else', 'q'] } });

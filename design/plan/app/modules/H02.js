@@ -1,3 +1,4 @@
+import { heedPlace } from './place-said.js';
 import { orElse } from './money-else.js';
 import { collect, collectFields } from './in-trouble.js';
 import { forNow } from './firsts.js';
@@ -10,7 +11,7 @@ const matter = (d, where = [], extra = {}) => ({ key: 'm', label: 'Matter', type
 const row = (key, label, table, d, where = [], extra = {}) => ({ key, label, type: 'row', table, where, default: ({ store }) => idOf(store, table, d), ...extra });
 const HIDDEN = { exists: { table: 'RecordMarks', where: [['EntityType', 'is', 'LegalMatters'], ['EntityKey', 'is', '{Key}'], ['IsHiddenFromHome', 'is', 1]] } };
 
-export default orElse({
+export default heedPlace(orElse({
   code: 'H02', icon: 'gavel',
   blurb: 'Every date, letter and piece of proof for a legal problem, and free help close by.',
   glance: [
@@ -151,4 +152,4 @@ export default orElse({
     'H02-24': { s: 'works', go: 'tool:money', try: 'The roof losses are split into proven, likely and a guess. Mold has no number yet. Add a loss and save.' },
     'H02-25': { s: 'works', go: 'tool:mediation', try: 'For Tina it says first that she can ask for separate rooms or to skip it. Pick the roof to see an ordinary talk.' },
   },
-});
+}), { 'find-help': { state: 'state', text: ['need_else'] } });
