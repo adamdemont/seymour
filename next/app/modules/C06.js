@@ -119,7 +119,7 @@ export default wellSaid(basics(byTab(steady({
       } },
     { key: 'resume', resultFirst: true, name: 'Play from where I left off', icon: 'circle-play', about: 'Press play and it starts at your place, at your speed, with chapters, the words as they are said, and a sleep timer.', words: 'play podcast listen sound resume', features: ['C06-02', 'C06-11', 'C06-12', 'C06-08'],
       fields: [
-        { key: 'ep', label: 'Episode', type: 'row', table: 'PodcastEpisodeDetails', sort: 'PublishedAt down', default: ({ store }) => { const p = store.where('PersonWorks', (r) => r.Status === 'In progress' && r.ProgressSeconds > 0 && mine(store)(r)).map((r) => store.one('PodcastEpisodeDetails', { WorkID: r.WorkID })).filter(Boolean)[0]; return p?.ID ?? null; } },
+        { key: 'ep', label: 'Episode', type: 'row', table: 'PodcastEpisodeDetails', sort: 'PublishedAt down', default: ({ store }) => { const p = store.where('PersonWorks', (r) => r.Status === 'In progress' && r.ProgressSeconds > 0 && mine(store)(r)).map((r) => store.one('PodcastEpisodeDetails', { WorkID: r.WorkID })).filter(Boolean)[0]; return p?.ID ?? episodes(store).find((e) => !e.DuplicateOfWorkID)?.ID ?? null; } },
         { key: 'at', label: 'I am at (leave empty for your saved place)', type: 'text', help: 'Minutes and seconds, such as 23:10.' },
         { key: 'note', label: 'Mark this moment with a note', type: 'text' },
         { key: 'sleep', label: 'Sleep timer, minutes', type: 'number' },
