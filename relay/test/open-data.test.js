@@ -103,8 +103,10 @@ test('a town\'s water systems come from EPA with ten years of violations, and no
   assert.deepEqual(body.systems, [{ id: 'XX0000001', name: 'SAMPLE CITY WATER', people: 5000, source: 'surface', violations: 2, healthBased: 1, open: 1, last: `${year}-01-01`, lastHealth: `${year - 1}-03-01` }]);
   assert.equal(body.since, String(year - 10));
   assert.doesNotMatch(JSON.stringify(body), /PAT SAMPLE|555-0100/);
-  assert.match(seen[0], /sdwis\.geographic_area\/city_served\/equals\/SAMPLE%20CITY\/and\/state_served\/equals\/XX\//);
+  assert.match(seen[0], /sdwis\.geographic_area\/city_served\/beginsWith\/SAMPLE%20CITY\/and\/state_served\/equals\/XX\//);
   assert.deepEqual(waterSystemsOf([{ pwsid: 'bad id', pws_type_code: 'CWS', pws_activity_code: 'A' }]), []);
+  const at = (pwsid, city_served) => ({ pwsid, city_served, pws_type_code: 'CWS', pws_activity_code: 'A' });
+  assert.deepEqual(waterSystemsOf([at('XX0000001', 'SAMPLE CITY (C)'), at('XX0000002', 'SAMPLE CITY HILLS'), at('XX0000003', 'SAMPLE CITY')], 'SAMPLE CITY'), ['XX0000001', 'XX0000003']);
   assert.equal(trimWater([], [], '2000'), null);
   assert.equal((await ask('/api/svc/water?city=x&state=Florida', base)).status, 400);
 });

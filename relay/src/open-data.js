@@ -135,7 +135,7 @@ export function openRequest(q, url, env) {
     const city = (str(p.get('city'), 60) ?? '').toUpperCase();
     const state = (p.get('state') ?? '').trim().toUpperCase();
     if (!/^[A-Z][A-Z .'-]{1,59}$/.test(city) || !/^[A-Z]{2}$/.test(state)) return { refuse: 'Give a town and a two-letter state.' };
-    return { href: `${OPEN.sdwis}.geographic_area/city_served/equals/${encodeURIComponent(city)}/and/state_served/equals/${state}/1:200/json`, cacheKey: `${state}:${city}` };
+    return { href: `${OPEN.sdwis}.geographic_area/city_served/beginsWith/${encodeURIComponent(city)}/and/state_served/equals/${state}/1:200/json`, cacheKey: `begins:${state}:${city}`, words: city };
   }
   if (q === 'area' || q === 'rent') {
     const zip = (p.get('zip') ?? '').trim();
@@ -272,9 +272,11 @@ export function trimFlood(data) {
 }
 
 /** The active community water systems among a town's (SDWIS geographic areas), largest last asked. @param {any} rows */
-export function waterSystemsOf(rows) {
+export function waterSystemsOf(rows, city = '') {
   if (!Array.isArray(rows)) return null;
-  const ids = rows.filter((r) => r?.pws_type_code === 'CWS' && r?.pws_activity_code === 'A' && /^[A-Z0-9]{9}$/.test(String(r?.pwsid ?? ''))).map((r) => String(r.pwsid));
+  // Some states write "BINGHAMTON (C)" for the city and "(T)" for the town around it; "ROCHESTER HILLS" is another place.
+  const town = (/** @type {unknown} */ v) => String(v ?? '').toUpperCase().replace(/\s*\([A-Z]{1,3}\)$/, '').trim();
+  const ids = rows.filter((r) => (!city || !r?.city_served || town(r.city_served) === city) && r?.pws_type_code === 'CWS' && r?.pws_activity_code === 'A' && /^[A-Z0-9]{9}$/.test(String(r?.pwsid ?? ''))).map((r) => String(r.pwsid));
   return [...new Set(ids)].slice(0, 4);
 }
 
@@ -361,7 +363,7 @@ export async function openData(_request, env, ctx, url, q) {
     body = { flood: f };
   }
   else if (q === 'water') {
-    const ids = waterSystemsOf(r.data);
+    const ids = waterSystemsOf(r.data, ask.words);
     if (!ids) return refuse(502, 'unavailable', "EPA's drinking water records sent no answer.");
     // Violations in the last ten years, each system asked once (a town has one to four).
     const since = `${new Date().getUTCFullYear() - 10}-01-01`;

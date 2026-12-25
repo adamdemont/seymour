@@ -771,8 +771,8 @@
     {"Key":"g2-md-fit","VehicleMakeID":"g2-mk-honda","Name":"Fit","VehicleType":"Car"}
   ],
   "VehicleRatings": [
-    {"Key":"g2-vr-mazda3","ModelText":"Mazda Mazda3","VehicleModelID":"g2-md-mazda3","ModelYear":2017,"FuelType":"Gasoline","WasTested":true,"OverallStars":5,"CityMPG":28,"HighwayMPG":37,"CombinedMPG":32,"SourceName":"Copied from the prototype, not yet compared with NHTSA or FuelEconomy.gov","SourceURL":"https://www.fueleconomy.gov"},
-    {"Key":"g2-vr-fit","ModelText":"Honda Fit","VehicleModelID":"g2-md-fit","ModelYear":2015,"FuelType":"Gasoline","WasTested":true,"OverallStars":5,"CityMPG":33,"HighwayMPG":41,"CombinedMPG":36,"SourceName":"Copied from the prototype, not yet compared with NHTSA or FuelEconomy.gov","SourceURL":"https://www.fueleconomy.gov"},
+    {"Key":"g2-vr-mazda3","ModelText":"Mazda Mazda3","VehicleModelID":"g2-md-mazda3","ModelYear":2017,"FuelType":"Gasoline","WasTested":true,"OverallStars":5,"CityMPG":28,"HighwayMPG":37,"CombinedMPG":32,"SourceName":"Typed in by hand, not yet compared with NHTSA or FuelEconomy.gov","SourceURL":"https://www.fueleconomy.gov"},
+    {"Key":"g2-vr-fit","ModelText":"Honda Fit","VehicleModelID":"g2-md-fit","ModelYear":2015,"FuelType":"Gasoline","WasTested":true,"OverallStars":5,"CityMPG":33,"HighwayMPG":41,"CombinedMPG":36,"SourceName":"Typed in by hand, not yet compared with NHTSA or FuelEconomy.gov","SourceURL":"https://www.fueleconomy.gov"},
     {"Key":"g2-vr-trucksterr","ModelText":"Family Truckster wagon (made up)","ModelYear":1983,"FuelType":"Gasoline","WasTested":false,"CombinedMPG":14,"ComplaintCount":41,"RecallCount":3,"SourceName":"A made-up car, to show how the page looks"}
   ],
   "VehicleComplaintParts": [

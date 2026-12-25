@@ -76,7 +76,7 @@ export default orElse(samples({
     'D05-05': { s: 'works', go: 'tool:budget', try: 'Type 500 under Someone asks for. The answer changes. Then change the percent to 2 and save the new plan.' },
     'D05-06': { s: 'works', go: 'tool:pledges', try: 'The library gift is due for its yearly look. Choose Raise, type 8 and see the new yearly cost. Save it.' },
     'D05-07': { s: 'works', go: 'tool:where', try: 'Pick Mattresses. It saves you a drive to the thrift shop. Then pick Books and see the rule about Kanamit.' },
-    'D05-08': { s: 'net', go: 'tool:near', try: 'Pick Animals. See the rescue, a cat reading job and one marked avoid. The link searches the public list for your town.', gap: 'New charities open in the public list on the web. Showing them here needs the internet part.' },
+    'D05-08': { s: 'works', go: 'tool:near', try: "Pick Animals. See the rescue, a cat reading job and one marked avoid. The button finds more on the map, and the link searches the public list for your town." },
     'D05-09': { s: 'works', go: 'tool:blood', try: 'Look at Rowan, then Morgan. Turn on Log a visit and save one. The next date moves by 56 days.' },
     'D05-10': { s: 'works', go: 'tool:neighbors', try: 'See the ladder promised to Sam. Pick Meal, type a pot of soup and a date next week, and save the promise.' },
     'D05-11': { s: 'works', go: 'tool:year', try: 'See the whole year on one page. Type a line about what you are glad about. It joins the page to copy.' },

@@ -25,6 +25,7 @@ const WHY = { 429: ['busy', 'Too many questions at once. Try again in a minute.'
  * net(store) gives the ways to ask. Every question names its service (a ServiceKey in OutsideServices) and says in words what it asked.
  *   net.json(service, words, url)   JSON from any public address
  *   net.text(service, words, url)   the text of it
+ *   net.picture(service, words, url)  a picture, as a Blob
  *   net.keyed(service, words, who, path)  data that needs Seymour's key; who is a name in relay/src/keyed.js
  *   net.relay(service, words, path) one of the relay's own services, such as /api/svc/places/find?q=...
  */
@@ -35,11 +36,12 @@ export function net(s, { fetcher = (...a) => globalThis.fetch(...a), timeout = 2
     if (!online()) throw new NoAnswer('offline', 'No connection right now. What is saved here still works.');
     let r; try { r = await fetcher(path, { headers: { accept: '*/*' }, credentials: 'omit', signal: AbortSignal.timeout(timeout) }); } catch { note(s, service, words, 'Failed'); throw new NoAnswer(online() ? 'failed' : 'offline', online() ? `${service.Name} did not answer.` : 'The connection dropped.'); }
     const status = Number(r.headers.get('x-seymour-status')) || r.status;
-    if (!r.ok) { let said = null; try { said = (await r.json()).error; } catch { /* not ours */ } note(s, service, words, status === 404 ? 'Answered' : 'Failed'); if (said === 'no_key' || said === 'not_ready' || said === 'not_configured') throw new NoAnswer('key', `${service.Name} needs a key that Seymour does not have yet.`); const [kind, why] = WHY[status] ?? ['failed', `${service.Name} did not answer (${status}).`]; throw new NoAnswer(kind, why); }
+    if (!r.ok) { let said = null; try { said = (await r.json()).error; } catch { /* not ours */ } note(s, service, words, status === 404 ? 'Answered' : 'Failed'); if (said === 'no_key' || said === 'not_ready' || said === 'not_configured' || said === 'not_set_up' || said === 'key_refused') throw new NoAnswer('key', `${service.Name} needs a key that Seymour does not have yet.`); const [kind, why] = (status === 503 && r.headers.get('x-seymour-status') ? WHY[502] : null) ?? WHY[status] ?? ['failed', `${service.Name} did not answer (${status}).`]; throw new NoAnswer(kind, why); }
+    if (as === 'blob') { let b; try { b = await r.blob(); } catch { note(s, service, words, 'Failed'); throw new NoAnswer('failed', 'The picture was cut off.'); } note(s, service, words, 'Answered', b.size); return b; }
     let text; try { text = await r.text(); } catch { note(s, service, words, 'Failed'); throw new NoAnswer('failed', 'The answer was cut off.'); }
     let out = text; if (as === 'json') try { out = JSON.parse(text); } catch { note(s, service, words, 'Failed'); throw new NoAnswer('failed', `${service.Name} sent something Seymour could not read.`); }
     note(s, service, words, 'Answered', text.length); return out;
   }
   const out = (url, as) => `/api/fetch?${as === 'json' ? 'as=json&' : ''}url=${encodeURIComponent(url)}`;
-  return { json: (key, words, url) => ask(key, words, out(url, 'json'), 'json'), text: (key, words, url) => ask(key, words, out(url), 'text'), relay: (key, words, path) => ask(key, words, path, 'json'), keyed: (key, words, who, path) => ask(key, words, `/api/svc/keyed/${who}?path=${encodeURIComponent(path)}`, 'json') };
+  return { json: (key, words, url) => ask(key, words, out(url, 'json'), 'json'), text: (key, words, url) => ask(key, words, out(url), 'text'), picture: (key, words, url) => ask(key, words, out(url), 'blob'), relay: (key, words, path) => ask(key, words, path, 'json'), keyed: (key, words, who, path) => ask(key, words, `/api/svc/keyed/${who}?path=${encodeURIComponent(path)}`, 'json') };
 }

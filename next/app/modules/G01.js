@@ -98,7 +98,7 @@ export default startWith({
     'G01-08': { s: 'works', go: 'tool:lease', try: 'The Elm Street lease shows May rent paid in three tries, one of them bounced, and a deposit the landlord kept until a judge gave it back. Type a day under Moving out on, and a notice letter is ready to copy.' },
     'G01-09': { s: 'works', go: 'tool:G04/deposit', try: 'Four long scratches were there on the first day, so all $925 came back. Type a new date under I gave back the keys on, and the letter that asks for the money is ready.' },
     'G01-10': { s: 'works', go: 'tool:jump', try: 'Electricity is up about 66 percent a day from a year ago. Switch to Water to see the overnight leak test.' },
-    'G01-11': { s: 'net', go: 'tool:water', try: 'Lead tested at 2.1 ppb beside the limit. Pick Nitrate to see which filter works and why boiling makes it worse.', gap: 'Your water system\'s own yearly results come from the EPA\'s public records in the live app. Your tests and the advice work now.' },
+    'G01-11': { s: 'works', go: 'tool:water', try: 'Lead tested at 2.1 ppb beside the limit. Pick Nitrate to see which filter works and why boiling makes it worse.' },
     'G01-12': { s: 'works', go: 'tool:clean', try: 'Rooms are ranked by dirt level. Say you have 30 minutes, then pick what you did. The next turn goes to whoever did the least this month.' },
     'G01-13': { s: 'works', go: 'tool:guests', try: 'Pick A sitter. The page puts 911, shutoffs and the next trash day first and leaves out codes. Copy or print it.' },
     'G01-14': { s: 'works', go: 'tool:mail', try: 'Furnace filters are late, boots wait at the post office, and Henry\'s letter needs an answer. Type two dates to keep a mail hold.' },

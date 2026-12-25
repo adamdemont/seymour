@@ -57,11 +57,6 @@ const inFda = {
   id: 'recall-word-food', service: 'openfda', label: 'Look in food recalls', sends: 'the word you typed.', tools: ['D08/recalls'], ask: wordAsked, get: (net, { q }) => askFda(net, `Food recalls that name ${q}`, `/food/enforcement.json?search=(product_description:${quoted(q)}+recalling_firm:${quoted(q)})+AND+report_date:[${since(3)}+TO+${today().replace(/-/g, '')}]&sort=report_date:desc&limit=20`),
   show: (l, s, { q }) => ({ headline: showing(l.length, q, 'FDA'), items: l.map((r) => ({ title: str(r.product_description, 160) ?? 'Food recall', url: fdaPage(r), sub: [fdaDay(r.recall_initiation_date), r.classification, r.status].map((x) => str(x, 40)).filter(Boolean).join('. '), note: [str(r.reason_for_recall, 220), str(r.code_info, 160)].filter(Boolean).join(' Codes: ') })), none: 'No food recall in the last three years has that word. Meat, chicken and egg products are on the USDA list.', credit: 'From openFDA. FDA has not checked how this app uses its data. Do not use it alone to decide about your care.' }),
 };
-const inUsda = {
-  id: 'recall-word-meat', service: 'fsis', label: 'Look in meat and egg recalls', sends: 'the word you typed.', tools: ['D08/recalls'], ask: wordAsked, get: (net, { q }) => net.json('fsis', `Meat recalls that name ${q}`, `https://www.fsis.usda.gov/fsis/api/recall/v/1?field_translation_language=en&field_summary_value=${enc(q)}`),
-  show: (a, s, { q }) => { const l = list(a).filter((r) => r?.langcode !== 'Spanish').sort((x, y) => (String(x.field_recall_date) < String(y.field_recall_date) ? 1 : -1)); return { headline: showing(l.length, q, 'USDA'), items: l.slice(0, 15).map((r) => ({ title: plain(r.field_title, 200) ?? 'Meat recall', url: https(String(r.field_recall_url ?? '')) ?? 'https://www.fsis.usda.gov/recalls', sub: [r.field_recall_date, r.field_recall_classification, r.field_active_notice === 'True' ? 'Still active' : null].map((x) => str(x, 60)).filter(Boolean).join('. '), note: str(plain(r.field_recall_reason, 200), 200) })), none: 'No USDA notice has that word.', credit: 'From the USDA Food Safety and Inspection Service.' }; },
-};
-
 const UNIT = { oz: 'oz', lb: 'lb', lbs: 'lb', 'fl oz': 'fl oz', floz: 'fl oz', g: 'g', kg: 'kg', ml: 'ml', cl: null, l: 'L', gal: 'gal', qt: 'qt', pt: 'pt', ct: 'count', count: 'count' };
 export const sizeOf = (t) => { const m = /(\d+(?:[.,]\d+)?)\s*(fl\.?\s*oz|floz|oz|lbs?|kg|g|ml|l|gal|qt|pt|ct|count)\b/i.exec(t ?? ''); const u = m && UNIT[m[2].toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ')]; return u ? { PackageQuantity: num(m[1].replace(',', '.')), PackageUnit: u } : {}; };
 const OPEN = [['Open Food Facts', 'https://world.openfoodfacts.org', 'Food'], ['Open Products Facts', 'https://world.openproductsfacts.org', null], ['Open Beauty Facts', 'https://world.openbeautyfacts.org', 'Personal care'], ['Open Pet Food Facts', 'https://world.openpetfoodfacts.org', 'Pet supply']];
@@ -94,4 +89,4 @@ const page = {
   },
 };
 export const jobs = [foods, notices];
-export const lookups = [barcode, page, inCpsc, inFda, inUsda];
+export const lookups = [barcode, page, inCpsc, inFda];

@@ -101,7 +101,7 @@ export default startWith({
     'G03-01': { s: 'works', go: 'tool:inventory', try: 'Totals for 22 Maple Street by room. Pick Missing proof to see what needs a photo, or Costly single things for the policy\'s small limits.' },
     'G03-02': { s: 'phone', go: 'tool:capture', try: 'Pick the garage and type "2 bikes 150" and "Ladder". Both go to the pile. Then open Name the pile.', gap: 'Shooting photo after photo needs the phone app. Here you type a line for each thing and attach photos on its page.' },
     'G03-03': { s: 'works', go: 'tool:warranty', try: 'The television is past the maker\'s year, but the card added one more. Type what is wrong and a claim letter appears.' },
-    'G03-04': { s: 'net', go: 'tool:recall', try: 'The cordless drill\'s serial number falls in a made-up recall, and Gart has it. The note to him is ready.', gap: 'The notices here are made-up sample copies. The finished app checks the official lists on its own.' },
+    'G03-04': { s: 'works', go: 'tool:recall', try: "The cordless drill's serial number falls in a recall, and Gart has it. The note to him is ready." },
     'G03-07': { s: 'phone', go: 'tool:receipt', try: 'Two things from Hill Valley Outfitters, with tax shared out and the bank charge found. Type WOOL under Leave these out to skip one.', gap: 'Reading a photo or scanning a barcode needs the phone app. Here you paste the words or type the number.' },
     'G03-08': { s: 'works', go: 'tool:where', try: 'Type bats. It is on the list for Bin 4, on the metal shelf in the basement. Type B-04 to open the whole bin.' },
     'G03-11': { s: 'works', go: 'tool:lending', try: 'Gart has the cordless drill and it is late. Pick Ask again for a firmer note, then say you sent it.' },
