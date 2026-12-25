@@ -124,10 +124,17 @@ export function findGuides(s, q, kinds = null) {
   const words = String(q ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? []; const SKIP = new Set(['my', 'the', 'is', 'it', 'a', 'an', 'to', 'i', 'on', 'in', 'of', 'how', 'do', 'and', 'or', 'me', 'can', 'not', 'wont', 'won', 't', 'for']);
   const keep = words.filter((x) => !SKIP.has(x)); return s.all('TechGuides').filter((g) => !kinds || kinds.includes(g.GuideKind)).map((g) => { const name = g.Name.toLowerCase(); const more = `${g.SearchWords ?? ''} ${g.FirstLine}`.toLowerCase(); const n = keep.reduce((a, x) => a + (name.includes(x) ? 3 : 0) + (more.includes(x) ? 2 : 0), 0); return { g, n }; }).filter((x) => !keep.length || x.n > 0).sort((a, b) => b.n - a.n || a.g.SortOrder - b.g.SortOrder).map((x) => x.g);
 }
+/** Do the guide's own words cover most of what was asked? One shared word such as "phone" is not enough to answer. */
+export function fitsGuide(g, q) {
+  const root = (w) => w.replace(/(ing|ed|es|s)$/, ''); const SKIP = new Set('my the is it a an to i on in of how do and or me can not for with from make get put use want new wont won t isn doesn don phone computer tablet laptop device iphone android please help this that all up off out'.split(' '));
+  const said = String(q ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? []; const keep = said.filter((w) => !SKIP.has(w)).map(root); const t = new Set(`${g.Name} ${g.SearchWords ?? ''}`.toLowerCase().match(/[a-z0-9]+/g).map(root)); const phrases = [g.Name, ...String(g.SearchWords ?? '').split('\n')].map((x) => x.toLowerCase().trim()); const whole = said.join(' ');
+  return phrases.some((x) => x.includes(' ') && whole.includes(x)) || (keep.length > 0 && keep.filter((w) => t.has(w)).length >= Math.max(1, Math.ceil(keep.length * 0.67)));
+}
 /** Text that looks like a password, a key or a full card number. Never let it be saved. */
 export function secretIn(t) {
   const x = String(t ?? ''); if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(x)) return 'a private key'; if (/\b(sk|pk|ghp|gho|xox[bp]|AKIA|AIza)[-_A-Za-z0-9]{14,}/.test(x)) return 'an access key';
-  if (/\b(pass(word|wd)?|pwd|secret|token|api[_ -]?key|pin)\b\s*(is\b|[:=])\s*(?![{<[(*])\S{4,}/i.test(x)) return 'a password or key';
+  if (/\b(pass(word|wd|code)?|pwd|pw|secret|token|api[_ -]?key|pin)\b\s*(is\b|[:=])\s*(?![{<[(*])\S{4,}/i.test(x)) return 'a password or key';
+  if (/\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{4,6}(?:-[A-Z0-9]{4,6}){3,}\b/.test(x)) return 'a license key';
   for (const m of x.matchAll(/\b(?:\d[ -]?){13,19}\b/g)) { const d = m[0].replace(/\D/g, ''); let sum = 0; for (let i = 0; i < d.length; i++) { let n = Number(d[d.length - 1 - i]); if (i % 2) { n *= 2; if (n > 9) n -= 9; } sum += n; } if (sum % 10 === 0) return 'a full card number'; }
   if (/\b\d{3}-\d{2}-\d{4}\b/.test(x)) return 'a Social Security number'; return null;
 }

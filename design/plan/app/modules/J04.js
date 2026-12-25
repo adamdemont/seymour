@@ -5,6 +5,7 @@ import { basics, fold } from './fold.js';
 import { today, key, MONTHS, choices } from './nature.js';
 import * as P from './nature-plants.js';
 import { askAI, watchers } from './nature-animals.js';
+import { careful } from './typed.js';
 
 const text = (k, label, help, more = {}) => ({ key: k, label, type: 'text', help, ...more });
 const num = (k, label, help, more = {}) => ({ key: k, label, type: 'number', help, ...more });
@@ -110,7 +111,7 @@ const mod = {
     'J04-29': { s: 'works', go: 'tool:away', try: 'The Overlook trip makes a day by day list for the sitter, with where each plant is and what is toxic.' },
   },
 };
-export default basics(tidy(fold(mod, [
+export default basics(tidy(fold(careful(mod), [
   { key: 'care', name: 'What needs doing', about: 'Water, feed and turn: what is due today, and how every plant is doing. Damp soil means wait.', parts: [['care', 'Due now'], ['mine', 'Every plant']] },
   { key: 'frost', name: 'Frost, heat and your zone', about: 'What to cover tonight, and when frost ends and starts here.', parts: [['frost', 'What to cover'], ['zone', 'Zone and frost dates']] },
   { key: 'money', name: 'The garden year', about: 'Did the garden pay, and how this year went beside last.', parts: [['money', 'Did it pay?'], ['year', 'Year beside year']] },

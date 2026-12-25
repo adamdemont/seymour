@@ -1,6 +1,6 @@
 // Hardware's answers: what needs you first, fixes, backups, health, handoffs, fit, cables, power and the home server. Not a module.
 import { yearlyCost } from '../core/money.js';
-import { addTo, ago, asDay, cap, checked, clock, daysBetween, findGuides, guide, guideView, installs, kindOf, list, live, low, meId, n1, nameOf, osOf, plural, progress, say, secretIn, sh, systems, tickRows, today, until, user, verName, walk, whose } from './tech.js';
+import { addTo, ago, asDay, cap, checked, clock, daysBetween, findGuides, fitsGuide, guide, guideView, installs, kindOf, list, live, low, meId, n1, nameOf, osOf, plural, progress, say, secretIn, sh, systems, tickRows, today, until, user, verName, walk, whose } from './tech.js';
 import { usd } from './health.js';
 
 const HOLDS = (s, h) => s.get('HardwareCategories', h.HardwareCategoryID)?.HoldsPersonalData;
@@ -61,7 +61,7 @@ export function sheet(v, { store: s }) {
 
 /** L01-03. The steps for a problem, on this device, with what the records already know. */
 export function fix(v, { store: s }) {
-  const key = v.problem ?? 'slow'; const g = guide(s, key); if (!g) return { headline: 'Pick a problem' }; const h = s.get('HardwareItems', v.item); let a = about(h);
+  const key = v.problem ?? 'slow'; const g = guide(s, key); if (!g) return { headline: 'Pick a problem' }; let h = s.get('HardwareItems', v.item); const isP = (x) => s.get('HardwareCategories', x?.HardwareCategoryID)?.KindGroup === 'Printer or scanner'; if (key === 'printer' && !isP(h)) h = s.where('HardwareItems', (x) => isP(x) && !['Gone', 'Stolen', 'Lost'].includes(x.Status))[0] ?? null; else if (key !== 'printer' && isP(h)) h = null; let a = about(h);
   if (g.AboutTable === 'Networks') a = { table: 'Networks', row: s.byKey('Networks', 'l-net-home') ?? s.where('Networks', { NetworkType: 'Home' })[0] }; if (g.AboutTable === 'PhoneLines') { const p = h && s.where('PhoneLines', { HardwareItemID: h.ID })[0]; a = p ? { table: 'PhoneLines', row: p } : null; } if (a && !a.row) a = null;
   const r = guideView(s, key, { about: a, item: h }); const w = r.w; const extra = [];
   if (h && key === 'slow') { const f = readings(s, h, 'Free storage').at(-1); const t = spec(s, h, 'Storage')?.ValueNumber; if (f && t) extra.push({ label: `Free storage on ${h.Name}`, value: `${n1(f.Value)} GB, ${n1((f.Value / t) * 100)} percent`, note: `Read ${sh(asDay(f.ReadAt))}. ${f.Value / t < 0.1 ? 'That is under a tenth, so answer yes.' : 'That is over a tenth, so answer no.'}` }); }
@@ -119,8 +119,8 @@ export function bench(v, { store: s }) {
 
 /** A plain guide for a device: how-tos, setup and accessibility. */
 export function howTo(v, { store: s }) {
-  const h = s.get('HardwareItems', v.item); let key = v.job ?? 'screenshot'; if (v.find) { const hit = findGuides(s, v.find).filter((g) => g.GuideKey !== 'unsafe-home')[0]; if (!hit) return { headline: `No guide for "${v.find}" yet`, lines: findGuides(s, '', ['How do I']).slice(0, 5).map((g) => ({ label: g.Name, value: `${g.MinutesNeeded} min` })) }; key = hit.GuideKey; }
-  const g = guide(s, key); if (!g) return { headline: 'Pick a job' }; const a = g.AboutTable === 'HardwareItems' ? about(h) : null; const r = guideView(s, key, { about: a, item: h }); delete r.w;
+  let h = s.get('HardwareItems', v.item); let key = v.job ?? 'screenshot'; if (v.find) { const hit = findGuides(s, v.find).filter((g) => g.GuideKey !== 'unsafe-home' && fitsGuide(g, v.find))[0]; if (!hit) return { headline: `No guide for "${v.find}" yet`, steps: ['Search the maker\'s own help page for your phone or computer with the same words.', 'Or ask someone you trust to show you once, then save it as your own steps.'], lines: findGuides(s, '', ['How do I']).slice(0, 8).map((g) => ({ label: g.Name, value: `${g.MinutesNeeded} min` })) }; key = hit.GuideKey; }
+  const g = guide(s, key); if (!g) return { headline: 'Pick a job' }; if (/^(print-phone|send-photo|block-number|update-phone)$/.test(key) || /\b(phone|iphone|android)\b/i.test(v.find ?? '')) { const isPhone = (x) => s.get('HardwareCategories', x?.HardwareCategoryID)?.KindGroup === 'Phone or tablet'; if (!isPhone(h)) h = live(s).filter((x) => isPhone(x) && (user(s, x) === meId(s) || !user(s, x)))[0] ?? null; } const a = g.AboutTable === 'HardwareItems' ? about(h) : null; const r = guideView(s, key, { about: a, item: h }); delete r.w;
   const mine = s.where('UserGuides', (u) => u.TechGuideID === g.ID || (u.GuideType === 'My own steps' && h?.HardwareModelID && u.HardwareModelID === h.HardwareModelID)); const lines = [{ label: g.Name, value: g.MinutesNeeded ? `${g.MinutesNeeded} min` : 'Short', note: g.FirstLine }, ...r.lines]; for (const u of mine) lines.push({ label: `Your own steps: ${u.Name}`, value: 'Yours', note: u.Notes?.replace(/\n/g, ' ') });
   return { ...r, lines };
 }

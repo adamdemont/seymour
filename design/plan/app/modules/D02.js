@@ -1,3 +1,4 @@
+import { samples } from './samples.js';
 import { startHere } from './firsts.js';
 import * as AtHome from '../core/household.js';
 import { firstMonth } from './firsts.js';
@@ -12,7 +13,7 @@ const key = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
 const OPEN = ['Upcoming', 'Scheduled', 'Late', 'Partly paid', 'Extended'];
 const OURS = [['BudgetID.IsActive', 'is', 1], ['BudgetID.BelongsTo', 'is', 'Ours']];
 
-export default {
+export default samples({
   code: 'D02', icon: 'wallet-cards',
   blurb: 'What is safe to spend, what is due next, and where the money really goes.',
   glance: [
@@ -69,7 +70,7 @@ export default {
     { key: 'couple', name: 'Yours, mine and ours', icon: 'heart-handshake', about: 'Split the shared bills evenly, by percent or by income. Private items stay private.', features: ['D02-16'], fields: [{ key: 'how', label: 'Split', type: 'select', options: ['By income', 'Evenly', 'By percent'] }, { key: 'mine', label: 'My percent', type: 'number', default: 50, help: 'Used with By percent.' }, { key: 'food', label: 'Include groceries', type: 'checkbox', default: true }], run: couple },
     { key: 'ours', name: 'Whose money is ours?', icon: 'users-round', about: 'Say who you share money with. Every total in Seymour follows it.', features: ['D02-16'], fields: [{ key: 'person', label: 'Person', type: 'row', table: 'People', optional: true, where: [['PersonKind', 'isnt', 'Public figure']] }], run: shareMoney },
     { key: 'challenge', name: 'Challenge tracker', icon: 'flag', about: 'Fills in from your transactions. A slip is one day, never a restart.', features: ['D02-09'], fields: [{ key: 'challenge', label: 'Challenge', type: 'row', table: 'Challenges', where: [['ChallengeKind', 'is', 'Money'], ['Status', 'is', 'Active']], default: key('Challenges', 'd1-chl-quiet') }], run: challenge },
-    { key: 'habit', resultFirst: true, name: 'Real cost of a habit', icon: 'coffee', about: 'A small purchase as a year, and as hours of your pay. No scolding.', features: ['D02-24'], fields: [{ key: 'name', label: 'What is it', type: 'text', default: 'Large coffee' }, { key: 'cost', label: 'Each time', type: 'money', default: 4.75 }, { key: 'times', label: 'Times a week', type: 'number', default: 4 }, { key: 'payee', label: 'Or count real ones at', type: 'text', help: "Part of a payee's name." }, { key: 'hour', label: 'Your take-home an hour', type: 'money', help: 'Empty = from your last pay stub.' }, { key: 'keep', label: 'What if only, a week', type: 'number' }], run: habit },
+    { key: 'habit', resultFirst: true, name: 'Real cost of a habit', icon: 'coffee', about: 'A small purchase as a year, and as hours of your pay. No scolding.', features: ['D02-24'], fields: [{ key: 'name', label: 'What is it', type: 'text', sample: 'Large coffee' }, { key: 'cost', label: 'Each time', type: 'money', sample: 4.75 }, { key: 'times', label: 'Times a week', type: 'number', sample: 4 }, { key: 'payee', label: 'Or count real ones at', type: 'text', help: "Part of a payee's name." }, { key: 'hour', label: 'Your take-home an hour', type: 'money', help: 'Empty = from your last pay stub.' }, { key: 'keep', label: 'What if only, a week', type: 'number' }], run: habit },
     { key: 'meeting', name: 'Monthly money meeting', icon: 'messages-square', about: "A 15-minute agenda built from this month's numbers.", features: ['D02-10'], fields: [{ key: 'well', label: 'What went well', type: 'text' }, { key: 'decision', label: 'One decision', type: 'text' }, { key: 'who', label: 'Who does it', type: 'row', table: 'People', optional: true, where: [['Key', 'in', ['p-rowan', 'p-morgan']]] }], run: meeting },
     { key: 'year-end', name: 'Year-end money review', icon: 'calendar-check', about: 'Totals, wins, the biggest changes and one goal.', features: ['D02-19'], fields: [{ key: 'year', label: 'Year', type: 'number', help: 'Empty = this year.' }, { key: 'well', label: 'One line about the year', type: 'text' }, { key: 'goal', label: 'One goal for next year', type: 'text' }], run: yearEnd },
     { key: 'trends', name: 'My own cost of living', icon: 'chart-spline', about: 'What your categories cost over the years, beside the national index.', features: ['D02-21'], fields: [], run: trends },
@@ -101,4 +102,4 @@ export default {
     'D02-24': { s: 'works', go: 'tool:habit', try: "Type busy bee in Or count real ones at. It counts the real visits to the cafe and turns them into hours of Rowan's pay." },
     'D02-25': { s: 'works', go: 'tool:trim', try: "Choose A service to pause. Siren Song has nothing on anyone's list, so it can rest. Nostromo Video is planned already. Save the break and it reminds you to decide." },
   },
-};
+});

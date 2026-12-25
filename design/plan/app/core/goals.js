@@ -1,3 +1,5 @@
+import { findTools } from './find.js';
+import { SCREENS } from './everyday.js';
 // "My mother fell last night", "I lost my wallet", "what is due this week": what someone is going through, and the few places here that help.
 // Used by Search and by Add anything. Nothing is sent anywhere: these are plain word lists on this device.
 // Each line: what the words look like, then up to three places [address, name, why], best first.
@@ -6,7 +8,7 @@ const G = [
   [/\b(hits me|hit me|hurts me|hurting me|beats? me|afraid of (my|him|her)|abus\w*|violen\w*|stalk\w*|not safe at home|me pega|tengo miedo)\b/, [['t-L04--unsafe', 'If home is not safe', 'Quiet steps, and how to hide this app.'], ['m-H02--private', 'Protective orders and safety', 'Leave quickly is on every page there.'], ['x-emergency', 'Emergency page', 'In danger, call 911.']]],
   [/\bclicked\b.*\b(link|it|something)\b/, [['t-L04--clicked', 'I clicked it', 'What to do in the next few minutes.']]],
   [/\b(911|emergency|emergencia|ambulance|choking|unconscious|overdose)\b/, [['x-emergency', 'Emergency page', 'Who to call, allergies and medicines for each person.'], ['t-F05--emergency-card', 'Emergency card', 'A card to carry or print.']]],
-  [/\b(poison\w*|swallowed|ate (a|an|some|something)\b.*(mushroom|berr|plant|pill)|drank bleach)\b/, [['x-emergency', 'Emergency page', 'Poison control is one press away: 1-800-222-1222.'], ['m-J05--help', 'Someone ate a mushroom', 'What to do now, and what to save.']]],
+  [/\b(poison\w*(?! (ivy|oak|sumac))|swallowed|ate (a|an|some|something)\b.*(mushroom|berr|plant|pill)|drank bleach)\b/, [['x-emergency', 'Emergency page', 'Poison control is one press away: 1-800-222-1222.'], ['m-J05--help', 'Someone ate a mushroom', 'What to do now, and what to save.']]],
   [/\b(dog|cat|pet|puppy|kitten|jonesy|k-?9)\b.*\b(ate|sick|hurt|vomit\w*|limping|bleeding|breathing)\b/, [['t-G05--emergency', 'Is this an emergency?', 'For a pet: signs that cannot wait, and who to call.'], ['t-G05--help-paying', 'Help paying for a vet', '']]],
   [/\b(dog|cat|pet)\b.*\b(lost|missing|ran away|got out)\b|\blost (my |our )?(dog|cat|pet)\b/, [['t-G05--lost', 'Lost pet kit', 'Poster, calls and places to look.']]],
   [/\bfell\b(?! (asleep|behind|through|for|in love|apart))|\b(took|had|has had|after|another|bad) a? ?fall\b|\b(mom|dad|mother|father|she|he|grandm\w*|grandp\w*)\b.*\b(fall|falls|falling|fallen)\b|\bse cay[oó]|\bse ha caido\b/, [['t-F03--falls-check', 'Falls check', 'What made it more likely, and what to ask the doctor.'], ['x-life-parent-needs-help', 'A parent needs help', 'First steps, with dates.'], ['x-emergency', 'Emergency page', 'Medicines and allergies for the clinic, or 911.']]],
@@ -62,8 +64,9 @@ const G = [
   [/\b(what (should|do) i do (now|next|first)|where do i start|too much to do|por d[oó]nde empiezo)\b/, [['t-X--next', 'What should I do next?', 'One thing that fits the time and energy you have.'], ['x-reminders', 'Reminders', '']]],
   [/\b(unclaimed|money owed to me|free money)\b/, [['t-D04--lost', 'Find unclaimed money', 'Free official searches.']]],
   [/\b(cancel|unsubscribe|cancelar)\b.*\b(subscription|membership|service|gym|suscripci[oó]n)?\b/, [['t-D02--cancel', 'How to cancel', 'The steps, the words and the date it must be done by.'], ['x-letters-x-tpl-cancel', 'Cancel a contract or service', 'A letter that fills itself in.']]],
-  [/\b(due|overdue|past due|deadlines?|to-?do list|vence|pendiente)\b/, [['x-reminders', 'Reminders', 'Everything due, by day, and what is late.']]],
-  [/\bpay\b.*\bbill\b|\bbills?\b.*\bpay\b|\bpagar\b/, [['t-D02--pay-bill', 'Mark a bill paid', 'Pick the bill. Its next date moves by itself.'], ['m-D02--bills', 'Bills', 'What is coming, and from which account.']]],
+  [/^(?!.*\b(library|books?|due date|baby|pregnan\w*)\b).*\b(due|overdue|past due|deadlines?|to-?do list|vence|pendiente)\b/, [['x-reminders', 'Reminders', 'Everything due, by day, and what is late.']]],
+  [/\b(pay|paid|paying)\b.*\bbills?\b|\bbills?\b.*\bpay\b|\bpagar\b/, [['t-D02--pay-bill', 'Mark a bill paid', 'Pick the bill. Its next date moves by itself.'], ['m-D02--bills', 'Bills', 'What is coming, and from which account.']]],
+  [/^(is )?(?!my\b|the (power|wi-?fi|internet)|(power|wi-?fi|internet|i|feeling)\b)[\w .+-]+ (down|down right now|not loading|not working today)\??$/, [['t-L02--status', 'Is it down, or is it us?', 'Check before changing anything here.']]],
   [/\b(wi-?fi|internet)\b.*\b(slow|down|out|not working|broken)\b|\b(slow|no) (wi-?fi|internet)\b/, [['m-L03', 'Networks', 'Speed, dead spots and what to try first.']]],
   [/\bon (my|our) wi-?fi\b/, [['t-L03--who', 'Who is on my Wi-Fi?', 'Every device, and the ones you do not know.']]],
   [/\b(called|texted|emailed)\b.*\b(bank|irs|social security|police|microsoft|prize)\b/, [['t-L04--scam', 'Is this a scam?', 'Check before you call back or pay.']]],
@@ -77,14 +80,13 @@ const ES = { abogado: 'lawyer', agua: 'water', alergia: 'allergy', alergias: 'al
 export function inEnglish(q) { let n = 0; const out = q.toLowerCase().split(/\s+/).map((w) => { const k = w.replace(/[¿?¡!.,]/g, ''); if (Object.hasOwn(ES, k)) { n++; return ES[k]; } return /^(mi|mis|el|la|los|las|de|del|un|una|cuando|cuándo|es|para|con|y)$/.test(k) ? '' : k; }).filter(Boolean).join(' '); return n ? out : null; }
 /** Places that fit what the words describe: [{ to, name, why }], best first, at most three. */
 export function goalsFor(q, most = 3) { const w = q.toLowerCase().replace(/[’`]/g, "'").normalize('NFD').replace(/\p{M}/gu, ''); if (w.trim().length < 3) return []; const out = []; for (const [re, l] of G) if (re.test(w)) { for (const [to, name, why] of l) if (!out.some((x) => x.to === to)) out.push({ to, name, why }); break; } return out.slice(0, most); }
-/** Tools by the everyday words each one carries: the more words of the question fit, the higher. mods: { code: module }. */
-const SMALL = new Set('my the and for his her our your last night today went with ate has can cant cannot what how who does get got new some any need want have did does many cost find about over near good best due week much spend spent someone something this that from are was were should'.split(' '));
-const CUT = new WeakMap();
-export function toolsFor(q, mods, most = 3) {
-  const w = [...new Set(q.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/wi-fi/g, 'wifi').replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((x) => x.length > 2 && !SMALL.has(x)))]; if (!w.length) return [];
-  const stem = (x) => (x.length > 4 ? x.replace(/ies$/, 'y').replace(/(?<=[^s])s$|ing$/, '').replace(/(?<=(?:s|x|ch|sh))e$/, '') : x.replace(/(?<=\w{3})s$/, '')); const has = (l, x) => { const a = stem(x); return l.some((y) => y === x || stem(y) === a || (x.length > 4 && y.startsWith(x))); }; const cut = (x) => x.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/wi-fi/g, 'wifi').replace(/['’]/g, '').split(/[^a-z0-9]+/);
-  const run = (l) => ` ${l.filter((x) => x && x !== 'a' && x !== 'the').map(stem).join(' ')} `; const whole = run(cut(q)); const phrase = whole.trim().includes(' ') ? whole : null;
-  const out = []; for (const [code, m] of mods) for (const t of m.tools ?? []) { let got = CUT.get(t); if (!got) { got = [cut(`${t.words ?? ''} ${t.name}`), cut(t.about ?? '')]; got.push(run(cut(t.name)), run(cut(t.words ?? '')), run(got[1])); CUT.set(t, got); } const [own, about, name, words, said] = got; let n = 0; let hit = 0; for (const x of w) { if (has(own, x)) { n += 2; hit++; } else if (has(about, x)) { n += 1; hit++; } } /* All the words together, in order, beat the same words apart. */ if (phrase) n += name.includes(phrase) ? 12 : words.includes(phrase) ? 10 : said.includes(phrase) ? 4 : 0; if (n > 1 && hit * 2 >= w.length) out.push({ n: n + hit / 10, whole: hit === w.length, to: `t-${code}--${t.key}`, name: t.name, why: t.about, code }); }
-  return out.sort((a, b) => b.n - a.n).slice(0, most);
+/** Things that cannot wait: these stay first whatever else the words fit. */
+const NOW = new Set(['m-F06--help', 't-L04--unsafe', 'x-emergency', 't-G05--emergency', 't-F03--falls-check', 't-H03--after-death', 't-D01--lost-card', 't-L04--hacked', 't-L04--clicked', 't-G06--crash']);
+/** The tools for some everyday words, best first: [{ to, name, why, code, whole }]. mods: [[code, module]]. */
+export function toolsFor(q, mods, most = 3) { return findTools(q, mods, { most: most + 8, pages: false }).filter((x) => x.kind === 'tool').slice(0, most); }
+/** Where to start for what was typed: help that can't wait, then what people call it, then what the words describe. At most three. */
+export function startHere(q, mods, { names = {}, known, most = 3 } = {}) {
+  const en = inEnglish(q); const g = goalsFor(q); const f = [...findTools(en ?? q, mods, { names, known, most: 10 })].map((x) => ({ ...x, name: x.name ?? SCREENS[x.to] })).filter((x) => x.name); const out = []; const add = (l) => { for (const x of l) if (x && !out.some((y) => y.to === x.to || y.name === x.name)) out.push(x); };
+  if (g.length && NOW.has(g[0].to)) { add(g.slice(0, 2)); add(f.slice(0, 1)); } add(f.filter((x) => x.sure).slice(0, 2)); add(g.slice(0, 2)); add(f); add(g); return out.slice(0, most);
 }
 export const GOALS = G;

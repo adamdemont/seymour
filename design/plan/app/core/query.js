@@ -39,6 +39,8 @@ export function toolFields(store, tool) {
   const ctx = toolCtx(store);
   return (tool.fields ?? []).map((f) => {
     const o = { ...f, options: call(f.options, ctx), default: call(f.default, ctx) };
+    // Sample words in a big box: the page says so, and the first thing typed or pasted takes their place. Mark a worked-out one with example: true.
+    if (f.type === 'textarea') o.example = !!o.default && (f.example ?? typeof f.default === 'string');
     if (f.type === 'row') { o.rows = rowsFor(store, f); if (o.default === undefined || o.default === null) o.default = f.optional ? null : o.rows[0]?.ID ?? null; }
     if (f.type === 'date' && o.default === 'today') o.default = today();
     if (f.type === 'select' && o.default === undefined) o.default = (typeof o.options?.[0] === 'object' ? o.options[0].value : o.options?.[0]) ?? null;

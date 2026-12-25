@@ -2,6 +2,7 @@
 // Nothing here is saved unless a button says so, and sound from the microphone never leaves the page.
 import { html, useEffect, useRef, useState, app, toast, saveFile } from '../ui/base.js';
 import { saveFrom } from '../core/query.js';
+import { careful } from './typed.js';
 
 const row = 'display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0';
 const big = 'font-family:Fraunces,Georgia,serif;font-size:clamp(2.4rem,8vw,4.2rem);line-height:1.05;font-variant-numeric:tabular-nums;margin:.2rem 0';
@@ -12,7 +13,6 @@ const pad = (x) => String(x).padStart(2, '0');
 export const span = (s) => { const n = Math.max(0, Math.floor(s)); return n >= 3600 ? `${Math.floor(n / 3600)}:${pad(Math.floor((n % 3600) / 60))}:${pad(n % 60)}` : `${Math.floor(n / 60)}:${pad(n % 60)}\u2060`; };
 /** True while the made-up family is loaded. Example text is only filled in then, so it can't be saved into a real library. */
 export const isSample = (s) => !!s.byKey('People', 'p-rowan') && !!s.byKey('People', 'p-newt');
-export const example = (text) => ({ store: s }) => (isSample(s) ? text : null);
 /** Wraps a module's tools. A number box with words in it is left out, said so, and never saved. `file` adds Open the file; `download` adds Save as a file. */
 export function steady(mod) {
   for (const t of mod.tools) {
@@ -24,7 +24,7 @@ export function steady(mod) {
       if (off.length) { r.warn = `${off.join(' and ')}: type a number.${r.warn ? ` ${r.warn}` : ''}`; delete r.save; } return r;
     };
   }
-  return mod;
+  return careful(mod);
 }
 
 let ac = null; const audio = () => { ac ??= new (window.AudioContext ?? window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };

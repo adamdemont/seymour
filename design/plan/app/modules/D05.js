@@ -1,3 +1,4 @@
+import { samples } from './samples.js';
 import { foldAfter, inGroups } from './groups.js';
 import { noMinus } from '../core/finance.js';
 import { today } from '../core/dates.js';
@@ -13,7 +14,7 @@ const charity = (def, extra = {}) => ({ key: 'charity', label: 'Charity', type: 
 const yearPick = (months = 1) => ({ key: 'year', label: 'Year', type: 'select', options: ({ today: t }) => [0, 1].map((x) => String(Number(t.slice(0, 4)) - x)), default: ({ today: t }) => String(workYear(t, months)) });
 const CAUSES = ['Any cause', 'Animals', 'Arts', 'Children and youth', 'Education', 'Environment', 'Health', 'History and culture', 'Housing', 'Hunger', 'Libraries', 'Neighbors', 'Science', 'Seniors'];
 
-export default {
+export default samples({
   code: 'D05', icon: 'hand-heart',
   blurb: 'Money, time, things and blood. What you gave, what you promised, and the proof you need.',
   glance: [
@@ -46,7 +47,7 @@ export default {
   tools: inGroups({ 'Give': 'log real near budget pledges family', 'Proof and taxes': 'receipts deduction match values', 'Time and things': 'fit shift hours where blood neighbors', 'Raise money and look back': 'fundraiser page honor smart year' }, [
     { key: 'log', basic: true, resultFirst: true, name: 'Log a gift', icon: 'hand-coins', about: 'Money, stock or miles. It says what counts, what proof you need and if your job matches it.', features: ['D05-01', 'D05-15'], fields: [charity('d2-char-food'), { key: 'other', label: 'Or someone else', type: 'text', placeholder: 'A family or a small group' }, { key: 'how', label: 'How', type: 'select', options: ['Card', 'Check', 'Cash', 'Payroll', 'Stock', 'Goods', 'Miles driven', 'Out-of-pocket costs'] }, { key: 'amount', label: 'Amount, value or miles', type: 'number' }, { key: 'day', label: 'Date', type: 'date', default: ({ today: t }) => t }, { key: 'back', label: 'Value of anything you got back', type: 'money' }], run: noMinus(log, 'amount', 'back') },
     { key: 'real', basic: true, resultFirst: true, name: 'Is this charity real?', icon: 'shield-check', about: 'What you know about a charity, look-alike names, and the official places to check.', features: ['D05-02'], fields: [charity('d2-char-rescue'), { key: 'name', label: 'Or type a name', type: 'text' }, { key: 'rush', label: 'They want it right now', type: 'checkbox' }, { key: 'odd', label: 'They want gift cards or a wire', type: 'checkbox' }, { key: 'vague', label: 'They won\'t say where it goes', type: 'checkbox' }, { key: 'found', label: 'What the IRS list says', type: 'select', options: ['I haven\'t looked yet', 'Tax exempt', 'Not found', 'Revoked', 'Government or school'] }], run: real },
-    { key: 'near', name: 'Find a cause near us', icon: 'map-pinned', about: 'What you saved by cause, and a search of the public list for your town.', features: ['D05-08'], fields: [{ key: 'cause', label: 'Cause', type: 'select', options: CAUSES, default: 'Hunger' }, { key: 'help', label: 'I can give', type: 'select', options: ['Anything', 'Money', 'Time'] }, { key: 'city', label: 'City', type: 'text', default: 'Willoughby' }], run: nearCause },
+    { key: 'near', name: 'Find a cause near us', icon: 'map-pinned', about: 'What you saved by cause, and a search of the public list for your town.', features: ['D05-08'], fields: [{ key: 'cause', label: 'Cause', type: 'select', options: CAUSES, default: 'Hunger' }, { key: 'help', label: 'I can give', type: 'select', options: ['Anything', 'Money', 'Time'] }, { key: 'city', label: 'City', type: 'text', sample: 'Willoughby' }], run: nearCause },
     { key: 'receipts', basic: true, words: 'donation receipt tax letter', name: 'Letters I still need', icon: 'file-text', about: 'Gifts of $250 or more with no letter yet, and one note that asks for them.', features: ['D05-03'], fields: [yearPick(4), { key: 'charity', label: 'Write to', type: 'select', default: '', options: ({ store }) => ['', ...new Set(store.where('Donations', [['AcknowledgmentStatus', 'in', ['Needed', 'Asked for it']]]).map((d) => store.get('Organizations', d.RecipientOrganizationID)?.Name).filter(Boolean))].map((x) => ({ value: x, label: x || 'The first one' })) }, { key: 'now', label: 'What happened', type: 'select', options: ['I asked for it', 'The letter came'] }], run: receipts },
     { key: 'budget', resultFirst: true, name: 'Can we say yes?', icon: 'wallet', about: 'The year\'s giving plan, what is promised, and what is left when someone asks.', features: ['D05-05', 'D05-12'], fields: [yearPick(), { key: 'ask', label: 'Someone asks for', type: 'money' }, { key: 'percent', label: 'Change the percent', type: 'number' }, { key: 'income', label: 'Change the income', type: 'money' }], run: noMinus(budget, 'ask', 'percent', 'income') },
     { key: 'pledges', name: 'Repeating gifts', icon: 'repeat', about: 'What each one costs a year, and a yearly keep, raise, lower or stop.', features: ['D05-06'], fields: [{ key: 'pledge', label: 'Gift', type: 'row', table: 'Pledges', where: [['Status', 'is', 'Active']], default: key('Pledges', 'd2-plg-work') }, { key: 'answer', label: 'This year', type: 'select', options: ['Still thinking', 'Keep', 'Raise', 'Lower', 'Stop'] }, { key: 'amount', label: 'New amount each time', type: 'money' }], run: pledges },
@@ -88,4 +89,4 @@ export default {
     'D05-19': { s: 'works', go: 'tool:fit', try: 'See why the computer class fits Rowan. Then pick Newt and see which roles are open at that age.' },
     'D05-20': { s: 'works', go: 'tool:honor', try: 'See the gift for William and the quiet day ahead. Type a memory. The note never says the amount.' },
   },
-};
+});

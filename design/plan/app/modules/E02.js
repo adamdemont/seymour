@@ -1,6 +1,7 @@
+import { samples } from './samples.js';
 import { inSpanish } from './firsts.js';
 import { foldAfter, noBlanks } from './groups.js';
-import { find, holidayOn, homeState, isOpenDay, lastOpen, seenOn, source, addTo, age, asDay, best, by, calOf, daysBetween, familyPick, flat, guideFor, homePlace, idOf, inDays, key, lawName, lines, list, low, many, nice, num, org, person, real, same, seat, stateName, sum, trim, uniqLinks, usd, when } from './civic.js';
+import { find, holidayOn, homeState, isOpenDay, lastOpen, seenOn, source, addTo, age, asDay, best, by, calOf, daysBetween, familyPick, flat, guideFor, homePlace, idOf, inDays, key, lawName, lines, list, low, many, nice, num, org, person, real, same, seat, stateName, sum, trim, uniqLinks, usd, when, SURE } from './civic.js';
 
 // How a state votes comes from its row in StateVotingRules. Without one, every answer sends you to the state's own page.
 const ANY = { site: 'https://www.usa.gov/state-election-office', reg: 'Not on file for this state. Ask the elections office.', primary: 'Not on file for this state', method: 'Not on file for this state', mail: 'Not on file for this state', id: 'Not on file for this state. Ask before you go.', noId: 'Ask for a provisional ballot, and what to bring by when.', off: 'Ask your state labor office about time off to vote.' };
@@ -29,7 +30,7 @@ const claims = (store) => store.where('CommonClaims', { ClaimTopic: 'Voting' });
 const TREES = [['Oak', 'Birch', 22], ['Oak', 'Cedar', 18], ['Birch', 'Oak', 15], ['Birch', 'Cedar', 20], ['Cedar', 'Birch', 17], ['Cedar', 'Oak', 6], ['Cedar', '', 2]];
 const tally = (left) => { const t = Object.fromEntries(left.map((x) => [x, 0])); let none = 0; for (const [a, b, n] of TREES) { const p = left.includes(a) ? a : left.includes(b) ? b : null; if (p) t[p] += n; else none += n; } return { t, none }; };
 
-export default {
+export default samples({
   code: 'E02', icon: 'vote',
   blurb: 'Your next election from the first deadline to the day the winner takes office. Your choices stay on this device.',
   glance: [
@@ -166,10 +167,10 @@ export default {
         return { headline: l.Status === 'Withdrawn' ? `${l.Name} came off the ballot` : l.Name, lines: flat(l.YesMeans && { label: 'A yes vote', value: l.YesMeans }, l.NoMeans && { label: 'A no vote', value: l.NoMeans }, l.FiscalText && { label: 'Cost', value: l.FiscalText, note: l.FiscalAmount && !/\$/.test(l.FiscalText) ? `${usd(l.FiscalAmount, false)} a year in all` : undefined }, c?.PassPercent && { label: 'To pass', value: `More than ${num(c.PassPercent)}% yes` }, l.PutOnBallotBy && { label: 'Put on the ballot by', value: l.PutOnBallotBy }, c?.ResultText && { label: 'What happened', value: c.ResultText }), table: e.length ? { cols: ['', 'For', 'Against'], rows: [['Who', side('For').map(nm).join(', ') || 'No one on file', side('Against').map(nm).join(', ') || 'No one on file'], ['Their reason', side('For').map((x) => x.ReasonQuote).filter(Boolean).join(' ') || 'None given', side('Against').map((x) => x.ReasonQuote).filter(Boolean).join(' ') || 'None given'], ['Spent', usd(spend('For'), false), usd(spend('Against'), false)]] } : undefined, steps: ['Read the first line of the real text. A yes can mean stopping something.', 'If you leave it blank, the rest of your ballot still counts.'], links: uniqLinks(real(l.FullTextURL) && { label: 'Full text', url: l.FullTextURL }, { label: 'Ohio ballot issues', url: 'https://www.ohiosos.gov/elections' }) };
       } },
     { key: 'rumor', name: 'Rumor check', icon: 'search-check', about: 'Type a claim about voting. See what the official pages say.', features: ['E02-16'],
-      fields: [{ key: 'q', label: 'The claim', type: 'text', default: 'they were still counting ballots overnight' }, STATE],
+      fields: [{ key: 'q', label: 'The claim', type: 'text', sample: 'they were still counting ballots overnight' }, STATE],
       run(v, { store, today }) {
-        const q = trim(v.q); const r = rulesOf(store, v.state); const hit = find(q, claims(store), (x) => [x.ClaimText, x.MatchWords])[0]; const m = hit && hit.share >= 0.5 ? hit.x : null; const L = [{ label: `${stateName(v.state)} elections office`, url: r.site }, { label: 'Election Assistance Commission', url: 'https://www.eac.gov/voters' }, { label: 'How states run elections', url: 'https://www.usa.gov/voting-and-elections' }];
-        return { headline: !q ? 'Type what you heard' : m ? `The claim: ${low(m.ClaimText)}` : 'No page matches that yet', lines: m ? [{ label: 'What offices say', value: m.WhatOfficialsSay, note: source(m) }] : [], table: { cols: ['Common claims'], rows: claims(store).map((x) => [x.ClaimText]) }, steps: flat(!m && q && 'No official answer is on file for that one. Call the elections office and ask. They answer this every day.', 'Ask who said it, and how they know.', 'Wait before you share. Early posts on election night are often wrong.', 'Procedures differ a little by state, so check yours.'), links: L, save: m ? { label: 'Keep this answer', rows: [{ table: 'Notes', set: { Name: m.ClaimText, Content: `${m.WhatOfficialsSay} ${source(m)}: ${m.SourceURL ?? r.site}`, NoteKind: 'Note' } }] } : undefined };
+        const q = trim(v.q); const r = rulesOf(store, v.state); const hit = find(q, claims(store), (x) => [x.ClaimText, x.MatchWords])[0]; const m = hit && hit.share >= SURE ? hit.x : null; const L = [{ label: `${stateName(v.state)} elections office`, url: r.site }, { label: 'Election Assistance Commission', url: 'https://www.eac.gov/voters' }, { label: 'How states run elections', url: 'https://www.usa.gov/voting-and-elections' }];
+        return { headline: !q ? 'Type what you heard' : m ? `What offices say when people claim: "${m.ClaimText}"` : 'No official answer on file for that one', lines: m ? [{ label: 'Their answer', value: m.WhatOfficialsSay, note: source(m) }] : [], table: { cols: ['Common claims'], rows: claims(store).map((x) => [x.ClaimText]) }, steps: flat(!m && q && 'Call the elections office and ask. They answer this every day.', 'Ask who said it, and how they know.', 'Wait before you share. Early posts on election night are often wrong.', 'Procedures differ a little by state, so check yours.'), links: [...(/\bid\b|identification|felon|convict|regist|license/i.test(q ?? '') ? [{ label: 'What ID do I need?', url: '#t-E02--voter-id' }, { label: 'Who can vote and register', url: '#t-E02--registered' }] : []), ...L], save: m ? { label: 'Keep this answer', rows: [{ table: 'Notes', set: { Name: m.ClaimText, Content: `${m.WhatOfficialsSay} ${source(m)}: ${m.SourceURL ?? r.site}`, NoteKind: 'Note' } }] } : undefined };
       } },
     { key: 'print', name: 'Print my ballot notes', icon: 'printer', about: 'One page to carry: your choices, the place, the hours and your ID. No name on it.', features: ['E02-18'], fields: [ELECTION(), { key: 'why', label: 'Include my reasons', type: 'checkbox' }],
       run(v, { store }) {
@@ -200,4 +201,4 @@ export default {
     'E02-19': { s: 'works', go: 'tool:ballot', try: 'Under each contest, read what the council seat controls. Switch to the fall election for the judge and state seats.' },
     'E02-20': { s: 'works', go: 'tool:after', try: 'Nan Adams won the seat at large. Tap follow, and she becomes your council member while Barbara Jean Trenton\'s term closes.' },
   },
-};
+});

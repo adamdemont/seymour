@@ -1,3 +1,4 @@
+import { samples as withSamples } from './samples.js';
 import { forNow } from './firsts.js';
 import { foldAfter, inGroups } from './groups.js';
 import { noMinus } from '../core/finance.js';
@@ -14,7 +15,7 @@ const card = (def) => ({ key: 'card', label: 'Library card', type: 'row', table:
 const NOTNOW = ['Passed', 'Ended', 'Not chosen'];
 const HELPS = ['Help program', 'Clinic', 'Food or meal'];
 
-export default {
+export default withSamples({
   code: 'D04', icon: 'ticket-check',
   blurb: 'Free days, perks you already have, money you are owed, and what it all added up to.',
   glance: [
@@ -44,7 +45,7 @@ export default {
   tools: forNow({ days: ['Days and offers here are a sample copy. Call or look at the place\'s own page before you go. New local offers wait for the finished app.'] }, inGroups({ 'Use it or lose it': 'due days birthday enter', 'What I already have': 'perks points spend library library-ask age', 'Money to claim': 'lost settle rebate samples', 'Help and swaps': 'help swap software too-good tally' }, [
     { key: 'due', basic: true, name: 'What runs out next', icon: 'hourglass', about: 'Every perk, card, claim and entry with a last day, in order.', features: ['D04-05', 'D04-09', 'D04-16', 'D04-17', 'D04-18'], fields: [{ key: 'days', label: 'Look ahead', type: 'select', options: [{ value: '14', label: 'Two weeks' }, { value: '30', label: 'A month' }, { value: '60', label: 'Two months' }], default: '30' }], run: dueSoon },
     { key: 'days', resultFirst: true, name: 'Free days near us', icon: 'calendar-heart', about: 'Museum days, park days, talks and shows with real dates. "First Sunday" becomes a day you can go.', features: ['D04-20', 'D04-04'], fields: [{ key: 'months', label: 'Look ahead', type: 'select', options: [{ value: '1', label: 'A month' }, { value: '3', label: '3 months' }, { value: '12', label: 'A year' }], default: '1' }, { key: 'miles', label: 'Within how many miles', type: 'number' }, { key: 'meetings', label: 'Show public meetings too', type: 'checkbox' }, { key: 'kind', label: 'Show', type: 'select', options: ['Everything', 'Museums and places', 'Parks', 'Events'] }, dayPick(365)], run: days },
-    { key: 'perks', basic: true, name: 'Before I pay', icon: 'search-check', about: 'Type a store to see every perk, card, coupon and reward that works there. Leave it empty for perks nobody has used.', features: ['D04-15', 'D04-14'], fields: [{ key: 'where', label: 'Store or place', type: 'text', default: 'Overlook' }, { key: 'amount', label: 'About how much', type: 'money', default: 180 }], run: perks },
+    { key: 'perks', basic: true, name: 'Before I pay', icon: 'search-check', about: 'Type a store to see every perk, card, coupon and reward that works there. Leave it empty for perks nobody has used.', features: ['D04-15', 'D04-14'], fields: [{ key: 'where', label: 'Store or place', type: 'text', sample: 'Overlook' }, { key: 'amount', label: 'About how much', type: 'money', sample: 180 }], run: perks },
     { key: 'age', name: 'Student, senior and access offers', icon: 'id-card', about: 'What each person qualifies for now, what to bring, and what a birthday will open.', features: ['D04-14'], fields: [person('p-agatha')], run: byAge },
     { key: 'library', name: 'The library beyond books', icon: 'library', about: 'What a card covers, and what it could replace that you pay for.', features: ['D04-06', 'D04-19'], fields: [card('c1-lc-rowan')], run: library },
     { key: 'library-ask', name: 'Ask the library', icon: 'message-circle-question', about: 'A list of things many libraries offer, checked off against yours, with a note to send.', features: ['D04-19', 'D04-06'], fields: [card('c1-lc-mom'), { key: 'found', label: 'They have this', type: 'select', options: ['Nothing yet', ...LIBRARY_ASKS] }], run: libraryAsk },
@@ -59,7 +60,7 @@ export default {
     { key: 'software', name: 'Free app for a paid one', icon: 'app-window', about: 'Free choices for the apps you pay for, and what you would give up.', features: ['D04-11'], fields: [{ key: 'sub', label: 'You pay for', type: 'row', table: 'ServiceSubscriptions', where: [['SoftwareProductID', 'filled'], ['Status', 'notin', ['Canceled', 'Ended']]], default: key('ServiceSubscriptions', 'l-sub-slug') }], run: software },
     { key: 'swap', resultFirst: true, name: 'Give, swap or get', icon: 'repeat', about: 'Write a post for your gifting group, or log something you were given.', features: ['D04-12'], fields: [{ key: 'way', label: 'What are we doing?', type: 'select', options: ['Give something away', 'Swap something', 'We were given something'] }, { key: 'thing', label: 'From our things', type: 'row', table: 'Belongings', optional: true }, { key: 'what', label: 'Or type it', type: 'text' }, { key: 'value', label: 'About what it is worth', type: 'money' }], run: swap },
     { key: 'help', basic: true, name: 'Free expert help', icon: 'hand-helping', about: 'Tax, legal, health and more: the ones you saved, and the official finders.', features: ['D04-08'], fields: [{ key: 'topic', label: 'Topic', type: 'select', options: HELP_TOPICS }, { key: 'keep', label: 'Remind me to call', type: 'row', table: 'FreeOpportunities', optional: true, where: [['OpportunityType', 'in', HELPS], ['Status', 'notin', NOTNOW]] }], run: help },
-    { key: 'too-good', name: 'Too good to be true?', icon: 'shield-question', about: 'A few yes or no questions about a prize or offer. Any fee to collect a prize is a bad sign.', features: ['D04-07'], fields: [{ key: 'what', label: 'What they told you', type: 'text', default: 'You won a cruise. Pay $49 to hold it.' }, { key: 'how', label: 'How it came', type: 'select', options: ['Text', 'Call', 'Email', 'Social media', 'Letter', 'Website', 'In person'] }, ...SIGN_FIELDS.map((f) => (f.key === 'pay' ? { ...f, default: true } : f)), { key: 'site', label: 'Website, if any', type: 'text' }, offer(LOTS, 'Or a saved offer')], run: tooGood },
+    { key: 'too-good', name: 'Too good to be true?', icon: 'shield-question', about: 'A few yes or no questions about a prize or offer. Any fee to collect a prize is a bad sign.', features: ['D04-07'], fields: [{ key: 'what', label: 'What they told you', type: 'text', sample: 'You won a cruise. Pay $49 to hold it.' }, { key: 'how', label: 'How it came', type: 'select', options: ['Text', 'Call', 'Email', 'Social media', 'Letter', 'Website', 'In person'] }, ...SIGN_FIELDS, { key: 'site', label: 'Website, if any', type: 'text' }, offer(LOTS, 'Or a saved offer')], run: tooGood },
     { key: 'tally', name: 'What free added up to', icon: 'piggy-bank', about: 'Wins, card perks and rebates for the year. Nothing counts twice.', features: ['D04-13'], fields: [{ key: 'year', label: 'Year', type: 'select', options: ({ today: t }) => [0, 1].map((n) => String(Number(t.slice(0, 4)) - n)), default: ({ today: t }) => String(workYear(t)) }], run: tally },
   ])),
   features: {
@@ -69,7 +70,7 @@ export default {
     'D04-04': { s: 'partly', go: 'tool:days', try: 'Choose a month. A talk on horror films says why you would like it. Pick one to put on the calendar.', gap: 'It uses events and places you saved. Finding new ones nearby needs the internet part.' },
     'D04-05': { s: 'works', go: 'tool:points', try: 'See the warning about Morgan\'s hotel points. Pick them, type a new balance, check the box and see the new end date.' },
     'D04-06': { s: 'works', go: 'tool:library', try: 'See two film services you pay for that the library card may cover, and a warning that the card ends soon.' },
-    'D04-07': { s: 'partly', go: 'tool:too-good', try: 'Clear the first check box, then check You must act today. The answer changes from likely scam to slow down.', gap: 'You look up the website\'s age with one tap. Doing that by itself needs the internet part.' },
+    'D04-07': { s: 'partly', go: 'tool:too-good', try: 'Type: You won a prize, reply today. It says slow down. Add: pay a $49 fee. It says very likely a scam.', gap: 'You look up the website\'s age with one tap. Doing that by itself needs the internet part.' },
     'D04-08': { s: 'link', go: 'tool:help', try: 'Pick Tax to see the saved site for Agatha, what to bring and two official finders. Then set a reminder to call.', gap: 'New helpers are found on official sites. You save the ones that fit.' },
     'D04-09': { s: 'works', go: 'tool:enter', try: 'Pick the year of coffee and save. Then look again: it warns that you already entered today.' },
     'D04-10': { s: 'works', go: 'tool:samples', try: 'See the late oat milk box. Pick it, choose Loved it and save. The product now says buy again.' },
@@ -84,4 +85,4 @@ export default {
     'D04-19': { s: 'works', go: 'tool:library-ask', try: 'See what to ask Mom\'s library about, and the note to send. Pick one under They have this and save.' },
     'D04-20': { s: 'works', go: 'tool:days', try: 'Choose A year and Parks to see the national park free days. Then put one on the calendar.' },
   },
-};
+});

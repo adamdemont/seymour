@@ -4,6 +4,7 @@ import { today } from '../core/dates.js';
 import { homeField, residents } from './house.js';
 import { air, hourly, limits, nightSky, now, placeField, planKit, sunMoon, tenDay, warnings, wear } from './weather.js';
 import { afterStorm, alertRules, bestHour, climate, compare, drive, limitOptions, log, movableOptions, movePlans, myHazards, nearby, outage, school, score, signFields, station, storm, tripWeather, wall } from './weather-plans.js';
+import { careful } from './typed.js';
 
 const key = (table, k) => ({ store }) => store.byKey(table, k)?.ID ?? null;
 const first = (table, f) => ({ store }) => store.where(table, f)[0]?.ID ?? null;
@@ -127,7 +128,7 @@ const mod = {
     'I05-27': { s: 'works', go: 'tool:alert-rules', try: 'Try a winter storm watch in the middle of the night, then a warning. One waits for morning and the other wakes you.' },
   },
 };
-export default basics(tidy(fold(mod, [
+export default basics(tidy(fold(careful(mod), [
   { key: 'forecast', name: 'The forecast', about: 'Hour by hour, ten days, and two forecasts side by side.', parts: [['ten-day', 'Ten days'], ['hourly', 'Hour by hour'], ['compare', 'Compare two forecasts']] },
   { key: 'sky', name: 'Sun, moon and stars', about: 'Sunrise, sunset, the moon, and what to look for tonight.', parts: [['sun-moon', 'Sun and moon'], ['night-sky', 'Stars tonight']] },
 ]), { today: ['now', 'wear'], week: ['forecast'], sky: ['sky', 'Worth staying up for'] }, ['now', 'forecast', 'warnings', 'wear', 'air', 'sky', 'limits', 'plan-kit', 'outage', 'storm', 'move-plans', 'best-hour', 'hazards', 'climate', 'score', 'nearby']), 'today week warnings', 'now forecast wear warnings outage');

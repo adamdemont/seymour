@@ -2328,6 +2328,34 @@
    "Keywords": "chickens, hens, coop",
    "IsBuiltIn": false,
    "ParentIssueID": "e3-iss-housing"
+  },
+  {
+   "Key": "e3-iss-abortion",
+   "Name": "Abortion",
+   "OneLine": "Whether, and until when, the law should allow it, and who decides.",
+   "Keywords": "abortion, pro life, pro choice, reproductive, roe, dobbs, pregnancy",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "e3-iss-guns",
+   "Name": "Gun background checks",
+   "OneLine": "Whether every gun sale should need a background check, not only sales by a licensed dealer.",
+   "Keywords": "gun, firearm, second amendment, background check, shooting, weapon, nra, gun control, gun laws",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "e3-iss-minwage",
+   "Name": "Minimum wage",
+   "OneLine": "How low an hour's pay may legally be, and whether Congress should raise the national floor.",
+   "Keywords": "minimum wage, pay, wages, fight for 15, low pay",
+   "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "e3-iss-status",
+   "Name": "A path to legal status",
+   "OneLine": "Whether people living here without permission should be able to earn legal status.",
+   "Keywords": "immigration, immigrants, amnesty, citizenship, undocumented, illegal, border, deportation, dreamers",
+   "CheckedDate": "2026-12-24"
   }
  ],
  "IssuePoints": [
@@ -2675,6 +2703,177 @@
    "SortOrder": 7,
    "AffectsTable": "Homes",
    "AffectsFilters": "{\"Ownership\": \"Own\"}"
+  },
+  {
+   "Key": "e3-pt-abortion-1",
+   "IssueID": "e3-iss-abortion",
+   "PointType": "Current law",
+   "PointText": "In 2022 the Supreme Court ruled that the Constitution does not protect a right to abortion. Each state now sets its own law, unless Congress acts.",
+   "SortOrder": 1,
+   "SourceName": "Dobbs v. Jackson Women's Health Organization",
+   "SourceURL": "https://www.supremecourt.gov/opinions/21pdf/19-1392_6j37.pdf",
+   "SourceDate": "2022-06-24",
+   "SourceType": "Court"
+  },
+  {
+   "Key": "e3-pt-abortion-2",
+   "IssueID": "e3-iss-abortion",
+   "PointType": "Best case",
+   "PointText": "Abortion ends a human life. Every life has equal worth, before birth and after it, and the law should protect those who cannot speak for themselves.",
+   "SortOrder": 2,
+   "SideName": "Pro-life",
+   "SourceName": "Americans United for Life",
+   "SourceURL": "https://aul.org/abortion/",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-abortion-3",
+   "IssueID": "e3-iss-abortion",
+   "PointType": "Best case",
+   "PointText": "No one is free unless they control their own body. Abortion is part of health care, and the choice belongs to the person who is pregnant, not lawmakers.",
+   "SortOrder": 3,
+   "SideName": "Pro-choice",
+   "SourceName": "Planned Parenthood Action Fund",
+   "SourceURL": "https://www.plannedparenthoodaction.org/issues/abortion",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-abortion-4",
+   "IssueID": "e3-iss-abortion",
+   "PointType": "Open question",
+   "PointText": "When the law should start to protect a life before birth. People answer from deeply held values, so facts alone may not settle it.",
+   "SortOrder": 4
+  },
+  {
+   "Key": "e3-pt-guns-1",
+   "IssueID": "e3-iss-guns",
+   "PointType": "Current law",
+   "PointText": "A licensed dealer must run a check before a sale. Federal law does not ask a private seller to. Some states do.",
+   "SortOrder": 1,
+   "SourceName": "18 U.S.C. 922",
+   "SourceURL": "https://www.law.cornell.edu/uscode/text/18/922",
+   "SourceType": "Government"
+  },
+  {
+   "Key": "e3-pt-guns-2",
+   "IssueID": "e3-iss-guns",
+   "PointType": "Best case",
+   "PointText": "A check on every sale closes the gap a dangerous buyer can use today. It is the base that other steps to cut gun deaths rest on.",
+   "SortOrder": 2,
+   "SideName": "For checks on every sale",
+   "SourceName": "Everytown for Gun Safety",
+   "SourceURL": "https://www.everytown.org/solutions/background-checks/",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-guns-3",
+   "IssueID": "e3-iss-guns",
+   "PointType": "Best case",
+   "PointText": "Checks do not reliably stop criminals, who get guns in other ways, and many attackers have passed one. New rules would mostly burden owners who follow the law.",
+   "SortOrder": 3,
+   "SideName": "Against more checks",
+   "SourceName": "NRA Institute for Legislative Action",
+   "SourceURL": "https://www.nraila.org/get-the-facts/background-checks-nics/",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-guns-4",
+   "IssueID": "e3-iss-guns",
+   "PointType": "Open question",
+   "PointText": "How many guns used in crimes came from a sale with no check, and how many of those a wider rule would have stopped.",
+   "SortOrder": 4
+  },
+  {
+   "Key": "e3-pt-minwage-1",
+   "IssueID": "e3-iss-minwage",
+   "PointType": "Current law",
+   "PointText": "The national minimum is $7.25 an hour, set in 2009. Many states and cities set a higher one, and the higher one counts.",
+   "SortOrder": 1,
+   "SourceName": "U.S. Department of Labor",
+   "SourceURL": "https://www.dol.gov/agencies/whd/minimum-wage",
+   "SourceType": "Government"
+  },
+  {
+   "Key": "e3-pt-minwage-2",
+   "IssueID": "e3-iss-minwage",
+   "PointType": "Best case",
+   "PointText": "The economy can afford more. Workers produce about twice what they did 50 years ago, yet the lowest legal pay buys less than it did then.",
+   "SortOrder": 2,
+   "SideName": "For a higher minimum",
+   "SourceName": "Economic Policy Institute",
+   "SourceURL": "https://www.epi.org/publication/minimum-wage-testimony-feb-2019/",
+   "SourceDate": "2019-02-07",
+   "SourceType": "Research"
+  },
+  {
+   "Key": "e3-pt-minwage-3",
+   "IssueID": "e3-iss-minwage",
+   "PointType": "Best case",
+   "PointText": "A small business has little room for higher costs. Many would cut jobs or hours, or close, and the people hurt would be the ones it meant to help.",
+   "SortOrder": 3,
+   "SideName": "Against a higher minimum",
+   "SourceName": "National Federation of Independent Business",
+   "SourceURL": "https://www.nfib.com/content/analysis/economy/nfib-opposes-dramatic-minimum-wage-hike/",
+   "SourceDate": "2021-02-04",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-minwage-4",
+   "IssueID": "e3-iss-minwage",
+   "PointType": "Evidence",
+   "PointText": "Most low-wage workers would earn more and fewer people would be poor. Some would lose their jobs. Studies disagree on how many.",
+   "SortOrder": 4,
+   "SourceName": "Congressional Budget Office",
+   "SourceURL": "https://www.cbo.gov/publication/55681",
+   "SourceDate": "2024-01-30",
+   "SourceType": "Government"
+  },
+  {
+   "Key": "e3-pt-minwage-5",
+   "IssueID": "e3-iss-minwage",
+   "PointType": "Open question",
+   "PointText": "How high it can go before the lost jobs outweigh the higher pay, and if one number fits every part of the country.",
+   "SortOrder": 5
+  },
+  {
+   "Key": "e3-pt-status-1",
+   "IssueID": "e3-iss-status",
+   "PointType": "What it is",
+   "PointText": "A law could let some people who are here without permission stay, often after a wait, a fine and a check of their record. Congress last did this widely in 1986.",
+   "SortOrder": 1,
+   "SourceName": "American Immigration Council",
+   "SourceURL": "https://www.americanimmigrationcouncil.org/blog/why-should-we-support-a-legalization-program-for-unauthorized-immigrants/",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-status-2",
+   "IssueID": "e3-iss-status",
+   "PointType": "Best case",
+   "PointText": "Most have lived here for years, with homes and children. With legal status they earn more, pay more tax and spend more, which helps everyone around them.",
+   "SortOrder": 2,
+   "SideName": "For a path to status",
+   "SourceName": "American Immigration Council",
+   "SourceURL": "https://www.americanimmigrationcouncil.org/blog/why-should-we-support-a-legalization-program-for-unauthorized-immigrants/",
+   "SourceDate": "2013-01-31",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-status-3",
+   "IssueID": "e3-iss-status",
+   "PointType": "Best case",
+   "PointText": "It is unfair to those who waited in line. It tells others they can come illegally and be forgiven later, and it weakens respect for the law.",
+   "SortOrder": 3,
+   "SideName": "Against a path to status",
+   "SourceName": "Federation for American Immigration Reform",
+   "SourceURL": "https://www.fairus.org/issue/5-reasons-why-amnesty-bad-idea",
+   "SourceType": "Advocacy group"
+  },
+  {
+   "Key": "e3-pt-status-4",
+   "IssueID": "e3-iss-status",
+   "PointType": "Open question",
+   "PointText": "Whether a new path would lead more people to come, and what rules at the border or at work would change that.",
+   "SortOrder": 4
   }
  ],
  "Interests": [
@@ -5679,6 +5878,18 @@
    "CheckedDate": "2026-12-24"
   },
   {
+   "Key": "e7-rs-oh-red",
+   "Name": "Right turn on red",
+   "Topic": "Driving",
+   "Level": "State",
+   "PlaceKey": "state:US-OH",
+   "Question": "Can I turn right on a red light?",
+   "Answer": "Yes with limits",
+   "LimitsText": "After a full stop, when the way is clear and no sign forbids it. A left on red is allowed only from a one-way street onto a one-way street.",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4511.13",
+   "CheckedDate": "2026-12-24"
+  },
+  {
    "Key": "e7-rs-co-driving",
    "Name": "Driving",
    "Topic": "Driving",
@@ -6930,7 +7141,7 @@
    "Level": "County",
    "ServiceKind": "Report a problem",
    "PlaceKey": "county:US-39085",
-   "Keywords": "stray, lost dog, bite, dangerous, dog warden, barking",
+   "Keywords": "stray, lost dog, bite, dangerous, dog warden, stray cat, animal bite",
    "WhoDecidesText": "The county dog warden handles loose dogs. After a bite, wash it, see a doctor and report it the same day.",
    "ProblemKind": "Animal"
   },
@@ -7457,7 +7668,7 @@
    "TaskURL": "https://water.example.org",
    "CanDoOnline": false,
    "Phone": "440-555-0133",
-   "Keywords": "water, leak, main, brown water, pressure",
+   "Keywords": "water, leak, main, brown water, pressure, no water, water is out, low pressure",
    "CheckedDate": "today-1m",
    "Fee": 0,
    "GovernmentBodyID": "e4-body-water",
@@ -7503,7 +7714,7 @@
    "Fee": 0,
    "ServiceKind": "Get help",
    "CanDoOnline": false,
-   "Keywords": "loud, neighbor, noise, party, barking, music",
+   "Keywords": "loud, neighbor, noise, party, barking, music, barking dog, dog barking",
    "WhatToBring": "Dates and times it happened\nWhat you heard\nWhether you spoke to them",
    "WhoDecidesText": "Call the police line that is not 911. An officer can ask them to stop. Repeat cases go to the city prosecutor.",
    "NotHandledByText": "911 is for danger right now, not noise.",
@@ -8518,14 +8729,14 @@
    "SourceURL": "https://www.ohiobar.org/globalassets/law-facts/pamphlet-pdfs/lf_jury_service_pdf.pdf",
    "RightKind": "Responsibility",
    "Situation": "Jury summons",
-   "HelpText": "No court asks for a fine by phone.",
    "DoText": "Read the summons and answer by the date on it.\nTo be excused or move the date, contact the court at least two business days before.\nCall the court with the number on its own site.",
    "SayText": "I got a summons and I need a different date.",
    "AskForText": "A new date, or the form to be excused.",
-   "AvoidText": "Do not ignore it, and do not pay anyone who calls about a missed jury day.",
+   "AvoidText": "Do not ignore it.",
    "DeadlineText": "The date on the summons",
    "DueFrom": "The date on the paper",
-   "DueRecordType": "JuryServices"
+   "DueRecordType": "JuryServices",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-stop",
@@ -8548,14 +8759,15 @@
    "Name": "Police at your door",
    "Topic": "Police",
    "PlaceKey": "country:US",
-   "Summary": "You usually may keep the door closed unless they have a warrant signed by a judge, or it is an emergency.",
+   "Summary": "You usually may keep the door closed unless they have a warrant signed by a judge.",
    "Situation": "Police at the door",
    "DoText": "Speak through the door or step outside and close it behind you.\nAsk to see the warrant. Check the address and the judge's signature.\nIf they come in anyway, do not block them. Say you do not agree.",
    "SayText": "Do you have a warrant signed by a judge? I do not consent to a search.",
    "AskForText": "To see the warrant, through a window or under the door.",
    "AvoidText": "Do not lie, and do not get in the way.",
    "SourceURL": "https://www.aclu-mn.org/en/node/1207",
-   "IsQuickCard": true
+   "IsQuickCard": true,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-agent",
@@ -8783,11 +8995,12 @@
    "PlaceKey": "country:US",
    "Summary": "Hospitals, clinics and health offices that take federal health money must give you a free interpreter.",
    "Situation": "Medical records",
-   "DoText": "Ask when you book.\nSay which language or that you use sign language.\nAsk again at the desk.",
+   "DoText": "Ask when you book.\nSay which language you need.\nAsk again at the desk.",
    "SayText": "I need an interpreter, please.",
    "AskForText": "A trained interpreter, in person, by phone or by video.",
    "AvoidText": "Do not use a child to interpret, except in an emergency until the interpreter comes.",
-   "SourceURL": "https://www.hhs.gov/sites/default/files/ocr-dcl-section-1557-language-access.pdf"
+   "SourceURL": "https://www.hhs.gov/sites/default/files/ocr-dcl-section-1557-language-access.pdf",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-school-iep",
@@ -8923,11 +9136,12 @@
    "PlaceKey": "country:US",
    "Summary": "Stores, restaurants and hotels must remove barriers when that is easy to do without much cost, and must let you bring a service animal.",
    "Situation": "Accommodation",
-   "DoText": "Look for a sign to the accessible entrance. It must be open when the other public doors are.\nAsk for the manager and say what you need today.\nFile a complaint if it is not fixed.",
+   "DoText": "Look for a sign to the accessible entrance. It must be open when the other public doors are.\nAsk for the manager and say what you need today.",
    "SayText": "I need a way in that works for my wheelchair.",
    "AskForText": "The fix, and when.",
    "AvoidText": "You do not need papers for a service animal. Staff may ask only if it is needed for a disability and what it is trained to do.",
-   "SourceURL": "https://www.ada.gov/resources/title-iii-primer/"
+   "SourceURL": "https://www.ada.gov/resources/title-iii-primer/",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e5-r-housing-fair",
@@ -9219,12 +9433,12 @@
    "Name": "Social Security survivor benefits",
    "ProgramType": "Survivor",
    "GovernmentBodyID": "e4-body-ssa",
-   "WhatItGives": "A widow or widower can move to the higher of the two monthly payments.",
-   "ApplyHow": "By phone or at an office",
-   "SourceURL": "https://www.ssa.gov/survivor",
-   "AppealDays": 60,
-   "ReportWhat": "A new marriage before age 60, work before full retirement age, or a move out of the country.",
-   "CaseProgram": "Social Security survivor"
+   "WhatItGives": "A widow or widower who already gets a payment for their own work can get a combined amount equal to the higher one.",
+   "ApplyHow": "By phone or at any Social Security office",
+   "SourceURL": "https://www.ssa.gov/pubs/EN-05-10084.pdf",
+   "ReportWhat": "A new marriage before age 60, or 50 with a disability, usually ends the right to it. Pay over certain limits can lower it.",
+   "CaseProgram": "Social Security survivor",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-medicare",
@@ -9232,10 +9446,11 @@
    "ProgramType": "Health coverage",
    "GovernmentBodyID": "e4-body-cms",
    "WhatItGives": "Health insurance from age 65, or sooner with some disabilities.",
-   "FreeHelpText": "State health insurance counselors do not charge.",
+   "FreeHelpText": "Your State Health Insurance Assistance Program gives health insurance counseling.",
    "FreeHelpURL": "https://www.shiphelp.org",
-   "SourceURL": "https://www.medicare.gov",
-   "CaseProgram": "Medicare"
+   "SourceURL": "https://www.medicare.gov/publications/10050-medicare-and-you.pdf",
+   "CaseProgram": "Medicare",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-msp",
@@ -9266,16 +9481,17 @@
    "ProgramType": "Property tax",
    "StateKey": "state:US-OH",
    "GovernmentBodyID": "e4-body-auditor",
-   "WhatItGives": "Takes part of the home's value off the tax bill.",
-   "WhoQualifies": "Homeowners 65 or older, disabled, or some surviving spouses, under an income limit set each year.",
+   "WhatItGives": "Lowers the property tax bill.",
+   "WhoQualifies": "Homeowners who live in the home and are 65 or older or totally disabled, and some surviving spouses, under an income limit set each year. For 2026 it is $41,000 of 2025 income.",
    "ApplyHow": "Form DTE 105A to the county auditor",
-   "SeasonText": "By December 31 for this year's bill",
-   "SourceURL": "https://www.lakecountyohio.gov/auditor/homestead-exemption/",
-   "ReportWhat": "If she stops living there or the owner changes.",
+   "SeasonText": "By December 31 of the year you want it for",
+   "SourceURL": "https://auditor.franklincountyohio.gov/Real-Estate/Homestead/Homestead-FAQ",
+   "ReportWhat": "If you sell the home, stop living there, go over the income limit or a disability changes.",
    "CaseProgram": "Property tax break",
    "HousingFit": "Owners",
    "AgeFrom": 65,
-   "GovernmentServiceID": "e4-svc-homestead"
+   "GovernmentServiceID": "e4-svc-homestead",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-snap",
@@ -9311,13 +9527,15 @@
    "StateProgramName": "HEAP",
    "StateKey": "state:US-OH",
    "WhatItGives": "A one-time credit on the main heating bill.",
-   "SourceURL": "https://www.occ.ohio.gov/factsheet/heap-winter-crisis-program-wcp",
-   "WhoQualifies": "Homes up to 175 percent of the poverty line: $27,930 a year for one person, $37,870 for two.",
-   "SeasonText": "Winter Crisis help runs November 2 to March 31",
+   "SourceURL": "https://www.occ.ohio.gov/factsheet/home-energy-assistance-program-heap",
+   "WhoQualifies": "Homes of up to seven people at or under 175 percent of the poverty line: $27,930 a year for one person, $37,870 for two.",
+   "SeasonText": "July 1, 2026 to May 31, 2027. Credits start in January",
    "CaseProgram": "LIHEAP",
    "HousingFit": "Renters and owners",
    "UpToPovertyPercent": 175,
-   "CountsSavings": false
+   "CountsSavings": false,
+   "CheckedDate": "2026-12-24",
+   "ApplyHow": "Online at energyhelp.ohio.gov, on paper, or at a local energy assistance office"
   },
   {
    "Key": "e6-prog-fence",
@@ -9335,21 +9553,20 @@
    "Key": "e6-prog-wic",
    "Name": "WIC",
    "ProgramType": "Food",
-   "WhatItGives": "Set foods each month, formula and feeding help.",
-   "WhoQualifies": "Pregnant and new mothers, babies and children under 5 with income up to 185 percent of the poverty line, or already on SNAP or Medicaid.",
-   "SourceURL": "https://www.fna.usda.gov/wic",
-   "GovernmentBodyID": "e4-body-jfs",
-   "RenewEveryMonths": 12,
-   "ApplyHow": "Call the clinic for a visit",
-   "ReportWhat": "A move, a new phone number or a change in who cares for the child.",
-   "FreeHelpText": "The clinic itself helps, at no cost.",
+   "WhatItGives": "WIC foods, infant formula, and food and breastfeeding advice.",
+   "WhoQualifies": "Pregnant women, new mothers, babies and children under 5 with income up to 185 percent of the poverty line, or on SNAP, TANF or Medicaid. The visit also checks for a nutrition need.",
+   "SourceURL": "https://www.law.cornell.edu/cfr/text/7/246.7",
+   "RenewEveryMonths": 6,
+   "ApplyHow": "Ask at a WIC clinic during its hours",
+   "ReportWhat": "A move. Ask for a transfer card, so the new clinic accepts you.",
+   "FreeHelpText": "The clinic visit to sign up is free.",
    "CaseProgram": "WIC",
    "AnswerDays": 20,
    "FastAnswerDays": 10,
    "FastAnswerWho": "Someone pregnant, or a migrant farm worker about to move on. A state may add others.",
    "AgeUnder": 5,
    "UpToPovertyPercent": 185,
-   "CountsSavings": false
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-meals",
@@ -9357,7 +9574,7 @@
    "ProgramType": "School meals",
    "WhatItGives": "Breakfast and lunch at school.",
    "WhoQualifies": "Free up to 130 percent of the poverty line, reduced up to 185 percent. Automatic with SNAP.",
-   "SourceURL": "https://www.fna.usda.gov/nslp",
+   "SourceURL": "https://www.usda.gov/sites/default/files/guidance-documents/fns.SP36cacfp15sfsp11-2017-eligibilityManualforSchools.pdf",
    "RenewEveryMonths": 12,
    "ApplyHow": "The form from the school, any time of year",
    "CaseProgram": "School meals",
@@ -9365,15 +9582,15 @@
    "AgeUnder": 19,
    "UpToPovertyPercent": 130,
    "ReducedUpToPercent": 185,
-   "CountsSavings": false
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-medicaid",
    "Name": "Medicaid and children's coverage",
    "ProgramType": "Health coverage",
    "WhatItGives": "Health coverage at little or no cost.",
-   "WhoQualifies": "In Ohio, adults up to 138 percent of the poverty line. Children and pregnant women higher.",
-   "SourceURL": "https://medicaid.ohio.gov",
+   "WhoQualifies": "In Ohio, adults 19 to 64 up to 138 percent of the poverty line. Children and pregnant women can earn more.",
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Families%2C%20Individuals/Programs/Community/Group_VIII_Partner_Packet_08132026.pdf",
    "StateKey": "state:US-OH",
    "GovernmentBodyID": "e4-body-jfs",
    "RenewEveryMonths": 12,
@@ -9381,29 +9598,32 @@
    "AppealDays": 90,
    "ReportWithinDays": 10,
    "KeepBenefitsDays": 15,
-   "ReportWhat": "A change in income, address, household or other health coverage.",
+   "ReportWhat": "A change in income, address, household or other health coverage. Work hours count too, from January 1, 2027.",
    "FreeHelpText": "Legal aid does not charge for benefits cases.",
    "FreeHelpURL": "https://www.ohiolegalhelp.org",
    "CaseProgram": "Medicaid",
    "AnswerDays": 45,
    "OpensOtherHelp": "WIC and Lifeline.",
    "UpToPovertyPercent": 138,
-   "CountsSavings": false
+   "CountsSavings": false,
+   "WorkRulesText": "In Ohio, from January 1, 2027, adults 19 to 64 in the income group must show 80 hours a month of work, school at least half time, job training or volunteering, or earn at least $580 a month. Renewals for them come every six months. Excused people include those who are pregnant, on Medicare, medically frail, or caring for a child 13 or under or a disabled person. If a notice says you did not show it, you have 30 days to answer."
   },
   {
    "Key": "e6-prog-childcare",
    "Name": "Help paying for child care",
    "ProgramType": "Child care",
-   "WhatItGives": "Pays part of the cost so a parent can work or study.",
-   "WhoQualifies": "Working parents under a state income limit, with children under 13, or up to 18 with a disability.",
-   "SourceURL": "https://childcare.gov",
+   "WhatItGives": "Helps pay for child care while a parent works or does another approved activity.",
+   "WhoQualifies": "Families at or under 145 percent of the poverty line to start, and up to 300 percent once they have it. Children under 13, or under 18 with special needs, who can start at 150 percent.",
+   "SourceURL": "https://codes.ohio.gov/ohio-administrative-code/rule-5180:6-1-02",
    "StateKey": "state:US-OH",
    "GovernmentBodyID": "e4-body-jfs",
    "ApplyURL": "https://benefits.ohio.gov",
    "CaseProgram": "Child care",
    "AgeUnder": 13,
    "UpToPovertyPercent": 145,
-   "ReducedUpToPercent": 300
+   "ReducedUpToPercent": 300,
+   "CheckedDate": "2026-12-24",
+   "ApplyHow": "To the county office where you live"
   },
   {
    "Key": "e6-prog-lifeline",
@@ -9422,14 +9642,15 @@
    "Key": "e6-prog-extrahelp",
    "Name": "Extra Help with medicines",
    "ProgramType": "Health coverage",
-   "WhatItGives": "Lower drug costs under Medicare.",
-   "WhoQualifies": "People on Medicare with limited income and savings. Automatic with a Medicare Savings Program.",
-   "SourceURL": "https://www.ssa.gov/extrahelp",
+   "WhatItGives": "Lower premiums, deductibles and copays for Medicare drug coverage.",
+   "WhoQualifies": "People on Medicare with 2026 income up to $23,940 alone or $32,460 as a couple, and savings up to $18,090 or $36,100. Automatic with a Medicare Savings Program, full Medicaid or SSI.",
+   "SourceURL": "https://www.medicare.gov/basics/costs/help/drug-costs",
    "GovernmentBodyID": "e4-body-ssa",
-   "AppealDays": 60,
    "CaseProgram": "Extra Help with medicines",
    "UpToPovertyPercent": 150,
-   "CountsSavings": true
+   "CountsSavings": true,
+   "CheckedDate": "2026-12-24",
+   "ApplyURL": "https://www.ssa.gov/medicare/part-d-extra-help"
   },
   {
    "Key": "e6-prog-ssi",
@@ -9437,65 +9658,72 @@
    "ProgramType": "Cash help",
    "WhatItGives": "A monthly payment.",
    "WhoQualifies": "People 65 or older, blind or disabled with little income and savings.",
-   "SourceURL": "https://www.ssa.gov/ssi",
+   "SourceURL": "https://www.ssa.gov/pubs/EN-17-008.pdf",
    "GovernmentBodyID": "e4-body-ssa",
-   "AppealDays": 60,
    "ReportWithinDays": 10,
-   "ReportWhat": "Work, income, savings, a move, or who lives with you. Tell them by the 10th of the next month.",
+   "ReportWhat": "Work, income, savings, a move, who lives with you, or a trip out of the country of 30 days or more. Tell them by the 10th of the next month.",
    "WorkRulesText": "About half of what you earn after the first $65 a month counts against the payment.",
-   "FreeHelpText": "Benefits counselors for people who work: the Ticket to Work help line.",
+   "FreeHelpText": "Free benefits counselors for people who work. Find one at choosework.ssa.gov.",
    "FreeHelpURL": "https://choosework.ssa.gov",
    "CaseProgram": "SSI",
-   "OpensOtherHelp": "Lifeline, and Medicaid in most states.",
-   "CountsSavings": true
+   "OpensOtherHelp": "Medicaid in most states.",
+   "CountsSavings": true,
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-housing",
    "Name": "Housing voucher",
    "ProgramType": "Housing",
    "WhatItGives": "Pays part of the rent to your landlord.",
-   "WhoQualifies": "Very low income for the area. Most lists are long or closed.",
-   "SourceURL": "https://www.hud.gov/topics/housing_choice_voucher_program_section_8",
+   "WhoQualifies": "Families with very low income for the area. Waits can be long.",
+   "SourceURL": "https://hud.gov/topics/housing_choice_voucher_program_Section_8",
    "HasWaitlist": true,
-   "ApplyHow": "To each housing agency. You may be on several lists.",
+   "ApplyHow": "To a local Public Housing Agency. You may be on several lists",
    "CaseProgram": "Housing voucher",
-   "HousingFit": "Renters"
+   "HousingFit": "Renters",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-eitc",
    "Name": "Earned Income Tax Credit",
    "ProgramType": "Tax credit",
-   "WhatItGives": "Money back at tax time, even if you owe no tax.",
-   "WhoQualifies": "People who worked and earned under a yearly limit.",
-   "SourceURL": "https://www.irs.gov/eitc",
+   "WhatItGives": "A refund at tax time, even if you owe no tax.",
+   "WhoQualifies": "People who worked and earned under a yearly limit, which rises with children.",
+   "SourceURL": "https://www.irs.gov/tax-professionals/eitc-central/eitc-facts-to-share",
    "GovernmentBodyID": "e4-body-irs",
-   "SeasonText": "When you file. You can go back three years.",
-   "CaseProgram": "Tax credit"
+   "SeasonText": "When you file a federal tax return. You must file one to get it, even if you do not have to file",
+   "CaseProgram": "Tax credit",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-unemployment",
    "Name": "Unemployment",
    "ProgramType": "Unemployment",
-   "WhatItGives": "A weekly payment while you look for work.",
-   "WhoQualifies": "People who lost work through no fault of their own and earned enough before.",
-   "SourceURL": "https://unemployment.ohio.gov",
+   "WhatItGives": "Payments for the weeks you are out of work and file a claim.",
+   "WhoQualifies": "People who lost work through no fault of their own and worked at least 20 weeks, averaging $352 a week or more if they apply in 2026.",
+   "SourceURL": "https://www.ohiolegalhelp.org/topic/unemployment",
    "StateKey": "state:US-OH",
    "GovernmentBodyID": "e4-body-jobs",
    "AppealDays": 21,
-   "SeasonText": "File in the first week",
-   "CaseProgram": "Unemployment"
+   "SeasonText": "File a claim every week, even while you wait. The first payment can take three weeks or more",
+   "CaseProgram": "Unemployment",
+   "CheckedDate": "2026-12-24",
+   "ApplyURL": "https://unemployment.ohio.gov",
+   "ApplyHow": "Online"
   },
   {
    "Key": "e6-prog-weather",
    "Name": "Home weatherization",
    "ProgramType": "Energy",
-   "WhatItGives": "Free insulation, sealing and heater repair.",
-   "WhoQualifies": "Homes with low income. Older people and families with children often go first.",
-   "SourceURL": "https://www.energy.gov/scep/wap/weatherization-assistance-program",
+   "WhatItGives": "Free insulation, sealing, fans and furnace repair.",
+   "WhoQualifies": "Homes with low income. Many states use 200 percent of the poverty line. People over 60, people with disabilities and families with children go first.",
+   "SourceURL": "https://www1.eere.energy.gov/wip/pdfs/wap_eligibility_fact_sheet.pdf",
    "HasWaitlist": true,
    "CaseProgram": "Weatherization",
    "HousingFit": "Renters and owners",
-   "UpToPovertyPercent": 200
+   "UpToPovertyPercent": 200,
+   "CheckedDate": "2026-12-24",
+   "ApplyHow": "To the local agency. Renters need the owner's written permission"
   },
   {
    "Key": "e6-prog-headstart",
@@ -9515,26 +9743,27 @@
    "Name": "Social Security Disability Insurance",
    "ProgramType": "Disability",
    "GovernmentBodyID": "e4-body-ssa",
-   "WhatItGives": "A monthly payment based on past work, and Medicare after 24 months.",
-   "WhoQualifies": "People who worked and paid in long enough, with a condition that stops them working for a year or more.",
+   "WhatItGives": "A monthly payment for people with enough work credits, and Medicare after two years.",
+   "WhoQualifies": "People with enough work credits and a condition that stops them working for at least a year or is expected to end in death.",
    "ApplyURL": "https://www.ssa.gov/applyfordisability/",
    "ApplyHow": "Online, by phone or at an office",
-   "AppealDays": 60,
-   "ReportWhat": "Any work, from the first dollar, and any medical improvement.",
-   "WorkRulesText": "Nine trial months let you test working. A month counts as a trial month over $1,270 in 2027. After that, earning over $1,770 a month usually stops the payment.",
-   "SourceURL": "https://www.ssa.gov/disability",
-   "CaseProgram": "SSDI"
+   "ReportWhat": "Starting or stopping work, or a change in duties, hours or pay. Tell them right away.",
+   "WorkRulesText": "Work incentives let you test whether you can work and still get paid.",
+   "SourceURL": "https://www.ssa.gov/pubs/EN-05-10029.pdf",
+   "CaseProgram": "SSDI",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-disaster",
    "Name": "FEMA help after a disaster",
    "ProgramType": "Disaster",
-   "WhatItGives": "Money for a place to stay, basic home repairs and things insurance does not cover.",
-   "WhoQualifies": "People in a declared county whose main home was damaged. Insurance comes first.",
+   "WhatItGives": "Money for rent, basic home repairs, and needs like water, food and first aid.",
+   "WhoQualifies": "US citizens, nationals and qualified immigrants whose main home is in a declared disaster area, for needs that insurance does not meet.",
    "ApplyURL": "https://www.disasterassistance.gov",
    "AppealDays": 60,
-   "SourceURL": "https://www.fema.gov/assistance/individual",
-   "CaseProgram": "Disaster aid"
+   "SourceURL": "https://www.fema.gov/sites/default/files/documents/fema_ia_individuals-and-households-program-fact-sheet_032025.pdf",
+   "CaseProgram": "Disaster aid",
+   "CheckedDate": "2026-12-24"
   },
   {
    "Key": "e6-prog-repair",
@@ -11959,7 +12188,7 @@
    "ClaimText": "Voting machines are online and can switch votes",
    "ClaimTopic": "Voting",
    "WhatOfficialsSay": "Machines are tested in public before each election, and most votes leave a paper record. Many offices count some by hand after.",
-   "MatchWords": "machines, connected, internet, hacked, switch, votes",
+   "MatchWords": "machines, connected, internet, hacked, switch, votes, hack, rigged, flip, flipped, dominion, computer",
    "SourceName": "U.S. Election Assistance Commission",
    "SourceURL": "https://www.eac.gov/voters",
    "SortOrder": 3
@@ -11989,7 +12218,7 @@
    "ClaimText": "You can vote by text or online",
    "ClaimTopic": "Voting",
    "WhatOfficialsSay": "No state lets the public vote by text or on social media. A message that says so is false. Report it to your elections office.",
-   "MatchWords": "photo, id, utility, bill, register, text, vote, phone, online",
+   "MatchWords": "text, phone, online, website, app, link, email",
    "SourceName": "U.S. Election Assistance Commission",
    "SourceURL": "https://www.eac.gov/voters",
    "SortOrder": 6
@@ -11999,7 +12228,7 @@
    "ClaimText": "People who are not citizens vote in federal elections",
    "ClaimTopic": "Voting",
    "WhatOfficialsSay": "Only citizens may. You swear to it when you register, and breaking the rule is a crime. Offices check and publish what they find.",
-   "MatchWords": "noncitizen, citizen, vote",
+   "MatchWords": "noncitizen, citizen, vote, noncitizens, illegal, illegals, immigrant, immigrants, undocumented",
    "SourceName": "U.S. Election Assistance Commission",
    "SourceURL": "https://www.eac.gov/voters",
    "SortOrder": 7
@@ -12321,6 +12550,99 @@
    "WordTopic": "Politics",
    "Meaning": "An extra item added to a bill that is likely to pass.",
    "ExampleText": "A road project rides on a budget."
+  },
+  {
+   "Key": "e3-word-electoral-college",
+   "Word": "Electoral College",
+   "WordTopic": "Voting",
+   "Meaning": "How the President is chosen. Each state gets as many votes as it has members of Congress, 538 in all with Washington, D.C. It takes 270 to win.",
+   "ExampleText": "A candidate can win the most votes in the country and still lose.",
+   "OtherForms": "electors, elector"
+  },
+  {
+   "Key": "e3-word-swing-state",
+   "Word": "Swing state",
+   "WordTopic": "Voting",
+   "Meaning": "A state where either main party could win, so campaigns spend more time there.",
+   "ExampleText": "Which states these are changes over the years.",
+   "OtherForms": "battleground state, purple state"
+  },
+  {
+   "Key": "e3-word-super-pac",
+   "Word": "Super PAC",
+   "WordTopic": "Politics",
+   "Meaning": "A group that may raise and spend without limit on an election, but may not give to a candidate or plan its spending with one.",
+   "ExampleText": "An ad ends with the group's name, not the candidate's.",
+   "OtherForms": "superpac, outside group"
+  },
+  {
+   "Key": "e3-word-impeachment",
+   "Word": "Impeachment",
+   "WordTopic": "Politics",
+   "Meaning": "A formal charge against an official, voted by the House. The Senate then holds a trial. It takes two thirds of the Senate to remove someone.",
+   "ExampleText": "Being impeached is not the same as being removed.",
+   "OtherForms": "impeach, impeached"
+  },
+  {
+   "Key": "e3-word-midterm",
+   "Word": "Midterm election",
+   "WordTopic": "Voting",
+   "Meaning": "The national election halfway through a President's four years. Every House seat and about a third of the Senate are on the ballot.",
+   "ExampleText": "2026 was a midterm year.",
+   "OtherForms": "midterms"
+  },
+  {
+   "Key": "e3-word-liberal",
+   "Word": "Liberal",
+   "WordTopic": "Politics",
+   "Meaning": "In the U.S. today, usually someone who wants government to do more about the economy, health care and fairness, and less about private choices. People differ.",
+   "ExampleText": "The word has meant other things in other times and countries.",
+   "OtherForms": "left, left wing, progressive"
+  },
+  {
+   "Key": "e3-word-conservative",
+   "Word": "Conservative",
+   "WordTopic": "Politics",
+   "Meaning": "In the U.S. today, usually someone who wants lower taxes, less regulation, and more weight on tradition and local control. People differ.",
+   "ExampleText": "The word has meant other things in other times and countries.",
+   "OtherForms": "right wing, the right"
+  },
+  {
+   "Key": "e3-word-moderate",
+   "Word": "Moderate",
+   "WordTopic": "Politics",
+   "Meaning": "Someone whose views fall between the two main sides, or who agrees with each on different issues.",
+   "ExampleText": "A moderate may vote for either party.",
+   "OtherForms": "centrist, independent"
+  },
+  {
+   "Key": "e3-word-socialism",
+   "Word": "Socialism",
+   "WordTopic": "Politics",
+   "Meaning": "A system where the public or the government owns or runs much of the economy. In U.S. debates people also use it loosely for large public programs.",
+   "ExampleText": "Ask which meaning the speaker has in mind.",
+   "OtherForms": "socialist"
+  },
+  {
+   "Key": "e3-word-capitalism",
+   "Word": "Capitalism",
+   "WordTopic": "Politics",
+   "Meaning": "A system where people and private companies own most businesses, and prices come mostly from buying and selling.",
+   "ExampleText": "Nearly every such country also has taxes, rules and public programs.",
+   "OtherForms": "capitalist, free market"
+  },
+  {
+   "Key": "e3-word-medicaid",
+   "Word": "Medicaid",
+   "WordTopic": "Benefits",
+   "Meaning": "Health coverage for people with low income, paid for by the state and federal governments and run by each state.",
+   "OtherForms": "medical assistance"
+  },
+  {
+   "Key": "e3-word-medicare",
+   "Word": "Medicare",
+   "WordTopic": "Benefits",
+   "Meaning": "Federal health coverage, mostly for people 65 and older and some younger people with disabilities."
   },
   {
    "Key": "e3-word-whip",

@@ -2,6 +2,7 @@
 import * as AtHome from '../core/household.js';
 import { tidyModule } from './short.js';
 import { whoSigns } from './by-hand.js';
+import { readSpan } from './said.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, toDay } from '../core/dates.js';
 import { letterFor } from '../core/letters.js';
 import { costKeys, costLines } from '../core/money.js';
@@ -102,18 +103,18 @@ function yearsOf(store, o, { family, rise, rate, repay, years }) {
 
 // ---------- school days
 const OFF = ['No school', 'Break', 'Half day', 'Delay or closing'];
-const KINDS = [['Half day', /early (release|dismissal)|half day|minimum day/i], ['Delay or closing', /delay|closed? (for|due)|snow day|closing/i], ['Break', /break|recess week|vacation/i], ['No school', /no (school|classes)|holiday|teacher work|staff day|labor day|presidents|memorial day|thanksgiving/i], ['Exams', /finals|exam|testing/i], ['Conference', /conference/i], ['Report cards', /report card/i], ['Picture day', /picture day/i], ['Field trip', /field trip/i], ['First day', /first day/i], ['Last day', /last day/i]];
+const KINDS = [['Half day', /early (release|dismissal)|half day|minimum day/i], ['Delay or closing', /delay|closed? (for|due)|snow day|closing/i], ['Break', /break|recess week|vacation/i], ['No school', /no (school|classes)|holiday|teacher work|staff day|labor day|presidents|memorial day|thanksgiving|\bmlk\b|martin luther king|veterans day|juneteenth|schools? closed|in.?service/i], ['Exams', /finals|exam|testing/i], ['Conference', /conference/i], ['Report cards', /report card/i], ['Picture day', /picture day/i], ['Field trip', /field trip/i], ['First day', /first day/i], ['Last day', /last day/i]];
 const kindOf = (t) => KINDS.find(([, re]) => re.test(t))?.[0] ?? 'School event';
-/** Reads a pasted calendar file (.ics) or plain lines such as "2027-02-15 No school". */
-function readCalendar(text) {
-  const out = []; const day = (s) => { const m = /(\d{4})-?(\d\d)-?(\d\d)/.exec(s ?? ''); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
+/** Reads a pasted calendar file (.ics) or plain lines such as "Spring break March 22-26". Lines without a date it can read go in missed. */
+function readCalendar(text, today) {
+  const out = []; out.missed = []; const day = (s) => { const m = /(\d{4})-?(\d\d)-?(\d\d)/.exec(s ?? ''); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
   if (/BEGIN:VEVENT/.test(text)) {
     for (const b of text.replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT').slice(1)) {
       const g = (k) => new RegExp(`^${k}[^:\\n]*:(.*)$`, 'm').exec(b)?.[1].trim(); const from = day(g('DTSTART')); if (!from) continue;
       let until = day(g('DTEND')); if (until && until > from && !/T\d/.test(g('DTSTART'))) until = addTo(until, -1, 'days'); const title = (g('SUMMARY') ?? 'School event').replace(/\\n/g, ' ').replace(/\\([,;])/g, '$1');
       out.push({ from, until: until && until > from ? until : null, title, kind: kindOf(title) });
     }
-  } else for (const line of text.split('\n')) { const m = /^\s*(\d{4}-\d\d-\d\d)(?:\s*(?:to|-)\s*(\d{4}-\d\d-\d\d))?[\s,:]+(.+)$/.exec(line); if (m) out.push({ from: m[1], until: m[2] ?? null, title: m[3].trim(), kind: kindOf(m[3]) }); }
+  } else for (const line of text.split('\n')) { if (!line.trim()) continue; const m = readSpan(line, today); if (m?.rest) out.push({ from: m.from, until: m.until, title: m.rest, kind: kindOf(m.rest) }); else out.missed.push(line.trim()); }
   return out;
 }
 const spread = (from, until) => { const l = []; for (let d = from; d <= (until ?? from) && l.length < 60; d = addTo(d, 1, 'days')) l.push(d); return l; };
@@ -340,14 +341,14 @@ const mod = {
           links: list(low && y.LunchPayURL && { label: 'Add lunch money', url: y.LunchPayURL }, d?.ClosingsURL && { label: 'School closings page', url: d.ClosingsURL }) };
       } },
     { key: 'days-off', basic: true, name: 'Days off and who is home', icon: 'calendar-off', about: 'Reads the school calendar and finds the days off when a grown-up is working.', features: ['B01-05'],
-      fields: [{ key: 'school', label: 'School', type: 'row', table: 'SchoolDetails', where: [['CalendarID', 'filled']] }, { key: 'text', label: 'Paste the school calendar', type: 'textarea', optional: true, help: 'Open the calendar file (.ics) and paste it here, or type one day a line, such as 2027-02-15 No school. Leave it empty to look at what is already saved.' }],
+      fields: [{ key: 'school', label: 'School', type: 'row', table: 'SchoolDetails', where: [['CalendarID', 'filled']] }, { key: 'text', label: 'Paste the school calendar', type: 'textarea', optional: true, help: 'Open the calendar file (.ics) and paste it here, or type one day a line, such as No school Jan 18, or Spring break March 22-26. Leave it empty to look at what is already saved.' }],
       run(v, { store, today }) {
         const d = store.get('SchoolDetails', v.school); if (!d?.CalendarID) return { headline: 'Pick the school whose calendar you want.' };
-        const saved = store.where('CalendarEvents', { CalendarID: d.CalendarID }).filter((c) => c.SchoolDayKind); const paste = readCalendar(v.text ?? ''); const fresh = paste.filter((p) => !saved.some((c) => asDay(c.StartAt) === p.from && c.Title === p.title));
+        const saved = store.where('CalendarEvents', { CalendarID: d.CalendarID }).filter((c) => c.SchoolDayKind); const paste = readCalendar(v.text ?? '', today); const fresh = paste.filter((p) => !saved.some((c) => asDay(c.StartAt) === p.from && c.Title === p.title));
         const work = store.where('Shifts', (s) => ['Scheduled', 'Offered'].includes(s.Status) && s.StartAt).map((s) => { const h = new Date(s.StartAt).getHours(); return { who: first(store, store.get('PersonOrganizations', s.PersonOrganizationID)?.PersonID), day: toDay(s.StartAt), end: toDay(s.EndAt ?? s.StartAt), night: h >= 17 || h < 4, at: niceTime(s.StartAt) }; });
         const rows = [...saved.map((c) => ({ from: asDay(c.StartAt), until: asDay(c.EndAt), title: c.Title, kind: c.SchoolDayKind })), ...fresh].filter((x) => OFF.includes(x.kind) && (x.until ?? x.from) >= today).sort(by((x) => x.from)).map((x) => { const days = spread(x.from < today ? today : x.from, x.until).filter((q) => !weekend(q)); return { x, days, hits: work.filter((w) => days.includes(w.day) || (w.night && days.includes(w.end))) }; });
         const bad = rows.filter((r) => r.hits.length); const none = v.text && !paste.length;
-        return { headline: none ? 'No dates found in that text' : `${many(sum(rows, (r) => r.days.length), 'school day')} off or short ahead, ${bad.length} with someone on shift`, warn: none ? 'Each line needs a date such as 2027-02-15, then the words. A calendar file starts with BEGIN:VCALENDAR.' : undefined,
+        return { headline: none ? 'No dates found in that text' : `${many(sum(rows, (r) => r.days.length), 'school day')} off or short ahead, ${bad.length} with someone on shift`, warn: none ? 'Each line needs a date and what happens, such as No school Jan 18. A calendar file starts with BEGIN:VCALENDAR.' : paste.missed.length ? `${many(paste.missed.length, 'line')} left out, with no date and words to read: ${paste.missed.slice(0, 3).map((x) => x.slice(0, 40)).join('; ')}.` : undefined,
           table: rows.length ? { cols: ['When', 'What', 'Kind', 'Who works'], rows: rows.map(({ x, days, hits }) => [`${nice(x.from, { short: true })}${x.until && x.until !== x.from ? ` to ${nice(x.until, { short: true })}` : ''}`, x.title, `${x.kind}, ${many(days.length, 'weekday')}`, hits.length ? [...new Set(hits.map((h) => `${h.who}, ${h.night ? 'night shift' : `from ${h.at}`}, ${nice(h.day, { short: true })}`))].join('; ') : 'No shift on the calendar']) } : undefined,
           steps: bad.map((r) => `Plan care for ${r.x.title}, ${nice(r.x.from, { short: true, weekday: true })}`), links: d.ClosingsURL ? [{ label: 'School closings page', url: d.ClosingsURL }] : undefined,
           save: fresh.length ? { label: `Add ${many(fresh.length, 'day')} to the school calendar`, rows: fresh.map((p) => ({ table: 'CalendarEvents', set: { CalendarID: d.CalendarID, Title: p.title, StartAt: fromDay(p.from, 0), ...(p.until ? { EndAt: fromDay(p.until, 0) } : {}), IsAllDay: 1, SchoolDayKind: p.kind, OrganizationID: d.OrganizationID } })) } : undefined };
@@ -422,7 +423,7 @@ const mod = {
         const r = store.get('ApplicationRequirements', v.req); const e = store.get('Essays', v.essay); const p = store.get('Essays', v.open); const body = list(p && p.ID !== e?.ID && p.Body, v.text || e?.Body).join('\n\n'); if (!r || !body) return { headline: 'Pick a prompt and an essay.' };
         const w = wordCount(body); const chars = body.length; const app = store.get('SchoolApplications', r.SchoolApplicationID); const right = app ? org(store, app.OrganizationID) : null; const names = [...new Set([...store.all('Colleges').map((c) => c.Name), ...store.all('Organizations').filter((o) => ['School', 'University'].includes(o.OrganizationType)).map((o) => o.Name)])];
         const wrong = names.filter((n) => n !== right && body.toLowerCase().includes(n.toLowerCase())); const over = r.WordLimit && w > r.WordLimit; const under = r.MinimumWords && w < r.MinimumWords; const longChars = r.CharacterLimit && chars > r.CharacterLimit; const notes = e && !v.text ? store.where('EssayComments', { EssayID: e.ID, Status: 'Open' }) : []; const was = e && store.one('EssayUses', { EssayID: e.ID, ApplicationRequirementID: r.ID, UseType: 'Draft' });
-        return { headline: over ? `${w} words: cut ${w - r.WordLimit}` : longChars ? `${chars} characters: cut ${chars - r.CharacterLimit}` : under ? `${w} words: ${r.MinimumWords - w} short of the minimum` : `${w} words. It fits.`, warn: wrong.length ? `It names ${wrong.join(' and ')}, but this one goes to ${right || 'someone else'}.` : undefined,
+        return { headline: over ? `${many(w, 'word')}: cut ${w - r.WordLimit}` : longChars ? `${chars} characters: cut ${chars - r.CharacterLimit}` : under ? `${w} words: ${r.MinimumWords - w} short of the minimum` : `${w} words. It fits.`, warn: wrong.length ? `It names ${wrong.join(' and ')}, but this one goes to ${right || 'someone else'}.` : undefined,
           lines: list({ label: 'Prompt', value: r.WordLimit ? `Up to ${r.WordLimit} words` : r.CharacterLimit ? `Up to ${r.CharacterLimit} characters` : 'No limit given', note: r.PromptText ?? undefined }, r.WordLimit && !over && { label: 'Room left', value: many(r.WordLimit - w, 'word') }, { label: 'Characters, with spaces', value: num(chars, 0) }, { label: 'Time to read out loud', value: `${Math.max(10, Math.round((w / 140) * 6) * 10)} seconds`.replace(/^(\d{3,}) seconds$/, (_, s) => `${num(s / 60)} minutes`), note: 'At a calm 140 words a minute.' }), steps: notes.map((n) => `Open comment${n.QuoteText ? ` on "${n.QuoteText}"` : ''}: ${n.CommentText}`), text: body,
           save: e ? { label: was ? 'Replace the saved draft for this prompt' : 'Save this draft for this prompt', rows: [{ table: 'EssayUses', ...(was ? { id: was.ID } : {}), set: { EssayID: e.ID, ApplicationRequirementID: r.ID, UseType: 'Draft', FinalText: body, UsedDate: today } }] } : undefined };
       } },

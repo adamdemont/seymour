@@ -22,7 +22,10 @@ export const load = (w) => num(w.TrainingLoad, null) ?? num(w.DurationMinutes) *
 export const kit = (s, place) => new Set(s.where('MyFitnessEquipment', (m) => m.KeptWhere === place && !m.IsOutOfOrder).map((m) => m.FitnessEquipmentID));
 /** Equipment an exercise needs, as groups: any one of a group will do. EitherOrText ties a dumbbell or a kettlebell into one group. */
 export const needGroups = (s, ex) => { const rows = s.where('ExerciseEquipment', { FitnessExerciseID: ex.ID }); const out = new Map(); for (const e of rows) { const k = e.EitherOrText || (e.IsRequired ? `one${e.ID}` : null); if (k) out.set(k, [...(out.get(k) ?? []), e.FitnessEquipmentID]); } return [...out.values()]; };
-export const missing = (s, ex, have) => needGroups(s, ex).filter((g) => !g.some((e) => have.has(e))).map((g) => g.map((e) => s.get('FitnessEquipment', e)?.Name.toLowerCase()).filter(Boolean).join(' or '));export const dumbbells = (s, ids = null) => [...new Set(s.where('MyFitnessEquipment', (m) => m.KeptWhere === 'Home' && m.WeightPounds && !m.IsPlate && !m.IsBar && !m.IsOutOfOrder && (!ids || ids.includes(m.FitnessEquipmentID))).flatMap(settingsOf))].sort((a, b) => a - b);
+/** Pool moves need a pool, and moves for a residual limb belong only to that program. */
+export const special = (ex) => (/^Pool: /.test(ex.Name) ? 'pool' : /^Leg amputation: /.test(ex.Name) ? 'limb' : null);
+export const missing = (s, ex, have) => (special(ex) && !have.has(special(ex)) ? [special(ex) === 'pool' ? 'pool' : 'leg amputation program'] : needGroups(s, ex).filter((g) => !g.some((e) => have.has(e))).map((g) => g.map((e) => s.get('FitnessEquipment', e)?.Name.toLowerCase()).filter(Boolean).join(' or ')));
+export const dumbbells = (s, ids = null) => [...new Set(s.where('MyFitnessEquipment', (m) => m.KeptWhere === 'Home' && m.WeightPounds && !m.IsPlate && !m.IsBar && !m.IsOutOfOrder && (!ids || ids.includes(m.FitnessEquipmentID))).flatMap(settingsOf))].sort((a, b) => a - b);
 /** Every weight one thing can be set to: one number, or steps up to its top. */
 const settingsOf = (m) => { const lo = num(m.WeightPounds); const top = num(m.MaxWeightPounds, 0); const step = num(m.StepPounds, 0); if (!(top > lo) || !(step > 0)) return [lo]; const out = []; for (let w = lo; w <= top + 0.01 && out.length < 200; w += step) out.push(Math.round(w * 100) / 100); return out; };
 /** What a machine or an adjustable set at home or the gym can be set to for an exercise, or nothing if you haven't said. */
@@ -55,7 +58,7 @@ export function fitsBody(s, id, ex, extra = []) {
 }
 /** A kinder version of an exercise that fits, or something for the same muscle. */
 export function swapFor(s, id, ex, { have = null, extra = [], avoid = [] } = {}) {
-  const good = (x) => x && x.ID !== ex.ID && !avoid.includes(x.ID) && fitsBody(s, id, x, extra).level === 'ok' && (!have || !missing(s, x, have).length);
+  const good = (x) => x && x.ID !== ex.ID && (!special(x) || special(x) === special(ex)) && !avoid.includes(x.ID) && fitsBody(s, id, x, extra).level === 'ok' && (!have || !missing(s, x, have).length);
   const own = fitsBody(s, id, ex, extra).swap; if (own && good(s.get('FitnessExercises', own))) return s.get('FitnessExercises', own);
   const order = ['No equipment', 'Easier', 'Low impact', 'Seated', 'Same muscles', 'One arm'];
   const v = s.where('ExerciseVersions', { FitnessExerciseID: ex.ID }).filter((x) => order.includes(x.VersionType)).sort((a, b) => order.indexOf(a.VersionType) - order.indexOf(b.VersionType)).map((x) => s.get('FitnessExercises', x.OtherExerciseID)).find(good); if (v) return v;
