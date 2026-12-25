@@ -1,4 +1,4 @@
-// What is near home on the open map (OpenStreetMap, asked through Overpass): places that help, shelters and vets, free places to go, gas and charging. Only on a button.
+// What is near home on the open map (OpenStreetMap: its own search first, then Overpass, which answers more fully when it is not busy): places that help, shelters and vets, free places to go, gas and charging. Only on a button.
 import { https, num, round, str } from './keep.js';
 import { NoAnswer } from './net.js';
 
@@ -15,8 +15,20 @@ export function placesOf(a, at) {
     const address = [[str(t['addr:housenumber'], 12), str(t['addr:street'], 60)].filter(Boolean).join(' '), str(t['addr:city'], 60), str(t['addr:state'], 20)].filter(Boolean).join(', ') || null;
     return { id: `${e.type}/${e.id}`, name, miles: round(miles(at.lat, at.lon, lat, lon), 1), lat: round(lat, 5), lon: round(lon, 5), phone: str(t.phone ?? t['contact:phone'], 40), url: https(t.website ?? t['contact:website']), address, hours: str(t.opening_hours, 200), tags: t }; }).filter((p) => p && !seen.has(p.name.toLowerCase() + p.address) && seen.add(p.name.toLowerCase() + p.address)).sort((x, y) => x.miles - y.miles);
 }
+/** The same places from OpenStreetMap's own search, in the shape Overpass gives. */
+export const fromSearch = (l) => ({ elements: list(l).map((r) => { const a = r?.address ?? {}; return { type: r?.osm_type, id: r?.osm_id, lat: r?.lat, lon: r?.lon, tags: { ...(r?.extratags ?? {}), name: str(r?.name, 120) ?? undefined, [str(r?.category, 40) ?? 'kind']: str(r?.type, 60), 'addr:housenumber': str(a.house_number, 12), 'addr:street': str(a.road, 60), 'addr:city': str(a.city ?? a.town ?? a.village ?? a.hamlet, 60), 'addr:state': /^US-([A-Z]{2})$/.exec(a['ISO3166-2-lvl4'] ?? '')?.[1] ?? null } }; }) });
+const PLAIN = /\["([a-z_]+)"="([a-z_]+)"\]/; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+/** What to ask the search for: one kind of place at a time, then only the ones that fit are kept. */
+const kinds = (tags) => [...new Set(tags.flatMap((t) => { const either = /^\["([a-z_]+)"~"\^\(([a-z_|]+)\)\$"\]/.exec(t); return /social_facility/.test(t) ? ['amenity=social_facility'] : either ? either[2].split('|').map((x) => `${either[1]}=${x}`) : PLAIN.test(t) ? [t.replace(PLAIN, '$1=$2|').split('|')[0]] : []; }))].slice(0, 4);
+const fits = (tags) => (e) => tags.some((t) => [...t.matchAll(/\["([a-z_:]+)"(?:(=|~)"([^"]+)")?\]/g)].every(([, k, op, v]) => { const x = e.tags[k]; return op === '=' ? x === v : op === '~' ? new RegExp(v).test(x ?? '') : !!x; }));
+async function search(net, words, tags, at, far) {
+  const up = far / 69; const side = up / Math.max(0.2, Math.cos((at.lat * Math.PI) / 180)); const box = [at.lon - side, at.lat + up, at.lon + side, at.lat - up].map((n) => n.toFixed(3)).join(','); const out = [];
+  for (const [i, k] of kinds(tags).entries()) { if (i) await wait(net.pause ?? 1100); out.push(...list(await net.json('osm-near', `${words} near ${at.name}`, `https://nominatim.openstreetmap.org/search?q=${enc(`[${k}]`)}&format=jsonv2&extratags=1&addressdetails=1&limit=40&bounded=1&viewbox=${box}`))); }
+  return placesOf({ elements: fromSearch(out).elements.filter(fits(tags)) }, at).filter((p) => p.miles <= far * 1.1);
+}
 async function near(net, words, tags, at, far) {
-  const q = `?data=${enc(question(tags, at, far))}`; let a = null; for (const [i, u] of BOTH.entries()) try { a = await net.json('osm-near', `${words} near ${at.name}`, u + q); break; } catch (e) { if (!(e instanceof NoAnswer) || !['failed', 'busy'].includes(e.kind) || i) throw e; }
+  let looked = false; try { const l = await search(net, words, tags, at, far); if (l.length) return l; looked = true; } catch (e) { if (!(e instanceof NoAnswer) || !['failed', 'busy', 'none'].includes(e.kind)) throw e; }
+  const q = `?data=${enc(question(tags, at, far))}`; let a = null; for (const [i, u] of BOTH.entries()) try { a = await net.json('osm-near', `${words} near ${at.name}`, u + q); break; } catch (e) { if (!(e instanceof NoAnswer) || !['failed', 'busy'].includes(e.kind)) throw e; if (i) { if (looked) return []; throw e; } }
   if (!Array.isArray(a?.elements) || (a.remark && !a.elements.length)) throw new NoAnswer('failed', 'The map is busy right now. Try again in a few minutes.'); return placesOf(a, at);
 }
 const spot = (p) => ({ name: p.Name, lat: round(p.Latitude, 2), lon: round(p.Longitude, 2) });
