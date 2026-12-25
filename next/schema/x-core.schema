@@ -3,7 +3,7 @@
 # ------------------------------------------------------------ people
 use People | Everyone: you, family, contacts, doctors, authors, artists, officials. One row per person, however many roles they have.
 @basic FirstName LastName Birthdate Description KnownBy PhotoAttachmentID
-@list Description KnownBy Birthdate PersonKind
+@list Description KnownBy Birthdate
 @group Name: Prefix MiddleName Suffix BirthName NamePronunciation Pronouns
 @group Birth and remembrance: IsBirthYearKnown IsBirthdateGuess BirthLocalityKey DeathDate IsDeceased DeathLocalityKey RemembranceMode
 @group Talking with them: PreferredLanguageCode TimeZone
@@ -12,7 +12,7 @@ use People | Everyone: you, family, contacts, doctors, authors, artists, officia
 @home K07
 @also A03 G02 F05 E02 I04 C03 C04 C05
 @title Prefix, FirstName, MiddleName, LastName, Suffix | KnownBy | Description
-@subtitle PersonKind
+@subtitle Description
 @date Birthdate | Birthday | 14 | Birthday
 @date DeathDate | Anniversary | 7 | Remembrance
 @blur Birthdate BirthName DeathDate Pronouns BirthLocalityKey

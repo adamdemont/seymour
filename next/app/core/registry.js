@@ -68,7 +68,7 @@ export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
     if (!c.references) return c.type === 'DATETIME' || c.type === 'DATE' ? { x: nice(day(v, c.type, isDayOnly(t.name, n, row)), { short: true }), apart: true } : { x: isPlaceKey(v) ? placeName(v) : /^DECIMAL\(\d+,2\)$/.test(c.type) && /(Price|Amount|Cost|Rent|Balance|Fee|Total)$/.test(n) ? `${Number(v) < 0 ? '-' : ''}$${Math.abs(Number(v)).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}` : /^(INTEGER|DECIMAL|REAL)/.test(c.type) && /^(\w*Odometer|Mileage)$/.test(n) ? `${Number(v).toLocaleString('en-US')} miles` : plainText(String(v)) };
     const r = tables.get(c.references); const linked = depth < 3 && r ? lookup(c.references, v) : null; const x = linked && (jobAt(c.references, linked, tables, lookup) ?? titleOf(r, linked, tables, lookup, null, depth + 1));
     return x ? { x, apart: true } : null;
-  }).filter((p) => p?.x);
+  }).filter((p) => p?.x).filter((p, i, l) => l.length === 1 || p.x !== 'Other');
   // Another record's name or a date stands apart with a comma: "The Obsolete Readers, Feb 3, 2027". A part already said is left out.
   let out = ''; let last = null;
   for (const p of got) { if (out && ` ${out.replaceAll(',', '')} `.toLowerCase().includes(` ${p.x} `.toLowerCase())) continue; out += out ? (!p.said && !last.said && (p.apart || last.apart) ? ', ' : ' ') + p.x : p.x; last = p; }

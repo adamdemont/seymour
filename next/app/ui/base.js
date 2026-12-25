@@ -157,7 +157,7 @@ export function Toast() {
 }
 // Sheets: forms and pickers slide over the page. Several can stack.
 let sheets = []; let sheetSet = null;
-export const openSheet = (draw) => { sheets = [...sheets, { id: Math.random(), draw, from: document.activeElement }]; sheetSet?.(sheets); };
+export const openSheet = (draw) => { toastSet?.(null); sheets = [...sheets, { id: Math.random(), draw, from: document.activeElement }]; sheetSet?.(sheets); };
 export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); if (s) setTimeout(() => { if (!sheets.length && s.from?.isConnected && s.from !== document.body) s.from.focus(); else if (!sheets.length && document.activeElement === document.body) document.getElementById('main')?.focus({ preventScroll: true }); }, 0); };
 export const closeSheets = () => { sheets = []; sheetSet?.(sheets); };
 export function Sheets() {
