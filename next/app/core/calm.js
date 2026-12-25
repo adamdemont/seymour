@@ -2,6 +2,7 @@
 // The tool's own answer stays whole as soon as a box is filled in, or when it has something real to say.
 import { oneOf, severalOf } from './names.js';
 import { addsFor, needs } from './adds.js';
+import { isYours } from './yours.js';
 
 const PROMPT = /^(?:Pick|Add|Type|Paste|Choose|Say|Log|Name|Look at|Search|Open|Follow|Link|Start|Plan|Save|Mark|Set|Enter|Write|Tell|Answer|Count|Tap|Bring in|Which|Where|What|Who|Rate|Finish|Finished|Watch|Share|Star|Make|Draw|Put|Take|Needs?|Pay|Print|Apply)\b/;
 const NOTHING = /^(?:No|Nobody|Nothing|None|Not|Every|Everyone|0|\$0(?:\.00)?|Empty|Too (?:early|little))\b|\b(?:is|are) empty$|\b0 (?:of|people|days?|pounds|gifts|hours)\b|: 0 /;
@@ -42,8 +43,17 @@ function addsTo(store, tool, fields, ctx, head, pick, code) {
   const h = ` ${head.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `; if (pick && (says(h, pick[0]) || h.includes(nameOf(pick)))) return pick;
   const n = looked(store, (s) => tool.run(Object.fromEntries(fields.map((f) => [f.key, f.default])), { ...ctx, store: s })).filter((x) => canAdd(store, x)).find((x) => says(h, x)); return n ? [n, {}] : null;
 }
+/** Lists every library starts with: a tool that read only these had nothing of yours to go on. */
+const START = new Set('People Homes Settings SavedPlaces Calendars ModuleSettings Lists'.split(' '));
+const ZERO = /(?:^|[^\d.,:-])(?:\$0(?:\.00)?|0)(?= [a-z]|[.,]? ?$|,|\. )/; const zero = (l) => ZERO.test(`${l.value ?? ''}`) || (DASH.test(String(l.value ?? '').trim()) && ZERO.test(`${l.note ?? ''}`));
+/** "0 allergies, 0 medicines" in a library with none is a count of nothing. Such lines go while every list the tool reads is empty. */
+function noZeros(store, tool, v, r, ctx) {
+  if (!r?.lines?.some(zero)) return r; const seen = new Set(); try { tool.run(v, { ...ctx, store: new Proxy(store, { get: (o, k) => { const f = Reflect.get(o, k, o); if (typeof f !== 'function') return f; return ['all', 'where', 'one'].includes(k) ? (n, ...a) => { seen.add(n); return f.call(o, n, ...a); } : f.bind(o); } }) }); } catch { return r; }
+  const mine = [...seen].some((n) => !START.has(n) && !FILLED.has(n) && store.tables.get(n) && !store.t(n).meta.reference && store.all(n).some((x) => !x.IsBuiltIn && isYours(store, store.t(n), x))); return mine ? r : { ...r, lines: r.lines.filter((l) => !zero(l)) };
+}
 /** The answer as a person should see it now. `add` is [table, first values] for the one button under it. */
-export function calm(store, code, tool, fields, v, r, ctx) {
+export function calm(store, code, tool, fields, v, r, ctx) { return noZeros(store, tool, v, answer(store, code, tool, fields, v, r, ctx), ctx); }
+function answer(store, code, tool, fields, v, r, ctx) {
   const need = needs(store, code, tool.key); if (need) return { ...need, links: r?.links?.slice(0, 2) };
   if (tool.first && (!r?.warn || fields.every((f) => (v[f.key] ?? null) === (f.default ?? null))) && tool.first[0].split(' ').every((k) => blank(v[k]))) { const f = fields.find((x) => x.type === 'row' && tool.first[0].split(' ').includes(x.key)); const alone = f && !f.rows.some((x) => !x.IsMe); return { headline: tool.first[1], links: r?.links?.slice(0, 2), add: alone && canAdd(store, f.table) ? [f.table, {}] : null }; }
   const st = !r?.warn && fields.find((f) => f.type === 'select' && !f.optional && blank(v[f.key]) && f.options?.some((o) => o?.value === 'state:US-NY') && !f.options.some((o) => o?.value === '')); if (st) return { headline: /state/i.test(st.label) ? 'Pick your state' : 'Pick a state', add: store.all('SavedPlaces').length ? null : ['SavedPlaces', { Name: 'Home', PlaceType: 'Home', IsDefault: 1 }] };
@@ -51,7 +61,7 @@ export function calm(store, code, tool, fields, v, r, ctx) {
   if (!fields.every((f) => (v[f.key] ?? null) === (f.default ?? null) || (blank(v[f.key]) && blank(f.default)))) return r;
   const ask = PROMPT.test(head); if (!ask && !NOTHING.test(head)) return r; const links = /birthday/i.test(head) && !r.links?.length && store.me() ? [{ label: 'Open your page to add it', to: `r-People--${store.me().ID}` }] : r.links?.slice(0, 2);
   const pick = TYPING.test(head) ? null : pickFrom(store, tool, fields, ctx); if (pick && ASK_PICK.test(head) && !r.picture && !r.text) { const add = addsFor(code, tool.key) ?? pick; return { headline: `No ${several(add)} ${/^(?:child|person)$/.test(nameOf(add)) ? 'here ' : ''}yet`, links, add }; }
-  const add = TYPING.test(head) ? null : addsTo(store, tool, fields, ctx, head, pick, code); const said = /^(?:0|\$0(?:\.00)?) |\b0 of 0\b/.test(head) ? (add && !store.all(add[0]).length ? `No ${several(add)} yet` : 'Nothing here yet') : head; if (r.picture || r.text) return { ...r, headline: said, add }; if (ask) return { headline: head, links, add };
+  const add = TYPING.test(head) ? null : addsTo(store, tool, fields, ctx, head, pick, code); const said = /^(?:0|\$0(?:\.00)?)(?: |$)|\b0 of 0\b/.test(head) ? (add && !store.all(add[0]).length ? `No ${several(add)} yet` : 'Nothing here yet') : head; if (r.picture || r.text) return { ...r, headline: said, add }; if (ask) return { headline: head, links, add };
   if ((r.lines ?? []).some((l) => !DASH.test(String(l.value ?? '').trim())) || r.table?.rows?.length) return { ...r, headline: said, add };
   return { headline: said, steps: r.steps?.slice(0, 1), links, add };
 }

@@ -46,6 +46,14 @@ const OPS = {
 };
 /** Filters with their {blanks} filled in. A link may be named by the other record's Key or its ID. */
 const filled = (ctx, f) => (typeof f === 'string' ? (f.includes('{') ? value(ctx, f) ?? '(nothing)' : f) : Array.isArray(f) ? f.map((x) => filled(ctx, x)) : f && typeof f === 'object' ? Object.fromEntries(Object.entries(f).map(([k, v]) => [k, filled(ctx, v)])) : f);
+/** The question a rule asks, with its counts in plain words: nothing is said about 0 plants, and 1 plant is not "1 plants". */
+export function sayCounts(ctx, s) {
+  if (!/\{\w+\.count\}/.test(s ?? '')) return value(ctx, s); const M = '\u0001';
+  let t = value(ctx, s.replace(/\{(\w+)\.count\}/g, (all, k) => { const n = ctx.vars?.[k]?.row?.count; return n === undefined ? all : `${M}${n}${M}`; })); if (!t) return t;
+  t = t.replace(/((?:\u0001\d+\u0001 [a-z]+(?:, | and )){2,})([^.?!]+)/, (_, l, last) => { const on = [...l.split(/, | and /).filter((x) => x && !x.startsWith(`${M}0${M}`)), last]; return on.length > 1 ? `${on.slice(0, -1).join(', ')} and ${on.at(-1)}` : on[0]; });
+  const kept = t.split(/(?<=[.?!;])\s+/).filter((x) => !x.includes(`${M}0${M}`)).join(' ').replace(/;$/, '.'); t = kept || t.replaceAll(`${M}0${M}`, 'no');
+  return t.replace(/\u00011\u0001 ((?:saved|other|tender|gift) )?([a-z]+?)(ies|s)\b( are\b| use\b| match\b)?/g, (_, a = '', w, end, verb = '') => `1 ${a}${w}${end === 'ies' ? 'y' : ''}${{ ' are': ' is', ' use': ' uses', ' match': ' matches' }[verb] ?? ''}`).replaceAll(M, '');
+}
 export function test(ctx, conds = []) {
   return conds.every((c) => {
     // The same filters a saved view uses: {"Status": ["Sold", "Lost"], "CoverageEndDate": null}.
@@ -133,7 +141,7 @@ export class RuleEngine {
     const rule = this.rowOf(r); if (rule.RestDays && this.store.where('RuleRuns', (x) => x.RuleID === rule.ID && x.EntityKey === row.Key && x.Status !== 'Undone' && daysBetween(toDay(x.CreatedAt), today()) < rule.RestDays).length) return null;
     for (const s of r.look ?? []) if (steps(ctx, [s], { rows: [], counts: {} }) === false) return null;
     if (r.trigger.then && !test(ctx, r.trigger.then)) return null;
-    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: value(ctx, r.say)?.replace(/\$(\d{4,})(?=\D|$)/g, (_, n) => `$${Number(n).toLocaleString('en-US')}`), DedupeKey: dedupe, ...(r.wait ? { SnoozedUntil: addTo(clock.now(), r.wait, 'day') } : {}) }, { key: free(this.store, 'RuleRuns', `run-${dedupe.replaceAll('|', '-')}`) });
+    const run = this.store.save('RuleRuns', { RuleID: rule.ID, EntityType: r.trigger.table, EntityKey: row.Key, Status: 'Suggested', Explanation: sayCounts(ctx, r.say)?.replace(/\$(\d{4,})(?=\D|$)/g, (_, n) => `$${Number(n).toLocaleString('en-US')}`), DedupeKey: dedupe, ...(r.wait ? { SnoozedUntil: addTo(clock.now(), r.wait, 'day') } : {}) }, { key: free(this.store, 'RuleRuns', `run-${dedupe.replaceAll('|', '-')}`) });
     if (rule.Mode === 'By itself') this.act(run.ID, old);
     return run;
   }

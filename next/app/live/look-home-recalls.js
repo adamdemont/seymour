@@ -1,6 +1,6 @@
 // Food, drink and pet food recalls by the brands you keep (openFDA, and FDA's own notices), one look at every official list for a word you type, barcodes, and a store page read for a wish list.
 import { asDay, today } from '../core/dates.js';
-import { https, num, plain, str, when } from './keep.js';
+import { https, num, plain, str, asIs, when } from './keep.js';
 import { NoAnswer } from './net.js';
 
 const DAY = 24 * 60; const enc = encodeURIComponent; const list = (x) => (Array.isArray(x) ? x : x ? [x] : []); const fdaDay = (x) => (/^\d{8}$/.test(x ?? '') ? `${x.slice(0, 4)}-${x.slice(4, 6)}-${x.slice(6)}` : null); const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -32,7 +32,7 @@ export const foods = {
   keep(s, { brand: b, rows }, l, w) {
     for (const r of l) {
       const notice = [r.recalling_firm, r.product_description, r.code_info].filter((x) => typeof x === 'string').join(' '); const hits = rows.map(([table, x]) => { const m = sameThing(s, b, table, x, notice); return m ? [table, x, ...m] : null; }).filter(Boolean); if (!hits.length || !str(r.recall_number, 30)) continue; const pet = PET.test(notice);
-      const row = w.put('Recalls', `fda:${str(r.recall_number, 30)}`, { CampaignNumber: str(r.recall_number, 30), Source: 'FDA', RecallKind: pet ? 'Pet food' : 'Food', Component: str(r.product_description, 200), Summary: str(`${r.recalling_firm ?? ''}: ${r.product_description ?? ''}`, 1500), Hazard: str(r.reason_for_recall, 1000), FixText: FIX(pet), LotNumbers: str(r.code_info, 1500), IssuedDate: fdaDay(r.recall_initiation_date) ?? fdaDay(r.report_date), URL: fdaPage(r), UrgencyLevel: URGE[r.classification] ?? 'Not said', ClassText: str(r.classification, 40), SoldWhereText: str(r.distribution_pattern, 500) }); keepMatches(s, w, row, hits);
+      const row = w.put('Recalls', `fda:${str(r.recall_number, 30)}`, { CampaignNumber: asIs(r.recall_number, 30), Source: 'FDA', RecallKind: pet ? 'Pet food' : 'Food', Component: str(r.product_description, 200), Summary: str(`${r.recalling_firm ?? ''}: ${r.product_description ?? ''}`, 1500), Hazard: str(r.reason_for_recall, 1000), FixText: FIX(pet), LotNumbers: str(r.code_info, 1500), IssuedDate: fdaDay(r.recall_initiation_date) ?? fdaDay(r.report_date), URL: fdaPage(r), UrgencyLevel: URGE[r.classification] ?? 'Not said', ClassText: str(r.classification, 40), SoldWhereText: str(r.distribution_pattern, 500) }); keepMatches(s, w, row, hits);
     }
   },
 };

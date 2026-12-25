@@ -64,6 +64,7 @@ use Vehicles | optional new description     start from commons' table (always lo
 @many UsualDays | Mon, Tue, Wed, Thu, Fri, Sat, Sun    a TEXT column where a person can pick several; kept as "Mon, Wed"
 @group Money: PurchasePrice PayoffAmount      a small heading under More
 @label MakeModelText | Make and model         when the column name reads badly
+@note NextDueDate | The next day it is due.   the help a form shows, in place of the column's note; nothing after | shows none (z-help.schema)
 @title A, B | C                               C is used when A and B are both empty
 @done Status = Sold, Returned                these dates stop needing you (also: @done PaidDate, @done PaidDate for DueDate)
 @date RegistrationEndDate | Expires | 45 | Registration ends     kind, days of notice, label

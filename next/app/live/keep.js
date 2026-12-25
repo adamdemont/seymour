@@ -1,4 +1,5 @@
 // Puts what a site answered into the lists every screen reads. A row keeps one Key, so the same news is never added twice, and nothing is written when nothing changed.
+import { nameCase, plainCase } from '../core/official.js';
 const same = (a, b) => (a ?? null) === (b ?? null) || (a === 1 && b === true) || (a === 0 && b === false) || (a !== null && b !== null && typeof a !== typeof b && String(a) === String(b));
 
 /** put(table, key, set, { only }) saves one row. only: fields filled just the first time, so what the person changed later stays. */
@@ -17,8 +18,11 @@ export function keeper(s) {
   };
 }
 export const num = (v) => { const n = typeof v === 'string' && !v.trim() ? NaN : Number(v ?? NaN); return Number.isFinite(n) ? n : null; };
-export const str = (v, max = 300) => (typeof v === 'string' && v.trim() ? v.replace(/\s+/g, ' ').trim().slice(0, max) : null);
-export const long = (v, max = 4000) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+/** One line of official text. A name that came all in capitals is put in ordinary letters. */
+/** An ID, a code or a rule: never put in ordinary letters. */
+export const asIs = (v, max = 300) => (typeof v === 'string' && v.trim() ? v.replace(/\s+/g, ' ').trim().slice(0, max) : null);
+export const str = (v, max = 300) => (typeof v === 'string' && v.trim() ? nameCase(v.replace(/\s+/g, ' ').trim()).slice(0, max) : null);
+export const long = (v, max = 4000) => (typeof v === 'string' && v.trim() ? plainCase(v.trim()).slice(0, max) : null);
 export const when = (v) => { const n = Date.parse(v ?? ''); return Number.isFinite(n) ? n : null; };
 export const https = (v) => (typeof v === 'string' && /^https?:\/\/[^\s"<>]+$/i.test(v) && v.length < 500 ? v.replace(/^http:/i, 'https:') : null);
 export const round = (n, d = 0) => (n === null || n === undefined ? null : Math.round(n * 10 ** d) / 10 ** d);

@@ -2817,7 +2817,7 @@ use Recalls | An official recall or safety alert, for products, food, medicine, 
 @group How serious: UrgencyLevel WhatToStopText ClassText
 @group Official notice: Source CampaignNumber ContactPhone SoldWhereText
 @home X
-@title 'Recall', Component, Summary
+@title 'Recall:', Component
 @also G03 G05 G06 F02 F05 D08
 @subtitle RecallKind
 -VehicleID, BelongingID, RepairedDate, Status
@@ -2854,12 +2854,12 @@ use Recalls | An official recall or safety alert, for products, food, medicine, 
 @label SoldWhereText | Where it was sold
 table RecallMatches | A recall that may cover something you have, and what you did about it.
 @basic RecallID EntityType EntityKey MatchedOn Status MyLotText
-@list Status Confidence FixedDate
+@list EntityKey Status FixedDate
 @group Getting it fixed: NoticeSentDate ExpectedDate FixKind FixedDate RefundAmount TaskID
 @group The match: Confidence CheckedDate
 @home X
 @also G03 G05 G06 F02 F05
-@title RecallID, MatchedOn
+@title RecallID
 @subtitle Status
 RecallID -> Recalls!
 EntityType TEXT!

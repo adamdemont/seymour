@@ -2,6 +2,7 @@
 // A match is only "possible" until the person compares the VIN, model or lot number.
 import { asDay, clock } from '../core/dates.js';
 import { long, str } from './keep.js';
+import { plainCase } from '../core/official.js';
 
 const DAY = 24 * 60; const URGENT = 'Stop using it now'; const squash = (x) => String(x ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 /** Year, make and model, from the picked model or from what was typed ("2019 Subaru Outback", "Ford F-150 XLT"). */
@@ -16,7 +17,7 @@ export const vehicles = {
   keep(s, { row: v }, a, w) {
     for (const r of a.recalls ?? []) {
       const old = s.where('Recalls', (x) => x.Source === 'NHTSA' && squash(x.CampaignNumber).replace(/000$/, '') === squash(r.campaign).replace(/000$/, ''))[0]; const stop = r.parkIt || r.parkOutside;
-      const row = w.put('Recalls', old?.Key ?? `nhtsa:${r.campaign}`, { CampaignNumber: r.campaign, Source: 'NHTSA', RecallKind: 'Vehicle', Component: str(r.component, 200), Summary: long(r.summary, 1500), Hazard: long(r.consequence, 1000), FixText: long(r.remedy, 1000), IssuedDate: r.date, URL: r.url, UrgencyLevel: stop ? URGENT : 'Get it fixed soon', ...(stop ? { WhatToStopText: r.parkIt ? 'The notice says not to drive it until it is fixed.' : 'The notice says to park it outside, away from buildings, until it is fixed.' } : {}) });
+      const row = w.put('Recalls', old?.Key ?? `nhtsa:${r.campaign}`, { CampaignNumber: r.campaign, Source: 'NHTSA', RecallKind: 'Vehicle', Component: plainCase(r.component)?.slice(0, 200) ?? null, Summary: long(r.summary, 1500), Hazard: long(r.consequence, 1000), FixText: long(r.remedy, 1000), IssuedDate: r.date, URL: r.url, UrgencyLevel: stop ? URGENT : 'Get it fixed soon', ...(stop ? { WhatToStopText: r.parkIt ? 'The notice says not to drive it until it is fixed.' : 'The notice says to park it outside, away from buildings, until it is fixed.' } : {}) });
       if (!s.one('RecallMatches', { RecallID: row.ID, EntityType: 'Vehicles', EntityKey: v.Key })) w.put('RecallMatches', `nhtsa:${r.campaign}:${v.Key}`, { RecallID: row.ID, EntityType: 'Vehicles', EntityKey: v.Key, MatchedOn: 'Model', Confidence: 'Possible' });
     }
     return a.recalls?.length ?? 0;

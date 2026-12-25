@@ -194,7 +194,7 @@ export const rules = [
   { key: 'R-18', name: 'A new medicine', when: 'A new medicine is added', then: 'Lists what to ask the pharmacist about your allergies and other medicines, and sets the refill date.', why: 'The check matters most before the first dose.', modules: ['F05', 'F02'], mode: 'Ask first',
     trigger: { table: 'PersonMedications', event: 'added', if: [['Status', 'in', ['Active', 'Not started', 'As needed']]] },
     look: [{ sum: 'others', table: 'PersonMedications', where: [['ID', 'isnt', '{row.ID}'], ['PersonID', 'is', '{row.PersonID}'], ['PetID', 'is', '{row.PetID}'], ['Status', 'in', ['Active', 'As needed']]], field: 'ID' }, { sum: 'allergies', table: 'Allergies', where: [['PersonID', 'is', '{row.PersonID}'], ['PetID', 'is', '{row.PetID}'], ['Status', 'in', ['Suspected', 'Active']]], field: 'ID' }],
-    say: 'Before the first dose of {MedicationID.Name}: ask a pharmacist to check it against {others.count} other medicines and {allergies.count} allergies. Save the question and a refill reminder?',
+    say: 'Before the first dose of {MedicationID.Name}: ask a pharmacist if it is safe with everything else you take and with your allergies. Save the question and a refill reminder?',
     do: [
       { add: 'Notes', set: { Name: 'Ask the pharmacist: {MedicationID.Name}', NoteKind: 'Question', Content: 'Is {MedicationID.Name} safe with my other medicines and allergies? Seymour can show both lists.' }, about: 'row' },
       { add: 'MedicationSchedules', set: { PersonMedicationID: '{row}', TimeText: '08:00', StartDate: '{StartDate | {today}}' }, if: [['Status', 'isnt', 'As needed']] },

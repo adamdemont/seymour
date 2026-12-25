@@ -129,6 +129,7 @@ export function loadPlan({ dir = path.join(HERE, 'schema'), lenient = false } = 
           else if (k === 'basic' || k === 'list') t.meta[k] = v.split(/[\s,]+/).filter(Boolean); // the fields a form shows first; the columns a list shows
           else if (k === 'group') { const m = /^([^:]+):\s*(.+)$/.exec(v.trim()); if (!m) err(`can't read @group ${v}`); else (t.meta.groups ??= []).push({ name: m[1].trim(), cols: m[2].split(/[\s,]+/).filter(Boolean) }); }
           else if (k === 'label') (t.meta.labels ??= {})[p[0]] = p[1];
+          else if (k === 'note') { const m = /^(\w+)\s*\|\s*(.*)$/.exec(v); if (!m) err(`can't read @note ${v}`); else (t.notes ??= []).push({ col: m[1], text: m[2] || null, at }); } // the help a form shows, in place of the column's own note
           else if (k === 'done') { const m = /^([\w.]+)(?:\s*=\s*(.+?))?(?:\s+for\s+([A-Z]\w+(?:,\s*\w+)*))?$/.exec(v.trim()); if (!m) err(`can't read @done ${v}`); else (t.meta.done ??= []).push({ col: m[1], is: m[2] ? m[2].split(/\s*,\s*/) : null, dates: m[3] ? m[3].split(/\s*,\s*/) : null, at }); } // these dates stop needing you
           else if (k === 'money') t.meta.money.push({ col: p[0], kind: p[1], date: p[2] || null, if: p[3] ? p.slice(3).map(moneyIf) : null, at });
           else if (k === 'paid') (t.meta.paid ??= {})[p[0]] = p[1]; // the column that names this amount's own bank payment, when it isn't TransactionID
@@ -201,6 +202,7 @@ export function loadPlan({ dir = path.join(HERE, 'schema'), lenient = false } = 
     for (const k of ['basic', 'list']) if (e.meta[k]) t.meta[k] = [...new Set([...(t.meta[k] ?? []), ...e.meta[k]])];
     for (const k of ['title', 'subtitle']) if (e.meta[k] && !t.meta[k]) t.meta[k] = e.meta[k];
   }
+  for (const x of [...tables.values(), ...extend]) for (const n of x.notes ?? []) { const c = tables.get(x.name)?.columns.find((y) => y.name === n.col); if (!c) errors.push(`${n.at}: @note names missing column ${x.name}.${n.col}`); else if (n.text) c.note = n.text; else delete c.note; }
   // Optional links from commons whose table isn't in the plan are left out (and reported); required ones are errors.
   const dropped = []; const waiting = [];
   for (const t of tables.values()) {

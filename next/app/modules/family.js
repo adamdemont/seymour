@@ -125,7 +125,7 @@ export function board(v, { store: s, today: t }) {
     lines.push({ label: who(s, id), value: [...plans, ...rides].sort((a, b) => fromDay(day) && atTime(day, a.split(' ').slice(0, 2).join(' ')) - atTime(day, b.split(' ').slice(0, 2).join(' '))).join('. ') || 'Nothing on the calendar', ...(note ? { note } : {}) });
   }
   lines.push({ label: 'Dinner', value: dinner ? `${mealName(dinner)}${dinner.CookPersonID ? `, ${who(s, dinner.CookPersonID)} cooks` : ''}` : 'Not decided' });
-  return { headline: `${day === t ? 'Today' : wd(day)}: ${plural(evs.length, 'thing')} on the calendar`, lines, awake: true };
+  return { headline: `${day === t ? 'Today' : wd(day)}: ${evs.length ? plural(evs.length, 'thing') : 'nothing'} on the calendar`, lines, awake: true };
 }
 
 /* ---------- The week: clashes and rides ---------- */

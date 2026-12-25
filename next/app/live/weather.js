@@ -1,7 +1,7 @@
 // The forecast, warnings and the nearest station's reading for each saved place, from the National Weather Service (US); past its seven days, and outside the US, MET Norway.
 import { addTo, asDay, clock, fromDay } from '../core/dates.js';
 import { NoAnswer } from './net.js';
-import { long, num, round, str, when } from './keep.js';
+import { long, num, round, str, asIs, when } from './keep.js';
 
 const NWS = 'National Weather Service'; const MET = 'MET Norway'; const HOUR = 36e5; const API = 'https://api.weather.gov';
 const f = (c) => (c === null ? null : (c * 9) / 5 + 32); const mph = (k) => (k === null ? null : k * 0.621371); const inch = (mm) => (mm === null ? null : mm / 25.4);
@@ -69,7 +69,7 @@ export const forecast = {
   keep(s, { row: p }, a, w) {
     const now = clock.now(); const mine = new Set(); const put = (key, set) => { mine.add(key); w.put('WeatherForecasts', key, { SavedPlaceID: p.ID, ...set }); }; let last = null;
     if (a.us) {
-      const q = a.point; w.fill('SavedPlaces', p, { TimeZone: str(q.timeZone, 60), ForecastOffice: `${q.gridId} ${q.gridX},${q.gridY}`, ForecastZoneCode: str(String(q.forecastZone ?? '').split('/').pop(), 12) });
+      const q = a.point; w.fill('SavedPlaces', p, { TimeZone: str(q.timeZone, 60), ForecastOffice: `${q.gridId} ${q.gridX},${q.gridY}`, ForecastZoneCode: asIs(String(q.forecastZone ?? '').split('/').pop(), 12) });
       const at = when(a.grid.properties.updateTime) ?? now; const hours = hoursOf(a.grid, a.hourly?.properties?.periods).filter((h) => h.at > now - 2 * HOUR); const days = daysOf(hoursOf(a.grid, a.hourly?.properties?.periods), a.grid, a.days?.properties?.periods).filter((d) => d.day >= asDay(now));
       for (const { at: t, ...h } of hours) put(`nws:${p.Key}:h:${t}`, { ForecastFor: t, PeriodType: 'Hour', Provider: NWS, ...h }); for (const { day, ...d } of days) { put(`nws:${p.Key}:d:${day}`, { ForecastFor: fromDay(day, 12), PeriodType: 'Day', Provider: NWS, IssuedAt: at, ...d }); last = day; }
     }

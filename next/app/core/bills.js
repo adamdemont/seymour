@@ -7,6 +7,12 @@ const OPEN = ['Upcoming', 'Scheduled', 'Late', 'Extended', 'Partly paid']; const
 const going = (r) => !r.TrashedAt && r.IsActive !== 0 && r.Status === 'Confirmed'; const mine = (store, r) => store.where('ExpectedPayments', { RecurringTransactionID: r.ID });
 const nextOn = (r, from, after = false) => (full(r.NextDueDate) ? occurrences(r.NextDueDate, r.Frequency, addTo(from, 800, 'day'), r.EndDate, r).find((d) => (after ? d > from : d >= from) && !(r.PausedUntilDate && d < r.PausedUntilDate)) ?? null : null);
 const amountOf = (store, r, d) => usual(store, r, d) || null;
+const OWED = ['Bill', 'Subscription', 'Loan payment', 'Insurance', 'Rent or mortgage', 'Tax'];
+/** Bills that repeat and have no next day yet, so nothing can remind you of them. One that comes at no set time is left alone. */
+export function billsUndated(store) {
+  if (!store.tables.has('RecurringTransactions')) return []; const hid = store.hidden();
+  return store.where('RecurringTransactions', (r) => going(r) && !r.NextDueDate && r.Frequency !== 'Irregular' && !r.PausedUntilDate && OWED.includes(r.RecurringType)).filter((r) => !hid.has(`RecurringTransactions|${r.Key}`) && !store.isShut('RecurringTransactions', r) && !mine(store, r).some((e) => OPEN.includes(e.Status) && !e.TrashedAt));
+}
 /** Makes the dated payment for one day of a schedule, unless that day (or a day or two beside it) has one. */
 function put(store, r, day) {
   if (!day || mine(store, r).some((e) => Math.abs(daysBetween(e.DueDate, day)) <= (['Weekly', 'Daily'].includes(r.Frequency) ? 1 : 4))) return null; const key = `bill-${r.Key}-${day}`; if (store.byKey('ExpectedPayments', key)) return null; const n = amountOf(store, r, day); const named = mine(store, r).sort((a, b) => (a.DueDate < b.DueDate ? 1 : -1))[0]?.Name;

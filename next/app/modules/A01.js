@@ -155,7 +155,7 @@ const mod = {
       { name: 'One-on-one notes', table: 'Interactions', view: 'timeline', date: 'InteractionDate', where: [['EntityType', 'is', 'PersonOrganizations']], show: ['InteractionDate', 'AgreedText', 'MyPromiseText'], add: { InteractionType: 'Meeting', EntityType: 'PersonOrganizations' } },
     ] },
     { id: 'expenses', name: 'Expenses and clients', blocks: [
-      { name: 'Still owed to you', table: 'WorkExpenses', view: 'list', sort: 'StillOwed down', where: [['StillOwed', 'gt', 0]], show: ['StillOwed', 'ExpenseType', 'PersonOrganizationID', 'SubmitByDate'], empty: 'Nobody owes you anything. Enjoy it.' },
+      { name: 'Still owed to you', table: 'WorkExpenses', view: 'list', sort: 'StillOwed down', where: [['StillOwed', 'gt', 0]], show: ['StillOwed', 'ExpenseType', 'PersonOrganizationID', 'SubmitByDate'], empty: 'Nobody owes you anything.' },
       { name: 'Every work expense', table: 'WorkExpenses', view: 'table', sort: 'ExpenseDate down', show: ['ExpenseDate', 'ExpenseType', 'Amount', 'PaidBackAmount', 'StillOwed', 'ReceiptStatus'] },
       { name: 'Expense reports', table: 'ExpenseReports', view: 'list' },
       { name: 'Invoices', table: 'Invoices', view: 'table', sort: 'IssueDate down', show: ['ClientID', 'Status', 'Total', 'BalanceDue', 'DueDate'] },

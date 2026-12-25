@@ -2,7 +2,7 @@
 import { today } from '../core/dates.js';
 import { carOf } from './recalls.js';
 import { ratingOf, vinCheck } from '../modules/cars.js';
-import { https, num, str } from './keep.js';
+import { https, num, str, asIs } from './keep.js';
 import { NoAnswer } from './net.js';
 
 const enc = encodeURIComponent; const list = (x) => (Array.isArray(x) ? x : x ? [x] : []); const flat = (x) => String(x ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''); const many = (n, w, p = `${w}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? w : p}`;
@@ -50,7 +50,7 @@ const mileage = {
     const options = menu(await orNone(net.json('fueleconomy', `Engines of a ${c.year} ${c.make} ${near.value}`, `${base}/menu/options?year=${c.year}&make=${enc(c.make)}&model=${enc(near.value)}`))); const id = num(options[0]?.value); return { models, near: near.value, options, car: id ? await net.json('fueleconomy', `Mileage of a ${c.year} ${c.make} ${near.value}`, `${base}/${id}`) : null };
   },
   keep(s, { car: c }, a, w) {
-    const e = a.car; const mpg = num(e?.comb08); if (!mpg) return; const old = ratingOf(s, { ModelYear: c.year, MakeModelText: `${c.make} ${c.model}` }); const range = num(e.range); w.put('VehicleRatings', rowKey(s, c), { ModelYear: c.year, ModelText: old?.ModelText ?? `${c.make} ${c.model}`, CityMPG: num(e.city08), HighwayMPG: num(e.highway08), CombinedMPG: mpg, YearlyFuelCost: num(e.fuelCost08), FuelType: fuelOf(e), RatedRangeMiles: range > 0 ? range : null, FederalVehicleID: str(String(e.id ?? ''), 12), SourceName: 'NHTSA and FuelEconomy.gov', ...(old?.CheckedDate ? {} : { SourceURL: 'https://www.fueleconomy.gov' }) }, { first: { WasTested: false } });
+    const e = a.car; const mpg = num(e?.comb08); if (!mpg) return; const old = ratingOf(s, { ModelYear: c.year, MakeModelText: `${c.make} ${c.model}` }); const range = num(e.range); w.put('VehicleRatings', rowKey(s, c), { ModelYear: c.year, ModelText: old?.ModelText ?? `${c.make} ${c.model}`, CityMPG: num(e.city08), HighwayMPG: num(e.highway08), CombinedMPG: mpg, YearlyFuelCost: num(e.fuelCost08), FuelType: fuelOf(e), RatedRangeMiles: range > 0 ? range : null, FederalVehicleID: asIs(String(e.id ?? ''), 12), SourceName: 'NHTSA and FuelEconomy.gov', ...(old?.CheckedDate ? {} : { SourceURL: 'https://www.fueleconomy.gov' }) }, { first: { WasTested: false } });
     for (const x of [...s.where('Vehicles', { ModelYear: c.year }), ...s.where('VehicleCandidates', { ModelYear: c.year })]) { const y = carOf(s, x); if (y && flat(y.make) === flat(c.make) && flat(y.model) === flat(c.model)) w.fill(s.byKey('Vehicles', x.Key) ? 'Vehicles' : 'VehicleCandidates', x, { RatedMPG: mpg }); }
   },
   show(a, s, { car: c }) {

@@ -1,3 +1,4 @@
+import { plainCase, recalled } from './official.js';
 import { nice, isDayOnly, utcDay } from './dates.js';
 import { isPlaceKey, placeName } from './places.js';
 import { repeatWords } from './repeat.js';
@@ -60,6 +61,8 @@ export function titleOf(t, row, tables, lookup, parts = null, depth = 0) {
   if (t.name === 'Transactions' && !parts && !row.PayeeName && row.Notes) { const x = plainText(String(row.Notes)).split('\n')[0]; return `${x.length > 60 ? `${x.slice(0, 57).replace(/\s+\S*$/, '')}...` : x}${depth || !row.TransactionDate ? '' : `, ${nice(row.TransactionDate, { short: true })}`}`; }
   // A ride is where someone is going: "Elliott Castle to Home, Dec 25".
   if (t.name === 'Rides' && !parts) { const say = (...c) => { for (const n of c) { const x = row[n] ? titleOf(t, row, tables, lookup, [n], depth) : null; if (x) return x; } return null; }; const who = say('RiderPersonID'); const to = say('ToEstablishmentID', 'ToSavedPlaceID', 'ToText'); if (who && to) return `${who} to ${to}${row.PickupAt ? `, ${say('PickupAt')}` : ''}`; }
+  // A recall names the part, then what is wrong with it when that is short: "Recall: steering. It may loosen."
+  if (t.name === 'Recalls' && !parts && (row.Component || row.Summary)) { const say = (row.Component ? plainCase(String(row.Summary ?? '')) : String(row.Summary)).split(/(?<=[a-z)][.!?])\s/)[0].trim(); const part = row.Component ? recalled(row.Component) : ''; const why = say && !/\brecall(?:s|ed|ing)\b/i.test(say) && say.length <= 90 && !say.toLowerCase().includes(part.toLowerCase() || '\n') ? say.replace(/([^.!?])$/, '$1.') : ''; return part ? `Recall: ${part}${why ? `. ${why}` : ''}` : `Recall: ${say.length > 90 ? `${say.slice(0, 87).replace(/\s+\S*$/, '')}...` : say}`; }
   const got = (parts ?? t.meta.title ?? guessTitle(t)).map((n) => {
     if (/^['"]/.test(n)) return { x: n.slice(1, -1), said: true };
     const c = t.columns.find((x) => x.name === n); const v = row[n];

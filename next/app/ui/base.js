@@ -24,7 +24,7 @@ export function Icon({ name, size = 20, cls = '' }) {
 // Where you are: #home, #x-calendar, #m-D01--tab, #t-D01--tool, #r-Vehicles-3, #l-Vehicles
 export const go = (h) => { if (location.hash === `#${h}`) redraw(); else location.hash = h; };
 export const link = {
-  mod: (c, tab) => `m-${c}${tab ? `--${tab}` : ''}`, tool: (c, k) => `t-${c}--${k}`, row: (t, r) => `r-${t}-${r.ID}`, table: (t) => `l-${t}`, x: (s) => (s === 'home' ? 'home' : `x-${s}`),
+  mod: (c, tab) => `m-${c}${tab ? `--${tab}` : ''}`, tool: (c, k) => `t-${c}--${k}`, row: (t, r) => `r-${t}-${r.ID}`, table: (t, code) => `l-${t}${code ? `--${code}` : ''}`, x: (s) => (s === 'home' ? 'home' : `x-${s}`),
 };
 export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []); return h; }
 // What was searched for goes along to the page opened from Search or Add, and is forgotten on the next move.
@@ -55,15 +55,17 @@ const UNITS = [[/SquareFeet$/, 'sq ft', 'square feet'], [/CubicFeet$/, 'cu ft', 
 // Percents whose names don't say so.
 const PERCENTS = new Set('Accounts.InterestRate StudentAid.InterestRate Securities.ExpenseRatio InstrumentDetails.HumidityMin InstrumentDetails.HumidityMax MushroomGrows.TargetHumidityLow MushroomGrows.TargetHumidityHigh MushroomGrowGuides.HumidityLow MushroomGrowGuides.HumidityHigh FermentReadings.Brix'.split(' '));
 export const isPercent = (t, c, row = null) => /Percent/.test(c) || PERCENTS.has(`${t.name}.${c}`) || (t.name === 'Discounts' && c === 'Value' && /Percent/i.test(row?.DiscountType ?? '')) || (t.name === 'FreelanceTerms' && c === 'Rate' && row?.RateType === 'Percent');
+/** "How sure, 1 to 5": the label keeps the name, and the value says how far up it is: "3 of 5". */
+const OUT_OF = /,? \(?(?:[01] to|out of) (\d+)\)?$/;
 const isPercentName = (c) => /Percent$/.test(c); const unitMemo = new Map();
 const unitOf = (t, c) => {
   const k = `${t.name}.${c}`; if (unitMemo.has(k)) return unitMemo.get(k); let l = (isPercentName(c) ? label(t, c).replace(/(?<=\w{3}) percent$/i, '') : label(t, c)).replace(/ ?\((?:in )?(?:minutes|miles|percent|%)\)$/i, ''); let unit = null; const col = t.byName.get(c);
   if (col && /^(DECIMAL|REAL|INTEGER)/.test(col.type) && !col.references && !/^Is|Year/.test(c)) for (const [re, u, word] of UNITS) if (re.test(c)) { const cut = word ? l.replace(new RegExp(`(?:,? ?\\((?:in )?${word}\\)|,? (?:in )?${word})$`, 'i'), '') : l; if (!word || cut === l ? !(u === 'miles' && /\bmiles?\b/i.test(l)) && !(word && new RegExp(`\\b${word}\\b`, 'i').test(l)) : cut.length > 2 && !/\b(how many|max|min|most|least|over|above|left|right|top|rain|snow|ice|hail|the|of|in|per)$/i.test(cut)) { unit = u; l = cut; } else if (cut !== l && /\b(max|min|most|least|over|above|left|right|top)$/i.test(cut)) unit = null; break; }
-  const out = { unit, label: l }; unitMemo.set(k, out); return out;
+  const m = OUT_OF.exec(l); const top = m && col && !/month/i.test(l) && c !== 'StrokeIndex' ? Number(m[1]) : null; const out = { unit, label: top ? l.slice(0, m.index) : l, top }; unitMemo.set(k, out); return out;
 };
 export const shown = (t, c) => unitLabel(t, c, unitOf(t, c).label);
 /** A field's value with everything that belongs to it: "3 lb", "page 188", "$20 to $22 an hour". */
-export const fact = (t, col, row) => { const s = text(t, col, row); if (s === '' || scoreCover(app.store, t.name, col, row)) return s; return together(t, col, row, (c) => (c === col ? s : text(t, c, row))) ?? s; };
+export const fact = (t, col, row) => { const s = text(t, col, row); if (s === '' || scoreCover(app.store, t.name, col, row)) return s; const { top } = t.byName.has(col) ? unitOf(t, col) : {}; if (top && /^[\d.]+$/.test(s)) return `${s} of ${top}`; return together(t, col, row, (c) => (c === col ? s : text(t, c, row))) ?? s; };
 /** Is this a phone-sized window? Lower blocks fold and lists start shorter there. */
 export const isPhone = () => innerWidth < 700;
 /** One line that opens to more. body is a function, so nothing inside is drawn until it is opened; it stays as you left it while Seymour is open. */

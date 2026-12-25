@@ -27,7 +27,7 @@ import { addTo, asDay, clock, fromDay, noonUTC, toDay } from '../core/dates.js';
 import { repeatDays } from '../core/repeat.js';
 import { Problem } from '../core/store.js';
 import { NoAnswer } from './net.js';
-import { https, long, plain, str } from './keep.js';
+import { https, long, plain, str, asIs } from './keep.js';
 
 const DAY = 24 * 60;
 /* ---- XML into small nodes: { n: name, a: attributes, k: children, t: text } ---- */
@@ -107,7 +107,7 @@ function calendarFile(text, url, most) {
   const seen = new Set(); return { ...NONE, format: 'iCal', kind: 'Calendar', title: name, description: about, link: null, events: events.filter((x) => !seen.has(x.id) && seen.add(x.id)).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : (a.at ?? 0) - (b.at ?? 0))).slice(-most) };
 }
 function event(e, zone, base) {
-  const a = stamp(e.DTSTART, zone); if (!a) return null; const b = stamp(e.DTEND, zone); const text = plain(unIcs(e.DESCRIPTION?.v ?? '')); const title = line(unIcs(e.SUMMARY?.v ?? '')) ?? 'Event'; const allDay = a.at === null; const until = allDay ? (b ? addTo(b.day, -1, 'day') : e.DURATION ? addTo(a.day, Math.max(0, Math.round(lasts(e.DURATION.v) / 864e5) - 1), 'day') : a.day) : null; const end = allDay ? null : b?.at ?? (e.DURATION ? a.at + lasts(e.DURATION.v) : null); const instead = stamp(e['RECURRENCE-ID'], zone)?.day ?? null; const uid = str(e.UID?.v, 300) ?? shortId(`${title}|${a.day}`); const rule = str(e.RRULE?.v.toUpperCase(), 300);
+  const a = stamp(e.DTSTART, zone); if (!a) return null; const b = stamp(e.DTEND, zone); const text = plain(unIcs(e.DESCRIPTION?.v ?? '')); const title = line(unIcs(e.SUMMARY?.v ?? '')) ?? 'Event'; const allDay = a.at === null; const until = allDay ? (b ? addTo(b.day, -1, 'day') : e.DURATION ? addTo(a.day, Math.max(0, Math.round(lasts(e.DURATION.v) / 864e5) - 1), 'day') : a.day) : null; const end = allDay ? null : b?.at ?? (e.DURATION ? a.at + lasts(e.DURATION.v) : null); const instead = stamp(e['RECURRENCE-ID'], zone)?.day ?? null; const uid = asIs(e.UID?.v, 300) ?? shortId(`${title}|${a.day}`); const rule = asIs(e.RRULE?.v.toUpperCase(), 300);
   return { id: instead ? `${uid}#${instead}` : uid, uid, instead, title, at: a.at, end: end !== null && end >= (a.at ?? 0) ? end : null, day: a.day, endDay: allDay ? (until < a.day ? a.day : until) : end ? toDay(end) : a.day, allDay, place: line(unIcs(e.LOCATION?.v ?? ''), 300), url: link(e.URL?.v, base) ?? https(/https:\/\/[^\s"<>)]+/.exec(text ?? '')?.[0]), text, tags: (e.CATEGORIES?.v ?? '').split(/(?<!\\),/).map((c) => line(unIcs(c), 60)).filter(Boolean).slice(0, 8), canceled: /^CANCELL?ED$/i.test(e.STATUS?.v.trim() ?? '') || /^\W*cancell?ed\b/i.test(title), zone: zoneName(e.DTSTART.par.TZID) ?? zone, rule: rule && /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)\b/.test(rule) ? rule : null, skip: (e.EXDATE ?? []).map((x) => stamp(x, zone)?.day).filter(Boolean) };
 }
 /** Repeats become single dates. Each keeps its id with the day after it, so it is saved once. */

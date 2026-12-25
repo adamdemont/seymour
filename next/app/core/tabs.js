@@ -44,8 +44,10 @@ export function says(r) { if (!r) return false; const h = String(r.headline ?? '
 /** What the row of tabs shows: up to four pages, Tools among them, and everything else under More. */
 export function barOf(on, tools = null, most = 4) { const all = [...on, ...(tools ? [tools] : [])]; return all.length <= most ? { bar: all, rest: [] } : { bar: [...on.slice(0, most - (tools ? 1 : 0)), ...(tools ? [tools] : [])], rest: on.slice(most - (tools ? 1 : 0)) }; }
 /** The numbers at the top of a module: real answers only, three at most, and none that the open part of the page already gives. l: [{ g, r }]. */
+/** "$0.00 a month", "0 hours in 2026", "0 of 7": a count of nothing is no answer. */
+const NIL = /^(?:\$0(?:\.00)?|0)(?: |$)|(?:^|\s)0 of \d/;
 export function cardsOf(l, open = null, most = 3) {
-  const seen = new Set(); return l.filter(({ g, r }) => { const v = r?.date ? `${r.date}${r.value}` : r?.value; if (v === null || v === undefined || v === '' || v === 0) return false; if (typeof v === 'string' && !r.date && !says({ headline: v })) return false; if (open && ((g.tool && g.tool === open.tool) || (g.kind === 'count' && open.table && g.table === open.table && !g.where))) return false; const k = String(v).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, most);
+  const seen = new Set(); return l.filter(({ g, r }) => { const v = r?.date ? `${r.date}${r.value}` : r?.value; if (v === null || v === undefined || v === '' || v === 0) return false; if (typeof v === 'string' && !r.date && NIL.test(v)) return false; if (typeof v === 'string' && !r.date && !says({ headline: v })) return false; if (open && ((g.tool && g.tool === open.tool) || (g.kind === 'count' && open.table && g.table === open.table && !g.where))) return false; const k = String(v).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, most);
 }
 /** Tools that do something in a new library: they ask for a word, a number or a choice, and need no record first. */
 const EMPTY = /^(?:add|nothing|no|none|you have no|there (?:is|are) no)\b|\byet\b|\b(?:has|have) (?:nothing|no)\b/i;

@@ -3,7 +3,7 @@ import { addTo, asDay, clock, today } from '../core/dates.js';
 import { STATES } from '../core/places.js';
 import { homeState } from '../modules/career.js';
 import { showUnder } from './feeds.js';
-import { https, num, plain, str } from './keep.js';
+import { https, num, plain, str, asIs } from './keep.js';
 import { NoAnswer } from './net.js';
 
 showUnder('feed-events', ['A03/events']); showUnder('feed-posts', ['A03/news']);
@@ -20,7 +20,7 @@ export const jobSet = (j, company) => ({ JobTitle: str(j.title, 200), EmployerTe
 export function keepJob(s, w, source, j, { company = null, org = null, search = null } = {}) {
   const set = Object.fromEntries(Object.entries(jobSet(j, company)).filter(([, v]) => v !== null)); if (!set.JobTitle || !set.ListingURL) return null; const key = `job:${source.Key}:${str(String(j.id ?? j.url), 160)}`; const old = s.where('JobListings', { ListingURL: set.ListingURL })[0];
   const row = w.put('JobListings', old?.Key ?? key, { ...set, ...(org ? { OrganizationID: org.ID } : {}), LastSeenDate: today(), IsGone: 0 }, { first: { Status: 'New' } }); const seen = s.one('JobListingSightings', { JobListingID: row.ID, JobSourceID: source.ID }) ?? null;
-  w.put('JobListingSightings', seen?.Key ?? `${key}:seen`, { JobListingID: row.ID, JobSourceID: source.ID, SightingURL: set.ListingURL, ExternalID: str(String(j.id ?? ''), 160), PostedDate: set.PostedDate ?? null, LastSeenDate: today(), IsEmployersOwnPage: org ? 1 : 0, ...(search ? { JobSearchID: search.ID } : {}) }, { first: { FirstSeenDate: today() } }); return row;
+  w.put('JobListingSightings', seen?.Key ?? `${key}:seen`, { JobListingID: row.ID, JobSourceID: source.ID, SightingURL: set.ListingURL, ExternalID: asIs(String(j.id ?? ''), 160), PostedDate: set.PostedDate ?? null, LastSeenDate: today(), IsEmployersOwnPage: org ? 1 : 0, ...(search ? { JobSearchID: search.ID } : {}) }, { first: { FirstSeenDate: today() } }); return row;
 }
 const jobRows = (j, company) => [{ table: 'JobListings', set: { ...Object.fromEntries(Object.entries(jobSet(j, company)).filter(([, v]) => v !== null)), Status: 'Seen', LastSeenDate: today() } }];
 const jobItem = (s, j, company = null) => { const had = https(j.url) && s.where('JobListings', { ListingURL: https(j.url) })[0]; return { title: str(j.title, 160), sub: [j.company ?? company, j.where, HOW[j.kind], j.pay].map((x) => str(x, 90)).filter(Boolean).join('. '), note: j.posted ? `Posted ${new Date(j.posted).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}` : null, url: https(j.url), ...(had ? {} : { label: 'Save', rows: jobRows(j, company) }) }; };

@@ -1,5 +1,6 @@
 // What needs you and when: reads every date in the library, the rules in DateRules, your own reminders and marks, and turns them into
 // plain lines. The same thing written in two places shows once. Home, Reminders and the calendar all read from here. No drawing.
+import { recalled } from './official.js';
 import { addTo, today, toDay, daysBetween, dayOf, nice, niceTime, clock, noonUTC, isDayOnly } from './dates.js';
 import { openDay } from './closed.js';
 import { nextRepeat } from './repeat.js';
@@ -163,7 +164,7 @@ export function current(store, { home = false, days = null } = {}) {
 const parentOf = (store, l) => { const c = store.t(l.table).columns.find((x) => x.references && x.required && l.row[x.name] && !['People', 'Organizations', 'Lists', 'Calendars'].includes(x.references)); return c ? `${l.table}|${l.field}|${l.date}|${c.name}|${l.row[c.name]}` : null; };
 /** Home's list: the few that matter most, in the order to tackle them, and a count of the rest. Routines (flashcards, plants, chores) are summed up apart. */
 export function forHome(store, { limit = 8, must = false } = {}) {
-  const every = alerts(store); const warn = every.filter((a) => a.rank < 3).slice(0, 3); const small = every.length - warn.length; limit = Math.max(3, limit - warn.length);
+  const every = alerts(store); const warn = every.slice(0, 3); const small = every.length - warn.length; limit = Math.max(3, limit - warn.length);
   const onToday = (l) => l.plain && l.n === 0 && l.row.EntityType === 'CalendarEvents'; const open = current(store, { home: true }); const rows = open.filter((l) => !l.routine && !onToday(l) && (!must || (l.n <= 1 && ['Due', 'Deadline', 'CancelBy', 'ReturnBy', 'Expires'].includes(l.kind) && !(l.table === 'Tasks' && l.canWait && l.priority !== 'High'))));
   const seen = new Set(); const groups = new Map(); const list = [];
   for (const l of rows.map((x) => ({ ...x, score: weight(store, x) })).sort((a, b) => b.score - a.score || a.n - b.n)) {
@@ -187,10 +188,14 @@ export function heldBack(store, { codes = null, days = 365 } = {}) {
 }
 /** Everything past due, the same count on Home and in Reminders. */
 export const pastDue = (store) => current(store, { days: 14 }).filter((x) => listed(x) && x.status === 'late');
+const GONE = /^(?:Sold|Given away|Donated|Totaled|Returned|Recycled|Thrown away)$/;
 /** Warnings that come before any list: a recall that may be yours, a storm on the way. */
 export function alerts(store) {
   const t = clock.now(); const out = []; const URGENT = 'Stop using it now'; const muted = new Set(store.all('RecordMarks').filter((m) => m.NoReminders || m.SnoozedUntil > t).map((m) => `${m.EntityType}|${m.EntityKey}`));
-  for (const m of store.all('RecallMatches')) { const r = store.get('Recalls', m.RecallID); if (!r || !['New', 'Checking', 'Affected'].includes(m.Status) || muted.has(`RecallMatches|${m.Key}`)) continue; const stop = r.UrgencyLevel === URGENT || m.Status === 'Affected'; out.push({ table: 'RecallMatches', row: m, icon: 'triangle-alert', rank: r.UrgencyLevel === URGENT ? 0 : stop ? 1 : 3, title: `Recall: ${[r.Component, store.titleByKey(m.EntityType, m.EntityKey)].filter(Boolean).filter((x, i, l) => !i || !l[0].includes(x)).join(', ')}`, text: (r.UrgencyLevel === URGENT && r.WhatToStopText) || `${m.Status === 'Affected' ? r.FixText ?? r.Hazard ?? '' : r.LotNumbers ? 'Check the numbers on yours.' : 'See if yours is one of them.'}` }); }
+  // A recall on something you have shows until you say you saw it or it is fixed. Several on one thing, none of them urgent, are one line.
+  const by = new Map();
+  for (const m of store.all('RecallMatches')) { const r = store.get('Recalls', m.RecallID); if (!r || !['New', 'Checking', 'Affected'].includes(m.Status) || muted.has(`RecallMatches|${m.Key}`)) continue; const thing = store.titleByKey(m.EntityType, m.EntityKey); const own = store.byKey(m.EntityType, m.EntityKey); if (own?.TrashedAt || GONE.test(own?.Status ?? '')) continue; const now = r.UrgencyLevel === URGENT; const what = recalled(r.Component ?? r.Summary ?? ''); const text = (now && r.WhatToStopText) || `${m.Status === 'Affected' ? r.FixText ?? r.Hazard ?? '' : r.LotNumbers ? 'Check the numbers on yours.' : 'See if yours is one of them.'}`;
+    const a = { table: 'RecallMatches', row: m, rows: [m], thing, icon: 'triangle-alert', rank: now ? 0 : m.Status === 'Affected' ? 1 : 2.5, title: `Recall: ${[what, thing].filter(Boolean).filter((x, i, l) => !i || !l[0].toLowerCase().includes(x.toLowerCase())).join(', ')}`, text }; const k = `${m.EntityType}|${m.EntityKey}`; const old = a.rank === 2.5 && by.get(k); if (!old) { if (a.rank === 2.5) by.set(k, a); out.push(a); continue; } old.rows.push(m); old.title = `${old.rows.length} recalls: ${thing}`; old.text = 'See if yours is one of them.'; }
   for (const a of store.all('WeatherAlerts')) { if (a.Status !== 'Active' || (a.ExpiresAt && a.ExpiresAt < t) || muted.has(`WeatherAlerts|${a.Key}`)) continue; const now = ['Warning', 'Emergency'].includes(a.AlertLevel); out.push({ table: 'WeatherAlerts', row: a, icon: 'cloud-alert', rank: a.AlertLevel === 'Emergency' ? 0 : now ? 1 : 2, title: a.Event, text: [a.Headline, a.Instructions].filter(Boolean).join('. ') }); }
   return out.sort((a, b) => a.rank - b.rank);
 }
