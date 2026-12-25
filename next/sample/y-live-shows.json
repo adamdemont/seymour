@@ -1,1 +1,15 @@
-{ "OutsideServices": [] }
+{
+ "OutsideServices": [
+  {
+   "Key": "x-os-feeds",
+   "ServiceKey": "feeds",
+   "Name": "Feeds you follow",
+   "Purpose": "New posts, episodes and dates from the feeds and calendars you follow",
+   "WhatIsSent": "The public address of the feed or calendar, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://seymourfeeds.com",
+   "License": "Each feed belongs to whoever publishes it. Seymour keeps a copy on your devices for you to read.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  }
+ ]
+}
