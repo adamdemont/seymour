@@ -10,5 +10,6 @@ import { jobs as nature } from './look-nature.js';
 import { jobs as health } from './look-health.js';
 import { jobs as learn } from './look-learn.js';
 import { jobs as home } from './look-home.js';
+import { jobs as common } from './look-common.js';
 
-export const JOBS = [about, warnings, forecast, station, vehicles, products, brands, ...health, ...home, ...civic, ...local, ...nature, ...learn, ...shows, ...games];
+export const JOBS = [about, warnings, forecast, station, vehicles, products, brands, ...health, ...home, ...civic, ...local, ...nature, ...learn, ...shows, ...games, ...common];

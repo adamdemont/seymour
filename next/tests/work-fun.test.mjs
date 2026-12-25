@@ -187,7 +187,7 @@ test('another pick never keeps the first one\'s words, and a cleared box stays c
   assert.match((await run('A04', 'follow', { org: other('Organizations', 'org-cyberdyne', (o) => !o.CareersURL && !s.where('JobSources', { OrganizationID: o.ID }).length), url: null })).headline, /^Paste the careers page/);
   assert.ok(!(await run('A04', 'letter', {})).warn); assert.match((await run('A04', 'letter', { why: null })).warn, /why you want this job/);
   assert.doesNotMatch((await run('K01', 'share', { post: other('Posts', 'k-post-diner'), note: null })).text ?? '', /Sixty-cent/);
-  assert.match((await run('K01', 'page-watch', { watch: other('Watches', 'k-watch-trash', (w) => w.WatchType === 'Page change'), was: null, now: null })).headline, /^Paste/);
+  assert.match((await run('K01', 'page-watch', { watch: other('Watches', 'k-watch-trash', (w) => w.WatchType === 'Page change'), url: null, by: true, was: null, now: null })).headline, /^Paste/); { const quiet = await run('K01', 'page-watch', { watch: other('Watches', 'k-watch-trash', (w) => w.WatchType === 'Page change'), url: null, was: null, now: null }); assert.match(quiet.headline, /changed|No change|not been read/); assert.doesNotMatch(JSON.stringify(quiet), /leave them at the curb/); }
   assert.ok(id('Posts', 'k-post-diner'));
 });
 

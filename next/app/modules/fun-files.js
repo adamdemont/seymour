@@ -4,11 +4,11 @@ import { saveFrom } from '../core/query.js';
 import { asDay, clock, today } from '../core/dates.js';
 import { PhotoWall, photoOf, shrink } from './live-more.js';
 import { span } from './live-fun.js';
+import { BIG, Player, isSealed, keepFile } from '../ui/files.js';
 
 const row = 'display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0'; const small = 'color:var(--muted);font-size:.92rem;margin:.25rem 0'; const hide = 'position:absolute;width:1px;height:1px;opacity:0'; const box = 'padding:.4rem .7rem;white-space:normal';
 /** The bytes inside a kept file (data:...;base64,...). */
 export function bytesOf(url) { const m = /^data:([\w/+.-]+)[^,]*;base64,(.+)$/s.exec(url ?? ''); if (!m) return null; const b = atob(m[2]); const out = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return { type: m[1], data: out }; }
-const dataURL = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('This device could not read that file.')); r.readAsDataURL(f); });
 const File1 = ({ label, accept, many = false, onFiles }) => html`<label class="btn">${label}<input type="file" accept=${accept} multiple=${many} onChange=${(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ''; if (l.length) onFiles(l); }} style=${hide} /></label>`;
 
 /* ---------- Show my work: a PDF with photos ---------- */
@@ -37,14 +37,12 @@ export function Gallery({ title, items }) {
 }
 
 /* ---------- Practice: then and now ---------- */
-const KEEP = 2.2e6;
-function Kept({ at }) { const [url, setUrl] = useState(null); useEffect(() => { const f = bytesOf(at.FileURL); if (!f) { setUrl(null); return undefined; } const u = URL.createObjectURL(new Blob([f.data], { type: f.type })); setUrl(u); return () => URL.revokeObjectURL(u); }, [at.FileURL]); return url ? html`<audio controls src=${url} aria-label=${at.Name ?? at.FileName} style="width:100%"></audio>` : null; }
 function One({ x }) {
-  const [f, setF] = useState(null); useEffect(() => () => { if (f) URL.revokeObjectURL(f.url); }, [f]); const s = app.store; const a = x.session.RecordingAttachmentID ? s.get('Attachments', x.session.RecordingAttachmentID) : null; const has = /^data:(audio|video)\//.test(a?.FileURL ?? '');
-  const keep = async () => { try { const data = await dataURL(f.file); saveFrom(s, { name: 'Keep a recording' }, a ? [{ table: 'Attachments', id: a.ID, set: { FileURL: data, MediaType: f.file.type || 'audio/mp4', SizeBytes: f.file.size } }] : [{ table: 'Attachments', set: { EntityType: 'PracticeSessions', EntityKey: x.session.Key, FileName: f.file.name, Name: `Practice, ${asDay(x.session.PracticeDate)}`, MediaType: f.file.type || 'audio/mp4', DocumentType: 'Audio', FileURL: data, SizeBytes: f.file.size } }, { table: 'PracticeSessions', id: x.session.ID, set: { RecordingAttachmentID: '@0' } }]); setF(null); toast('Kept with that practice.', { undo: true }); app.redraw(); } catch (e) { toast(e.message); } };
-  return html`<div style="flex:1 1 15rem;border:1px solid var(--rule);border-radius:14px;padding:.6rem .8rem"><b>${x.label}</b><p style=${small}>${x.note}</p>${has ? html`<${Kept} at=${a} />` : html`${f && html`<audio controls src=${f.url} aria-label=${x.label} style="width:100%"></audio>`}<div style=${row}><${File1} label=${f ? 'Open another' : 'Open its sound file'} accept="audio/*,video/mp4,.m4a,.mp3,.ogg,.wav" onFiles=${(l) => setF({ file: l[0], url: URL.createObjectURL(l[0]) })} />${f && (f.file.size <= KEEP ? html`<button type="button" class="primary" onClick=${keep}>Keep it here</button>` : html`<span style=${small}>It is over 2 MB, so it plays but is not kept here.</span>`)}</div>`}</div>`;
+  const [f, setF] = useState(null); useEffect(() => () => { if (f) URL.revokeObjectURL(f.url); }, [f]); const s = app.store; const a = x.session.RecordingAttachmentID ? s.get('Attachments', x.session.RecordingAttachmentID) : null; const has = isSealed(a) || /^data:(audio|video)\//.test(a?.FileURL ?? '');
+  const keep = async () => { try { await keepFile(f.file, { EntityType: 'PracticeSessions', EntityKey: x.session.Key, FileName: f.file.name, Name: `Practice, ${asDay(x.session.PracticeDate)}`, MediaType: f.file.type || 'audio/mp4', DocumentType: 'Audio' }, { label: 'Keep a recording', more: (r) => [{ table: 'PracticeSessions', id: x.session.ID, set: { RecordingAttachmentID: r.ID } }] }); setF(null); toast('Kept with that practice, encrypted.', { undo: true }); app.redraw(); } catch (e) { toast(e.message); } };
+  return html`<div style="flex:1 1 15rem;border:1px solid var(--rule);border-radius:14px;padding:.6rem .8rem"><b>${x.label}</b><p style=${small}>${x.note}</p>${has ? html`<${Player} at=${a} />` : html`${f && html`<audio controls src=${f.url} aria-label=${x.label} style="width:100%"></audio>`}<div style=${row}><${File1} label=${f ? 'Open another' : 'Open its sound file'} accept="audio/*,video/mp4,.m4a,.mp3,.ogg,.wav" onFiles=${(l) => setF({ file: l[0], url: URL.createObjectURL(l[0]) })} />${f && (f.file.size <= BIG ? html`<button type="button" class="primary" onClick=${keep}>Keep it here</button>` : html`<span style=${small}>It is over 60 MB, so it plays but is not kept here.</span>`)}</div>`}</div>`;
 }
-/** Recordings beside each other. A short one can be kept in the library; a long one plays from this device. */
+/** Recordings beside each other. A kept one is sealed with the library; a very long one only plays from this device. */
 export const ThenNow = ({ list }) => html`<div style=${`${box};${row};align-items:stretch`}>${list.map((x) => html`<${One} key=${x.session.ID} x=${x} />`)}</div>`;
 
 /* ---------- Sheet music full screen ---------- */

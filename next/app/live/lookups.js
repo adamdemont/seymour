@@ -8,5 +8,6 @@ import { lookups as nature } from './look-nature.js';
 import { lookups as health } from './look-health.js';
 import { lookups as learn } from './look-learn.js';
 import { lookups as home } from './look-home.js';
+import { lookups as common } from './look-common.js';
 
-export const LOOKUPS = [...places, ...games, ...shows, ...civic, ...local, ...nature, ...health, ...learn, ...home];
+export const LOOKUPS = [...places, ...games, ...shows, ...civic, ...local, ...nature, ...health, ...learn, ...home, ...common];

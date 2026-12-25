@@ -7753,7 +7753,7 @@
    "ServiceKey": "wikipedia",
    "Name": "Wikipedia summaries",
    "Purpose": "Short background on people, places and works",
-   "WhatIsSent": "The title you look up. Seymour's relay asks for you, so the site never sees this device.",
+   "WhatIsSent": "The title or words you look up. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://en.wikipedia.org/api/rest_v1",
    "License": "CC BY-SA 4.0",
    "RouteType": "Through Seymour",

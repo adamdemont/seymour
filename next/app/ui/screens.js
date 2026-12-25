@@ -1,5 +1,6 @@
 // The everyday screens: Home, add anything, search, calendar, reminders, money, year in review, timeline, people, places.
 import { isPhone, Fold, html,  useState, useMemo, useEffect, useRef, app, Safe, tried, Icon, A, Badge, PageHead, Empty, Bars, Blur, Seg, SheetHead, Switch, openSheet, closeSheet, link, go, money, num, when, toast, colorVar, tableName, oneOf, isOn, setting, saveSetting, mark, markOf, homeOf, text, label, copy, redraw, modName, modSet, allDates, quietSave, modLocked } from './base.js';
+import { LookUp } from './live.js';
 import { RowLine, Month, Title, DateBadge, Nil } from './blocks.js';
 import { openForm, Suggestion, RowPicker, AnyPicker, Menu } from './record.js';
 import { Glance } from './module.js';
@@ -104,6 +105,7 @@ export function Search({ q0 = '' }) {
     ${!page && chips.length > 0 && html`<div class="chips">${chips}</div>`}${offs.filter((x) => !x.yours).map(off1)}
     ${given.length > 0 && html`<h3>Comes with Seymour</h3><ul class="rows">${given.map(row)}</ul>`}
     ${facts.length > 0 && html`<h3>Saved public facts</h3><ul class="rows">${facts.map((f) => html`<li class="row"><span class="rmain"><span class="rt">${f.Label}: ${f.ValueText}</span><span class="rs"><${Source} f=${f} /></span></span></li>`)}</ul>`}
+    ${q.trim().length > 2 && html`<h3>Public facts</h3><${LookUp} code="x" tool=${SEARCH} v=${{ q }} setV=${() => {}} />`}
     ${sites.length > 0 && html`<h3>Search the web</h3><ul class="links">${sites.map((x) => html`<li><a href=${x.SearchURL.replaceAll('{words}', e)} target="_blank" rel="noopener"><${Icon} name="external-link" size=${15} />${x.Name.replace(/ search$/i, '')}</a></li>`)}</ul><p class="bnote">A site gets your words only when you press its link. <${A} to="x-privacy">Choose the sites<//></p>`}`; const tries = useMemo(() => tryThese(), [s().rev]);
   return html`<${PageHead} icon="search" title="Search" /><input class="bigsearch" type="search" id="bigsearch" aria-label="Search everything" placeholder="A person, a bill, or what happened" value=${typed} onInput=${(ev) => { setQ(ev.target.value, true); setMod(''); setMore(false); }} />
     ${!q && html`<div class="chips" role="group" aria-label="Try one of these">${tries.map((x) => html`<button onClick=${() => setQ(x)}>${x}</button>`)}</div>${lately.length > 0 && html`<section class="block"><h2>Opened lately</h2><ul class="rows">${lately.map(({ m, row }) => html`<${RowLine} key=${m.ID} table=${m.EntityType} row=${row} code=${homeOf(m.EntityType)} show=${[]} />`)}</ul></section>`}`}
@@ -118,6 +120,7 @@ export function Search({ q0 = '' }) {
     ${!up && q.trim().length > 2 && html`<p class="bnote" role="status">Looking through the tools...</p>`}${q.trim() && !own && !best && !page && html`<p class="none">Nothing of yours matches "${q}".</p>`}
     ${q.trim() && html`<${Fold} key=${`${auto}`} k=${`more/${auto}`} name="More results" open=${auto} body=${rest1} />`}`}`;
 }
+const SEARCH = { key: 'search', name: 'Search' };
 /** The small tip on every outside fact: where it came from and how old it is. */
 export const Source = ({ f }) => html`<span class="src" title=${`Source: ${f.SourceName}`}><${Icon} name="info" size=${14} /><a href=${f.SourceURL} target="_blank" rel="noopener">${f.SourceName}</a>, ${nice(f.AsOfDate)} <button class="tiny" onClick=${() => openForm('FactReports', null, Object.fromEntries(Object.entries({ FactKey: f.FactKey ?? f.Key, Label: f.Label, PlaceKey: f.PlaceKey, EntityType: f.EntityType, EntityKey: f.EntityKey, SourceURL: f.SourceURL }).filter(([, v]) => v)))}>Report a mistake</button></span>`;
 

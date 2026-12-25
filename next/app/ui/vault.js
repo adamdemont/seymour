@@ -69,16 +69,28 @@ export async function restore() {
 /** How much room it takes and how much is left, as the browser tells it. */
 export async function room() { const e = await navigator.storage?.estimate?.(); return { used: e?.usage ?? null, left: e?.quota ? e.quota - e.usage : null, kept: await navigator.storage?.persisted?.() ?? null }; }
 
+/* Your own recordings and papers too big for a row: sealed one by one in the library's file store (ui/files.js). In the sample family nothing is kept, so they wait in memory. */
+const pretend = new Map();
+export async function putFile(id, bytes) { if (SAMPLE) { pretend.set(id, bytes); return; } if (!lib?.key) throw new Error('Your library is locked.'); try { await lib.putFile(id, bytes); } catch (e) { throw e.name === 'Full' ? new Error('This device is out of room.') : e; } }
+export async function getFile(id) { return SAMPLE ? pretend.get(id) ?? null : lib?.key ? lib.getFile(id) : null; }
+export async function dropFile(id) { if (SAMPLE) pretend.delete(id); else if (lib?.key) await lib.dropFile(id); }
+export async function fileIds() { return SAMPLE ? [...pretend.keys()] : lib?.key ? lib.fileIds() : []; }
+/** Files go in a copy as text, so together they may not be larger than this. */
+const FILE = '_files|'; const COPY_MOST = 250e6; const b64 = async (u) => { const l = []; for (let i = 0; i < u.length; i += 24576) l.push(btoa(String.fromCharCode(...u.subarray(i, i + 24576)))); return l.join(''); }; const un64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+/** What the last copy held besides rows: { files, left }. left did not fit. */
+export let copyHeld = { files: 0, left: 0 };
+
 /** One encrypted file with everything, opened only by the password you pick for it. */
-export async function exportFile(password) { const s = app.store; const all = {}; for (const [n, d] of s.data) for (const r of d.rows.values()) all[`${n}|${r.Key}`] = plainRow(s, n, r.Key); return sealFile(password, { rows: Object.keys(all).length, savedAt: Date.now() }, all); }
+export async function exportFile(password) { const s = app.store; const all = {}; for (const [n, d] of s.data) for (const r of d.rows.values()) all[`${n}|${r.Key}`] = plainRow(s, n, r.Key); const rows = Object.keys(all).length; let size = 0; copyHeld = { files: 0, left: 0 }; for (const id of await fileIds()) { const f = await getFile(id).catch(() => null); if (!f || size + f.length > COPY_MOST) { copyHeld.left++; continue; } size += f.length; copyHeld.files++; all[FILE + id] = await b64(f); } return sealFile(password, { rows, savedAt: Date.now() }, all); }
 /** Opens a copy to look at it. Nothing changes here yet: { rows, savedAt, plan } says what it would do. */
-export async function readExport(text, password) { const { head, body } = await openFile(password, text); return { rows: body, savedAt: head.savedAt ?? null, plan: compareCopy(app.store, body), other: (keep) => compareCopy(app.store, body, { keep }) }; }
-let held = null; // the same step in the sample library, where nothing is kept
+export async function readExport(text, password) { const { head, body } = await openFile(password, text); heldFiles = {}; for (const k of Object.keys(body)) if (k.startsWith(FILE)) { heldFiles[k.slice(FILE.length)] = body[k]; delete body[k]; } return { rows: body, savedAt: head.savedAt ?? null, plan: compareCopy(app.store, body), other: (keep) => compareCopy(app.store, body, { keep }) }; }
+let heldFiles = {}; let held = null; // the same step in the sample library, where nothing is kept
 const keepOwn = async (n, v) => { if (SAMPLE) held = { ...held, [n]: v }; else await lib.keep(n, v); }; const kept = async (n) => (SAMPLE ? held?.[n] ?? null : lib?.key ? lib.kept(n) : null);
 /** Puts it in place. What was here is kept first, locked with your key, so it can come back even after a restart. */
 export async function putBack(plan, label) {
   await keepOwn('before', { at: Date.now(), label, rows: keepBefore(app.store, plan) }); if (!(await kept('before'))) throw new Error('Seymour could not keep what is here first, so nothing was changed.');
-  const batch = openCopy(app.store, plan, label); await keepOwn('before-step', batch ? app.store.get('ChangeBatches', batch)?.Key ?? null : null); await flush(); return batch;
+  const batch = openCopy(app.store, plan, label); await keepOwn('before-step', batch ? app.store.get('ChangeBatches', batch)?.Key ?? null : null); await flush();
+  const have = new Set(await fileIds()); let no = 0; for (const [id, t] of Object.entries(heldFiles)) if (!have.has(id)) await putFile(id, un64(t)).catch(() => { no++; }); heldFiles = {}; if (no) throw new Error(`The records are in place, but ${no} of the recordings did not fit on this device.`); return batch;
 }
 /** The last time a copy was opened: { at, label, count }, or null. */
 export async function lastOpened() { try { const x = await kept('before'); if (!x) return null; const step = await kept('before-step'); if (step && app.store.byKey('ChangeBatches', step)?.UndoneAt) return null; return { at: x.at, label: x.label, count: Object.keys(x.rows).length }; } catch { return null; } }

@@ -14,6 +14,8 @@ export const says = (text, phrase, whole = true) => { const p = String(phrase ??
 
 export const feedOf = (store, p) => store.get('Feeds', p?.FeedID);
 export const sourceOf = (store, p) => store.get('Sources', feedOf(store, p)?.SourceID);
+/** The feed that holds pages you save by hand. A new library has none yet, so the first save brings it along: { rows, id }, with id ready for FeedID. */
+export const savedInto = (store) => { const f = store.where('Feeds', { FeedType: 'Saved by you' })[0]; return f ? { rows: [], id: f.ID } : { rows: [{ table: 'Sources', set: { Name: 'Saved by you', SourceKind: 'Saved by you' } }, { table: 'Feeds', set: { SourceID: '@0', Name: 'Saved by you', FeedType: 'Saved by you', FeedFormat: 'None' } }], id: '@1' }; };
 export const sourceName = (store, p) => sourceOf(store, p)?.Name ?? feedOf(store, p)?.Name ?? 'Saved by you';
 export const folderOf = (store, p) => store.get('Categories', p.CategoryID ?? feedOf(store, p)?.CategoryID ?? sourceOf(store, p)?.CategoryID);
 export const bodyOf = (store, p) => store.one('PostBodies', { PostID: p.ID });
