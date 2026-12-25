@@ -40,6 +40,11 @@ export function inEntry(s, f, e, n) {
   if (e.RecipeID) { const x = inRecipe(s, f, s.get('Recipes', e.RecipeID), n); return x.known ? x.value * num(e.Servings, 1) : null; }
   return null;
 }
+/** True when an entry's number leaves something out: nobody knows it, or a recipe has parts with no number. Water, coffee and tea don't count as gaps. */
+export function gapIn(s, f, e, n) {
+  const v = inEntry(s, f, e, n); if (v === null) return !['Water', 'Coffee', 'Tea'].includes(e.DrinkType); if ((COLUMN[n] && num(e[COLUMN[n]], null) !== null) || e.FoodID || !e.RecipeID) return false;
+  const x = inRecipe(s, f, s.get('Recipes', e.RecipeID), n); return x.known < x.total;
+}
 export const log = (s, id, from, to = '9999') => s.where('FoodLog', (e) => mine(s, id)(e) && asDay(e.EatenAt) >= from && asDay(e.EatenAt) <= to).sort((a, b) => a.EatenAt - b.EatenAt);
 export const setting = (s, k) => s.where('Settings', { SettingKey: k })[0] ?? null;
 export const quiet = (s) => setting(s, 'food-no-numbers')?.SettingValue === 'true';
@@ -56,13 +61,15 @@ export const costOf = (s, food, g) => { const p = pricesOf(s, food)[0]; const x 
 export function recipeCost(s, r) { const l = s.where('RecipeIngredients', { RecipeID: r.ID }).filter((i) => !i.IsOptional); let cost = 0; let priced = 0; for (const i of l) { const f = s.get('Foods', i.FoodID); const c = f ? costOf(s, f, ingGrams(s, i)) ?? (f.IsStaple ? 0.05 : null) : null; if (c !== null) { cost += c; priced++; } } return { cost, priced, total: l.length, each: cost / Math.max(1, num(r.Servings, 1)) }; }
 
 // ---- The allergy check ----
-const wordsFor = (a) => [key(a.Name).replace(/s$/, ''), ...String(a.LabelNamesText ?? '').split('\n').map((x) => key(x).trim())].filter((x) => x.length > 2);
+const wordsFor = (a) => [key(a.Name).replace(/s$/, ''), ...String(a.LabelNamesText ?? '').split('\n').map((x) => key(x).trim().replace(/([^s])s$/, '$1'))].filter((x) => x.length > 2);
+/** The words left once "no peanuts" and "peanut-free" are taken out, so "no peanuts, peanut oil" still counts. */
+const without = (text, w) => { const x = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return text.replace(new RegExp(`\\b(?:no|without|free of|not)\\s+(?:any\\s+|added\\s+)?${x}(?:s|es)?\\b|\\b${x}s?[- ]free\\b`, 'gi'), ' '); };
 const says = (text, w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|es)?\\b`, 'i').test(text);
 const PLAIN = ['Produce', 'Meat', 'Dairy'];
 /** What a person needs: food allergies that are still active, diets that apply today, and strong dislikes. */
 export function needs(s, id) {
   const m = mine(s, id); const now = today();
-  const allergies = s.where('Allergies', (a) => m(a) && a.AllergenType === 'Food' && a.Status !== 'Outgrown' && a.Status !== 'Ruled out');
+  const allergies = s.where('Allergies', (a) => m(a) && !a.PetID && a.AllergenType === 'Food' && a.Status !== 'Outgrown' && a.Status !== 'Ruled out');
   const diets = s.where('PersonDiets', (d) => m(d) && !d.PetID && (!d.EndDate || d.EndDate >= now) && (!d.StartDate || d.StartDate <= now));
   return { allergies, diets, dislikes: s.where('FoodPreferences', (p) => m(p) && ['Dislikes', 'Refuses'].includes(p.Feeling)) };
 }
@@ -73,10 +80,11 @@ export function check(s, id, { text = '', food = null, recipe = null, dish = nul
   const parts = recipe ? s.where('RecipeIngredients', { RecipeID: recipe.ID }).sort((a, b) => a.SortOrder - b.SortOrder).map((i) => ({ label: i.Name, food: s.get('Foods', i.FoodID), optional: !!i.IsOptional, swap: s.get('Foods', i.SwapFoodID) })) : food ? [{ label: food.Name, food }] : [];
   const row = recipe ? ['Recipes', recipe] : dish ? ['EventMenuItems', dish] : null; const rowMarks = row ? marksOn(s, ...[row[0], row[1].Key]) : []; const words = [text, dish?.ContainsText, dish?.Name, recipe?.Name].filter(Boolean).join(', ');
   for (const a of allergies) {
-    const al = s.get('Allergens', a.AllergenID); if (!al) continue; const grave = a.AllergyKind !== 'Intolerance' && a.AllergyKind !== 'Sensitivity'; const top = grave ? 3 : 1; const label = key(al.Name); const w = wordsFor(al); let hit = false;
+    const al = s.get('Allergens', a.AllergenID) ?? (a.Name ? { ID: 0, Name: a.Name } : null); if (!al) continue; const grave = a.AllergyKind !== 'Intolerance' && a.AllergyKind !== 'Sensitivity'; const top = grave ? 3 : 1; const label = key(al.Name); const w = wordsFor(al); let hit = false;
     const own = rowMarks.find((x) => x.AllergenID === al.ID);
     if (own?.Mark === 'Contains') { add(top, `Has ${label}.`); hit = true; } else if (own?.Mark === 'May contain' && a.MayContainRule !== 'OK') { add(2, `May have ${label}.`); hit = true; } else if (own?.Mark === 'Not sure') { add(2, `Nobody is sure about ${label}. Ask.`); hit = true; }
-    if (!hit && words) { const x = w.find((y) => says(words, y)); if (x && !new RegExp(`(no|without|free of|not)\\s+${x}`, 'i').test(words) && !says(words, `${x}-free`)) { add(top, /may contain|made in|shared/i.test(words) ? `Mentions "${x}" (${label}).` : `Has ${label}: "${x}".`); hit = true; } }
+    if (!hit && words) { const x = w.find((y) => says(without(words, y), y)); if (x) { add(top, /may contain|made in|shared/i.test(words) ? `Mentions "${x}" (${label}).` : `Has ${label}: "${x}".`); hit = true; } }
+    if (!hit && words && /^(?:peanuts?|tree nuts?|nuts?)$/.test(label) && says(without(words, 'nut'), 'nut')) { add(grave ? 2 : 1, `Says "nuts" without saying which. Ask about ${label}.`); hit = true; }
     if (!hit && dish && !recipe && !dish.ContainsText && !rowMarks.length && grave) add(2, 'Nobody has said what is in it. Ask.');
     const unread = []; const plain = [];
     for (const p of parts) {

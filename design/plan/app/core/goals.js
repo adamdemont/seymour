@@ -82,11 +82,13 @@ export function inEnglish(q) { let n = 0; const out = q.toLowerCase().split(/\s+
 export function goalsFor(q, most = 3) { const w = q.toLowerCase().replace(/[’`]/g, "'").normalize('NFD').replace(/\p{M}/gu, ''); if (w.trim().length < 3) return []; const out = []; for (const [re, l] of G) if (re.test(w)) { for (const [to, name, why] of l) if (!out.some((x) => x.to === to)) out.push({ to, name, why }); break; } return out.slice(0, most); }
 /** Things that cannot wait: these stay first whatever else the words fit. */
 const NOW = new Set(['m-F06--help', 't-L04--unsafe', 'x-emergency', 't-G05--emergency', 't-F03--falls-check', 't-H03--after-death', 't-D01--lost-card', 't-L04--hacked', 't-L04--clicked', 't-G06--crash']);
+/** Is this one of them? */
+export const urgent = (x) => !!x && NOW.has(x.to);
 /** The tools for some everyday words, best first: [{ to, name, why, code, whole }]. mods: [[code, module]]. */
 export function toolsFor(q, mods, most = 3) { return findTools(q, mods, { most: most + 8, pages: false }).filter((x) => x.kind === 'tool').slice(0, most); }
 /** Where to start for what was typed: help that can't wait, then what people call it, then what the words describe. At most three. */
 export function startHere(q, mods, { names = {}, known, most = 3 } = {}) {
-  const en = inEnglish(q); const g = goalsFor(q); const f = [...findTools(en ?? q, mods, { names, known, most: 10 })].map((x) => ({ ...x, name: x.name ?? SCREENS[x.to] })).filter((x) => x.name); const out = []; const add = (l) => { for (const x of l) if (x && !out.some((y) => y.to === x.to || y.name === x.name)) out.push(x); };
+  const en = inEnglish(q); const g = goalsFor(q); const f0 = findTools(en ?? q, mods, { names, known, most: 10 }); const f = f0.filter((x) => x.n >= f0[0].n * 0.6).map((x) => ({ ...x, name: x.name ?? SCREENS[x.to] })).filter((x) => x.name); const out = []; const add = (l) => { for (const x of l) if (x && !out.some((y) => y.to === x.to || y.name === x.name)) out.push(x); };
   if (g.length && NOW.has(g[0].to)) { add(g.slice(0, 2)); add(f.slice(0, 1)); } add(f.filter((x) => x.sure).slice(0, 2)); add(g.slice(0, 2)); add(f); add(g); return out.slice(0, most);
 }
 export const GOALS = G;

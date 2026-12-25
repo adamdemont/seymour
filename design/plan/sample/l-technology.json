@@ -7502,7 +7502,7 @@
    "GuideKind": "Accessibility",
    "FirstLine": "You don't have to squint. Two taps.",
    "MinutesNeeded": 3,
-   "SearchWords": "large print\ncan't read\neyes\nsmall text",
+   "SearchWords": "large print\nfont size\ntext size\nbigger text\nbigger letters\nprint too small\ncan't read\neyes\nsmall text",
    "SortOrder": 170,
    "HelpsWith": "Seeing"
   },
@@ -11350,7 +11350,7 @@
    "Weight": "Stop now",
    "SignText": "Sends a check and wants some back",
    "AskText": "Did they send a check and ask you to send part of it on?",
-   "LookFor": "deposit the check\ncashier's check\nsend the difference\nextra for the",
+   "LookFor": "deposit the check\ncashier's check\nsend the difference\nextra for the\nextra by check\nsend extra\nmail you a check\nmail a check\nsend you a check",
    "WhyText": "The check bounces after your money is gone. You owe the bank.",
    "SortOrder": 6,
    "SourceName": "FTC, How to avoid a scam",
@@ -11513,7 +11513,7 @@
    "Weight": "Stop now",
    "SignText": "Wants to control your computer",
    "AskText": "Did they call you and ask you to install something?",
-   "LookFor": "anydesk\nteamviewer\nremote\ninstall this app\nyour computer is sending",
+   "LookFor": "anydesk\nteamviewer\nremote access\nremote desktop\nremotely\nconnect to your computer\ninstall this app\nyour computer is sending",
    "WhyText": "No company calls because of an error on your computer.",
    "WhatToDo": "Hang up. If they got in, follow \"I clicked a bad link\".",
    "SourceName": "FTC, Tech support scams",
@@ -11532,6 +11532,20 @@
    "SourceName": "FTC, Job scams",
    "SourceURL": "https://consumer.ftc.gov/articles/job-scams",
    "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "l-sign-joboffer",
+   "ShippedKey": "joboffer",
+   "Situation": "Any",
+   "Weight": "Warning sign",
+   "SignText": "A job offer you didn't ask for",
+   "AskText": "Did a job offer come out of the blue?",
+   "LookFor": "a day, no experience\nno experience needed\nremote job\npart time remote\npart-time remote\nwork from home job\nyour resume was selected\nhiring manager on telegram",
+   "WhyText": "Real employers don't offer good pay by text to people who never applied.",
+   "WhatToDo": "Don't answer. Find the job on the company's own site.",
+   "SortOrder": 24,
+   "SourceName": "FTC, Job scams",
+   "SourceURL": "https://consumer.ftc.gov/articles/job-scams"
   },
   {
    "Key": "l-sign-jobchat",

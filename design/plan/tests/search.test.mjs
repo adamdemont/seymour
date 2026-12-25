@@ -1,0 +1,15 @@
+// What people type, and where it leads: every line of search-words.txt has one of its answers in the top three.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; import { findTools, stem } from '../app/core/find.js';
+const dir = new URL('../', import.meta.url); const mods = []; for (const f of readdirSync(new URL('app/modules/', dir)).sort()) if (/^[A-L]\d\d\.js$/.test(f)) mods.push([f.slice(0, 3), (await import(`../app/modules/${f}`)).default]);
+const names = Object.fromEntries(JSON.parse(readFileSync(new URL('plan.json', dir))).modules?.map?.((m) => [m.code ?? m.id, m.name]) ?? []);
+const fits = (to, want) => (want.startsWith('x-') ? to === want : want.includes('/') ? to === `t-${want.replace('/', '--')}` : want.includes(':') ? to === `m-${want.replace(':', '--')}` : new RegExp(`^[mt]-${want}(--|$)`).test(to));
+const list = readFileSync(new URL('search-words.txt', import.meta.url), 'utf8').split('\n').filter((l) => l.includes(' | ')).map((l) => { const [q, w] = l.split(' | '); return [q.trim(), w.split(',').map((x) => x.trim())]; });
+test('the list is long enough and covers every module', () => { assert.ok(list.length >= 300); const said = new Set(list.flatMap(([, w]) => w.map((x) => x.slice(0, 3)))); assert.deepEqual(mods.map(([c]) => c).filter((c) => !said.has(c)), []); });
+for (const [q, want] of list) test(`search: ${q}`, () => { const got = findTools(q, mods, { names }).slice(0, 3).map((x) => x.to); assert.ok(got.some((to) => want.some((w) => fits(to, w))), `wanted ${want.join(' or ')}, got ${got.join(', ') || 'nothing'}`); });
+test('whole words only, and words that only look alike stay apart', () => {
+  for (const [a, b] of [['tires', 'tired'], ['care', 'cars'], ['lice', 'license'], ['plane', 'plan'], ['pool', 'poole'], ['news', 'new'], ['snore', 'store'], ['scared', 'scar']]) assert.notEqual(stem(a), stem(b), `${a} and ${b}`);
+  for (const l of ['bill bills billing billed', 'move moves moving moved', 'snore snoring snores', 'plan planning planned', 'lease leases leasing', 'charge charging charged', 'exercise exercises exercising', 'swim swimming', 'stop stopped', 'practice practicing', 'clean cleaning', 'schedule scheduling', 'baby babies']) assert.equal(new Set(l.split(' ').map(stem)).size, 1, l);
+  assert.ok(!findTools('lice', mods, { names }).some((x) => /licen/i.test(x.name ?? ''))); assert.ok(!/G05/.test(findTools('what to do when someone dies', mods, { names })[0].to));
+});
+test('every place the everyday words lead to is there', async () => { const { EVERYDAY, SCREENS } = await import('../app/core/everyday.js'); const has = new Set(mods.flatMap(([c, m]) => [`m-${c}`, ...(m.tools ?? []).map((t) => `t-${c}--${t.key}`), ...(m.tabs ?? []).map((t) => `m-${c}--${t.id}`)])); assert.deepEqual([...new Set(EVERYDAY.map(([to]) => to))].filter((to) => !has.has(to) && !SCREENS[to]), []); });
+test('made-up words find nothing', () => { for (const q of ['asdf qwer', 'blorp', 'the and']) assert.deepEqual(findTools(q, mods, { names }), [], q); });

@@ -30,7 +30,7 @@ export function nice(v, { short = false, weekday = false } = {}) {
   const s = asDay(v); const [y, m, d] = s.split('-').map(Number);
   const mon = m ? (short ? MONTHS[m - 1].slice(0, 3) : MONTHS[m - 1]) : '';
   if (!m) return String(y); if (!d) return `${mon} ${y}`;
-  const w = weekday ? `${'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')[new Date(y, m - 1, d).getDay()].slice(0, short ? 3 : 9)}, ` : '';
-  return `${w}${mon} ${d}${y === new Date(clock.now()).getFullYear() && short ? '' : `, ${y}`}`;
+  const w = weekday && y ? `${'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')[new Date(y, m - 1, d).getDay()].slice(0, short ? 3 : 9)}, ` : '';
+  return `${w}${mon} ${d}${!y || (y === new Date(clock.now()).getFullYear() && short) ? '' : `, ${y}`}`;
 }
 export const niceTime = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });

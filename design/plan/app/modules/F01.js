@@ -51,6 +51,13 @@ const COVER = { Preventive: 'Dental cleaning and exams', Diagnostic: 'Dental cle
 const finders = (s) => s.where('HelpLines', (h) => h.Topic === 'Health' && h.WebsiteURL && /dent/i.test(`${h.WhatFor} ${h.Label}`)).map((h) => ({ label: h.Label, url: h.WebsiteURL }));
 const mouthGuides = (s) => guides(s, 'Teeth and mouth');
 
+/** Adult tooth numbers for everyday words, such as "front tooth" or "top left". Empty when the words don't say. */
+function teethCalled(words) {
+  const x = words.toLowerCase(); const run = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i); let l = /wisdom/.test(x) ? [1, 16, 17, 32] : /front|incisor|buck/.test(x) ? [7, 8, 9, 10, 23, 24, 25, 26] : /eye|canine|fang/.test(x) ? [6, 11, 22, 27] : /back|molar/.test(x) ? [1, 2, 3, 14, 15, 16, 17, 18, 19, 30, 31, 32] : null;
+  const side = /\b(?:top|upper)\b/.test(x) ? run(1, 16) : /\b(?:bottom|lower)\b/.test(x) ? run(17, 32) : null; const half = /\bleft\b/.test(x) ? run(9, 24) : /\bright\b/.test(x) ? [...run(1, 8), ...run(25, 32)] : null; if (!l && !side && !half) return ''; l = (l ?? run(1, 32)).filter((n) => (!side || side.includes(n)) && (!half || half.includes(n)));
+  const s = l.map(String); return s.length > 1 ? `${s.slice(0, -1).join(', ')} or ${s.at(-1)}` : s[0] ?? '';
+}
+
 export default startWith({
   code: 'F01', icon: 'toothbrush',
   blurb: 'Everyone\'s teeth: who is due, what was done, what is next and what it will really cost.',
@@ -167,7 +174,7 @@ export default startWith({
       fields: [who(), { key: 'tooth', label: 'Tooth', type: 'text', help: '1 to 32, or A to T for baby teeth.', default: ({ store: s }) => s.where('Teeth', (t) => mine(s, null)(t) && t.WatchText).find((t) => workOn(s, t).length)?.ToothCode ?? '19' }],
       run(v, { store: s }) {
         const id = v.who ?? meId(s); const code = String(v.tooth ?? '').trim().toUpperCase().replace('#', ''); const t = toothRow(s, id, code); const where = placeOf(s, code); const lines = []; const tn = toothName(s, code);
-        if (!code) return { headline: 'Type a tooth number' }; if (!where) return { headline: `There is no tooth ${code}`, steps: ['Use 1 to 32 for adult teeth, or A to T for baby teeth.'] };
+        if (!code) return { headline: 'Type a tooth number' }; const maybe = where ? '' : teethCalled(code); if (maybe) return { headline: `Which one? It could be ${maybe}`, steps: ['Teeth are numbered 1 to 32 from your upper right, across the top, then back along the bottom.', 'Type one number. The office uses the same ones.'] }; if (!where) return { headline: `There is no tooth ${code}`, steps: ['Use 1 to 32 for adult teeth, or A to T for baby teeth.'] };
         for (const { link, t: w } of workOn(s, t)) lines.push({ label: `${w.Procedure}${w.Status === 'Done' ? '' : `, ${w.Status.toLowerCase()}`}`, value: w.DoneDate ? sh(w.DoneDate) : w.RecommendedDate ? `advised ${sh(w.RecommendedDate)}` : 'no date', note: [w.DoctorID && doctorName(s, w.DoctorID), w.MaterialText, link.SurfacesText && `Sides: ${link.SurfacesText}`, w.WhyText, w.Notes].filter(Boolean).map((x) => x.replace(/\.$/, '')).join('. ') });
         if (t) {
           const g = s.where('GumChecks', { ToothID: t.ID }).sort((a, b) => (a.CheckedDate < b.CheckedDate ? -1 : 1));
@@ -212,7 +219,7 @@ export default startWith({
       fields: [{ key: 'code', label: 'Code or word', type: 'text', default: 'D2740', help: 'Such as D2740, or a word such as crown.' }],
       run(v, { store: s }) {
         const q = String(v.code ?? '').trim(); if (!q) return { headline: 'Type a code from your bill', steps: ['Dental codes start with a D and have four numbers, such as D0120.'] };
-        const l = s.where('ProcedureNames', (p) => p.Code.toLowerCase() === q.toLowerCase()); const has = (f) => s.where('ProcedureNames', (p) => p.CodeSystem === 'Dental' && q.toLowerCase().split(/\s+/).filter((w) => w.length > 2 || /\d/.test(w)).every((w) => f(p).toLowerCase().includes(w.replace(/s$/, '')))); const byName = has((p) => `${p.Code} ${p.PlainName}`); const near = l.length ? l : byName.length ? byName : has((p) => `${p.Code} ${p.PlainName} ${p.WhatItIs}`);
+        const l = s.where('ProcedureNames', (p) => p.Code.toLowerCase() === q.toLowerCase()); const has = (f) => (!/[a-z]{3}|\d/i.test(q) ? [] : s.where('ProcedureNames', (p) => p.CodeSystem === 'Dental' && q.toLowerCase().split(/\s+/).filter((w) => w.length > 2 || /\d/.test(w)).every((w) => f(p).toLowerCase().includes(w.replace(/s$/, ''))))); const byName = has((p) => `${p.Code} ${p.PlainName}`); const near = l.length ? l : byName.length ? byName : has((p) => `${p.Code} ${p.PlainName} ${p.WhatItIs}`);
         if (!near.length) return { headline: 'That one is not in the list', steps: ['Seymour will not guess. Ask the office: "What is this in plain words, and why did I need it?"'] };
         if (!l.length) return { headline: `${plural(near.length, 'match', 'matches')} for "${q}"`, table: { cols: ['Code', 'What it is', 'How plans usually pay'], rows: near.map((p) => [p.Code, p.PlainName, p.UsualCoverageText ?? '']) } };
         const p = l[0]; const pol = policyOf(s); const cov = pol && s.where('PolicyCoverages', (c) => c.InsurancePolicyID === pol.ID && c.CoverageType === COVER[p.ServiceClass])[0]; const seen = s.where('MedicalBillLines', { Code: p.Code }); const mineT = s.where('DentalTreatments', { CodeText: p.Code });

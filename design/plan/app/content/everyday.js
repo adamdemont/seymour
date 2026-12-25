@@ -2,6 +2,8 @@
 // against its page yet, and the tool says so. A question has to fit the whole pattern: a near miss gets no answer.
 const N = 'https://science.nasa.gov/'; const S = 'https://spaceplace.nasa.gov/';
 export const EVERYDAY = [
+  [/^how (far|long)( away)? (is|to) (it to )?mars( from (the )?earth)?$|^(distance|miles) to mars$/, 'About 140 million miles on average', 'Both planets circle the sun, so the gap changes all the time: from about 34 million miles to about 250 million.', 'NASA', `${N}mars/facts/`],
+  [/^(is|can|how long|does|will).*\b(chicken|meat|food|leftovers|pizza|rice|milk|eggs)\b.*\b((left|sat|sitting|sit) out|on the counter|after \d+ hours?|room temperature|overnight)\b/, 'Two hours at most, or one hour if it is over 90 degrees', 'After that, throw it out. Germs grow fast between 40 and 140 degrees, and cooking or chilling it again does not always make it safe.', 'USDA', 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/danger-zone-40f-140f'],
   [/^how (far|long)( away)? (is|to) (it to )?the moon( from (the )?earth)?$|^(distance|miles) to the moon$/, 'About 238,900 miles on average', 'Its path is not a perfect circle, so it runs from about 226,000 to 252,000 miles.', 'NASA', `${N}moon/facts/`],
   [/^how (far|long)( away)? (is|to) (it to )?the sun( from (the )?earth)?$|^(distance|miles) to the sun$/, 'About 93 million miles', 'Its light takes about 8 minutes and 20 seconds to reach us.', 'NASA', `${N}sun/facts/`],
   [/^why is the sky blue$|^why does the sky look blue$/, 'Air scatters blue light more than red', 'Sunlight holds every color. Blue travels in shorter waves, so the air bounces it all over the sky and it reaches your eyes from every side.', 'NASA Space Place', `${S}blue-sky/en/`],

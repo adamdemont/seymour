@@ -133,7 +133,9 @@ export const tone = (s) => (BAD.test(s) ? 'bad' : WAIT.test(s) ? 'wait' : GOOD.t
 
 // Messages at the bottom of the screen, with Undo when there is something to undo.
 let toastSet = null; let toastTimer = null;
-export function toast(message, { undo = false, action = null } = {}) { const b = undo === true ? app.store.lastBatch : undo; toastSet?.({ message, undo: b, action }); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastSet?.(null), undo || action ? 9000 : 4000); }
+export function toast(message, { undo = false, action = null } = {}) { const b = undo === true ? app.store.lastBatch : undo; toastSet?.({ message, undo: b, action }); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastSet?.(null), undo || action ? 7000 : 4000); toastAt = Date.now(); }
+// A message belongs to the page it was made on. The Undo button at the top still works after it goes.
+let toastAt = 0; globalThis.addEventListener?.('hashchange', () => { if (Date.now() - toastAt > 900) toastSet?.(null); });
 export function Toast() {
   const [t, set] = useState(null); toastSet = set;
   return html`<div class="toastbox" role="status" aria-live="polite">${t && html`<div class="toast"><span>${t.message}</span>${t.undo && html`<button onClick=${() => { const ok = app.store.undo(t.undo); set(null); toast(ok ? 'Undone.' : 'That was already undone.'); }}>Undo</button>`}${t.action && html`<button onClick=${() => { set(null); t.action.run(); }}>${t.action.label}</button>`}<button class="x" aria-label="Close" onClick=${() => set(null)}><${Icon} name="x" size=${18} /></button></div>`}</div>`;

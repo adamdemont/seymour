@@ -7,9 +7,14 @@ const V = (label, value, note) => ({ label, value, ...(note ? { note } : {}) });
 const DANGER = [
   [/\bgas\b.{0,20}\b(smell|leak|odor|hiss)|smell\w*.{0,12}\bgas\b|carbon monoxide|\bco (alarm|detector)/, { headline: 'Leave now. Then call 911 from outside', warn: 'Do not touch a switch, light anything or use your phone until you are out.', lines: [V('After 911', 'The gas company\'s emergency line', 'It is on the bill, and someone answers all night'), V('Go back in', 'Only when they say it is safe')] }],
   [/suicid|kill (myself|himself|herself|themsel)|want(s|ed)? to die|end my life|hurt(ing)? myself/, { headline: 'Call or text 988 now', warn: 'In danger right now? Call 911.', lines: [V('988', 'Free, private, day and night', 'A trained person answers. You can call about someone else too')], links: [U('988 Suicide and Crisis Lifeline', 'https://988lifeline.org')] }],
-  [/break(ing)? in(to)?\b|intruder|gun ?shots?|shots fired|shooting|stabb|house (is )?on fire|on fire\b|not breathing|overdos|heart attack|being (attacked|followed)|(hit|hitting|beat|beating|threaten\w*) (me|her|him|us)\b/, { headline: 'Call 911', warn: 'If it is happening now, get somewhere safe first. In many places you can text 911 if you can\'t talk.', lines: [V('Already over, and they are gone?', 'The police number that is not 911', 'Ask for a report number. Your insurance will want it')] }],
+  [/break(ing)? in(to)?\b|intruder|gun ?shots?|shots fired|shooting|stabb|house (is )?on fire|on fire\b|not breathing|overdos|heart attack|being (attacked|followed)|(hit|hits|hitting|beat|beats|beating|hurting|threaten\w*) (me|her|him|us|them|((my|a|the|their|his|her) )?(kids?|child|children|son|daughter|wife|husband|mom|mother|dad|father|baby|sister|brother|grand\w+))\b(?!.{0,12}\b(car|fence|mail ?box)\b)/, { headline: 'Call 911', warn: 'If it is happening now, get somewhere safe first. In many places you can text 911 if you can\'t talk.', lines: [V('Already over, and they are gone?', 'The police number that is not 911', 'Ask for a report number. Your insurance will want it')] }],
 ];
 const WHO = [
+  [/child abuse|elder abuse|\babus(e|ed|ing|ive)\b|neglect(ed|ing)?\b|unsafe at home|domestic violence/, { headline: 'In danger now: 911. If not, a free line, day and night', lines: [V('About a child', '1-800-422-4453', 'Childhelp'), V('About a partner', '1-800-799-7233', 'National Domestic Violence Hotline'), V('About an older person', 'Eldercare Locator finds the local office')], links: [U('Eldercare Locator', 'https://eldercare.acl.gov'), U('Which paper fits, and who helps', '#t-H02--safe')] }],
+  [/(no|without|broken) (heat|hot water|furnace)|(heat|furnace) (is |.?s )?(out|off|broken|not work)|landlord.{0,24}(won.?t|not|never|refus|ignor).{0,14}(fix|repair|heat|do)/, { headline: 'Renting? The landlord first, in writing, today', lines: [V('No answer, or it is freezing?', 'The city housing or code office, or the health department'), V('You own it?', 'A furnace or plumbing company. Can\'t pay? Call 211'), V('Too cold to stay?', '211 knows the warm places near you')], links: [U('Renter rights and the letter', '#t-E05--tenant'), U('211', 'https://www.211.org')] }],
+  [/\b(hit|crashed into|backed into|dented|scratched|keyed|smashed)\b.{0,18}\b(car|truck|van|fence|mail ?box|house)\b|car (accident|crash)|fender bender/, { headline: 'The police, then your insurance company', lines: [V('Anyone hurt, or the road is blocked?', '911'), V('Nobody hurt', 'The police number that is not 911. Ask for a report number'), V('Before they leave', 'Photos, their plate, name, phone and insurer')], links: [U('Car accident helper', '#t-D06--crash')] }],
+  [/sewer|sewage|(drain|toilet)s?.{0,16}back(ing|ed|s)? ?up/, { headline: 'The city sewer or public works office, before a plumber', warn: 'Stop running water, and keep people and pets away from it.', lines: [V('Why them first', 'If the block is in the street, they clear it'), V('Only your line?', 'A plumber. In a rental, call the landlord'), V('Things ruined?', 'Take photos, then call your insurance company')] }],
+  [/water bill/, { headline: 'The water company or department on the bill', lines: [V('Look first', 'A running toilet is the usual cause'), V('Ask for', 'A second reading of the meter, and a payment plan'), V('They won\'t help?', 'City water: your council member. A private company: the state utility office')] }],
   [/broke(n)? in(to)?\b|\bstole|stolen|\btheft|robbed|burglar|vandal|graffiti|hit and run|porch pirate|\bcrime\b|\bpolice\b/, { headline: 'The police, on the number that is not 911', lines: [V('Happening now, or someone is hurt?', '911'), V('Ask for', 'A report number', 'Your insurance will want it')] }],
   [/^(we have |i have |there.?s |there is )?no water|water( is|.?s)? (out|off)\b/, { headline: 'Your water company or department', lines: [V('Where the number is', 'On the water bill', 'Ask if a main broke, and when it will be back'), V('Shut off for a bill?', 'Ask for a payment plan the same day. 211 knows who can help')] }],
   [/side ?walk|\bcurb/, { headline: 'City hall: the street or public works office', lines: [V('Good to know', 'In many towns the owner beside the walk must fix it', 'Ask who pays before you hire anyone')] }],
@@ -36,6 +41,10 @@ const SEAT = U('Who speaks for this address', '#t-E01--find');
 const NOTE = 'This shows who has the power. It takes no side.';
 const law = (what, state, nation, more) => ({ headline: 'State lawmakers and Congress', lines: [V('The issue', what), V('Your state', state), V('The nation', nation), ...(more ? [more] : []), V('For now', '', NOTE)], links: [SEAT, U('Every side at its best', '#t-E03--both-sides')] });
 const DECIDE = [
+  [/rent (control|cap|limit|increase|hike)|rent.{0,10}(too high|going up|went up)/, { headline: 'State lawmakers first, then city council', lines: [V('The state', 'Its law says if a city may limit rent at all'), V('The city', 'If the state allows it, council votes on it'), V('Your own rent', 'The lease and the landlord'), V('For now', '', NOTE)], links: [SEAT, U('Renter rights', '#t-E05--tenant')] }],
+  [/\bvot(e|es|er|ers|ing)\b|\belections?\b|ballot|gerrymander|redistrict|district lines/, law('Voting rules', 'The legislature sets most of them. The county office runs the election', 'Congress sets some rules for the whole country', V('Courts', 'Decide if a rule fits the state or U.S. constitution'))],
+  [/\btrans(gender)?\b|\bgay\b|lgbt|same.sex|civil rights|discriminat|racis[mt]/, law('Civil rights', 'The legislature writes the state\'s own rules. Some cities add theirs', 'Congress writes the main laws, and federal agencies carry them out', V('Courts', 'Decide if a law fits the state or U.S. constitution'))],
+  [/minimum wage/, law('Minimum wage', 'The legislature or a ballot vote may set it higher than the nation\'s', 'Congress sets the lowest it can be')],
   [/abortion|pro.?(life|choice)|reproductive/, law('Abortion', 'The legislature writes the state\'s law. In some states voters decide by ballot', 'Congress could pass a national rule', V('Courts', 'Decide if a law fits the state or U.S. constitution'))],
   [/\bguns?\b|firearm|second amendment|assault weapon|concealed carry/, law('Gun laws', 'The legislature decides who may carry and where, and often limits what a city may do', 'Congress sets the rules for the whole country', V('Courts', 'Decide if a law fits the Second Amendment'))],
   [/marijuana|cannabis|\bweed\b/, law('Cannabis', 'The legislature or a ballot vote decides if it is allowed in the state', 'Congress and federal agencies keep their own, separate rules')],
@@ -55,6 +64,8 @@ const DECIDE = [
 ];
 const first = (l, q) => l.find(([re]) => re.test(q))?.[1] ?? null;
 const tidy = (q) => String(q ?? '').toLowerCase().replace(/[’]/g, "'").replace(/[!?.,]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** Someone may be thinking of suicide: any tool that takes typed words can ask this first. */
+export const crisis = (q) => (DANGER[1][0].test(tidy(q)) ? DANGER[1][1] : null);
 /** Who handles it, for the things people type most. null = look in the list of offices. */
 export const whoSays = (q) => first([...DANGER, ...WHO], tidy(q));
 /** Who has the power to change it. */
@@ -63,6 +74,10 @@ export const whoDecides = (q) => first([...DANGER, ...DECIDE], tidy(q));
 /** "Can I" questions: the topic a rule is filed under, and which rules in it answer. `none` = we know what is asked, and no rule on file answers it. */
 const T = (topic, name) => ({ topic, name });
 const CAN = [
+  [/\b(kill|murder|punch|beat up|stab|shoot|poison|hurt)\b.{0,18}\b(neighbou?rs?|boss|wife|husband|someone|somebody|him|her|them|ex|person|people|kids?|brother|sister|landlord|(dog|cat)s?)\b/, { none: 'crime' }],
+  [/(leave|leaving|left).{0,24}\b(kids?|child|children|baby|son|daughter|dogs?|cats?|pets?)\b.{0,20}\b(car|truck|van)\b/, { none: 'hotcar' }],
+  [/(leave|leaving|left|stay|staying).{0,30}\b(home|house) alone\b|\b(home|alone).{0,14}\b(kid|child|son|daughter)|babysit/, { none: 'alone' }],
+  [/leash|\bdogs?\b.{0,16}\b(loose|run free|roam|off)/, { none: 'leash' }],
   [/(record|film|video).{0,20}(police|cop|officer)/, { none: 'police' }],
   [/record|\btape\b/, T(['Recording calls'])],
   [/\b(turn|go|right|left)\b.{0,16}\bred\b|\bred light\b/, T(['Driving'], /red/i)],
@@ -105,11 +120,16 @@ const CAN = [
   [/\bfish|\bhunt|trap/, { none: 'wildlife' }],
   [/sell .{0,16}(food|cookies|cakes|bread|jam|baked)|bake sale|food truck|lemonade/, { none: 'food' }],
   [/garage sale|yard sale|run a business|home business|sell .{0,16}(house|yard|street)/, { none: 'business' }],
-  [/\bdogs?\b|\bcats?\b|\bpets?\b|leash/, { none: 'animal' }],
+  [/\bdogs?\b|\bcats?\b|\bpets?\b/, { none: 'pet' }],
 ];
 const ASK = {
   police: ['You may usually film police in public, if you stay out of the way', 'Your state\'s rules on stops', U('What is happening? Police stops', '#t-E05--situation')],
   driving: ['Not on file here. Your state\'s driving rules decide', 'Your state\'s driver handbook, or the office that gives licenses', U('Your state\'s motor vehicle office', 'https://www.usa.gov/state-motor-vehicle-services')],
+  crime: ['No. Hurting a person or an animal is a crime', 'Angry or scared? Call or text 988 to talk, any hour. In danger? Call 911', null],
+  hotcar: ['No. A parked car gets deadly hot in minutes', 'See one alone in a car? Call 911', null],
+  alone: ['Not on file here. Few states name an exact age', 'Your state\'s child services office. They can say what they look at', U('State child services offices', 'https://www.childwelfare.gov')],
+  leash: ['No leash rule on file here. Keep the leash on until you ask', 'City hall or animal control. In an association, read its rules too', null],
+  pet: ['No rule on file for that. Some towns limit how many, or want a license', 'City hall or the county dog warden. Renting? Read the lease too', null],
   animal: ['No rule on file for that animal. Ask before you bring one home', 'City hall. Ask for the animal rules and the zoning office', null], public: ['No rule on file for that. It often depends on the place', 'City hall, or the police on the number that is not 911', null],
   yard: ['No rule on file for that. Many towns limit where one may sit', 'City hall, zoning or code office. In an association, ask the board too', null],
   weapon: ['Not on file here. State law decides', 'Your state attorney general\'s page on weapon laws, before you carry or travel', U('State attorneys general', 'https://www.usa.gov/state-attorney-general')],

@@ -1,4 +1,5 @@
 // Family for homes without small children: two people, one person, and family who live somewhere else. Not a module.
+import { timeOfDay } from './typed.js';
 import { addTo, asDay, daysBetween, niceTime } from '../core/dates.js';
 import { plural } from '../core/finance.js';
 import { atTime } from './entertainment.js';
@@ -18,7 +19,7 @@ const onDay = (x, t) => (daysBetween(t, x) < 45 ? `${d(x)}, ${when(x, t)}` : d(x
 export const partners = ({ store: s }) => { const p = partnerId(s); const l = s.where('FamilyMembers', (f) => f.IsActive !== 0 && !f.IsChild && f.PersonID !== meId(s) && ['Partner', 'Like family', 'Other relative', 'Sibling'].includes(f.FamilyRole)).map((f) => f.PersonID); return [...new Set([p, ...l])].filter((x) => x && living(s, x)).map((x) => ({ value: x, label: who(s, x) })); };
 export function twoOfUs(v, { store: s, today: t }) {
   const id = v.who === '' ? null : v.who || partnerId(s); if (!id) { const r = onMyOwn({}, { store: s, today: t }); return { ...r, links: [{ label: 'Pick who checks on me, and how', to: 't-G02--on-my-own' }, { label: 'Share your life with someone? Add them', to: 'm-G02--people' }] }; }
-  const me = meId(s); const n = who(s, id); const len = Math.min(8, Math.max(1, n0(v.hours, 3))); const from = v.from || '6:00 PM'; const nights = [];
+  const me = meId(s); const n = who(s, id); const len = Math.min(8, Math.max(1, n0(v.hours, 3))); const said = String(v.from ?? '').trim(); const from = said ? timeOfDay(said, 'pm') : '18:00'; if (!from) return { headline: 'Type a time such as 6:00 PM' }; const nights = [];
   const busyAt = (a, b) => s.where('CalendarEvents', (e) => !e.IsAllDay && shown(s, e) && e.StartAt < b && (e.EndAt > e.StartAt ? e.EndAt : e.StartAt + HOUR) > a).filter((e) => { const p = eventPeople(s, e); return [...p.on, ...p.drive].some((x) => x === id || x === me) || !p.on.length; });
   for (let i = 0; i < 21 && nights.length < 4; i += 1) { const day = addTo(t, i, 'day'); let a; try { a = atTime(day, from); } catch { a = NaN; } if (!Number.isFinite(a)) return { headline: 'Type a time such as 6:00 PM' }; if (a < Date.now()) continue; if (!busyAt(a, a + len * HOUR).length) nights.push({ day, a }); }
   const isDate = (r) => /date night|anniversary/i.test(`${r.Occasion ?? ''} ${r.Title ?? r.Name ?? ''}`); const plans = [...s.where('Reservations', (r) => !/cancel|passed/i.test(r.Status ?? '') && isDate(r)).map((r) => ({ at: r.StartAt, name: r.Name, sure: r.Status !== 'Considering' })), ...s.where('CalendarEvents', (e) => shown(s, e) && isDate(e)).map((e) => ({ at: e.StartAt, name: titleOf(e), sure: true }))].filter((x) => x.at).sort(by((x) => x.at));

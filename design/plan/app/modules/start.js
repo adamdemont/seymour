@@ -2,6 +2,7 @@
 import { sampled } from './samples.js';
 import { oneOf, tableName } from '../core/names.js';
 import { inGroups } from './groups.js';
+import { timeOfDay } from './typed.js';
 
 // Tools whose answer would sound like good news with nothing entered: the list they need, and the honest words instead.
 const NEEDS = {
@@ -33,10 +34,10 @@ const WORDS = {
   G05: { 'behavior': 'barking biting scratching', 'hive': 'varroa mites bees beekeeping beehive hive', safe: 'dog cat ate eaten poison chocolate grapes xylitol lily onion toxic', chocolate: 'dog ate chocolate poison', emergency: 'dog cat sick vomiting hit by car not breathing seizure', lost: 'missing ran away dog cat', 'help-paying': 'cannot afford vet bill cheap low cost', first: 'sick limping' },
   G06: { light: 'check engine warning light dashboard', roadside: 'flat tire breakdown dead battery overheating stuck locked out', crash: 'accident hit fender bender', 'look-over': 'used car buying buy inspect', 'fair-price': 'mechanic estimate overcharged repair quote', 'sale-safe': 'sell buy used car scam', 'real-cost': 'car cost expensive' },
   F01: { 'wear-time': 'braces wire poking bracket broke aligner lost tray', 'comfort-card': 'scared of the dentist afraid nervous dental fear anxiety needles phobia', 'tooth-pain': 'toothache tooth hurts ache gum swollen', 'dental-emergency': 'knocked out broken chipped tooth crown fell bleeding braces wire poking wire poking cheek bracket loose', 'find-affordable-care': 'cheap free dentist no insurance' },
-  F02: { 'pregnancy-and-baby': 'pregnant tuna sushi coffee can i eat', 'check-a-dish': 'allergy allergic gluten free vegan', 'cook-with-what-i-have': 'cheap dinner nothing to eat hungry', 'power-cut': 'power out fridge freezer food outage', 'safe-food': 'cook temperature chicken still good', 'log-it': 'carbs calories diabetes spaghetti sandwich prediabetes', 'recall-check': 'recalled food' },
+  F02: { 'pregnancy-and-baby': 'pregnant tuna sushi coffee can i eat', 'check-a-dish': 'allergy allergic gluten free vegan', 'cook-with-what-i-have': 'cheap dinner nothing to eat hungry', 'power-cut': 'power out fridge freezer food outage', 'safe-food': 'cook temperature chicken still good moldy mold on bread spoiled leftovers', 'log-it': 'carbs calories diabetes spaghetti sandwich prediabetes', 'recall-check': 'recalled food' },
   F03: { 'plan-to-event': 'marathon half marathon 5k 10k race training plan running', 'find-exercise': 'water aerobics pool prosthetic leg amputee squats push ups abs stretches', 'start-a-program': 'water aerobics water exercise pool swimming aqua aquatic prosthetic leg prosthesis amputee amputation limb loss wheelchair seated chair one arm seniors', 'falls-check': 'fell fall fallen balance unsteady dizzy', 'sore-spot': 'back knee shoulder hurts pain sore', 'easy-return': 'out of shape start over after sick' },
   F04: { 'for-kids': 'brush teeth wash hands bath', 'fresh-linens': 'how to wash sheets towels bedding laundry how often', 'spot-check': 'mole rash skin spot', suspects: 'rash itchy reaction', 'free-help': 'free soap diapers period supplies laundry', 'care-log': 'bath shower help caregiver' },
-  F05: { 'add-a-medicine': 'new prescription new pill', 'condition-page': 'diabetes prediabetes asthma copd high blood pressure new diagnosis chronic illness', 'after-visit': 'discharge instructions after the hospital sent home cardiologist', readings: 'blood sugar glucose diabetes low high pressure fever temperature oxygen weight', 'first-aid': 'choking bleeding burn seizure stroke fell hit head unconscious bee sting low blood sugar', 'find-care': 'urgent care emergency room where to go fever hurt fell sick head lice nits pink eye rash', 'can-i-take-another': 'tylenol ibuprofen too soon another dose painkiller can i take ibuprofen tylenol advil acetaminophen again too soon', 'bill-check': 'hospital bill surprise medical debt', 'pay-less': 'expensive prescription cheaper insulin cost', 'log-symptom': 'headache migraine stomach ache cough sick fever child fever rash dizzy nausea', 'explain-result': 'lab result understand test doctor letter', refills: 'running out pharmacy prescription', 'todays-doses': 'pills medicine medication today missed' },
+  F05: { 'add-a-medicine': 'new prescription new pill', 'condition-page': 'diabetes prediabetes asthma copd high blood pressure new diagnosis chronic illness', 'after-visit': 'discharge instructions after the hospital sent home cardiologist', readings: 'blood sugar glucose diabetes low high pressure fever temperature oxygen weight', 'first-aid': 'choking bleeding burn seizure stroke fell hit head head injury concussion unconscious bee sting low blood sugar', 'find-care': 'urgent care emergency room where to go fever hurt fell sick head lice nits pink eye rash', 'can-i-take-another': 'tylenol ibuprofen too soon another dose painkiller can i take ibuprofen tylenol advil acetaminophen again too soon', 'bill-check': 'hospital bill surprise medical debt', 'pay-less': 'expensive prescription cheaper insulin cost', 'log-symptom': 'headache migraine stomach ache cough sick fever child fever rash dizzy nausea', 'explain-result': 'lab result understand test doctor letter', refills: 'running out pharmacy prescription', 'todays-doses': 'pills medicine medication today missed' },
   F06: { 'help-now': 'suicide hurt myself crisis panic emergency 988', 'low-day': 'sad depressed cannot get up', 'worry-time': 'anxious anxiety worried', calm: 'panic attack breathe anxious stressed', grief: 'died death loss funeral', craving: 'quit smoking drinking urge relapse', 'find-support': 'therapist counselor therapy cost' },
   F07: { 'machine': 'cpap bipap apap mask leak sleep apnea machine', bedtime: 'cannot sleep insomnia', 'wind-down': 'cannot sleep awake', 'tired-today': 'exhausted slept badly no sleep', 'snoring-check': 'snore apnea gasping snoring snores stops breathing sleep apnea', 'child-sleep': 'baby will not sleep nap', 'body-clock': 'night shift jet lag' },
 };
@@ -99,9 +100,32 @@ export function layOut(m) {
   }
   return m;
 }
+// Boxes that take a time, by tool: which half of the day a bare "7" or "10:30" means there. 'ask' never guesses.
+const HALF = {
+  F05: { 'book-a-visit': { time: 'day', stop: 'ask' } }, F06: { 'worry-time': { at: 'pm' }, recovery: { time: 'pm' } },
+  F07: { diary: { out: (v) => (['Nap', 'Day sleep'].includes(v.kind) ? 'ask' : 'night'), up: (v) => (['Nap', 'Day sleep'].includes(v.kind) ? 'ask' : 'am') }, bedtime: { by: 'day' }, nap: { at: 'day' }, caffeine: { at: 'day' }, 'child-sleep': { at: 'ask' }, 'sleep-window': { wake: 'am' }, 'body-clock': { from: 'night', to: 'ask' } },
+};
+const SAID = /[ap]\.?\s?m?\.?$|noon|midday|midnight|morning|afternoon|evening|night/i;
+const plainTime = (x) => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(x ?? '')); return m ? `${Number(m[1]) % 12 || 12}:${m[2]} ${Number(m[1]) < 12 ? 'AM' : 'PM'}` : x; };
+/** What was typed, as 24-hour text. { ask } when it could be morning or night, { bad } when it isn't a time. */
+function clockText(typed, half) {
+  const x = String(typed).trim(); const bare = !SAID.test(x) && !/^0\d|^00/.test(x); const t = timeOfDay(x, 'am'); if (!t) return { bad: true }; const h = Number(t.slice(0, 2)); if (!bare || h > 12) return { t }; if (half === 'ask') return { ask: true };
+  return { t: half === 'day' ? (h < 7 ? `${h + 12}${t.slice(2)}` : t) : timeOfDay(x, half) };
+}
+/** Time boxes read "7pm", "7:30 PM", "noon" or "19:30". A time nobody can read stops the tool, so an old time is never used in its place. */
+function readsTimes(m, t) {
+  const by = HALF[m.code]?.[t.key]; if (!by || !Array.isArray(t.fields)) return; const fs = t.fields.filter((f) => by[f.key]); const run = t.run;
+  for (const f of fs) { const d = f.default; f.label = f.label.replace(/ \(24-hour\)/, ''); f.help = f.help ?? 'Such as 7:30 AM or 9 PM.'; if (d !== undefined) f.default = typeof d === 'function' ? (ctx) => plainTime(d(ctx)) : plainTime(d); }
+  t.run = (v0, ctx) => {
+    const v = { ...v0 };
+    for (const f of fs) { const x = v[f.key]; if (x === null || x === undefined || String(x).trim() === '') continue; const h = by[f.key]; const r = clockText(x, typeof h === 'function' ? h(v) : h); if (!r.t) { const calm = run({ ...v, [f.key]: undefined }, ctx) ?? {}; if (/988|911/.test(calm.warn ?? '')) return calm; } if (!r.t) return { headline: r.ask ? `Is that ${String(x).trim()} AM or PM?` : `"${String(x).trim()}" isn't a time I can read`, steps: [r.ask ? `Add AM or PM to "${f.label}".` : `Type "${f.label}" like 7:30 AM, 9 PM or noon.`] }; v[f.key] = r.t; }
+    return run(v, ctx);
+  };
+}
 /** Wraps a module so every tool copes with an empty library. With rows in place it changes nothing. */
 export function startWith(m) {
   for (const t of m.tools) {
+    readsTimes(m, t);
     for (const k of HINTS[m.code]?.[t.key] ?? []) { const f = t.fields.find?.((x) => x.key === k); if (f?.default) { if (typeof f.default === 'string') f.help = f.help ?? `For example: ${f.default.split('\n')[0]}`; delete f.default; f.optional = true; } }
     const egs = (EXAMPLES[m.code]?.[t.key] ?? []).map((k) => t.fields.find?.((x) => x.key === k)).filter((f) => f && f.default !== undefined);
     // The sample family sees a marked example until the first word is typed. Your own library starts with a plain empty box.

@@ -82,6 +82,11 @@ call 555-0134 at 4pm | Call 555-0134 | 2026-12-24 | 16:00
 grade 5 science fair Jan 14 | Grade 5 science fair | 2027-01-14
 turn the heat on | Turn the heat on
 talk to Will about the march on friday | Talk to Will about the march | 2026-12-25
+dentist tmrw 3 | Dentist | 2026-12-25 | 15:00 | | | | guess
+pd electric 120 | Paid electric 120 | | | | | | past $120
+lunch 12.50 | Lunch 12.50 | | | | | | past $12.5
+newt practice moved to thursday 6pm | Newt practice | 2026-12-31 | 18:00
+lunch w/ Tina friday noon | Lunch with Tina | 2026-12-25 | 12:00
 wedding june 12 2027 at 4pm | Wedding | 2027-06-12 | 16:00
 `.trim().split('\n');
 for (const line of SAY) test(line.split(' | ')[0], () => {

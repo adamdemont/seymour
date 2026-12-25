@@ -1440,6 +1440,8 @@
     {"Key":"c1-v-alien","VisitDate":"today-56","EstablishmentID":"est-cinema","Purpose":"Leisure","Rating":5,"CrowdLevel":"Packed"}
   ],
   "Attachments": [
+    {"Key":"c1-at-tales13","EntityType":"CollectibleItems","EntityKey":"c1-ci-tales","FileName":"tales-13-front.jpg","DocumentType":"Photo","DocumentDate":"today-39","Name":"Tales from the Basement 13, front cover","CapturedFrom":"Upload","FiledStatus":"Filed"},
+    {"Key":"c1-at-robot","EntityType":"CollectibleItems","EntityKey":"c1-ci-robot","FileName":"tin-robot.jpg","DocumentType":"Photo","DocumentDate":"today-9","Name":"Wind-up tin robot","CapturedFrom":"Upload","FiledStatus":"Filed"},
     {"Key":"c1-at-gremtick","EntityType":"Events","EntityKey":"c1-e-gremlins","FileName":"gremlins-ticket.jpg","DocumentType":"Ticket","DocumentDate":"today-75","Name":"Gremlins ticket stub","CapturedFrom":"Scan","FiledStatus":"Filed"},
     {"Key":"c1-at-starman0","EntityType":"PracticePieces","EntityKey":"c1-pp-starman","FileName":"elliott-starman-60.m4a","DocumentType":"Audio","DocumentDate":"today-66","Name":"Starman at 60, Elliott","PersonID":"p-elliott","DurationSeconds":212},
     {"Key":"c1-at-ticket","FileName":"alien-35mm-ticket.jpg","Name":"Alien ticket stub","DocumentType":"Ticket","DocumentDate":"today-56","CapturedFrom":"Scan","EntityType":"WorkRuns","EntityKey":"c1-run-alien-3"},

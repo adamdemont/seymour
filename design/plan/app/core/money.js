@@ -64,7 +64,9 @@ export function costKeys(store, table, row) {
     if (keys.has(k) || !(l.reduce((s, m) => s + (m.MoneyKind === 'Spent' ? m.Amount : m.MoneyKind === 'Refunded' ? -m.Amount : 0), 0) < 0)) continue;
     const [t, key] = k.split('|'); const r = store.byKey(t, key); if (r && store.t(t).columns.some((c) => { if (!c.references || !r[c.name]) return false; const x = `${c.references}|${store.get(c.references, r[c.name])?.Key}`; return keys.has(x) && spent(x); })) keys.add(k);
   }
-  for (const k of [...keys]) { const [t, key] = k.split('|'); for (const c of store.where('RecordCosts', { EntityType: t, EntityKey: key })) keys.add(`RecordCosts|${c.Key}`); }
+  // A car isn't charged for the meal or the hotel at the end of the drive, only for what the drive cost.
+  const away = (c) => table === 'Vehicles' && c.EntityType !== 'Vehicles' && ['Food', 'Travel', 'Purchase', 'Medical', 'Lesson', 'Tuition', 'Donation'].includes(c.CostKind);
+  for (const k of [...keys]) { const [t, key] = k.split('|'); for (const c of store.where('RecordCosts', { EntityType: t, EntityKey: key })) if (away(c)) keys.delete(`RecordCosts|${c.Key}`); else keys.add(`RecordCosts|${c.Key}`); }
   return keys;
 }
 /** The year up to a day: 365 or 366 days, so a payment made on the same day each year counts once. */
