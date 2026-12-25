@@ -75,9 +75,12 @@ export const money = (n, cents = null) => { const v = Number(n); const c = cents
 export const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
 export const when = (v) => { const s = asDay(v); if (!s || s.length < 10) return s ? nice(s) : ''; const n = daysBetween(today(), s); if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday'; if (n > 1 && n <= 14) return `In ${n} days`; if (n < -1 && n >= -14) return `${-n} days ago`; return nice(s, { short: true }); };
 /** A value as text, for lists, search, copies and tooltips. */
+/** Food and weight numbers the person asked not to see (Dietary: Food without numbers, Hide my weight). They stay saved. */
+const NUTRIENT = /^(Calories|ProteinGrams|CarbGrams|FatGrams|FiberGrams|SugarGrams|SodiumMg|Grams|AmountPerServing)$/; const SCALE = new Set(['Weight', 'Body fat', 'Lean mass']);
+export const numberOff = (t, col, row) => { const food = (t.name === 'FoodLog' || t.name === 'FoodNutrients') && NUTRIENT.test(col); const body = t.name === 'HealthMeasurements' && (col === 'Value' || col === 'ValueText') && SCALE.has(row?.MeasurementType) && !row.PetID; return (food || body) && (setting('food-no-numbers') === 'true' || (body && setting('hide-weight') === 'true')); };
 export function text(t, col, row) {
   const c = t.byName.get(col); const v = row[col]; if (!c) return col === 'title' ? app.store.title(t.name, row) : String(v ?? '');
-  if (v === null || v === undefined || v === '') return ''; const shh = scoreCover(app.store, t.name, col, row); if (shh) return shh;
+  if (v === null || v === undefined || v === '') return ''; if (numberOff(t, col, row)) return 'Hidden'; const shh = scoreCover(app.store, t.name, col, row); if (shh) return shh;
   if (t.name === 'LaterLetters' && c.type === 'TEXT' && /^(Content|Body|Text|LetterText)$/.test(col) && row.OpenOnDate > today()) return `Sealed until ${nice(row.OpenOnDate)}`;
   if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
   if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';

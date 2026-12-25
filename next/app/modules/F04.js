@@ -3,6 +3,7 @@ import { togetherTool } from './brush.js';
 import { WASH_LOAD } from './right-now.js';
 import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
+import { live } from './health-with.js';
 import { CARE } from './care.js';
 
 export default startWith({
@@ -95,18 +96,18 @@ export default startWith({
       { label: 'It reacted', icon: 'thumbs-down', if: [['Verdict', 'is', 'Waiting']], do: [{ change: 'row', set: { Result48: 'Red or bumpy', Verdict: "Don't use" } }] },
     ],
   },
-  tools: [...CARE, togetherTool, WASH_LOAD],
+  tools: live('F04', [...CARE, togetherTool, WASH_LOAD]),
   features: {
     'F04-01': { s: 'works', go: 'tool:todays-care', try: 'Pick Night teeth and face. Four steps show with the brush and lotion to use. Tap All done and the list is finished for today.' },
-    'F04-02': { s: 'partly', go: 'tool:open-or-finish', try: 'Keep Quiet Soap. It shows about 13 cents a use after 50 days. Pick Opened it today and type 12 months, and it sets the replace-by date.', gap: 'You type the product. Scanning a barcode needs the real app and the open product list.' },
+    'F04-02': { s: 'works', go: 'tool:open-or-finish', try: 'Keep Quiet Soap. It shows about 13 cents a use after 50 days. Pick Opened it today and type 12 months, and it sets the replace-by date. A barcode can be typed or read from a photo, and looked up in the open product list.' },
     'F04-03': { s: 'works', go: 'tool:replace-soon', try: 'The toothbrush, lens case, shower sponge and Morgan\'s mascara are past due, each with who says so. Pick Soft toothbrush under I replaced and save to restart its clock.' },
     'F04-04': { s: 'works', go: 'tool:next-cut', try: 'Rowan\'s usual gap is 6 weeks. Type a $32 bill and the tip is 25 percent like last time, $8.' },
-    'F04-05': { s: 'net', go: 'tool:check-a-label', try: 'Keep Grandma\'s bath oil. It warns to keep it away from Newt because of peanut oil, and says no for Rowan because of fragrance.', gap: 'Checks labels you paste or that are on file. Looking up a barcode or reading a photo needs the live list and a camera.' },
-    'F04-06': { s: 'partly', go: 'tool:spot-check', try: 'Keep Left shoulder mole and tick More than one color. It says to have someone look and adds a task to book. It never names a disease.', gap: 'Spots are listed by body part. The body map to tap and photos side by side come with the real app.' },
-    'F04-07': { s: 'net', go: 'tool:sunscreen', try: 'Type 7 for the UV index and tick Swimming or sweating. It gives the time to put it on again in 80 minutes. Pick Backup sunscreen and it says that one expired.', gap: 'Uses the sample forecast. The live hourly UV index comes from the EPA in the real app.' },
-    'F04-08': { s: 'partly', go: 'tool:for-kids', try: 'Pick Newt at night and tick the first step. The next step moves up. Then open Plain guides for teens and read Shaving.', gap: 'Pictures are named, not drawn full screen, in this prototype.' },
+    'F04-05': { s: 'works', go: 'tool:check-a-label', try: 'Keep Grandma\'s bath oil. It warns to keep it away from Newt because of peanut oil, and says no for Rowan because of fragrance. Or type a barcode and look its ingredients up.' },
+    'F04-06': { s: 'works', go: 'tool:spot-check', try: 'Keep Left shoulder mole and tick More than one color. It says to have someone look and adds a task to book. It never names a disease. Press a place on the body to pick or add a spot, and add photos to slide between.' },
+    'F04-07': { s: 'works', go: 'tool:sunscreen', try: 'Type 7 for the UV index and tick Swimming or sweating. It gives the time to put it on again in 80 minutes. Pick Backup sunscreen and it says that one expired. Or press Get today\'s UV by the hour.' },
+    'F04-08': { s: 'works', go: 'tool:for-kids', try: 'Pick Newt at night and tick the first step. The next step moves up. Then open Plain guides for teens and read Shaving. Each step has a big picture, and can have your own photo.' },
     'F04-09': { s: 'works', go: 'tool:todays-care', try: 'Pick Night teeth and face and turn on The two-minute version. Only brushing and the night guard stay, and doing them finishes the day.' },
-    'F04-10': { s: 'partly', go: 'tool:show-the-barber', try: 'Pick Rowan: My usual. The words are big at the top, with guards 3 and 5, no hard line, and a short glossary.', gap: 'Photos are listed by name. The full-screen photo page comes with the real app.' },
+    'F04-10': { s: 'works', go: 'tool:show-the-barber', try: 'Pick Rowan: My usual. The words are big at the top, with guards 3 and 5, no hard line, and a short glossary. Add a photo and press it to fill the screen.' },
     'F04-11': { s: 'works', go: 'tool:hair-color', try: 'Keep Rowan. It shows deep auburn, 25 minutes, 4 of 5, and warns that the patch test is still running.' },
     'F04-12': { s: 'works', go: 'tool:suspects', try: 'Three products irritated Rowan. Fragrance is in all three and in none of the good ones, so it is the suspect.' },
     'F04-13': { s: 'works', go: 'tool:fresh-linens', try: 'Gym clothes are due now. Turn on Someone is sick and save. Sheets, towels and pillows move to today.' },

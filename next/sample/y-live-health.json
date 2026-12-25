@@ -65,9 +65,19 @@
    "ServiceKey": "epa-uv",
    "Name": "EPA UV index",
    "Purpose": "The UV forecast for each hour of today",
-   "WhatIsSent": "Only a ZIP code, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "WhatIsSent": "Only the ZIP code of your saved places, a few times a day for a forecast. Seymour's relay asks for you, so the site never sees this device.",
    "ServiceURL": "https://www.epa.gov/enviro/uv-index-search",
    "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-airnow",
+   "ServiceKey": "airnow",
+   "Name": "AirNow",
+   "Purpose": "The air quality forecast for today",
+   "WhatIsSent": "A ZIP code, or a latitude and longitude rounded to about a mile. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.airnow.gov",
+   "License": "Public data. AirNow asks to be credited, with the agencies that report to it. It is preliminary and can change.",
    "RouteType": "Through Seymour"
   },
   {

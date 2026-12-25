@@ -14,7 +14,7 @@ export const THEMES = {
 };
 app.restyle = () => applyTheme();
 const FONTS = { clear: "'Atkinson Hyperlegible Next', system-ui, sans-serif", system: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', serif: 'Fraunces, Georgia, serif' };
-export const themeNow = () => { const k = app.store ? setting('theme', 'auto') : (() => { try { return localStorage.getItem('seymour-theme') ?? 'auto'; } catch { return 'auto'; } })(); if (THEMES[k]) return k; const host = document.documentElement.dataset.theme; return (host ? host === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'daylight'; };
+export const themeNow = () => { if (app.ui.night && app.ui.night === setting('theme', 'auto') && !/dark/i.test(THEMES[app.ui.night]?.set ?? '')) return 'pitcher'; const k = app.store ? setting('theme', 'auto') : (() => { try { return localStorage.getItem('seymour-theme') ?? 'auto'; } catch { return 'auto'; } })(); if (THEMES[k]) return k; const host = document.documentElement.dataset.theme; return (host ? host === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'daylight'; };
 export function applyTheme() {
   const k = themeNow(); const t = THEMES[k]; const r = document.documentElement; const st = r.style; const dark = /dark/i.test(t.set); st.colorScheme = dark ? 'dark' : 'light'; r.dataset.set = t.set;
   for (const n of ['bg', 'surface', 'sunk', 'ink', 'muted', 'rule', 'accent']) st.setProperty(`--${n}`, t[n]); st.setProperty('--on-accent', t.onAccent);

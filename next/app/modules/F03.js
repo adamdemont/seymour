@@ -1,5 +1,6 @@
 // Fitness: the week in minutes, the log, the exercise library, programs, therapy, progress, going outside, gear and friends.
 import { startWith } from './start.js';
+import { live } from './health-with.js';
 import { DO } from './fit-do.js';
 import { SEE } from './fit-see.js';
 
@@ -99,33 +100,33 @@ export default startWith({
       { label: 'Never show me this', icon: 'eye-off', do: [{ add: 'MyExercises', set: { FitnessExerciseID: '{row}', IsHidden: 1 } }] },
     ],
   },
-  tools: [...DO, ...SEE],
+  tools: live('F03', [...DO, ...SEE]),
   features: {
     'F03-01': { s: 'works', go: 'tool:repeat-last', try: 'Pick Dumbbells in the basement and type "row 12, 12 at 20" in What changed today. Today\'s column shows the row at 20 lb and the rest stay the same.' },
-    'F03-02': { s: 'partly', go: 'tool:find-exercise', try: 'Pick Lower back as the part and Home as the place. Bird dog is on the list and marked fine for you.', gap: 'This prototype has about 55 exercises written for it. The real app adds the full free library with pictures, and a body map to tap.' },
+    'F03-02': { s: 'works', go: 'tool:find-exercise', try: 'Pick Lower back as the part and Home as the place. Bird dog is on the list and marked fine for you. Or press the drawing of the body. "Find more" asks the free wger list for others.' },
     'F03-03': { s: 'works', go: 'tool:start-a-program', try: 'Pick First month at the gym with Where set to Home. It swaps the leg press and the bike for things you own, then Make it mine adds the program and two calendar blocks.' },
     'F03-04': { s: 'works', go: 'tool:active-week', try: 'Look at Rowan\'s active minutes against 150, then tick Also count what the watch saw and see the total go up. A workout and the watch on one day count once.' },
-    'F03-05': { s: 'partly', go: 'tool:quick-session', try: 'Pick 10 minutes at Home and tick Keep it quiet. You get a move for each minute, and the lines say what was left out for the sore knee.', gap: 'It gives each minute\'s start time and logs what you finished. The running timer comes with the real app.' },
-    'F03-06': { s: 'partly', go: 'tool:plates', try: 'Type 95 at the Gym and see 25 on each side. Type 97 and see the nearest below and above, 95 and 100.', gap: 'Your usual rest for each exercise is kept and shown. The rest timer that runs with the screen off needs the real app.' },
+    'F03-05': { s: 'works', go: 'tool:quick-session', try: 'Pick 10 minutes at Home and tick Keep it quiet. You get a move for each minute, and the lines say what was left out for the sore knee. Then press Start the clock and it calls out each move.' },
+    'F03-06': { s: 'partly', go: 'tool:plates', try: 'Type 95 at the Gym and see 25 on each side. Type 97 and see the nearest below and above, 95 and 100. Then press Start the rest.', gap: 'The rest timer rings while this page is open, and keeps the screen on. A web page can\'t ring once the screen is off. That needs the phone app.' },
     'F03-07': { s: 'works', go: 'tool:bests', try: 'One-arm dumbbell row shows 15 lb and about 21 lb for one. The 2009 5K in 28:42 is still there, marked as typed in.' },
-    'F03-08': { s: 'net', go: 'tool:places-to-move', try: 'Pick Paths and trails and tick Step-free. Riverbend Path shows as 1.6 miles, paved and wheelchair friendly.', gap: 'Shows places already on file. Finding new ones near you needs the live places search.' },
-    'F03-09': { s: 'partly', go: 'tool:then-and-now', try: 'Keep the two dates. Waist shows 37.5 in then and 36.25 in now, and two progress photos are listed to compare.', gap: 'Photos are listed by date and pose. The slider between two photos and the lock on each look come with the real app.' },
-    'F03-10': { s: 'partly', go: 'tool:falls-check', try: 'Agatha\'s last answers show. Press Yes for unsteady and worry: two yeses say to tell a clinician, with safety steps. Then open Stretch and balance, step by step for the clocked session.', gap: 'The clock and the words to say are written out. The live countdown and the voice need the real app.' },
-    'F03-11': { s: 'net', go: 'tool:best-window', try: 'Pick each session in the list. A day with snow or too much cold says to do it inside and gives the reason, using Rowan\'s asthma limits.', gap: 'Uses a sample forecast. The real app reads the National Weather Service and AirNow.' },
+    'F03-08': { s: 'works', go: 'tool:places-to-move', try: 'Pick Paths and trails and tick Step-free. Riverbend Path shows as 1.6 miles, paved and wheelchair friendly. Press Find trails near me or Find parks near me for new ones.' },
+    'F03-09': { s: 'works', go: 'tool:then-and-now', try: 'Keep the two dates. Waist shows 37.5 in then and 36.25 in now, and two progress photos are listed to compare. Add two photos and slide one over the other.' },
+    'F03-10': { s: 'works', go: 'tool:guided', try: 'Open a stretch or balance session and press Start the clock. It counts each move down and says it out loud. The Falls check asks three questions before balance work.' },
+    'F03-11': { s: 'works', go: 'tool:best-window', try: 'Pick each session in the list. A day with snow or too much cold says to do it inside and gives the reason, using Rowan\'s asthma limits. Buttons get the air quality and UV for your ZIP.' },
     'F03-12': { s: 'works', go: 'tool:gym-cost', try: 'Look at Fortress Fitness: 7 visits in three months for $102 is $14.57 a visit, more than the $12 day pass. The cancel-by day is shown.' },
     'F03-13': { s: 'works', go: 'tool:shoes', try: 'See the gray walking shoes at 81 percent of 400 miles, marked as getting worn. Pick a pair to give it the runs that have no shoes.' },
     'F03-14': { s: 'works', go: 'tool:start-a-program', try: 'Pick Strong from a chair. Every move is seated, and the page links to your rights at a gym. One strong arm and Hear it, do it are there too.' },
     'F03-15': { s: 'works', go: 'tool:next-weights', try: 'The one-arm row goes up to 20 lb because every set hit 12 twice. The shoulder press goes down to 10 lb after two misses, and the squat stays put.' },
-    'F03-16': { s: 'partly', go: 'tool:read-a-file', try: 'Leave the box empty to read the sample. Two rows are already here, two are new and one is under two minutes. Add them, and Undo takes them back.', gap: 'Reads pasted rows. Opening a whole phone or watch export file comes with the real app.' },
-    'F03-17': { s: 'partly', go: 'tool:read-a-route', try: 'Leave the box empty to read the sample. It shows 2.9 miles in 38:00 with mile splits, and says it is already in your log.', gap: 'Reads GPX text. TCX and FIT files, the drawn map and past weather come with the real app.' },
+    'F03-16': { s: 'works', go: 'tool:read-a-file', try: 'Leave the box empty to read the sample. Two rows are already here, two are new and one is under two minutes. Add them, and Undo takes them back. Press Open the export for a file from Apple Health, Garmin, Strava or a watch.' },
+    'F03-17': { s: 'works', go: 'tool:read-a-route', try: 'Leave the box empty to read the sample. It shows 2.9 miles in 38:00 with mile splits, and says it is already in your log. Open a GPX, TCX or FIT file of your own to see it drawn.' },
     'F03-18': { s: 'works', go: 'tool:sore-spot', try: 'Pick Shoulder. It lists what to skip and what to do instead. Type 20 days and it says to have it looked at.' },
     'F03-19': { s: 'works', go: 'tool:therapy-report', try: 'See the step-down pain fall from the first half to the second, with the rounds over the limit of 3. The text at the bottom is ready to print or send.' },
     'F03-20': { s: 'works', go: 'tool:missed-a-day', try: 'Keep the long run. It looks at the next three days, skips the ones that are taken or next to a hard day, and says where to move it or to skip it.' },
-    'F03-21': { s: 'partly', go: 'tool:challenge', try: 'Pick Sam, paste one line with today\'s date like 2026-12-24, 6.5 and save. Sam\'s bar and the team total grow by 6.5 miles.', gap: 'You copy and paste the small text file. The link that ends by itself needs the sharing service.' },
-    'F03-22': { s: 'partly', go: 'tool:training-load', try: 'See this week against the last four, the minutes in each zone, and resting heart rate beside your sleep.', gap: 'Zone minutes come from the sample rows. Reading them from a file\'s heart-rate line comes with the real app.' },
+    'F03-21': { s: 'partly', go: 'tool:challenge', try: 'Pick Sam, paste one line with today\'s date like 2026-12-24, 6.5 and save. Sam\'s bar and the team total grow by 6.5 miles.', gap: 'You send and open small files. A link that friends open, and that ends by itself, needs a sharing service.' },
+    'F03-22': { s: 'works', go: 'tool:training-load', try: 'See this week against the last four, the minutes in each zone, and resting heart rate beside your sleep. A route file with heartbeats in it adds its own minutes in each zone.' },
     'F03-23': { s: 'phone', go: 'tab:together', try: 'Look at Where the numbers come from. The watch export is first choice and the phone step counter second, ready for live data.', gap: 'A website can\'t read the phone\'s health store. The phone app will, into these same tables.' },
     'F03-24': { s: 'ai', go: 'tool:coach-draft', try: 'Read the text that would be sent. Then paste "run 300 min" and "lunge 3 x 10". The lunge is turned down for the sore knee, and the minutes are over your cap.', gap: 'Needs your own AI account. Here you copy the text out and paste the answer back.' },
     'F03-25': { s: 'works', go: 'tool:easy-return', try: 'Pick Surgery. It says to get cleared first. Tick A clinician cleared me and a plan starts at half of your usual minutes.' },
-    'F03-26': { s: 'partly', go: 'tool:desk-breaks', try: 'Pick 3 breaks. It spreads them over the desk shift. Pick 2 for times you said not now and it stops for the day.', gap: 'It saves the reminders. Pop-ups while the app is closed need the real app.' },
+    'F03-26': { s: 'partly', go: 'tool:desk-breaks', try: 'Pick 3 breaks. It spreads them over the desk shift. Pick 2 for times you said not now and it stops for the day.', gap: 'It saves the reminders, and the two minutes run on a clock. A web page can\'t pop up a reminder while it is closed. That needs the phone app.' },
   },
 });

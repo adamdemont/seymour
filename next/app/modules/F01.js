@@ -1,6 +1,7 @@
 // Dental: visits, the tooth chart, treatment plans, braces, daily care and what the plan will pay.
 import { TOOTH_NOW } from './hears.js';
 import { startWith } from './start.js';
+import { live } from './health-with.js';
 import { DENTURE } from './denture.js';
 import { addTo, asDay, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { checked, guides, guideSteps, sourceLine, sourceLinks } from './facts.js';
@@ -144,7 +145,7 @@ export default startWith({
       { label: 'The comfort card helped', icon: 'thumbs-up', if: [['Status', 'is', 'Completed'], ['ComfortHelped', 'empty'], { any: [[['ComfortPlanID', 'filled']], [['AppointmentType', 'in', DENTAL_VISIT]]] }], do: [{ change: 'row', set: { ComfortHelped: 'Yes' } }, { find: 'plan', table: 'ComfortPlans', where: [['ID', 'is', '{row.ComfortPlanID | 0}']] }, { change: 'plan', set: { WorkedWell: 'Yes' } }] },
     ],
   },
-  tools: [
+  tools: live('F01', [
     { key: 'who-is-due', icon: 'users', name: 'Who is due', about: 'Everyone\'s last and next cleaning, and one call to book them together.', features: ['F01-07', 'F01-01', 'F01-08'],
       fields: [
         { key: 'who', label: 'Book for', type: 'select', options: ({ store: s }) => [{ value: 'due', label: 'Everyone due with nothing booked' }, { value: 'all', label: 'The whole family' }, ...family(s).map((id) => ({ value: id, label: `Only ${name(s, id)}` }))] },
@@ -345,10 +346,10 @@ export default startWith({
         const how = { 'A checkup or cleaning': ['Health centers charge by income and must see you even if you can\'t pay in full. Ask for the sliding fee form.', 'Dental hygiene and dental schools clean teeth for much less. Visits take longer, and a teacher checks the work.'], 'Bigger work, such as a crown': ['Dental schools do crowns, dentures and root canals for less than most offices. Expect several long visits.', 'Ask any office for the cash price and a payment plan with no interest.'], 'Care for a child': ['Medicaid and CHIP cover children\'s dental care in every state.', 'Health centers see children on a sliding fee.'], 'Something that hurts now': ['Call a health center first thing in the morning and say it is urgent. Many hold same-day spots.', 'Dental schools often have an urgent care clinic.'] }[v.need ?? 'A checkup or cleaning'] ?? [];
         return { warn: v.need === 'Something that hurts now' ? 'Swelling with fever, or trouble breathing or swallowing, is an emergency. Call 911 or go to the emergency room. They must look at you even if you can\'t pay.' : undefined, headline: saved.length ? `${plural(saved.length, 'place')} you are thinking about` : `${plural(finders(s).length, 'good place')} to start`, table: rows.length ? { cols: ['Place', 'Kind', 'Wait', 'Sliding fee', 'Takes our plan', 'Price'], rows } : undefined, steps: [...how, 'Call 211 for free dental days near you.'], links: finders(s) };
       } },
-  ],
+  ]),
   features: {
     'F01-01': { s: 'works', go: 'tab:visits', try: 'Scroll to "What was done". Every visit is there by date for each person. Open a scheduled cleaning on the Treatment plan tab and press "Done today": the next cleaning moves six months out.' },
-    'F01-02': { s: 'partly', go: 'tab:chart', try: 'Rowan\'s chart shows #30 with a crown and #12 with a root canal. Choose Newt for baby teeth. Below it, type 19 to see an old filling, two opinions, gum depth going from 3 to 4 and the pain notes.', gap: 'The chart is a table of 32 or 20 teeth, and you type the tooth below it. It is not a drawing you tap.' },
+    'F01-02': { s: 'works', go: 'tab:chart', try: 'Rowan\'s chart shows #30 with a crown and #12 with a root canal. Choose Newt for baby teeth. Below it, type 19 to see an old filling, two opinions, gum depth going from 3 to 4 and the pain notes. Or press any tooth on the drawing.' },
     'F01-03': { s: 'works', go: 'tool:use-it-or-lose-it', try: 'Pick Rowan and plan year 2026. It should show $1,098 left of $1,500, with the $190 paid in the fall counted once. Then pick Morgan, who used none of hers.' },
     'F01-04': { s: 'link', go: 'tool:find-affordable-care', try: 'Compare the health center and the dental school, then open the federal health center finder.', gap: 'Opens the official finders. Seymour doesn\'t search them for you.' },
     'F01-05': { s: 'works', go: 'tool:tooth-pain', try: 'Set swelling and fever to Yes: it should say to call right now. Set them back, then press "Add this to the pain log" and see the chart grow.' },
@@ -361,7 +362,7 @@ export default startWith({
     'F01-12': { s: 'works', go: 'tool:before-my-visit', try: 'Pick Agatha: it warns that nobody is sure about an antibiotic. Type "ibuprofen" in the leave-out box and that line goes away.' },
     'F01-13': { s: 'works', go: 'tab:plan', try: 'Compare the two plans at the bottom: a $1,285 crown against a $960 onlay. On the board, move the whitening card to another column.' },
     'F01-14': { s: 'works', go: 'tool:my-share', try: 'Pick the crown. Your share is about $667.50 this year. Switch "deductible already met" to Yes and it drops to $642.50.' },
-    'F01-15': { s: 'partly', go: 'tool:wear-time', try: 'Pick Morgan\'s aligners and press "They are out now", then come back later and press "They are back in". Pick Elliott\'s braces to see the bracket trouble and $2,590 left to pay.', gap: 'Photos sit side by side as tiles with sample names. Sliding one over the other needs real photos.' },
+    'F01-15': { s: 'works', go: 'tool:wear-time', try: 'Pick Morgan\'s aligners and press "They are out now", then come back later and press "They are back in". Pick Elliott\'s braces to see the bracket trouble and $2,590 left to pay. Add two smile photos and slide one over the other.' },
     'F01-16': { s: 'works', go: 'tool:dental-spending', try: 'Look at this year, then last year. The dental bill that is still owed is listed but not counted.' },
     'F01-17': { s: 'ai', go: 'x:ai', try: 'See how your own AI account would be switched on, and what it would be sent.', gap: 'Needs your own AI account. The plain summary fields are ready on every plan and X-ray record.' },
     'F01-18': { s: 'works', go: 'tool:this-week', try: 'Pick Rowan. Press the button to log tonight\'s brushing, flossing and night guard together, and see today\'s circles fill.' },

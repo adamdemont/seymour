@@ -1,6 +1,7 @@
 // Sleep: the diary, tonight, what helps, children, breathing and the machine, the bedroom, new hours and the clinic page.
 import * as AtHome from '../core/household.js';
 import { startWith } from './start.js';
+import { live } from './health-with.js';
 import { SLEEP } from './sleep.js';
 import { SLEEPING } from './sleeping.js';
 import { NIGHT_FEEDS } from './night-feeds.js';
@@ -89,7 +90,7 @@ export default startWith({
       { label: 'Missed it', icon: 'x', if: [['WasFollowed', 'empty']], do: [{ change: 'row', set: { WasFollowed: 'No' } }] },
     ],
   },
-  tools: [...SLEEP, ...SLEEPING, NIGHT_FEEDS],
+  tools: live('F07', [...SLEEP, ...SLEEPING, NIGHT_FEEDS]),
   features: {
     'F07-01': { s: 'works', go: 'tool:diary', try: 'Your usual times are filled in. Nudge the time you woke, tap how rested you feel, and save. The night changes on the Diary page.' },
     'F07-02': { s: 'works', go: 'tool:trend', try: 'Compare 2 weeks with 4 weeks. See how far short of your goal you are, how much bedtime wanders, and that no night gets a score.' },
@@ -97,15 +98,15 @@ export default startWith({
     'F07-04': { s: 'works', go: 'tool:wind-down', try: 'Type a worry and tomorrow\'s top three, then press "Done for tonight". The worry waits for worry time and the plan is on tomorrow. Try the two-minute version.' },
     'F07-05': { s: 'works', go: 'tool:child-sleep', try: 'Pick Oscar, tap "Fell asleep" and save. Then tap "Woke up": the next nap shows as a range for his age. Newt shows a bad dream Morgan settled.' },
     'F07-06': { s: 'link', go: 'tool:snoring-check', try: 'Pick "Gasping or pauses" and tick sleepy while driving: the safety line comes first. Copy the page for the doctor, or save it as a question.', gap: 'The eight-question screener opens on its official page, and you type the score back.' },
-    'F07-07': { s: 'partly', go: 'tool:night-mode', try: 'See the critical medicines that always get through, by name. Untick "Hide feeds and news" and save the change for that schedule.', gap: 'Your choices are saved. The app going dark and quiet by itself at bedtime comes with the real app.' },
-    'F07-08': { s: 'partly', go: 'tool:dreams', try: 'See that "elevator" came back in two dreams. Write a dream with a train in it, save, and it joins the Dream journal.', gap: 'Typing works. Speaking a dream into the phone and tagging people come later.' },
-    'F07-09': { s: 'partly', go: 'tool:sounds', try: 'Pick "Starship engine hum" to see it mixed with rain. Set the volume to 70 and a safety note appears. Save your mix.', gap: 'The mix, volume and fade are saved. There are no sound files in this preview to play.' },
+    'F07-07': { s: 'works', go: 'tool:night-mode', try: 'See the critical medicines that always get through, by name. Untick "Hide feeds and news" and save the change for that schedule. In your own library the screen turns dark at bedtime and Feeds closes until morning.' },
+    'F07-08': { s: 'works', go: 'tool:dreams', try: 'See that "elevator" came back in two dreams. Write a dream with a train in it, save, and it joins the Dream journal. Name who was in it, or say it with the keyboard\'s microphone.' },
+    'F07-09': { s: 'works', go: 'tool:sounds', try: 'Pick "Starship engine hum" to see it mixed with rain. Set the volume to 70 and a safety note appears. Save your mix. Press Play to hear it.' },
     'F07-10': { s: 'works', go: 'tool:bedroom', try: 'Set the heat to 66 and the light to Dark: the first fix changes, and the mattress stays last. Save it and the two-week test starts.' },
     'F07-11': { s: 'works', go: 'tool:nap', try: 'Switch from 20 to 90 minutes, then lie down at 17:00. It says a nap that late may cost you tonight.' },
     'F07-12': { s: 'works', go: 'tool:caffeine', try: 'Change the extra drink to 200 mg, or its time to 09:00, and watch the range left at bedtime move. It never says you are fit to drive.' },
     'F07-13': { s: 'works', go: 'tool:what-affects', try: 'See your best and worst nights side by side, with caffeine as the biggest difference. A running test shows its numbers so far. Pick how it went to finish it, then start another.' },
     'F07-14': { s: 'works', go: 'tool:sleep-window', try: 'Pick "Pregnant" and it stops and sends you to a doctor. Pick "None of these" to see a window from your own diary and how last summer went.' },
-    'F07-15': { s: 'partly', go: 'tool:import-sleep', try: 'The example adds three nights, fills blanks in two you already have, and leaves out the line it can\'t read. Save, then undo.', gap: 'Pasted text with these columns works. Reading each watch and ring\'s own file comes later.' },
+    'F07-15': { s: 'works', go: 'tool:import-sleep', try: 'The example adds three nights, fills blanks in two you already have, and leaves out the line it can\'t read. Save, then undo. Or press Open the export for a file from Apple Health, Fitbit, Garmin or Oura.' },
     'F07-16': { s: 'works', go: 'tool:machine', try: 'See Agatha\'s nights against the 21 of 30 that Medicare asks for, from the official figure. Type 6 hours for last night, tap a mask fit and save.' },
     'F07-17': { s: 'works', go: 'tool:household', try: 'See the hours for loud chores. They leave out Morgan\'s sleep after a night shift. Tap "Some" to note snoring kindly.' },
     'F07-18': { s: 'works', go: 'tool:easing', try: 'Type 5 hours for last night and 5.5 for the night before. It lists what could move, one by one, and changes nothing until you say yes.' },

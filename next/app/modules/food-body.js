@@ -81,6 +81,8 @@ export function carbsIn(s, text) {
   const f = facts(s); const l = readFood(s, text); const got = l.map((x) => ({ x, g: !x.known ? null : x.food?.n ? x.food.n.Carbohydrate === undefined || x.food.n.Carbohydrate === null ? null : x.food.n.Carbohydrate * x.servings : inEntry(s, f, { FoodID: x.food?.ID, RecipeID: x.recipe?.ID, Servings: x.servings }, 'Carbohydrate') })); const ok = got.filter((y) => y.g !== null && y.g !== undefined);
   return { grams: ok.length ? Math.round(ok.reduce((a, y) => a + y.g, 0)) : null, missed: got.filter((y) => !ok.includes(y)).map((y) => y.x.plain || y.x.part) };
 }
+/** The foods in typed words that nothing saved here knows, by their plain names. */
+export const notKnown = (s, text) => (String(text ?? '').trim() ? readFood(s, text).filter((x) => !x.food && !x.recipe && x.plain && x.plain.length > 2).map((x) => x.plain) : []);
 /** How a matched amount reads: 2 slices, not "1 2 slices". */
 const amountOf = (x) => { const a = amount1(x); return x.known && x.food?.n && !/^(?:cup|oz|fl oz|tbsp|tsp)$/.test(x.food.ServingUnit) && x.food.GramsPerServing >= 40 ? `${a}, about ${one((x.servings * x.food.GramsPerServing) / 28.35)} oz` : a; };
 const amount1 = (x) => { if (!x.known) return x.food || x.recipe ? 'Amount not clear' : ''; if (!x.food) return `${fraction(x.servings)} ${x.servings > 1 ? 'servings' : 'serving'}`; const n = /^(\d+) (.*)$/.exec(x.food.ServingUnit ?? ''); return n ? `${fraction(x.servings * num(n[1]))} ${n[2]}` : `${fraction(x.servings * num(x.food.ServingSize, 1))} ${x.food.ServingUnit ?? ''}${x.servings * num(x.food.ServingSize, 1) > 1.05 && /^(?:cup|egg|slice|clove|sandwich|bowl)$/.test(x.food.ServingUnit ?? '') ? (x.food.ServingUnit === 'sandwich' ? 'es' : 's') : ''}`.trim(); };

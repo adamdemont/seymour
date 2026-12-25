@@ -1,5 +1,6 @@
 // Mental: help now, check-ins, calm, thoughts, therapy, recovery, grief, people, focus and the page that keeps it private.
 import { startWith } from './start.js';
+import { live } from './health-with.js';
 import { MIND } from './mind.js';
 import { MINDFUL } from './mindful.js';
 
@@ -102,17 +103,17 @@ export default startWith({
     QuizResults: [{ label: 'Bring it to a visit', icon: 'message-circle-question', if: [['QuizKey', 'in', ['phq-9', 'gad-7', 'stop-bang']]], do: [{ add: 'Notes', set: { NoteKind: 'Question', Content: 'My self-check: {title}. What does it mean for me?', NoteDate: '{today}' }, about: 'row' }] }],
     DigitalLimits: [{ label: 'Turn it off', icon: 'circle-off', if: [['IsOn', 'isnt', 0]], do: [{ change: 'row', set: { IsOn: 0 } }] }],
   },
-  tools: [...MIND, ...MINDFUL],
+  tools: live('F06', [...MIND, ...MINDFUL]),
   features: {
-    'F06-01': { s: 'partly', go: 'tool:help-now', try: 'See 988, the text line and people you chose as one-tap links. Pick "Someone else may" and the words change to helping them.', gap: 'These links sit behind this module\'s extra lock. The Emergency page has 911 and 988 without it.' },
+    'F06-01': { s: 'works', go: 'tool:help-now', try: 'See 988, the text line and people you chose as one-tap links. Pick "Someone else may" and the words change to helping them. It opens without a password, even when Mental Health has its own lock.' },
     'F06-02': { s: 'works', go: 'tool:check-in', try: 'Tap a mood, energy and stress, then save. Pick "2 Low" to see something small that helped and three older good things.' },
     'F06-03': { s: 'works', go: 'tool:safety-plan', try: 'See the six steps filled in, with Tina\'s number in step 4. Deanna\'s copy shows as older than the plan. Pick step 2, type your own idea and add it to the plan.' },
-    'F06-04': { s: 'partly', go: 'tool:calm', try: 'Try "Five senses", then breathing with "No breath holding" on. Rate how much it helped, and your average changes.', gap: 'The steps are words on the screen. Spoken and felt pacing need the phone app.' },
+    'F06-04': { s: 'works', go: 'tool:calm', try: 'Try "Five senses", then breathing with "No breath holding" on. Rate how much it helped, and your average changes. Press Start: a circle grows and shrinks with your breath, the phone buzzes, and a voice can say each step.' },
     'F06-05': { s: 'link', go: 'tool:find-support', try: 'Free sessions through work come first, with the number left. Then the health center, the cost per visit and what to say on the phone.', gap: 'The official finders open on their own sites.' },
     'F06-06': { s: 'works', go: 'tool:what-helps', try: 'The walk with K-9 leads the list, because it helped twice. Call Tina scored higher, but only once. Add something of your own.' },
     'F06-07': { s: 'works', go: 'tool:low-day', try: 'See three tiny things, the medicines that stay, and the tasks that can\'t wait. Save, and the others move to tomorrow.' },
     'F06-08': { s: 'works', go: 'tool:craving', try: 'See your own reasons and that three of four passed. Press "Start ten minutes" to see the time left, with ten more if you need them.' },
-    'F06-09': { s: 'partly', go: 'tool:extra-lock', try: 'See that this part is locked with its own check and stays off Home, search and memories. Give it a plain name and save.', gap: 'The extra lock works. Its own passkey and the one-key quick hide come with the real app.' },
+    'F06-09': { s: 'partly', go: 'tool:extra-lock', try: 'See that this part is locked with its own check and stays off Home, search and memories. Give it a plain name and save. Press Escape twice on any page here to cover the screen and lock.', gap: 'It asks for your Seymour password again. A separate passkey just for this part isn\'t offered.' },
     'F06-10': { s: 'works', go: 'tool:worry-time', try: 'Type a worry and park it. It joins the list for 7 PM. See that of the three that are over, two never happened.' },
     'F06-11': { s: 'works', go: 'tool:grief', try: 'See William\'s quiet page: his years, a note from the journal, and the days that may be heavy. Switch to "Not now" and the memories step back.' },
     'F06-12': { s: 'works', go: 'tool:gratitude', try: 'Type one good thing and keep it. Then open "How are you?" and pick a low mood: three older ones come back, each from a different month.' },
@@ -121,12 +122,12 @@ export default startWith({
     'F06-15': { s: 'works', go: 'tool:thought-record', try: 'It starts with a small example. Type "I always ruin everything" as the thought and see the habit it may be. Answer one question at a time.' },
     'F06-16': { s: 'works', go: 'tool:therapy', try: 'See the next session with Deanna Reyes, what to bring up, the homework and 5 of 10 sessions left. Add a topic and it joins the list.' },
     'F06-17': { s: 'works', go: 'tool:recovery', try: 'See the good days without energy drinks and the money kept. Choose "A slip" and see that the good days stay.' },
-    'F06-18': { s: 'partly', go: 'tool:one-thing', try: 'See one task and nothing else. Start it, park a stray thought, then finish. Your guess is kept beside the real time.', gap: 'The time left shows as a bar when you look. A live shrinking disc and focus sounds come with the real app.' },
+    'F06-18': { s: 'works', go: 'tool:one-thing', try: 'See one task and nothing else. Start it, park a stray thought, then finish. Your guess is kept beside the real time. A disc shrinks as the time goes, and a steady sound can play.' },
     'F06-19': { s: 'works', go: 'tool:boundaries', try: 'See who leaves Rowan lifted up and who doesn\'t. Pick "Lending money" for short words you can copy.' },
     'F06-20': { s: 'works', go: 'tool:phq-9', try: 'Answer question 9 with anything but "Not at all". Help comes up first and no score shows. The GAD-7 for worry is beside it.' },
     'F06-21': { s: 'works', go: 'tool:mood-meds', try: 'See sertraline\'s start and dose change with how each felt, and mood week by week. The page can be copied for the prescriber.' },
     'F06-22': { s: 'works', go: 'tool:early-signs', try: 'See the two signs Rowan wrote. Then set your own, and see how many times it would have matched before you save it.' },
-    'F06-23': { s: 'partly', go: 'tool:enough', try: 'Type 25 minutes. The page says that is enough and offers a chapter of Earthsea instead. Then change the limit.', gap: 'Phone totals are typed in. Closing Feeds at the limit comes with the real app.' },
+    'F06-23': { s: 'works', go: 'tool:enough', try: 'Type 25 minutes. The page says that is enough and offers a chapter of Earthsea instead. Then change the limit. In your own library, minutes on Feeds count themselves, and Feeds stops you at the limit.' },
     'F06-24': { s: 'ai', go: 'tool:reflect', try: 'See exactly what would be sent, with Tina\'s name taken out. Then type words about hurting yourself: it stops and shows help.', gap: 'The three questions are made on this device. A longer talk needs your own AI account.' },
     'F06-25': { s: 'works', go: 'tool:helped-before', try: 'See earlier low days that got better within two days, with what Rowan did and wrote. Hide one with "Not this one" and it stays hidden.' },
     'F06-26': { s: 'works', go: 'tool:hard-date', try: 'See the plan for the day Rowan\'s father died, who to call, and how last year went. Make it a slow day, or name a new date.' },

@@ -46,4 +46,15 @@ function oldOnes(s, day) {
   for (const f of s.where('MedicationFills', (x) => !x.IsFinished && !x.DisposedHow && (!x.FillStatus || x.FillStatus === 'Picked up'))) { const pm = s.get('PersonMedications', f.PersonMedicationID); if (!pm || pm.PetID) continue; const ends = [f.ExpirationDate, f.DiscardByDate].filter(Boolean).sort()[0]; const stopped = ['Stopped', 'Finished'].includes(pm.Status); if (!stopped && !(ends && ends <= soon)) continue; const gone = ends && ends < day; out.push({ f, pm, now: stopped || gone, why: [stopped ? 'Not taken any more' : null, gone ? `expired ${sh(ends)}` : ends && ends <= soon ? `use by ${sh(ends)}` : null].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()) }); }
   return out.sort((a, b) => Number(b.now) - Number(a.now));
 }
-export const MORE = [RESET, OLD];
+/** Adds a condition under the name on the papers and the name you use. The federal list fills both in when asked. */
+const CONDITION = {
+  key: 'add-a-condition', icon: 'clipboard-plus', name: 'Add a condition', about: 'Type it the way you say it. The usual name and its code can come from a federal list.', features: ['F05-01'],
+  fields: [who('Whose'), { key: 'name', label: 'Condition', type: 'text', help: 'Such as asthma, high blood pressure or bad knee.' }, { key: 'since', label: 'Found on or about', type: 'date', optional: true, default: () => null }],
+  run(v, { store: s }) {
+    const n = String(v.name ?? '').trim(); if (n.length < 3) return { headline: 'Type a condition', steps: ['Your own words are fine. The button looks up the name doctors use.'] }; const id = v.who ?? meId(s); const known = v.plain && [v.name, v.plain].includes(n); const have = s.where('MedicalConditions', (c) => mine(s, id)(c) && [c.Name, c.PlainName].some((x) => x && x.toLowerCase() === n.toLowerCase()))[0];
+    if (have) return { headline: `${name(s, id)} already has that one`, lines: [{ label: have.Name, value: have.Status }] };
+    return { headline: known && v.plain !== n ? `${n}, or ${v.plain.toLowerCase()}` : n, lines: [{ label: 'For', value: name(s, id) }, ...(known && v.code ? [{ label: 'Code doctors use (ICD-10)', value: v.code, note: 'Check it against a visit summary. The list gives the usual one, not yours.' }] : [])], steps: ['It is saved as "Checking" until you say a clinician confirmed it.', 'This keeps a name. It doesn\'t diagnose anything.'], links: [{ label: 'MedlinePlus: health topics', url: 'https://medlineplus.gov/healthtopics.html' }],
+      save: { label: `Add it for ${name(s, id)}`, rows: [{ table: 'MedicalConditions', set: { PersonID: id === meId(s) ? null : id, Name: n, PlainName: known && v.plain !== n ? v.plain : null, CodeText: known ? v.code ?? null : null, ConditionType: 'Chronic', Status: 'Checking', DiagnosedDate: v.since || null } }] } };
+  },
+};
+export const MORE = [RESET, OLD, CONDITION];
