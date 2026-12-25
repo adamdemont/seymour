@@ -1,4 +1,5 @@
 // Starts Seymour: loads the plan and the sample family, asks for the password, then draws the frame around every screen.
+import './cover.js';
 import { html, render, Component, useState, useEffect, useRef, app, redraw, useApp, useRoute, Icon, A, Badge, Toast, Sheets, openSheet, closeSheets, toast, link, go, isOn, setting, saveSetting, colorVar, Empty, SheetHead, SimplePick, copy, modSet, groupOf } from './base.js';
 import { Store, sampleSteps } from '../core/store.js';
 import { RuleEngine } from '../core/rules.js';
@@ -24,10 +25,12 @@ const step = (t, n) => { const el = document.getElementById('loading'); if (el) 
 async function load(name, onBytes) { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`Couldn't load ${name}.`); const rd = r.body?.getReader(); if (!rd) return r.json(); const parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onBytes?.(n); } return JSON.parse(await new Blob(parts).text()); }
 
 const SCREENS = { home: H.Home, search: S.Search, calendar: H.CalendarScreen, reminders: H.Reminders, money: S.MoneyScreen, year: S.YearScreen, timeline: S.TimelineScreen, people: S.PeopleScreen, places: S.PlacesScreen, life: S.LifeScreen, rules: S2.RulesScreen, letters: LettersScreen, tools: ToolsScreen, files: S2.FilesScreen, tags: S2.TagsScreen, trash: S2.TrashScreen, history: S2.HistoryScreen, modules: S2.ModulesScreen, settings: S2.SettingsScreen, themes: S2.ThemesScreen, privacy: S2.PrivacyScreen, backup: S2.BackupScreen, import: S2.ImportScreen, inbox: S2.InboxScreen, gaps: S2.GapsScreen, emergency: S2.EmergencyScreen, details: S2.DetailsScreen, sharing: SharingScreen, ai: S2.AIScreen, fields: S2.FieldsScreen, testing: TestingPage, plan: PlanPage };
+/** Pages with first steps in an emergency. They open even when their module is locked: nobody should have to type a password first. */
+const URGENT = new Set(['F05/first-aid', 'G05/emergency', 'G05/safe', 'G05/chocolate', 'G01/trouble', 'L04/unsafe']);
 function Screen({ route }) {
   let m;
   if ((m = /^m-([A-Z]\d\d)(?:--(.+))?$/.exec(route))) return html`<${Gate} code=${m[1]} open=${m[2] === 'help'}><${ModulePage} key=${m[1]} code=${m[1]} tab=${m[2]} /><//>`;
-  if ((m = /^t-([A-Z]\d\d|X)--(.+)$/.exec(route))) return html`<${Gate} code=${m[1]} open=${/^help-/.test(m[2]) || (m[1] === 'F05' && m[2] === 'first-aid')}><${ToolPage} key=${route} code=${m[1]} k=${m[2]} /><//>`;
+  if ((m = /^t-([A-Z]\d\d|X)--(.+)$/.exec(route))) return html`<${Gate} code=${m[1]} open=${/^help-/.test(m[2]) || URGENT.has(`${m[1]}/${m[2]}`)}><${ToolPage} key=${route} code=${m[1]} k=${m[2]} /><//>`;
   if ((m = /^r-([A-Za-z0-9]+)-(\d+)$/.exec(route)) && app.store.tables.has(m[1])) return html`<${Gate} key=${route} code=${app.store.t(m[1]).meta.home} table=${m[1]} id=${Number(m[2])}><${RecordPage} key=${route} table=${m[1]} id=${Number(m[2])} /><//>`;
   if ((m = /^l-([A-Za-z0-9]+)$/.exec(route)) && app.store.tables.has(m[1])) return html`<${Gate} code=${app.store.t(m[1]).meta.home}><${TablePage} key=${route} table=${m[1]} /><//>`;
   if ((m = /^x-money-([A-Za-z0-9]+)-(\d+)$/.exec(route))) return html`<${S.MoneyScreen} key=${route} table=${m[1]} id=${Number(m[2])} />`;
@@ -53,7 +56,7 @@ function Top({ setMenu }) {
 }
 const addAny = () => openSheet(() => html`<${S.AddSheet} />`);
 function Frame() {
-  useApp(); const route = useRoute(); const [menu, setMenu] = useState(false); const main = useRef(); const first = useRef(true);
+  useApp(); document.documentElement.classList.toggle('private', !!app.ui.privacy); const route = useRoute(); const [menu, setMenu] = useState(false); const main = useRef(); const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } closeSheets(); setMenu(false); if (!/^x-rules-/.test(route)) scrollTo(0, 0); main.current?.focus({ preventScroll: true }); const h = main.current?.querySelector('h1')?.textContent; document.title = h ? `${h} · Seymour` : 'Seymour prototype'; }, [route]);
   useEffect(() => { const f = (e) => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.sheet')) return; if (e.key === '/') { e.preventDefault(); go('x-search'); setTimeout(() => document.getElementById('bigsearch')?.focus(), 60); } if (e.key === 'n') { e.preventDefault(); addAny(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
   return html`<a class="skip" href=${`#${route}`} onClick=${(e) => { e.preventDefault(); main.current.focus(); }}>Skip to the page</a><div class="frame"><${Side} route=${route} close=${() => setMenu(false)} />${menu && html`<div class="drawer" onClick=${(e) => { if (e.target === e.currentTarget) setMenu(false); }}><${Side} route=${route} close=${() => setMenu(false)} /></div>`}<div class="body"><${Top} setMenu=${setMenu} />${EMPTY && html`<p class="okline emptyb">An empty library, to look around. It starts on Simple. Nothing you add here is kept.<button onClick=${leaveEmpty}>Back to the sample family</button></p>`}${canLeave(route) && html`<${LeaveButton} />`}<main ref=${main} tabindex="-1" id="main"><${Guard} route=${route}><${Screen} route=${route} /><//></main></div></div>

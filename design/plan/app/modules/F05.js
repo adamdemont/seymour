@@ -1,4 +1,5 @@
 // Medical: medicines, visits, symptoms, results, checkups, help, gear, paperwork and the private pages.
+import { RAN_OUT, TOO_MUCH } from './right-now.js';
 import { startWith } from './start.js';
 import { MED } from './med.js';
 import { CLINIC } from './clinic.js';
@@ -147,7 +148,7 @@ export default startWith({
     CycleLog: [{ label: 'An unusual cycle, leave it out', icon: 'eye-off', if: [['IsCycleLeftOut', 'isnt', 1]], do: [{ change: 'row', set: { IsCycleLeftOut: 1 } }] }],
     PatientDoctors: [ASK, { label: 'We stopped going', icon: 'log-out', if: [['Status', 'is', 'Current']], do: [{ change: 'row', set: { Status: 'Past', EndDate: '{today}' } }] }],
   },
-  tools: [...MED, ...CLINIC, ...BODY, ...HELP, ...MORE, SENSOR],
+  tools: [...MED, ...CLINIC, ...BODY, ...HELP, ...MORE, SENSOR, TOO_MUCH, RAN_OUT],
   features: {
     'F05-01': { s: 'partly', go: 'tab:profile', try: 'Open Health profiles. See each person\'s conditions, allergies, surgeries and family history on one page, with "The worrying" kept off it because it is private.', gap: 'The official list that suggests condition names as you type comes with the real app.' },
     'F05-02': { s: 'partly', go: 'tool:add-a-medicine', try: 'It starts with aspirin for Agatha. See the warning that her doctor stopped it, and that ibuprofen is the same family. Then type "sert".', gap: 'The name list is a short sample. RxNorm strengths and forms are looked up in the real app.' },

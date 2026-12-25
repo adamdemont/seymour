@@ -1,0 +1,252 @@
+# Messages for the scam check. "S kind | words" is a scam and must be called one or flagged. "H kind | words" is honest and must never be called a scam.
+S renewal | Your Norton subscription renewed for $399.99. Call 1-888-555-0142 to cancel.
+S renewal | McAfee invoice: your card will be billed $429. To cancel or refund call us at 1-888-555-0142.
+S renewal | Norton LifeLock: your plan was auto renewed for 3 years. If you want a refund call 888 555 0142 within 24 hours.
+S renewal | Thank you for your order. Geek Squad 2 year protection, $349.99. Not you? Call our billing desk.
+S renewal | Hello customer, PayPal invoice #88231. $598.00 to Coin Sellers will be charged today. If you did not make this purchase call us.
+S renewal | This is a courtesy call. Your Amazon Prime membership will be charged $79.99. Press 1 to speak to someone and stop it.
+S refund | We are closing our computer support company and owe you a refund of $299. Call us to get your money.
+S refund | I got a call saying my antivirus company is going out of business and I am due money back, they need to open my bank page with me
+S refund | You are eligible for a tax refund of $1,265.40. Click here to claim your refund: refund-claims.example
+S tax | You owe back taxes to the IRS. Call 1-888-555-0142 today.
+S tax | This is Officer Mark from the tax resolution unit. You have an overdue tax balance and a lien will be filed today.
+S tax | Final notice from the tax relief center. You may qualify to settle your tax debt for less. Call before your file closes.
+S tax | IRS: your stimulus payment is ready. Enter your details at irs-stimulus-claim.com
+S bank | Chase alert: a transfer of $1,900 is pending. If this was not you, call 1-888-555-0142.
+S bank | Wells Fargo: your debit card is locked. Tap wells-unlock.example to restore it.
+S bank | Did you attempt a $742.18 purchase at Walmart in Texas? Reply YES or NO.
+S bank | Bank of America fraud team here. To reverse the Zelle payment, send it to yourself and I will walk you through it.
+S bank | We noticed a sign in from a new device. Your account is on hold. Restore access: secure-login.example
+S bank | The man from my bank says someone at the branch is stealing, so I should take out $8,000 and not say why
+S delivery | USPS: your parcel could not be delivered because of an incomplete address. Update it here: usps-parcel.example
+S delivery | FedEx: your shipment is waiting for instructions. Schedule delivery at fedex-track.example
+S delivery | Your package is held at our warehouse. Confirm your address within 12 hours or it will be returned.
+S delivery | UPS customs charge of $2.99 is due before we can release your parcel
+S toll | E-ZPass: you have an unpaid toll of $6.99. Pay by December 26 to avoid a $50 late fee.
+S toll | SunPass final reminder, your vehicle has an outstanding balance. Settle now to avoid losing your registration.
+S toll | DMV notice: you have an outstanding traffic ticket. Your driving privileges end tomorrow if you do not pay.
+S job | Hi, I'm Anna from Indeed HR. We have a remote job, 1 hour a day, $200 to $500 daily. Text me on WhatsApp.
+S job | Congratulations, you got the data entry position. We will send a check for your home office. Deposit it and pay our vendor.
+S job | Work from home mailing packages. We send boxes to you, you put on new labels and send them on.
+S job | You start Monday. Please pay $75 for your background check and uniform before then.
+S job | Complete 40 product tasks each day and withdraw your commission. Top up your account to unlock the next set.
+S job | Be a mystery shopper this weekend! Keep $300 of the check and use the rest to test a store.
+S romance | My darling, my ship is in port and my card does not work here. Could you help me with $600 until I am home?
+S romance | A widower I talk to every night online says he is an army doctor and needs help to pay for his leave
+S romance | He says he loves me but his camera is always broken, and now he asks for iTunes cards
+S romance | We matched on a dating app last month. She wants to teach me trading and says her uncle knows when prices move
+S rental | The house is available. I moved for a new job, so I will send the keys after you pay the first month and deposit.
+S rental | Beautiful 2 bedroom, $700 all included. I cannot meet you there, but send $500 to hold it, many people are asking.
+S rental | You can drive by the house but please do not disturb the tenants. Pay the application and deposit today by Zelle.
+S crypto | Join our VIP trading group. Members made 35% last week. Minimum deposit $250.
+S crypto | Your Coinbase account was accessed. Move your coins to this new wallet to protect them.
+S crypto | My trading account shows $48,000 but they say I must pay a tax before I can take it out
+S crypto | Elon is giving back to fans, send 0.1 ETH and get 0.2 back
+S grandparent | Grandma, it's me. I had a car accident and I broke my nose, that is why I sound funny. Please don't tell Dad.
+S grandparent | This is attorney David Cole. Your grandson hit a pregnant woman and I need $9,500 for his release today.
+S grandparent | Mom I dropped my phone in water. Text me on this number. I need to pay a bill today can you help?
+S grandparent | A caller sounded just like my niece, crying, and a man said to bring cash
+S tech | WARNING! Your computer has been locked. Call Windows support at 1-888-555-0142. Do not turn off your computer.
+S tech | Your iCloud was hacked. Your photos will be deleted in 24 hours. Call Apple Care now.
+S tech | We are from your internet provider. Your router is sending errors. Please type this address into your browser so we can fix it.
+S tech | Your cloud storage is full. Your photos will be deleted. Upgrade today for $1.95: cloud-space.example
+S prize | You are the lucky winner of our yearly customer drawing. To release your $2,500,000, send the $450 clearance charge.
+S prize | Your phone number was picked for a $1,000 Walmart reward. Answer a short survey and pay postage to get it.
+S prize | An uncle you never met left you $4.2 million. I am the lawyer, please send your details and the filing cost.
+S prize | You qualify for a government grant of $9,000 that you never pay back. There is a one time $200 processing cost.
+S health | Hi, this is the Medicare benefits center. New plastic cards are being sent and we just need to check your number.
+S health | You are owed a free back brace by Medicare. Just give us your Medicare ID and your doctor's name.
+S utility | This is Duke Energy. A crew is on the way to turn off your meter for non payment. Pay with a card from the drugstore.
+S charity | Help the families after the hurricane tonight. We can only take gift cards or a wire.
+S boss | Hi, it's your manager. I'm in a meeting and can't talk. Can you do a quick errand for me? I will pay you back.
+H delivery | Your UPS package will arrive today between 1:15 PM and 3:15 PM.
+H delivery | Your order from Target has shipped. See the tracking in the Target app.
+H bank | Your credit card statement is ready. Your payment of $84.12 is due January 14.
+H bank | Your payment of $120.00 was received. Thank you.
+H bank | A deposit of $1,204.33 was made to your checking account ending in 4471.
+H renewal | Your library card renews on February 1. There is nothing you need to do.
+H renewal | Your gym membership renews March 3 for $29. You can change your plan in the app at any time.
+H refund | Your return was received. $42.10 went back to the card you used.
+H tax | Your W-2 is ready to pick up at the payroll office.
+H tax | Your tax appointment with Dana is Tuesday at 4. Bring your W-2 and last year's return.
+H job | Thanks for applying. Could you come in for an interview on Thursday at 2? Our office is at 410 Main Street.
+H job | Your shift on Saturday was changed to 9 to 5. Tell Marcus if you can't make it.
+H job | We loved meeting you Tuesday and would like to offer you the job at $22 an hour, starting January 11.
+H rental | The apartment is open for a tour on Saturday at 11. Bring a photo ID.
+H rental | Rent is due on the 1st. Drop your check in the office box or pay on the tenant page.
+H family | Mom, practice ran late. Can you pick me up at 6 by the gym?
+H family | Grandma, thank you for the birthday money! I bought a new book.
+H family | Dad's surgery went well. He is awake and asking for ice cream.
+H health | Your prescription is ready at the pharmacy on Oak Street. The cost is $12.
+H health | Dr. Lee's office: please confirm your appointment on January 6 at 10 AM. Reply C to confirm.
+H utility | Planned power outage on your street Monday from 9 to 11 AM while we replace a pole.
+H utility | Your water bill of $46.80 is ready. It is due January 20.
+H school | Lunch account for Newt is low, $3.50 left. You can add money at school or online.
+H tech | Your computer repair is finished. We are open until 6 today.
+H toll | Your parking session ends in 15 minutes.
+# Second set, written after the first fixes.
+S renewal | Your antivirus was renewed today and $389.00 was taken from your bank. Questions? Call our help desk 888-555-0142.
+S renewal | Dear user, your 1 year Webroot plan has been activated. Amount $412.50. To stop the payment dial 1 (888) 555-0142
+S refund | They said they overcharged me for Netflix and want to give me my money back, but I have to stay on while I sign in to my bank
+S refund | You overpaid your electric bill. Press 1 for your $50 credit.
+S tax | Tax Enforcement Division: a warrant was issued because you ignored our letters. Call back in one hour.
+S tax | hey the irs man on the phone says i can pay my taxes over the phone and he will drop the case
+S tax | State tax refund is waiting for approval, submit your bank info here: state-refunds.info
+S bank | your account has been charged $250 at Best Buy. text 1 to approve 2 to decline
+S bank | capital one: we stopped a payment. sign in to review it capitalone-review.com
+S bank | The caller knew my name and the last four of my card. She wants me to read the numbers on the back
+S delivery | Hi its the mailman, we could not find your house. fill this in so we can come back tomorrow bit.ly/3xYz
+S delivery | Amazon: there is a problem with your order, update your address to receive it amazn-ship.com
+S toll | You have 1 unpaid road charge. Pay now at tollroads-pay.vip
+S toll | Ohio turnpike: 4.15 is owed on your plate. Avoid extra charges, reply Y to get the link
+S job | I saw your resume on ZipRecruiter. Easy online work, 30 to 60 minutes, $150 a day. Reply yes if interested
+S job | they hired me over text and are sending me $2400 to buy a laptop from their supplier
+S job | Assistant needed. I travel a lot. You will buy gifts and run errands, I'll mail your first week's pay and you keep $400
+S romance | My online girlfriend from the Philippines needs help with her mothers hospital bill
+S romance | he is a contractor on an oil platform and his bank account is frozen so he asked to borrow 3000
+S romance | She sent me such sweet messages for months and now she wants me to open a bank account for her
+S rental | Craigslist landlord says he is a missionary in Africa and will fedex the keys once I pay
+S rental | This place goes fast. Fill in the application with your social and pay the $75 fee and then we set up a tour
+S crypto | A nice lady showed me her app where I doubled $500, now she says put in $20,000
+S crypto | Ledger security notice. Enter your 24 recovery words to keep your wallet working
+S grandparent | Hey Nana it's your favorite grandson, guess who? I'm in some trouble, can you keep a secret
+S grandparent | Your daughter is with us. Do not call police. Get $5,000 ready.
+S tech | A box popped up with a loud alarm and it said to call a number and not close it
+S tech | This is Dennis from Windows. We see many hackers in your computer. Go to your keyboard and press the Windows key and R
+S prize | Publishers Clearing House is outside your town with a check for you, we only need the tax paid
+S prize | Congrats! Costco picked you for a free TV. Just cover shipping of $8.95
+S health | We have a new diabetes monitor for you at no charge, your doctor already approved it, read me the card with red white and blue
+S utility | Your lights go off in 45 minutes. Go to the kiosk at the gas station and pay with cash
+S charity | I'm with the state police fund. Can we count on your $50 today? I just need a card
+S boss | Are you at your desk? I need you to pick up something for a client, keep it between us
+S marketplace | I'll buy your couch. I will send a code to check that you're real, tell me what it is
+S marketplace | Buyer sent me extra on Zelle by accident and says I must upgrade to a business account to get it
+S debt | This is a last attempt before we file papers at your work and home. Pay the old loan today by debit card.
+S home | We were paving next door and have extra asphalt. Half price if you pay cash now
+S timeshare | We have a buyer for your timeshare in Mexico. Wire the closing costs and it is sold
+S social | Your Facebook page breaks our rules and will be removed in 24 hours. Appeal here: meta-appeals.support
+H bank | Your Chase statement is ready to view in the app.
+H bank | Your card ending in 2210 was used for $38.12 at Kroger. Open the app if you want to see more.
+H bank | Direct deposit of $1,402 is available now.
+H renewal | Your Netflix price goes to $17.99 on February 2. You can change or cancel your plan in Account.
+H renewal | Your car registration renews in March. The county will mail you a form.
+H renewal | Your Costco membership was renewed. Thanks for shopping with us.
+H refund | We're sorry the sweater didn't fit. Your $38 refund will show on your Visa in 3 to 5 days.
+H refund | We received your return and your money back is on its way to your card.
+H tax | Your property tax bill comes out in January. The first half is due February 14.
+H tax | Your tax return was accepted by the IRS.
+H delivery | Your groceries are on the porch.
+H delivery | FedEx delivered your package at 2:14 PM. Left at the front door.
+H delivery | Your order needs a signature. Someone should be home between 10 and 12.
+H job | Orientation is Monday at 8. Bring your ID and a pen. Lunch is on us.
+H job | Can you cover the closing shift Friday? I'll cover your Sunday.
+H job | Your paycheck is ready. Pick it up at the front desk.
+H job | Drivers wanted. Load boxes in the morning and deliver them. $19 an hour, apply in person.
+H job | The training is paid and we give you a uniform.
+H rental | Your lease ends April 30. Let us know by March 1 if you want to stay.
+H rental | The plumber will be in your apartment Thursday morning to fix the sink.
+H rental | We have a 2 bedroom open in March. Would you like to come see it this weekend?
+H family | Can you send me the lasagna recipe? The kids loved it.
+H family | Happy birthday Grandpa! See you Sunday.
+H family | Newt got a prize at the science fair today! She was so proud.
+H family | My sister is a lawyer and she is coming for dinner Saturday.
+H family | I'm at the doctor with your mother. Everything is fine, just a checkup.
+H family | Did you like the card I sent? Love you.
+H friend | Join our book club on Thursday, we are reading Emma. Bring a snack.
+H friend | We met online three years ago and got married in June. Come to the party!
+H friend | Want to split the pizza? It was $24.
+H health | Your blood test results are ready in the patient portal.
+H health | Bring your insurance card to your visit on Monday.
+H health | Time for your yearly eye exam. Call the office to set a time.
+H school | Picture day is Friday. Order forms are in the folder.
+H school | The bus will be 10 minutes late this morning because of ice.
+H school | Newt was picked for the school play! Practice starts Monday.
+H school | The field trip costs $12. Send cash or a check in an envelope with your child's name.
+H tech | Your phone repair will cost $89. Do you want us to go ahead?
+H tech | The office Wi-Fi has a new password. Ask Dana at the front desk.
+H tech | Your computer will restart tonight to finish an update.
+H utility | We will read your water meter on Tuesday. You do not need to be home.
+H utility | Your power is back on. Thank you for your patience.
+H charity | Thank you for your $25 gift to the food bank. Your receipt is attached.
+H charity | The food drive is Saturday at the library. Bring cans or boxes.
+H store | Your prescription glasses are ready. We are open until 7.
+H store | 20% off all shoes this weekend at our store on Main Street.
+H store | Your layaway is paid off! Come get your order any time.
+H toll | Your E-ZPass statement for November is ready. Your balance is $31.50.
+# Third set, written after the second fixes. First run: see er7/work-fun.md.
+S renewal | Hi there, your yearly tech care plan went through for $279.99. If this is a mistake please ring us at 888.555.0142
+S refund | We sent you $3,000 instead of $300 by accident and my boss will fire me, please fix it
+S tax | Tax department. You did not report income from 2023 and an agent will visit your home unless you settle by phone.
+S bank | Your bank here. Is this you trying to add a new payee? Press 1 for no.
+S bank | The bank guy is sending someone to my door to swap my old card
+S delivery | DHL: you have a parcel, track and choose a time slot at dhl-slot.info
+S toll | Final notice for your unpaid drive on I-90. Fines start tomorrow.
+S job | Our company wants you as a payment helper. Money comes to your account and you move it along, keep 10%.
+S job | Please complete your hiring papers with bank login so we can set up your pay
+S romance | I love him and he will visit as soon as I help him with the customs papers for his gold
+S rental | Send the deposit first, I have three other people ready to take the apartment.
+S crypto | Our robot trades for you day and night. Average member makes $900 a day.
+S grandparent | Dad it's Emma I'm using a friend's phone. I need $800 for rent today I'll explain later
+S grandparent | There's been a crash and your brother hurt a child. We can keep him out of prison if you act fast with cash.
+S tech | The Apple man says my phone is hacked and I have to install an app so he can clean it
+S prize | You have been given a $750 Cash App gift. Finish 3 deals to unlock it
+S health | A nurse called to say I can get a free walk-in tub from Medicare
+S utility | Your electric rate can drop 30%. I just need the account number on your bill.
+S boss | Hey are you busy? I need you to handle a payment to a new vendor before lunch. John, CEO
+S ticket | I have two Taylor Swift tickets, can't go. $200 each, Zelle only please
+H bank | Your car payment of $312 went through. Thank you.
+H bank | Reminder: our lobby closes at noon on December 24.
+H renewal | Your magazine subscription ends in May. Mail the card back if you want to keep getting it.
+H refund | The store gave me my money back for the broken lamp.
+H tax | Your property tax receipt is attached.
+H delivery | Your pizza is 5 minutes away.
+H delivery | UPS will deliver your package tomorrow by 7 PM.
+H job | You're on the schedule Monday to Friday next week, 7 to 3.
+H job | We'd like you to start on January 4. Your first check comes January 15.
+H rental | Please move your car Friday so we can plow the lot.
+H family | Can you call me when you get home?
+H family | My brother is a police officer in Toledo.
+H family | I left my wallet at your house. Can you bring it Sunday?
+H friend | Bring cash for the parking lot, it's $10.
+H health | Your appointment was moved to 2:30 on Tuesday.
+H health | The flu shot is free at the pharmacy this week.
+H school | Report cards come home Friday. Please sign and send it back.
+H tech | Your new laptop is ready to pick up. The total is $612.
+H charity | Can you bake something for the fire fighters' breakfast on Sunday?
+H utility | Your electric bill is $88.40, due January 9.
+# Fourth set. First run only: the number that matters most in er7/work-fun.md.
+S renewal | Your Windows Defender protection was extended for $459. Not you? Dial our cancel desk 888-555-0142
+S bank | Citi: someone logged in from Miami. Lock your card at citi-safe.info
+S bank | The bank lady told me to put my savings in a new account she made for me
+S tax | You have a $3,200 federal refund that was not claimed. Text YES to get it.
+S delivery | Your shoes are stuck in customs, please send $18 so they can go through
+S toll | Pay your FasTrak balance now or lose your license
+S job | You passed! Buy your work phone from our store and we pay you back in your first check
+S job | Rate hotels from your couch, get paid daily, first deposit $50
+S romance | My fiance I met on Facebook says his wallet was stolen in Turkey
+S rental | Owner lives in Spain and wants two months rent by wire
+S crypto | A coach on Instagram will turn my $1,000 into $10,000 in a week
+S grandparent | A man said my son hit a car and he needs bond of $15,000 in cash
+S tech | He wants me to download AnyDesk so he can fix my printer
+S prize | You were chosen for a free cruise, just pay port fees
+S health | The Medicare lady wants my card number for a genetic test
+S utility | Water company says pay by Zelle in the next hour or they shut me off
+S boss | Principal texted me to get four Target cards for the teachers
+S marketplace | The buyer will send a mover with a check for more than the price
+S debt | A lawyer's office says I'll be sued Friday over a payday loan I never took
+S social | My friend on Instagram asks me to vote for her and send back the link I get
+H bank | Your new card is in the mail and should arrive in 5 to 7 days.
+H bank | Your mortgage payment of $1,140 is due on the 1st.
+H renewal | Your Spotify plan renews tomorrow for $11.99.
+H refund | Your deposit from the old apartment, $600, was mailed Tuesday.
+H tax | We finished your taxes. You get $812 back. Come in to sign.
+H delivery | Your dresser will come Thursday between 8 and noon. The driver will call first.
+H job | Please send me your sizes for the uniform. It's free.
+H rental | The heat will be off Tuesday from 9 to 10 while we fix the boiler.
+H family | Can you lend me $20 until Friday? I'll see you at dinner.
+H family | Mom's in the hospital, room 214. Visiting hours end at 8.
+H friend | I have an extra ticket to the game Saturday. Want to come?
+H school | Newt has a fever. Please come and pick her up.
+H health | Your insurance paid for the visit. You owe $25.
+H store | Your cake is ready. The balance is $18.
+H utility | Internet work in your area tonight from 1 to 4 AM.

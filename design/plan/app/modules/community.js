@@ -1,5 +1,6 @@
 // Logic for Community (I03), first part: hours, pickup days, the town page, neighbors, services, help and what's on. Not a module.
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
+import { holidayOn } from '../core/closed.js';
 import { numOr, plural, r2, usd } from '../core/finance.js';
 import { placeChain, placeName } from '../core/places.js';
 import { holidays } from './civic.js';
@@ -37,7 +38,7 @@ export function hoursOn(s, e, day) {
 /** "Open until 8 PM", "Opens at 9 AM", "Closed today" at a moment. */
 export function openNow(s, e, ms = clock.now()) {
   if (e.IsClosedForGood) return { open: false, text: 'Closed for good' }; const day = asDay(ms); const at = Math.round((ms - fromDay(day, 0)) / 6e4); const y = hoursOn(s, e, asDay(addTo(day, -1, 'days'))).spans.find(([, b]) => b > 1440 && at < b - 1440); if (y) return { open: true, text: `Open until ${say(y[1])}`, h: hoursOn(s, e, day) };
-  const h = hoursOn(s, e, day); if (h.unknown) return { open: null, text: e.HoursText ?? 'Hours not known', h }; const now = h.spans.find(([a, b]) => at >= a && at < b); if (now) return { open: true, text: `Open until ${say(now[1])}`, h }; const later = h.spans.find(([a]) => a > at);
+  const h = hoursOn(s, e, day); if (h.unknown) return { open: null, text: e.HoursText ?? 'Hours not known', h }; const now = h.spans.find(([a, b]) => at >= a && at < b); const off = holidayOn(s, day); const next = now ?? h.spans.find(([a]) => a > at); if (off && next && next[1] - next[0] < 1440 && !(h.extra ?? []).some((x) => x.SpecificDate)) return { open: null, holiday: off, text: `${off}: call first. Most days open until ${say(next[1])}`, h }; if (now) return { open: true, text: `Open until ${say(now[1])}`, h }; const later = h.spans.find(([a]) => a > at);
   if (later) return { open: false, text: `Opens at ${say(later[0])}`, h }; for (let i = 1; i < 8; i++) { const d = asDay(addTo(day, i, 'days')); const x = hoursOn(s, e, d).spans[0]; if (x) return { open: false, text: `${h.spans.length ? 'Closed now' : 'Closed today'}. Opens ${i === 1 ? 'tomorrow' : D(d)} at ${say(x[0])}`, h }; } return { open: false, text: h.why ?? 'Closed', h };
 }
 const old = (d) => d && daysBetween(d, today()) > 365;

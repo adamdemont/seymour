@@ -6,7 +6,7 @@
    "Name": "Dispute a charge on a credit card",
    "TemplateType": "Letter",
    "Purpose": "Dispute",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Billing error on the account ending in {{AccountLastFour}}\n\nTo the billing inquiries department:\n\nI am writing to dispute a charge of {{AmountCharged}} on my account ending in {{AccountLastFour}}. The charge is dated {{ChargeDate}} and appears as \"{{MerchantName}}.\"\n\nThis charge is a billing error because {{WhatIsWrong}}.\n\n{{#WhatIDid}}Here is what I have already done to fix it: {{WhatIDid}}\n\n{{/WhatIDid}}Please remove {{AmountDisputed}} from my account, along with any finance or late charges connected to it, and send me a corrected statement.\n\nI am sending this letter under the Fair Credit Billing Act (15 U.S.C. 1666). It asks you to acknowledge my dispute in writing within 30 days and to settle it within two billing cycles, and no later than 90 days. While you look into it, I will keep paying the part of my bill that I do not dispute. Please do not report the disputed amount as late during that time.\n\nI have enclosed copies of {{EnclosedPapers}}. Please write to me at the address above, or call if you need anything else.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Billing error on the account ending in {{AccountLastFour}}\n\nTo the billing inquiries department:\n\nI am writing to dispute a charge of {{AmountCharged}} on my account ending in {{AccountLastFour}}. The charge is dated {{ChargeDate}} and appears as \"{{MerchantName}}.\"\n\nThis charge is a billing error because {{WhatIsWrong}}.\n\n{{#WhatIDid}}Here is what I have already done to fix it: {{WhatIDid}}\n\n{{/WhatIDid}}Please remove {{AmountDisputed}} from my account, along with any finance or late charges connected to it, and send me a corrected statement.\n\nI am sending this letter under the Fair Credit Billing Act (15 U.S.C. 1666). It asks you to acknowledge my dispute in writing within 30 days and to settle it within two billing cycles, and no later than 90 days. While you look into it, I will keep paying the part of my bill that I do not dispute. Please do not report the disputed amount as late during that time.\n\n{{#EnclosedPapers}}I have enclosed copies of {{EnclosedPapers}}. {{/EnclosedPapers}}Please write to me at the address above, or call if you need anything else.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "D03",
    "AppliesToTable": "Transactions",
    "Tone": "Firm",
@@ -52,7 +52,7 @@
    "Name": "Ask a landlord for a repair",
    "TemplateType": "Letter",
    "Purpose": "Repair request",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Repair needed at {{HomeAddress}}\n\nDear {{RecipientName}}:\n\nI rent the home at {{HomeAddress}}. I am writing to ask you to repair the following problem:\n\n{{ProblemText}}\n\nDate I first noticed it: {{NoticedDate}}. {{#ToldBefore}}I already told you about it: {{ToldBefore}}. {{/ToldBefore}}{{#HarmText}}It affects us in this way: {{HarmText}}.{{/HarmText}}\n\nPlease have it repaired by {{RepairByDate}}. {{#AccessTimes}}You or your repair person may come in at these times: {{AccessTimes}}. {{/AccessTimes}}Please tell me the day before anyone comes.\n\nI have enclosed {{EnclosedPapers}}. I am keeping a copy of this letter. I would like to settle this quickly and get along well, so please call or write to tell me when the work will be done.\n\nSincerely,\n\n{{MyName}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Repair needed at {{HomeAddress}}\n\nDear {{RecipientName}}:\n\nI rent the home at {{HomeAddress}}. I am writing to ask you to repair the following problem:\n\n{{ProblemText}}\n\nDate I first noticed it: {{NoticedDate}}. {{#ToldBefore}}I already told you about it: {{ToldBefore}}. {{/ToldBefore}}{{#HarmText}}It affects us in this way: {{HarmText}}.{{/HarmText}}\n\nPlease have it repaired by {{RepairByDate}}. {{#AccessTimes}}You or your repair person may come in at these times: {{AccessTimes}}. {{/AccessTimes}}Please tell me the day before anyone comes.\n\n{{#EnclosedPapers}}I have enclosed {{EnclosedPapers}}. {{/EnclosedPapers}}I am keeping a copy of this letter. I would like to settle this quickly and get along well, so please call or write to tell me when the work will be done.\n\nSincerely,\n\n{{MyName}}",
    "ModuleCode": "G01",
    "AppliesToTable": "Leases",
    "Tone": "Friendly",
@@ -74,7 +74,7 @@
    "Name": "Appeal a denied health claim",
    "TemplateType": "Letter",
    "Purpose": "Appeal",
-   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Appeal of a denied claim\nPatient: {{PatientName}}\nMember ID ending in: {{MemberLastFour}}\nClaim number ending in: {{ClaimLastFour}}\nDate of service: {{ServiceDate}}\n\nTo the appeals department:\n\nI am asking for a full review of your decision dated {{DenialDate}} not to pay for {{ServiceText}}. Your letter gave this reason: \"{{DenialReason}}\"\n\nI believe this decision is wrong because {{Argument}}.\n\n{{#DoctorName}}{{DoctorName}} recommended this care. A letter explaining why it was needed is enclosed.\n\n{{/DoctorName}}Please also send me, free of charge, copies of all documents, records and other information relevant to this claim. That includes the plan rule or medical guideline you relied on, and the qualifications of anyone who reviewed it.\n\nI ask that someone who was not part of the first decision review this appeal, and that you send me the result in writing. If you deny it again, please tell me how to ask for an outside review.\n\nI have enclosed {{EnclosedPapers}}.\n\nSincerely,\n\n{{MyName}}{{#Relationship}}\n{{Relationship}} of {{PatientName}}{{/Relationship}}",
+   "Body": "{{MyName}}\n{{MyAddress}}\n{{#MyPhone}}{{MyPhone}}\n{{/MyPhone}}\n{{LetterDate}}\n\n{{RecipientName}}\n{{RecipientAddress}}\n\nRe: Appeal of a denied claim\nPatient: {{PatientName}}\nMember ID ending in: {{MemberLastFour}}\nClaim number ending in: {{ClaimLastFour}}\nDate of service: {{ServiceDate}}\n\nTo the appeals department:\n\nI am asking for a full review of your decision dated {{DenialDate}} not to pay for {{ServiceText}}. Your letter gave this reason: \"{{DenialReason}}\"\n\nI believe this decision is wrong because {{Argument}}.\n\n{{#DoctorName}}{{DoctorName}} recommended this care. A letter explaining why it was needed is enclosed.\n\n{{/DoctorName}}Please also send me, free of charge, copies of all documents, records and other information relevant to this claim. That includes the plan rule or medical guideline you relied on, and the qualifications of anyone who reviewed it.\n\nI ask that someone who was not part of the first decision review this appeal, and that you send me the result in writing. If you deny it again, please tell me how to ask for an outside review.\n\n{{#EnclosedPapers}}I have enclosed {{EnclosedPapers}}.{{/EnclosedPapers}}\n\nSincerely,\n\n{{MyName}}{{#Relationship}}\n{{Relationship}} of {{PatientName}}{{/Relationship}}",
    "ModuleCode": "D06",
    "AppliesToTable": "InsuranceClaims",
    "Tone": "Firm",
@@ -515,10 +515,7 @@
    "FieldName": "EnclosedPapers",
    "SortOrder": 14,
    "Label": "Papers you are enclosing",
-   "Question": "Which copies are in the envelope?",
-   "FillFrom": "Ask me",
-   "FieldType": "Text",
-   "DefaultText": "my statement with the charge marked"
+   "Question":"Such as my statement with the charge marked. Leave it blank if you send none.","FillFrom":"Ask me","FieldType":"Text"
   },
   {
    "Key": "x-tpl-cancel-myname",
@@ -842,10 +839,7 @@
    "FieldName": "EnclosedPapers",
    "SortOrder": 14,
    "Label": "What you are enclosing",
-   "Question": "Photos or a video link?",
-   "FillFrom": "Ask me",
-   "FieldType": "Text",
-   "DefaultText": "photos of the problem"
+   "Question":"Such as photos of the problem. Leave it blank if you send none.","FillFrom":"Ask me","FieldType":"Text"
   },
   {
    "Key": "x-tpl-appeal-myname",
@@ -1045,10 +1039,7 @@
    "FieldName": "EnclosedPapers",
    "SortOrder": 16,
    "Label": "Papers you are enclosing",
-   "Question": "What are you sending with it?",
-   "FillFrom": "Ask me",
-   "FieldType": "Text",
-   "DefaultText": "the denial letter and my medical records for this visit"
+   "Question":"Such as the denial letter and my medical records for this visit. Leave it blank if you send none.","FillFrom":"Ask me","FieldType":"Text"
   },
   {
    "Key": "x-tpl-appeal-relationship",

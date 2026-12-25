@@ -21,8 +21,8 @@ const falls = (x, day) => { const r = x.RecurrenceRule ?? ''; const n = num(/INT
 const ANCHOR = { 'Wake up': '07:00', Breakfast: '08:00', Lunch: '12:30', Dinner: '18:30', Bedtime: '22:00' };
 const hourOf = (s, pm, x) => { if (x.TimeText) return x.TimeText; if (x.Anchor === 'Bedtime') { const b = s.where('SleepSchedules', (r) => mine(s, pm.PersonID)(r) && r.IsActive !== 0)[0]; if (b?.BedTimeText?.length === 5) return b.BedTimeText; } return ANCHOR[x.Anchor] ?? '09:00'; };
 const amountText = (pm, n) => `${n} ${n === 1 ? pm.DoseUnit ?? 'dose' : ['ml'].includes(pm.DoseUnit) ? 'ml' : `${pm.DoseUnit ?? 'dose'}s`}`;
-/** The amount as a person says it. Drops keep the written words: "1 drop in each eye" is not "2 drops". */
-const doseText = (pm, n) => (pm.DoseUnit === 'drop' && pm.Dosage ? pm.Dosage : amountText(pm, n));
+/** The amount as a person says it, the same on every page: the words on file when they count the same as the schedule ("1 chew"), or the schedule's own number. Drops keep the written words: "1 drop in each eye" is not "2 drops". */
+export const doseText = (pm, n) => { const said = String(pm.Dosage ?? '').trim(); const count = /^(\d*\.?\d+)(?![\d./])/.exec(said)?.[1]; return said && (pm.DoseUnit === 'drop' || (count && Number(count) === n)) ? said : amountText(pm, n); };
 const DRANK = ['Taken', 'Late', 'Vomited', 'Extra dose'];
 /** Every dose the schedule calls for on a day, with what was logged against it. */
 export function dosesOn(s, id, day = today()) {

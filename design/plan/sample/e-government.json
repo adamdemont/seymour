@@ -5223,10 +5223,10 @@
    "Level": "State",
    "PlaceKey": "state:US-OH",
    "Answer": "No",
-   "LimitsText": "No holding it, resting it on you or typing. You may hold it to your ear for a call if you typed nothing. One tap for hands-free is fine. Under 18: no phone at all, except an emergency, a hands-free map, or parked out of the lane.",
+   "LimitsText": "No holding it, resting it on you or typing. You may hold it to your ear for a call if you typed nothing. One tap for hands-free is fine. Under 18: no phone at all, except an emergency, a hands-free map, or parked out of the lane. A stop at a light counts as driving unless you are out of the travel lane.",
    "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4511.204",
    "Question": "Can I hold my phone while driving?",
-   "CheckedDate": "2026-12-24"
+   "CheckedDate": "2026-12-25"
   },
   {
    "Key": "e7-rs-co-phones-while-driving",
@@ -5414,8 +5414,8 @@
    "Level": "State",
    "PlaceKey": "state:US-OH",
    "Answer": "Yes with limits",
-   "LimitsText": "Adults 21 and over, within a limit. Not in public, not in a car, and not brought in from another state.",
-   "SourceURL": "https://com.ohio.gov/divisions-and-programs/cannabis-control",
+   "LimitsText": "Adults 21 and over, up to 2.5 ounces, or 15 grams of extract. Smoke or vape only at a private home: not in public, not at work, and not where the lease bans it. Not in a car, and not brought in from another state.",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/chapter-3796",
    "Question": "Can I have cannabis?"
   },
   {
@@ -5637,6 +5637,18 @@
    "SourceURL": "https://consumer.ftc.gov/articles/0388-alcohol-laws-state",
    "Question": "How old to buy alcohol?",
    "CheckedDate": "2026-12-24"
+  },
+  {
+   "Key": "e7-rs-oh-open-container",
+   "Name": "Open drinks in public",
+   "Topic": "Alcohol",
+   "Level": "State",
+   "PlaceKey": "state:US-OH",
+   "Answer": "No",
+   "LimitsText": "No open beer, wine or liquor in a public place, or in a car on a public road. Marked outdoor drinking areas and some events are exceptions, for drinks bought there.",
+   "SourceURL": "https://codes.ohio.gov/ohio-revised-code/section-4301.62",
+   "Question": "Can I drink outside in public?",
+   "CheckedDate": "2026-12-25"
   },
   {
    "Key": "e7-rule-shed",

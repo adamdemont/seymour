@@ -132,3 +132,38 @@ test('typed things match what people write', async () => {
 test('where to eat: a time leaves out closed places', async () => { const o = await run('I02', 'eat', { at: '07:00' }); assert.ok(o.lines.some((l) => /Mogwai/.test(l.label) && /11:00/.test(l.value))); assert.match(o.warn, /never says a place is safe/); });
 test('eating out on a holiday says call first', async () => { assert.match(all(await run('I02', 'eat', { day: 'Today' })), /Christmas Day, so call/); });
 test('calendar and plans know a holiday', async () => { const o = await run('K02', 'days'); assert.ok(o.table.rows.some((r) => /Christmas Day/.test(r.join(' ')))); assert.match((await run('I03', 'start', { day: '2027-07-05' })).warn, /Independence Day/); const f = await run('K02', 'find', { days: 14 }); assert.doesNotMatch(f.text, /Dec 25|Dec 31|Jan 1\b/); });
+
+test('scam check: every scam in the message list is flagged, no honest one is called a scam, and "can\'t tell" says to check first', async () => {
+  for (const l of readFileSync(new URL('scam-messages.txt', import.meta.url), 'utf8').split('\n')) { const q = /^([SH]) \w+ \| (.+)$/.exec(l); if (!q) continue; const o = await run('L04', 'scam', { text: q[2] }); if (q[1] === 'S') assert.match(o.headline, /looks like a scam|Treat it like a scam/, q[2]); else assert.doesNotMatch(o.headline, /looks like a scam/, q[2]); if (/^Can/.test(o.headline)) { assert.match(o.headline, /[Cc]heck before/); assert.ok(o.warn, q[2]); assert.doesNotMatch(all(o), /none is in|no sign/i); } }
+});
+
+test('a bite is about whoever was bitten, a pet too, and a bat is never let go', async () => {
+  const none = await run('J03', 'bite'); assert.ok(!none.save, 'nothing is saved before a person is picked');
+  for (const kind of ['Animal bite or scratch', 'Bat contact']) { const o = await run('J03', 'bite', { kind, person: 'pet:1' }); assert.match(`${o.headline} ${o.warn}`, /vet/i, kind); }
+  assert.match(all(await run('J03', 'rescue', { animal: 'Bat' })), /Do not let it go/);
+});
+test('rescue reads plain and misspelled words', async () => {
+  const o = await run('J03', 'rescue', { see: 'racoon acting drunk' }); assert.equal(o.headline, 'Call now.'); assert.match(all(o), /rabies/i);
+  assert.match((await run('J03', 'rescue', { see: 'kitten in the bushes' })).headline, /shelter or a vet/);
+});
+test('symptoms today never sit beside "back in games"', async () => { for (const sym of ['Yes', 'Not sure']) { const o = await run('C08', 'return-steps', { sym }); assert.match(o.headline, /stop playing/i, sym); assert.doesNotMatch(all(o), /back in games/i, sym); } assert.match((await run('C08', 'return-steps')).headline, /Answer first/); });
+test('tick: nobody is picked for you, long on means call, unknown says so', async () => {
+  const o = await run('J06', 'tick', { state: 'It is off now' }); assert.ok(!o.save); assert.match(o.warn, /Not sure how long/); assert.doesNotMatch(all(o), /Newt/);
+  assert.match((await run('J06', 'tick', { state: 'It is off now', hours: 40 })).headline, /^Call the doctor/);
+});
+test('water: under a legal line is not called safe', async () => {
+  assert.match((await run('J01', 'test-water', { measure: 'Lead', value: 4 })).headline, /no amount is known to be safe/); assert.match((await run('J01', 'test-water', { measure: 'E. coli', value: 0, how: 'By eye' })).headline, /Nobody can see/);
+  assert.match((await run('J06', 'water')).headline, /Pick that first/);
+});
+test('eating a catch: a child never gets the adult number', async () => { const [kid, big] = [await run('J01', 'eat', { who: 'A child' }), await run('J01', 'eat', { who: 'An adult' })]; assert.notEqual(kid.headline, big.headline); assert.match(kid.warn, /No row is saved for children/); assert.match((await run('J01', 'eat')).warn, /Pick who/); });
+test('power out: no clock time until you say when it went out', async () => { assert.match((await run('I05', 'outage')).headline, /When did it go out/); assert.match((await run('I05', 'outage', { ago: 1 })).headline, /12:\d\d PM/); });
+test('sick after water: more than one illness fits, and a slow one can still show', async () => { const o = await run('J06', 'sick', { way: 'Swallowed water', day: '2026-12-21' }); assert.match(o.headline, /4/); assert.ok(o.lines.length > 2); assert.match(all(o), /Giardia[^]*still/i); });
+test('mushroom call: serious signs are never written as "none yet"', async () => { assert.doesNotMatch((await run('J05', 'ate', { bad: true })).text ?? '', /none yet/); });
+test('Christmas: school, shops and help lines do not say open', async () => {
+  assert.match((await run('B01', 'school-day')).headline, /Christmas Day\. School is most likely closed/); assert.match((await run('I05', 'school')).headline, /No school in the next 7 days/);
+  const o = await run('I03', 'shops'); assert.doesNotMatch(o.headline, /^Open now/); assert.ok(!o.table.rows.some((r) => /^Open until (?!12:00 AM)/.test(r[1])), 'no shop is called open'); assert.doesNotMatch(all(await run('B03', 'ask-who', { ask: 'irs letter' })), /open now/);
+});
+test('how-to: a danger comes first, and a weak match is not offered', async () => { for (const q of ['choking baby', 'mix bleach and ammonia', 'stop a nosebleed']) { const o = await run('B03', 'how-to', { q }); assert.equal(o.headline, 'Do this first', q); assert.ok(o.warn); } });
+test('a school not in the copy is "can\'t tell", not a pass', async () => { assert.match((await run('B01', 'accredited', { school: 'Trump University' })).headline, /^Can't tell/); });
+test('trip plan: a missing place is a warning', async () => { const o = await run('J01', 'plan', { where: '', place: null, trail: '' }); assert.match(all(o), /Not ready to send|Missing/); });
+test('a meal at 7:00 is supper', async () => { assert.match(all(await run('I02', 'eat', { at: '7:00' })), /7:00 PM/); });

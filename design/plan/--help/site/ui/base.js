@@ -1,0 +1,201 @@
+// Shared pieces: drawing (preact + htm), icons, wording, moving between screens, messages and small controls.
+import { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
+import { nice, niceTime, asDay, today, daysBetween, isDayOnly, utcDay } from '../core/dates.js';
+import { isPlaceKey, placeName } from '../core/places.js';
+import { fieldLabel, moneyColumn, abroad, plainText } from '../core/registry.js';
+import { tableName, oneOf, aOne } from '../core/names.js';
+import { scoreCover } from '../core/spoilers.js';
+import { tabsKey } from '../core/tabs.js';
+import { together, unitLabel } from '../core/units.js';
+export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
+
+/** Everything the screens share. main.js fills it in. */
+export const app = { store: null, engine: null, mods: {}, plan: null, icons: {}, ui: { privacy: false }, ver: 0 };
+const watchers = new Set();
+app.redraw = () => redraw();
+export const redraw = () => { app.ver++; for (const f of [...watchers]) f(app.ver); };
+export function useApp() { const [, set] = useState(0); useEffect(() => { watchers.add(set); return () => watchers.delete(set); }, []); return app; }
+
+export function Icon({ name, size = 20, cls = '' }) {
+  const d = app.icons[name] ?? app.icons.circle;
+  return html`<svg class=${`ic ${cls}`} width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(d ?? []).map(([tag, a]) => html`<${tag} ...${a} />`)}</svg>`;
+}
+
+// Where you are: #home, #x-calendar, #m-D01--tab, #t-D01--tool, #r-Vehicles-3, #l-Vehicles
+export const go = (h) => { if (location.hash === `#${h}`) redraw(); else location.hash = h; };
+export const link = {
+  mod: (c, tab) => `m-${c}${tab ? `--${tab}` : ''}`, tool: (c, k) => `t-${c}--${k}`, row: (t, r) => `r-${t}-${r.ID}`, table: (t) => `l-${t}`, x: (s) => (s === 'home' ? 'home' : `x-${s}`),
+};
+export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []); return h; }
+// What was searched for goes along to the page opened from Search or Add, and is forgotten on the next move.
+let lastAt = globalThis.location?.hash.slice(1) || 'home'; globalThis.addEventListener?.('hashchange', () => { const to = location.hash.slice(1) || 'home'; const h = app.ui.hand; if (h?.to === to && !h.used) h.used = true; else app.ui.hand = lastAt === 'x-search' && String(app.ui.q ?? '').trim().length > 2 ? { q: app.ui.q, to, used: true } : null; lastAt = to; });
+/** The words that led to this page, or nothing. */
+export const askedHere = () => { const h = app.ui.hand; return h && h.to === (location.hash.slice(1) || 'home') ? h.q : ''; };
+export const A = ({ to, children, cls = '', ...r }) => html`<a href=${`#${to}`} class=${cls} ...${r}>${children}</a>`;
+
+/** Every date in the library, flat, once per change. */
+let flat = null; let flatRev = -1;
+export function allDates() { if (flatRev !== app.store.rev || !flat) { flat = []; const hid = app.store.hidden(); for (const l of app.store.dates.values()) for (const d of l) if (!hid.has(`${d.EntityType}|${d.EntityKey}`)) flat.push(d); flatRev = app.store.rev; } return flat; }
+export const modName = (c) => app.plan.mods[c]?.name ?? 'Everywhere';
+export const groupOf = (code) => app.plan.mods[code]?.group;
+export const colorVar = (code) => `var(--g-${(groupOf(code) ?? 'Productivity').toLowerCase()})`;
+/** True while a module with its own lock is shut: nothing from it may show anywhere else. */
+export const modLocked = (code) => { const m = app.store.one('ModuleSettings', { ModuleCode: code }); return !!m?.LockLevel && m.LockLevel !== 'None' && !(app.ui.opened?.[code] > Date.now()); };
+export const modIcon = (code) => app.mods[code]?.icon ?? 'circle';
+export const homeOf = (table) => app.store.t(table).meta.home;
+export const Badge = ({ code, size = 34 }) => html`<span class="mbadge" style=${{ '--c': colorVar(code), width: `${size}px`, height: `${size}px` }}><${Icon} name=${modIcon(code)} size=${Math.round(size * 0.56)} /></span>`;
+
+export { tableName, oneOf, aOne, plainText };
+export const label = (t, c) => fieldLabel(typeof t === 'string' ? app.store.t(t) : t, c);
+/** A label beside a value that already says its unit: "Takes: 10 min". */
+// What a number is measured in, read from the column's name. The label gives up the unit when the value carries it: "Weight 8.4 lb", not "Weight pounds 8.4".
+const UNITS = [[/SquareFeet$/, 'sq ft', 'square feet'], [/CubicFeet$/, 'cu ft', 'cubic feet'], [/Feet$/, 'ft', 'feet'], [/Inches$/, 'in', 'inches'], [/FluidOunces$/, 'fl oz', 'fluid ounces'], [/Ounces$/, 'oz', 'ounces'], [/Pounds$/, 'lb', 'pounds'], [/Grams$/, 'g', 'grams'], [/Mg$/, 'mg', 'mg'], [/Gallons$/, 'gal', 'gallons'], [/(?:Temperature|Temp\w*)F$/, '°F', 'f'], [/Mph$/, 'mph', 'mph'], [/Watts$/, 'W', 'watts'], [/Amps$/, 'A', 'amps'], [/Volts$/, 'V', 'volts'], [/KWh$/, 'kWh', 'k ?wh'], [/PSI$/, 'PSI', 'psi'], [/BPM$/, 'BPM', 'bpm'], [/Mbps$/, 'Mbps', 'mbps'], [/HeartRate$|^PulseRate$/, 'a minute', null], [/^(?!.*(?:Per|Tax))\w*(?:Odometer\w*|Mileage)$/, 'miles', null]];
+// Percents whose names don't say so.
+const PERCENTS = new Set('Accounts.InterestRate StudentAid.InterestRate Securities.ExpenseRatio InstrumentDetails.HumidityMin InstrumentDetails.HumidityMax MushroomGrows.TargetHumidityLow MushroomGrows.TargetHumidityHigh MushroomGrowGuides.HumidityLow MushroomGrowGuides.HumidityHigh FermentReadings.Brix'.split(' '));
+export const isPercent = (t, c, row = null) => /Percent/.test(c) || PERCENTS.has(`${t.name}.${c}`) || (t.name === 'Discounts' && c === 'Value' && /Percent/i.test(row?.DiscountType ?? '')) || (t.name === 'FreelanceTerms' && c === 'Rate' && row?.RateType === 'Percent');
+const isPercentName = (c) => /Percent$/.test(c); const unitMemo = new Map();
+const unitOf = (t, c) => {
+  const k = `${t.name}.${c}`; if (unitMemo.has(k)) return unitMemo.get(k); let l = (isPercentName(c) ? label(t, c).replace(/(?<=\w{3}) percent$/i, '') : label(t, c)).replace(/ ?\((?:in )?(?:minutes|miles|percent|%)\)$/i, ''); let unit = null; const col = t.byName.get(c);
+  if (col && /^(DECIMAL|REAL|INTEGER)/.test(col.type) && !col.references && !/^Is|Year/.test(c)) for (const [re, u, word] of UNITS) if (re.test(c)) { const cut = word ? l.replace(new RegExp(`(?:,? ?\\((?:in )?${word}\\)|,? (?:in )?${word})$`, 'i'), '') : l; if (!word || cut === l ? !(u === 'miles' && /\bmiles?\b/i.test(l)) && !(word && new RegExp(`\\b${word}\\b`, 'i').test(l)) : cut.length > 2 && !/\b(how many|max|min|most|least|over|above|left|right|top|rain|snow|ice|hail|the|of|in|per)$/i.test(cut)) { unit = u; l = cut; } else if (cut !== l && /\b(max|min|most|least|over|above|left|right|top)$/i.test(cut)) unit = null; break; }
+  const out = { unit, label: l }; unitMemo.set(k, out); return out;
+};
+export const shown = (t, c) => unitLabel(t, c, unitOf(t, c).label);
+/** A field's value with everything that belongs to it: "3 lb", "page 188", "$20 to $22 an hour". */
+export const fact = (t, col, row) => { const s = text(t, col, row); if (s === '' || scoreCover(app.store, t.name, col, row)) return s; return together(t, col, row, (c) => (c === col ? s : text(t, c, row))) ?? s; };
+/** Is this a phone-sized window? Lower blocks fold and lists start shorter there. */
+export const isPhone = () => innerWidth < 700;
+/** One line that opens to more. body is a function, so nothing inside is drawn until it is opened; it stays as you left it while Seymour is open. */
+export function Fold({ k, name, count = null, hint = null, open = false, icon = null, side = null, body }) {
+  const [on, set] = useState(app.ui.folds?.[k] ?? open);
+  return html`<section class=${`fold ${on ? 'on' : ''}`}><div class="foldh"><button type="button" class="foldb" aria-expanded=${on} onClick=${() => { app.ui.folds = { ...app.ui.folds, [k]: !on }; set(!on); }}>${icon && html`<${Icon} name=${icon} size=${19} />`}<span><b>${name}</b>${!on && hint && html`<small>${hint}</small>`}</span>${count !== null && html`<span class="count">${count}</span>`}<${Icon} name=${on ? 'chevron-up' : 'chevron-down'} size=${18} /></button>${!on && side}</div>${on && html`<div class="foldin">${body()}</div>`}</section>`;
+}
+
+export const isMoney = moneyColumn;
+export const money = (n, cents = null) => { const v = Number(n); const c = cents ?? (Math.abs(v) < 1000 && !Number.isInteger(v)); return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 })}`; };
+export const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
+export const when = (v) => { const s = asDay(v); if (!s || s.length < 10) return s ? nice(s) : ''; const n = daysBetween(today(), s); if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday'; if (n > 1 && n <= 14) return `In ${n} days`; if (n < -1 && n >= -14) return `${-n} days ago`; return nice(s, { short: true }); };
+/** A value as text, for lists, search, copies and tooltips. */
+export function text(t, col, row) {
+  const c = t.byName.get(col); const v = row[col]; if (!c) return col === 'title' ? app.store.title(t.name, row) : String(v ?? '');
+  if (v === null || v === undefined || v === '') return ''; const shh = scoreCover(app.store, t.name, col, row); if (shh) return shh;
+  if (t.name === 'LaterLetters' && c.type === 'TEXT' && /^(Content|Body|Text|LetterText)$/.test(col) && row.OpenOnDate > today()) return `Sealed until ${nice(row.OpenOnDate)}`;
+  if (c.references) return app.store.title(c.references, app.store.get(c.references, v));
+  if (c.type === 'BOOLEAN') return v ? 'Yes' : 'No';
+  if (c.type === 'DATE') return nice(v, { short: true });
+  if (c.type === 'DATETIME') return isDayOnly(t.name, col, row) ? nice(utcDay(v), { short: true }) : `${nice(v, { short: true })}, ${niceTime(v)}`;
+  if (/ModuleCodes$/.test(col)) return String(v).split(/\s*,\s*/).map((x) => app.plan.mods[x]?.name ?? x).join(', ');
+  if (isMoney(t, c, row)) return abroad(t, c, row) ? `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${abroad(t, c, row)}` : money(v, !Number.isInteger(Number(v))); if (/Seconds$/.test(col) && !/ThirtySeconds$/.test(col)) { const n = Math.round(Number(v)); const p = (x) => String(x).padStart(2, '0'); return n >= 3600 ? `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}` : `${Math.floor(n / 60)}:${p(n % 60)}`; } if (/Bytes$/.test(col)) return v > 1e9 ? `${num((v / 1e9).toFixed(1))} GB` : v > 1e6 ? `${num((v / 1e6).toFixed(1))} MB` : `${Math.ceil(v / 1e3)} KB`; if (isPercent(t, col, row)) return `${num(v)}%`; const u = unitOf(t, col).unit; if (u) return `${num(v)}${u === '°F' ? '' : ' '}${u === 'miles' && Number(v) === 1 ? 'mile' : u}`;
+  if (/Minutes?$|Miles$/.test(col) && /^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /Miles$/.test(col) ? `${num(v)} ${Number(v) === 1 ? 'mile' : 'miles'}` : v >= 120 && v % 60 === 0 ? `${v / 60} hours` : `${num(v)} min`;
+  if (/^(DECIMAL|REAL|INTEGER)/.test(c.type)) return /^Year|Year$/.test(col) ? String(v) : num(v);
+  if (/EntityType$/.test(col)) return app.store.tables.has(v) ? tableName(v) : v;
+  if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }
+  if (col === 'ModuleCode') return app.plan.mods[v]?.name ?? v;
+  if (/Key$/.test(col) && !isPlaceKey(v)) return keyName(t, col, row) ?? v;
+  return isPlaceKey(v) ? placeName(v) : plainText(String(v));
+}
+/** A stored short name in words: where a case stands ("demand-sent") reads as that step's own name. */
+export function keyName(t, col, row) {
+  const s = app.store; const v = row[col]; let hit = null;
+  if (t.name === 'LegalMatters' && col === 'StageKey') { hit = s.one('LegalPathSteps', { LegalPathID: row.LegalPathID, StepKey: v }) ?? s.one('LegalPathSteps', { StepKey: v }); return hit?.Name ?? sentence(v); }
+  if (/^(Guide|Symptom|IfYesStep|IfNoStep|Step)Key$/.test(col)) for (const n of ['TechGuides', 'NatureGuides', 'FirstAidGuides', 'CareGuides', 'VehicleTroubleGuides', 'TechGuideSteps', 'NatureGuideSteps']) { const g = s.tables.get(n)?.byName; const k = g?.has('GuideKey') && !/Step/.test(col) ? 'GuideKey' : g?.has('StepKey') && /Step/.test(col) ? 'StepKey' : null; hit = k && s.one(n, { [k]: v }); if (hit) return s.title(n, hit); }
+  return /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(v) || /^[a-z]+$/.test(v) ? sentence(v) : null;
+}
+const sentence = (v) => { const w = String(v).replace(/-/g, ' '); return w[0].toUpperCase() + w.slice(1); };
+// Public facts (guides, rules, prices anyone can look up) have nothing of yours in them, so Privacy mode leaves them alone. Where such a table also has a place for your own notes, only those are covered.
+const PUBLIC = new Set('SchoolDetails Courses Exams WorkReleases WorkAvailability LibraryLoanRules CinemaDetails EventBroadcasts VenueDetails TheaterProductions TicketDeals TicketTypes SecurityMixes SecuritySplits SecurityPrices ProductPrices MembershipPlans MemberBenefits StorePolicies CharityProfiles EmployerMatchPrograms CollegeOutcomes Offices OfficeHolders OfficialDisclosures CampaignFinanceSummaries BallotContests Candidacies Endorsements PoliticalMessages LobbyingEngagements GovernmentServices Laws LocalRules HouseRuleIdeas UtilityRates BagRules TransitFares OpeningHours NatureSeasons Trails TakingRules WaterStations PlantSpecies ServicePlanOptions MovieDetails MagazineDetails ComicDetails CollectionSetItems HardwareModels CardPerks'.split(' '));
+export const isPublic = (t, row = null) => !!t.meta.reference || PUBLIC.has(t.name) || (t.name === 'Templates' && !!row?.LibraryKey);
+/** Should this be covered? Fields marked private always are while Privacy mode is on; a module can ask for more. */
+export function isBlurred(t, col, row) {
+  const mark = row?.Key ? markOf(t.name, row.Key) : null; if (mark?.BlurChoice === 'Always') return true;
+  if (!app.ui.privacy || mark?.BlurChoice === 'Never') return false;
+  if (isPublic(t, row)) return !t.meta.reference && t.name !== 'Templates' && t.meta.blur.includes(col);
+  const level = levelOf(t.meta.home); const c = t.byName.get(col);
+  if (level === 'Nothing') return false; if (level === 'Everything') return true;
+  return t.meta.blur.includes(col) || (c && isMoney(t, c, row)) || (level === 'Amounts and names' && (c?.references === 'People' || t.meta.title?.includes(col)));
+}
+export const markOf = (table, key) => app.store.marks().by.get(`${table}|${key}`) ?? null;
+let levels = null; const levelOf = (code) => { if (levels?.rev !== app.store.rev) levels = { rev: app.store.rev, by: new Map(app.store.all('ModuleSettings').map((m) => [m.ModuleCode, m.BlurLevel])) }; return levels.by.get(code); };
+export function Blur({ on, children }) {
+  const [open, set] = useState(false); useEffect(() => { if (!open) return undefined; const k = setTimeout(() => set(false), 6000); return () => clearTimeout(k); }, [open]);
+  if (!on) return children; return html`<span class=${`blur ${open ? 'open' : ''}`} role="button" tabindex="0" aria-label=${open ? undefined : 'Private. Press to show for a few seconds.'} title="Press to show" onClick=${(e) => { e.preventDefault(); e.stopPropagation(); set(!open); }} onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }}>${children}</span>`;
+}
+/** Words a tool wrote: while Privacy mode is on, anything with a dollar amount in it is covered, or all of it when the module asks for that. */
+export const veiled = (x, code = null) => { if (!app.ui.privacy || x === null || x === undefined || typeof x === 'object' || x === '') return false; const level = levelOf(code); return level === 'Everything' || (level !== 'Nothing' && /\$\s?\d/.test(String(x))); };
+export const Veil = ({ x, code }) => html`<${Blur} on=${veiled(x, code)}>${typeof x === 'string' ? plainText(x) : x}<//>`;
+/** A field's value on screen: links go to the record, web addresses open, private ones are covered. */
+export function Val({ t, col, row, plain = false }) {
+  const c = t.byName.get(col); const s = fact(t, col, row); if (s === '') return html`<span class="none">Not set</span>`;
+  let inner = s;
+  if (!plain) {
+    if (c?.references) inner = html`<${A} to=${link.row(c.references, { ID: row[col] })}>${s}<//>`;
+    else if (/EntityKey$/.test(col)) { const x = app.store.byKey(row[col.replace(/Key$/, 'Type')], row[col]); if (x) inner = html`<${A} to=${link.row(row[col.replace(/Key$/, 'Type')], x)}>${s}<//>`; } else if (/^https:\/\//.test(s)) inner = html`<a href=${s} target="_blank" rel="noopener">${s.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)}</a>`;
+  }
+  const chip = c?.options && !/^\d/.test(s); return html`<${Blur} on=${isBlurred(t, col, row)}>${chip ? html`<span class=${`chip s-${tone(s)}`}>${s}</span>` : inner}<//>`;
+}
+const GOOD = /^(Done|Completed|Paid|Active|Yes|Received|Went|Watched|Read|Finished|Current|Good|Excellent|Approved|Resolved|Kept|Have it|Using|In use|Owned|Reconciled|Accepted|Passed|Works|Bought)/i; const BAD = /^(Overdue|Late|Failed|Denied|Expired|Refused|Broken|Lost|Declined|Poor|Problem|Disputed|Severe|Urgent|High|Canceled|Bounced)/i; const WAIT = /^(Waiting|Pending|Open|Asked|On hold|Applied|Submitted|Medium|Partly|Fair|Due|Promised|To |Not yet|In progress)/i;
+export const tone = (s) => (BAD.test(s) ? 'bad' : WAIT.test(s) ? 'wait' : GOOD.test(s) ? 'good' : 'plain');
+
+// Messages at the bottom of the screen, with Undo when there is something to undo.
+let toastSet = null; let toastTimer = null;
+export function toast(message, { undo = false, action = null } = {}) { const b = undo === true ? app.store.lastBatch : undo; toastSet?.({ message, undo: b, action }); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastSet?.(null), undo || action ? 7000 : 4000); toastAt = Date.now(); }
+// A message belongs to the page it was made on. The Undo button at the top still works after it goes.
+let toastAt = 0; globalThis.addEventListener?.('hashchange', () => { if (Date.now() - toastAt > 900) toastSet?.(null); });
+export function Toast() {
+  const [t, set] = useState(null); toastSet = set;
+  return html`<div class="toastbox" role="status" aria-live="polite">${t && html`<div class="toast"><span>${t.message}</span>${t.undo && html`<button onClick=${() => { const ok = app.store.undo(t.undo); set(null); toast(ok ? 'Undone.' : 'That was already undone.'); }}>Undo</button>`}${t.action && html`<button onClick=${() => { set(null); t.action.run(); }}>${t.action.label}</button>`}<button class="x" aria-label="Close" onClick=${() => set(null)}><${Icon} name="x" size=${18} /></button></div>`}</div>`;
+}
+// Sheets: forms and pickers slide over the page. Several can stack.
+let sheets = []; let sheetSet = null;
+export const openSheet = (draw) => { sheets = [...sheets, { id: Math.random(), draw, from: document.activeElement }]; sheetSet?.(sheets); };
+export const closeSheet = () => { const s = sheets.at(-1); sheets = sheets.slice(0, -1); sheetSet?.(sheets); if (s) setTimeout(() => { if (!sheets.length && s.from?.isConnected && s.from !== document.body) s.from.focus(); else if (!sheets.length && document.activeElement === document.body) document.getElementById('main')?.focus({ preventScroll: true }); }, 0); };
+export const closeSheets = () => { sheets = []; sheetSet?.(sheets); };
+export function Sheets() {
+  const [l, set] = useState(sheets); sheetSet = set;
+  useEffect(() => { const f = (e) => { if (e.key === 'Escape' && sheets.length) { e.preventDefault(); closeSheet(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
+  return l.map((s) => html`<${SheetBox} key=${s.id} s=${s} />`);
+}
+function SheetBox({ s }) {
+  const ref = useRef(); useEffect(() => { const el = ref.current; const h = el.querySelector('.shead h2'); if (h) { h.id = `sheet-${String(s.id).slice(2)}`; el.setAttribute('aria-labelledby', h.id); } (el.querySelector('[data-first]') ?? el.querySelector('input:not([type=checkbox]),select,textarea,button'))?.focus({ preventScroll: true }); }, []);
+  const trap = (e) => { if (e.key !== 'Tab') return; const f = [...ref.current.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter((x) => x.offsetParent); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } };
+  return html`<div class="scrim" onMouseDown=${(e) => { if (e.target === e.currentTarget) closeSheet(); }}><div class="sheet" ref=${ref} role="dialog" aria-modal="true" onKeyDown=${trap}>${s.draw()}</div></div>`;
+}
+export const SheetHead = ({ title, sub, code }) => html`<header class="shead">${code && html`<${Badge} code=${code} size=${36} />`}<div><h2>${title}</h2>${sub && html`<p>${sub}</p>`}</div><button class="iconb" aria-label="Close" onClick=${closeSheet}><${Icon} name="x" /></button></header>`;
+/** Asks before something that can't be taken back. */
+export const ask = (title, body, yes, f) => openSheet(() => html`<${SheetHead} title=${title} /><div class="sbody"><p>${body}</p></div><footer class="sfoot"><button onClick=${closeSheet}>Cancel</button><button class="danger" data-first onClick=${() => { closeSheet(); f(); }}>${yes}</button></footer>`);
+
+export async function copy(s, what = 'Copied.') { try { await navigator.clipboard.writeText(s); toast(what); return true; } catch { openSheet(() => html`<${SheetHead} title="Copy this" sub="Your browser blocked the copy button. Select the text and copy it." /><div class="sbody"><textarea readonly rows="14" class="wide" onFocus=${(e) => e.target.select()}>${s}</textarea></div>`); return false; } }
+/** Offers a file. In this prototype the page asks the viewer first. */
+export async function saveFile(name, data) { const d = await Promise.race([window.claude?.use?.('downloads') ?? null, new Promise((r) => { setTimeout(() => r(null), 4000); })]); if (!d) return typeof data === 'string' ? copy(data, 'Saving files is not available here, so the text was copied instead.') : (toast('Saving files is not available in this window.'), false); try { await d.save({ filename: name, data }); return true; } catch { toast('The file was not saved.'); return false; } }
+export const Seg = ({ value, options, onChange, name }) => html`<div class="seg" role="group" aria-label=${name}>${options.map((o) => { const v = o.value ?? o; return html`<button type="button" aria-pressed=${v === value} onClick=${() => onChange(v)}>${o.icon && html`<${Icon} name=${o.icon} size=${17} />`}<span>${o.label ?? o}</span></button>`; })}</div>`;
+export const Switch = ({ on, onChange, label: l, id }) => html`<button type="button" role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${l} id=${id} class="switch" onClick=${() => onChange(!on)}><i /></button>`;
+export const Empty = ({ icon = 'inbox', children }) => html`<div class="empty"><${Icon} name=${icon} size=${30} /><p>${children}</p></div>`;
+export const PageHead = ({ title, sub, code, icon, children, crumb, beside }) => html`<header class="phead">${code ? html`<${Badge} code=${code} size=${48} />` : icon && html`<span class="mbadge neutral" style=${{ width: '48px', height: '48px' }}><${Icon} name=${icon} size=${26} /></span>`}<div class="ptitle">${crumb && html`<div class="crumb">${crumb}</div>`}${beside ? html`<div class="titleline"><h1>${title}</h1>${beside}</div>` : html`<h1>${title}</h1>`}${sub && html`<p>${sub}</p>`}</div>${children && html`<div class="pact">${children}</div>`}</header>`;
+/** Bars that open the records behind them. */
+export function Bars({ items, money: m = false, onPick, unit = '' }) {
+  const max = Math.max(1e-9, ...items.map((i) => Math.abs(i.value)));
+  return html`<div class="bars">${items.map((i) => { const B = onPick ? 'button' : 'div'; return html`<${B} class="bar" onClick=${onPick && (() => onPick(i))} style=${i.color ? { '--c': i.color } : {}}><span class="bl">${i.label}</span><span class="bt"><i class=${i.value < 0 ? 'neg' : ''} style=${{ width: `${(Math.abs(i.value) / max) * 100}%` }} /></span><span class="bv"><${Blur} on=${m && app.ui.privacy}>${m ? money(i.value) : `${num(i.value)}${unit}`}<//></span><//>`; })}</div>`;
+}
+export function Line({ items, money: m = false }) {
+  const w = 640; const h = 200; const vals = items.map((i) => i.value); const low = Math.min(...vals); const top = Math.max(...vals); const lo = low > 0 && low > top * 0.5 ? low - Math.max((top - low) * 0.4, top * 0.02) : Math.min(0, low); const hi = Math.max(...vals, lo + 1); const x = (i) => 8 + (i / Math.max(1, items.length - 1)) * (w - 16); const y = (v) => h - 26 - ((v - lo) / (hi - lo)) * (h - 50); const f = (v) => (m ? money(v) : num(v)); const [at, set] = useState(items.length - 1); const cur = items[Math.min(at, items.length - 1)]; const every = Math.ceil(items.length / 8);
+  if (!items.length) return null;
+  return html`<figure class="line"><figcaption><b><${Blur} on=${m && app.ui.privacy}>${f(cur.value)}<//></b> ${cur.label}</figcaption><svg viewBox=${`0 0 ${w} ${h}`} role="img" aria-label=${m && app.ui.privacy ? 'Private amounts' : items.map((i) => `${i.label} ${f(i.value)}`).join(', ')} onPointerMove=${(e) => { const r = e.currentTarget.getBoundingClientRect(); set(Math.max(0, Math.min(items.length - 1, Math.round(((e.clientX - r.left) / r.width) * (items.length - 1))))); }}><line x1="8" x2=${w - 8} y1=${y(lo)} y2=${y(lo)} class="axis" /><polyline points=${items.map((i, k) => `${x(k)},${y(i.value)}`).join(' ')} />${items.map((i, k) => html`<circle cx=${x(k)} cy=${y(i.value)} r=${k === at ? 6 : 3} />${k % every === 0 && html`<text x=${x(k)} y=${h - 6} text-anchor=${k === 0 ? 'start' : k === items.length - 1 ? 'end' : 'middle'}>${i.label}</text>`}`)}</svg></figure>`;
+}
+let qrMaker = null;
+/** A code a phone camera can read: a contact card, a guest Wi-Fi login. Made on the device. */
+export function QR({ text: q }) {
+  const [ok, set] = useState(!!qrMaker); useEffect(() => { if (!qrMaker) import('../vendor/qrcode.js').then((m) => { m.qrcode.stringToBytes = (x) => [...new TextEncoder().encode(x)]; qrMaker = m.qrcode; set(true); }); }, []); if (!ok) return null;
+  const c = qrMaker(0, 'M'); c.addData(q); c.make(); const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return html`<svg class="qr" role="img" aria-label="A code to scan with a phone camera" viewBox=${`0 0 ${n + 8} ${n + 8}`} shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff" /><path d=${d} fill="#000" /></svg>`;
+}
+export const isOn = (code) => app.store.one('ModuleSettings', { ModuleCode: code })?.IsOn !== 0;
+export const setting = (k, d = null) => app.store.one('Settings', { SettingKey: k })?.SettingValue ?? d;
+export function saveSetting(k, v, l = k) { const s = app.store; const r = s.one('Settings', { SettingKey: k }); const rec = s.recording; s.recording = false; s.save('Settings', { SettingKey: k, SettingLabel: r?.SettingLabel ?? l, SettingValue: String(v), Description: r?.Description ?? l }, { id: r?.ID ?? null }); s.recording = rec; redraw(); }
+/** Saves a row without a line in the history: opens, switches, layout. */
+export function quietSave(table, find, set) { const s = app.store; const rec = s.recording; s.recording = false; try { const r = s.one(table, find); return s.save(table, r ? set : { ...find, ...set }, { id: r?.ID ?? null }); } finally { s.recording = rec; redraw(); } }
+export const modSet = (code, set) => quietSave('ModuleSettings', { ModuleCode: code }, set);
+/** Your own choice of pages for one module. It stays on this device with the other settings. */
+export const saveTabs = (code, x) => saveSetting(tabsKey(code), JSON.stringify(x), `Pages of ${modName(code)}`);
+/** Simple or Everything: one switch, the same wherever it shows. */
+export const setSimple = (on) => { saveSetting('simple', on ? '1' : '0', 'Simple or Everything'); app.restyle?.(); toast(on ? 'Simple: the few most useful pages and tools in each module.' : 'Everything is showing.'); };
+export const SimplePick = () => html`<${Seg} name="How much to show" value=${setting('simple', '0')} onChange=${(v) => setSimple(v === '1')} options=${[{ value: '1', label: 'Simple', icon: 'feather' }, { value: '0', label: 'Everything', icon: 'layout-grid' }]} />`;
+export const mark = (table, key, set) => quietSave('RecordMarks', { EntityType: table, EntityKey: key }, set);

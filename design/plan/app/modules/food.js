@@ -20,8 +20,10 @@ export function grams(food, qty, unit) {
   return null;
 }
 export const ingGrams = (s, i) => num(i.Grams, null) ?? grams(s.get('Foods', i.FoodID), i.Quantity, i.Unit);
-const FR = [[0, ''], [1 / 8, '1/8'], [1 / 4, '1/4'], [1 / 3, '1/3'], [1 / 2, '1/2'], [2 / 3, '2/3'], [3 / 4, '3/4'], [1, '']];
+const FR = [[0, ''], [1 / 8, '1/8'], [1 / 6, '1/6'], [1 / 4, '1/4'], [1 / 3, '1/3'], [1 / 2, '1/2'], [2 / 3, '2/3'], [3 / 4, '3/4'], [5 / 6, '5/6'], [1, '']];
 /** 1.33 becomes "1 1/3", the way a measuring cup says it. */
+/** "1/6" for one of six: exact when the parts are small, so the words match the amounts. */
+export const ratio = (a, b) => { if (!Number.isInteger(a) || !Number.isInteger(b)) return String(Math.round((a / b) * 100) / 100); const g = (x, y) => (y ? g(y, x % y) : x); const d = g(a, b); const [n, m] = [a / d, b / d]; if (m === 1) return String(n); if (m > 12) return `about ${Math.round((n / m) * 100) / 100}`; const w = Math.floor(n / m); return `${w ? `${w} ` : ''}${n % m}/${m}`; };
 export function fraction(n) { if (!Number.isFinite(n) || n <= 0) return '0'; if (n > 20) return String(Math.round(n)); const w = Math.floor(n); const best = FR.reduce((a, b) => (Math.abs(n - w - b[0]) < Math.abs(n - w - a[0]) ? b : a)); const whole = best[0] === 1 ? w + 1 : w; const t = [whole || '', best[0] === 1 ? '' : best[1]].filter(Boolean).join(' '); return t || 'a pinch'; }
 /** An amount in the biggest sensible kitchen unit. */
 export function kitchen(qty, unit) { const u = unitOf(unit); if (!['cup', 'tbsp', 'tsp', 'tablespoon', 'teaspoon'].includes(u)) return `${fraction(qty)}${unit ? ` ${unit}` : ''}`; const c = qty * VOLUME[u]; if (c >= 0.24) return `${fraction(c)} ${c > 1.05 ? 'cups' : 'cup'}`; if (c * 16 >= 0.95) return `${fraction(c * 16)} tbsp`; return `${fraction(c * 48)} tsp`; }

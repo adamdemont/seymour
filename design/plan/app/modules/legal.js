@@ -40,7 +40,7 @@ export function cancelRules(store, { where, kind, state, price }) {
     const left = String(r.NotForContractTypes ?? '').split('\n').includes(kind); const small = r.MinimumPrice && price !== null && price !== undefined && price !== '' && num(price) < num(r.MinimumPrice);
     l.push({ r, fits: r.Allows === 'Yes' && !left && !small, why: left ? `This rule leaves out: ${low(kind)}.` : small ? `This rule starts at ${usd(r.MinimumPrice)}.` : r.Allows === 'Yes' ? '' : r.SaleKindText });
   }
-  return l.sort((a, b) => Number(b.fits) - Number(a.fits));
+  return l.sort((a, b) => Number(b.fits) - Number(a.fits) || Number(!!b.r.ForContractType) - Number(!!a.r.ForContractType));
 }
 export const ruleEnd = (r, from) => (r && full(from) && r.CancelCount ? shift(from, num(r.CancelCount), r.CancelUnit, satCounts(r)) : null);
 export const ruleMoney = (r, from) => (r && full(from) && r.RefundDays ? shift(from, num(r.RefundDays), r.RefundUnit ?? 'Days', satCounts(r)) : null);

@@ -1454,6 +1454,17 @@
    "SortOrder": 16
   },
   {
+   "Key": "g1-art-now-water-from-above",
+   "Title": "Water from the unit above",
+   "Summary": "What to do right now",
+   "ArticleType": "How-to",
+   "GuideKey": "now-water-from-above",
+   "SafetyText": "Water near a light, an outlet or the panel? Stay out of the water and away from it, and call 911 if it sparks or smokes. Stay out from under a ceiling that sags.",
+   "IsBuiltIn": true,
+   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SortOrder": 16
+  },
+  {
    "Key": "g1-art-now-water-near-electricity",
    "Title": "Water near electricity",
    "Summary": "What to do right now",
@@ -2017,6 +2028,54 @@
    "ArticleID": "g1-art-now-water-is-pouring-in",
    "SortOrder": 6,
    "StepText": "Call a plumber. Then start drying: mold can start within 24 to 48 hours."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-1",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 1,
+   "StepText": "Knock and call upstairs. Ask them to shut off their water. Your own main shutoff won't stop it."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-2",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 2,
+   "StepText": "No answer? Call the building's emergency line, the super or the association. They can shut off the pipe that feeds both homes. Keep calling."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-3",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 3,
+   "StepText": "Can't reach anyone and it is pouring? Call the fire department's non-emergency number."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-4",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 4,
+   "StepText": "Move people, pets and things out from under it. Put down buckets and towels."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-5",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 5,
+   "StepText": "Take photos and video before you clean up, of the ceiling, the floor and each thing that got wet. Don't throw anything out yet."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-6",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 6,
+   "StepText": "Write to the building or the association today, and to the neighbor. Say when it began and what got wet."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-7",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 7,
+   "StepText": "Call your own insurance today too. Who pays depends on the cause, your policy and the association's rules, so don't agree to anything yet."
+  },
+  {
+   "Key": "g1-art-now-water-from-above-8",
+   "ArticleID": "g1-art-now-water-from-above",
+   "SortOrder": 8,
+   "StepText": "On the top floor, or only when it rains? It may be the roof. The building or the association handles that."
   },
   {
    "Key": "g1-art-now-water-near-electricity-1",

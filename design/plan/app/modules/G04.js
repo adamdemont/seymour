@@ -1,3 +1,4 @@
+import { HELD } from './right-now.js';
 import { startWith } from './start.js';
 import { today } from '../core/dates.js';
 import { LIVE, RENTFLAGS, nextMove, overview, plan, tell, compare, rentScam, tour, questions, street, listing, packet, afford, rentBuy, budget, boxes, dayPage, lighten, services, firstMonth, starter, kidsPets, movers, claim, deposit, findings, buying, selling, cities, abroad, roommates, help } from './moving.js';
@@ -44,9 +45,10 @@ export default startWith({
     RentalApplications: [{ label: 'Withdraw it', icon: 'undo-2', if: [['Status', 'in', ['Preparing', 'Submitted']]], do: [{ change: 'row', set: { Status: 'Withdrawn' } }] }],
   },
   tools: [
+    HELD,
     { key: 'next', resultFirst: true, name: 'What comes next', icon: 'list-ordered', about: 'Every date from the move, the hunt and any claim.', features: ['G04-01'], fields: [], run: overview },
     { key: 'plan', resultFirst: true, name: 'Moving plan by week', icon: 'calendar-days', about: 'The steps that fit this move, dated back from the day you leave.', features: ['G04-01'], fields: [move(), { key: 'on', label: 'Move out on', type: 'date', default: null, help: 'Try another day. Finished steps stay put.' }], run: plan },
-    { key: 'scam', name: 'Is this rental a scam?', icon: 'shield-alert', about: 'Plain questions, and the price against the others you saved.', features: ['G04-04'], fields: [place('g4-pl-fairy'), ...RENTFLAGS.map(([k, l]) => yes(k, l))], run: rentScam },
+    { key: 'scam', name: 'Is this rental a scam?', icon: 'shield-alert', about: 'Plain questions, and the price against the others you saved.', features: ['G04-04'], fields: [{ ...place('g4-pl-fairy'), default: null, optional: true }, ...RENTFLAGS.map(([k, l]) => yes(k, l))], run: rentScam },
     { key: 'compare', resultFirst: true, name: 'Compare the places', icon: 'scale', about: 'Your score, your must-haves, and what each really costs.', features: ['G04-03'], fields: [{ key: 'search', label: 'Search', type: 'row', table: 'HomeSearches', default: key('HomeSearches', 'g4-hs-mom') }, place('', { label: 'Score this place', optional: true, default: null }), { key: 'factor', label: 'On this', type: 'row', table: 'DecisionFactors', optional: true, where: [['DecisionID.CompareKind', 'is', 'Places']] }, num('points', 'Points, 0 to 5')], run: compare },
     { key: 'tour', resultFirst: true, name: 'Tour checklist', icon: 'clipboard-check', about: 'Run the shower. Read the signal bars. Your must-haves come first.', features: ['G04-08'], fields: [place('g4-pl-vine'), text('saw', 'What you found'), pick('how', 'That was', ['Good', 'Problem', 'Unclear'], 'Problem'), text('room', 'Which room'), pick('rate', 'Overall', FIVE), yes('fresh', 'This is a new visit')], run: tour },
     { key: 'questions', resultFirst: true, name: 'Questions to ask', icon: 'message-circle-question', about: 'Asked, answered, and which answers are in writing.', features: ['G04-29'], fields: [place(), text('ask', 'The question'), text('answer', 'What they said'), yes('written', 'I have it in writing')], run: questions },
@@ -79,7 +81,7 @@ export default startWith({
     'G04-01': { s: 'works', go: 'tool:plan', try: "Mom's move by week, with no school steps, since only she is moving. Type a day three weeks from now: the list shrinks to what can't wait." },
     'G04-02': { s: 'works', go: 'tool:tell', try: "It found more names than were on the list, from Mom's papers. Add them. Then pick Elm Street to Maple Street to see a finished one." },
     'G04-03': { s: 'works', go: 'tool:compare', try: "Vine Street leads. Pick Harmony Court, the step rule and 1 point, then save: it breaks a must-have and drops to the bottom." },
-    'G04-04': { s: 'works', go: 'tool:scam', try: "The Gingerbread Cottage costs about half of the others. Turn on the wire and the mailed keys, then save it: it is ruled out." },
+    'G04-04': { s: 'works', go: 'tool:scam', try: "Pick the Gingerbread Cottage. It costs about half of the others. Turn on the wire and the mailed keys, then save it: it is ruled out." },
     'G04-05': { s: 'partly', go: 'tool:boxes', try: "Type kettle: it is in box 3. Then type a new box of books for the den and save. The number is picked for you.", gap: 'Scanning a box at the door needs the phone camera. Labels to print are in Belongings, Make a label.' },
     'G04-06': { s: 'works', go: 'tool:day', try: "Mom's day from coffee to beds, with both addresses and the mover's phone. Pick 10:00 and every time moves." },
     'G04-07': { s: 'works', go: 'tool:afford', try: "It starts from your real pay. Change the rate to 8 and watch the price fall. Then switch to Rent." },

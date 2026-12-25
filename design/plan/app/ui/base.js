@@ -27,6 +27,10 @@ export const link = {
   mod: (c, tab) => `m-${c}${tab ? `--${tab}` : ''}`, tool: (c, k) => `t-${c}--${k}`, row: (t, r) => `r-${t}-${r.ID}`, table: (t) => `l-${t}`, x: (s) => (s === 'home' ? 'home' : `x-${s}`),
 };
 export function useRoute() { const [h, set] = useState(location.hash.slice(1) || 'home'); useEffect(() => { const f = () => set(location.hash.slice(1) || 'home'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []); return h; }
+// What was searched for goes along to the page opened from Search or Add, and is forgotten on the next move.
+let lastAt = globalThis.location?.hash.slice(1) || 'home'; globalThis.addEventListener?.('hashchange', () => { const to = location.hash.slice(1) || 'home'; const h = app.ui.hand; if (h?.to === to && !h.used) h.used = true; else app.ui.hand = lastAt === 'x-search' && String(app.ui.q ?? '').trim().length > 2 ? { q: app.ui.q, to, used: true } : null; lastAt = to; });
+/** The words that led to this page, or nothing. */
+export const askedHere = () => { const h = app.ui.hand; return h && h.to === (location.hash.slice(1) || 'home') ? h.q : ''; };
 export const A = ({ to, children, cls = '', ...r }) => html`<a href=${`#${to}`} class=${cls} ...${r}>${children}</a>`;
 
 /** Every date in the library, flat, once per change. */
@@ -107,7 +111,7 @@ export function isBlurred(t, col, row) {
   if (isPublic(t, row)) return !t.meta.reference && t.name !== 'Templates' && t.meta.blur.includes(col);
   const level = levelOf(t.meta.home); const c = t.byName.get(col);
   if (level === 'Nothing') return false; if (level === 'Everything') return true;
-  return t.meta.blur.includes(col) || (c && isMoney(t, c, row)) || (level === 'Amounts and names' && (c?.references === 'People' || t.meta.title?.includes(col)));
+  return t.meta.blur.includes(col) || (c && isMoney(t, c, row)) || /\$\s?\d/.test(String(row?.[col] ?? '')) || (level === 'Amounts and names' && (c?.references === 'People' || t.meta.title?.includes(col)));
 }
 export const markOf = (table, key) => app.store.marks().by.get(`${table}|${key}`) ?? null;
 let levels = null; const levelOf = (code) => { if (levels?.rev !== app.store.rev) levels = { rev: app.store.rev, by: new Map(app.store.all('ModuleSettings').map((m) => [m.ModuleCode, m.BlurLevel])) }; return levels.by.get(code); };
@@ -161,7 +165,7 @@ export const ask = (title, body, yes, f) => openSheet(() => html`<${SheetHead} t
 
 export async function copy(s, what = 'Copied.') { try { await navigator.clipboard.writeText(s); toast(what); return true; } catch { openSheet(() => html`<${SheetHead} title="Copy this" sub="Your browser blocked the copy button. Select the text and copy it." /><div class="sbody"><textarea readonly rows="14" class="wide" onFocus=${(e) => e.target.select()}>${s}</textarea></div>`); return false; } }
 /** Offers a file. In this prototype the page asks the viewer first. */
-export async function saveFile(name, data) { const d = await Promise.race([window.claude?.use?.('downloads') ?? null, new Promise((r) => { setTimeout(() => r(null), 4000); })]); if (!d) return typeof data === 'string' ? copy(data, 'Saving files is not available here, so the text was copied instead.') : (toast('Saving files is not available in this window.'), false); try { await d.save({ filename: name, data }); return true; } catch { toast('The file was not saved.'); return false; } }
+export async function saveFile(name, data) { const d = await Promise.race([window.claude?.use?.('downloads') ?? null, new Promise((r) => { setTimeout(() => r(null), 4000); })]); if (!d && typeof data === 'string' && data.length > 200000) { toast("This window can't save files, so nothing was saved. Open Seymour in a browser tab and try again."); return false; } if (!d) return typeof data === 'string' ? copy(data, 'Saving files is not available here, so the text was copied instead.') : (toast('Saving files is not available in this window.'), false); try { await d.save({ filename: name, data }); return true; } catch { toast('The file was not saved.'); return false; } }
 export const Seg = ({ value, options, onChange, name }) => html`<div class="seg" role="group" aria-label=${name}>${options.map((o) => { const v = o.value ?? o; return html`<button type="button" aria-pressed=${v === value} onClick=${() => onChange(v)}>${o.icon && html`<${Icon} name=${o.icon} size=${17} />`}<span>${o.label ?? o}</span></button>`; })}</div>`;
 export const Switch = ({ on, onChange, label: l, id }) => html`<button type="button" role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${l} id=${id} class="switch" onClick=${() => onChange(!on)}><i /></button>`;
 export const Empty = ({ icon = 'inbox', children }) => html`<div class="empty"><${Icon} name=${icon} size=${30} /><p>${children}</p></div>`;

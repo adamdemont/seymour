@@ -29,6 +29,8 @@ const ASK = [[/refund|deposit|pay(ment|out)?\b|money|credit/i, 'Did the money co
 const askOf = (l) => ASK.find(([re]) => re.test(l.label)) ?? [null, 'Did it come?', 'It came'];
 /** Small facts about a few tables that a date alone can't say. Returns changes to the line, or null to leave it out. */
 const TUNE = {
+  // A pickup the town moved or skipped shows on its new day everywhere: Home, the calendar and search.
+  PickupDays: (r, l, s) => { const c = s.where('PickupChanges', (x) => x.PickupDayID === r.ID && x.NormalDate === l.set && !x.IsDone)[0]; const to = c?.WhatChanged === 'Moved' ? c.NewDate : c?.WhatChanged === 'Skipped' ? c.NewDate ?? addTo(l.set, /INTERVAL=2/.test(r.RecurrenceRule ?? '') ? 14 : 7, 'day') : null; return to ? { date: to, moved: c.Reason ?? `${c.WhatChanged} that week` } : {}; },
   Tasks: (r, l) => (r.IsSomeday || r.Status === 'On hold' || (r.StartDate && r.StartDate > today()) ? null : { priority: r.Priority, canWait: r.CanWait === 1, timed: r.HasDueTime ? r.DueDate : null, who: r.AssignedToPersonID, ...(l.field === 'DueDate' && (r.WaitingOnID || r.WaitingOnOrganizationID || r.WaitingFor) ? { waiting: true } : {}) }),
   RecordReminders: (r, l, s) => ({ priority: { Important: 'High', Quiet: 'Low' }[r.Priority] ?? 'Medium', timed: r.RemindAt, who: adults(s).has(r.ForPersonID) ? r.ForPersonID : null, plain: true, routine: r.RecurrenceRule === 'FREQ=DAILY' && r.Priority !== 'Important', about: r.EntityType && [r.EntityType, r.EntityKey] }),
   ExpectedPayments: (r) => (Number(r.AmountDue) > 0 ? { kind: 'Expected', label: 'Payment to you' } : r.Status === 'Scheduled' && r.DueDate >= today() ? { quiet: true, label: 'Autopay' } : { label: 'Payment due' }),

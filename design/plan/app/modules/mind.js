@@ -1,4 +1,5 @@
 // Mental tools, part one: help now, the safety plan, check-ins, calm, low days, cravings, worries, thoughts and self-checks. Not a module.
+import { danger } from './typed-danger.js';
 import { addTo, asDay, clock, daysBetween, fromDay, nice, niceTime, today } from '../core/dates.js';
 import { CalmTools, ScreenerQuestions, Screeners, ThinkingHabits } from '../content/mental.js';
 import { at } from './food-kitchen.js';
@@ -10,7 +11,7 @@ import { dosesOn, lower, medName, taskFor } from './med.js';
 export const SOS = 'Thinking about suicide or hurting yourself? Call or text 988 now. It is free, day and night. In danger this minute: call 911.';
 export const SOS_LINKS = [{ label: 'Call 988', url: 'tel:988' }, { label: 'Text 988', url: 'sms:988' }, { label: 'Call 911', url: 'tel:911' }];
 /** Words that mean help comes first. Checked on this device, before anything else happens to the text. */
-export const danger = (...t) => /\b(kill(ing)? (my|him|her|them)sel(f|ves)|kill me|suicid\w*|end(ing)? (my life|it all)|want(s|ed)? to die|wish i (was|were) dead|better off (dead|without me)|(hurt|harm|cut|cutting|hurting|harming)s? (my|him|her|them)sel(f|ves)|self[- ]?harm|no reason to live|(don'?t|do not) want to (be here|live|wake up|exist)|can'?t go on|overdose)\b/i.test(t.filter(Boolean).join(' '));
+export { danger };
 export const first = (headline = 'Help first. This can wait') => ({ warn: SOS, headline, ...callNow([C988, T988, C911, ['Text HOME to 741741', 'sms:741741?&body=HOME', 'Crisis Text Line']]), steps: ['Move away from anything you could use to hurt yourself.', 'Stay with someone, or stay on the line.', 'Your safety plan is on the Help now page.'] });
 export const scale = (key, label, words, def = 3) => ({ key, label, type: 'select', default: def, options: words.map((w, i) => ({ value: i + 1, label: `${i + 1} ${w}` })) });
 export const mean = (l) => (l.length ? sum(l) / l.length : null);
@@ -30,7 +31,7 @@ const people = (s) => { const p = plan(s); const ids = [...s.where('CopingTools'
 const NEED = { 'I may hurt myself': null, 'Someone else may': null, 'Drinking or drugs': 'Substance use help', 'Someone is hurting me': 'Abuse help', 'A new baby, and I feel awful': 'Parent help', 'I just need to talk': 'Listening line' };
 const NOW = {
   key: 'help-now', icon: 'life-buoy', name: 'Help now', resultFirst: true, about: 'Real people, one tap away. Nothing here is logged.', features: ['F06-01', 'F06-13', 'F06-19'],
-  fields: [{ key: 'need', label: 'What is happening', type: 'select', options: Object.keys(NEED), buttons: true }],
+  fields: [{ key: 'need', label: 'What is happening', type: 'select', options: Object.keys(NEED), buttons: true, hears: (w) => { const t = String(w ?? '').toLowerCase(); return /\b(?:he|she|they|friend|son|daughter|husband|wife|brother|sister|mom|dad|partner|roommate|student|someone)\b.{0,40}(?:die|suicid|kill|hurt (?:him|her|them)sel|self.?harm|dead)/.test(t) ? 'Someone else may' : /hit(?:s|ting)? me|hurt(?:s|ing) me|abus/.test(t) ? 'Someone is hurting me' : null; } }],
   run(v, { store: s }) {
     const all = lines(s); const pick = all.filter((h) => h.NumberKind === NEED[v.need] && h.Phone !== '988'); const text = all.find((h) => h.TextNumber === '741741'); const p = people(s); const other = v.need === 'Someone else may'; const abuse = v.need === 'Someone is hurting me';
     const od = v.need === 'Drinking or drugs';

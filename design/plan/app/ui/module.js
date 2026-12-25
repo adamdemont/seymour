@@ -1,10 +1,12 @@
 // A module's page: headline numbers, tabs, tools, and the testing tab for its features.
 import { SettingRows } from './settings.js';
-import { QR, Fold, isPhone, closeSheet, SheetHead, Switch, saveTabs, html, useState, useMemo, useEffect, useRef, app, Icon, A, Badge, PageHead, Empty, Bars, Line, Blur, Veil, veiled, link, go, modName, isOn, aOne, money, num, when, toast, copy, colorVar, modSet, tableName, oneOf, label, openSheet, plainText } from './base.js';
+import { askedHere, QR, Fold, isPhone, closeSheet, SheetHead, Switch, saveTabs, html, useState, useMemo, useEffect, useRef, app, Icon, A, Badge, PageHead, Empty, Bars, Line, Blur, Veil, veiled, link, go, modName, isOn, aOne, money, num, when, toast, copy, colorVar, modSet, tableName, oneOf, label, openSheet, plainText } from './base.js';
 import { Block } from './blocks.js';
 import { openForm, RowPicker } from './record.js';
 import { rowsFor, glance, toolFields, runTool, toolCtx, saveFrom } from '../core/query.js';
 import { nice } from '../core/dates.js';
+import { heard } from '../core/heard.js';
+import { Danger, dangerOf } from './danger.js';
 import { pagesOf, toolsOf, turned, showEvery, choices, isSimple, yours } from '../core/tabs.js';
 import { LockedNote } from './gate.js';
 import { ModuleTests } from './testing.js';
@@ -56,7 +58,7 @@ function toolGroups(m, l) {
 const ToolCard = ({ code, t }) => html`<a class="toolcard" href=${`#${link.tool(code, t.key)}`}><${Icon} name=${t.icon ?? 'wrench'} /><strong>${t.name}</strong><span>${t.about}</span></a>`;
 function ToolList({ code }) {
   const m = app.mods[code]; const few = toolsOf(app.store, m); const [q, setQ] = useState(''); const groups = useMemo(() => toolGroups(m, few), [m, app.ver]); const w = q.toLowerCase().split(/\s+/).filter((x) => x.length > 1); const grid = (l) => html`<div class="toolgrid">${l.map((t) => html`<${ToolCard} key=${t.key} code=${code} t=${t} />`)}</div>`; const hits = w.length ? m.tools.filter((t) => w.every((x) => `${t.name} ${t.about} ${t.words ?? ''}`.toLowerCase().includes(x))) : null;
-  return html`${few.length > 8 && html`<label class="fld ltop"><span class="sr">Find a tool</span><input type="search" placeholder="Find a tool" value=${q} onInput=${(e) => setQ(e.target.value)} /></label>`}${hits ? (hits.length ? grid(hits) : html`<${Empty} icon="search-x">No tool here has those words. <${A} to="x-search">Search everything<//>.<//>`) : groups.length === 1 ? grid(groups[0][1]) : groups.map(([g, l], i) => (isPhone() ? html`<${Fold} key=${g} k=${`${code}/tools/${g}`} name=${g} count=${l.length} open=${i === 0} hint=${l.slice(0, 3).map((t) => t.name.replace(/\?$/, '')).join(', ')} body=${() => grid(l)} />` : html`<section class="block" key=${g}><h2>${g}</h2>${grid(l)}</section>`))}`;
+  return html`${few.length > 8 && html`<label class="fld ltop"><span class="sr">Find a tool</span><input type="search" placeholder="Find a tool" value=${q} onInput=${(e) => setQ(e.target.value)} /></label>`}<${Danger} r=${dangerOf(q)} q=${q} />${hits ? (hits.length ? grid(hits) : html`<${Empty} icon="search-x">No tool here has those words. <${A} to="x-search">Search everything<//>.<//>`) : groups.length === 1 ? grid(groups[0][1]) : groups.map(([g, l], i) => (isPhone() ? html`<${Fold} key=${g} k=${`${code}/tools/${g}`} name=${g} count=${l.length} open=${i === 0} hint=${l.slice(0, 3).map((t) => t.name.replace(/\?$/, '')).join(', ')} body=${() => grid(l)} />` : html`<section class="block" key=${g}><h2>${g}</h2>${grid(l)}</section>`))}`;
 }
 // Tools that moved: old links and marks still open the right one.
 const MOVED = { 'X/scam': ['L04', 'scam'] };
@@ -75,7 +77,7 @@ const overExample = (f, x) => (x === null || x === undefined || x === '' || x !=
 /** What the person typed, without the example that was in the box. */
 const pastExample = (now, was) => { const i = now.indexOf(was); return (i < 0 ? now : `${now.slice(0, i)}${now.slice(i + was.length)}`).trim() || null; };
 export function ToolBox({ code, tool, inline }) {
-  const s = app.store; const every = useMemo(() => toolFields(s, tool), [tool, app.ver]); const [v, setV] = useState(() => { const d = Object.fromEntries(every.map((f) => [f.key, f.default])); const pre = app.ui.preTool; if (pre?.key === `${code}/${tool.key}`) { Object.assign(d, pre.set); app.ui.preTool = null; } return d; });
+  const s = app.store; const every = useMemo(() => toolFields(s, tool), [tool, app.ver]); const [v, setV] = useState(() => { const d = Object.fromEntries(every.map((f) => [f.key, f.default])); Object.assign(d, heard(s, every, askedHere(), toolCtx(s))); const pre = app.ui.preTool; if (pre?.key === `${code}/${tool.key}`) { Object.assign(d, pre.set); app.ui.preTool = null; } return d; });
   // A field can wait for another answer: when: (v) => v.topic === 'Repairs'.
   const fields = every.filter((f) => { try { return !f.when || f.when(v); } catch { return true; } });
   const set = (k) => (x) => setV((o) => ({ ...o, [k]: x })); const [show, setShow] = useState(false); const first = !!tool.resultFirst; const kept = fields.find((f) => f.type === 'row' && v[f.key] && s.isShut(f.table, s.get(f.table, v[f.key])));

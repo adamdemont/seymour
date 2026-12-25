@@ -1,4 +1,5 @@
 // Dietary: the week's meals, the recipe box, the pantry, the shopping list, the food log and who can eat what.
+import { PREDIABETES } from './right-now.js';
 import { CARBS } from './carbs.js';
 import { startWith } from './start.js';
 import { BODY } from './food-body.js';
@@ -97,7 +98,7 @@ export default startWith({
       { label: 'It bothered me', icon: 'thumbs-down', if: [['Verdict', 'is', 'Not yet'], ['Phase', 'is', 'Bring back']], do: [{ change: 'row', set: { Verdict: 'Reaction', EndDate: '{today}' } }] },
     ],
   },
-  tools: [CARBS, ...KITCHEN, ...BODY],
+  tools: [CARBS, ...KITCHEN, ...BODY, PREDIABETES],
   features: {
     'F02-01': { s: 'works', go: 'tool:check-a-dish', try: 'The monster cupcakes come up first. Newt gets "Check first" because of the candy eyes. Switch the recipe to Peanut butter cookies, the originals, and it turns to No for Newt.' },
     'F02-02': { s: 'net', go: 'tool:barcode', try: 'The sample number finds black beans and checks them for all five people. Press the button to put a can in the pantry.', gap: 'No camera here, and only barcodes already saved are found. The real app looks up new ones in Open Food Facts.' },

@@ -120,12 +120,17 @@ export function guideView(s, key, { about = null, item = null, extra, save = tru
   return { w, headline: !w.total ? g.FirstLine : !x ? 'All done. Nice work.' : `${g.Name}: ${w.done ? `${w.done} of ${w.total} done` : plural(w.total, 'step')}${w.minutes > 1 ? `, about ${w.minutes} min${w.done ? ' left' : ''}` : ''}`, warn: [x?.t.StepKind === 'Stop and get help' ? 'Stop here and get help.' : null, ...stops].filter(Boolean).join(' ') || null, lines, links, picture, pictureName: 'Steps' };
 }
 /** Guides that match a word, best first. */
-export function findGuides(s, q, kinds = null) {
+const SAME = [[/\b(?:attach|add|include|put|email|e-mail|forward|share|mail)(?:ing)?\b(?=.*\b(?:photos?|pictures?|pics?|images?)\b)/gi, 'send'], [/\b(?:pics?|images?|snapshots?)\b/gi, 'photo'], [/\bscreen ?shot\b/gi, 'screenshot'], [/\b(?:uninstall|get rid of|erase)\b/gi, 'delete']];
+/** The same job in other words: "attach a photo to an email" is "send a photo". */
+const alikeWords = (q) => SAME.reduce((t, [re, to]) => t.replace(re, to), String(q ?? ''));
+export function findGuides(s, q0, kinds = null) {
+  const q = alikeWords(q0);
   const words = String(q ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? []; const SKIP = new Set(['my', 'the', 'is', 'it', 'a', 'an', 'to', 'i', 'on', 'in', 'of', 'how', 'do', 'and', 'or', 'me', 'can', 'not', 'wont', 'won', 't', 'for']);
   const keep = words.filter((x) => !SKIP.has(x)); return s.all('TechGuides').filter((g) => !kinds || kinds.includes(g.GuideKind)).map((g) => { const name = g.Name.toLowerCase(); const more = `${g.SearchWords ?? ''} ${g.FirstLine}`.toLowerCase(); const n = keep.reduce((a, x) => a + (name.includes(x) ? 3 : 0) + (more.includes(x) ? 2 : 0), 0); return { g, n }; }).filter((x) => !keep.length || x.n > 0).sort((a, b) => b.n - a.n || a.g.SortOrder - b.g.SortOrder).map((x) => x.g);
 }
 /** Do the guide's own words cover most of what was asked? One shared word such as "phone" is not enough to answer. */
-export function fitsGuide(g, q) {
+export function fitsGuide(g, q0) {
+  const q = alikeWords(q0).replace(/\b(?:to|in|into|on|with|by) (?:an? |my |the )?(?:e-?mail|message|text)\b/gi, '');
   const root = (w) => w.replace(/(ing|ed|es|s)$/, ''); const SKIP = new Set('my the is it a an to i on in of how do and or me can not for with from make get put use want new wont won t isn doesn don phone computer tablet laptop device iphone android please help this that all up off out'.split(' '));
   const said = String(q ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? []; const keep = said.filter((w) => !SKIP.has(w)).map(root); const t = new Set(`${g.Name} ${g.SearchWords ?? ''}`.toLowerCase().match(/[a-z0-9]+/g).map(root)); const phrases = [g.Name, ...String(g.SearchWords ?? '').split('\n')].map((x) => x.toLowerCase().trim()); const whole = said.join(' ');
   return phrases.some((x) => x.includes(' ') && whole.includes(x)) || (keep.length > 0 && keep.filter((w) => t.has(w)).length >= Math.max(1, Math.ceil(keep.length * 0.67)));

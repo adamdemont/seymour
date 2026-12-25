@@ -1,7 +1,7 @@
 // Letters: every ready-made template filled from the sample family, the packets, and which letters a record offers.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { Store, loadSample } from '../app/core/store.js'; import { fits } from '../app/core/query.js';
-import { blanks, fill, plain, stillBlank, startTables, templatesFor, bestStart, writeLetter, packetParts, letterTo } from '../app/core/letters.js';
+import { blanks, fill, plain, stillBlank, startTables, templatesFor, bestStart, opensOn, writeLetter, packetParts, letterTo } from '../app/core/letters.js';
 
 const tables = JSON.parse(readFileSync(new URL('../out/tables.json', import.meta.url))); const dir = new URL('../sample/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(new URL(f, dir))));
@@ -14,7 +14,7 @@ const by = (key) => s.one('Templates', { LibraryKey: key }) ?? s.byKey('Template
 
 test('every template fills from its best record, and from nothing at all', () => {
   assert.ok(all.length >= 111, `${all.length} templates`);
-  for (const tpl of all) { const { table, row } = bestStart(s, tpl); if (tpl.TemplateType !== 'Packet') assert.ok((tpl.Body ?? '').trim(), `${tpl.Name} has words`); check(tpl, table, row); check(tpl, null, null); if (startTables(s, tpl).length && tpl.IsArchived !== 1 && !['Homes'].includes(table)) assert.ok(row || !s.all(startTables(s, tpl)[0]).length, `${tpl.Name} opens with a record`); }
+  for (const tpl of all) { const { table, row } = bestStart(s, tpl); if (tpl.TemplateType !== 'Packet') assert.ok((tpl.Body ?? '').trim(), `${tpl.Name} has words`); check(tpl, table, row); check(tpl, null, null); if (startTables(s, tpl).length && tpl.IsArchived !== 1 && !['Homes'].includes(table)) assert.ok(row || !startTables(s, tpl).some((t) => s.all(t).some((r) => opensOn(s, tpl, t, r))) || ['People'].includes(table), `${tpl.Name} opens with a record`); }
 });
 test('every template fills from every kind of record it can start from', () => { for (const tpl of all) for (const t of startTables(s, tpl)) for (const r of s.all(t).slice(-2)) check(tpl, t, r); });
 test('a filled letter leaves only blanks you can answer, and your words win', () => {
@@ -34,4 +34,9 @@ test('packets list their parts, find papers you have, and say what is missing', 
 });
 test('only letters that expect an answer wait for one', () => {
   const view = s.all('SavedViews').find((v) => /waiting for an answer/i.test(v.Name)); assert.ok(view); const f = JSON.parse(view.Filters); const l = s.where('SentDocuments', (r) => fits(s, 'SentDocuments', r, f)); assert.ok(l.length > 0); for (const d of l) { assert.ok(d.ReplyDueDate); assert.ok(!/safety plan/i.test(s.title('SentDocuments', d))); }
+});
+
+test('a letter never opens on a record it would be untrue about', () => {
+  const at = (k) => bestStart(s, s.byKey('Templates', k)); for (const k of ['x-tpl-repair', 'x-tpl-landlord', 'x-tpl-landlord-oh', 'tp-tpl-depositback', 'tp-tpl-movein']) assert.equal(at(k).row, null, `${k}: nobody here rents now`); const words = writeLetter(s, 'x-tpl-repair', null, null); assert.doesNotMatch(words.text, /Peaksville|enclosed Photos/i);
+  assert.match(s.title('Allergies', at('f1-tpl-allergy-en').row), /Peanuts/); for (const tpl of all) { const { table, row } = at(tpl.Key); if (row && !['Thank you', 'Dispute', 'Complaint', 'Refund', 'Report', 'Appeal'].includes(tpl.Purpose) && tpl.TemplateType !== 'Packet') assert.doesNotMatch(String(row.Status ?? ''), /^(Fixed|Returned|Granted|Thanked|Canceled)$/, tpl.Name); assert.ok(!table || startTables(s, tpl).includes(table)); }
 });

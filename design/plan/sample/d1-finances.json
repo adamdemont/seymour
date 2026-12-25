@@ -988,7 +988,7 @@
     {"Key":"d1-est-ext","PersonID":"p-agatha","TaxYear":2025,"Quarter":"With the extension","Jurisdiction":"State","DueDate":"2026-04-15","Amount":0,"Notes":"Asked for more time. A refund was coming, so nothing was sent.","PlaceKey":"state:US-OH"}
   ],
   "TaxDeadlines": [
-    {"Key":"d1-dl-q4","DeadlineKey":"us-2027-01-15-estimated-q4","Name":"Estimated tax, 4th payment for 2026","TaxYear":2026,"JurisdictionPlaceKey":"country:US","DueDate":"2027-01-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"today-20","Reason":"Side work has nothing withheld","TaskID":"d1-task-q4"},
+    {"Key":"d1-dl-q4","DeadlineKey":"us-2027-01-15-estimated-q4","Name":"Estimated tax, 4th payment for 2026","TaxYear":2026,"JurisdictionPlaceKey":"country:US","DueDate":"2027-01-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"today-20","Status":"Not for me","Reason":"Your paychecks already cover it, so none is needed right now","TaskID":"d1-task-q4"},
     {"Key":"d1-dl-ret26","DeadlineKey":"us-2027-04-15-return","Name":"Federal return for 2026","TaxYear":2026,"JurisdictionPlaceKey":"country:US","DueDate":"2027-04-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"today-20","Reason":"Everyone who files"},
     {"Key":"d1-dl-ohio26","DeadlineKey":"us-oh-2027-04-15-return","Name":"Ohio return for 2026","TaxYear":2026,"JurisdictionPlaceKey":"state:US-OH","DueDate":"2027-04-15","SourceURL":"https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/DRAFTS/2026/it1040-booklet-draft.pdf","SourceCheckedDate":"today-20","Reason":"Everyone who files"},
     {"Key":"d1-dl-ret25","DeadlineKey":"us-2026-04-15-return","Name":"Federal return for 2025","TaxYear":2025,"JurisdictionPlaceKey":"country:US","DueDate":"2026-04-15","SourceURL":"https://www.irs.gov","SourceCheckedDate":"2026-01-15","Status":"Done","DoneDate":"2026-04-02"}
@@ -1039,7 +1039,7 @@
   "Tasks": [
     {"Key":"d1-task-proof","ModuleCode":"D03","Name":"Mail the letter asking the collector for proof","DueDate":"today+3 17:00","EntityType":"DebtCollections","EntityKey":"d1-debt-gym","Priority":"High"},
     {"Key":"d1-task-cd","ModuleCode":"D01","Name":"Decide what to do with the certificate","DueDate":"today+10 12:00","EntityType":"MaturityTerms","EntityKey":"d1-term-cd"},
-    {"Key":"d1-task-q4","ModuleCode":"D09","Name":"Pay the 4th estimated tax","DueDate":"2027-01-15","EntityType":"EstimatedTaxPayments","EntityKey":"d1-est-4","DateField":"DueDate"},
+    {"Key":"d1-task-q4","ModuleCode":"D09","Name":"Check if a 4th estimated tax payment is needed","DueDate":"2027-01-15","EntityType":"EstimatedTaxPayments","EntityKey":"d1-est-4","DateField":"DueDate"},
     {"Key":"d1-task-tyrell","ModuleCode":"D07","Name":"Take Dad's name off the old 401(k)","DueDate":"today+6 12:00","EntityType":"Beneficiaries","EntityKey":"d1-ben-old","WaitingFor":"The form from Tyrell"},
     {"Key":"d1-task-siren","ModuleCode":"D02","Name":"Cancel Siren Song before it charges","DueDate":"today+2 18:00","EntityType":"ServiceSubscriptions","EntityKey":"d1-sub-siren","DateField":"CancelByDate","AssignedToPersonID":"p-elliott"}
   ],

@@ -42,4 +42,36 @@ test('words that match nothing do not get someone else\'s answer', async () => {
   const r = await run('D06', 'ask', { q: 'mole on my back' }); assert.match(r.headline, /No line/); assert.match(r.warn, /not the same as not covered/); assert.match((await run('D06', 'ask', { q: 'my dog bit someone' })).lines[1].label, /house/); assert.match((await run('D08', 'borrow', { q: 'crib' })).headline, /new/);
 });
 const mods = []; for (const f of readdirSync(new URL('app/modules/', dir)).sort()) if (/^[A-L]\d\d\.js$/.test(f)) mods.push([f.slice(0, 3), (await import(`../app/modules/${f}`)).default]);
-for (const [q, to] of [['who represents me', 't-E01--find'], ['collect a judgment', 't-H02--small-claims'], ['wage garnishment', 't-D03--collections'], ['late payment on credit report', 't-D03--dispute'], ['why did my score drop', 't-D03--moves'], ['service dog denied', 't-E05--accommodation'], ['snap renewal', 't-E06--change'], ['medicaid cut off', 't-E06--appeal'], ['do i need renters insurance', 't-D06--gaps'], ['medicine on a plane', 't-E07--travel'], ['open a bank account', 't-D01--switch-banks'], ['earned income credit', 't-D09--credits'], ['letters of administration', 't-H03--executor'], ['cash envelopes', 't-D02--style'], ['irs letter', 't-D09--explain']]) test(`found: ${q}`, () => assert.ok(findTools(q, mods, {}).slice(0, 4).some((x) => x.to === to), findTools(q, mods, {}).slice(0, 4).map((x) => x.to).join(', ')));
+for (const [q, to] of [['wages garnished', 't-D03--collections'], ['chargeback', 't-D08--letter'], ['stimulus check', 't-D09--refund'], ['return without a receipt', 't-D08--returns'], ['identity theft', 't-D03--theft'], ['who represents me', 't-E01--find'], ['collect a judgment', 't-H02--small-claims'], ['wage garnishment', 't-D03--collections'], ['late payment on credit report', 't-D03--dispute'], ['why did my score drop', 't-D03--moves'], ['service dog denied', 't-E05--accommodation'], ['snap renewal', 't-E06--change'], ['medicaid cut off', 't-E06--appeal'], ['do i need renters insurance', 't-D06--gaps'], ['medicine on a plane', 't-E07--travel'], ['open a bank account', 't-D01--switch-banks'], ['earned income credit', 't-D09--credits'], ['letters of administration', 't-H03--executor'], ['cash envelopes', 't-D02--style'], ['irs letter', 't-D09--explain']]) test(`found: ${q}`, () => assert.ok(findTools(q, mods, {}).slice(0, 4).some((x) => x.to === to), findTools(q, mods, {}).slice(0, 4).map((x) => x.to).join(', ')));
+const can = async (q, more = {}) => (await run('E07', 'can', { q, ...more })).headline;
+test('"Can I do this here?" answers the thing typed, and a ban is a no', async () => {
+  for (const q of ['smoke weed in the park', 'drink a beer on the sidewalk', 'text while driving', 'drive drunk']) assert.match(await can(q), /^No\b/, q);
+  for (const q of ['smoke weed in the park', 'drink a beer on the sidewalk', 'have a fire pit', 'build a fence', 'keep hens', 'shoot fireworks', 'zzz', 'keep a tiger']) assert.doesNotMatch(await can(q), /yes, with limits/i, q);
+  for (const q of ['have a fire pit', 'build a fence']) assert.match(await can(q), /allowed if/i, q);
+});
+test('money is short: home, heat, food, medicine and work come before cards, and late bills count', async () => {
+  const r = await run('D02', 'short', { have: 1500, food: 200 }); const t = JSON.stringify(r); assert.match(t, /late bill/i);
+  const rows = r.table.rows.map((x) => x.join(' ')); const at = (re) => rows.findIndex((x) => re.test(x)); const card = at(/card|visa/i); const power = at(/light and gas|water|electric/i); assert.ok(power >= 0); if (card >= 0) assert.ok(power < card);
+  assert.match(JSON.stringify(await run('D02', 'short', { have: 1500, food: null })), /food, medicine/i);
+});
+test('what you typed is what is answered', async () => {
+  assert.match((await run('D02', 'safe', { want: 100 })).headline, /^That fits/); assert.match((await run('D02', 'safe', { want: 50000 })).headline, /^Not before payday/); assert.match((await run('D02', 'negotiate', { ask: 500 })).headline, /already pay less/); assert.match((await run('D02', 'pay-bill', { amount: 99999 })).headline, /more than the bill/);
+  assert.match((await run('D02', 'habit', { name: 'insulin', cost: 35, times: 1 })).steps[0], /need, not a habit/);
+  for (const what of ['they filed my taxes', 'someone opened a card in my name', 'zzz']) assert.match((await run('D03', 'theft', { what })).headline, /^Start here/, what);
+  assert.match((await run('D03', 'collections', { debt: null })).headline, /Did one write or call/);
+});
+test('shopping: safety items are not borrowed, caps are kept, fakes are named', async () => {
+  const b = async (q) => (await run('D08', 'borrow', { q })).headline; for (const q of ['car seat', 'crib', 'bike helmet', 'smoke detector', 'breast pump']) assert.match(await b(q), /new/, q); assert.match(await b('insulin'), /Never borrow/); assert.match(await b('drill'), /already have/); assert.match(await b('wheelchair'), /Nothing on your lists/);
+  const r = await run('D08', 'coupons', { spend: 1000 }); assert.doesNotMatch(all(r), /\$250/); assert.match(JSON.stringify(r.table.rows), /\$20\.00/);
+  for (const site of ['irs.gov.refund-help.com', 'http://192.168.1.4/pay']) assert.match((await run('D08', 'real', { site })).headline, /Do not buy/, site); assert.doesNotMatch((await run('D08', 'real', { site: 'shop.com.mx' })).headline, /Do not buy/);
+  assert.match((await run('D04', 'too-good', { what: 'gift card for my grandson in jail' })).warn, /Call that person/); assert.doesNotMatch((await run('D04', 'too-good', { what: 'government grant $9000' })).headline, /No warning/);
+  assert.match((await run('D05', 'blood', { log: true, felt: 'Fainted' })).headline, /Lie down/);
+});
+test('polls and issues: ties are ties, bad numbers are not answered, a near match says so', async () => {
+  assert.match((await run('E03', 'poll', { n: 600, a: 45, b: 45 })).headline, /Tied/); assert.match((await run('E03', 'poll', { n: 800, a: 80, b: 60 })).headline, /Check the numbers/); assert.match((await run('E03', 'both-sides', { q: 'gun control' })).warn, /closest issue/); assert.match((await run('E03', 'both-sides', { q: 'zzz' })).headline, /Nothing on file/);
+});
+test('Tax dates and Quarterly payments agree', async () => { const q = await run('D09', 'quarterly'); const d = s.where('TaxDeadlines', (x) => /Estimated tax/.test(x.Name) && x.Status !== 'Not for me' && x.Status !== 'Done'); if (/^No quarterly/.test(q.headline)) assert.equal(d.length, 0); });
+test('an Ohio gym contract: three business days, seven from opening if it was not open, and never Ohio\'s rule for New York', async () => {
+  const g = async (state, more) => (await run('H01', 'change-mind', { c: null, kind: 'Gym or club', state, ...more })).headline;
+  assert.match(await g(OH, { signed: '2026-12-22' }), /December 26, 2026/); assert.match(await g(OH, { signed: '2026-12-01' }), /ended December 4.*may not be too late/); assert.match(await g(OH, { signed: '2026-12-01', first: '2026-12-22' }), /December 31, 2026/); assert.match(await g(NY, { signed: '2026-12-22' }), /Not on file for New York/);
+});

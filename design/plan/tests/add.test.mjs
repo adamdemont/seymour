@@ -16,3 +16,6 @@ test('amounts, births, phone numbers, shops and bills', () => {
   has('Rent 950 every month', 'RecurringTransactions', { PayeeName: 'Rent', Amount: -950, Frequency: 'Monthly', NextDueDate: undefined }); has('rent 950 every month on the 1st', 'RecurringTransactions', { NextDueDate: '2027-01-01' }); has('water bill 88.40 due January 9', 'ExpectedPayments', { AmountDue: 88.4, DueDate: '2027-01-09' });
   for (const [q, t] of [['water 2 plants every week', 'Tasks'], ['walk 30 minutes every day', 'Tasks'], ['call Agatha at 330-555-0188', 'Tasks'], ['2 packs a day', 'Tasks']]) assert.equal(of(q).table, t, q);
 });
+test('money given to a cause is a donation, and money to a person is not', () => {
+  const g = guesses(s, 'gave 25 cash to the food bank')[0]; assert.equal(g.table, 'Donations'); assert.equal(g.preset.Amount, 25); assert.equal(g.preset.RecipientText, 'Food bank'); assert.equal(g.preset.Method, 'Cash'); assert.equal(guesses(s, 'donated 50 to the library')[0].table, 'Donations'); assert.notEqual(guesses(s, 'gave Tina 20')[0].table, 'Donations'); assert.notEqual(guesses(s, 'gave 10 to the cashier')[0].table, 'Donations');
+});

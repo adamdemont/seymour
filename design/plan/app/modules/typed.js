@@ -8,11 +8,11 @@ import { samples } from './samples.js';
 const blank = (x) => x === null || x === undefined || x === '';
 /** An empty box that must name one of your own records: ask, rather than answer about a different one. `urgent: true` on a tool turns this off, so help is never held back. */
 const missing = (t, v, store) => (t.urgent || !Array.isArray(t.fields) ? null : t.fields.find((f) => f.type === 'row' && !f.optional && blank(v[f.key]) && (!f.when || f.when(v)) && rowsFor(store, f).length));
-/** Reads "7", "7pm", "7:30 p.m.", "730", "noon" or "19:30" as 24-hour text. With no am or pm, 1 to 11 is the half of the day named by `half`; for a night, 1 to 4 is after midnight. */
+/** Reads "7", "7pm", "7:30 p.m.", "730", "noon" or "19:30" as 24-hour text. With no am or pm, 1 to 11 is the half of the day named by `half`; for a meal, 1 to 9 is afternoon or evening; for a night, 1 to 4 is after midnight. */
 export function timeOfDay(text, half = 'pm') {
   const x = String(text ?? '').toLowerCase().replace(/^\s*(at|by|around|about)\s+/, '').trim(); if (x === 'noon' || x === 'midday') return '12:00'; if (x === 'midnight') return '00:00';
   const m = /^(\d{1,2})(?:[:.]?(\d\d))?\s*(?:o'?clock)?\s*(?:([ap])\.?\s?m?\.?|in the (morning|afternoon|evening)|at (night))?$/.exec(x); if (!m) return null; let h = Number(m[1]); const min = Number(m[2] ?? 0); const p = m[3] ?? (m[4] === 'morning' ? 'a' : m[4] || m[5] ? 'p' : null); if (h > 23 || min > 59 || (p && (h > 12 || !h))) return null;
-  if (p === 'p' && h < 12) h += 12; else if (p === 'a' && h === 12) h = 0; else if (!p && half === 'pm' && h > 0 && h < 12 && !/^0/.test(x)) h += 12; else if (!p && half === 'night' && h > 0 && h < 13) h = h === 12 ? 0 : h > 4 ? h + 12 : h; return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+  if (p === 'p' && h < 12) h += 12; else if (p === 'a' && h === 12) h = 0; else if (!p && half === 'pm' && h > 0 && h < 12 && !/^0/.test(x)) h += 12; else if (!p && half === 'meal' && h > 0 && h < 10 && !/^0/.test(x)) h += 12; else if (!p && half === 'night' && h > 0 && h < 13) h = h === 12 ? 0 : h > 4 ? h + 12 : h; return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
 }
 /** A box marked time: 'am' or 'pm' reaches the tool as 24-hour text, or the tool says it can't read it. Never a quiet guess at another time. */
 export function careful(m) {
