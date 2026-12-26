@@ -11,4 +11,4 @@ Seymour is being rebuilt. Most pages here describe the older app, which stays li
 | [releases.md](releases.md) | What each release brought |
 | r2-plan.md to r26-plan.md, [quality-plan.md](quality-plan.md), [beta-plan.md](beta-plan.md), [feature-audit.md](feature-audit.md) | History: finished plans. Kept where they are because the older app's code points to them |
 
-The new app has its own pages in `next/README.md` and `next/docs/`, on branch `claude/project-thread-8ix528`.
+The new app has its own pages in `next/README.md` and `next/docs/`. It is served at `/next/`, unlisted.

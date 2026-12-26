@@ -1,6 +1,6 @@
 # Seymour's new app
 
-The prototype Adam approved on December 25, 2026, becoming the real app: 12 groupings, 70 modules, 1,757 features. It is served at `/next/`
+The prototype Adam approved on December 25, 2026, becoming the real app: 12 groupings, 71 modules, 1,757 features. It is served at `/next/`
 on every deploy, beside today's app, until Adam says to put it live.
 
 | To do | Command |

@@ -37,8 +37,8 @@ dependencies, because CI and Cloudflare builds can't fetch the private repo).
 Adam's settled rules, the current plan and the decision log are in the Seymour project's files, not here, because this
 repository is public: `/mnt/project-files/plan/charter.md`, `plan.md` and `log.md`. Read them before starting, and update them when a
 change makes them out of date. They win over older pages. Never copy their private parts (money, open security work, Adam's
-tasks) into this repository. Which pages here are current: [docs/README.md](docs/README.md). The new app is `next/` on branch
-`claude/project-thread-8ix528`; `app/` is the older one, live now.
+tasks) into this repository. Which pages here are current: [docs/README.md](docs/README.md). The new app is `next/`, served
+at `/next/`; `app/` is the older one, live on the home page.
 
 ## Cost rules (Adam, December 15, after a ~$200 D1 bill from reloading data)
 
@@ -62,7 +62,7 @@ and the `db:check` exceptions): [docs/commons.md](docs/commons.md). The rest of 
 
 ## The new app: `next/`
 
-`next/` is the approved prototype (December 25) becoming the real app, served at `/next/` until Adam says to put it live. It shares nothing with
+`next/` is the approved prototype (December 25) becoming the real app, served at `/next/` (unlisted: don't link to it) until Adam says it replaces the home page. It shares nothing with
 `app/` but the relay, the headers and the build. Start with `next/README.md`. The library is encrypted (`next/library/`), and rows save by table and Key.
 Check: `node --test "next/tests/*.mjs" "next/library/*.test.mjs"`, `node next/tools/ui-check.mjs`, then `npm run build` and
 `node next/browser/library.mjs chromium` (add `phone`); `.github/workflows/next.yml` runs the same in Firefox and WebKit.
