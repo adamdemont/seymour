@@ -55,6 +55,7 @@ export const BATCH = { maxItems: 12, parallel: 6, cacheTtl: 300, subrequests: 48
 const encoder = new TextEncoder();
 // content-encoding keeps the site's compression: with it, Cloudflare passes the body through
 // without decompressing it (and without counting that as the relay's computing time).
+const AS_JSON = 'application/geo+json, application/json;q=0.9, */*;q=0.1';
 const PASS_HEADERS = ['content-type', 'content-encoding', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified', 'cache-control'];
 
 const problem = (e) => ({
@@ -70,13 +71,13 @@ function json(body, status) {
 async function askedFor(request) {
   if (request.method !== 'POST') {
     const q = new URL(request.url).searchParams;
-    return { url: q.get('url'), etag: q.get('etag'), modified: q.get('modified'), fresh: q.get('fresh') };
+    return { url: q.get('url'), etag: q.get('etag'), modified: q.get('modified'), fresh: q.get('fresh'), as: q.get('as') };
   }
   const text = await request.text();
   if (text.length > 8 * 1024) throw new FetchProblem('Request too large.', 'invalid');
   try {
-    const { url, etag, modified, fresh } = JSON.parse(text);
-    return { url, etag, modified, fresh };
+    const { url, etag, modified, fresh, as } = JSON.parse(text);
+    return { url, etag, modified, fresh, as };
   } catch {
     throw new FetchProblem('Send JSON: { "url": "..." }', 'invalid');
   }
@@ -108,6 +109,8 @@ export async function fetchOne(request, env = {}, ctx = null) {
     const { response, finalUrl, redirects } = await safeFetch(asked.url, {
       etag: text(asked.etag), modified: text(asked.modified),
       range: request.headers.get('range') || undefined, cacheTtl: asked.fresh ? 0 : BATCH.cacheTtl,
+      // Open data the new app reads (next/app/live): some services answer in XML unless they're asked for JSON.
+      ...(asked.as === 'json' ? { accept: AS_JSON } : {}),
     });
     if (youtubeFailed(asked.url, response.status)) {
       const atom = await youtubeStandIn(asked.url, env, ctx, origin);

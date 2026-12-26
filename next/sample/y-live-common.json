@@ -1,0 +1,14 @@
+{
+ "OutsideServices": [
+  {
+   "Key": "x-os-page-watch",
+   "ServiceKey": "page-watch",
+   "Name": "Pages you watch",
+   "Purpose": "Looks once a day at each page you chose to watch, to tell you what changed",
+   "WhatIsSent": "The address of the page, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://seymourfeeds.com",
+   "License": "Each page belongs to whoever publishes it. Seymour keeps its lines on your devices to compare them.",
+   "RouteType": "Through Seymour"
+  }
+ ]
+}

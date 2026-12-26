@@ -335,6 +335,7 @@ export async function placesOfficials(request, env, ctx, url) {
 // ahead. The question carries only the place's key. A week in the edge cache: places change
 // with releases, not by the hour. Unknown stays empty.
 const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const point = (/** @type {unknown} */ v) => (v !== null && v !== '' && Number.isFinite(Number(v ?? NaN)) ? Math.round(Number(v) * 100) / 100 : null);
 const mmdd = (/** @type {unknown} */ v) => (typeof v === 'string' && /^\d{2}-\d{2}$/.test(v) ? v : null);
 const placeKeyOk = (/** @type {string} */ k) => /^[a-z]+:[A-Za-z0-9._-]{1,60}$/.test(k);
 
@@ -361,6 +362,9 @@ export function aboutOf(r, zipR, townR, hols, now) {
     ref: str(r?.key, 80), type: str(r?.type, 20), name: str(p.Name ?? p.DisplayName ?? p.Code, 120), zip,
     town: r?.type === 'Locality' ? str(p.Name, 120) : str(parents.locality?.Name, 120), townKey: r?.type === 'Locality' ? str(r.key, 80) : str(parents.locality?.Key, 80),
     county: str(parents.county?.FullName ?? parents.county?.Name, 120), state: stateCode ? { code: stateCode, name: str(parents.state?.Name, 80) } : null,
+    countyKey: str(parents.county?.Key, 80), stateKey: str(parents.state?.Key, 80), metroKey: str(r?.metroArea?.Key, 80),
+    // The middle of the place, to about a mile, for its weather; never an address.
+    lat: point(p.Latitude), lon: point(p.Longitude),
     country: str(parents.country?.Code, 2), metro: str(r?.metroArea?.Name ?? r?.metroArea?.DisplayName, 160), timeZone: str(r?.timeZone, 60),
     climate: climateOf(r?.profile) ?? climateOf(townR?.profile),
     districts: (Array.isArray(districts) ? districts : []).map((d) => ({ shortName: str(d?.shortName, 12), name: str(d?.name, 120), share: num(d?.share), isPrimary: Boolean(d?.isPrimary) })).filter((d) => d.shortName).slice(0, 4),
@@ -390,7 +394,7 @@ export async function placesAbout(request, env, ctx, url) {
   const ref = (url.searchParams.get('ref') || '').trim();
   if (!placeKeyOk(ref)) return answer({ error: 'invalid_request', error_description: 'Send a places key as ref, like postal:US-33901.' }, 400);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/places/about?v=2&ref=${encodeURIComponent(ref)}`);
+  const key = new Request(`${url.origin}/api/svc/places/about?v=3&ref=${encodeURIComponent(ref)}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   try {

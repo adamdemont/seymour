@@ -413,3 +413,11 @@ test('an address that moved answers with a permanent redirect to where its page 
     assert.equal(res.headers.get('location'), `${O}/help/questions#problems`);
   }
 });
+
+test('the new app has its own, tighter headers; the camera and microphone stay closed everywhere else', async () => {
+  const assets = { ASSETS: { fetch: async () => new Response('x', { headers: { 'content-type': 'text/html' } }) } };
+  const get = async (p) => (await worker.fetch(new Request(`https://seymour.example${p}`), assets, {})).headers;
+  const next = await get('/next/'); const old = await get('/');
+  assert.match(next.get('permissions-policy'), /camera=\(self\), microphone=\(self\)/); assert.match(next.get('content-security-policy'), /connect-src 'self'(;|$)/);
+  assert.match(old.get('permissions-policy'), /camera=\(\), microphone=\(\)/); assert.match(old.get('content-security-policy'), /connect-src 'self' https: wss:/);
+});

@@ -10,10 +10,11 @@ import { remoteJobs } from './remote-jobs.js';
 import { travelStatus } from './travel-status.js';
 import { titles, titlesRoute } from './titles.js';
 import { recalls, recallsRoute } from './recalls.js';
+import { keyed, keyedReady, keyedRoute } from './keyed.js';
 import { openData, openReady, openRoute } from './open-data.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
-import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
+import { headersFor, HTTPS_ONLY } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
 //
@@ -108,6 +109,8 @@ function publicConfig(env) {
     recalls: { ready: true },
     // Open government data for the in-depth tools: FMCSA, PVWatts, NASA FIRMS and NPS need a free key each; CISA's KEV needs none (December 19).
     open: openReady(env),
+    // The new app's keyed public data (relay/src/keyed.js).
+    keyed: keyedReady(env),
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
@@ -149,7 +152,7 @@ async function token(request, env, url) {
   let body;
   try { body = JSON.parse(text); } catch { return fail(400, 'invalid_request', 'Request is not valid JSON.'); }
 
-  const provider = PROVIDERS[body.provider];
+  const provider = body && Object.hasOwn(PROVIDERS, body.provider) ? PROVIDERS[body.provider] : null;
   if (!provider) return fail(400, 'invalid_request', 'Unknown provider.');
   const clientId = provider.clientId(env);
   const secret = provider.secret(env);
@@ -403,6 +406,15 @@ async function api(request, env, ctx, url) {
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, oq))) return slowDown();
       return openData(request, env, ctx, url, oq);
     }
+    // Free public data that needs Seymour's key (relay/src/keyed.js): Congress, openFDA, AirNow and the rest, for the new app.
+    const kq = keyedRoute(url.pathname);
+    if (kq) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, kq, false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, kq))) return slowDown();
+      return keyed(request, env, ctx, url, kq);
+    }
     const yt = youtubeRoute(url.pathname);
     if (yt) {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
@@ -482,11 +494,11 @@ async function app(request, env, url) {
 
 function withAppHeaders(response, url) {
   const h = new Headers(response.headers);
-  for (const [k, v] of Object.entries(appHeaders())) h.set(k, v);
+  for (const [k, v] of Object.entries(headersFor(url.pathname))) h.set(k, v);
   if (url.protocol === 'https:') for (const [k, v] of Object.entries(HTTPS_ONLY)) h.set(k, v);
   // The build's own files carry a hash of what's in them in their names (/assets/name-hash.js),
   // so a copy never goes stale: kept a year without asking again. Everything else is checked.
-  if (response.ok && /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(url.pathname)) h.set('Cache-Control', 'public, max-age=31536000, immutable');
+  if (response.ok && /^\/(?:next\/)?assets\/[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(url.pathname)) h.set('Cache-Control', 'public, max-age=31536000, immutable');
   else h.set('Cache-Control', h.get('Cache-Control') || 'public, max-age=0, must-revalidate, no-transform');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
 }

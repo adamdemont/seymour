@@ -32,6 +32,14 @@ dependencies, because CI and Cloudflare builds can't fetch the private repo).
   goes in commons.json `exceptions` ({ table, rule, reason }); `db:check -- --ci` fails only on breaks not listed there.
 <!-- commons:end -->
 
+## Read first
+
+Adam's settled rules, the current plan and the decision log are in the Seymour project's files, not here, because this
+repository is public: `/mnt/project-files/plan/charter.md`, `plan.md` and `log.md`. Read them before starting, and update them when a
+change makes them out of date. They win over older pages. Never copy their private parts (money, open security work, Adam's
+tasks) into this repository. Which pages here are current: [docs/README.md](docs/README.md). The new app is `next/`, served
+at `/next/`; `app/` is the older one, live on the home page.
+
 ## Cost rules (Adam, December 15, after a ~$200 D1 bill from reloading data)
 
 - Dev, tests and CI use local resources only (`wrangler dev`, `--local`), never `--remote`.
@@ -42,7 +50,7 @@ dependencies, because CI and Cloudflare builds can't fetch the private repo).
   cost, and wait for his OK.
 - Seymour has no D1 today: each device's SQLite is created from `db/v2/schema.sql`.
 
-## Seymour
+## The older app (`app/`, live now)
 
 Seymour has no server database: each device keeps its library in SQLite, created from `db/v2/schema.sql`, and
 devices sync changes by table and column name. Adam is the only user so far (December 15), so tables change
@@ -51,3 +59,10 @@ freely to match commons, with no backward compatibility: change `db/v2/schema.sq
 How commons fits that (adapting `add`, the `migrations/` copy, `commons.json`
 and the `db:check` exceptions): [docs/commons.md](docs/commons.md). The rest of the project's rules are in
 `docs/` (start with `docs/data-model.md`).
+
+## The new app: `next/`
+
+`next/` is the approved prototype (December 25) becoming the real app, served at `/next/` (unlisted: don't link to it) until Adam says it replaces the home page. It shares nothing with
+`app/` but the relay, the headers and the build. Start with `next/README.md`. The library is encrypted (`next/library/`), and rows save by table and Key.
+Check: `node --test "next/tests/*.mjs" "next/library/*.test.mjs"`, `node next/tools/ui-check.mjs`, then `npm run build` and
+`node next/browser/library.mjs chromium` (add `phone`); `.github/workflows/next.yml` runs the same in Firefox and WebKit.

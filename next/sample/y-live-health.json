@@ -1,0 +1,193 @@
+{
+ "OutsideServices": [
+  {
+   "Key": "x-os-open-food-facts",
+   "ServiceKey": "open-food-facts",
+   "Name": "Open Food Facts",
+   "Purpose": "Looks up a food, pet food or other product by its barcode",
+   "WhatIsSent": "Only the barcode number, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://world.openfoodfacts.org",
+   "License": "ODbL",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-open-beauty-facts",
+   "ServiceKey": "open-beauty-facts",
+   "Name": "Open Beauty Facts",
+   "Purpose": "Looks up the ingredients of soap, lotion and makeup by barcode",
+   "WhatIsSent": "Only the barcode number, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://world.openbeautyfacts.org",
+   "License": "ODbL",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-usda-fdc",
+   "ServiceKey": "usda-fdc",
+   "Name": "USDA FoodData Central",
+   "Purpose": "Finds the calories and nutrients of a food",
+   "WhatIsSent": "Only the name of the food, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://fdc.nal.usda.gov",
+   "License": "CC0",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-fda-recalls",
+   "ServiceKey": "fda-recalls",
+   "Name": "FDA recall news",
+   "Purpose": "Recalls and safety alerts for food, medicine and cosmetics",
+   "WhatIsSent": "Nothing about you. It reads the whole public list. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-openfda",
+   "ServiceKey": "openfda",
+   "Name": "openFDA",
+   "Purpose": "Recall reports with lot numbers, for food and medical devices",
+   "WhatIsSent": "Nothing for the daily food list. The brand of a food or pet food you keep here. The word you typed, or one device, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://open.fda.gov",
+   "License": "CC0",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-epa-uv",
+   "ServiceKey": "epa-uv",
+   "Name": "EPA UV index",
+   "Purpose": "The UV forecast for each hour of today",
+   "WhatIsSent": "Only the ZIP code of your saved places, a few times a day for a forecast. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.epa.gov/enviro/uv-index-search",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-airnow",
+   "ServiceKey": "airnow",
+   "Name": "AirNow",
+   "Purpose": "The air quality forecast for today",
+   "WhatIsSent": "A ZIP code, or a latitude and longitude rounded to about a mile. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.airnow.gov",
+   "License": "Public data. AirNow asks to be credited, with the agencies that report to it. It is preliminary and can change.",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-web-link",
+   "ServiceKey": "web-link",
+   "Name": "A page you chose",
+   "Purpose": "Reads the words of a page whose address you typed",
+   "WhatIsSent": "Only the address you typed, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "License": "The page's own",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-usda-snap-stores",
+   "ServiceKey": "usda-snap-stores",
+   "Name": "USDA list of SNAP stores and markets",
+   "Purpose": "Finds farmers markets near you that take SNAP",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.fns.usda.gov/snap/retailer-locator",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-usgs-trails",
+   "ServiceKey": "usgs-trails",
+   "Name": "USGS trails",
+   "Purpose": "Finds public trails near you",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.usgs.gov/national-digital-trails",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-usgs-public-lands",
+   "ServiceKey": "usgs-public-lands",
+   "Name": "USGS public lands",
+   "Purpose": "Finds parks and public land near you that are open to everyone",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-wger",
+   "ServiceKey": "wger",
+   "Name": "wger exercise list",
+   "Purpose": "More exercises, with steps and pictures",
+   "WhatIsSent": "Only the kind of exercise you picked, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://wger.de",
+   "License": "CC BY-SA 4.0",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-rxnorm",
+   "ServiceKey": "rxnorm",
+   "Name": "RxNorm medicine names",
+   "Purpose": "Official names, strengths and forms of medicines",
+   "WhatIsSent": "Only the name you typed, when you press the button. Never whose it is. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.nlm.nih.gov/research/umls/rxnorm",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-dailymed",
+   "ServiceKey": "dailymed",
+   "Name": "DailyMed medicine labels",
+   "Purpose": "The official label of one medicine",
+   "WhatIsSent": "Only the name of the medicine, when you press the button. Never whose it is. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://dailymed.nlm.nih.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-npi-registry",
+   "ServiceKey": "npi-registry",
+   "Name": "Federal directory of clinicians (NPI)",
+   "Purpose": "Finds clinicians, clinics and pharmacies",
+   "WhatIsSent": "Only a ZIP and a specialty, or the name of the clinician, when you press the button. Never your name. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://npiregistry.cms.hhs.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-care-compare",
+   "ServiceKey": "care-compare",
+   "Name": "Medicare Care Compare",
+   "Purpose": "Hospitals in your county, with their emergency rooms and star ratings",
+   "WhatIsSent": "Only the county and state, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.medicare.gov/care-compare/",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-hrsa",
+   "ServiceKey": "hrsa",
+   "Name": "HRSA health centers",
+   "Purpose": "Community health centers that charge by income",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://findahealthcenter.hrsa.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-clinicaltrials",
+   "ServiceKey": "clinicaltrials",
+   "Name": "ClinicalTrials.gov",
+   "Purpose": "Studies that are looking for people",
+   "WhatIsSent": "Only the condition and the state, when you press the button. Never your name. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://clinicaltrials.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "x-os-nlm-conditions",
+   "ServiceKey": "nlm-conditions",
+   "Name": "NLM list of conditions",
+   "Purpose": "Suggests the usual name of a condition",
+   "WhatIsSent": "Only the words you typed, when you press the button. Never whose it is. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://clinicaltables.nlm.nih.gov",
+   "License": "Free to use",
+   "RouteType": "Through Seymour"
+  }
+ ]
+}

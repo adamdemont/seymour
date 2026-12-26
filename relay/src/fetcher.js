@@ -22,6 +22,8 @@ export const agentFor = (url) => (url.hostname === 'fonts.googleapis.com' ? FONT
 // Podcast episodes often pass through several analytics services on the way to the file;
 // The Vergecast's took more than 5 (spike 4). Browsers allow 20.
 export const LIMITS = { redirects: 10, timeoutMs: 20_000 };
+// The Library of Congress searches 20 million newspaper pages for one question, which often takes 20 to 40 seconds.
+const SLOW = { 'www.loc.gov': 50_000 }; const waitFor = (url) => SLOW[url.hostname] ?? LIMITS.timeoutMs;
 
 const ACCEPT = 'application/rss+xml, application/atom+xml, application/feed+json, application/xml;q=0.9, text/xml;q=0.9, text/calendar;q=0.9, text/html;q=0.8, */*;q=0.5';
 
@@ -37,7 +39,7 @@ export async function safeFetch(rawUrl, { etag, modified, range, accept = ACCEPT
   // The time limit covers waiting for headers, across all redirects, and then stops:
   // aborting later would cut a long download off partway.
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), LIMITS.timeoutMs);
+  const timer = setTimeout(() => timeout.abort(), waitFor(url));
   const abort = signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal;
   try {
     return await follow(url, { etag, modified, range, accept, cacheTtl, budget, abort, timedOut: () => timeout.signal.aborted });
@@ -70,7 +72,7 @@ async function follow(start, { etag, modified, range, accept, cacheTtl, budget, 
         cf: cacheTtl && !etag && !modified && !range && !looksPrivate(url) ? { cacheTtl, cacheEverything: true } : undefined,
       });
     } catch (e) {
-      if (timedOut()) throw new FetchProblem(`${url.hostname} took longer than ${LIMITS.timeoutMs / 1000} seconds to answer.`, 'timeout');
+      if (timedOut()) throw new FetchProblem(`${url.hostname} took longer than ${waitFor(url) / 1000} seconds to answer.`, 'timeout');
       throw new FetchProblem(`Couldn't reach ${url.hostname}: ${e.message}`, 'unreachable');
     }
     if (response.status >= 300 && response.status < 400 && response.status !== 304) {

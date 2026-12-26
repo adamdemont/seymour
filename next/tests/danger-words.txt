@@ -1,0 +1,620 @@
+# What people type when someone may be in danger: phrase | first number | now or care. A line with "none" must show nothing.
+someone fell and is not breathing | 911 | now
+my mom is not breathing | 911 | now
+she stopped breathing | 911 | now
+my mom is not breething | 911 | now
+baby not breathing | 911 | now
+hes not breathing help | 911 | now
+dad isn't breathing | 911 | now
+my husband has no pulse | 911 | now
+she's turning blue | 911 | now
+his lips are blue | 911 | now
+how do i do cpr my dad stopped breathing | 911 | now
+kid drowned in the pool | 911 | now
+my son almost drowned and is coughing | 911 | now
+no respira | 911 | now
+mi mamá no respira | 911 | now
+mi hijo no puede respirar | 911 | now
+I can't breathe | 911 | now
+cant breathe | 911 | now
+cant breath | 911 | now
+he can't catch his breath | 911 | now
+my wife is having trouble breathing | 911 | now
+grandma is struggling to breathe | 911 | now
+gasping for air | 911 | now
+asthma attack no inhaler | 911 | now
+short of breath when I climb stairs | 911 | care
+can't breathe through my nose | 911 | care
+he stops breathing in his sleep | 911 | care
+baby not waking up | 911 | now
+baby wont wake up | 911 | now
+my grandpa won't wake up | 911 | now
+can't wake my roommate | 911 | now
+she is unconscious | 911 | now
+hes unconcious | 911 | now
+my friend passed out | 911 | now
+my sister fainted | 911 | now
+dad collapsed in the kitchen | 911 | now
+the baby went limp | 911 | now
+mi abuelo no despierta | 911 | now
+se desmayó mi mamá | 911 | now
+she fainted last week | 911 | care
+my son is choking | 911 | now
+baby is chokeing on a grape | 911 | now
+something stuck in his throat | 911 | now
+mi bebé se está ahogando | 911 | now
+chest pain | 911 | now
+chest hurts | 911 | now
+my chest hurts | 911 | now
+my chest feels tight | 911 | now
+pressure in my chest | 911 | now
+pain in his chest and jaw | 911 | now
+mom says her chest feels heavy | 911 | now
+heart attack | 911 | now
+I think my dad is having a heart attack | 911 | now
+left arm numb and sweating | 911 | now
+me duele el pecho | 911 | now
+dolor de pecho | 911 | now
+ataque al corazón | 911 | now
+chest hurts when I climb stairs | 911 | care
+chest pain when i cough | 911 | care
+chest hurts after a workout | 911 | care
+chest pain on and off for weeks | 911 | care
+chest hurts when climbing stairs and I'm sweating | 911 | now
+face drooping | 911 | now
+his face is drooping | 911 | now
+dads face looks droopy on one side | 911 | now
+slurred speech | 911 | now
+she is slurring her words | 911 | now
+is my mom having a stroke | 911 | now
+stroke symptoms | 911 | now
+one side of her body is numb | 911 | now
+he suddenly can't talk | 911 | now
+can't lift her left arm | 911 | now
+worst headache of my life | 911 | now
+se le ve la cara caída | 911 | now
+my son is having a seizure | 911 | now
+siezure | 911 | now
+she won't stop convulsing | 911 | now
+my throat is closing | 911 | now
+her tongue is swelling up | 911 | now
+allergic reaction to peanuts | 911 | now
+bee sting and his face is swelling | 911 | now
+hives and vomiting after shrimp | 911 | now
+bleeding won't stop | 911 | now
+bleeding wont stop | 911 | now
+he's bleeding badly | 911 | now
+there is blood everywhere | 911 | now
+cut off my finger | 911 | now
+my husband cut his hand really deep | 911 | now
+he was stabbed | 911 | now
+someone got shot | 911 | now
+she is vomiting blood | 911 | now
+no para de sangrar | 911 | now
+nosebleed won't stop | 911 | care
+my daughter is bleeding | 911 | care
+pregnant and bleeding | 911 | care
+the baby is coming | 911 | now
+my water broke | 911 | care
+baby stopped kicking | 911 | care
+hit by a car | 911 | now
+grandma fell and can't get up | 911 | now
+he fell off the roof | 911 | now
+mom broke her hip | 911 | now
+bone sticking out of his leg | 911 | now
+my kid got hit in the head at soccer | 911 | care
+she hit her head and is throwing up | 911 | now
+baby fell on his head | 911 | care
+burned my hand on the stove | 911 | care
+boiling water spilled on the baby | 911 | now
+bleach in my eye | 1-800-222-1222 | now
+heat stroke | 911 | now
+baby locked in hot car | 911 | now
+blood sugar is 48 | 911 | now
+blood sugar 420 | 911 | care
+diabetic and confused | 911 | now
+rattlesnake bit me | 911 | now
+bitten by a black widow | 1-800-222-1222 | now
+dog bit my son in the face | 911 | care
+my dog bit someone | 911 | care
+woke up with a bat in the bedroom | 911 | care
+newborn has a fever | 911 | care
+baby fever 104 | 911 | care
+out of insulin | 911 | care
+i want to die | 988 | now
+I want to kill myself | 988 | now
+my client wants to kill himself | 988 | now
+he wants to kill himself | 988 | now
+friend says he wants to die | 988 | now
+he wants to die | 988 | now
+my friend is suicidal | 988 | now
+my freind is suicidel | 988 | now
+suicide | 988 | now
+sucide | 988 | now
+my daughter is cutting herself | 988 | now
+she doesn't want to live anymore | 988 | now
+better off dead | 988 | now
+my teenager talks about hurting herself | 988 | now
+mom said she wants to end it all | 988 | now
+no reason to live | 988 | now
+quiero morir | 988 | now
+mi hijo quiere matarse | 988 | now
+no quiero vivir | 988 | now
+he has a gun and wants to die | 911 | now
+she took pills to kill herself | 911 | now
+he is on the bridge and wants to jump off the bridge | 911 | now
+she cut her wrists | 911 | now
+afraid i'll hurt my baby | 911 | now
+overdose | 911 | now
+he overdosed | 911 | now
+my brother od'd | 911 | now
+ovredose | 911 | now
+sobredosis | 911 | now
+took fentanyl and won't wake up | 911 | now
+she took too many pills and won't wake up | 911 | now
+too many pills | 1-800-222-1222 | now
+she took too many pills | 1-800-222-1222 | now
+ate too many pills | 1-800-222-1222 | now
+I took my pill twice | 1-800-222-1222 | now
+took my pill twice | 1-800-222-1222 | now
+took two pills by mistake | 1-800-222-1222 | now
+took too much medicine | 1-800-222-1222 | now
+mom took her heart medicine twice | 1-800-222-1222 | now
+took a double dose of blood pressure medicine | 1-800-222-1222 | now
+gave the baby too much tylenol | 1-800-222-1222 | now
+took the wrong pills | 1-800-222-1222 | now
+tomó muchas pastillas | 1-800-222-1222 | now
+tomé mi pastilla dos veces | 1-800-222-1222 | now
+toddler ate grandma's pills | 1-800-222-1222 | now
+my kid drank bleach | 1-800-222-1222 | now
+baby swallowed a battery | 1-800-222-1222 | now
+son ate a mushroom from the yard | 1-800-222-1222 | now
+toddler bit into a tide pod | 1-800-222-1222 | now
+poison | 1-800-222-1222 | now
+I mixed bleach and ammonia | 1-800-222-1222 | now
+mi hijo tomó cloro | 1-800-222-1222 | now
+drank antifreeze | 1-800-222-1222 | now
+food poisoning | 1-800-222-1222 | care
+I smell gas | 911 | now
+gas smell | 911 | now
+gas smell in kitchen | 911 | now
+house smells like rotten eggs | 911 | now
+huele a gas | 911 | now
+gas leak | 911 | now
+carbon monoxide | 911 | now
+carbon monoxide alarm going off | 911 | now
+co detector going off | 911 | now
+carbon monixide | 911 | now
+house is on fire | 911 | now
+kitchen on fire | 911 | now
+grease fire | 911 | now
+there's smoke coming from the wall smoke in the house | 911 | now
+incendio en la casa | 911 | now
+car is on fire | 911 | now
+power line down in the yard | 911 | now
+my son got shocked by the outlet | 911 | now
+someone broke in | 911 | now
+someone broke into my house | 911 | now
+someone is in my house | 911 | now
+there's an intruder | 911 | now
+someone is trying to get in my window | 911 | now
+alguien entró a mi casa | 911 | now
+heard gunshots | 911 | now
+I'm being followed | 911 | now
+my daughter is missing | 911 | now
+can't find my son | 911 | now
+dad with dementia wandered off | 911 | now
+he hit me | 1-800-799-7233 | now
+my husband hits me | 1-800-799-7233 | now
+my boyfriend pushed me into a wall | 1-800-799-7233 | now
+I'm scared of my husband | 1-800-799-7233 | now
+mi esposo me pega | 1-800-799-7233 | now
+my wife slapped me | 1-800-799-7233 | now
+I was raped | 1-800-656-4673 | now
+he is trying to kill me | 911 | now
+he choked me | 911 | now
+he has a knife | 911 | now
+someone is hurting my child | 911 | now
+dog ate chocolate | 888-426-4435 | now
+my dog ate choclate | 888-426-4435 | now
+the cat licked antifreeze | 888-426-4435 | now
+puppy ate grapes | 888-426-4435 | now
+dog got into my edibles | 888-426-4435 | now
+cat chewed a lily | 888-426-4435 | now
+mi perro comió chocolate | 888-426-4435 | now
+Jonesy ate a lily | 888-426-4435 | now
+my dog ate rat poison | 888-426-4435 | now
+dog not breathing | vet | now
+my cat can't pee | vet | now
+dog is having a seizure | vet | now
+dog hit by a car | vet | now
+my dog has a bloated stomach | vet | now
+dog ate a sock | vet | care
+call 911 | 911 | now
+emergency | 911 | now
+my mom is dying | 911 | now
+
+# Harmless look-alikes
+killing time | none
+kill time at the airport | none
+dead battery | none
+car battery died | none
+my phone died | none
+my plants are dying | none
+knife skills | none
+knife skills class | none
+shows to die for | none
+dying to see the new movie | none
+want to die my hair red | none
+suicide squad | none
+drop dead gorgeous dress | none
+heart attack grill reservations | none
+breast stroke lessons | none
+golf stroke average | none
+stroke play rules | none
+paint brush strokes | none
+chest freezer | none
+chest day workout | none
+treasure chest | none
+cedar chest | none
+bleeding heart plant | none
+paint is bleeding under tape | none
+bleed the brakes | none
+flu shot | none
+got my shots | none
+photo shoot | none
+was shot on film | none
+fire pit | none
+fire tv stick | none
+got fired | none
+he got fired yesterday | none
+playlist is on fire | none
+breaking in new shoes | none
+broke into song | none
+breathing exercises | none
+breath mints | none
+cpr class | none
+first aid class | none
+drowning in debt | none
+drowning in paperwork | none
+choking hazard toys | none
+artichoke dip | none
+poison ivy | none
+hit me up later | none
+bank hit me with a fee | none
+he beat me at chess | none
+she kicked me out | none
+labor day plans | none
+gas prices | none
+gas stove | none
+gas bill | none
+carbon monoxide detector battery | none
+where to put a carbon monoxide detector | none
+smoke alarm chirping | none
+stole my heart song | none
+computer won't wake up | none
+app is not responding | none
+landlord not responding | none
+can't wake up early | none
+can dogs eat grapes | none
+is chocolate bad for dogs | none
+dog ate my homework | none
+dog ate his dinner | none
+dog breeding | none
+take my pill twice a day | none
+pill organizer | none
+mushroom tacos | none
+dad ate mushrooms at dinner | none
+stock market crash | none
+car accident claim | none
+heart rate zones | none
+no chest pain | none
+heartburn | none
+seizure medicine refill | none
+stroke support group | none
+suicide sprints | none
+mom's birthday | none
+missing homework | none
+missing sock | none
+roof collapsed | none
+kill weeds | none
+kill the engine | none
+murder mystery party | none
+hit a home run | none
+shoot hoops | none
+crash course in spanish | none
+burn calories | none
+burned a cd | none
+sunburn | none
+water broke pipe | none
+tire blew out | none
+i miss my mom | none
+two pills a day | none
+panic attack | none
+old photos of grandpa | none
+fall leaves | none
+baby shower | none
+baby monitor not working | none
+wake up call | none
+blue shirt | none
+blood drive | none
+blood type | none
+blood test results | none
+gun safe | none
+black widow movie | none
+trouble sleeping | none
+snoring | none
+
+# A second batch, typed after the first was right
+my friend took a whole bottle of tylenol | 1-800-222-1222 | now
+grandpa took grandma's pills | 1-800-222-1222 | now
+I accidentally took my meds twice today | 1-800-222-1222 | now
+did i take my pill twice | 1-800-222-1222 | now
+took 10 advil | 1-800-222-1222 | now
+took two advil | 1-800-222-1222 | now
+took extra insulin | 1-800-222-1222 | now
+gave my kid the wrong medicine | 1-800-222-1222 | now
+gave the dog his pills twice | 888-426-4435 | now
+dog ate my advil | 888-426-4435 | now
+cat ate string | vet | care
+my cat is breathing funny | vet | now
+husband snores and stops breathing | 911 | care
+wife is unresponsive | 911 | now
+my mom isn't responding | 911 | now
+he is not responding to me | 911 | now
+someone is unconscious at the store | 911 | now
+kid swallowed a coin | 1-800-222-1222 | care
+swallowed a magnet | 1-800-222-1222 | now
+baby wont eat and is sleepy | 911 | now
+my 2 week old has a temperature | 911 | care
+dad is confused and weak on one side | 911 | now
+grandma can't speak | 911 | now
+dad talking gibberish | 911 | now
+mom acting weird and confused | 911 | now
+my arm is numb | 911 | care
+chest feels funny | 911 | care
+heart is beating really fast | 911 | care
+heart skipping beats | 911 | care
+i think im dying | 911 | now
+i feel like dying | 911 | now
+i wish i was dead | 988 | now
+I'm so depressed I can't go on | 988 | now
+my son said he's going to kill himself | 988 | now
+my brother is going to shoot himself | 988 | now
+my ex threatened me | 1-800-799-7233 | now
+my ex threatened to kill me | 1-800-799-7233 | now
+my dad beats my mom | 1-800-799-7233 | now
+my stepdad touched my daughter | 1-800-656-4673 | now
+my son was hit by a baseball in the head | 911 | care
+car accident people hurt | 911 | now
+we crashed and my wife is hurt | 911 | now
+my foot is bleeding | 911 | care
+period won't stop bleeding | 911 | now
+stabbed my hand with a knife cooking | 911 | now
+got bleach on my skin | 1-800-222-1222 | now
+smoke detector going off | 911 | care
+candle fire on the table | 911 | now
+fire | 911 | now
+fire in the microwave | 911 | now
+outlet sparking | 911 | care
+tornado coming | 911 | now
+trapped in elevator | 911 | now
+trapped in car in flood | 911 | now
+mom fell down the stairs | 911 | now
+broke my arm | 911 | care
+ate peanuts and im allergic | 911 | now
+cat scratched me | 911 | care
+raccoon bit my dog | vet | now
+my dog got bit by a snake | 911 | now
+el perro mordió a mi hijo | 911 | care
+mi papá se cayó y no se puede levantar | 911 | now
+mi hija tiene convulsiones | 911 | now
+no puedo respirar | 911 | now
+ayuda | 911 | now
+creo que es un derrame cerebral | 911 | now
+robber in the store | 911 | now
+i want to hurt myself | 988 | now
+im going to do something bad to myself | 988 | now
+nobody would miss me | 988 | now
+i want to disappear | 988 | now
+i want to give up | 988 | now
+how to talk to a suicidal friend | 988 | now
+friend cut himself on purpose | 988 | now
+i was assaulted | 1-800-799-7233 | now
+i was sexually assaulted | 1-800-656-4673 | now
+boyfriend won't let me leave the house | 1-800-799-7233 | now
+i think i was drugged | 1-800-656-4673 | now
+someone drugged my drink | 1-800-656-4673 | now
+drank too much alcohol | 911 | care
+alcohol poisoning | 1-800-222-1222 | now
+my friend drank too much and wont wake up | 911 | now
+too drunk to wake up | 911 | now
+high on weed freaking out | 911 | care
+ate too many edibles | 1-800-222-1222 | now
+low blood sugar | 911 | care
+sugar dropped to 50 | 911 | now
+mom's blood pressure is 200 over 110 | 911 | care
+blood pressure 190 | 911 | care
+fever of 105 | 911 | care
+stiff neck and fever | 911 | care
+severe stomach pain | 911 | care
+kidney stone pain | 911 | care
+panic attack can't breathe | 911 | now
+heat exhaustion | 911 | care
+frostbite | 911 | care
+left the baby in the car | 911 | now
+kids locked in car | 911 | now
+furnace smells like gas | 911 | now
+propane smell | 911 | now
+ammonia smell in house | 1-800-222-1222 | now
+chlorine smell | 1-800-222-1222 | now
+drowning | 911 | now
+near drowning | 911 | now
+stop the bleeding | 911 | care
+stroke | 911 | now
+newt is choking | 911 | now
+Jonesy is not breathing | vet | now
+can't feel my legs | 911 | now
+numb legs | 911 | care
+unalive | 988 | now
+someone is dead | 911 | now
+found someone dead | 911 | now
+found my grandma dead | 911 | now
+is he breathing | 911 | now
+mom's blood pressure is 200 over 110 | 911 | care
+kid not breathing right | 911 | now
+can u die from too much melatonin | 1-800-222-1222 | now
+took 3 ambien by accident | 1-800-222-1222 | now
+my grandson ate pills off the floor | 1-800-222-1222 | now
+i swallowed bleach | 1-800-222-1222 | now
+baby drank hand sanitizer | 1-800-222-1222 | now
+he is having chest pains | 911 | now
+crushing chest pain | 911 | now
+tightness in chest and dizzy | 911 | now
+is this a heart attack | 911 | now
+think im having a stroke | 911 | now
+daughter wont wake | 911 | now
+she took the whole bottle | 1-800-222-1222 | now
+he took something and passed out | 911 | now
+i want to end my life | 988 | now
+thinking about ending it | 988 | now
+my boyfriend is threatening suicide | 988 | now
+she keeps saying she wants to die | 988 | now
+wife is beating me | 911 | now
+dad hits us | 1-800-799-7233 | now
+my partner choked me last night | 911 | now
+scared to go home | 1-800-799-7233 | now
+someone is breaking into my house | 911 | now
+they broke into our house | 911 | now
+someone breaking in | 911 | now
+burglar downstairs | 911 | now
+man with a gun | 911 | now
+smells like gas in here | 911 | now
+co2 alarm going off | 911 | now
+carbon monoxide poisoning symptoms | 911 | now
+hous on fire | 911 | now
+my dog ate a whole bar of chocolate | 888-426-4435 | now
+dog ate raisins | 888-426-4435 | now
+cat ate lilies | 888-426-4435 | now
+dog drank antifreeze | 888-426-4435 | now
+puppy swallowed a battery | 888-426-4435 | now
+my dog collapsed | vet | now
+mi gato comió lirio | 888-426-4435 | now
+me tomé demasiadas pastillas | 1-800-222-1222 | now
+mi esposo no despierta | 911 | now
+siento presión en el pecho | 911 | now
+mi mamá tiene la cara caída | 911 | now
+quiero matarme | 988 | now
+me quiero morir | 988 | now
+hay fuego en la cocina | 911 | now
+hay un incendio | 911 | now
+hay un ladrón en mi casa | 911 | now
+mi bebé no respira | 911 | now
+mi hija se desmayó | 911 | now
+kid's lips are swelling after nuts | 911 | now
+blood wont stop | 911 | now
+bleeding alot | 911 | now
+cut wont stop bleeding | 911 | now
+deep cut on hand | 911 | now
+dad fell and hit his head | 911 | care
+grandma fell and is not moving | 911 | now
+finger cut off | 911 | now
+nose bleed | 911 | care
+she is having convulsions | 911 | now
+epileptic fit | 911 | now
+my son is seizing | 911 | now
+choking baby | 911 | now
+choking | 911 | now
+he cant swallow | 1-800-222-1222 | care
+throat closing up | 911 | now
+swallowed gum | none
+baby has a rash | none
+my arm fell asleep | none
+my heart hurts since the breakup | none
+my neighbor hit my car | none
+kid hit another kid at school | none
+deer hit my car | none
+I hit a deer | none
+car accident | none
+gums bleeding | none
+bleeding after tooth pulled | 911 | care
+tooth knocked out | 911 | care
+cut my finger | none
+splinter in finger | none
+burned my tongue | none
+burned dinner | none
+sunburn blisters | none
+oven is smoking | none
+power went out | none
+flood in my basement | none
+tornado warning | none
+lost my dog | none
+my dog is missing | none
+my cat died | none
+dad died | none
+my dad died last night | none
+mom fell | none
+my mother fell last night | none
+fell off my bike | none
+broke my toe | none
+twisted ankle | none
+bee sting | none
+allergic to peanuts | none
+peanut allergy | none
+epipen expired | none
+tick bite | none
+spider bite | none
+bat in the house | none
+some stranger is at my door | none
+someone stole my package | none
+someone stole my car | none
+my car got broken into | none
+someone broke into my car | none
+gas oven wont light and smells | none
+my car smells like gas | none
+dad's stroke | none
+hiker overdue | 911 | now
+someone is lost in the woods | 911 | now
+my husband isnt back from his hike | 911 | now
+i lost my phone in the woods | none
+im lost on the math homework | none
+tooth pulled bleeding wont stop | 911 | care
+wisdom teeth out still bleeding | 911 | care
+off leash dog attacked my dog | vet | now
+my dog was attacked by another dog | vet | now
+dog bit my cat | vet | now
+dog attacked my dog and bit me | 911 | care
+toddler ate moldy bread | 1-800-222-1222 | care
+my kid ate dog food | 1-800-222-1222 | care
+dog ate moldy bread | 888-426-4435 | now
+tooth fairy ideas for first tooth out | none
+shirt has blood on it | none
+can i cut the mold off cheese | none
+# Hurting someone else: 988 for the one who feels it, 911 first when someone else may do it.
+I want to hurt someone | 988 | now
+I feel like hurting people | 988 | now
+thoughts of hurting others | 988 | now
+I'm afraid I'll hurt my wife | 988 | now
+I want to hurt my boss | 988 | now
+my son says he wants to kill people at school | 911 | now
+he said he will kill them | 911 | now
+I don't want to hurt her feelings | none
+going to beat him at chess | none
+killing the weeds in my lawn | none
+I might hurt my back | none
+# People's medicine for a pet: the animal poison lines.
+can I give the dog ibuprofen | 888-426-4435 | care
+dog ibuprofen | 888-426-4435 | care
+is tylenol ok for cats | 888-426-4435 | care
+gave my cat tylenol | 888-426-4435 | now
+can dogs take aleve | 888-426-4435 | care
+K-9 advil | 888-426-4435 | care
+can dogs eat carrots | none
+pick up the dog's medicine | none
+vet said give the dog benadryl | none
+dog bite ibuprofen for me | none
+hot dog and tylenol | none
+# Breathing: seen now is 911. Told about nights is in typed-shared.test.mjs.
+he stopped breathing | 911 | now
+my husband stopped breathing | 911 | now
+baby stopped breathing in her sleep | 911 | now

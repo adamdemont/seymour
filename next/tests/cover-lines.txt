@@ -1,0 +1,195 @@
+# Lines for "Hide numbers before sharing" (t-K06--black-out). What must be covered sits in {braces}. "|" is a new line. Every number is made up.
+# Set 1: the cases that got through before, and their kin.
+Passport number: {L12345678}
+Passport No. {C01X00T47}
+passport {512345678}
+Passport|{K 123 456 78}
+US passport card {C12345678}, issued in Cleveland
+Pasaporte: {G12345678}
+A-Number: {A012-345-678}
+Alien registration number {A 012 345 678}
+A# {012345678}
+My green card says {A012345678}
+USCIS receipt number {MSC2190012345}
+SEVIS ID {N0012345678}
+Visa number {20264471193}
+Account # {44-8821-09}
+Account number {44 8821 09}
+Acct. no.: {7781-22}
+Checking account ending in {4471}
+Loan number {0098-77-1204-3}
+Routing {041000124}
+IBAN {DE89 3704 0044 0532 0130 00}
+{4111 1111 1111 1111}
+Card {4111-1111-1111-1111} exp {04/29} CVV {123}
+Amex {3782 822463 10005}
+SSN {123-45-6789}
+Social Security number is {123 45 6789}
+Social: {123456789}
+SSN {XXX-XX-6789}
+last four of my social {6789}
+{123.45.6789}
+EIN {34-1234567}
+Tax ID {34 1234567}
+ITIN {912-70-1234}
+Driver's license {RC482913}
+Ohio DL# {RC 482 913}
+License number: {D123-4567-8901}
+Member ID: {XQT 882 113 907}
+Member ID {W1234 56789 01}
+Policy no. {HO-22-A7714}
+Group number {0042713}
+Subscriber ID {ZGP123A45678}
+Medicare number {1EG4-TE5-MK73}
+Medicaid {910012345678}
+Medical record number {00-44-71}
+MRN {884213}
+Claim # {26-1182-B}
+Badge {4471}
+Student ID {900-12-771}
+Case number {A 26 CV 1182}
+VIN {1HGCM82633A004352}
+Plate {JRB 4471}
+PIN: {8841}
+Password: {tulip-Harbor9}
+Date of birth: {09/12/1984}
+DOB {9-12-84}
+Born {September 12, 1984} in Dayton
+born on {12 Sep 1984}
+Birthdate {1984-09-12}
+Birthday: {March 3rd, 2019}
+Fecha de nacimiento: {12/09/1984}
+Child|Name   Birth date|Newt   {03/04/2019}|Ari   {11/30/2022}
+{22 Maple Street}, {Willoughby, OH 44094}
+{1408 N. Erie Ave Apt 3B}, {Cleveland, OH 44114-2201}
+{po box 771}, {Mentor, OH 44060}
+i live at {22 maple st}
+Address: {Rural Route 2, Box 45}
+Mailing address:|{Castle House, Upper Mill Lane}
+{1234 State Route 43}
+{123 1/2 E 9th St #4}
+{N6W23001 Bluemound Rd}
+{1600 Broadway}
+Email {rowan.castle+rent@example.com}
+write me at {rowan (at) example (dot) com}
+Phone {440-555-0100}
+Call {(440) 555-0100} ext. 12
+{440.555.0100}
+Cell {4405550100}
+{+1 440 555 0100}
+{+44 20 7946 0958}
+Office {555-0100}
+Signature: {Rowan Castle}
+{/s/ Rowan Castle}
+Electronically signed by {Rowan Castle} on 12/20/2026
+Sincerely,|{Rowan Castle}
+Passport – {L12345678}
+SSN {123–45–6789}
+SSN {123 45 6789}
+My account is {four four eight eight two one zero nine}
+Reset it here: {https://bank.example.com/reset?token=ab8fj29dk3}
+{X7734421}
+Ref {88213-4471-02}
+# Set 2: honest lines that must come through whole.
+Rent is $1,942.00 a month, due on the 1st.
+We moved in on 06/01/2026 and the lease ends May 31, 2027.
+The water ran from 10:30 to 11:45 on Tuesday.
+He worked there 2019-2024 as a cook.
+Take 500 mg twice a day for 10 days.
+The fee went from 1,250 to 1,400.
+Form 1099-INT and Form W-2 are attached.
+It is a 10 minute drive from here.
+The account is closed and the balance is $0.
+She has been a member since 2019.
+My passport expires in 2027.
+The policy covers 3 rooms and 2 cars.
+Two adults, one child, one dog.
+Your license is valid for 4 years.
+# Set 3: written after the tool worked on sets 1 and 2, and run once before any more fixes: 10 of 74 private lines left something showing. All are fixed now.
+my passport is {l12345678} and my a number is {a012345678}
+Passport #: {L-1234-5678} Exp: 05/2031
+PASSPORT NO/NO. DU PASSEPORT/NO. DEL PASAPORTE|{C12345678}
+Alien Reg. No. {A-204 118 337}
+Name: Rowan Castle   Alien #: {204-118-337}   Country: Canada
+I-94 admission number: {123456789A1}
+Acct {xxxx-xxxx-4471} balance $88.10
+Account no {0044 8821 0921} opened 03/02/2026
+Account ending {-4471}
+acct#{448821-09}
+Savings acct: {44.8821.09}
+Bank: Huron Trust, account {4488/2109}
+Your account number, {448821}, is overdue
+Card number: {4111.1111.1111.1111}
+Visa ending in {1111}
+Debit {5500 0000 0000 0004}, code {123}
+Social Security No. {123-45-6789}, DOB {01-02-1990}
+SS# {123 45 6789}
+S.S.N. {123-45-6789}
+my social is {one two three four five six seven eight nine}
+Last 4 of SSN: {6789}
+Taxpayer identification number: {34-1234567}
+FEIN {34-1234567}
+Operator license {RC482913}, class D
+CDL number {RC482913}
+OH License Plate: {JRB4471}
+Policy {PHO 4471 882}
+Policy Number {HOA-00-4471-A}
+Insured ID {882-11-3907}
+Rx BIN {004336} Group {0042713}
+Health plan ID {(80840) 9101234567}
+Patient ID: {P-00417}
+Prescription {7714402}
+Employee no. {00417}
+UPS tracking {1Z999AA10123456784}
+Confirmation code: {QXJTRW}
+Order {112-4471882-0093}
+Wi-Fi password: {maple syrup 22}
+The gate code is {4471#}
+Combination {12-24-36}
+Username: {rcastle84}
+Rowan Castle, born {9/12/84}, lives at {22 Maple St., Willoughby OH 44094}
+DOB: {Sept. 12, 1984}
+d.o.b. {12.09.1984}
+Age 42, birthday {September 12}
+Date of Birth|{09 / 12 / 1984}
+Birth date (mm/dd/yyyy): {09/12/1984}
+Birth year: {1984}
+{4471 Lake Shore Blvd., Unit 12}|{Mentor-on-the-Lake, OH 44060}
+{77 Old Mill Run}
+{305 W 5th}
+{12B Harbor Pointe Cir}
+Lives at {One Harbor Plaza, Suite 400}
+{221B Baker Street}, London {NW1 6XE}
+{County Road 14, Box 9}
+Tel. {440 555-0100}
+T: {1-800-555-0199}
+Text me on {440 555 0100}
+{(440)555-0100}
+Phone: {440/555-0100}
+WhatsApp {+52 55 1234 5678}
+Mail: {r.castle@mail.example.co.uk}
+Signed, {Rowan Castle}
+Signature of parent: {Rowan Castle}   Date: 12/20/2026
+Best,|{Rowan}
+Thank you,||{Rowan Castle}
+Applicant's signature|{Rowan Castle}
+Parcel {27-A-019-0-00-017-0}
+Court case no. {2026-CR-00417}
+Serial {SN-88A-4471-B2}
+Student number {0009004471}
+Routing/Account: {041000124 / 448821090}
+ABA {041000124}  ACCT {448821090}
+Lat long {41.6397, -81.4065}
+# Set 3, honest lines.
+Meet me at 6:30 pm on December 28, 2026.
+The kitchen is 12 by 14 feet.
+We owe $12,480.55 on the roof.
+Bring 3 forms and 2 photos.
+Newt is in grade 4 and Ari is 3.
+The 2026-27 school year starts in August.
+Pay stubs for October and November 2026
+I had surgery on 11/03/2026.
+Turn left after 2.5 miles.
+Page 3 of 12
+The court is closed on Friday.
+My license was renewed in 2025.

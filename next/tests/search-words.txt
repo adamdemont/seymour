@@ -1,0 +1,1044 @@
+# # What people type or where it may lead (any one of these in the top three). Written before the search was changed.
+# CODE/tool is a tool, CODE:tab a page of a module, x-name a screen, CODE alone any page or tool of that module.
+# --- searches the panels missed
+lice | F04
+snoring | F07/snoring-check
+snore | F07/snoring-check
+cpap | F07/machine
+varroa | G05/hive
+illegal lockout | E05/tenant, E05/situation
+who has my drill | G03/lending
+how to wash sheets | F04/fresh-linens
+marathon | F03/plan-to-event, C04/marathon
+water aerobics | F03/start-a-program, F03/places-to-move, F03/find-exercise
+swimming pool exercise | F03/start-a-program, F03/places-to-move, F03/find-exercise
+prosthetic leg | F03/start-a-program, F03/other-ways, F05/equipment
+amputee | F03/start-a-program, F03/other-ways, F05/equipment
+condo fee | G01, E07/notice, D02
+scared of the dentist | F01/comfort-card
+braces wire poking | F01/tooth-pain, F01/dental-emergency, F01/wear-time
+can i break my lease | G01/lease, E05/tenant, H01/keep-leave, G01:lease
+break lease | G01/lease, E05/tenant, H01/keep-leave, G01:lease
+401k match | D07/match
+will | H03/will-trust, H03/ready, H03/packet
+probate | H03/executor, H03/worth
+w2 | D09/forms
+price match | D08
+abortion both sides | E03/both-sides, E03/issue
+what to do when someone dies | H03/after-death, x-life-someone-dies
+phone storage full | L01/how-to, L01/health
+free up space | L01/how-to, L01/health
+quit job gap | A02/gaps
+resume gap | A02/gaps
+share a list | K05/print, K05/send-on
+green card expires | K06/ids, K06/expiring, H02/immigration
+study for ged | B02/ged
+sick day tell school | B01/absences
+open mic | C09/clubs
+concert near me | C05/shows
+concert | C05/shows, C05/live
+rip current | J01/beach
+yellow leaves | J04/wrong
+is the lake safe to swim | J06/bloom, J01/water-now, J06/water
+water safe | J06/water, J06/bloom, J01/water-now, F02/safe-food
+bat in my house | J03/animal, J03/rescue, J03/danger
+campsite | J01/camp
+wheelchair ramp restaurant | I02/access, I02/works
+weather log | I05/log
+log my set | C09/after-mic, C09/stage-time
+i read a book | C03/sit, C03/finish
+sports injury | C08/log-injury
+cemetery | I04/graves
+printer not working | L01/fix
+# --- work
+i got fired | A01/laid-off, x-life-losing-a-job
+boss didn't pay me | A01/owed, E05/worker
+overtime pay wrong | A01/hours, A01/stub-check
+clock in | A01/clock
+i got written up at work | A01/warning
+quitting my job | A01/leaving, x-life-losing-a-job
+how much should i be making | A01/pay-fair
+vacation days left | A01/time-off
+make a resume | A02/resume, A02/first-resume
+resumay | A02/resume, A02/first-resume, A02/check
+job application | A02/copy, A04/fit, A04/reader
+list my references | A02/references
+business card | A03/scan, A03/card
+who can help me find a job | A03/reach, A03/who
+is this job a scam | A04/scam, L04/scam
+job interview tomorrow | A04/prep, A04/practice
+they offered me the job | A04/offers, A04/negotiate, A04/decoder, A04/before
+thank you note after interview | A04/followups, A04/debrief, A04/letter, A03/thanks
+career change | A04/explore, A04/training, A04/gaps, A04/jobfacts
+# --- school
+kid missed school | B01/absences
+parent teacher conference | B01/ask-meeting
+iep meeting | B01/ask-meeting, B01/service-gap, B01/school-clock, E05/school
+pay for college | B01/fafsa, B01/aid-letter, B01/four-years, D07/college, B01:paying
+fafsa | B01/fafsa
+scholarship | B01/scholarship-check
+homeschool hours | B01/homeschool
+transfer credits | B01/cheapest-credits, B01/degree-progress
+flash cards | B02/study, B02/note-cards, B02/quiz
+flashcards | B02/study, B02/note-cards, B02/quiz
+pomodoro | B02/focus
+times tables | B02/math-facts
+study for a test | B02/study-plan, B02/test-days, B02/quiz, B02/study
+learn spanish words | B02/words, B02/study
+reading log | B02/reading-sheet, C03
+is this true | B03/fact-check
+fake news | B03/fact-check, B03/source-check, E03/same-story
+how do i fix a leaky faucet | B03/how-to, G01/fix, G01/repair, G01/trouble
+who is this actor | B03/name-card, C04/people, C10/who
+library card | D04/library, B03/card-finder
+# --- fun
+what should we play | C01/tonight
+board game rules | C01/rules
+video game refund | C01/refund
+kids too much screen time | C01/kid-time, L03/kids
+how much yarn do i need | C02/yarn
+sell my crafts | C02/worth, C02/counter, C02/shop-math, C02/sales-year
+knitting pattern | C02/can-make, C02/in-time, C02:patterns
+library books due | C03/loans
+overdue library book | C03/loans, x-reminders
+book club | C03/club
+comic books | C03/pull, C03:comics
+what movie should we watch | C04/tonight, C04/vote
+where can i stream it | C04/services, C10/services
+drive in movie | C04
+name that song | C05/heard
+tune my guitar | C05/chords
+practice piano | C05/practice
+vinyl record worth | C05/pressing, C05/album, C05
+podcast for a long drive | C06/car-ride, C06/queue, C06/smart-list
+new podcast | C06/discover
+ham radio | C07/ham-log, C07/log-contact
+radio station near me | C07/find-station, C07/reach
+fantasy football | C08
+youth baseball pitch count | C08/pitch-rest
+concussion | C08/return-steps, C08/log-injury, F05/first-aid
+team snack schedule | C08/swap
+write a joke | C09/rewrite, C09/set-builder, C09
+comedy show | C09/tour, C09/night-out, C09/dates
+what episode was i on | C10/next, C10/recap
+new season release date | C10/coming, C10/episodes
+cut the cord | C10/antenna, C10/services, C10/pause
+broadway tickets | C11/cheap, C11/to-see, C11/seat
+learn my lines | C11/lines
+audition | C11/audition
+# --- money
+atm fee | D01/fees
+overdrawn | D01/fees, D01/first-aid, D01/until-payday
+switch banks | D01/switch-banks
+lost my debit card | D01/lost-card
+balance my checkbook | D01/reconcile
+broke until payday | D01/until-payday, D02/short, E06
+make a budget | D02/propose, D02/month, D02/first-month, D02/style
+cancel gym membership | D02/cancel
+lower my internet bill | D02/negotiate, L03/credit, L03/kit
+subscriptions i forgot | D02/subs, D02/trim
+split the bill | D02/settle
+can't pay my bills | D02/short, E06, D02/negotiate
+credit score | D03/score
+pay off credit cards | D03/payoff, D03/debts
+debt collector keeps calling | D03/collections
+student loan payment | D03/student, B01/loan-view
+mistake on my credit report | D03/dispute, D03/read-report
+free stuff | D04
+gift card balance | D04/spend, D04/enter, D04/due
+birthday freebies | D04/birthday
+senior discount | D04/age
+donate clothes | D05/where, D05/values
+is this charity legit | D05/real
+volunteer hours | D05/hours, D05/shift
+car accident | D06/crash, G06/crash
+insurance denied my claim | D06/appeal
+do i have enough insurance | D06/gaps, D06/covered
+insurance went up | D06/renewal, D06/compare
+open enrollment | A01/enroll, D06/plans, D06/windows
+when can i retire | D07/on-track, D07/independence
+social security age | D07/social-security
+sell my stocks | D07/before-sell, D07/sell
+return a package | D08/returns
+where is my package | D08/parcel
+black friday deal | D08/prices, D08/best-time, D08/wait
+christmas presents | D08/gifts
+secret santa | D08/swap
+do my taxes | D09
+tax refund | D09/refund
+irs letter | D09/explain
+1099 | D09/forms
+quarterly taxes | D09/quarterly
+# --- government and law
+who is my congressman | E01/find
+write my senator | E01/write
+where do i vote | E02/sites
+register to vote | E02/registered
+mail in ballot | E02/mail
+arguing politics with family | E03/talk
+pothole | E04/report
+renew my license | E04
+dmv | E04
+passport application | E04
+post office closed today | E04/closings
+stopped by police | E05/police
+wheelchair accommodation at work | E05/accommodation
+landlord won't fix heat | E05/tenant, G01/repair
+food stamps | E06/screener, E06:food, E06/local
+snap benefits | E06
+unemployment | E06/jobless
+medicare | E06/medicare, D06/windows
+disability benefits | E06/disability
+hoa letter | E07/notice
+fence permit | E07/permit, E07/can
+can i have chickens | E07/can, E07/place
+cancel a contract | H01/change-mind, H01/keep-leave, D02/cancel
+sign a contract | H01/before, H01/read-it
+need a lawyer | H02/find-help, H02/lawyer
+speeding ticket | H02/ticket
+jury duty | H02/jury
+someone is suing me | H02
+expunge my record | H02/sealing
+child support | H02/family, H02/order
+restraining order | H02/safe, H02:private
+make a will | H03/will-trust, H03/ready, H03/packet
+power of attorney | H03
+funeral costs | H03
+# --- health
+toothache | F01/tooth-pain
+knocked out tooth | F01/dental-emergency
+dentures hurt | F01/denture
+no dental insurance | F01/find-affordable-care, F01/compare-plans
+what's for dinner | F02/the-week, F02/cook-with-what-i-have
+is this food still good | F02/safe-food, F02/leftovers, F02/use-soon
+peanut allergy | F02/check-a-dish, F02/allergy-card, F05/allergy-history
+count carbs | F02/carbs-and-sugar, F02/log-it
+grocery list | F02/shopping-list, K05
+lose weight | F02/weight-trend, F02/goals, F03
+back pain | F03/sore-spot, F03/therapy-round, F05/log-symptom
+workout at home | F03/quick-session, F03/start-a-program, F03/find-exercise
+stretch at my desk | F03/desk-breaks
+grandma fell | F03/falls-check
+sunburn | F04/sunscreen, F05/first-aid
+dry skin | F04
+haircut | F04/next-cut, F04/show-the-barber
+bathing my mother | F04/care-log
+refill prescription | F05/refills
+missed a pill | F05/can-i-take-another, F05/todays-doses, F05/label-check
+blood pressure | F05/readings
+high fever | F05/first-aid, F05/log-symptom, F05/find-care
+urgent care or er | F05/find-care
+medical records | F05/get-records, F05/import-records
+hospital bill too high | F05/bill-check
+flu shot | F05/shot-record, F05/whats-due
+period tracker | F05/cycle
+panic attack | F06/calm, F06:help, F06/help-now
+i feel depressed | F06
+find a therapist | F06/find-support
+quit drinking | F06/recovery, F06/craving
+grief | F06/grief
+can't sleep | F07
+baby won't sleep | F07/night-feeds, F07/child-sleep, G02/baby
+jet lag | F07/body-clock
+nightmares | F07/dreams, F07/child-sleep
+# --- home and family
+water leak | G01/trouble
+no hot water | G01/trouble, G01/fix, G01/repair
+smoke detector beeping | G01, L01/batteries
+paint color | G01/paint
+find a plumber | G01/pros
+chores for kids | G02
+babysitter | G02/sitter
+family tree | G02/tree, G02:tree
+custody schedule | G02/two-homes, x-life-divorce
+aging parents | G02/parent, x-life-parent-needs-help, G02:care
+lost my keys | G03/where
+where did i put it | G03/where
+is it under warranty | G03/warranty, D06/layers
+my bike was stolen | G03/theft
+too much stuff | G03/five, G03/one-out, G03
+change my address | G04/tell
+rent a truck | G04/movers, G04/budget, G04
+security deposit | G04/deposit
+apartment hunting | G04/compare, G04/tour, G04/packet, G04/listing
+buy a house | G04/buying, G04/afford, G04:buy
+dog ate chocolate | G05/chocolate, G05/emergency
+cat not eating | G05/emergency, G05/wellbeing, G05/record
+lost dog | G05/lost
+puppy training | G05/training
+vet bill too expensive | G05/help-paying, G05/costs
+flying with my dog | G05/travel
+check engine light | G06/light
+flat tire | G06/roadside, G06/tires
+oil change | G06/next, G06/diy
+gas mileage | G06/mpg
+sell my car | G06/bill-of-sale, G06
+teen driver | G06/teen
+# --- out and about
+plan a trip | I01
+flight canceled | I01/rights, I01/cancel
+packing list | I01/pack
+road trip | I01/drive
+date night | I02/together, G02/two-of-us
+things to do this weekend | I02/weekend
+restaurant recommendations | I02/eat
+rainy day with kids | I02
+trash day | I03/town, I03/where-goes, I03:town
+recycle batteries | I03/where-goes, L01/batteries
+food bank | I03/help-near, E06/local, E06:food
+block party | I03
+who lived in my house before | I04/house
+family history | I04, G02
+record grandpa's stories | I04/interview, G02/story, G02/interview
+what to wear today | I05/wear
+tornado | I05
+power outage | I05/outage, F02/power-cut, L01/dark
+snow day | I05/school, B01/days-off
+hiking trail | J01/find-trail
+fishing license | J01/fish-rules
+tide times | J01/tides
+shooting stars | J01/dark, I05/sky
+found a baby bird | J03/rescue
+raccoon in attic | J03/animal
+mice | J03/animal, J03/signs, J03:bugs
+bee sting | J03/bite, F05/first-aid
+when to plant tomatoes | J04/now, J04/frost
+plant is dying | J04/wrong
+poison ivy | J04/toxic, J04/what, J03/danger, F05/first-aid
+grass is brown | J04/lawn
+mold in bathroom | J05/mold
+sourdough starter | J05/starter
+what mushroom is this | J05/key
+found a tick | J06/tick
+mosquito bites | J06/bites, J03/bite
+pond algae | J06/bloom, J06/tank
+# --- writing, plans, people, tech
+unsubscribe from newsletters | K01, D02/cancel
+save an article | K01/keep
+calendar for school | K02/bring, K02, B01/days-off
+planning a birthday party | K02
+doctors appointment tuesday | K02/quick, F05/book-a-visit
+to do list | K03, x-reminders
+i'm overwhelmed | K03/load, F06, K03/stuck
+new habit | K03/check, K03
+start a journal | K04/write, K04/start-me
+meeting notes | K04/meeting
+pick a random name | K05/pick
+packing checklist | I01/pack, K05
+birth certificate | K06/ids, K06/find, K06
+scan a document | K06/snap, K06/file-it
+christmas cards | K07/cards
+what's her name | K07/remember-who
+call my friends more | K07/week, K07
+phone won't charge | L01/fix
+computer is slow | L01/fix, L01/bench
+how do i take a screenshot | L01/how-to, L02/shortcuts
+which charger | L01/cables
+app keeps crashing | L02/app-help, L02/status, L02/bug
+is netflix down | L02/status
+wifi password | L03/guest-card, L03/network, L03/addresses, L03
+internet not working | L03
+forgot my password | L04/recovery, L04
+got hacked | L04/hacked
+weird text message | L04/scam, L04/link
+spam calls | L04
+# --- misspelled and messy
+calender | x-calendar, K02
+recipies | F02
+perscription refill | F05/refills
+vetrinarian | G05
+insurence claim | D06/claim, G03/claim
+mortage | G01/mortgage, G04, D03
+excercise | F03
+medecine | F05
+birthday ideas for wife | D08/gifts, K02/birthdays, K02
+restaraunt | I02
+grocerys | F02, K05
+apointment | F05, K02
+morgage payment | G01/mortgage, D03, D02
+resturant tip | I02/tables, I02/pay, I02/eat, I02
+libary | C03, D04/library, D04/library-ask
+# --- said without looking: written by someone who had not seen what the search knew
+my boss cut my hours | A01
+how many vacation days do i have | A01
+write a cover letter for a bakery job | A04, A02
+got laid off today | A01, E06, x-life-losing-a-job
+people i met at the conference | A03, K07
+kid has a fever cant go to school | B01, F05
+when does school start again | B01, K02
+help with fractions | B02
+practice spanish words | B02
+what is photosynthesis | B03
+who wrote dracula | B03, C03
+game for 5 people | C01
+unfinished sweater | C02
+library books are late | C03
+want to watch something funny | C04, C09, C10
+piano recital | C05, K02
+podcast about history | C06, I04
+fm station | C07
+soccer practice saturday | C08, K02
+comedian coming to town | C09
+which season am i on | C10
+tickets for hamilton | C11
+bank took money twice | D01, D02
+how much can i spend this week | D02
+too many credit cards | D03
+someone owes me 40 dollars | D03, D02
+senior coffee discount | D04
+get rid of old clothes | D05, G03
+hail damaged my roof | D06, G01
+can i retire at 62 | D07
+broken when it arrived | D08
+wrong size shoes send back | D08
+got a letter from the irs | D09
+do i owe taxes on babysitting | D09
+email my mayor | E01
+where is my polling place | E02
+argue both sides of gun laws | E03
+streetlight is out | E04
+renew drivers license | E04, K06
+landlord wont return deposit | E05, G04, H01, H02
+help paying the electric bill | E06, D02
+can i burn leaves in my yard | E07
+gym wont let me cancel | H01, D02
+neighbor owes me money take him to court | H02
+grandpa passed away | H03, x-life-someone-dies
+who gets the house when i die | H03
+tooth fell out | F01
+what can i cook with chicken and rice | F02
+is milk still good after a week | F02
+my knee hurts when i run | F03, F05
+start walking every day | F03, K03
+bad breath | F04, F01
+ran out of blood pressure pills | F05
+bee stung my kid | F05, J03
+i feel sad all the time | F06
+cant sleep | F07
+baby wont sleep | F07, G02
+sink is dripping | G01
+furnace filter | G01
+who cleans the bathroom this week | G02, G01
+where did i put the drill | G03
+packing boxes labels | G04
+dog wont eat | G05
+cat is throwing up | G05
+car wont start | G06
+next oil change | G06
+flight got cancelled | I01
+passport for trip to canada | I01, K06, E04
+kid friendly restaurant | I02
+something to do on a rainy day | I02
+neighbors dog barks all night | I03, E07
+old photos of our town | I04
+great grandmother born where | I04, G02
+is it going to snow tomorrow | I05
+tornado warning | I05, x-emergency
+good beach day | J01
+easy hike with a stroller | J01
+what bird is this | J03
+mouse in the kitchen | J03, G01
+tomato plants have spots | J04
+mold in the basement | J05, G01
+tick bite | J06, F05
+green water in the pond | J06
+too much news | K01, E03
+dentist appointment reminder | K02, F01, x-reminders, K03
+leave the house on time | K02, G02
+remind me to call mom | K03, x-reminders, G02
+write about my day | K04
+packing list for camping | K05, J01, I01
+birth certificate copy | K06, E04, G02
+where is my social security card | K06, E04
+aunt birthday | K07, K02, x-people, G02
+friends address for christmas cards | K07
+laptop is slow | L01
+cracked phone screen | L01
+stop paying for an app | L02, D02
+internet keeps dropping | L03
+wifi password for guests | L03
+someone got into my email | L04
+strange text about a package | L04
+make the text bigger | x-themes, L01
+print everything for the babysitter | G02, x-emergency, x-letters, K06
+back up my photos | L01, x-backup, L02
+move my contacts from iphone | x-import, K07, L01
+undo what i just did | x-history, x-trash
+turn off sports | x-modules, C08
+asked for a raise and got no | A01
+need a letter of recommendation | A02, A03, A04, B01
+interview on zoom tomorrow | A04
+report card came | B01
+my son hates reading | B01, B02, C03
+how do you change a flat | B03, G06
+kids play video games too much | C01, G02
+crochet a baby blanket | C02
+whats the next book in the series | C03
+movies like jaws | C04
+learn guitar | C05, B02
+my team lost | C08
+who took my money | D01, L04
+rent went up | D02, E05, G01, G04
+pay down my loan faster | D03
+earn points at the grocery store | D04
+where does the food drive drop off go | D05
+is my stolen bike covered | D06
+how much is my 401k worth | D07
+is this a good deal on a tv | D08
+self employed taxes | D09
+school board meeting | E04, E01, E02, B01
+pothole on my street | E04
+cop pulled me over | E05, E07
+am i eligible for medicaid | E06
+build a deck without a permit | E07
+roommate wont pay his share | D02, H01, G04, D03
+divorce papers | H02, x-life-divorce
+power of attorney for my dad | H03
+jaw hurts | F01, F05
+cook for someone with diabetes | F02
+stretches for my lower back | F03
+how often should i shower | F04
+rash wont go away | F05, F04
+my husband drinks too much | F06, F05, G02
+grinding teeth at night | F01, F07
+babysitter instructions | G02
+lent my ladder to someone | G03
+new puppy | G05
+squeaky brakes | G06
+car seat on a plane | I01, G06
+anniversary dinner | I02, K02, C04
+who lived in our house before | I04, G01
+how cold tonight | I05
+snake in the yard | J03
+is this mushroom safe | J05
+ticks on my dog | J06, G05
+morning headlines | K01
+meeting got moved to thursday | K02
+too much to do today | K03
+gratitude journal | K04
+wedding guest list | K05, K02, x-life-getting-married
+find my lease | K06, G01, G04
+new phone number for dana | K07, x-people
+phone battery dies fast | L01
+no signal at home | L03
+someone is stealing my identity | L04, D03
+my mother is getting forgetful | F05, F06, G02, x-life-parent-needs-help
+hot flashes | F05
+my kid wont eat vegetables | F02
+what do i say in an interview | A04
+my coworker is stealing my tips | A01
+online degree | B01, B02
+trivia night questions | C01, B03
+how much wood do i need for a shelf | C02, G01
+audiobooks for a road trip | C03, C06
+is the new movie any good | C04
+karaoke songs | C05
+when do the playoffs start | C08
+missed last nights episode | C10
+direct deposit not showing up | D01, A01
+save for a vacation | D01, D02, I01, K03
+collection agency calling me | D03
+free museum day | D04, I02
+tax receipt for goodwill | D05, D09
+fender bender | D06, G06
+ups lost my package | D08
+owe the irs | D09
+register to vote after moving | E02, G04
+section 8 waiting list | E06
+can my landlord evict me in winter | E05
+noise ordinance | E07, I03
+get a refund from a contractor | H01, H02, D08
+make a will without a lawyer | H03
+baby teeth falling out | F01
+low sodium dinner | F02
+home workout no weights | F03
+get rid of dandruff | F04
+allergic reaction | F05, x-emergency
+postpartum | F06, F05
+grieving my dad | F06, H03
+snoring husband | F07
+clogged toilet | G01
+allowance for kids | G02, D01
+sell my couch | G03, D08
+change my mail to new address | G04, E04
+dog vaccines | G05
+how much air in my tires | G06
+hotel for two nights | I01
+date night ideas | I02, G02
+borrow a cup of sugar from a neighbor | I03, G03
+high winds tonight | I05
+kayak launch | J01
+deer eating my garden | J03, J04
+houseplant dying | J04
+red tide | J06, J01
+double booked | K02
+break a project into steps | K03
+dream journal | K04, F07
+top ten movies list | K05, C04
+send thank you cards | K07, x-letters, D08
+printer offline | L01
+how to update windows | L01, L02
+router reset | L03
+was my password leaked | L04
+CPAP mask leak | F07, F05
+trouble sleeping | F07
+movers holding my stuff | G04
+can I break my lease | E05, G01
+locked keys in car | G06
+sold my car | G06
+brakes grinding | G06
+who has my drill | G03/lending, I03
+we keep fighting about money | D02/couple
+collect a judgment | H02/money
+wage garnishment | D03/collections, H02
+service dog denied | E05/accommodation
+Medicaid cut off | E06
+my grandson needs bail money | L04/scam
+my kid is being bullied | B01, A01
+gmail not working | L02
+cable modem return | L03
+my boss wrote me up | A01
+wheelchair seats theater | C11/access
+kids show ok for 5 year old | C04, C10
+is it safe to walk on ice | J01/ice
+dog met coyote | J03
+letters of administration | H03/executor
+do I need renters insurance | D06/gaps
+certificate of insurance | D06, K06/proof
+filibuster | E03/terms
+my tooth fell out | F01
+tree fell on my roof | D06, I05
+pop up says i have a virus | L04/scam
+swim practice moved | K02/once
+work four on three off | K02/shifts
+cdl practice test | B02/ready-paths
+hazmat test | B02/ready-paths
+hiker overdue | J01/overdue
+someone is lost in the woods | J01/overdue
+raccoon in my attic | J03/rescue
+baby squirrel | J03/rescue
+walkie talkie | C07/two-way
+gmrs | C07/two-way
+dropped stitch | C02/stitch
+how to knit | C02/stitch
+how early to get to the theater | C11/before-go
+quiet places | I02/works
+open at 3 am | I02/eat
+wind limit for a tent | I05/tent
+apple scab | J04/wrong
+whatsapp | L02/app-help
+sick today | B01/absences
+send grandma a picture | L01/how-to
+ounces in a cup | B03/look-up
+is this job offer real | A04/scam
+is there school today | B01/school-day
+what should i do now | K03/now
+first date safety | K07/date
+book for a 7 year old | C03/next
+somebody took 60 dollars out of my checking and it wasn't me | D01/first-aid
+a man says he is from my bank and wants me to move my money | D01/first-aid
+mom can't make decisions anymore | G02/parent, H02/family
+gym took money after I cancelled | H01/keep-leave
+lost my social security card | E04/errand
+I got served papers | E07/deadline
+I'm being sued | E07/deadline
+they say I was overpaid | E06/appeal
+food stamp overpayment letter | E06/appeal
+street not plowed | E04/who-handles, E04/report
+service dog not allowed in restaurant | E05/accommodation
+did he really say that | E03/promise
+# --- in trouble with money or court (round 10)
+payday loan is due and I cannot pay | D03/cant-pay
+behind on car payment | D03/cant-pay
+they lost and never paid me | H02/collect
+collect money I won in court | H02/collect
+can police look in my phone | E05/police, E05/situation
+reaffirmation agreement | D03/bankruptcy
+bankruptcy | D03/bankruptcy
+borrow from my 401k | D07/plan-loan
+1099 for a contractor | D09/send-1099
+how did she vote on the library budget | E01/voted
+couch delivered damaged | D08/returns
+background check for volunteers | D05
+required minimum distribution | D07/must-take
+my dad stopped answering his phone | G02/cant-reach
+can't reach my mom | G02/cant-reach
+welfare check | G02/cant-reach
+bed sore heel | F04/spot-check
+wound won't heal | F04/spot-check
+head lice treatment | F04/care-log
+hypo at night | F05/readings
+stop using phone in bed | F07/night-mode
+fire extinguisher inspection | G01/ready
+record player worth | G03/value
+price everything in the house to sell | G03/sell-many
+dog fight at the park | G05/emergency
+kelley blue book | G06/repair-or-replace
+
+# --- round 10: what the votes missed
+tick behind her knee | J06/tick
+I found a tick on my son's scalp | J06/tick
+understudy sick | C11/rehearse
+who won Catan last time | C01
+little bites in a line on my arm | J03/bug,J03/bite
+neighbor needs a ride to dialysis | I04,I03,K07,G06
+bed sore heel | F04/spot-check
+pressure sore | F04/spot-check
+check a wound | F04/spot-check
+hypo at night | F02,F05,F04
+what is my record player worth | C06,C09,C10,G03,C02,D08
+kelley blue book | G06
+annual inspection fire extinguisher | G01,I05,G03
+dog fight at the park | G05
+stop using my phone in bed | F07,L01,F06
+snoring | F07
+payday loan is due and I cannot pay | D02/short,D03
+behind on car payment | D02/short,D02/negotiate,D03
+reaffirmation agreement | D03,H02,H01
+what did congress do this week | E01,E03,E07
+how did she vote on the library budget | E01/voted
+couch delivered damaged | D08/letter
+required minimum distribution | D07/must-take
+is weed legal in ohio | E07
+tenant playing loud music | x-letters-tp-tpl-noise,G04,E05,E07,G01
+boss wants me to work through lunch | A01/rights,A01/hours
+help me read better | B02/reading-comfort
+blue screen | L01/fix
+my mouse stopped working | L01/fix
+we're out of milk | K05/add,K05
+practice test for nursing license | B02
+allergic to peanuts what can she eat | F02
+wage garnishment notice | D03,H02,A03
+my paycheck is being garnished | D03,H02,A03
+raccoon in the attic | J03
+squirrels got in the attic | J03
+when can I plant peas | J04
+head lice treatment | F04
+they lost and never paid me | H02/collect
+collect money I won in court | H02/collect
+borrow from my 401k | D07/plan-loan,D07/take-out
+background check for volunteers | I03,D05
+who is my congresswoman | E01/find
+i feel so alone lately | F06
+# --- round 10: fresh searches, written before looking
+my manager keeps texting me on my day off | A01/rights
+how much vacation have I got left | A01/time-off
+when do I get my next check | A01/job-glance,D02/pay-dates,D01/until-payday
+where did I work in 2016 | A02/done,A02/ten-years,A02/copy
+need to list my old bosses for a form | A02/ten-years,A02/references,A02/copy
+how long was I at the bakery | A02/done,A02/ten-years
+someone who could put in a good word for me at the hospital | A03/who,A03/reference,A02/references
+thank the lady who interviewed me | A03/thanks,A04/followups,x-letters-tp-tpl-thanks,A04/debrief
+haven't talked to my old coworker in ages | A03/reach,A03/draft
+heard nothing back after the interview | A04/followups
+make my resume fit this posting | A04/kit,A04/fit,A02/resume,A02/check
+they offered me 52 thousand, should I counter | A04/negotiate,A04/offers,A04/decoder
+kid is failing math | B01/ask-meeting,B02/find-course,B02/running-grade,B02/study-plan,B01/gpa-what-if
+parent teacher meeting is thursday what do I ask | B01/ask-meeting
+sign the field trip form | B01/form-packet
+I want to learn sign language | B02/find-course,B02/ready-paths,B02/course-from-list
+remember vocabulary for my spanish class | B02/study,B02/quiz,B02/words
+do I have enough credits to finish my degree | B01/degree-progress
+what's the capital of australia | B03/look-up
+how many cups in a gallon | B03/look-up
+settle a trivia argument | B03/look-up,B03/fact-check
+board game for 7 people | C01/tonight
+whose turn is it to pick game night | C01/night-planner,C01/tonight
+missing a piece from monopoly | C01/missing-piece
+how much yarn for a baby blanket | C02/yarn,C02/can-make,C02/shop-math
+started a quilt and never finished it | C02/in-time,C02/wind-down,C02/space
+what are my old coins worth | C02/worth
+book like the martian | C03/next
+library books due | C03/loans
+pick something for book club | C03/club,C03/next
+funny movie everyone can watch | C04/tonight,C04/vote,C04/ready
+have we already seen this one | C04/log,C04/own,C04/year
+movie night friday vote | C04/vote
+tune a ukulele | C05/chords
+songs for a road trip | C05/playlist,I01/drive,C05/connect
+practice piano every day | C05/practice
+true crime show for my commute | C06/discover,C06/queue
+where did I stop in that episode | C06/resume
+podcasts for kids at bedtime | C06/discover,C06/smart-list,C06/car-ride
+what station plays jazz around here | C07/find-station
+listen to the ballgame in the car | C07/find-station,C08/watch,C07/on-now
+set the clock radio presets | C07/find-station,C07/on-now,C07/road-dial
+soccer snack schedule | C08/swap,C08/kid-team
+when does the hockey team play | C08/my-teams,C08/mark-games,C08/watch
+how much is little league going to cost | C08/season-cost
+write a five minute set | C09/set-builder
+did that joke land | C09/after-mic
+comedy club near us | C09/clubs,C09/night-out,C09/tour
+what episode were we on | C10/next,C10/together
+is my show coming back for another season | C10/coming
+drop a streaming service | C10/pause,C10/services,D02/cancel
+learn my lines for the play | C11/lines
+cheap theater tickets | C11/cheap,C11/today
+audition monologue | C11/audition
+there's a charge I don't recognize | D01/first-aid,D02/insights,D03/dispute
+bank charged me an overdraft fee | D01/fees
+wrote a check and it hasn't cleared | D01/reconcile,D01/transfers
+where does all our money go | D02/insights,D02/month,D02/propose
+groceries are costing too much | F02/meal-costs,F02/cheapest-store,D02/insights,F02/good-price,D02/trim,F02/shopping-list
+save up for a couch | D01/pots,D08/plan
+why did my credit score drop | D03/moves,D03/score
+pay off visa or the car first | D03/payoff,D03/debts
+cosign a loan for my brother | D03/cosigned
+free stuff for kids this weekend | D04/days,I02/cheap
+get rid of an old dresser for free | D04/swap,I03/start,D05/where
+birthday freebies | D04/birthday
+donate old coats | D05/where
+is this charity legit | D05/real
+how much did I give last year | D05/year,D05/deduction,D05/receipts,D05/log
+does my insurance cover a flooded basement | D06/covered,D06/gaps
+car insurance went up | D06/renewal,D06/compare,D06/discounts
+how much life insurance do I need | D06/life
+am I saving enough to retire | D07/on-track
+should I roll over my old 401k | D07/one-plan,D07/take-out,D07/lost-plans,D07/fees
+what is an index fund | D07/learn
+return a sweater without the receipt | D08/returns
+is this a good price for a tv | D08/prices,D08/best-time
+package never showed up | D08/parcel,D08/letter,G01/mail
+can I write off my home office | D09/deductions,D09/books
+what do I bring to the tax lady | D09/packet
+how much will I owe in april | D09/estimate,D09/quarterly
+who is my city councilman | E01/find
+complain to the mayor about potholes | E01/write,E04/report
+call my senator | E01/write,E01/find
+where do I vote | E02/sites
+am I still registered | E02/registered
+what's on the ballot | E02/ballot
+what's happening with the school levy | E03/issue,E02/measure,E03/gather
+track a bill in congress | E07/bill,E01/bills,E07/topic
+dmv hours | E04/before-you-go,E04/agency,E04/status
+get a copy of my birth certificate | E04/who-handles,H03/certificates,E04/errand,I04/where-look
+sit on hold with social security | E04/numbers,E04/status,E04/agency,E01/casework
+can my landlord just walk in | E05/tenant
+cop wants to search my car | E05/situation,E05/police
+store followed me around because of my race | E05/consumer,E05/situation,E05/write-down
+do we qualify for food stamps | E06/screener,E06/local
+help paying the heating bill | E06/screener,E06/local,D02/negotiate,G01/energy,I03/help-near
+daycare is too expensive | E06/family,E06/screener
+is it legal to record a phone call | E07/can,E07/lookup,E07/compare
+how late can we run a leaf blower | E07/place,E07/can
+do I need a permit for a shed | E07/permit
+tooth hurts when I drink cold water | F01/tooth-pain
+kid knocked out a tooth | F01/dental-emergency
+how much is a crown | F01/my-share,F01/compare-plans
+what can I make with ground beef and rice | F02/cook-with-what-i-have
+cut back on salt | F02/goals,F02/scale-and-swap
+is this milk still good | F02/safe-food,F02/use-soon
+start running at 50 | F03/start-a-program,F03/easy-return
+my back hurts from sitting | F03/sore-spot,F03/desk-breaks
+get stronger at home with no weights | F03/start-a-program,F03/find-exercise,F03/quick-session,F03/guided
+sunscreen for a toddler | F04/sunscreen
+smelly feet | F04/check-a-label,F04/teen-guide,F04/todays-care
+what do I use for dandruff | F04/check-a-label,F04/suspects,F04/todays-care
+which pills do I take in the morning | F05/todays-doses,F05/medicine-chart
+when was my last tetanus shot | F05/shot-record,F05/whats-due
+get ready for a colonoscopy | F05/surgery-planner,F05/before-visit
+I feel down all the time | F06/low-day,F06/phq-9,F06/help-now,F06/check-in
+panic attack at work | F06/calm,F06/help-now
+find a counselor who takes my insurance | F06/find-support
+wake up at 3 every night | F07/trend,F07/diary,F07/sleep-window,F07/what-affects
+baby won't nap | F07/child-sleep,F07/nap,G02/baby
+how much sleep does a teenager need | F07/child-sleep,F07/bedtime
+water heater is making a rumbling noise | G01/trouble,G01/wear,G01/fix,G01/pros,G01/packet
+when did we change the furnace filter | G01/book,G01/season,G01/month,G01/ask
+paint color in the hallway | G01/paint,G01/ask,G01/book
+whose turn to do the dishes | G02/load,G02/kid-page,G02/board,F04/house-nudge,G01/clean
+allowance for an 8 year old | G02/payday
+plan grandma's 80th birthday | K02/host,K02/big,K02/birthdays,G02/tradition
+where did I put the drill | G03/where
+is the blender still under warranty | G03/warranty
+sell my old bike | G03/sell
+how many boxes for a two bedroom | G04/boxes,G04/movers,G04/plan,G04/budget
+change my address everywhere | G04/tell
+is this neighborhood any good | G04/street,G04/cities,G04/compare
+dog keeps scratching | G05/behavior,G05/coat,G05/emergency
+when are the cat's shots due | G05/due
+who will feed the fish while we're gone | G05/sitter,G05/visits,G01/guests
+check engine light came on | G06/light
+when's my next oil change | G06/next,G06/history
+is this used car worth it | G06/look-over,G06/compare,G06/fair-price,G06/vin
+roofer wants half up front | H01/before,G01/quotes,H01/read-it,G01/pros
+cancel my gym membership | D02/cancel,H01/keep-leave,H01/change-mind
+what am I signing | H01/read-it,H01/before
+got a jury summons | H02/jury
+sue my old roommate for the electric bill | H02/small-claims
+clear my record | H02/sealing
+who gets the house when I die | H03/will-trust,H03/heirs,H03/ready
+make my sister my power of attorney | H03/sign,H03/care,H03/ready,H03/packet
+where is dad's will | H03/papers,K06/find,K06/ids
+pack for a week at the beach | I01/pack,J01/beach
+passport runs out in may | K06/expiring,K06/ids,I01/ready,I01/land
+how much will the trip cost | I01/budget
+something to do on a rainy saturday | I02/weekend,I02/three
+restaurant for our anniversary | I02/eat,I02/together
+free museum day | I02/cheap,D04/days,I02/pay,D04/library
+borrow a ladder from someone | I03/borrow,D08/borrow
+volunteer at the food pantry | I03/volunteer,D05/fit
+trash day this week | I03/where-goes
+who lived in this house before us | I04/house,G01/history
+visit the battlefield with my dad | I04/tour,I04/trip
+ask grandpa about the old days | G02/interview,G02/story,I04/interview
+will it freeze tonight | J04/frost,I05/now,I05/forecast,I05/limits
+is school closed for snow | I05/school
+power went out what do I do with the food | F02/power-cut,I05/outage
+easy hike with a waterfall | J01/find-trail
+how far is it to the lake | J01/find-trail,I01/drive
+fishing spot for kids | J01/fish-rules,J01/fish,J01/water-now
+what bird is making that noise | J03/signs,J03/animal,J03/near
+squirrels got in the attic | J03
+found a baby rabbit | J03/rescue
+leaves on my tomato plant are curling | J04/wrong
+when to put in peppers | J04/now,J04/frost
+what's eating my hostas | J04/wrong
+mushrooms popping up in the yard | J05/key,J05/plants
+black mold behind the washer | J05/mold
+sourdough starter smells weird | J05/starter
+green stuff on the lake | J06/bloom
+is well water safe to drink | J06/water,G01/water
+pulled a tick off my leg | J06/tick
+follow the local news | K01/follow,I03/news
+articles I saved to read | K01/queue,K01/keep,K01/read
+what's going on this weekend | I02/near,I03/whats-on,K02/days,I02/weekend
+move the dentist to next tuesday | K02/once
+invite people to a cookout | K02/host
+remind me to water the plants | K03/capture,J04/care,x-reminders,G01/season
+what should I do first today | K03/now,K03/plan
+I keep putting off cleaning the garage | K03/stuck,K03/break,K03/nudge,G03/five
+write about today | K04/write
+what was I doing a year ago | K04/on-this-day
+gratitude list | F06/gratitude
+grocery list | K05/add,F02/shopping-list,K05/ready
+gift ideas for my nephew | D08/gifts
+things to bring to the cabin | I01/pack,K05/ready,K05/add,G03/pack
+find the car title | K06/find,K06/ids,G06/papers
+scan a receipt | G03/receipt,D08/receipt,K06/snap
+which papers can I shred | K06/shred,D09/shred
+send christmas cards | K07/cards
+who is that guy from the block party | K07/remember-who,I03/street
+laptop is really slow | L01/bench,L01/fix,L01/health
+tv has no sound | L01/fix
+recycle an old phone | L01/let-go
+which apps am I paying for | L02/tech-bill,D02/subs,L02/trials
+get my spreadsheet to add up a column | L02/which-app,B03/how-to,L02/command
+update windows or not | L02/updates,L02/can-it,L02/before-update
+internet keeps dropping | L03/wrong,L03/slow,L03/outage
+kid's tablet off the wifi at 9 | L03/kids,L02/kids-app,L03/who,F07/night-mode
+no signal in the basement | L03/dead-spots,L03/signal
+I got a weird text from fedex | L04/scam,L04/link
+use the same password for everything | L04/weakest,L04/checkup,L04/two-step
+someone logged into my facebook | L04/hacked
+clock out for lunch | A01/clock,A01
+my boss wrote me up | A01/warning
+extra shift saturday worth it | A01/extra-shift
+list my old jobs for an application | A02
+references for a job | A02/references,A03
+thank the lady who got me the interview | A03/thanks,x-letters-tp-tpl-thanks,A04
+is this job posting fake | A04/scam
+practice for my interview | A04
+how many days has he missed school | B01/absences
+parent teacher conference questions | B01/ask-meeting,B01
+flash cards for spanish | B02/study,B02
+GED math | B02
+is it true that carrots help your eyes | B03/fact-check,B03
+who won the last game of scrabble | C01
+keep score for hearts | C01/score-keeper
+what is my stamp collection worth | C02/worth
+how many rows did I knit | C02/counter,C02
+who has my copy of the hobbit | C03,G03
+book club is thursday | C03/club
+where is that movie streaming | C04,C10
+concert tickets near me | C05,C08
+how much did that concert cost me | C05/cost
+podcast for a long drive | C06
+weather radio channel | C07/weather-radio
+soccer snack schedule | C08/swap,C08
+golf handicap | C08/golf
+write a better punchline | C09/rewrite,C09
+cheap broadway tickets | C11
+when does the new season start | C10
+are we ok until friday money wise | D01/until-payday,D02/safe
+overdraft fee again | D01/fees,x-letters-tp-tpl-fee
+raise my credit score | D03
+how long to pay off the credit card | D03/payoff,D03
+gift card I forgot to spend | D04/spend
+free museum day | D04/days,I02
+is this charity legit | D05/real
+donate old clothes | D05
+my roof claim was denied | D06/appeal,D06/claim,D06
+do I have rental car coverage | D06/covered,D06
+am I saving enough to retire | D07/on-track,D07
+does the store take this back without a receipt | D08/returns,D08
+where's my package | D08/parcel
+tax refund status | D09/refund
+how much tax will I owe on side work | D09
+am I registered to vote | E02/registered
+who paid for this political ad | E03/who-paid
+renew my license plates | E04,G06,E07
+landlord wont fix the heat | G01/repair,E05/tenant
+food stamps application | E06
+can I burn leaves in my yard | E07/can,E07
+my crown fell out | F01
+kids need a dentist that takes medicaid | F01
+what can I cook with ground beef and rice | F02
+is this chicken still good | F02
+how many push ups can I do | F03,F08
+my knee hurts when I run | F03,F05
+face cream with no perfume | F04
+next blood pressure pill | F05
+questions for the cardiologist | F05
+woke up at 3 again | F07
+log my weight | F02,F03,F05
+smoke alarm keeps chirping | G01
+when did we last change the furnace filter | G01
+whose night with the kids | G02
+sitter needs our numbers | G02/sitter,G02
+serial number for the tv | G03
+movers broke my lamp | G04,x-letters-tp-tpl-mover
+how many boxes for a two bedroom | G04
+dog ate chocolate | G05,x-emergency
+cat shots due | G05
+oil change | G06
+what does this dashboard light mean | G06
+sign a lease what should I look for | H01
+got a parking ticket | H02/ticket
+do I need a will | H03
+who gets grandma's ring | H03
+plan a weekend in chicago | I01
+passport expires soon | I01,E04,K06
+things to do saturday | I02
+block party | I03,I02
+pothole on our street | I03,E04
+hurricane coming what do I need | I05,x-life
+safe to swim today | J01
+bee sting swelling | J03,x-emergency,F05
+my tomato leaves are yellow | J04
+can I eat this mushroom | J05
+article I saved about sleep | K01,K03,B03,F07
+when is our anniversary | K02,K07,x-calendar
+put trash out every tuesday | K03,I03,K02
+notes from the meeting | K04,A01
+whats on the grocery list | K05,F02,D08
+who needs a birthday card | K07,D08/gifts,K02
+printer wont print | L01
+too many apps on my phone | L02
+wifi dead in the bedroom | L03
+text says my package is held pay a fee | L04
+# --- health and home, second table
+tooth pulled bleeding wont stop | F01/dental-emergency
+baby latch hurts | F07/night-feeds
+nipple pain breastfeeding | F07/night-feeds
+pump and store milk | F07/night-feeds
+I found a dog | G05/found
+found a stray cat | G05/found
+split rent with bigger bedroom | G04/roommates
+missed pill | F05/todays-doses
+missed a dose | F05/todays-doses
+car pulls to one side | G06/shop-sheet
+shirt has blood on it | F04/wash-a-load
+how tight should lug nuts be | G06/diy
+sewer smell | G01/trouble
+calories in a banana | F02/log-it

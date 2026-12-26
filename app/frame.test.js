@@ -8890,7 +8890,7 @@ test('Tasks quick add, repeats and reminders: plain words to chips, a custom rep
   // The New direction tab's example, each part a chip before Enter.
   await page.fill('.fr-task-new input', 'Order sharpening stones Friday 5pm !high #shop ~20m @Workshop every month');
   await page.waitForSelector('.fr-task-new__found .fr-chip--project');
-  assert.deepEqual(await entries(page, '.fr-task-new__found .fr-chip'), [`${await page.evaluate(() => { const d = new Date(); const ahead = (5 - d.getDay() + 7) % 7; d.setDate(d.getDate() + ahead); return ahead === 0 ? 'Today' : ahead === 1 ? 'Tomorrow' : new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(d); })} 5:00 PM`,
+  assert.deepEqual(await entries(page, '.fr-task-new__found .fr-chip'), [`${await page.evaluate(() => { const d = new Date(); const ahead = (5 - d.getDay() + 7) % 7; d.setDate(d.getDate() + ahead); return ahead === 0 ? 'Today' : ahead === 1 ? 'Tomorrow' : new Intl.DateTimeFormat('en-US', d.getFullYear() === new Date().getFullYear() ? { weekday: 'short', month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }).format(d); })} 5:00 PM`,
     'Every month', 'High', '#shop', '20 min', '@Workshop']);
   await page.keyboard.press('Enter');
   await page.waitForSelector('.fr-tasks-table a:has-text("Order sharpening stones")');

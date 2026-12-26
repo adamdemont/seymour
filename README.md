@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-Seymour: a central place for everything you follow (articles, events, forums, podcasts, videos and posts), arranged around your interests instead of the sites they come from. Free, private, no ads, no algorithm, no accounts, offline; your data stays on your devices and in your own cloud storage. The product is defined by the New direction tab of the Seymour Development Plan and [decision 11](docs/decisions/0011-new-direction.md); the rebuilt app runs at seymourfeeds.com, and what each slice brought is in [docs/releases.md](docs/releases.md).
+Seymour: a central place for everything you follow (articles, events, forums, podcasts, videos and posts), arranged around your interests instead of the sites they come from. Free, private, no ads, no algorithm, no accounts, offline; your data stays on your devices and in your own cloud storage. A new version is being built, with 12 groupings and 71 modules. The version these pages describe runs at seymourfeeds.com, and what each release brought is in [docs/releases.md](docs/releases.md).
 
 Logo, app icons and how to use them: [brand/](brand/README.md).
 
@@ -15,7 +15,7 @@ How Seymour is put together: [docs/architecture.md](docs/architecture.md).
 
 How a library is stored, table by table: [docs/data-model.md](docs/data-model.md).
 
-How each slice was built: its plan, docs/r2-plan.md to docs/r15-plan.md, and the Quality slice's [docs/quality-plan.md](docs/quality-plan.md).
+Which other pages are current and which are history: [docs/README.md](docs/README.md).
 
 What the help pages will cover, for beta: [docs/help-outline.md](docs/help-outline.md).
 

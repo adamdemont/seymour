@@ -1,0 +1,204 @@
+{
+ "OutsideServices": [
+  {
+   "Key": "y-os-macrostrat",
+   "ServiceKey": "macrostrat",
+   "Name": "Macrostrat",
+   "Purpose": "The rock and its age, from geology maps.",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press a button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://macrostrat.org",
+   "License": "CC BY 4.0",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usda-soils",
+   "ServiceKey": "usda-soils",
+   "Name": "USDA soil survey",
+   "Purpose": "The mapped soil at a spot.",
+   "WhatIsSent": "A latitude and longitude, to within about 300 feet, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://websoilsurvey.nrcs.usda.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usgs-maps",
+   "ServiceKey": "usgs-maps",
+   "Name": "USGS National Map",
+   "Purpose": "Watersheds and topographic map sheets.",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press a button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.usgs.gov/programs/national-geospatial-program/national-map",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-fema-risk",
+   "ServiceKey": "fema-risk",
+   "Name": "FEMA National Risk Index",
+   "Purpose": "Landslide and earthquake ratings for a county.",
+   "WhatIsSent": "Only a county, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://hazards.fema.gov/nri",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usgs-landslides",
+   "ServiceKey": "usgs-landslides",
+   "Name": "USGS landslide inventory",
+   "Purpose": "Past landslides near a spot.",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press a button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.usgs.gov/tools/us-landslide-inventory",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-drought-monitor",
+   "ServiceKey": "drought-monitor",
+   "Name": "U.S. Drought Monitor",
+   "Purpose": "This week's drought in a county.",
+   "WhatIsSent": "Only a county, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://droughtmonitor.unl.edu",
+   "License": "Free use with credit to NDMC, USDA, NOAA and NASA",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usgs-names",
+   "ServiceKey": "usgs-names",
+   "Name": "USGS place names",
+   "Purpose": "Waterfalls and springs by name.",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press a button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.usgs.gov/us-board-on-geographic-names",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usgs-quakes",
+   "ServiceKey": "usgs-quakes",
+   "Name": "USGS earthquakes",
+   "Purpose": "Recent earthquakes.",
+   "WhatIsSent": "Nothing about you for the weekly list, which covers the world. A map point rounded to about 7 miles, when you press the button for small ones. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://earthquake.usgs.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usgs-volcanoes",
+   "ServiceKey": "usgs-volcanoes",
+   "Name": "USGS volcanoes",
+   "Purpose": "U.S. volcanoes with a raised alert.",
+   "WhatIsSent": "Nothing about you. The list is the same for everyone. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.usgs.gov/programs/VHP",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usgs-water",
+   "ServiceKey": "usgs-water",
+   "Name": "USGS water gauges",
+   "Purpose": "River flow, lake levels and water temperature.",
+   "WhatIsSent": "A map point rounded to about a mile, when you press the button. After that, only the numbers of the gauges you follow. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://waterdata.usgs.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-noaa-rivers",
+   "ServiceKey": "noaa-rivers",
+   "Name": "NOAA river gauges",
+   "Purpose": "The height at which a river floods.",
+   "WhatIsSent": "Only the number of a gauge you follow. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://water.noaa.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-noaa-buoys",
+   "ServiceKey": "noaa-buoys",
+   "Name": "NOAA buoys",
+   "Purpose": "Waves, wind and water temperature at sea and on the Great Lakes.",
+   "WhatIsSent": "Nothing about you. The whole list comes, and your buoys are picked on this device. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.ndbc.noaa.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-noaa-red-tide",
+   "ServiceKey": "noaa-red-tide",
+   "Name": "NOAA red tide counts",
+   "Purpose": "Red tide found in Gulf Coast water samples.",
+   "WhatIsSent": "Nothing about you. The counts for the whole Gulf come. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://habsos.noaa.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-water-quality",
+   "ServiceKey": "water-quality",
+   "Name": "Water Quality Portal",
+   "Purpose": "Past bacteria tests near a beach.",
+   "WhatIsSent": "A latitude and longitude, rounded to about a mile, when you press a button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.waterqualitydata.us",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-usda-plants",
+   "ServiceKey": "usda-plants",
+   "Name": "USDA PLANTS",
+   "Purpose": "Plant names, and where a plant is native.",
+   "WhatIsSent": "Only the plant name you typed or picked. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://plants.usda.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-gbif",
+   "ServiceKey": "gbif",
+   "Name": "GBIF, public sightings of living things",
+   "Purpose": "What people reported nearby, and in which months.",
+   "WhatIsSent": "A species name and your state, or a map point rounded to about 7 miles, when you press a button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.gbif.org",
+   "License": "CC0 and CC BY 4.0 records only",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-fws-species",
+   "ServiceKey": "fws-species",
+   "Name": "US Fish and Wildlife Service",
+   "Purpose": "Endangered and threatened species in a state.",
+   "WhatIsSent": "Only your state, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://ecos.fws.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-cdc-counts",
+   "ServiceKey": "cdc-counts",
+   "Name": "CDC weekly disease counts",
+   "Purpose": "Lyme disease and West Nile cases in a state.",
+   "WhatIsSent": "Only your state, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://data.cdc.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-nps",
+   "ServiceKey": "nps",
+   "Name": "National Park Service",
+   "Purpose": "Fees and alerts for a national park.",
+   "WhatIsSent": "Only a park's name, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.nps.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-recreation-gov",
+   "ServiceKey": "recreation-gov",
+   "Name": "Recreation.gov",
+   "Purpose": "Public campgrounds near you.",
+   "WhatIsSent": "A latitude and longitude, rounded to about 7 miles, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.recreation.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  }
+ ]
+}

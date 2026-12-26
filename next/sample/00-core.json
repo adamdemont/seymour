@@ -1,0 +1,1142 @@
+{
+ "_about": "The Castle household of 22 Maple Street, Willoughby, Ohio. Everyone here is made up; names nod to The Twilight Zone, science fiction, horror and fantasy.",
+ "Organizations": [
+  {
+   "Key": "org-serling",
+   "Name": "Serling Public Library",
+   "OrganizationType": "Government agency",
+   "WebsiteURL": "https://library.example.org",
+   "Phone": "440-555-0112",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-weyland",
+   "Name": "Weyland-Yutani Freight",
+   "OrganizationType": "Company",
+   "WebsiteURL": "https://weyland.example.com",
+   "Phone": "440-555-0126",
+   "MyStatus": "Used before"
+  },
+  {
+   "Key": "org-cyberdyne",
+   "Name": "Cyberdyne Systems",
+   "OrganizationType": "Company",
+   "WebsiteURL": "https://cyberdyne.example.com",
+   "CareersURL": "https://cyberdyne.example.com/careers",
+   "MyStatus": "Considering"
+  },
+  {
+   "Key": "org-miskatonic",
+   "Name": "Miskatonic University",
+   "OrganizationType": "University",
+   "WebsiteURL": "https://miskatonic.example.edu",
+   "MyStatus": "Used before"
+  },
+  {
+   "Key": "org-sunnydale",
+   "Name": "Sunnydale School District",
+   "OrganizationType": "School",
+   "Phone": "440-555-0140",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-bedford",
+   "Name": "Bedford Falls Building and Loan",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0151",
+   "FraudPhone": "440-555-0152",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-gringotts",
+   "FraudPhone": "440-555-0156",
+   "FraudPhoneCheckedDate": "today-24",
+   "Name": "Gringotts Card Services",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0153",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-umbrella",
+   "Name": "Umbrella Insurance Group",
+   "OrganizationType": "Insurance company",
+   "Phone": "440-555-0160",
+   "WebsiteURL": "https://umbrella.example.com",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-medbay",
+   "Name": "Sickbay Family Medicine",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0170",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-acme",
+   "Name": "Acme Hardware",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0180",
+   "WebsiteURL": "https://acme.example.com",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-monolith",
+   "Name": "Monolith Broadband",
+   "OrganizationType": "Company",
+   "SupportURL": "https://monolith.example.com/help",
+   "Phone": "440-555-0190",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-overlook",
+   "Name": "Overlook Hotels",
+   "OrganizationType": "Company",
+   "Phone": "970-555-0137",
+   "MyStatus": "Used before"
+  },
+  {
+   "Key": "org-pequod",
+   "Name": "Friends of the Willoughby Stop",
+   "OrganizationType": "Nonprofit",
+   "Phone": "440-555-0195",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-cayuga",
+   "Name": "Cayuga Pictures",
+   "OrganizationType": "Production company"
+  },
+  {
+   "Key": "org-holodeck",
+   "Name": "Holodeck Plus",
+   "OrganizationType": "Streaming service",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-city",
+   "Name": "City of Willoughby",
+   "OrganizationType": "Government agency",
+   "Phone": "440-555-0100"
+  },
+  {
+   "Key": "org-soylent-market",
+   "Name": "Soylent Market",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0182",
+   "MyStatus": "Using",
+   "ParentOrganizationID": "a-org-soylent"
+  },
+  {
+   "Key": "org-soma",
+   "Name": "Soma Pharmacy",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0178",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-busybee",
+   "Name": "The Busy Bee Cafe",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0184",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-littleshop",
+   "Name": "Little Shop Dental",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0176",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-herriot",
+   "Name": "Herriot Animal Clinic",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0174",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-orpheum",
+   "Name": "The Orpheum Cinema",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0188",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-hvgarage",
+   "Name": "Hill Valley Garage",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0186",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-bronze",
+   "Name": "The Bronze",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0189",
+   "MyStatus": "Using"
+  },
+  {
+   "Key": "org-fortress",
+   "Name": "Fortress Fitness",
+   "OrganizationType": "Company",
+   "Phone": "440-555-0131",
+   "MyStatus": "Using"
+  }
+ ],
+ "Addresses": [
+  {
+   "Key": "addr-maple",
+   "AddressLine1": "22 Maple Street",
+   "CityText": "Willoughby",
+   "StateKey": "state:US-OH",
+   "CountyKey": "county:39085",
+   "PostalCodeKey": "postal:US-44094",
+   "PostalCodeText": "44094",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York",
+   "Latitude": 41.64,
+   "Longitude": -81.41
+  },
+  {
+   "Key": "addr-elm",
+   "AddressLine1": "1428 Elm Street, Apt 2",
+   "CityText": "Willoughby",
+   "StateKey": "state:US-OH",
+   "PostalCodeKey": "postal:US-44094",
+   "PostalCodeText": "44094",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "addr-library",
+   "AddressLine1": "5 Bookworm Lane",
+   "CityText": "Willoughby",
+   "StateKey": "state:US-OH",
+   "PostalCodeKey": "postal:US-44094",
+   "PostalCodeText": "44094",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "addr-agatha",
+   "AddressLine1": "10 Peaksville Road",
+   "CityText": "Mentor",
+   "CountyKey": "county:39085",
+   "StateKey": "state:US-OH",
+   "PostalCodeKey": "postal:US-44060",
+   "PostalCodeText": "44060",
+   "CountryKey": "country:US",
+   "TimeZone": "America/New_York"
+  }
+ ],
+ "People": [
+  {
+   "Key": "p-rowan",
+   "FirstName": "Rowan",
+   "LastName": "Castle",
+   "Birthdate": "1984-10-02",
+   "IsMe": true,
+   "PersonKind": "Private",
+   "Pronouns": "they/them",
+   "TimeZone": "America/New_York",
+   "SharesMyMoney": true
+  },
+  {
+   "Key": "p-morgan",
+   "FirstName": "Morgan",
+   "LastName": "Castle",
+   "Birthdate": "1985-03-14",
+   "PersonKind": "Private",
+   "Description": "Rowan's spouse. Night shift nurse.",
+   "SharesMyMoney": true
+  },
+  {
+   "Key": "p-elliott",
+   "FirstName": "Elliott",
+   "LastName": "Castle",
+   "Birthdate": "2011-06-11",
+   "PersonKind": "Private",
+   "Description": "Collects comics, wants a telescope.",
+   "SharesMyMoney": true
+  },
+  {
+   "Key": "p-newt",
+   "FirstName": "Rebecca",
+   "LastName": "Castle",
+   "KnownBy": "Newt",
+   "Birthdate": "2017-01-08",
+   "PersonKind": "Private",
+   "SharesMyMoney": true
+  },
+  {
+   "Key": "p-agatha",
+   "FirstName": "Agatha",
+   "LastName": "Castle",
+   "Birthdate": "1952-08",
+   "PersonKind": "Private",
+   "Description": "Rowan's mother. Lives ten minutes away in Mentor."
+  },
+  {
+   "Key": "p-william",
+   "FirstName": "William",
+   "LastName": "Castle",
+   "Birthdate": "1950-04-24",
+   "DeathDate": "2024-05-31",
+   "PersonKind": "Private",
+   "RemembranceMode": "Remember"
+  },
+  {
+   "Key": "p-bemis",
+   "FirstName": "Henry",
+   "LastName": "Bemis",
+   "PersonKind": "Private",
+   "Birthdate": "1961-11-20",
+   "Description": "Retired bank teller who reads everything. Needs his spare glasses."
+  },
+  {
+   "Key": "p-tina",
+   "FirstName": "Tina",
+   "LastName": "Streator",
+   "PersonKind": "Private",
+   "Birthdate": "1983-11-01"
+  },
+  {
+   "Key": "p-gart",
+   "FirstName": "Gart",
+   "LastName": "Williams",
+   "PersonKind": "Private",
+   "Birthdate": "1979-05-06",
+   "Description": "Former manager at Weyland-Yutani. Always wanted a quieter life."
+  },
+  {
+   "Key": "p-ripley",
+   "FirstName": "Ellen",
+   "LastName": "Ripley",
+   "PersonKind": "Private",
+   "Birthdate": "1980-01-07"
+  },
+  {
+   "Key": "p-ash",
+   "FirstName": "Ash",
+   "LastName": "Williams",
+   "PersonKind": "Private",
+   "Birthdate": "1982-06"
+  },
+  {
+   "Key": "p-mccoy",
+   "FirstName": "Leonora",
+   "LastName": "McCoy",
+   "Prefix": "Dr.",
+   "PersonKind": "Private"
+  },
+  {
+   "Key": "p-sam",
+   "FirstName": "Samwise",
+   "LastName": "Gardner",
+   "KnownBy": "Sam",
+   "PersonKind": "Private",
+   "Birthdate": "1978-04-06",
+   "Description": "Next door neighbor. Waters the garden when we travel."
+  },
+  {
+   "Key": "p-serling",
+   "FirstName": "Rod",
+   "LastName": "Serling",
+   "PersonKind": "Public figure",
+   "Birthdate": "1924-12-25",
+   "DeathDate": "1975-06-28",
+   "WikipediaSlug": "Rod_Serling"
+  },
+  {
+   "Key": "p-leguin",
+   "FirstName": "Ursula",
+   "MiddleName": "K.",
+   "LastName": "Le Guin",
+   "PersonKind": "Public figure",
+   "Birthdate": "1929-10-21",
+   "DeathDate": "2018-01-22",
+   "WikipediaSlug": "Ursula_K._Le_Guin"
+  },
+  {
+   "Key": "p-elvira",
+   "FirstName": "Elvira",
+   "PersonKind": "Public figure",
+   "Description": "Mistress of the Dark. Touring this year."
+  }
+ ],
+ "Homes": [
+  {
+   "Key": "home-maple",
+   "Name": "22 Maple Street",
+   "AddressID": "addr-maple",
+   "HomeType": "House",
+   "Ownership": "Own",
+   "YearBuilt": 1959,
+   "SquareFeet": 1840,
+   "Bedrooms": 3,
+   "Bathrooms": 2,
+   "MoveInDate": "2019-06-15",
+   "PlaceKey": "postal:US-44094",
+   "HomeUse": "Main home",
+   "RoofType": "Asphalt shingle",
+   "RoofInstalledDate": "2012",
+   "HeatingType": "Furnace",
+   "HeatingFuel": "Natural gas",
+   "CoolingType": "Central air",
+   "WaterSource": "Public water",
+   "SewerType": "Public sewer",
+   "HasYard": true,
+   "HasGasService": true,
+   "FoundationType": "Basement",
+   "AssetID": "d1-asset-home",
+   "MortgageAccountID": "acct-mortgage",
+   "OriginalValue": 178700,
+   "EscrowBalance": 1612.35,
+   "EscrowAsOfDate": "2026-11-30",
+   "DeedNamesText": "Rowan Castle and Morgan Castle",
+   "FraudAlertStatus": "To do",
+   "LeadPaintStatus": "Not checked",
+   "ServiceLineMaterial": "Not sure",
+   "RadonLevel": 4.4,
+   "RadonTestedDate": "today-22",
+   "ElectricServiceAmps": 200,
+   "GuestNetworkID": "l-net-guest",
+   "ThermostatNotes": "68 by day, 62 at night. The dial in the living room runs the whole house."
+  },
+  {
+   "Key": "home-elm", "PlaceKey": "postal:US-44094",
+   "Name": "1428 Elm Street",
+   "AddressID": "addr-elm",
+   "HomeType": "Apartment",
+   "Ownership": "Rent",
+   "MoveInDate": "2013-08",
+   "MoveOutDate": "2019-06-15",
+   "HomeUse": "Past home"
+  },
+  {
+   "Key": "home-agatha", "PlaceKey": "postal:US-44060",
+   "Name": "Mom's house",
+   "AddressID": "addr-agatha",
+   "HomeType": "House",
+   "Ownership": "Other",
+   "HomeUse": "Family member's home",
+   "YearBuilt": 1971
+  }
+ ],
+ "Rooms": [
+  {
+   "Key": "room-kitchen",
+   "HomeID": "home-maple",
+   "Name": "Kitchen",
+   "RoomType": "Kitchen",
+   "Floor": "1",
+   "WidthFeet": 12,
+   "LengthFeet": 14,
+   "CeilingHeightFeet": 8
+  },
+  {
+   "Key": "room-living",
+   "HomeID": "home-maple",
+   "Name": "Living room",
+   "RoomType": "Living",
+   "Floor": "1",
+   "WidthFeet": 14,
+   "LengthFeet": 18,
+   "CeilingHeightFeet": 8
+  },
+  {
+   "Key": "room-office",
+   "HomeID": "home-maple",
+   "Name": "Office",
+   "RoomType": "Office",
+   "Floor": "2",
+   "WidthFeet": 10,
+   "LengthFeet": 12,
+   "CeilingHeightFeet": 8
+  },
+  {
+   "Key": "room-elliott",
+   "HomeID": "home-maple",
+   "Name": "Elliott's room",
+   "RoomType": "Bedroom",
+   "Floor": "2",
+   "UsedByPersonID": "p-elliott",
+   "WidthFeet": 11,
+   "LengthFeet": 12,
+   "CeilingHeightFeet": 8
+  },
+  {
+   "Key": "room-basement",
+   "HomeID": "home-maple",
+   "Name": "Basement",
+   "RoomType": "Basement",
+   "Floor": "B",
+   "WidthFeet": 26,
+   "LengthFeet": 34,
+   "CeilingHeightFeet": 7
+  },
+  {
+   "Key": "room-garage",
+   "HomeID": "home-maple",
+   "Name": "Garage",
+   "RoomType": "Garage",
+   "Floor": "1",
+   "WidthFeet": 14,
+   "LengthFeet": 22,
+   "CeilingHeightFeet": 9
+  },
+  {
+   "Key": "room-yard",
+   "HomeID": "home-maple",
+   "Name": "Back yard",
+   "RoomType": "Outdoor"
+  }
+ ],
+ "PersonRelationships": [
+  {
+   "Key": "rel-1",
+   "PersonID": "p-rowan",
+   "RelatedPersonID": "p-morgan",
+   "RelationshipType": "Spouse",
+   "StartDate": "2010-10-30"
+  },
+  {
+   "Key": "rel-2",
+   "PersonID": "p-rowan",
+   "RelatedPersonID": "p-elliott",
+   "RelationshipType": "Child"
+  },
+  {
+   "Key": "rel-3",
+   "PersonID": "p-rowan",
+   "RelatedPersonID": "p-newt",
+   "RelationshipType": "Child"
+  },
+  {
+   "Key": "rel-4",
+   "PersonID": "p-rowan",
+   "RelatedPersonID": "p-agatha",
+   "RelationshipType": "Parent"
+  },
+  {
+   "Key": "rel-5",
+   "PersonID": "p-rowan",
+   "RelatedPersonID": "p-william",
+   "RelationshipType": "Parent"
+  }
+ ],
+ "PersonAddresses": [
+  {
+   "Key": "pa-1",
+   "PersonID": "p-rowan",
+   "AddressID": "addr-maple",
+   "AddressType": "Home",
+   "IsPrimary": true,
+   "ValidFromDate": "2019-06-15"
+  },
+  {
+   "Key": "pa-2",
+   "PersonID": "p-rowan",
+   "AddressID": "addr-elm",
+   "AddressType": "Home",
+   "ValidFromDate": "2013-08",
+   "ValidUntilDate": "2019-06-15"
+  },
+  {
+   "Key": "pa-3",
+   "PersonID": "p-agatha",
+   "AddressID": "addr-agatha",
+   "AddressType": "Home",
+   "IsPrimary": true
+  }
+ ],
+ "PersonPhones": [
+  {
+   "Key": "ph-1",
+   "PersonID": "p-rowan",
+   "Phone": "440-555-0101",
+   "PhoneType": "Mobile",
+   "IsPrimary": true,
+   "CanText": true
+  },
+  {
+   "Key": "ph-2",
+   "PersonID": "p-morgan",
+   "Phone": "440-555-0102",
+   "PhoneType": "Mobile",
+   "IsPrimary": true,
+   "CanText": true
+  },
+  {
+   "Key": "ph-3",
+   "PersonID": "p-agatha",
+   "Phone": "440-555-0103",
+   "PhoneType": "Home",
+   "IsPrimary": true
+  },
+  {
+   "Key": "ph-4",
+   "PersonID": "p-sam",
+   "Phone": "440-555-0104",
+   "PhoneType": "Mobile",
+   "IsPrimary": true,
+   "CanText": true
+  }
+ ],
+ "PersonEmails": [
+  {
+   "Key": "em-1",
+   "PersonID": "p-rowan",
+   "Email": "rowan@example.com",
+   "EmailType": "Personal",
+   "IsPrimary": true
+  },
+  {
+   "Key": "em-2",
+   "PersonID": "p-bemis",
+   "Email": "henry.bemis@example.com",
+   "EmailType": "Personal",
+   "IsPrimary": true
+  }
+ ],
+ "Contacts": [
+  {
+   "Key": "c-bemis",
+   "PersonID": "p-bemis",
+   "Relationship": "Friend",
+   "ReachOutEveryDays": 30,
+   "NextReachOutDate": "today-3",
+   "HowWeMet": "Library book sale",
+   "PreferredMethod": "Call",
+   "WhatsNew": "New glasses, two pairs this time"
+  },
+  {
+   "Key": "c-tina",
+   "PersonID": "p-tina",
+   "Relationship": "Friend",
+   "ReachOutEveryDays": 45,
+   "NextReachOutDate": "today+9",
+   "PreferredMethod": "Text"
+  },
+  {
+   "Key": "c-gart",
+   "PersonID": "p-gart",
+   "Relationship": "Mentor",
+   "ReachOutEveryDays": 90,
+   "NextReachOutDate": "today+20",
+   "HowWeMet": "Weyland-Yutani Freight"
+  },
+  {
+   "Key": "c-ripley",
+   "PersonID": "p-ripley",
+   "Relationship": "Coworker",
+   "HowWeMet": "Freight dispatch",
+   "BestTimeText": "After 7, off shift",
+   "SharedInterests": "Cats, old science fiction films"
+  },
+  {
+   "Key": "c-ash",
+   "PersonID": "p-ash",
+   "Relationship": "Friend",
+   "HowWeMet": "Hardware store"
+  },
+  {
+   "Key": "c-sam",
+   "PersonID": "p-sam",
+   "Relationship": "Neighbor",
+   "IsKeyHolder": true,
+   "ReachOutEveryDays": 14,
+   "NextReachOutDate": "today+4"
+  },
+  {
+   "Key": "c-agatha",
+   "PersonID": "p-agatha",
+   "Relationship": "Family",
+   "ReachOutEveryDays": 3,
+   "NextReachOutDate": "today"
+  }
+ ],
+ "FamilyMembers": [
+  {
+   "Key": "fam-rowan",
+   "PersonID": "p-rowan",
+   "FamilyRole": "Me",
+   "Color": "#2563eb",
+   "SortOrder": 1
+  },
+  {
+   "Key": "fam-morgan",
+   "PersonID": "p-morgan",
+   "FamilyRole": "Partner",
+   "Color": "#be123c",
+   "SortOrder": 2
+  },
+  {
+   "Key": "fam-elliott",
+   "PersonID": "p-elliott",
+   "FamilyRole": "Child",
+   "IsChild": true,
+   "Color": "#15803d",
+   "SortOrder": 3,
+   "SwimLevel": "Swims well"
+  },
+  {
+   "Key": "fam-newt",
+   "PersonID": "p-newt",
+   "FamilyRole": "Child",
+   "IsChild": true,
+   "Color": "#a16207",
+   "SortOrder": 4,
+   "ComfortText": "Her doll Casey and a night light",
+   "FearsText": "The dark, and things under the floor",
+   "RulesText": "Nothing with peanuts, ever. One more chapter is allowed. The closet gets checked before lights out.",
+   "SwimLevel": "Learning",
+   "HasOwnPage": true,
+   "PageShowsText": "[\"Chores\",\"Points\",\"Today\",\"Reading\",\"Pets\"]"
+  },
+  {
+   "Key": "fam-agatha",
+   "PersonID": "p-agatha",
+   "FamilyRole": "Parent",
+   "IsCaredFor": true,
+   "Color": "#7c3aed",
+   "SortOrder": 5
+  }
+ ],
+ "Establishments": [
+  {
+   "Key": "est-library",
+   "Latitude": 41.6421,
+   "Longitude": -81.4042,
+   "OrganizationID": "org-serling",
+   "AddressID": "addr-library",
+   "Name": "Serling Public Library, Main",
+   "EstablishmentType": "Library",
+   "Phone": "440-555-0112",
+   "HoursText": "Mon to Sat 9 to 8"
+  },
+  {
+   "Key": "est-medbay",
+   "OrganizationID": "org-medbay",
+   "Name": "Sickbay Family Medicine",
+   "EstablishmentType": "Medical facility",
+   "Phone": "440-555-0170"
+  },
+  {
+   "Key": "est-vet",
+   "Name": "Herriot Animal Clinic",
+   "EstablishmentType": "Vet clinic",
+   "Phone": "440-555-0174",
+   "OrganizationID": "org-herriot"
+  },
+  {
+   "Key": "est-dentist",
+   "Name": "Little Shop Dental",
+   "EstablishmentType": "Dental office",
+   "Phone": "440-555-0176",
+   "OrganizationID": "org-littleshop"
+  },
+  {
+   "Key": "est-pharmacy",
+   "Name": "Soma Pharmacy",
+   "EstablishmentType": "Pharmacy",
+   "Phone": "440-555-0178",
+   "OrganizationID": "org-soma"
+  },
+  {
+   "Key": "est-acme",
+   "OrganizationID": "org-acme",
+   "Name": "Acme Hardware, Euclid Ave",
+   "EstablishmentType": "Store",
+   "Phone": "440-555-0180"
+  },
+  {
+   "Key": "est-grocer",
+   "Name": "Soylent Market",
+   "EstablishmentType": "Store",
+   "Phone": "440-555-0182",
+   "OrganizationID": "org-soylent-market"
+  },
+  {
+   "Key": "est-school",
+   "OrganizationID": "org-sunnydale",
+   "Name": "Sunnydale High School",
+   "EstablishmentType": "School",
+   "Phone": "440-555-0141"
+  },
+  {
+   "Key": "est-elementary",
+   "OrganizationID": "org-sunnydale",
+   "Name": "Hill Valley Elementary",
+   "EstablishmentType": "School",
+   "Phone": "440-555-0142"
+  },
+  {
+   "Key": "est-diner",
+   "Latitude": 41.6402,
+   "Longitude": -81.4065,
+   "Name": "The Busy Bee Cafe",
+   "EstablishmentType": "Restaurant",
+   "Phone": "440-555-0184",
+   "PriceLevel": "$",
+   "OrganizationID": "org-busybee"
+  },
+  {
+   "Key": "est-garage",
+   "Name": "Hill Valley Garage",
+   "EstablishmentType": "Garage",
+   "Phone": "440-555-0186",
+   "OrganizationID": "org-hvgarage"
+  },
+  {
+   "Key": "est-cinema",
+   "Name": "The Orpheum Cinema",
+   "EstablishmentType": "Cinema",
+   "Phone": "440-555-0188",
+   "OrganizationID": "org-orpheum"
+  },
+  {
+   "Key": "est-bronze",
+   "Latitude": 41.641,
+   "Longitude": -81.407,
+   "Name": "The Bronze",
+   "EstablishmentType": "Venue",
+   "Phone": "440-555-0189",
+   "OrganizationID": "org-bronze"
+  },
+  {
+   "Key": "est-park",
+   "Latitude": 41.664,
+   "Longitude": -81.418,
+   "Name": "Chagrin River Park",
+   "EstablishmentType": "Park",
+   "OrganizationID": "e-org-metro"
+  },
+  {
+   "Key": "est-overlook",
+   "OrganizationID": "org-overlook",
+   "Name": "The Overlook Hotel",
+   "EstablishmentType": "Lodging",
+   "Phone": "970-555-0137"
+  },
+  {
+   "Key": "est-polling",
+   "Name": "Willoughby Community Center",
+   "EstablishmentType": "Polling place",
+   "OrganizationID": "org-city"
+  }
+ ],
+ "SavedPlaces": [
+  {
+   "Key": "place-home",
+   "Name": "Home",
+   "AddressID": "addr-maple",
+   "HomeID": "home-maple",
+   "PlaceKey": "postal:US-44094",
+   "CountyKey": "county:39085",
+   "PlaceType": "Home",
+   "IsDefault": true,
+   "TimeZone": "America/New_York",
+   "Latitude": 41.64,
+   "Longitude": -81.41,
+   "HardinessZone": "6b"
+  },
+  {
+   "Key": "place-mom", "CountyKey": "county:39085",
+   "Name": "Mom's house",
+   "AddressID": "addr-agatha",
+   "HomeID": "home-agatha",
+   "Latitude": 41.6931,
+   "Longitude": -81.3396,
+   "PlaceKey": "postal:US-44060",
+   "PlaceType": "Family",
+   "TimeZone": "America/New_York"
+  },
+  {
+   "Key": "place-library", "PlaceKey": "postal:US-44094", "CountyKey": "county:39085",
+   "Name": "Work",
+   "EstablishmentID": "est-library",
+   "PlaceType": "Work",
+   "TimeZone": "America/New_York"
+  }
+ ],
+ "PersonOrganizations": [
+  {
+   "Key": "job-library",
+   "PersonID": "p-rowan",
+   "OrganizationID": "org-serling",
+   "EstablishmentID": "est-library",
+   "JobTitle": "Reference librarian",
+   "EmploymentType": "Full-time",
+   "RoleKind": "Job",
+   "StartDate": "2021-03-01",
+   "WorkArrangement": "On-site",
+   "HoursPerWeek": 37.5,
+   "SupervisorPersonID": "a3-p-crane"
+  },
+  {
+   "Key": "job-weyland",
+   "PersonID": "p-rowan",
+   "OrganizationID": "org-weyland",
+   "JobTitle": "Dispatch coordinator",
+   "EmploymentType": "Full-time",
+   "RoleKind": "Job",
+   "StartDate": "2013-09",
+   "EndDate": "2021-02-19",
+   "EndType": "Laid off",
+   "SupervisorPersonID": "p-gart"
+  },
+  {
+   "Key": "job-friends",
+   "PersonID": "p-rowan",
+   "OrganizationID": "org-pequod",
+   "JobTitle": "Treasurer",
+   "RoleKind": "Board or officer",
+   "StartDate": "2023-01"
+  }
+ ],
+ "Pets": [
+  {
+   "Key": "pet-jonesy",
+   "Name": "Jonesy",
+   "Species": "Cat",
+   "Breed": "Orange tabby",
+   "Sex": "Male",
+   "IsSpayedNeutered": true,
+   "Birthdate": "2018-05",
+   "IsBirthdateGuess": true,
+   "Status": "With us",
+   "HomeID": "home-maple",
+   "VetEstablishmentID": "est-vet",
+   "LivesWhere": "Indoors",
+   "QuirksText": "Hides when he hears hissing",
+   "EmergencyVetEstablishmentID": "g5-est-evet",
+   "ColorText": "Orange tabby, white chin",
+   "MarkingsText": "A nick in the right ear",
+   "GoalWeightPounds": 12,
+   "EscapeRiskText": "Slips out behind the trash. Look in the garage first.",
+   "ChipCheckDate": "today-15",
+   "DietText": "Dry food twice a day. Soft food starts this week for his teeth.",
+   "MicrochipID": "Ends in 1979"
+  },
+  {
+   "Key": "pet-k9",
+   "Name": "K-9",
+   "Species": "Dog",
+   "Breed": "Schnauzer mix",
+   "Sex": "Male",
+   "IsSpayedNeutered": true,
+   "Birthdate": "2021-02-14",
+   "Status": "With us",
+   "HomeID": "home-maple",
+   "VetEstablishmentID": "est-vet",
+   "LivesWhere": "Both",
+   "EmergencyVetEstablishmentID": "g5-est-evet",
+   "ColorText": "Gray, with a darker back",
+   "MarkingsText": "Bushy eyebrows, red tartan collar",
+   "GoalWeightPounds": 34,
+   "NeedsLicense": true,
+   "EscapeRiskText": "Bolts at an open front door",
+   "ChipAddressCheckedDate": "2021-05-02",
+   "ChipRegistryURL": "https://www.petmicrochiplookup.org",
+   "AcquiredDate": "2021-04-30",
+   "AcquiredFromOrganizationID": "g5-org-rescue",
+   "GoodWithText": "Good with cats and kids. Wary of men in hats.",
+   "QuirksText": "Tilts his head and waits for a full sentence.",
+   "DietText": "No chicken. It makes his ears red.",
+   "MicrochipID": "Ends in 0214"
+  }
+ ],
+ "Vehicles": [
+  {
+   "Key": "car-ecto",
+   "PhotoAttachmentID": "tp-at-ecto",
+   "ContractID": "tp-con-ecto",
+   "Nickname": "Ecto",
+   "ModelYear": 2019,
+   "MakeModelText": "Subaru Outback",
+   "VehicleType": "Car",
+   "FuelType": "Gasoline",
+   "Color": "White",
+   "LicensePlate": "ECTO 1B",
+   "PlateStateKey": "state:US-OH",
+   "PurchaseDate": "2020-08-08",
+   "PurchaseMileage": 18200,
+   "PurchasePrice": 23900,
+   "Status": "Active",
+   "HeldAs": "Paying it off",
+   "OwnerPersonID": "p-rowan",
+   "HomeID": "home-maple",
+   "TankGallons": 18.5,
+   "RatedMPG": 28,
+   "Transmission": "CVT",
+   "DriveType": "All",
+   "EngineText": "2.5 liter, 4 cylinder",
+   "HasSpareTire": true,
+   "KeyCount": 2,
+   "Seats": 5,
+   "AssetID": "d1-asset-ecto",
+   "LoanAccountID": "acct-carloan"
+  },
+  {
+   "Key": "car-christine",
+   "Nickname": "Christine",
+   "ModelYear": 1958,
+   "MakeModelText": "Plymouth Fury",
+   "VehicleType": "Car",
+   "FuelType": "Gasoline",
+   "Color": "Red",
+   "Status": "Stored",
+   "HeldAs": "Own",
+   "OwnerPersonID": "p-morgan",
+   "HomeID": "home-maple",
+   "Notes": "Starts by herself. Keep the garage locked.",
+   "AssetID": "d1-asset-christine"
+  }
+ ],
+ "Calendars": [
+  {
+   "Key": "cal-me",
+   "Name": "My calendar",
+   "Color": "#2563eb",
+   "CalendarKind": "Mine",
+   "PersonID": "p-rowan",
+   "IsVisible": true
+  },
+  {
+   "Key": "cal-family",
+   "Name": "Family",
+   "Color": "#15803d",
+   "CalendarKind": "Mine",
+   "LifeArea": "Family",
+   "IsVisible": true
+  },
+  {
+   "Key": "cal-holidays",
+   "Name": "Legal holidays",
+   "Color": "#64748b",
+   "CalendarKind": "Holidays",
+   "DayOffGroup": "Federal offices",
+   "IsVisible": true
+  }
+ ],
+ "Accounts": [
+  {
+   "Key": "acct-checking",
+   "OrganizationID": "org-bedford",
+   "Name": "Everyday checking",
+   "AccountType": "Checking",
+   "LastFour": "1961",
+   "OpeningBalance": 3240.18,
+   "OpeningDate": "today-13m",
+   "OwnershipType": "Joint",
+   "InsuredBy": "FDIC",
+   "IsSpendable": true,
+   "IsInNetWorth": true
+  },
+  {
+   "Key": "acct-savings",
+   "OrganizationID": "org-bedford",
+   "Name": "Rainy day savings",
+   "AccountType": "Savings",
+   "MonthlyFee": 5,
+   "MinimumBalance": 300,
+   "FeeWaiverText": "No monthly fee with $300 or more in the account.",
+   "OpenedDate": "2011-06",
+   "LastFour": "1964",
+   "OpeningBalance": 8600,
+   "OpeningDate": "today-13m",
+   "InsuredBy": "FDIC",
+   "IsEmergencyMoney": true,
+   "IsInNetWorth": true
+  },
+  {
+   "Key": "acct-card",
+   "OrganizationID": "org-gringotts",
+   "OpenedDate": "2018-02-01",
+   "Name": "Gringotts Rewards card",
+   "AccountType": "Credit card",
+   "LastFour": "0934",
+   "OpeningBalance": -412.77,
+   "OpeningDate": "today-13m",
+   "CreditLimit": 7500,
+   "InterestRate": 22.99,
+   "AutopayType": "Full balance"
+  },
+  {
+   "Key": "acct-mortgage",
+   "OrganizationID": "org-bedford",
+   "Name": "Maple Street mortgage",
+   "AccountType": "Mortgage",
+   "LastFour": "0022",
+   "OpeningBalance": -148200,
+   "OpeningDate": "today-13m",
+   "InterestRate": 3.875,
+   "IsInNetWorth": true
+  },
+  {
+   "Key": "acct-carloan",
+   "OrganizationID": "org-bedford",
+   "Name": "Ecto car loan",
+   "AccountType": "Loan",
+   "LastFour": "1984",
+   "OpeningBalance": -4100,
+   "OpeningDate": "today-13m",
+   "InterestRate": 4.9,
+   "IsInNetWorth": true
+  }
+ ],
+ "Tags": [
+  {
+   "Key": "tag-important",
+   "Name": "Important",
+   "Color": "#b91c1c"
+  },
+  {
+   "Key": "tag-spooky",
+   "Name": "Spooky season",
+   "Color": "#c2410c"
+  },
+  {
+   "Key": "tag-mom",
+   "Name": "For Mom",
+   "Color": "#7c3aed"
+  },
+  {
+   "Key": "tag-taxes",
+   "Name": "Taxes",
+   "Color": "#15803d"
+  }
+ ],
+ "Works": [
+  {
+   "Key": "w-tz",
+   "WorkType": "TV Series",
+   "Name": "The Twilight Zone",
+   "ReleaseDate": "1959-10-02",
+   "EndDate": "1964-06-19",
+   "WikipediaSlug": "The_Twilight_Zone_(1959_TV_series)"
+  },
+  {
+   "Key": "w-earthsea",
+   "WorkType": "Book",
+   "Name": "A Wizard of Earthsea",
+   "ReleaseDate": "1968",
+   "WikipediaSlug": "A_Wizard_of_Earthsea"
+  },
+  {
+   "Key": "w-alien",
+   "WorkType": "Movie",
+   "Name": "Alien",
+   "ReleaseDate": "1979-05-25",
+   "WikipediaSlug": "Alien_(film)"
+  },
+  {
+   "Key": "w-aliens",
+   "WorkType": "Movie",
+   "Name": "Aliens",
+   "ReleaseDate": "1986-07-18",
+   "WikipediaSlug": "Aliens_(film)"
+  }
+ ]
+}

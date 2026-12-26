@@ -54,6 +54,18 @@ const version = createHash('sha256').update(files.map((f) => readFileSync(onDisk
 writeFileSync(join(dist, 'sw.js'), readFileSync(join(root, 'app/sw.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace("'__FILES__'", JSON.stringify(files)));
 console.log(`Service worker: ${files.length} files, version ${version}`);
 
+// The new app (next/), at /next/ while it is being built: its data files, its code, and its own service worker.
+await import('../next/tools/site.mjs');
+await build({ configFile: join(root, 'next/vite.config.js'), logLevel: 'error' });
+{
+  const at = join(dist, 'next');
+  const list = ['/next/', ...['manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png', ...['tables', 'starter', 'icons', 'plan'].map((n) => `data/${n}.json`), ...readdirSync(join(at, 'assets')).filter((n) => !/^(zxing_reader|tesseract)/.test(n)).map((n) => `assets/${n}`)].map((n) => `/next/${n}`)];
+  const mark = createHash('sha256').update(Buffer.concat(list.map((f) => readFileSync(join(dist, f === '/next/' ? 'next/index.html' : f))))).digest('hex').slice(0, 12);
+  writeFileSync(join(at, 'sw.js'), readFileSync(join(root, 'next/app/sw.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(mark)).replace("'__FILES__'", JSON.stringify(list)));
+  const size = list.reduce((n, f) => n + gzipSync(readFileSync(join(dist, f === '/next/' ? 'next/index.html' : f))).length, 0);
+  console.log(`New app: ${list.length} files, ${(size / 1048576).toFixed(1)} MB compressed, version ${mark}`);
+}
+
 // The first download: the page, its stylesheet and the scripts it loads at once (not the
 // pieces loaded on demand, which Vite names by their source module).
 const assets = join(dist, 'assets');
