@@ -1,0 +1,1012 @@
+{
+ "_about": "Things that cross areas: who had them before, what they were worth, where their papers are and who still needs a copy. Everyone here is made up.",
+ "Vehicles": [
+  {
+   "Key": "tp-v-nautilus",
+   "Nickname": "Nautilus",
+   "VehicleType": "Kayak or canoe",
+   "MakeModelText": "Sit-on-top kayak",
+   "Status": "Stored",
+   "HeldAs": "Own",
+   "BelongingID": "j-bel-kayak",
+   "HomeID": "home-maple",
+   "Notes": "Its price and photo are in Belongings."
+  },
+  {
+   "Key": "tp-v-van",
+   "Nickname": "The Nostromo",
+   "VehicleType": "Van",
+   "ModelYear": 1999,
+   "MakeModelText": "Minivan, one sliding door that slides",
+   "Status": "Donated",
+   "HeldAs": "Own",
+   "PurchaseDate": "2012-04",
+   "PurchasePrice": 2600,
+   "EndedDate": "2024-09-14",
+   "EndedMileage": 188402,
+   "ToldStateDate": "2024-09-16",
+   "OwnerPersonID": "p-rowan",
+   "Notes": "Crew of seven. Six seat belts."
+  }
+ ],
+ "Donations": [
+  {
+   "Key": "tp-don-van",
+   "DonationDate": "2024-09-14",
+   "Method": "Goods",
+   "IsTaxDeductible": true,
+   "TaxYear": 2024,
+   "FairMarketValue": 700,
+   "Purpose": "The Nostromo, running, mostly",
+   "RecipientOrganizationID": "d2-org-rescue",
+   "CauseType": "Animals",
+   "AcknowledgmentStatus": "Have it",
+   "AcknowledgmentDate": "2024-10-21"
+  }
+ ],
+ "DonationItems": [
+  {
+   "Key": "tp-di-van",
+   "DonationID": "tp-don-van",
+   "Name": "The Nostromo, 1999 minivan",
+   "VehicleID": "tp-v-van",
+   "ItemType": "Vehicle",
+   "Quantity": 1,
+   "Condition": "Fair",
+   "ClaimedValue": 700,
+   "SoldForAmount": 700,
+   "ValueSource": "Similar items for sale",
+   "AcquiredHow": "Bought",
+   "AcquiredDate": "2012-04",
+   "OriginalCost": 2600
+  }
+ ],
+ "BelongingOwners": [
+  {
+   "Key": "tp-bo-desk-1",
+   "BelongingID": "g3-b-desk",
+   "PersonID": "g2-p-vincent",
+   "HowTheyGotIt": "Made it",
+   "FromDate": "1948",
+   "UntilDate": "1979",
+   "Story": "Built it for the hidden drawer. The desk came after.",
+   "SortOrder": 1
+  },
+  {
+   "Key": "tp-bo-desk-2",
+   "BelongingID": "g3-b-desk",
+   "PersonID": "p-william",
+   "HowTheyGotIt": "Inherited",
+   "FromDate": "1979",
+   "UntilDate": "2024-05-31",
+   "Story": "Did the taxes here every April, out loud.",
+   "SortOrder": 2
+  },
+  {
+   "Key": "tp-bo-desk-3",
+   "BelongingID": "g3-b-desk",
+   "PersonID": "p-agatha",
+   "HowTheyGotIt": "Inherited",
+   "FromDate": "2024-05-31",
+   "SortOrder": 3
+  },
+  {
+   "Key": "tp-bo-c64-1",
+   "BelongingID": "l-bel-c64",
+   "PersonID": "p-william",
+   "HowTheyGotIt": "Bought it",
+   "FromDate": "1984",
+   "UntilDate": "2024-05-31",
+   "Story": "For the household accounts. There were no household accounts on it.",
+   "SortOrder": 1
+  },
+  {
+   "Key": "tp-bo-c64-2",
+   "BelongingID": "l-bel-c64",
+   "PersonID": "p-rowan",
+   "HowTheyGotIt": "Inherited",
+   "FromDate": "2024-08",
+   "SortOrder": 2
+  },
+  {
+   "Key": "tp-bo-tab-1",
+   "BelongingID": "l-bel-tabletlost",
+   "PersonID": "p-elliott",
+   "HowTheyGotIt": "Bought it",
+   "UntilDate": "2025-06",
+   "SortOrder": 1
+  },
+  {
+   "Key": "tp-bo-tab-2",
+   "BelongingID": "l-bel-tabletlost",
+   "PersonID": "p-newt",
+   "HowTheyGotIt": "Handed down",
+   "FromDate": "2025-06",
+   "SortOrder": 2
+  },
+  {
+   "Key": "tp-bo-fury-1",
+   "VehicleID": "car-christine",
+   "PersonText": "A man named Roland, one town over",
+   "HowTheyGotIt": "Bought it",
+   "FromDate": "1958",
+   "UntilDate": "2009",
+   "Story": "Sold it with the radio on.",
+   "SortOrder": 1
+  }
+ ],
+ "AssetValuations": [
+  {
+   "Key": "tp-av-piano",
+   "BelongingID": "g3-b-piano",
+   "ValuationDate": "today-5m",
+   "Value": 650,
+   "CurrencyCode": "USD",
+   "Source": "Appraisal",
+   "Notes": "The tuner's opinion, for the family list. Moving it costs more."
+  },
+  {
+   "Key": "tp-av-fury",
+   "VehicleID": "car-christine",
+   "ValuationDate": "today-3m",
+   "Value": 31500,
+   "CurrencyCode": "USD",
+   "Source": "Price guide",
+   "Notes": "Not running. She disagrees."
+  },
+  {
+   "Key": "tp-av-ring",
+   "BelongingID": "tp-b-ring",
+   "ValuationDate": "2022-11",
+   "Value": 2400,
+   "Source": "Appraisal"
+  }
+ ],
+ "KeepsakeWishes": [
+  {
+   "Key": "tp-kw-fury",
+   "PersonID": "p-rowan",
+   "VehicleID": "car-christine",
+   "ToPersonID": "p-ash",
+   "BackupPersonID": "p-elliott",
+   "Story": "Ash is the only one she starts for.",
+   "Told": "Told them",
+   "GiveWhen": "After I'm gone"
+  }
+ ],
+ "PurchaseProblems": [
+  {
+   "Key": "tp-prob-tire",
+   "ProblemType": "Bad service",
+   "VehicleID": "car-ecto",
+   "SellerText": "A tire shop off the highway",
+   "WhatHappened": "Charged for four balances. The shop's own sheet shows two.",
+   "WhatIWant": "Partial refund",
+   "AmountWanted": 36,
+   "StartedDate": "today-11m",
+   "Stage": "Closed",
+   "Outcome": "Partial refund",
+   "AmountRecovered": 36,
+   "ClosedDate": "today-10m"
+  }
+ ],
+ "ShareOffers": [
+  {
+   "Key": "tp-so-trailer",
+   "Direction": "I can offer",
+   "OfferType": "Thing",
+   "ItemName": "Small boat trailer, for a weekend",
+   "VehicleID": "g6-v-trailer",
+   "PeopleGroupID": "i-grp-maple",
+   "Terms": "Lend",
+   "ConditionsText": "Check the lights first. Back by Sunday night.",
+   "IsActive": true
+  }
+ ],
+ "LostFoundReports": [
+  {
+   "Key": "tp-lost-watch",
+   "ReportKind": "Lost thing",
+   "BelongingID": "g3-b-watch",
+   "Description": "Ladies' wristwatch, gold tone, brown strap, stopped",
+   "HeldBackDetail": "Engraving on the back",
+   "LastSeenAt": "now-40d",
+   "PlaceText": "Mom's house or the clinic waiting room",
+   "ContactText": "440-555-0101",
+   "Status": "Looking",
+   "Notes": "Called the clinic twice. Check the piano bench."
+  }
+ ],
+ "PersonDocuments": [
+  {
+   "Key": "tp-pd-deed",
+   "PersonID": "p-rowan",
+   "Category": "Record",
+   "DocumentType": "Property deed",
+   "Name": "Deed to 22 Maple Street",
+   "HomeID": "home-maple",
+   "IssueDate": "2019-06-15",
+   "IssuingOffice": "Lake County Recorder",
+   "HasOriginal": true,
+   "StorageLocationID": "k-stor-box",
+   "Status": "Active",
+   "Notes": "The county keeps the recorded copy, so a lost one can be replaced."
+  },
+  {
+   "Key": "tp-pd-bos",
+   "PersonID": "p-rowan",
+   "Category": "Record",
+   "DocumentType": "Other",
+   "Name": "Bill of sale for The Orca II",
+   "VehicleID": "g6-v-boat",
+   "HasOriginal": true,
+   "StorageLocationID": "x-loc-bluefolder",
+   "Status": "Active"
+  }
+ ],
+ "FileCopies": [
+  {
+   "Key": "tp-fc-deed",
+   "PersonDocumentID": "tp-pd-deed",
+   "KeptWhere": "Fireproof box",
+   "PlaceText": "Office closet, top shelf",
+   "IsOriginal": true,
+   "OwnerPersonID": "p-rowan",
+   "LastSeenDate": "today-4m"
+  },
+  {
+   "Key": "tp-fc-poa-bank",
+   "EntityType": "EstateDocuments",
+   "EntityKey": "h3-doc-poa",
+   "KeptWhere": "With an office",
+   "WithOrganizationID": "org-bedford",
+   "OwnerPersonID": "p-agatha",
+   "CopyStatus": "They asked for one",
+   "ReasonText": "The bank reads it before it lets Rowan sign for Mom. They want a certified copy.",
+   "NeedByDate": "today+10d"
+  },
+  {
+   "Key": "tp-fc-will-old",
+   "EntityType": "EstateDocuments",
+   "EntityKey": "h3-doc-old",
+   "KeptWhere": "With a person",
+   "WithPersonID": "p-gart",
+   "OwnerPersonID": "p-rowan",
+   "CopyStatus": "Old version to swap",
+   "ReasonText": "He holds the 2012 will. The new one names someone else.",
+   "GivenDate": "2012-04-20",
+   "NeedByDate": "today+30d"
+  }
+ ],
+ "Belongings": [
+  {
+   "Key": "tp-b-trough",
+   "Name": "Galvanized trough planter",
+   "Category": "Yard and garden",
+   "HomeID": "home-maple",
+   "PurchaseDate": "today-20m",
+   "PurchasePrice": 88,
+   "CurrencyCode": "USD",
+   "HowIGotIt": "Bought new",
+   "Status": "In use",
+   "HeldAs": "Owned"
+  },
+  {
+   "Key": "tp-b-ring",
+   "Name": "Grandma's opal ring",
+   "Category": "Jewelry",
+   "OwnerPersonID": "p-rowan",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Inherited",
+   "IsHeirloom": true,
+   "EstimatedValue": 2400,
+   "ValueAsOfDate": "2022-11",
+   "HomeID": "home-maple",
+   "StorageLocationID": "d1-loc-safe",
+   "Status": "Stored",
+   "GrabFirst": true,
+   "Story": "She said it changed color when company was coming. It was the kitchen light.",
+   "LosesValueHow": "Holds value"
+  },
+  {
+   "Key": "tp-b-press",
+   "Name": "Cast iron book press",
+   "Category": "Tools",
+   "OwnerPersonID": "p-rowan",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Bought used",
+   "PurchaseDate": "2024-04-06",
+   "PurchasePrice": 320,
+   "HomeID": "home-maple",
+   "RoomID": "room-office",
+   "Status": "In use",
+   "WeightPounds": 62,
+   "Notes": "Used for book repair, so its cost is on the taxes too. The same thing, counted once."
+  },
+  {
+   "Key": "tp-b-sleep",
+   "Name": "Mom's sleep machine",
+   "Category": "Health equipment",
+   "OwnerPersonID": "p-agatha",
+   "HeldAs": "Rented or leased",
+   "LenderOrganizationID": "f-org-dme",
+   "ReturnToOwnerDate": "today+3m",
+   "HomeID": "home-agatha",
+   "SerialNumber": "DQ4-61088",
+   "Status": "In use",
+   "Notes": "Goes back only if she stops using it. After the last rent payment it is hers."
+  },
+  {
+   "Key": "tp-b-cuff",
+   "Name": "Mom's arm cuff",
+   "Category": "Health equipment",
+   "OwnerPersonID": "p-agatha",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Bought new",
+   "PurchaseDate": "today-15m",
+   "WarrantyEndDate": "today+9m",
+   "HomeID": "home-agatha",
+   "Status": "In use"
+  },
+  {
+   "Key": "tp-b-bugkit",
+   "Name": "Bug collecting kit",
+   "Category": "Toys and games",
+   "OwnerPersonID": "p-newt",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Gift",
+   "GiftID": "d2-gift-newt-kit",
+   "HomeID": "home-maple",
+   "Status": "In use",
+   "Condition": "New"
+  },
+  {
+   "Key": "tp-b-schooltab",
+   "Name": "Newt's school tablet",
+   "Category": "Electronics",
+   "OwnerPersonID": "p-newt",
+   "HeldAs": "Borrowed",
+   "LenderOrganizationID": "org-sunnydale",
+   "ReturnToOwnerDate": "today+5m",
+   "HomeID": "home-maple",
+   "Status": "In use",
+   "Notes": "The charger has to go back too."
+  },
+  {
+   "Key": "tp-b-dryer",
+   "Name": "Clothes dryer",
+   "Category": "Appliance",
+   "HomeID": "home-maple",
+   "RoomID": "g1-room-laundry",
+   "HowIGotIt": "Came with the home",
+   "HeldAs": "Owned",
+   "StaysWithHome": false,
+   "Status": "In use",
+   "Notes": "Takes two cycles for towels. Clean the vent before blaming the dryer."
+  },
+  {
+   "Key": "tp-b-saw",
+   "Name": "Tile saw",
+   "Category": "Tools",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Bought used",
+   "PurchaseDate": "2021-05-08",
+   "PurchasePrice": 85,
+   "HomeID": "home-maple",
+   "Status": "Lent out",
+   "StatusDate": "today-3m"
+  },
+  {
+   "Key": "tp-b-kettle-old",
+   "Name": "Electric kettle",
+   "Category": "Kitchenware",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Bought new",
+   "PurchaseDate": "today-9m",
+   "PurchasePrice": 49,
+   "HomeID": "home-maple",
+   "RoomID": "room-kitchen",
+   "Status": "Recycled",
+   "StatusDate": "today-40d"
+  },
+  {
+   "Key": "tp-b-kettle",
+   "Name": "Electric kettle, the second one",
+   "Category": "Kitchenware",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Other",
+   "PurchaseDate": "today-38d",
+   "PurchasePrice": 0,
+   "HomeID": "home-maple",
+   "RoomID": "room-kitchen",
+   "Status": "In use",
+   "Notes": "Sent free under the warranty."
+  },
+  {
+   "Key": "tp-b-posters",
+   "Name": "Duplicate movie posters",
+   "Category": "Collectible",
+   "HeldAs": "Owned",
+   "HowIGotIt": "Inherited",
+   "Quantity": 22,
+   "EstimatedValue": 260,
+   "Condition": "Fair",
+   "ValueAsOfDate": "today-3m",
+   "HomeID": "home-maple",
+   "Status": "For sale",
+   "StatusDate": "today-3m",
+   "Notes": "From Dad. The good copies stay."
+  }
+ ],
+ "GardenBeds": [
+  {
+   "Key": "tp-bed-trough",
+   "GardenID": "j-g-back",
+   "Name": "The trough",
+   "BelongingID": "tp-b-trough",
+   "BedKind": "Pots",
+   "WidthFeet": 2,
+   "LengthFeet": 4,
+   "Sunlight": "Full sun",
+   "HeightInches": 24,
+   "Notes": "Mint lives here so mint lives nowhere else."
+  }
+ ],
+ "Rules": [
+  {
+   "Key": "tp-rule-gone",
+   "RuleKey": "MY-10",
+   "Name": "A thing leaves the house",
+   "WhenText": "A belonging is marked sold, given away, donated, recycled, thrown away, lost or stolen",
+   "ThenText": "Stops its warranty and upkeep, takes it off the policy from that day, and ends its listing",
+   "WhyText": "We paid to insure a bike that was gone for a year.",
+   "IsBuiltIn": false,
+   "TriggerTable": "Belongings",
+   "TriggerEvent": "Changed",
+   "TriggerField": "Status",
+   "Condition": "{\"Status\": [\"Sold\", \"Given away\", \"Donated\", \"Recycled\", \"Thrown away\", \"Lost\", \"Stolen\"]}",
+   "OncePer": "New value",
+   "OncePerField": "StatusDate",
+   "ModuleCodes": "G03, H01, D06"
+  },
+  {
+   "Key": "tp-rule-claim",
+   "RuleKey": "MY-11",
+   "Name": "Keep the papers while a claim is open",
+   "WhenText": "A claim is filed",
+   "ThenText": "Holds every file on the claim, so nothing is offered for shredding until it closes",
+   "WhyText": "The shredder does not read.",
+   "IsBuiltIn": false,
+   "TriggerTable": "InsuranceClaims",
+   "TriggerEvent": "Added",
+   "Mode": "By itself",
+   "ModuleCodes": "D06, K06"
+  },
+  {
+   "Key": "tp-rule-will",
+   "RuleKey": "MY-12",
+   "Name": "A new will, new copies",
+   "WhenText": "A will, power of attorney or release is signed",
+   "ThenText": "Lists who holds the old one and asks each of them to swap it",
+   "WhyText": "Three people had three different wills.",
+   "IsBuiltIn": false,
+   "TriggerTable": "EstateDocuments",
+   "TriggerEvent": "Changed",
+   "TriggerField": "Status",
+   "TriggerValue": "Signed",
+   "ModuleCodes": "H03, K06"
+  },
+  {
+   "Key": "tp-rule-jobend",
+   "RuleKey": "MY-13",
+   "Name": "A job ends, its gear goes back",
+   "WhenText": "You add the day a job ends",
+   "ThenText": "Puts the return date on everything the job lent you, and lists it with the box to pack",
+   "WhyText": "The library wanted its laptop back. It also wanted the bag.",
+   "IsBuiltIn": false,
+   "TriggerTable": "JobSeparations",
+   "TriggerEvent": "Added",
+   "ModuleCodes": "A01, G03, L01"
+  }
+ ],
+ "RuleActions": [
+  {
+   "Key": "tp-ra-gone-1",
+   "RuleID": "tp-rule-gone",
+   "SortOrder": 1,
+   "ActionType": "Change record",
+   "TargetTable": "Warranties",
+   "FieldValues": "{\"StoppedDate\": \"{StatusDate}\", \"StoppedReason\": \"Sold or gave away the item\"}",
+   "ActsOn": "Each matching record",
+   "MatchTable": "Warranties",
+   "MatchFilters": "{\"BelongingID\": \"{ID}\", \"StoppedDate\": null}",
+   "Condition": "{\"Status\": [\"Sold\", \"Given away\", \"Donated\"]}"
+  },
+  {
+   "Key": "tp-ra-gone-2",
+   "RuleID": "tp-rule-gone",
+   "SortOrder": 2,
+   "ActionType": "Change record",
+   "TargetTable": "MaintenanceSchedules",
+   "FieldValues": "{\"IsActive\": false}",
+   "ActsOn": "Each matching record",
+   "MatchTable": "MaintenanceSchedules",
+   "MatchFilters": "{\"BelongingID\": \"{ID}\", \"IsActive\": true}"
+  },
+  {
+   "Key": "tp-ra-gone-3",
+   "RuleID": "tp-rule-gone",
+   "SortOrder": 3,
+   "ActionType": "Change record",
+   "TargetTable": "InsuredAssets",
+   "FieldValues": "{\"CoverageEndDate\": \"{StatusDate}\"}",
+   "ActsOn": "Each matching record",
+   "MatchTable": "InsuredAssets",
+   "MatchFilters": "{\"BelongingID\": \"{ID}\", \"CoverageEndDate\": null}",
+   "IsOptional": true,
+   "MessageText": "Call the insurer too. For a lost or stolen thing, make the claim first."
+  },
+  {
+   "Key": "tp-ra-gone-4",
+   "RuleID": "tp-rule-gone",
+   "SortOrder": 4,
+   "ActionType": "Change record",
+   "TargetTable": "Listings",
+   "FieldValues": "{\"Status\": \"Ended\"}",
+   "ActsOn": "Each matching record",
+   "MatchTable": "Listings",
+   "MatchFilters": "{\"BelongingID\": \"{ID}\", \"Status\": [\"Draft\", \"Active\"]}"
+  },
+  {
+   "Key": "tp-ra-gone-5",
+   "RuleID": "tp-rule-gone",
+   "SortOrder": 5,
+   "ActionType": "Ask a question",
+   "MessageText": "Someone was promised this. Tell them it's gone?",
+   "Condition": "{\"Status\": [\"Sold\", \"Donated\", \"Lost\", \"Stolen\"]}",
+   "MatchTable": "KeepsakeWishes",
+   "MatchFilters": "{\"BelongingID\": \"{ID}\", \"GivenDate\": null}",
+   "ActsOn": "First matching record",
+   "TargetTable": "KeepsakeWishes",
+   "IsOptional": true
+  },
+  {
+   "Key": "tp-ra-claim-1",
+   "RuleID": "tp-rule-claim",
+   "SortOrder": 1,
+   "ActionType": "Change record",
+   "TargetTable": "Attachments",
+   "FieldValues": "{\"HoldReason\": \"Open claim\"}",
+   "ActsOn": "Each matching record",
+   "MatchTable": "Attachments",
+   "MatchFilters": "{\"EntityType\": \"InsuranceClaims\", \"EntityKey\": \"{Key}\"}"
+  },
+  {
+   "Key": "tp-ra-will-1",
+   "RuleID": "tp-rule-will",
+   "SortOrder": 1,
+   "ActionType": "Change record",
+   "TargetTable": "FileCopies",
+   "FieldValues": "{\"CopyStatus\": \"Old version to swap\"}",
+   "ActsOn": "Each matching record",
+   "MatchTable": "FileCopies",
+   "MatchFilters": "{\"EntityType\": \"EstateDocuments\", \"EntityKey\": \"{ReplacesDocumentID.Key}\"}"
+  },
+  {
+   "Key": "tp-ra-jobend-1",
+   "RuleID": "tp-rule-jobend",
+   "SortOrder": 1,
+   "ActionType": "Change record",
+   "TargetTable": "Belongings",
+   "FieldValues": "{\"ReturnToOwnerDate\": \"{EquipmentReturnByDate}\"}",
+   "ActsOn": "Each matching record",
+   "MatchTable": "Belongings",
+   "MatchFilters": "{\"PersonOrganizationID\": \"{PersonOrganizationID}\", \"HeldAs\": \"Employer's\"}"
+  }
+ ],
+ "RetentionRules": [
+  {
+   "Key": "tp-ret-paystub",
+   "DocumentKind": "Pay stubs",
+   "CountsFrom": "Document date",
+   "WhyText": "Check them against your W-2, then shred them",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false,
+   "DocumentType": "Statement",
+   "KeepYears": 1
+  },
+  {
+   "Key": "tp-ret-medbill",
+   "DocumentKind": "Medical bills nobody disputes",
+   "CountsFrom": "Document date",
+   "WhyText": "Long enough to match them to your plan's letters",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false,
+   "DocumentType": "Bill",
+   "KeepYears": 1
+  },
+  {
+   "Key": "tp-ret-cardbill",
+   "DocumentKind": "Credit card and utility bills",
+   "CountsFrom": "Document date",
+   "WhyText": "A year covers most mistakes and returns. Keep one longer if it proves a tax deduction",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false,
+   "DocumentType": "Bill",
+   "KeepYears": 1
+  },
+  {
+   "Key": "tp-ret-title",
+   "DocumentKind": "Vehicle title and loan papers",
+   "CountsFrom": "When sold or paid off",
+   "WhyText": "You need the title to sell it",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": true,
+   "DocumentType": "Deed or title"
+  },
+  {
+   "Key": "tp-ret-deed",
+   "DocumentKind": "Deed and mortgage papers",
+   "CountsFrom": "When sold or paid off",
+   "WhyText": "They prove what you own and what you owe",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": true,
+   "DocumentType": "Deed or title"
+  },
+  {
+   "Key": "tp-ret-homesale",
+   "DocumentKind": "Papers from selling a home",
+   "CountsFrom": "Document date",
+   "WhyText": "The sale goes on a tax return",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false,
+   "KeepYears": 3
+  },
+  {
+   "Key": "tp-ret-lease",
+   "DocumentKind": "Lease",
+   "CountsFrom": "When it ends",
+   "WhyText": "It settles what you and the landlord agreed. Our own choice: keep it until the deposit is settled too",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false,
+   "DocumentType": "Contract"
+  },
+  {
+   "Key": "tp-ret-warranty",
+   "DocumentKind": "Appliance receipts and warranties",
+   "CountsFrom": "When it ends",
+   "WhyText": "A repair may be free while it lasts",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false,
+   "DocumentType": "Warranty"
+  },
+  {
+   "Key": "tp-ret-vital",
+   "DocumentKind": "Social Security cards, citizenship and divorce papers",
+   "CountsFrom": "Keep for good",
+   "WhyText": "Slow or costly to replace",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": true
+  },
+  {
+   "Key": "tp-ret-estate",
+   "DocumentKind": "Wills, powers of attorney and death certificates",
+   "CountsFrom": "Keep for good",
+   "WhyText": "Banks and courts may ask years later",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": true,
+   "DocumentType": "Will or directive"
+  },
+  {
+   "Key": "tp-ret-pension",
+   "DocumentKind": "Retirement and pension plan papers",
+   "CountsFrom": "Keep for good",
+   "WhyText": "A plan can lose track of you. Your papers are the proof",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false
+  },
+  {
+   "Key": "tp-ret-health",
+   "DocumentKind": "Vital health records",
+   "CountsFrom": "Keep for good",
+   "WhyText": "Vaccines, surgeries and results a new doctor will ask for",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false,
+   "DocumentType": "Medical"
+  },
+  {
+   "Key": "tp-ret-expired",
+   "DocumentKind": "Expired cards, IDs and warranties",
+   "CountsFrom": "Until replaced",
+   "WhyText": "Shred them, unless an office asks for the old one back",
+   "PublisherName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/06/protecting-your-personal-information-which-documents-keep-which-shred",
+   "CheckedDate": "2026-12-24",
+   "KeepPaperOriginal": false
+  }
+ ],
+ "StorageLocations": [
+  {
+   "Key": "tp-loc-glove",
+   "Name": "Ecto's glove box",
+   "LocationType": "Vehicle",
+   "VehicleID": "car-ecto",
+   "ContentsText": "Registration, insurance card, tire gauge, one mitten",
+   "LastCheckedDate": "today-2m"
+  }
+ ],
+ "CablesAndSpares": [
+  {
+   "Key": "tp-sp-camera",
+   "Name": "Camera battery charger",
+   "SpareKind": "Charger",
+   "Quantity": 1,
+   "ConnectorOne": "Wall power",
+   "BelongingID": "c1-b-camera",
+   "Condition": "Works",
+   "StorageLocationID": "l-sto-cable"
+  }
+ ],
+ "PartsAndRefills": [
+  {
+   "Key": "tp-pr-cabin",
+   "VehicleID": "car-ecto",
+   "PartKind": "Filter",
+   "PartName": "Cabin air filter",
+   "PartNumber": "CF-1984",
+   "Status": "Needed",
+   "QuantityOnHand": 0,
+   "KeepAtLeast": 1,
+   "NextDueDate": "today-2m",
+   "Price": 18,
+   "ReplaceEveryDays": 365,
+   "MaintenanceScheduleID": "g6-ms-cabin",
+   "FitsText": "Behind the glove box, arrow down"
+  }
+ ],
+ "Appliances": [
+  {
+   "Key": "tp-a-dryer",
+   "BelongingID": "tp-b-dryer",
+   "HomeID": "home-maple",
+   "ApplianceType": "Dryer",
+   "PowerSource": "Electric",
+   "ElectricalCircuitID": "g1-cir-5",
+   "TypicalLifeYears": 13
+  }
+ ],
+ "Attachments": [
+  {
+   "Key": "tp-at-rabies",
+   "EntityType": "Pets",
+   "EntityKey": "pet-k9",
+   "DocumentType": "Certificate",
+   "Name": "K-9 rabies certificate",
+   "FileName": "k9-rabies.pdf",
+   "MediaType": "application/pdf",
+   "FiledStatus": "Filed",
+   "DocumentDate": "today-7m",
+   "ExpirationDate": "today+29m",
+   "IssuerName": "Herriot Animal Clinic"
+  },
+  {
+   "Key": "tp-at-xray",
+   "EntityType": "TreatmentPlans",
+   "EntityKey": "f-tp-mushnik",
+   "DocumentType": "Photo",
+   "Name": "Bitewing X-rays, lower left",
+   "FileName": "rowan-bitewing.jpg",
+   "MediaType": "image/jpeg",
+   "FiledStatus": "Filed",
+   "DocumentDate": "today-2m",
+   "PersonID": "p-rowan",
+   "IsSensitive": true
+  },
+  {
+   "Key": "tp-at-brakes",
+   "EntityType": "MaintenanceLogs",
+   "EntityKey": "g6-ml-brakes",
+   "DocumentType": "Receipt",
+   "Name": "Brake job receipt",
+   "FileName": "ecto-brakes.pdf",
+   "MediaType": "application/pdf",
+   "FiledStatus": "Filed",
+   "DocumentDate": "today-46",
+   "AmountShown": 527.5
+  },
+  {
+   "Key": "tp-at-ecto",
+   "EntityType": "Vehicles",
+   "EntityKey": "car-ecto",
+   "DocumentType": "Photo",
+   "Name": "Ecto, driver side",
+   "FileName": "ecto-side.jpg",
+   "MediaType": "image/jpeg",
+   "FiledStatus": "Filed",
+   "TakenAt": "now-40d"
+  },
+  {
+   "Key": "tp-at-busnote",
+   "EntityType": "IncidentReports",
+   "EntityKey": "e5-inc-stop",
+   "DocumentType": "Photo",
+   "Name": "The corner on Euclid, next morning",
+   "FileName": "euclid-corner.jpg",
+   "MediaType": "image/jpeg",
+   "FiledStatus": "Filed",
+   "TakenAt": "now-22d",
+   "Description": "Shows the sign that was behind the branch."
+  },
+  {
+   "Key": "tp-at-bp",
+   "EntityType": "Appointments",
+   "EntityKey": "f-ap-rowan-dent",
+   "DocumentType": "Medical",
+   "Name": "After-visit note, dentist",
+   "FileName": "rowan-dental-note.pdf",
+   "MediaType": "application/pdf",
+   "FiledStatus": "Filed",
+   "DocumentDate": "today-2m",
+   "PersonID": "p-rowan",
+   "IsSensitive": true
+  }
+ ],
+ "RecordCosts": [
+  {
+   "Key": "tp-rc-snap-rent",
+   "EntityType": "BenefitCases",
+   "EntityKey": "e6-case-snap",
+   "CostDate": "today-24",
+   "Amount": 640,
+   "CostKind": "Other",
+   "Description": "Ash's rent, shown to the office",
+   "IsEstimate": false,
+   "PaidByPersonID": "p-ash"
+  }
+ ],
+ "Notes": [
+  {
+   "Key": "tp-note-will-1",
+   "EntityType": "EstatePlans",
+   "EntityKey": "h3-plan-mom",
+   "NoteKind": "Question",
+   "Name": "The cabin road",
+   "Content": "If the house goes by the transfer deed, does the will still need to name it?"
+  },
+  {
+   "Key": "tp-note-roof-1",
+   "EntityType": "LegalMatters",
+   "EntityKey": "h2-roof",
+   "NoteKind": "Question",
+   "Content": "Is the roof contract's no-lawsuit line any good if the work was never finished?"
+  },
+  {
+   "Key": "tp-note-crown-1",
+   "EntityType": "TreatmentPlans",
+   "EntityKey": "f-tp-mushnik",
+   "NoteKind": "Question",
+   "Content": "Could an onlay last as long as the crown on this tooth?"
+  }
+ ],
+ "TaxReturns": [
+  {
+   "Key": "tp-ret-24-fed",
+   "PersonID": "p-rowan",
+   "SpousePersonID": "p-morgan",
+   "TaxYear": 2024,
+   "Jurisdiction": "Federal",
+   "FilingStatus": "Married filing jointly",
+   "Status": "Accepted",
+   "FiledDate": "2025-04-08",
+   "FiledWith": "Paid preparer",
+   "DeductionType": "Itemized",
+   "Notes": "The Nostromo and the book press are both on it."
+  }
+ ],
+ "Contracts": [
+  {
+   "Key": "tp-con-ecto",
+   "Name": "Purchase contract for Ecto",
+   "ContractType": "Car purchase",
+   "Status": "Ended",
+   "OtherPartyOrganizationID": "g6-org-dealer",
+   "EffectiveDate": "2020-08-08",
+   "SignedDate": "2020-08-08",
+   "AutoRenews": false,
+   "Summary": "Price, fees and the trade. No window etching.",
+   "Notes": "The loan is on its own account."
+  },
+  {
+   "Key": "tp-con-unit",
+   "Name": "Storage unit 214",
+   "ContractType": "Lease or rental",
+   "Status": "Ended",
+   "OtherPartyOrganizationID": "g3-org-area51",
+   "EffectiveDate": "2024-07-01",
+   "SignedDate": "2024-07-01",
+   "TermType": "Month to month",
+   "AutoRenews": true,
+   "NoticeCount": 10,
+   "NoticeUnit": "Days",
+   "EndedDate": "today-3m",
+   "EndReason": "I canceled",
+   "CheckBillingDate": "today+6",
+   "Summary": "Month to month. Ten days notice in writing. They may sell what is inside after missed rent."
+  }
+ ],
+ "BelongingLoans": [
+  {
+   "Key": "tp-lo-saw",
+   "BelongingID": "tp-b-saw",
+   "Direction": "I lent it",
+   "PersonID": "p-ash",
+   "LentDate": "today-3m",
+   "DueBackDate": "today+3m",
+   "ConditionOut": "Works, blade is new",
+   "ContractID": "h1-ash-loan"
+  }
+ ],
+ "Warranties": [
+  {
+   "Key": "tp-war-kettle",
+   "Name": "Kettle, maker",
+   "WarrantyType": "Maker's warranty",
+   "BelongingID": "tp-b-kettle-old",
+   "StartDate": "today-9m",
+   "EndDate": "today+3m",
+   "IsLifetime": false,
+   "CoveredText": "Heating plate and switch",
+   "IsProrated": false
+  }
+ ],
+ "WarrantyClaims": [
+  {
+   "Key": "tp-wc-kettle",
+   "WarrantyID": "tp-war-kettle",
+   "ClaimDate": "today-46d",
+   "ProblemText": "Turns itself on at 3 a.m.",
+   "Status": "Replaced",
+   "PaidByMe": 0,
+   "AmountCovered": 49,
+   "ResolvedDate": "today-38d",
+   "ReplacementBelongingID": "tp-b-kettle",
+   "Notes": "They did not ask for the old one back."
+  }
+ ],
+ "Listings": [
+  {
+   "Key": "tp-ls-posters",
+   "BelongingID": "tp-b-posters",
+   "Title": "22 duplicate movie posters, one tube",
+   "DescriptionText": "Monster and space films, mostly the 1980s. Some corners have pin holes. Sold together.",
+   "ListPrice": 260,
+   "CurrencyCode": "USD",
+   "Status": "Draft",
+   "PickupOnly": false
+  }
+ ]
+}

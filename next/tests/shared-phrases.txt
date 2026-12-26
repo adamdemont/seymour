@@ -1,0 +1,122 @@
+lent Sam $60 | LoanDetails
+I lent my sister $200 | LoanDetails
+Mom owes me $40 | LoanDetails
+Ray Barone owes me $40 | LoanDetails
+Diana owes me 25 bucks | LoanDetails
+I owe Diana 25 dollars | LoanDetails
+I owe my dad $500 | LoanDetails
+borrowed $200 from Mom | LoanDetails
+borrowed 50 bucks from Kevin | LoanDetails
+loaned Kevin 75 dollars | LoanDetails
+car insurance goes up to 142 a month in February | RecurringTransactions
+Netflix went up to 17.99 a month | RecurringTransactions
+internet is now 89 a month | RecurringTransactions
+the gym went down to 25 a month | RecurringTransactions
+rent is going up to 1250 a month | RecurringTransactions
+phone bill is 60 a month | RecurringTransactions
+rent is 1100 due the 1st | RecurringTransactions
+rent 1100 due the 1st every month | RecurringTransactions
+rent is $950 a month | RecurringTransactions
+water 45 a month | RecurringTransactions
+electric bill is 80 a month due the 15th | RecurringTransactions
+storage unit 65 a month | RecurringTransactions
+daycare is 240 a week | RecurringTransactions
+Spotify 11.99 a month | RecurringTransactions
+car payment 310 due the 20th | RecurringTransactions
+renters insurance 18 a month | RecurringTransactions
+trash is 90 every three months | RecurringTransactions
+HOA dues 300 a quarter | RecurringTransactions
+Amazon Prime 139 a year | RecurringTransactions
+piano lessons 120 a month | RecurringTransactions
+I get paid every other Friday 1450 | RecurringTransactions
+I get paid every Friday 700 | RecurringTransactions
+I work at Harbor Freight as a cashier | PersonOrganizations
+I work at Kroger | PersonOrganizations
+I got a job at Target | PersonOrganizations
+started a new job at the post office | PersonOrganizations
+my new job is at Costco | PersonOrganizations
+I work part time at Walgreens | PersonOrganizations
+my son is Theo, born May 3 2018 | People
+my daughter is Ana, born 2015 | People
+my son Leo is 6 | People
+my daughter Lily is 12 years old | People
+my kids are Leo and Lily | People
+my wife is Priya | People
+my roommate is Jordan | People
+my brother is Marcus | People
+my grandson is Caleb | People
+my grandma is Ruth | People
+my partner is Alexis | People
+my sister Nina was born July 9 1988 | People
+I take care of my dad | People,FamilyMembers
+I take care of my grandma | People,FamilyMembers
+my grandson lives with me | People,FamilyMembers
+Mom lives with me | People,FamilyMembers
+Mom is allergic to penicillin | Allergies
+Mom is allergic to latex | Allergies
+Dad is allergic to shellfish | Allergies
+my dad is allergic to bee stings | Allergies
+Grandma is allergic to sulfa | Allergies
+I'm allergic to peanuts | Allergies
+Mom takes metformin 500 mg | PersonMedications
+Dad takes lisinopril 10 mg every morning | PersonMedications
+I take vitamin D | PersonMedications
+Mom has diabetes | MedicalConditions
+Dad has high blood pressure | MedicalConditions
+I have asthma | MedicalConditions
+Dr. Lee is my doctor | PatientDoctors
+my doctor is Dr. Patel | PatientDoctors
+my dentist is Dr. Anna Park | PatientDoctors
+Mom's cardiologist is Dr. Ruiz | PatientDoctors
+Dr. Kim is my dentist | PatientDoctors
+my therapist is Dana Reyes | PatientDoctors
+my eye doctor is Dr. Wu | PatientDoctors
+I drive a 2015 Honda Civic | Vehicles
+my car is a 2019 Subaru Outback | Vehicles
+we have a 2012 Toyota Sienna | Vehicles
+I bought a 2020 Ford Escape | Vehicles
+my truck is a 2008 Chevy Silverado | Vehicles
+book club every second Thursday at 7 | CalendarEvents
+book club every second Thursday | CalendarEvents
+choir every Tuesday at 7 | CalendarEvents
+trivia night every other Wednesday at 8 | CalendarEvents
+support group the first Monday of every month at 6 | CalendarEvents
+dinner with Kevin Saturday at 7 | CalendarEvents
+dentist January 6 at 3pm | CalendarEvents
+haircut Friday at 4 | CalendarEvents
+interview at Target Tuesday at 10 | CalendarEvents
+parent teacher conference January 14 at 5:30 | CalendarEvents
+game night Friday at 8 | CalendarEvents
+flight January 20 at 7:15am | CalendarEvents
+physical therapy every Monday at 9am | CalendarEvents
+yoga every Tuesday at 7 | CalendarEvents
+lunch with Mom Sunday at noon | CalendarEvents
+water 2 plants every week | Tasks
+take out the trash every Thursday | Tasks
+call the landlord tomorrow | Tasks
+pay the water bill by Friday | Tasks
+buy cat litter | Tasks,ListItems
+return the library books by January 4 | Tasks
+remind me to call Mom Sunday | Tasks
+clean the gutters every 6 months | Tasks
+renew my license by March 3 | Tasks
+change the furnace filter every 3 months | Tasks
+email the school about pickup | Tasks
+$48.20 groceries | Transactions
+spent 12 dollars on lunch | Transactions
+paid 35 for gas | Transactions
+paid the plumber $180 | Transactions
+got a $60 refund from Target | Transactions
+found $20 | Transactions
+milk, eggs and bread | ListItems
+add bananas to the grocery list | ListItems
+we need paper towels and dish soap | ListItems
+I got a raise to $24 an hour | PayRates
+my pay went up to 21 an hour | PayRates
+I weigh 172 | HealthMeasurements
+my temperature is 101.2 | HealthMeasurements
+blood pressure 128 over 82 | HealthMeasurements
+my shoe size is 9 | PersonSizes
+I live at 14 Elm Street, Mentor, OH 44060 | PersonAddresses
+Mom's phone is 440-555-0142 | PersonPhones,People
+Priya's birthday is June 4 | CalendarEvents

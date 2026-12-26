@@ -1,0 +1,34 @@
+// Straight answers for facts you wrote down once: whose doctor and the number, a filter size, a shoe size, a plate, a medicine.
+// answers.js asks here first. ok() leaves out what is locked, hidden or a surprise.
+import { nice } from './dates.js';
+import { stem } from './find.js';
+
+const words = (t) => new Set(String(t ?? '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(stem));
+const CARE = [[/\b(dentist|dental)\b/, 'Dentist'], [/\borthodontist\b/, 'Orthodontist'], [/\beye doctor|optometrist\b/, 'Eye care'], [/\b(therapist|counselor)\b/, 'Therapist'], [/\bpharmac(?:y|ist)\b/, 'Pharmacy'], [/\b(vet|veterinarian)\b/, 'Vet'], [/\b(specialist)\b/, 'Specialist'], [/\b(doctors?|dr|physician|pediatrician|primary care)\b/, null]];
+const SIZE = [[/\bshoes?|sneakers?\b/, 'Shoe'], [/\bboots?\b/, 'Boot'], [/\brings?\b/, 'Ring'], [/\bshirts?\b/, 'Shirt'], [/\b(coat|jacket)s?\b/, 'Jacket or coat'], [/\bjeans\b/, 'Jeans'], [/\b(pants|trousers)\b/, 'Pants'], [/\bdress(?:es)?\b/, 'Dress'], [/\bhats?\b/, 'Hat'], [/\bgloves?\b/, 'Glove'], [/\bbelts?\b/, 'Belt'], [/\bbras?\b/, 'Bra'], [/\bskates?\b/, 'Skate'], [/\bhelmets?\b/, 'Helmet'], [/\bdiapers?\b/, 'Diaper'], [/\bsocks?\b/, 'Socks']];
+const PARTS = /\b(filters?|bulbs?|batter(?:y|ies)|toner|ink|cartridges?|blades?|wipers?|paint|belts?|bags?|tires?|oil)\b/;
+
+/** who: the person, thing: [table, row] or null. say(label, value, note, table, row, to). Gives true when it answered or said why it can't. */
+export function known(store, w, { who, thing, name, ok, all, say, locked = () => null }) {
+  const me = store.me(); const first = !who && !thing && /\b(i|my|me|mine)\b/.test(w); const mine = who ?? me; const his = thing?.[0] === 'Pets' ? (r) => r.PetID === thing[1].ID : (r) => (mine ? r.PersonID === mine.ID || (mine.IsMe && !r.PersonID && !r.PetID) : false); const whose = who && !who.IsMe ? `${name}'s` : thing?.[0] === 'Pets' ? `${name}'s` : 'Your';
+  const care = CARE.find(([re]) => re.test(w)); const wantsCall = /\b(phone|number|call|cell|text|who|name|address|where)\b/.test(w);
+  if (care && wantsCall && (who || thing?.[0] === 'Pets' || first)) {
+    const l = store.where('PatientDoctors', (r) => his(r) && r.Status === 'Current' && (!care[1] || r.CareRole === care[1] || store.get('Doctors', r.DoctorID)?.Specialty === care[1]) && (care[1] || !['Pharmacy', 'Vet', 'Medical supplies', 'Support group', 'Lab'].includes(r.CareRole))).sort((a, b) => (b.IsPrimary ?? 0) - (a.IsPrimary ?? 0));
+    const seen = l.filter((r) => ok('PatientDoctors', r)); if (l.length && !seen.length) { const m = locked('PatientDoctors'); if (m) { say(`${whose} doctors`, `Unlock ${m.name} to see them`, 'They are written down, and that module is locked.', 'PatientDoctors', l[0], m.to); return true; } return false; }
+    for (const r of seen.slice(0, 4)) {
+      const d = store.get('Doctors', r.DoctorID); const p = d && store.get('People', d.PersonID); const e = store.get('Establishments', r.EstablishmentID ?? d?.EstablishmentID); const own = p && all('PersonPhones').filter((x) => x.PersonID === p.ID && !x.IsOld).sort((a, b) => (b.IsPrimary ?? 0) - (a.IsPrimary ?? 0))[0]; const o = store.get('Organizations', r.OrganizationID ?? d?.OrganizationID);
+      const no = own?.Phone ?? e?.Phone ?? o?.Phone ?? null; const called = p ? store.title('People', p) : e?.Name ?? o?.Name ?? 'Their doctor'; const at = (e ?? o)?.Name; say(`${whose} ${(r.CareRole === 'Specialist' && d?.Specialty ? d.Specialty : r.CareRole).toLowerCase()}: ${called}`, no ?? 'No number written down', [at !== called && at, no ? null : 'Press to add one'].filter(Boolean).join('. ') || null, 'PatientDoctors', r, no ? `tel:${String(no).replace(/[^\d+]/g, '')}` : null);
+    }
+    if (seen.length) return true;
+  }
+  const size = /\bsizes?\b|\bwhat .*\bwear\b|\bfit\b/.test(w); const kind = SIZE.find(([re]) => re.test(w));
+  if (size && (kind || who) && !PARTS.test(w.replace(/\bbelts?\b/, '')) && (who || first || !thing)) { const l = all('PersonSizes').filter((r) => his(r) && !r.OutgrownDate && r.Fit !== 'Too small' && (!kind || r.SizeType === kind[1])).sort((a, b) => String(b.MeasuredDate ?? '').localeCompare(String(a.MeasuredDate ?? ''))); for (const r of l.slice(0, kind ? 1 : 5)) say(`${whose} ${r.SizeType.toLowerCase()} size`, `${r.Size}${r.WidthText ? `, ${r.WidthText}` : ''}`, r.MeasuredDate ? `Written down ${nice(r.MeasuredDate)}` : null, 'PersonSizes', r); if (l.length) return true; }
+  const part = PARTS.exec(w)?.[1]; if (part && (/\b(sizes?|kind|type|which|what|part|number|take|takes|use|uses|need|needs)\b/.test(w))) {
+    const k = stem(part); const skip = new Set(['what', 'which', 'size', 'kind', 'type', 'of', 'does', 'do', 'the', 'a', 'my', 'our', 'is', 'it', 'take', 'takes', 'use', 'uses', 'need', 'needs', 'for', 'in', 'part', 'number', 'go', 'goes', 'we', 'i', 'have', 'did', 'buy', 's'].map(stem)); const need = [...words(w)].filter((x) => !skip.has(x));
+    const l = all('PartsAndRefills').filter((r) => !['No longer needed'].includes(r.Status)).map((r) => { const on = [['Belongings', r.BelongingID], ['Vehicles', r.VehicleID], ['HardwareItems', r.HardwareItemID], ['Rooms', r.RoomID]].filter(([t, id]) => id && store.tables.has(t)).map(([t, id]) => store.title(t, store.get(t, id))).join(' '); const has = words(`${r.PartName} ${r.PartKind} ${on}`); return { r, on, n: need.filter((x) => has.has(x)).length, is: has.has(k) }; }).filter((x) => x.is && x.n === need.length && (x.r.SizeText || x.r.PartNumber));
+    for (const { r, on } of l.slice(0, 3)) say(`${r.PartName}${on ? `, ${on}` : ''}`, r.SizeText ?? r.PartNumber, [r.SizeText && r.PartNumber && r.PartNumber !== r.SizeText && `Part ${r.PartNumber}`, r.QuantityOnHand > 0 && `${r.QuantityOnHand} on hand`].filter(Boolean).join('. ') || null, 'PartsAndRefills', r); if (l.length) return true;
+  }
+  if (/\b(plate|plates|tag number)\b/.test(w) && !/\b(renew|expire|expires|when|due|cost|dinner|paper)\b/.test(w)) { const l = all('Vehicles').filter((v) => v.LicensePlate && (thing?.[0] === 'Vehicles' ? v.ID === thing[1].ID : v.Status === 'Active')); for (const v of l.slice(0, 4)) { const p = String(v.LicensePlate); const end = p.replace(/[^A-Za-z0-9]/g, '').slice(-4); say(`${store.title('Vehicles', v)}, license plate`, p, `Last four: ${end}`, 'Vehicles', v); } if (l.length) return true; }
+  if (/\b(medicines?|medications?|meds|pills|prescriptions?)\b/.test(w) && /\b(what|which|list|take|takes|taking|on)\b/.test(w) && !/\b(refill|when|due|cost|interact\w*|together|mix)\b/.test(w)) { const l = all('PersonMedications').filter((r) => his(r) && ['Active', 'As needed'].includes(r.Status)); if (l.length) { say(`${whose} medicines`, l.slice(0, 6).map((r) => store.get('Medications', r.MedicationID)?.Name).filter(Boolean).join(', '), `${l.length > 6 ? `And ${l.length - 6} more. ` : ''}As written down here. Go by the label.`, 'PersonMedications', l[0], 'm-F05'); return true; } }
+  return false;
+}

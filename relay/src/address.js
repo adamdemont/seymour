@@ -62,9 +62,14 @@ function privateV6(g) {
     // IPv4-mapped or -compatible: judge the IPv4 address inside
     return privateV4([g[6] >> 8, g[6] & 255, g[7] >> 8]);
   }
+  if (g.slice(0, 4).every((x) => x === 0) && g[4] === 0xffff && g[5] === 0) return privateV4([g[6] >> 8, g[6] & 255, g[7] >> 8]); // IPv4-translated (::ffff:0:a.b.c.d)
+  if (g[0] === 0x64 && g[1] === 0xff9b && g[2] === 1) return true; // NAT64 for one network's own use
   if (g[0] === 0x64 && g[1] === 0xff9b) return privateV4([g[6] >> 8, g[6] & 255, g[7] >> 8]); // NAT64
   return (g[0] & 0xfe00) === 0xfc00 // unique local
     || (g[0] & 0xffc0) === 0xfe80 // link-local
+    || (g[0] & 0xffc0) === 0xfec0 // site-local, retired
+    || (g[0] === 0x100 && g[1] === 0 && g[2] === 0) // discard-only
+    || (g[0] === 0x3fff && g[1] < 0x1000) || g[0] === 0x5f00 // documentation, segment routing
     || (g[0] & 0xff00) === 0xff00 // multicast
     || (g[0] === 0x2001 && g[1] === 0x0db8) // documentation
     || (g[0] === 0x2001 && g[1] < 0x200) // protocol assignments (Teredo and others)

@@ -1,0 +1,114 @@
+{
+ "OutsideServices": [
+  {
+   "Key": "x-os-feeds",
+   "ServiceKey": "feeds",
+   "Name": "Feeds you follow",
+   "Purpose": "New posts, episodes and dates from the feeds and calendars you follow",
+   "WhatIsSent": "The public address of the feed or calendar, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://seymourfeeds.com",
+   "License": "Each feed belongs to whoever publishes it. Seymour keeps a copy on your devices for you to read.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-podcast-index",
+   "ServiceKey": "podcast-index",
+   "Name": "Podcast Index",
+   "Purpose": "Podcasts by name, by topic and by who was on them",
+   "WhatIsSent": "The name, topic or person you look for, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://podcastindex.org",
+   "License": "Free for apps. Podcast Index asks for a mention.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-apple-podcasts",
+   "ServiceKey": "apple-podcasts",
+   "Name": "Apple Podcasts",
+   "Purpose": "The open feed of a show, when you paste an Apple Podcasts link",
+   "WhatIsSent": "The number in the link you paste, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://podcasts.apple.com",
+   "License": "Only the address of the feed is used.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-radio-browser",
+   "ServiceKey": "radio-browser",
+   "Name": "Radio Browser",
+   "Purpose": "Radio stations around the world and the addresses they stream from",
+   "WhatIsSent": "The style, language, country or name you look for, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.radio-browser.info",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-fcc-stations",
+   "ServiceKey": "fcc-stations",
+   "Name": "FCC station records",
+   "Purpose": "Which radio and TV stations are licensed near a place",
+   "WhatIsSent": "Your home spot, rounded to about a mile, only when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.fcc.gov/media",
+   "License": "Public domain (U.S. government)",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-tvmaze",
+   "ServiceKey": "tvmaze",
+   "Name": "TVmaze",
+   "Purpose": "Episodes, air times, casts, stand-up specials and whether a show is coming back",
+   "WhatIsSent": "The name of a show, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.tvmaze.com",
+   "License": "CC BY-SA 4.0. Data from TVmaze.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-nflverse",
+   "ServiceKey": "nflverse",
+   "Name": "nflverse",
+   "Purpose": "NFL games and final scores",
+   "WhatIsSent": "Nothing about you. It is one list for everyone. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://github.com/nflverse/nfldata",
+   "License": "CC BY 4.0. Data from nflverse.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-openfootball",
+   "ServiceKey": "openfootball",
+   "Name": "openfootball",
+   "Purpose": "European soccer schedules, results and tables",
+   "WhatIsSent": "The league you follow, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://github.com/openfootball/football.json",
+   "License": "Public domain",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-team-calendar",
+   "ServiceKey": "team-calendar",
+   "Name": "Schedules of teams and events",
+   "Purpose": "Games and sessions from a team’s or an event’s own calendar",
+   "WhatIsSent": "The public address of the calendar, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://seymourfeeds.com",
+   "License": "Each schedule belongs to whoever publishes it. Seymour keeps the dates for you.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  },
+  {
+   "Key": "x-os-official-sites",
+   "ServiceKey": "official-sites",
+   "Name": "Performers’ own sites",
+   "Purpose": "Coming dates of the comics and actors you follow",
+   "WhatIsSent": "The public address of their site, and nothing about you. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://seymourfeeds.com",
+   "License": "Each site belongs to its performer. Seymour keeps only the dates.",
+   "RouteType": "Through Seymour",
+   "LastUsedAt": "now-3h"
+  }
+ ]
+}

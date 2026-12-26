@@ -61,11 +61,19 @@ export const APP = { ...BASE, 'connect-src': ["'self'", 'https:', 'wss:'], 'fram
 // Spike 5 runs the same policy, except that it fetches nothing from outside.
 export const SPIKE = { ...BASE, 'connect-src': ["'self'"] };
 
+// The new app (next/, at /next/). It asks nobody directly: every question goes through the
+// relay ('self'), so connect-src is closed to every other site.
+// Pictures are its own or the device's; only sound streams from its host, when you press
+// Play, as in APP. No frames, and one Trusted Types policy: the addresses of its own workers.
+export const NEXT = {
+  ...BASE, 'connect-src': ["'self'"], 'img-src': ["'self'", 'data:', 'blob:'], 'frame-src': ["'none'"], 'trusted-types': ['seymour-url'],
+};
+
 // Sent with every page and script of the app. The frames the policy allows (YouTube's
 // players) may also autoplay, go full screen, shrink to picture-in-picture and play
 // protected video; nothing else may.
-export const headers = (policy = APP) => {
-  const players = policy['frame-src'].map((s) => `"${s}"`).join(' ');
+export const headers = (policy = APP, devices = '()') => {
+  const players = policy['frame-src'].filter((s) => s !== "'none'").map((s) => ` "${s}"`).join('');
   return {
     'Content-Security-Policy': join(policy),
     // Nothing tells a site you came from Seymour. YouTube's player is the exception (it
@@ -78,11 +86,18 @@ export const headers = (policy = APP) => {
     // Seymour never uses these; the player may use what playing a video needs. Location is
     // Seymour's own, asked only when you tap Use my location (My places, December 11).
     'Permissions-Policy': [
-      'camera=()', 'microphone=()', 'geolocation=(self)', 'payment=()', 'usb=()', 'browsing-topics=()',
-      `autoplay=(self ${players})`, `fullscreen=(self ${players})`, `picture-in-picture=(self ${players})`, `encrypted-media=(self ${players})`,
+      `camera=${devices}`, `microphone=${devices}`, 'geolocation=(self)', 'payment=()', 'usb=()', 'browsing-topics=()',
+      `autoplay=(self${players})`, `fullscreen=(self${players})`, `picture-in-picture=(self${players})`, `encrypted-media=(self${players})`,
     ].join(', '),
   };
 };
+
+// The new app's: the same, but the camera and microphone are allowed to this site itself, never to
+// a frame. It opens them only on a press, to scan a barcode, photograph a page, tune or record, and
+// lets go as soon as that is done (next/app/ui/capture.js, next/app/ui/files.js).
+export const nextHeaders = () => headers(NEXT, '(self)');
+/** The headers for an address on this site. @param {string} pathname */
+export const headersFor = (pathname) => (/^\/next(\/|$)/.test(pathname) ? nextHeaders() : headers());
 
 // HTTPS only, for two years once a browser has seen it: added by the relay to pages it
 // serves over https alone, since Chromium also keeps it for a plain-http test or local

@@ -1,0 +1,84 @@
+{
+ "OutsideServices": [
+  {
+   "Key": "y-os-wikidata",
+   "ServiceKey": "wikidata",
+   "Name": "Wikidata",
+   "Purpose": "Facts and dates for films, games, books and music, and who is president, governor and mayor",
+   "WhatIsSent": "The titles and years on your lists, the names of public people you follow, and your state and town. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.wikidata.org",
+   "License": "CC0, free to use",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-openlibrary",
+   "ServiceKey": "openlibrary",
+   "Name": "Open Library",
+   "Purpose": "Editions, free copies, authors and facts for your books",
+   "WhatIsSent": "A book title and author, an ISBN number, or the name of an author you follow. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://openlibrary.org",
+   "License": "Open data from the Internet Archive",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-librivox",
+   "ServiceKey": "librivox",
+   "Name": "LibriVox",
+   "Purpose": "Free recordings of old books, read by volunteers",
+   "WhatIsSent": "The book title you look up. Playing a part asks for that part. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://librivox.org",
+   "License": "Public domain in the United States",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-cheapshark",
+   "ServiceKey": "cheapshark",
+   "Name": "CheapShark",
+   "Purpose": "Prices of computer games you want",
+   "WhatIsSent": "The names or Steam numbers of games you want. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.cheapshark.com",
+   "License": "Free to use with its own rules",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-gamerpower",
+   "ServiceKey": "gamerpower",
+   "Name": "GamerPower",
+   "Purpose": "Games given away right now",
+   "WhatIsSent": "Only that someone wants the list of giveaways. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://www.gamerpower.com",
+   "License": "Free to use with a link to GamerPower",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-steam",
+   "ServiceKey": "steam",
+   "Name": "Steam",
+   "Purpose": "Your own game library, when you press the button",
+   "WhatIsSent": "Your public Steam profile name or number, and the numbers of up to five games. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://store.steampowered.com",
+   "License": "Steam Web API terms. Not made or backed by Valve.",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-pubchem",
+   "ServiceKey": "pubchem",
+   "Name": "PubChem",
+   "Purpose": "Safety facts about an ingredient",
+   "WhatIsSent": "The name of one ingredient, when you press the button. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://pubchem.ncbi.nlm.nih.gov",
+   "License": "Public data from the National Library of Medicine",
+   "RouteType": "Through Seymour"
+  },
+  {
+   "Key": "y-os-noaa-tides",
+   "ServiceKey": "noaa-tides",
+   "Name": "NOAA Tides and Currents",
+   "Purpose": "Tide times for the coast",
+   "WhatIsSent": "The number of a tide station and a date. Your place stays on this device. Seymour's relay asks for you, so the site never sees this device.",
+   "ServiceURL": "https://tidesandcurrents.noaa.gov",
+   "License": "Public domain",
+   "RouteType": "Through Seymour"
+  }
+ ]
+}

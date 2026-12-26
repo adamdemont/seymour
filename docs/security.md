@@ -223,6 +223,11 @@ microphone, location, payments, USB and ad topics (and lets only YouTube's playe
 autoplay, full screen and picture-in-picture), and `Strict-Transport-Security` (the spikes
 for a year; the app's pages, over https, for two years since Quality step 4).
 
+The new app (`/next/`) has its own policy, `NEXT` in `security/csp.js`: `connect-src` is Seymour
+alone (every question goes through the relay), pictures are its own or the device's, and there
+are no frames. Its `Permissions-Policy` allows the camera and microphone to this site itself
+and to no frame. They open only on a press and close when that is done or the page is left.
+
 Cloudflare sets these from [`spikes/_headers`](../spikes/_headers), which
 `npm run build:spike5` writes from `csp.js`; a test fails if they drift apart. For now
 only spike 5 gets the full policy; the older spikes would need rewriting for it.

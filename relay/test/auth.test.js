@@ -106,3 +106,9 @@ test('Box is gone (December 3, 2026): /api/config offers no Box, and the relay p
   assert.equal(sent.body.redirect_uri, `${O}/connect/done`);
   assert.equal(sent.body.code_verifier, 'v');
 });
+
+test('a sign-in request that names something odd, or nothing, is refused and never crashes', async () => {
+  for (const body of ['null', '[]', '"x"', '{"provider":"constructor"}', '{"provider":"__proto__"}', '{"provider":"toString"}']) {
+    const r = await worker.fetch(new Request('https://seymour.example/api/auth/token', { method: 'POST', headers: { origin: 'https://seymour.example', 'content-type': 'application/json' }, body }), { ASSETS: { fetch: async () => new Response('') } }, {}); assert.equal(r.status, 400, body);
+  }
+});

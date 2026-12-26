@@ -1,0 +1,38 @@
+// The pictures on a trail camera's card, opened here: the time each was taken comes from the file, shots close together become one visit, and one small picture of each visit is kept. nature-animals.js puts it in the tool's `picture`. Not a module.
+import { app, html, toast, useEffect, useState } from '../ui/base.js';
+import { saveFrom } from '../core/query.js';
+import { asDay, nice, niceTime } from '../core/dates.js';
+import { shrink } from './live-more.js';
+
+const small = 'color:var(--muted);font-size:.92rem;margin:.25rem 0'; const hide = 'position:absolute;width:1px;height:1px;opacity:0;overflow:hidden'; const TOP = 400;
+/** When a JPEG says it was taken, in the camera's own clock, or null. Reads only the first part of the file. */
+export function takenAt(buf) {
+  const d = new DataView(buf); const n = d.byteLength; if (n < 12 || d.getUint16(0) !== 0xffd8) return null; let p = 2;
+  while (p + 4 < n) { const m = d.getUint16(p); const len = d.getUint16(p + 2); if ((m & 0xff00) !== 0xff00 || m === 0xffda || len < 2) return null; if (m === 0xffe1 && p + 18 < n && d.getUint32(p + 4) === 0x45786966) return fromTiff(d, p + 10, Math.min(n, p + 2 + len)); p += 2 + len; }
+  return null;
+}
+function fromTiff(d, base, end) {
+  const le = d.getUint16(base) === 0x4949; const u16 = (o) => (o + 2 <= end ? d.getUint16(o, le) : 0); const u32 = (o) => (o + 4 <= end ? d.getUint32(o, le) : 0);
+  const find = (off, tag) => { const at = base + off; const c = u16(at); for (let i = 0; i < Math.min(c, 200); i++) { const e = at + 2 + i * 12; if (u16(e) === tag) return e; } return null; };
+  const words = (e) => { const at = base + u32(e + 8); let t = ''; for (let i = 0; i < 19 && at + i < end; i++) t += String.fromCharCode(d.getUint8(at + i)); const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/.exec(t); if (!m || m[1] < '1990') return null; const x = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime(); return Number.isFinite(x) ? x : null; };
+  const first = u32(base + 4); const sub = find(first, 0x8769); const e = (sub && find(u32(sub + 8), 0x9003)) || find(first, 0x0132); return e ? words(e) : null;
+}
+/** Shots less than five minutes apart are one visit. */
+export function visits(l) { const g = []; for (const x of [...l].sort((a, b) => a.at - b.at)) { const z = g.at(-1); if (z && x.at - z.at(-1).at <= 3e5) z.push(x); else g.push([x]); } return g; }
+/** What saving writes: a small picture, the camera's own record of it, and a sighting for an animal. */
+export function cardRows(cam, g) {
+  const rows = []; for (const x of g) { const a = rows.length; const name = `${cam.Name}, ${nice(asDay(x[0].at), { short: true })} ${niceTime(x[0].at)}`; rows.push({ table: 'Attachments', set: { EntityType: 'TrailCameras', EntityKey: cam.Key, FileName: x[0].name.slice(0, 150), Name: name.slice(0, 150), MediaType: 'image/jpeg', DocumentType: 'Photo', FileURL: x.pic, SizeBytes: Math.round((x.pic?.length ?? 0) * 0.75), TakenAt: x[0].at } });
+    const animal = x.kind === 'Animal'; if (animal) rows.push({ table: 'Sightings', set: { SpeciesID: x.species ?? null, WorkingName: x.species ? null : x.said || `Camera visit, ${x.length} ${x.length === 1 ? 'picture' : 'pictures'}`, SightingDate: asDay(x[0].at), SightingTime: new Date(x[0].at).toTimeString().slice(0, 5), HowNoticed: 'Trail camera', TrailCameraID: cam.ID, HomeID: cam.HomeID ?? null, Certainty: x.species ? 'Certain' : 'Guess', IsWild: 1 } });
+    rows.push({ table: 'TrailCameraPhotos', set: { TrailCameraID: cam.ID, AttachmentID: `@${a}`, TakenAt: x[0].at, SortResult: x.kind ?? 'Not sorted', SightingID: animal ? `@${a + 1}` : null, IsFavorite: 0, SortedBy: x.kind && x.kind !== 'Not sorted' ? 'Me' : 'Not yet' } }); } return rows;
+}
+const KINDS = ['Not sorted', 'Animal', 'Person', 'Pet', 'Vehicle', 'Empty'];
+export function CardReader({ cam }) {
+  const s = app.store; const [g, setG] = useState([]); const [note, setNote] = useState(''); const [busy, setBusy] = useState(false); const [, draw] = useState(0); useEffect(() => { setG([]); setNote(''); }, [cam.ID]); useEffect(() => () => { for (const x of g) if (x.url) URL.revokeObjectURL(x.url); }, [g]);
+  const off = (cam.ClockOffsetMinutes ?? 0) * 6e4; const had = new Set(s.where('TrailCameraPhotos', { TrailCameraID: cam.ID }).map((p) => p.TakenAt));
+  const read = async (files) => { setBusy(true); setNote('Reading the card.'); const l = []; let guess = 0; for (const f of files.slice(0, TOP)) { if (!/^image\//.test(f.type)) continue; let at = null; try { at = takenAt(await f.slice(0, 131072).arrayBuffer()); } catch { /* read below from the file's own date */ } if (at === null) { guess++; at = f.lastModified; } l.push({ name: f.name, file: f, at: at - off }); }
+    const all = visits(l); const fresh = all.filter((x) => !had.has(x[0].at)); for (const x of fresh) x.url = URL.createObjectURL(x[0].file); setG(fresh.slice(0, 40)); setNote([`${l.length} ${l.length === 1 ? 'picture' : 'pictures'}, ${all.length} ${all.length === 1 ? 'visit' : 'visits'}.`, all.length > fresh.length && `${all.length - fresh.length} already saved.`, fresh.length > 40 && 'The first 40 are here. Save them, then open the card again.', files.length > TOP && `Only the first ${TOP} pictures were read.`, guess && `${guess} had no time inside, so the file’s own date was used.`].filter(Boolean).join(' ')); setBusy(false); };
+  const set = (x, k, v) => { x[k] = v; if (k === 'said') { const f = v.trim().toLowerCase(); const sp = f ? s.where('Species', (q) => q.CommonName?.toLowerCase() === f)[0] : null; x.species = sp?.ID ?? null; if (f) x.kind = 'Animal'; } draw((n) => n + 1); };
+  const save = async () => { setBusy(true); const good = []; let bad = 0; for (const x of g) { try { x.pic = await shrink(x[0].file, 700); good.push(x); } catch { bad++; } } if (good.length) { saveFrom(s, { name: 'Save camera visits' }, cardRows(cam, good)); toast(`${good.length} ${good.length === 1 ? 'visit' : 'visits'} saved.`, { undo: true }); } setNote(bad ? `${bad} could not be opened, so they were left out.` : 'Saved. The pictures on the card are untouched.'); setG([]); setBusy(false); app.redraw(); };
+  return html`<div class="live-card" style="padding:.4rem .7rem;white-space:normal"><label class="btn">Open pictures from the card<input type="file" accept="image/*" multiple disabled=${busy} onChange=${(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ''; if (l.length) read(l); }} style=${hide} /></label><p style=${small} role="status">${note || 'They open on this device only. One small picture of each visit is kept.'}</p>
+    ${g.length > 0 && html`<ul style="list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))">${g.map((x, i) => { const when = `${nice(asDay(x[0].at), { short: true })}, ${niceTime(x[0].at)}`; return html`<li key=${x[0].name + x[0].at}><img src=${x.url} alt=${`Visit ${i + 1}, ${when}`} style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--sunk)" /><p style=${small}>${when}. ${x.length} ${x.length === 1 ? 'picture' : 'pictures'}</p><label class="fld"><span>What is it?</span><select value=${x.kind ?? 'Not sorted'} onChange=${(e) => set(x, 'kind', e.target.value)}>${KINDS.map((k) => html`<option value=${k}>${k}</option>`)}</select></label>${(x.kind ?? 'Not sorted') === 'Animal' && html`<label class="fld"><span>Which animal, if you know</span><input type="text" value=${x.said ?? ''} onChange=${(e) => set(x, 'said', e.target.value)} /></label>`}</li>`; })}</ul><button type="button" class="primary" disabled=${busy} onClick=${save}>${busy ? 'Saving' : `Save ${g.length} ${g.length === 1 ? 'visit' : 'visits'}`}</button>`}</div>`;
+}

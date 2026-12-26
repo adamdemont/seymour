@@ -1,0 +1,528 @@
+D01/first-aid | {"what":"Something else","what_else":"my deposited check bounced"} | The bank takes the money back. Ask the person who paid you f
+D01/first-aid | {"what":"Something else","what_else":"i payed someone on zelle and they never sent the couch"} | Read as I was tricked into sending money
+D01/first-aid | {"what":"Something else","what_else":"bank closed my account and wont say why"} | Ask for your money and the reason, in writing
+D01/first-aid | {"what":"Something else","what_else":"they froze my acount and rent is due"} | Ask who froze it: the bank, or a court
+D01/first-aid | {"what":"Something else","what_else":"sent the wire to the wrong person"} | Call the bank now and ask for a recall
+D01/first-aid | {"what":"Something else","what_else":"atm ate my cash and gave me nothing"} | Call the number on the machine and your own bank, today
+D01/hold | {"kind":"Something else","words":"paper check from my aunt"} | Read as A personal or business check
+D01/hold | {"kind":"Something else","words":"mobile deposit $6,000"} | Read as A personal or business check, by photo, $6,000.00
+D01/hold | {"kind":"Something else","words":"cashiers check"} | Read as A cashier's, certified or government check
+D01/hold | {"kind":"Something else","words":"casino payout"} | I don't know this one. Ask the bank for the day | unknown
+D01/hold | {"kind":"Something else","words":"venmo transfer"} | A payment app has its own times, not the check rules
+D01/hold | {"kind":"Something else","words":"cash and a check together"} | Read as A personal or business check
+D05/log | {"how":"Goods","amount":320,"other":"Goodwill"} | Counts as
+D05/log | {"how":"Goods","amount":320,"other":"goodwil"} | Counts as
+D05/log | {"how":"Goods","amount":320,"other":"my neighbor Sue who lost her job"} | Counts as
+D05/log | {"how":"Goods","amount":320,"other":"my church food drive"} | Counts as
+D05/log | {"how":"Goods","amount":320,"other":"GoFundMe for the Lopez family"} | Counts as
+D05/log | {"how":"Goods","amount":320,"other":"Red Cross and Salvation Army"} | Two groups?
+D05/real | {"name":"goodwill"} | Check goodwill first
+D05/real | {"name":"red cros"} | Check red cros first
+D05/real | {"name":"American Cancer Society"} | Check American Cancer Society first
+D05/real | {"name":"kids wish network"} | Check kids wish network first
+D05/real | {"name":"Morgans soccer team"} | Check Morgans soccer team first
+D05/real | {"name":"police benevolent fund"} | Check police benevolent fund first
+D05/where | {"what":"Something else","what_else":"old paint and a couch"} | Read as Furniture
+D05/where | {"what":"Something else","what_else":"prescription pills left over"} | Never give away medicine. Take it to a drop box
+D05/where | {"what":"Something else","what_else":"broken laptop"} | Broken electronics go to recycling, not a thrift store
+D05/where | {"what":"Something else","what_else":"used car seat"} | Most places won't take a used car seat
+D05/where | {"what":"Something else","what_else":"wedding dress"} | Ask a group that gives formal clothes to people who need the
+D05/where | {"what":"Something else","what_else":"propane tank"} | Take it to a hazardous waste drop-off, not a donation box
+D05/near | {"city":"Columbus"} | Nothing saved is marked as being in Columbus. Search there w
+D05/near | {"city":"columbs"} | Nothing saved is marked as being in columbs. Search there wi
+D05/near | {"city":"43215"} | Nothing saved is marked as being
+D05/near | {"city":"Paris"} | Nothing saved is marked as being in Paris. Search there with
+D05/near | {"city":"Chicago IL"} | Nothing saved is marked as being in Chicago IL. Search there
+D05/near | {"city":"near me"} | Which town? Type its name
+D06/covered | {"what":"Something else","what_else":"my tree fell on the neighbor's fence"} | Read as Our tree fell on a neighbor's place
+D06/covered | {"what":"Something else","what_else":"neighbors tree fell on my fence"} | Read as A neighbor's tree fell on our place
+D06/covered | {"what":"Something else","what_else":"dog bit the mailman"} | Read as Someone got hurt at our house
+D06/covered | {"what":"Something else","what_else":"fridge died and all the food spoiled"} | Read as Food spoiled when the power or freezer quit
+D06/covered | {"what":"Something else","what_else":"my son broke a window at school"} | Read as We broke something that belongs to someone else
+D06/covered | {"what":"Something else","what_else":"sewer pipe under the yard collapsed and mold"} | Read as A drain or sewer backed up
+D06/words | {"q":"deductable"} | 
+D06/words | {"q":"what is an umbrella"} | Umbrella policy: extra protection on top of home and car whe
+D06/words | {"q":"coinsurance"} | Coinsurance: your share after the deductible, such as
+D06/words | {"q":"out of pocket max"} | Out-of-pocket maximum: the most you pay in a year for covere
+D06/words | {"q":"subrogation"} | Subrogation: your insurer pays you, then goes after whoever 
+D06/words | {"q":"acv vs replacement cost"} | Replacement cost and Actual cash value
+D06/ask | {"q":"is my basement flooding covered"} | Usually
+D06/ask | {"q":"does my policy cover a rental car"} | Usually
+D06/ask | {"q":"what is my deductible on the house"} | Maple Street house
+D06/ask | {"q":"am i covered driving for uber"} | Don't count on it until your insurer says yes
+D06/ask | {"q":"is my engagement ring covered if i lose it"} | Jewelry theft (Maple Street house)
+D06/ask | {"q":"whats my copay for the ER"} | Emergency room (Library health plan)
+D06/change | {"change":"Something else","change_else":"we are renting out a room"} | Tell your home insurer before the first guest or renter
+D06/change | {"change":"Something else","change_else":"bought a trampoline"} | Tell your home insurer. It can change your price or your cov
+D06/change | {"change":"Something else","change_else":"kid going to college out of state"} | Four policies to check when a child goes to college
+D06/change | {"change":"Something else","change_else":"started a business at home"} | Your home and car policies may not cover work
+D06/change | {"change":"Something else","change_else":"got a dog and moved"} | Read as Moving
+D06/change | {"change":"Something else","change_else":"retiring to florida for winters"} | Tell your insurers you will be away for part of the year
+D07/adviser | {"name":"Bob Smith"} | Bob Smith has not been checked
+D07/adviser | {"name":"Edward Jones"} | Edward Jones has not been checked
+D07/adviser | {"name":"my cousin sells annuities"} | Type their full name, the way it is on their card
+D07/adviser | {"name":"Morgan Stanley"} | Morgan Stanley has not been checked
+D07/adviser | {"name":"sue"} | Type their full name, the way it is on their card
+D07/adviser | {"name":"crypto guy from instagram"} | Stop. Don't send money to someone you met online
+D07/learn | {"job":"A word on my statement","terms_term":"","terms_text":"expense ratio 0.75% front load"} | Expense ratio
+D07/learn | {"job":"A word on my statement","terms_term":"","terms_text":"vested balance and loan"} | Vested balance
+D07/learn | {"job":"A word on my statement","terms_term":"","terms_text":"RMD"} | Required minimum distribution
+D07/learn | {"job":"A word on my statement","terms_term":"","terms_text":"what is a target date fund"} | Target date fund
+D07/learn | {"job":"A word on my statement","terms_term":"","terms_text":"12b-1 fee and surrender charge"} | 12b-1 fee
+D07/learn | {"job":"A word on my statement","terms_term":"","terms_text":"yield to maturity and duration"} | Yield to maturity and Duration
+D08/real | {"site":"amazon.com"} | No bad signs in what you checked
+D08/real | {"site":"arnazon-deals.shop"} | Do not buy here
+D08/real | {"site":"https://www.nike.com.outlet-sale.top/shoes"} | Do not buy here
+D08/real | {"site":"facebook marketplace"} | "facebook marketplace" is a name, not an address
+D08/real | {"site":"target"} | "target" is a name, not an address
+D08/real | {"site":"amazon.com and walmrt.co"} | Two addresses there. Here is each one
+D08/borrow | {"q":"pressure washer"} | Nothing on your lists, so ask around or look at used
+D08/borrow | {"q":"a tent for 6"} | You may already have one: Four-person tent
+D08/borrow | {"q":"ladder"} | Samwise Gardner may lend you one
+D08/borrow | {"q":"tuxedo"} | Nothing on your lists, so ask around or look at used
+D08/borrow | {"q":"insulin pump"} | Never borrow this or buy it used
+D08/borrow | {"q":"folding chairs and a table"} | Nothing on your lists, so ask around or look at used
+D08/parts | {"q":"dishwasher rack wheels"} | No part on file for "dishwasher rack wheels"
+D08/parts | {"q":"furnace filter size"} | Furnace filter,
+D08/parts | {"q":"a battery for my key fob"} | No part on file for "a battery for my key fob"
+D08/parts | {"q":"vacuum belt"} | No part on file for "vacuum belt"
+D08/parts | {"q":"toilet flapper"} | No part on file for "toilet flapper"
+D08/parts | {"q":"screen for my phone"} | No part on file for "screen for my phone"
+D08/scan | {"code":"012345678905"} | Not one of your products yet
+D08/scan | {"code":"cheerios"} | Not one of your products yet
+D08/scan | {"code":"milk and eggs"} | Soma oat milk, half gallon
+D08/scan | {"code":"4011"} | That is a produce code, not a barcode
+D08/scan | {"code":"abc"} | Not one of your products yet
+D08/scan | {"code":"isbn 9780306406157"} | That is a book
+D08/receipt | {"text":"TARGET 12/20/26 TOWELS 12.99 TOTAL 13.99"} | Date
+D08/receipt | {"text":"milk 3.49"} | Date
+D08/receipt | {"text":"thank you for shopping"} | Type or paste a receipt, one line each
+D08/receipt | {"text":"WALMART\nTV 298.00\nTAX 20.12\nTOTAL 318.12\n12/01/2026 return by 03/01/2027"} | Walmart,
+D08/receipt | {"text":"I bought a lamp for forty dollars"} | Type or paste a receipt, one line each
+D08/receipt | {"text":"Amount due 45.00 tip 9.00 total 54.00"} | Date
+D08/recalls | {"q":"graco car seat"} | No recall on file here about "graco car seat". Check the off
+D08/recalls | {"q":"ground beef"} | No recall on file here about "ground beef". Check the offici
+D08/recalls | {"q":"my toyota"} | No recall on file here about "my toyota". Check the official
+D08/recalls | {"q":"baby formula"} | No recall on file here about "baby formula". Check the offic
+D08/recalls | {"q":"ikea dresser"} | No recall on file here about "ikea dresser". Check the offic
+D08/recalls | {"q":"peanut butter and lettuce"} | No recall on file here about "peanut butter and lettuce". Ch
+D04/perks | {"where":"home depot"} | Nothing saved just for home depot
+D04/perks | {"where":"movies"} | Nothing saved just for movies
+D04/perks | {"where":"AMC"} | Nothing saved just for AMC
+D04/perks | {"where":"zoo"} | Nothing saved just for zoo
+D04/perks | {"where":"hotel in ohio"} | Best single saving
+D04/perks | {"where":"resturant"} | Nothing saved just for resturant
+D04/swap | {"what":"kids bikes"} | Ready to post: kids bikes
+D04/swap | {"what":"baby clothes"} | Ready to post: baby clothes
+D04/swap | {"what":"a couch"} | Ready to post: a couch
+D04/swap | {"what":"leftover paint"} | Ready to post: leftover paint
+D04/swap | {"what":"car seat"} | Ready to post: car seat
+D04/swap | {"what":"textbooks and a lamp"} | Ready to post: textbooks and a lamp
+D04/too-good | {"what":"i won a free cruise and just pay the port fees"} | Very likely a scam
+D04/too-good | {"what":"government grant for $9,000"} | Not sure. Slow down
+D04/too-good | {"what":"free phone from walmart survey"} | Not sure. Slow down
+D04/too-good | {"what":"refund from the irs by gift card"} | Very likely a scam
+D04/too-good | {"what":"class action settlement email"} | These can be real. Check it before you click
+D04/too-good | {"what":"inheritance from a cousin in spain"} | Not sure. Slow down
+D09/life | {"life_change":"Something else","life_change_else":"kid turned 17"} | You said
+D09/life | {"life_change":"Something else","life_change_else":"i won money on a game show"} | Prize money is income, and it is taxed
+D09/life | {"life_change":"Something else","life_change_else":"inherited my moms house"} | Most of what you inherit isn't income, but a few parts are
+D09/life | {"life_change":"Something else","life_change_else":"started driving for uber"} | Read as Starting a business
+D09/life | {"life_change":"Something else","life_change_else":"my wife died"} | Read as A death
+D09/life | {"life_change":"Something else","life_change_else":"got married and bought a house"} | Read as Marriage
+D09/explain | {"text":"CP2000 we propose changes to your 2025 tax $1,240"} | What it means
+D09/explain | {"text":"Notice of intent to levy, pay $3,400 within 30 days"} | This is urgent. They may take money or property
+D09/explain | {"text":"LT11"} | This is urgent. They may take money or property
+D09/explain | {"text":"You must call this number and pay with gift cards"} | Stop. The IRS does not ask like that
+D09/explain | {"text":"5071C verify your identity"} | What it means
+D09/explain | {"text":"Your refund was applied to a debt you owe to child support"} | Your refund went to a debt
+D09/refund | {"status":"refund approved"} | It is approved. A pay date is on the page
+D09/refund | {"status":"still being processed"} | It is still being worked on
+D09/refund | {"status":"we need more information"} | They are waiting on you
+D09/refund | {"status":"take action tax topic 152"} | It is still being worked on. Topic
+D09/refund | {"status":"cannot find my return"} | The page can't match what you typed, or it is too soon
+D09/refund | {"status":"refund sent dec 20"} | It has left. Look in the account it was sent to
+D09/proof | {"entry":"home office"} | Nothing logged here matches "home office"
+D09/proof | {"entry":"mileage"} | Nothing logged here matches "mileage"
+D09/proof | {"entry":"cruise to mexico"} | Nothing logged here matches "cruise to mexico"
+D09/proof | {"entry":"laptop"} | Nothing logged here matches "laptop"
+D09/proof | {"entry":"kids daycare"} | Nothing logged here matches "kids daycare"
+D09/proof | {"entry":"clothes to goodwill"} | Nothing logged here matches "clothes to goodwill"
+D03/score | {"why":"too many inquiries"} | This line
+D03/score | {"why":"balances too high on cards"} | This line
+D03/score | {"why":"length of credit history is short"} | This line
+D03/score | {"why":"i was denied because of bankruptcy"} | This line
+D03/score | {"why":"too few accounts"} | This line
+D03/score | {"why":"collection"} | This line
+D03/annual-fee | {"offer":"they said no"} | Your no-fee card would do better by
+D03/annual-fee | {"offer":"waived the fee"} | Your no-fee card would do better by
+D03/annual-fee | {"offer":"half off"} | Your no-fee card would do better by
+D03/annual-fee | {"offer":"10,000 points"} | Your no-fee card would do better by
+D03/annual-fee | {"offer":"$50 credit"} | Your no-fee card would do better by
+D03/annual-fee | {"offer":"switch to the free card"} | Your no-fee card would do better by
+E01/who-decides | {"q":"pothole on my street"} | Mayor: Helen Foley
+E01/who-decides | {"q":"property taxes too high"} | It depends on which tax
+E01/who-decides | {"q":"speeding on route 23"} | The police number that is not
+E01/who-decides | {"q":"school lunch prices"} | The school board
+E01/who-decides | {"q":"social security check is late"} | Congress sets the rules
+E01/who-decides | {"q":"rent is too high and trash pickup late"} | Two things there. Here is each one
+E01/voted | {"q":"taxes"} | Latest: Nay on Property Tax Relief for Older Owners Act (H.B
+E01/voted | {"q":"guns"} | No recorded votes about guns for Walter Jameson
+E01/voted | {"q":"abortion"} | No recorded votes about abortion for Walter Jameson
+E01/voted | {"q":"housing"} | No recorded votes about housing for Walter Jameson
+E01/voted | {"q":"school lunch"} | No recorded votes on file about "school lunch"
+E01/voted | {"q":"ukraine"} | No recorded votes about ukraine for Walter Jameson
+E02/help | {"need":"Something else","need_else":"i moved last week"} | Update your registration with the new address, before the de
+E02/help | {"need":"Something else","need_else":"i have a felony"} | Each state has its own rule. Ask before you register or vote
+E02/help | {"need":"Something else","need_else":"lost my mail ballot"} | Call the county election office and ask for a new ballot
+E02/help | {"need":"Something else","need_else":"i will be in the hospital on election day"} | Ask for an emergency or medical absentee ballot
+E02/help | {"need":"Something else","need_else":"no id"} | Check what counts as ID in your state. It may be more than y
+E02/help | {"need":"Something else","need_else":"im 17 and turn 18 in october"} | You can vote if you are
+E02/rumor | {"q":"dead people voting"} | What offices say when people claim: "Votes are cast for peop
+E02/rumor | {"q":"you can vote by text"} | What offices say when people claim: "You can vote by text or
+E02/rumor | {"q":"voting machines switch votes"} | What offices say when people claim: "Voting machines are onl
+E02/rumor | {"q":"sharpies ruin ballots"} | No official answer on file for that one
+E02/rumor | {"q":"noncitizens voting"} | What offices say when people claim: "People who are not citi
+E02/rumor | {"q":"my polling place closed early and they need passports"} | No official answer on file for that one
+E03/both-sides | {"q":"gun control"} | Against more checks
+E03/both-sides | {"q":"abortion"} | Pro-choice
+E03/both-sides | {"q":"school vouchers"} | Nothing on file yet for "school vouchers"
+E03/both-sides | {"q":"minimum wage"} | Against a higher minimum
+E03/both-sides | {"q":"rent control and zoning"} | For building more
+E03/both-sides | {"q":"trans athletes"} | Nothing on file yet for "trans athletes"
+E03/terms | {"q":"fillibuster"} | Filibuster
+E03/terms | {"q":"gerrymandering"} | Gerrymander
+E03/terms | {"q":"what is a caucus"} | What it means
+E03/terms | {"q":"super pac"} | Super PAC
+E03/terms | {"q":"cloture vs filibuster"} | Cloture and Filibuster
+E03/terms | {"q":"reconciliation"} | Reconciliation
+E03/who-paid | {"name":"Citizens for a Better Ohio"} | Nothing on file for Citizens for a Better Ohio
+E03/who-paid | {"name":"ActBlue"} | Nothing on file for ActBlue
+E03/who-paid | {"name":"friends of jane smith"} | Nothing on file for friends of jane smith
+E03/who-paid | {"name":"some mailer with no name"} | No name on it? Look for the small print first
+E03/who-paid | {"name":"AARP"} | Nothing on file for AARP
+E03/who-paid | {"name":"Koch brothers"} | Nothing on file for Koch brothers
+E04/who-handles | {"q":"dead deer in the road"} | Report a dead animal on the road: City of Willoughby
+E04/who-handles | {"q":"my neighbor is blasting music and has a junk car"} | The police number that is not
+E04/who-handles | {"q":"get a passport"} | Get a first passport or a child's passport: U.S. Department 
+E04/who-handles | {"q":"birth certificate"} | Get a birth or death certificate: county office
+E04/who-handles | {"q":"gas smell"} | Leave now. Then call
+E04/who-handles | {"q":"stray dog"} | Report a stray or loose dog: county office
+E04/is-it-real | {"t":"http://irs-refund.com/pay"} | Not the government. The name is dressed up to look like it
+E04/is-it-real | {"t":"614-645-3111"} | Can't tell from that. Look up the agency's number and ask
+E04/is-it-real | {"t":"You owe a toll of $4.15 pay now"} | This sounds like a scam
+E04/is-it-real | {"t":"https://www.ssa.gov/myaccount"} | Real government address
+E04/is-it-real | {"t":"court texted me that i missed jury duty"} | This sounds like a scam
+E04/is-it-real | {"t":"usps package held, reply Y"} | This sounds like a scam
+E04/report | {"where":"Maple and Third","what":"streetlight out for 3 weeks"} | Send it to City of Willoughby
+E04/report | {"where":"Maple and Third","what":"wires down in the street"} | Stay far back and call
+E04/report | {"where":"Maple and Third","what":"pothole"} | Read as Pothole or street
+E04/report | {"where":"Maple and Third","what":"raccoon in the trash"} | Read as Animal
+E04/report | {"where":"Maple and Third","what":"graffiti on the bridge"} | Read as Graffiti
+E04/report | {"where":"Maple and Third","what":"water main broke and flooding"} | Read as Water or sewer
+E04/complaint | {"kind":"Something else","kind_else":"my gym"} | Read as Store
+E04/complaint | {"kind":"Something else","kind_else":"the dmv"} | Start with that office's own complaint line, then your elect
+E04/complaint | {"kind":"Something else","kind_else":"car dealer"} | Tell the dealer in writing, then the state office that licen
+E04/complaint | {"kind":"Something else","kind_else":"nursing home"} | Call the long-term care ombudsman. It is free and private
+E04/complaint | {"kind":"Something else","kind_else":"moving company"} | Moving between states? The federal office for movers takes i
+E04/complaint | {"kind":"Something else","kind_else":"my landlord and my bank"} | Read as Landlord
+E05/situation | {"sit":"Something else","sit_else":"cop wants to search my car"} | Read as Traffic stop
+E05/situation | {"sit":"Something else","sit_else":"my car was towed"} | Find the car first, and get it out fast. Fees grow each day
+E05/situation | {"sit":"Something else","sit_else":"store accused me of shoplifting"} | Stay calm, don't argue facts, and ask if you are free to lea
+E05/situation | {"sit":"Something else","sit_else":"teacher took my kids phone"} | A school can often take a phone, but looking through it is a
+E05/situation | {"sit":"Something else","sit_else":"my boss reads my emails"} | On work devices, assume the boss can see it
+E05/situation | {"sit":"Something else","sit_else":"ice is at the door"} | Read as Immigration agent
+E05/trip | {"what":"Something else","what_else":"airline lost my wheelchair"} | Read as Access problem
+E05/trip | {"what":"Something else","what_else":"missed my connection"} | Ask the airline to put you on the next flight
+E05/trip | {"what":"Something else","what_else":"they changed my seat away from my kid"} | Ask before boarding to be put back together
+E05/trip | {"what":"Something else","what_else":"hotel canceled my booking"} | This one isn't an airline rule. Ask the place, then whoever 
+E05/trip | {"what":"Something else","what_else":"greyhound bus was 6 hours late"} | Buses, trains and ships have their own rules, not the airlin
+E05/trip | {"what":"Something else","what_else":"pilot was sick so flight cancelled"} | Read as Flight canceled
+E05/tenant | {"what":"Something else","what_else":"roomate wont pay"} | Read who signed the lease. That decides who owes the landlor
+E05/tenant | {"what":"Something else","what_else":"landlord wont let me have a cat"} | The lease decides pets. A helper animal is different
+E05/tenant | {"what":"Something else","what_else":"mold in the bathroom"} | Read as Repairs
+E05/tenant | {"what":"Something else","what_else":"landlord changed the locks"} | A landlord usually can't lock you out without a court order
+E05/tenant | {"what":"Something else","what_else":"bed bugs"} | Read as Repairs
+E05/tenant | {"what":"Something else","what_else":"someone stole my package from the lobby"} | Report it, then ask the landlord to make the door or lobby s
+E05/worker | {"what":"Something else","what_else":"boss keeps my tips"} | The tips are yours. A boss or manager can't keep them
+E05/worker | {"what":"Something else","what_else":"im pregnant and they cut my hours"} | Pregnancy is protected at most jobs with
+E05/worker | {"what":"Something else","what_else":"laid off no notice"} | Ask for your last pay date, and apply for unemployment today
+E05/worker | {"what":"Something else","what_else":"got hurt lifting boxes"} | Tell your boss in writing today, and ask for the workers' co
+E05/worker | {"what":"Something else","what_else":"boss wont give me my last paycheck"} | Read as Not paid right
+E05/worker | {"what":"Something else","what_else":"they want me to work off the clock and no lunch"} | Read as Not paid right
+E05/consumer | {"what":"Something else","what_else":"contractor took my deposit and vanished"} | Write with a last day, then go to the state and small claims
+E05/consumer | {"what":"Something else","what_else":"gift card has no money"} | Call the number on the back of the card, with the receipt
+E05/consumer | {"what":"Something else","what_else":"car dealer lied about miles"} | Get the miles in writing, then report it
+E05/consumer | {"what":"Something else","what_else":"debt collector keeps calling"} | Ask for proof in writing, and tell them how they may reach y
+E05/consumer | {"what":"Something else","what_else":"package never came"} | Ask the seller to send it again or refund you
+E05/consumer | {"what":"Something else","what_else":"gym wont let me quit"} | Read as Stop a subscription
+E05/patient | {"what":"Something else","what_else":"dr wont see me anymore"} | Ask for the reason in writing, and enough time to find someo
+E05/patient | {"what":"Something else","what_else":"hospital wants to discharge me too early"} | Say today that you don't agree, and ask for a review before 
+E05/patient | {"what":"Something else","what_else":"er made me wait 9 hours"} | An emergency room must check you, even if you can't pay
+E05/patient | {"what":"Something else","what_else":"they gave me the wrong medicine"} | Call Poison Help or the pharmacy now, then report it
+E05/patient | {"what":"Something else","what_else":"want a second opinion"} | You can always ask for a second opinion
+E05/patient | {"what":"Something else","what_else":"is my therapist allowed to tell my mom"} | For an adult, they usually need your OK first
+E05/school | {"what":"Something else","what_else":"my son is getting bullied"} | Tell the school in writing today, and ask what it will do
+E05/school | {"what":"Something else","what_else":"school wants to hold her back"} | Ask for a meeting before the school decides
+E05/school | {"what":"Something else","what_else":"kid was suspended for a vape"} | Read as Discipline
+E05/school | {"what":"Something else","what_else":"bus never comes"} | Call the school's bus office, then write to the district
+E05/school | {"what":"Something else","what_else":"they wont give her insulin"} | Ask today for a written health plan at school
+E05/school | {"what":"Something else","what_else":"teacher grabbed my child"} | Get your child safe, then report it today
+E05/documents | {"q":"speech"} | Constitution of the United States:
+E05/documents | {"q":"search warant"} | Constitution of the United States:
+E05/documents | {"q":"gun"} | None of the parts kept here say "gun"
+E05/documents | {"q":"due process"} | Constitution of the United States:
+E05/documents | {"q":"right to privacy"} | Constitution of the United States:
+E05/documents | {"q":"quartering soldiers"} | None of the parts kept here say "quartering soldiers"
+E06/screener | {"sit":"Something else","sit_else":"hours got cut"} | Read as Lost a job
+E06/screener | {"sit":"Something else","sit_else":"my husband left"} | A smaller household can open new help. Apply on your income 
+E06/screener | {"sit":"Something else","sit_else":"cant pay the heat bill"} | Ask about energy help before they shut it off
+E06/screener | {"sit":"Something else","sit_else":"my mom moved in with us"} | Someone new at home can change what you get, up or down
+E06/screener | {"sit":"Something else","sit_else":"house burned down"} | Call the Red Cross and your insurer today, then look at disa
+E06/screener | {"sit":"Something else","sit_else":"im going back to college"} | Fill in the FAFSA first. It opens most money for college
+E06/local | {"kind":"Something else","kind_else":"diapers"} | Ask a diaper bank, then
+E06/local | {"kind":"Something else","kind_else":"rent help"} | Ask for rent help and tell the landlord you are asking
+E06/local | {"kind":"Something else","kind_else":"ride to the doctor"} | Medicaid pays for rides to the doctor. Others can ask too
+E06/local | {"kind":"Something else","kind_else":"free glasses"} | Ask a community health center, then a Lions Club or a school
+E06/local | {"kind":"Something else","kind_else":"somewhere to sleep tonight"} | You said
+E06/local | {"kind":"Something else","kind_else":"help with my electric bill and food"} | Read as Food
+E06/appeal | {"c":"Something else","c_else":"snap"} | Ask the food help office for a fair hearing
+E06/appeal | {"c":"Something else","c_else":"unemployment"} | Appeal right away, and keep filing every week
+E06/appeal | {"c":"Something else","c_else":"my moms medicaid"} | Ask for a hearing, and ask to keep the coverage until then
+E06/appeal | {"c":"Something else","c_else":"social security disability"} | Most first answers are no. Ask for the next step, not a new 
+E06/appeal | {"c":"Something else","c_else":"wic"} | Ask the WIC office for a hearing
+E06/appeal | {"c":"Something else","c_else":"they say i was overpaid"} | Two different asks: "I don't owe this" and "I can't pay this
+E06/change | {"type":"Something else","type_else":"my son turned 18"} | A birthday can end some help and open other help
+E06/change | {"type":"Something else","type_else":"im in the hospital"} | Tell Social Security and Medicaid about a long stay
+E06/change | {"type":"Something else","type_else":"got a settlement check"} | Read as Savings changed
+E06/change | {"type":"Something else","type_else":"my ex stopped paying support"} | Report the support that stopped, the same way as lost pay
+E06/change | {"type":"Something else","type_else":"going to jail"} | Tell every program before the first full month
+E06/change | {"type":"Something else","type_else":"got a raise and a roommate"} | Read as Someone moved in
+E07/can | {"q":"ride an electric bike on the sidewalk"} | Not on file: electric bikes. The rule here says scooters and
+E07/can | {"q":"park a camper in my driveway"} | Not on file: keeping one of those at home. Many towns limit 
+E07/can | {"q":"keep a rooster"} | No. Not even hens are allowed here today
+E07/can | {"q":"have a bonfire in the backyard"} | Not on file: a big fire. A small fire pit with dry wood is f
+E07/can | {"q":"fly a drone over my neighbors house"} | Not on file: flying over people or homes, or near an airport
+E07/can | {"q":"cut down my neighbors tree branches"} | Not on file: cutting a neighbor's tree. In many states you m
+E07/notice | {"ask":"Something else","ask_else":"paint my door red"} | Read as Approval
+E07/notice | {"ask":"Something else","ask_else":"keep my shed"} | Read as Approval
+E07/notice | {"ask":"Something else","ask_else":"remove the fine"} | Read as Drop it
+E07/notice | {"ask":"Something else","ask_else":"let me rent my condo"} | Read as Approval
+E07/notice | {"ask":"Something else","ask_else":"fix the pool"} | Ask the board in writing to do its part
+E07/notice | {"ask":"Something else","ask_else":"a payment plan"} | Ask for a payment plan in writing, before the fine is late
+E07/deadline | {"t":"Something else","t_else":"dog bite"} | Read as You were hurt
+E07/deadline | {"t":"Something else","t_else":"car accident last year"} | Read as You were hurt
+E07/deadline | {"t":"Something else","t_else":"my doctor messed up"} | No limit on file for a doctor's mistake. It is often shorter
+E07/deadline | {"t":"Something else","t_else":"unpaid wages"} | Read as Get back pay for unpaid hours or overtime
+E07/deadline | {"t":"Something else","t_else":"eviction notice"} | Eviction moves fast. Call legal aid today
+E07/deadline | {"t":"Something else","t_else":"debt from 2015 and a lawsuit"} | Read as You were handed court papers
+E07/papers | {"q":"fence"} | Nothing in the papers says "fence"
+E07/papers | {"q":"lease"} | Renting out: Yes, with limits
+E07/papers | {"q":"parking"} | Dues
+E07/papers | {"q":"birth certificate"} | Nothing in the papers says "birth certificate"
+E07/papers | {"q":"fines"} | Dues
+E07/papers | {"q":"pool rules"} | Nothing in the papers says "pool rules"
+E07/topic | {"words":"water leaks"} | Topics you follow
+E07/topic | {"words":"snow removal"} | Nothing on file about "snow removal"
+E07/topic | {"words":"weed"} | Nothing on file about "weed"
+E07/topic | {"words":"noise"} | Nothing on file about "noise"
+E07/topic | {"words":"data privacy"} | Topics you follow
+E07/topic | {"words":"rent and pets"} | Topics you follow
+E07/word | {"text":"tort"} | Tort: a wrong that hurts someone and isn't about a contract,
+E07/word | {"text":"habeas corpus"} | Habeas corpus: a request that makes the government show a ju
+E07/word | {"text":"indemnify and hold harmless"} | 
+E07/word | {"text":"plantiff"} | Read as plaintiff
+E07/word | {"text":"joint and several liability"} | Joint and several liability: each person can be made to pay 
+E07/word | {"text":"nice weather today"} | I don't know "nice weather today" as a legal word
+E07/lookup | {"q":"how much can landlord raise rent"} | None saved. Try the official search below
+E07/lookup | {"q":"car seat age"} | Your rules on file have this: Car seats and boosters
+E07/lookup | {"q":"knife length"} | Your rules on file have this: Knives
+E07/lookup | {"q":"dog leash"} | Your rules on file have this: Leash and cleaning up
+E07/lookup | {"q":"overtime"} | Get back pay for unpaid hours or overtime
+E07/lookup | {"q":"expunge a record"} | Seal a minor misdemeanor:
+E07/rulings | {"q":"guns"} | No case on file about "guns"
+E07/rulings | {"q":"gay marriage"} | No case on file about "gay marriage"
+E07/rulings | {"q":"eviction"} | No case on file about "eviction"
+E07/rulings | {"q":"free speech at school"} | Tinker v. Des Moines: not unless it causes real disruption
+E07/rulings | {"q":"warrants for cell phones"} | No case on file about "warrants for cell phones"
+E07/rulings | {"q":"parking tickets"} | No case on file about "parking tickets"
+E07/line | {"text":"The Tenant shall not keep any animals."} | Sentence
+E07/line | {"text":"No parking overnight."} | Sentence
+E07/line | {"text":"hello"} | That is too short to be a rule
+E07/line | {"text":"Owner may enter with 24 hours notice unless there is an emergency."} | Sentence
+E07/line | {"text":"You waive your right to a jury trial."} | Sentence
+E07/line | {"text":"Fines of $25 per day will accrue"} | Sentence
+H01/agreement | {"kind":"Something else","kind_else":"selling my couch"} | Selling a thing: a dated bill of sale is enough
+H01/agreement | {"kind":"Something else","kind_else":"roommate agreement"} | Read as Share a home
+H01/agreement | {"kind":"Something else","kind_else":"babysitting my sisters kids"} | Agree on the hours, the pay and the rules for an emergency
+H01/agreement | {"kind":"Something else","kind_else":"loaning my truck to my brother"} | Read as Lend a thing
+H01/agreement | {"kind":"Something else","kind_else":"letting a guy paint my house"} | Hiring someone? Get their price and their promise on one pag
+H01/agreement | {"kind":"Something else","kind_else":"splitting a phone plan"} | Splitting a bill: write whose name is on it and who pays wha
+H01/talk | {"said":"we can do $900 but no lower"} | Waiting for their answer by December
+H01/talk | {"said":"take it or leave it"} | Waiting for their answer by December
+H01/talk | {"said":"ill think about it"} | Waiting for their answer by December
+H01/talk | {"said":"we dont negotiate"} | Waiting for their answer by December
+H01/talk | {"said":"sign today or its gone"} | Waiting for their answer by December
+H01/talk | {"said":"can you do more hours for the same pay"} | Waiting for their answer by December
+H01/who-fixes | {"problem":"toilet is clogged"} | No warranty on file for "toilet is clogged"
+H01/who-fixes | {"problem":"bulb out in the hall"} | No warranty on file for "bulb out in the hall"
+H01/who-fixes | {"problem":"heat is out"} | No warranty on file for "heat is out"
+H01/who-fixes | {"problem":"i broke the window"} | Nothing covers it now
+H01/who-fixes | {"problem":"mice"} | No warranty on file for "mice"
+H01/who-fixes | {"problem":"fridge that i own died"} | No warranty on file for "refrigerator that i own died"
+H01/lawyer-page | {"ask":"can i get out of this"} | Ohio attorney search
+H01/lawyer-page | {"ask":"is the late fee legal"} | Ohio attorney search
+H01/lawyer-page | {"ask":"what if i move"} | Ohio attorney search
+H01/lawyer-page | {"ask":"do i need a lawyer"} | Ohio attorney search
+H01/lawyer-page | {"ask":"who pays"} | Ohio attorney search
+H01/lawyer-page | {"ask":"can they raise it"} | Ohio attorney search
+H02/find-help | {"need":"Something else","need_else":"my ex wont let me see the kids"} | Read the court order first. No order yet? Ask the court for 
+H02/find-help | {"need":"Something else","need_else":"i got sued by a credit card"} | Answer the court papers before the date on them
+H02/find-help | {"need":"Something else","need_else":"need a will"} | A simple will can cost little or nothing
+H02/find-help | {"need":"Something else","need_else":"got arrested last night"} | Ask for a public defender, and say nothing about the case un
+H02/find-help | {"need":"Something else","need_else":"landlord is evicting me"} | Call legal aid today and say "eviction"
+H02/find-help | {"need":"Something else","need_else":"start a business and get divorced"} | Read the court order first. No order yet? Ask the court for 
+H02/safe | {"what":"Something else","what_else":"my ex keeps texting me"} | Read as I may need a protective order
+H02/safe | {"what":"Something else","what_else":"my husband tracks my phone"} | Look for help from a phone or computer they can't see
+H02/safe | {"what":"Something else","what_else":"my son hits me"} | Read as Someone scares or hurts me
+H02/safe | {"what":"Something else","what_else":"someone followed me home"} | Read as I'm in danger now
+H02/safe | {"what":"Something else","what_else":"my boss touched me"} | What happened at work is not your fault, and you can report 
+H02/safe | {"what":"Something else","what_else":"my boyfriend said he will kill himself if i leave"} | If you are in danger now, call
+H02/immigration | {"status":"case was received"} | They have your form and the fee
+H02/immigration | {"status":"request for evidence"} | They must have your papers by Tuesday, January
+H02/immigration | {"status":"interview scheduled"} | They have a day for you to come in
+H02/immigration | {"status":"approved"} | They said yes
+H02/immigration | {"status":"denied"} | They said no, or sent it back
+H02/immigration | {"status":"fingerprints taken"} | They have your fingerprints and photo
+H02/work | {"problem":"Something else","problem_else":"boss wont pay my last check"} | Read as Unpaid wages
+H02/work | {"problem":"Something else","problem_else":"they fired me for being pregnant"} | Read as Discrimination
+H02/work | {"problem":"Something else","problem_else":"coworker stole my lunch"} | Tell your boss or human resources, with the day and what is 
+H02/work | {"problem":"Something else","problem_else":"forced to sign a noncompete"} | Read what you signed before you change jobs
+H02/work | {"problem":"Something else","problem_else":"they changed my schedule"} | Most states let a job change your hours. A few cities want n
+H02/work | {"problem":"Something else","problem_else":"i got hurt and they wont report it"} | Tell your boss in writing today, and ask for the workers' co
+H03/sign | {"kind":"Something else","kind_else":"living will"} | Two papers people mix up: your wishes, and a doctor's order
+H03/sign | {"kind":"Something else","kind_else":"dnr"} | Two papers people mix up: your wishes, and a doctor's order
+H03/sign | {"kind":"Something else","kind_else":"guardian for my kids"} | A guardian for children is usually named in a will
+H03/sign | {"kind":"Something else","kind_else":"trust"} | A trust is signed like a contract, and then things have to b
+H03/sign | {"kind":"Something else","kind_else":"deed"} | A deed changes who owns the home now. Get advice before you 
+H03/sign | {"kind":"Something else","kind_else":"beneficiary form for my 401k"} | Use the company's own form. It beats the will
+D01/first-aid | {"what":"Something else","what_else":"someone cashed a check i never wrote"} | Read as A check was forged or changed
+D01/first-aid | {"what":"Something else","what_else":"paid the same bill twice by mistake"} | Call the bank now and ask for a recall
+D01/hold | {"kind":"Something else","words":"money order for 800"} | Read as A cashier's, certified or government check
+D01/hold | {"kind":"Something else","words":"my paycheck direct depsit"} | Read as Direct deposit or a wire
+D07/learn | {"job":"A word on my statement","terms_text":"what is a target date fund"} | Target date fund
+D07/learn | {"job":"A word on my statement","terms_text":"12b-1 fee and surrender charge"} | 12b-1 fee
+D07/learn | {"job":"A word on my statement","terms_text":"expense ratio 0.75% front load"} | Expense ratio
+D07/learn | {"job":"A word on my statement","terms_text":"cost basis"} | Cost basis
+D07/adviser | {"name":"Raymond James"} | Raymond James has not been checked
+D07/adviser | {"name":"guy at church says 20% a month"} | Type their full name, the way it is on their card
+D08/real | {"site":"faceb00k-shop.net"} | Do not buy here
+D08/real | {"site":"etsy"} | "etsy" is a name, not an address
+D08/parts | {"q":"water filter for the fridge"} | Fridge water filter, FGW-
+D08/scan | {"code":"oat milk"} | Soma oat milk, half gallon
+D06/ask | {"q":"tree fell on my fence"} | Usually
+D06/ask | {"q":"is my laptop covered if stolen"} | Usually
+D06/words | {"q":"what is a rider"} | Endorsement, or rider: a page that adds to or changes the po
+D06/words | {"q":"premum"} | Premium: what you pay to have the insurance, used or not.
+D09/refund | {"status":"refund offset for student loan"} | Some or all of it is going to a debt
+D09/refund | {"status":"your return is delayed"} | It needs more time. They may be checking it
+D09/explain | {"text":"CP14 balance due 812.55"} | What it means
+D09/explain | {"text":"state tax department says i owe 90 dollars"} | Seymour doesn't know this letter. Look up its code first
+D09/proof | {"entry":"charity"} | Proven
+E01/who-decides | {"q":"library hours"} | Serling Public Library
+E01/who-decides | {"q":"minimum wage"} | State lawmakers and Congress
+E01/voted | {"q":"library"} | Latest: Yea on Local Library Funding Act (H.B.
+E03/terms | {"q":"what is a pocket veto"} | Pocket veto
+E03/terms | {"q":"omnibus"} | I don't know "omnibus" yet
+E04/who-handles | {"q":"tall grass at the empty house"} | City hall: the code enforcement office
+E04/who-handles | {"q":"marriage license and a passport"} | Two things there. Here is each one
+E04/is-it-real | {"t":"medicare.gov"} | Real government address
+E04/is-it-real | {"t":"dmv says my license will be suspended today unless i click"} | This sounds like a scam
+E04/report | {"where":"Oak St","what":"tree blocking the stop sign"} | Read as Tree
+E04/report | {"where":"Oak St","what":"dog poop in the park"} | Read as Park or playground
+E07/papers | {"q":"can i paint my door"} | Paint colors: Needs a permit or approval
+E07/word | {"text":"affidavit"} | 
+E07/word | {"text":"supena"} | Read as subpoena
+E07/lookup | {"q":"window tint"} | None saved. Try the official search below
+E07/lookup | {"q":"how loud can my nieghbor be"} | Your rules on file have this: Quiet hours
+E07/line | {"text":"Residents must not smoke in hallways."} | Sentence
+E07/line | {"text":"Tenant agrees to pay all legal fees"} | Sentence
+H01/who-fixes | {"problem":"dishwasher leaks"} | Mom's new dishwasher: maker's warranty may cover it until Ju
+H01/who-fixes | {"problem":"crack in the driveway"} | No warranty on file for "crack in the driveway"
+H02/immigration | {"status":"card was mailed"} | Your card is made or on its way
+H02/immigration | {"status":"case transferred"} | Another office has it now
+D05/log | {"other":"my church food drive","how":"Goods","amount":300} | Counts as
+D05/log | {"other":"Salvation Amry","how":"Cash","amount":400} | How
+D05/log | {"other":"girl scouts","how":"Cash","amount":40} | Counts as
+D05/near | {"city":"Mentor, OH"} | Nothing saved is marked as being in Mentor, OH. Search there
+E07/can | {"q":"can i burn leaves"} | No. Leaves and trash may not be burned
+E07/can | {"q":"can i carry pepper spray"} | Not on file here. State law decides
+E07/can | {"q":"can i fly my drone at the park and have a rooster"} | You asked
+D05/where | {"what": "Something else", "what_else": "half used shampoo"} | Call before you bring it: half used shampoo | unknown
+D05/where | {"what": "Something else", "what_else": "a piano"} | Read as Musical instruments
+D06/covered | {"what": "Something else", "what_else": "pipe burst in the wall"} | Read as A pipe burst
+D06/covered | {"what": "Something else", "what_else": "dog bit the mailman"} | Read as Someone got hurt at our house
+D06/covered | {"what": "Something else", "what_else": "i dropped my phone in the lake"} | Read as Something of ours was damaged
+D06/covered | {"what": "Something else", "what_else": "sewer backed up"} | Read as A drain or sewer backed up
+D06/change | {"change": "Something else", "change_else": "teen got his license"} | Read as New driver
+D06/change | {"change": "Something else", "change_else": "sold the motorcycle"} | Tell your insurers and ask three questions | unknown
+D09/life | {"life_change": "Something else", "life_change_else": "got divorced"} | Read as Divorce
+D09/life | {"life_change": "Something else", "life_change_else": "started driving for uber"} | Read as Starting a business
+D09/life | {"life_change": "Something else", "life_change_else": "dad moved in and i pay for him"} | Read as Caring for someone
+D09/life | {"life_change": "Something else", "life_change_else": "bought an electric car"} | Four things to check on your taxes | unknown
+E02/help | {"need": "Something else", "need_else": "name on my registration is wrong"} | Call your county election office | unknown
+E02/help | {"need": "Something else", "need_else": "cant read english well"} | Read as A language
+E02/help | {"need": "Something else", "need_else": "my polling place changed"} | Call your county election office | unknown
+E02/help | {"need": "Something else", "need_else": "jury duty from voting?"} | Call your county election office | unknown
+E04/complaint | {"kind": "Something else", "kind_else": "airline"} | Read as Airline
+E04/complaint | {"kind": "Something else", "kind_else": "my dentist overcharged me"} | Read as Hospital
+E04/complaint | {"kind": "Something else", "kind_else": "roofing company"} | Start with your state consumer office | unknown
+E04/complaint | {"kind": "Something else", "kind_else": "cable bill"} | Read as Phone or internet
+E05/situation | {"sit": "Something else", "sit_else": "got pulled over"} | Read as Traffic stop
+E05/situation | {"sit": "Something else", "sit_else": "cops at my door with no warrant"} | Read as Police at the door
+E05/situation | {"sit": "Something else", "sit_else": "filming the police"} | You can usually film police in public, from a safe distance
+E05/situation | {"sit": "Something else", "sit_else": "neighbor threatens me"} | In danger right now? Call | unknown
+E05/trip | {"what": "Something else", "what_else": "bag never showed up"} | Read as Bag late or lost
+E05/trip | {"what": "Something else", "what_else": "flight canceled because of snow"} | Read as Flight canceled
+E05/tenant | {"what": "Something else", "what_else": "mold in the bathroom"} | Read as Repairs
+E05/tenant | {"what": "Something else", "what_else": "landlord keeps my deposit"} | Read as Deposit
+E05/tenant | {"what": "Something else", "what_else": "rent went up 400"} | Read as Rent going up
+E05/tenant | {"what": "Something else", "what_else": "landlord walks in without asking"} | Read as Landlord coming in
+E05/worker | {"what": "Something else", "what_else": "boss wont let me take breaks"} | Read as Breaks
+E05/worker | {"what": "Something else", "what_else": "fired for being old"} | Read as Unfair treatment
+E05/consumer | {"what": "Something else", "what_else": "subscription wont let me cancel"} | Read as Stop a subscription
+E05/consumer | {"what": "Something else", "what_else": "used car broke down next day"} | Read the window sticker and the bill of sale first
+E05/patient | {"what": "Something else", "what_else": "surprise bill from anesthesiologist"} | Read as Surprise bill
+E05/patient | {"what": "Something else", "what_else": "want my records"} | Read as Get my records
+E05/school | {"what": "Something else", "what_else": "suspended for a fight"} | Read as Discipline
+E05/school | {"what": "Something else", "what_else": "needs an iep"} | Read as Ask for special help
+E06/screener | {"sit": "Something else", "sit_else": "lost my job"} | Read as Lost a job
+E06/screener | {"sit": "Something else", "sit_else": "new baby"} | Read as Child under 5
+E06/screener | {"sit": "Something else", "sit_else": "turning 65"} | Medicare has a window around your
+E06/screener | {"sit": "Something else", "sit_else": "cant afford food"} | Ask for SNAP today, and find a food pantry for this week
+E06/local | {"kind": "Something else", "kind_else": "dentist"} | Ask a community health center, then a dental school
+E06/local | {"kind": "Something else", "kind_else": "free tax help"} | Read as Tax help
+E06/local | {"kind": "Something else", "kind_else": "lawyer"} | Read as Legal help
+E06/local | {"kind": "Something else", "kind_else": "baby formula"} | Read as Food
+E06/appeal | {"c": "Something else", "c_else": "section 8"} | Find the last day to ask on the letter | unknown
+E06/appeal | {"c": "Something else", "c_else": "housing voucher taken away"} | Find the last day to ask on the letter | unknown
+E06/change | {"type": "Something else", "type_else": "got a raise"} | Read as Hours or pay changed
+E06/change | {"type": "Something else", "type_else": "moved to another state"} | Read as Moved
+E07/notice | {"ask": "Something else", "ask_else": "neighbors dog barks"} | Report it to the board in writing, with days and times
+E07/notice | {"ask": "Something else", "ask_else": "put up solar panels"} | Read as Approval
+E07/deadline | {"t": "Something else", "t_else": "slipped at the store"} | Read as You were hurt
+E07/deadline | {"t": "Something else", "t_else": "contract broken"} | Read as A contract was broken
+E07/deadline | {"t": "Something else", "t_else": "speeding ticket"} | The date is on the ticket. Pay, or ask for a hearing, before
+E07/deadline | {"t": "Something else", "t_else": "sue the city"} | Claims against a government are often much shorter. Ask this
+H01/agreement | {"kind": "Something else", "kind_else": "lend money to my brother"} | Read as Lend money
+H01/agreement | {"kind": "Something else", "kind_else": "dog walking"} | A plain agreement to fill in | unknown
+H02/find-help | {"need": "Something else", "need_else": "child support"} | Read the court order first. No order yet? Ask the court for 
+H02/find-help | {"need": "Something else", "need_else": "bankruptcy"} | Talk to a bankruptcy lawyer or legal aid before you file
+H02/find-help | {"need": "Something else", "need_else": "speeding ticket"} | Call the court on the ticket before the date on it
+H02/find-help | {"need": "Something else", "need_else": "green card"} | Read as Immigration papers
+H02/safe | {"what": "Something else", "what_else": "he hits me"} | Read as Someone scares or hurts me
+H02/safe | {"what": "Something else", "what_else": "someone shared my nude photo"} | It is not your fault, and you can get it taken down
+H02/work | {"problem": "Something else", "problem_else": "no lunch breaks"} | No federal rule makes an adult's job give a lunch break. You
+H02/work | {"problem": "Something else", "problem_else": "boss yells racist stuff"} | Read as Harassment
+H03/sign | {"kind": "Something else", "kind_else": "power of attorny"} | There are two: one for money, one for health care
+H03/sign | {"kind": "Something else", "kind_else": "paper so my sister can pick up my kid"} | A short permission letter is usually enough. Ask the school 

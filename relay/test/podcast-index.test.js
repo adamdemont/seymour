@@ -105,3 +105,11 @@ test('a failing Podcast Index is reported as unavailable, never passed through',
   assert.equal((await res.json()).error, 'unavailable');
   assert.deepEqual(trimmed(null), { feeds: [] });
 });
+
+test('a person and a topic ask their own address, cut the same way; anything else is refused', async () => {
+  globalThis.fetch = async (url) => { seen.push({ url: String(url) }); return new Response(JSON.stringify({ items: [{ id: 5, title: 'Guest spot', feedUrl: 'https://show.example/feed.xml', feedTitle: 'The Show', datePublished: 1700000000, duration: 1800, enclosureUrl: 'https://show.example/5.mp3', secret: 'x' }], feeds: [{ id: 1, title: 'A', url: 'https://a.example/feed' }] }), { headers: { 'content-type': 'application/json' } }); };
+  const get = (q) => worker.fetch(new Request(`${O}/api/svc/podcastIndex/search?${q}`, { headers: { 'sec-fetch-site': 'same-origin', 'x-seymour-device': 'dev2' } }), { ...base, ...KEYS }, { waitUntil() {} });
+  const p = await (await get('q=Ada%20Lovelace&by=person')).json(); assert.equal(p.episodes[0].show, 'The Show'); assert.equal(p.episodes[0].secret, undefined); assert.match(seen.at(-1).url, /\/search\/byperson\?q=Ada%20Lovelace&max=40$/);
+  const t = await (await get('q=Comedy&by=topic')).json(); assert.equal(t.feeds.length, 1); assert.match(seen.at(-1).url, /\/podcasts\/trending\?cat=Comedy&max=25&lang=en$/);
+  assert.equal((await get('q=x&by=else')).status, 400);
+});

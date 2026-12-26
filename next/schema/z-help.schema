@@ -1,0 +1,302 @@
+# Help under a form field, where the note in the table is about the tables and not for a person filling it in.
+# "@note Column | words" replaces it; "@note Column |" shows none.
+
+extend AllergenMarks
+@note SetBy |
+extend AnswerLinks
+@note EntityType |
+extend AppDevices
+@note IsTrusted | Untick it for a lost device, or one someone else has now.
+extend Appeals
+@note AmountAtStake | What you'd pay if the no stands.
+extend ArticleDetails
+@note WordCount |
+extend AssetValuations
+@note BelongingID | What was looked at, such as a ring, a painting or a piano.
+extend AssociationDues
+@note Amount |
+extend BankFileLayouts
+@note FileType | OFX or QFX is best when the bank offers it.
+extend BenefitAmounts
+@note Amount | Each payment, after anything taken out.
+extend BodyLimits
+@note HowBad | How it is now.
+extend CaptureHints
+@note FieldValues |
+extend CareProducts
+@note BrandName | The name on the package.
+extend Characters
+@note KnownFrom | The book, film or show.
+extend ChoreRewardClaims
+@note PointsUsed | What it cost that day.
+extend Citations
+@note Note | What this source supports.
+extend CommunityPlots
+@note PaidDate | When you last paid.
+extend Countdowns
+@note TargetDate | The day you are counting down to.
+extend CustomFields
+@note TableName | The list this field is added to.
+@note HelpText | A short hint that helps someone fill it in.
+@note IsRequired | It can't be left empty.
+extend DashboardCardSources
+@note DateField | Which date to go by, such as the day you filled up.
+extend DashboardCards
+@note MeasureField | What to add up, such as Cost.
+@note SourceKind | Where the card gets its numbers.
+extend Dashboards
+@note EntityType | What the page is about, such as one car, pet or person.
+extend DatasetCharts
+@note Measure | Add up, average, or count.
+extend Datasets
+@note PublisherName | Who put it out.
+extend DateRules
+@note EntityType |
+@note ShowOn |
+extend DentalTreatments
+@note Tooth | Such as upper left.
+@note PatientPays | The office's estimate of your share.
+extend EmergencyKitItems
+@note ItemKind |
+extend EmployerMatchPrograms
+@note OrganizationID | The employer that matches your gifts.
+extend EscrowReviews
+@note ShortageAmount | What they say is missing.
+extend EventAccess
+@note ServiceType |
+extend EventBroadcasts
+@note BroadcastType | Where you can watch or listen.
+extend Events
+@note EventType |
+extend ExternalIDs
+@note Scheme | The site or app that uses this ID.
+@note URL |
+extend FactReports
+@note FactKey |
+extend FollowedTeams
+@note PersonID | Whose team it is.
+extend FreelanceTerms
+@note RateType | How you charge.
+extend FundraiserContributions
+@note Status |
+extend GapChecks
+@note FieldName |
+extend GapQuestions
+@note FieldName |
+@note QuestionText | Write {name} where the name goes, such as When does {name} renew?
+extend GiftClaims
+@note HiddenFromPersonID | Who shouldn't see this.
+@note RevealDate | Usually the day of the gift. After it, this is no longer hidden.
+extend GiftSwapNames
+@note SwapYear | Past years are kept so nobody draws the same name twice.
+@note PersonID | Who is giving.
+extend GovernmentServices
+@note WhatToBring | A short note.
+extend GuideProgress
+@note StepKey |
+extend HSAReceipts
+@note Amount | What you paid.
+extend HardwareBuilds
+@note Budget | The most you want to spend.
+extend HardwareItems
+@note BelongingID | The same thing in your belongings.
+extend HazardEvents
+@note ExternalID |
+extend HealthDataSources
+@note SourceKind |
+extend HomeAssociations
+@note NextDuesDate | Change it to the next date after you pay.
+extend IdentificationGuesses
+@note IsAccepted | The one you settled on.
+extend ImportExtras
+@note EntityType |
+extend ImportFormats
+@note FormatKey |
+@note TargetTables |
+extend Imports
+@note TargetTable | Where the things you bring in go, such as Contacts.
+extend IncomeSources
+@note PersonID | Who earns it.
+extend InsuredPeople
+@note CoverageStartDate | If someone left and came back, add them again with the new date.
+extend Interviews
+@note Status |
+extend InvestmentPlanTargets
+@note TargetPercent | All the parts of a plan should add up to 100.
+extend InvestmentSales
+@note Quantity | How many shares you sold from this purchase.
+extend Investments
+@note Quantity | How many shares you have now.
+extend InvoicePayments
+@note Amount | For a refund or a bounced check, add another payment with a minus sign.
+extend Invoices
+@note Total | The lines added up, less any discount, plus tax.
+extend JobApplications
+@note ApplicationDeadline | You are reminded before this day.
+extend JobOffers
+@note OrganizationID | The employer, or the agency when it won't name one.
+extend JobSearches
+@note PlaceKey | The town or ZIP code to search near.
+extend JuryJobNotices
+@note PersonOrganizationID | The job you told.
+extend LibraryCards
+@note PersonID | Whose name is on the card.
+extend LibraryExports
+@note FormatVersion |
+extend LibraryLock
+@note KeyMethod |
+extend ListItemValues
+@note ValueText |
+@note ValueDate |
+@note PersonID |
+extend Logs
+@note Description |
+extend MatchPeriodScores
+@note Putts |
+extend MatterEvents
+@note WitnessText | Names of anyone who saw it.
+extend MedicalBills
+@note PersonID | Who was the patient.
+extend MeterReadings
+@note Unit | Such as kWh, therms, gallons or CCF.
+extend MovingBoxes
+@note ToRoomName | The room it goes to.
+extend MusicReleases
+@note CountryKey | The country where it was pressed.
+extend OpeningHours
+@note DayOfWeek | If one day is different, add it on its own.
+extend Orders
+@note ReturnByDate | The last day to send it back.
+extend OrganizationChanges
+@note SuccessorOrganizationID | Who took over.
+extend OutsideServices
+@note ServiceKey |
+extend PersonCertifications
+@note Status | Pick Renewed once you have the new one.
+@note JurisdictionPlaceKey | The state or city where the license is good.
+extend PlaceConditions
+@note ConditionType |
+extend PodcastEpisodeDetails
+@note DurationSeconds | In seconds. An hour is 3,600.
+extend PolicyCoverages
+@note CoverageType |
+extend PoliticalParties
+@note PlatformDate | When the party adopted it.
+extend PostLinks
+@note NormalizedURL |
+extend Posts
+@note ExternalID |
+extend PracticeQuizQuestions
+@note Choices | One choice on each line.
+extend PrivateQuizAnswers
+@note QuestionKey |
+extend ProductionItems
+@note SceneText |
+extend RadioContacts
+@note LoggedAt | When you made the contact.
+@note Mode | How you talked, such as voice or FT8.
+extend RadioStations
+@note PlaceKey | The city it broadcasts from.
+@note StreamURL | The address of its live sound.
+extend ReadingSignals
+@note SignalKey |
+extend RecordChanges
+@note OldValue |
+extend RecordCosts
+@note Amount | What it cost. If you got money back, add it as another cost with a minus sign.
+@note TransactionID | The bank payment it is part of.
+extend RecordFiles
+@note Caption | A few words about the picture or file.
+extend RecordReminders
+@note RemindAt | When you will be reminded next.
+extend RecordTopics
+@note IsPrimary | The main topic.
+extend RecordsRequests
+@note AgencyName | The office you asked.
+extend RecurringTransactions
+@note AccountID | The account it is paid from, or paid into.
+@note NextDueDate | The next day it is due.
+extend ReferencePacks
+@note PackKey |
+@note SizeBytes |
+extend RetirementIncomeEstimates
+@note IncomeKind |
+extend SavedPapers
+@note Authors | As the paper lists them.
+extend Securities
+@note LastPrice | The newest price you have.
+extend SeedTests
+@note CountOnDate | The day to count how many sprouted.
+@note SeedsSprouted |
+extend ShareCards
+@note FieldsShown |
+extend ShareLinkOpens
+@note OpenedAt |
+extend SharedScopes
+@note OnlyAboutPersonID | Share only what is about this person, such as Mom's health and nobody else's.
+@note OnlyAboutPetID | Share only what is about this pet, for a sitter or a walker.
+extend ShopVisits
+@note FinalTotal | The whole bill, as printed.
+extend SleepProgramWeeks
+@note AverageHoursSlept | From your sleep diary.
+@note SleepPercent | Time asleep out of the time in bed.
+extend SoftwareIdentifiers
+@note Scheme |
+extend SoftwareInstallations
+@note UsedByPersonID | On a shared device, who uses this copy.
+extend SongDetails
+@note LyricsURL | A page with the words.
+extend Species
+@note IsWanted | One you hope to see.
+extend SpeciesPlaces
+@note PlaceKey | The country, state, county or city.
+extend SportsInjuries
+@note MedicalConditionID | The injury in the medical record.
+extend SportsLeagues
+@note Name | Such as Youth soccer, under 10.
+extend SportsStandings
+@note AsOfDate | The day the table was published.
+extend SportsTeams
+@note Name | Such as Girls' junior varsity soccer.
+extend StorePolicies
+@note AppliesTo | What the policy covers, such as electronics.
+extend StudentLoanDetails
+@note RepaymentPlan | As the loan company names it.
+extend SuggestionMutes
+@note SuggestionKind |
+extend SupportOptions
+@note Price | What it costs, for comparing.
+extend TaxItemEntries
+@note Amount | For miles, this is worked out for you.
+extend TemplateFieldSources
+@note SourceTable | What the letter is about, such as a contract.
+@note SourceField |
+extend TemplateFields
+@note FillFrom | Where the words come from.
+extend TemplateParts
+@note PartType |
+extend ThreadReplies
+@note ExternalID |
+extend TrailPoints
+@note StatusText | What it was like when you last saw it, such as Good flow.
+extend TransitPasses
+@note MonthlyCost | The full price each month, before what work pays.
+extend TreeChecks
+@note NextCheckDate |
+extend TrustedReleasePages
+@note EntityType |
+@note EntityKey |
+extend UserGuides
+@note HardwareModelID |
+@note AttachmentID | The saved PDF.
+extend VoterRegistrations
+@note AddressID | The address on the registration. If you move, you need to change it.
+extend Watches
+@note EntityType |
+@note CheckIntervalMinutes | In minutes. 1440 is once a day. Checks happen while Seymour is open.
+extend WorkBenefits
+@note EmployeeCostPerYear | What comes out of your pay in a year.
+extend WorkCopies
+@note PricePaid | For a digital copy, what you paid, or its share of a bundle.
+extend WorkExpenses
+@note Amount | For miles, this is worked out for you. If you got money back, add it as another expense with a minus sign.
