@@ -1,5 +1,8 @@
 # 11. The new direction
 
+> **History since December 22, 2026.** This describes the older app at seymourfeeds.com. The new version, with 12 groupings
+> and 71 modules, is being built in `next/` on its own branch.
+
 Decided November 8, 2026, by Adam deMont, on the New direction tab of the Seymour
 Development Plan, which is the only source of truth for what Seymour is and does. This
 record is the summary the code follows; the tab has the detail for every section. It

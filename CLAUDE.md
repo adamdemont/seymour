@@ -32,6 +32,14 @@ dependencies, because CI and Cloudflare builds can't fetch the private repo).
   goes in commons.json `exceptions` ({ table, rule, reason }); `db:check -- --ci` fails only on breaks not listed there.
 <!-- commons:end -->
 
+## Read first
+
+Adam's settled rules, the current plan and the decision log are in the Seymour project's files, not here, because this
+repository is public: `/mnt/project-files/plan/charter.md`, `plan.md` and `log.md`. Read them before starting, and update them when a
+change makes them out of date. They win over older pages. Never copy their private parts (money, open security work, Adam's
+tasks) into this repository. Which pages here are current: [docs/README.md](docs/README.md). The new app is `next/` on branch
+`claude/project-thread-8ix528`; `app/` is the older one, live now.
+
 ## Cost rules (Adam, December 15, after a ~$200 D1 bill from reloading data)
 
 - Dev, tests and CI use local resources only (`wrangler dev`, `--local`), never `--remote`.
@@ -42,7 +50,7 @@ dependencies, because CI and Cloudflare builds can't fetch the private repo).
   cost, and wait for his OK.
 - Seymour has no D1 today: each device's SQLite is created from `db/v2/schema.sql`.
 
-## Seymour
+## The older app (`app/`, live now)
 
 Seymour has no server database: each device keeps its library in SQLite, created from `db/v2/schema.sql`, and
 devices sync changes by table and column name. Adam is the only user so far (December 15), so tables change
