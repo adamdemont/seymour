@@ -127,6 +127,6 @@ test('only episodes with the whole name are passed on; the joined spelling is tr
 });
 
 test('browsing a topic leaves out religious shows', () => {
-  const l = trimmedTopic({ feeds: [{ id: 1, title: 'A', url: 'https://a.example/f', categories: { 1: 'History' } }, { id: 2, title: 'B', url: 'https://b.example/f', categories: { 1: 'History', 2: 'Christianity' } }] });
+  const l = trimmedTopic({ feeds: [{ id: 1, title: 'A', url: 'https://a.example/f', categories: { 1: 'History' } }, { id: 2, title: 'B', url: 'https://b.example/f', categories: { 1: 'History', 2: 'Christianity' } }, { id: 3, title: 'Halaqah Tracks', url: 'https://c.example/f', categories: { 1: 'Society' } }] });
   assert.deepEqual(l.feeds.map((f) => f.id), [1]);
 });
