@@ -18,6 +18,7 @@
 // and keeps nothing: your secret never leaves the device, and the signature is good for a
 // few minutes only. Such a search doesn't count against the shared allowance.
 
+import { isReligious } from '../../core/no-religion.js';
 import { USER_AGENT } from './fetcher.js';
 
 export const PODCAST_INDEX = { api: 'https://api.podcastindex.org/api/1.0/search/byterm', max: 25, maxEpisodes: 40, cacheSeconds: 3600, perDeviceMinute: 30, timeoutMs: 10_000 };
@@ -62,11 +63,10 @@ export function trimmedEpisodes(data, q = '') {
   };
 }
 
-/** Popular shows under a topic, less religious ones, which Seymour doesn't suggest (December 19). Searching for one by name still finds it. */
+/** Popular shows under a topic, less the ones core/no-religion.js keeps out. Searching for one by name still finds it. */
 export function trimmedTopic(data) {
-  const faith = /^(religion|spirituality|buddhism|christianity|hinduism|islam|judaism)$/i;
   const feeds = Array.isArray(data?.feeds) ? data.feeds : [];
-  return trimmed({ feeds: feeds.filter((f) => !Object.values(f?.categories ?? {}).some((c) => faith.test(String(c)))) });
+  return trimmed({ feeds: feeds.filter((f) => !Object.values(f?.categories ?? {}).some((c) => isReligious(String(c)))) });
 }
 
 /** What may be asked besides words: where, under which name, and how the answer is cut. */
