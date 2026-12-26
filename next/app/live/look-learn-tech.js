@@ -3,6 +3,7 @@
 import { addTo, asDay, clock, today } from '../core/dates.js';
 import { feedLinks, keepPosts, parseFeed } from './feeds.js';
 import { https, num, plain, str, asIs } from './keep.js';
+import { domainRecord } from './look-home-money.js';
 import { NoAnswer } from './net.js';
 import { base, findLinks, hostOf, sha1 } from '../modules/security.js';
 
@@ -143,7 +144,7 @@ const project = {
 };
 
 /* ---- Domains: who has one, since when, and what its records say ---- */
-const rdap = async (net, service, d) => { const a = await orNone(() => net.json(service, `When ${d} was registered`, `https://rdap.org/domain/${d}`)); if (!a) return null; const on = (k) => day(list(a.events).find((e) => e?.eventAction === k)?.eventDate); const who = list(a.entities).find((e) => list(e?.roles).includes('registrar')); return { registered: on('registration'), expires: on('expiration'), changed: on('last changed'), registrar: str(list(who?.vcardArray?.[1]).find((q) => q?.[0] === 'fn')?.[3], 120), locked: list(a.status).some((q) => /transfer prohibited/i.test(q)), signed: a.secureDNS?.delegationSigned === true }; };
+const rdap = async (net, service, d) => { const a = await orNone(() => domainRecord(net, service, d)); if (!a) return null; const on = (k) => day(list(a.events).find((e) => e?.eventAction === k)?.eventDate); const who = list(a.entities).find((e) => list(e?.roles).includes('registrar')); return { registered: on('registration'), expires: on('expiration'), changed: on('last changed'), registrar: str(list(who?.vcardArray?.[1]).find((q) => q?.[0] === 'fn')?.[3], 120), locked: list(a.status).some((q) => /transfer prohibited/i.test(q)), signed: a.secureDNS?.delegationSigned === true }; };
 const siteAge = {
   id: 'link-age', service: 'rdap', label: 'See how old the site is', sends: 'only the site\'s name, never the whole link. The link is not opened.', tools: ['L04/link'],
   ask: (v) => { const t = String(v.t ?? '').trim(); if (!t) return { say: 'Paste a link above first.' }; const link = findLinks(t)[0] ?? t; const d = siteOf(link); return d ? { key: d, d, link } : { say: 'There is no site name in that to look up.' }; },

@@ -29,8 +29,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[probe ') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      SITE: https://claude-project-thread-8ix528-seymour.adam-demont.workers.dev
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with: { persist-credentials: false }
@@ -41,5 +39,7 @@ jobs:
       - name: Wait for this commit's preview
         env: { GH_TOKEN: '${{ github.token }}' }
         run: for i in $(seq 1 40); do c=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '[.check_runs[]|select(.name|startswith("Workers Builds"))|.conclusion]|first // ""'); echo "try $i $c"; [ "$c" = success ] && exit 0; [ "$c" = failure ] && exit 1; sleep 20; done; exit 1
+      # This branch's own preview: Cloudflare names it after the branch, with each / as a -.
+      - run: echo "SITE=https://${GITHUB_REF_NAME//\//-}-seymour.adam-demont.workers.dev" >> "$GITHUB_ENV"
       - run: node next/browser/live.mjs chromium
       - run: node next/browser/live.mjs chromium phone

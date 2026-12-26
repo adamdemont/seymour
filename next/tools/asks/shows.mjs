@@ -7,7 +7,7 @@ export const TRY = {
   'radio-find': [{ q: 'WNYC' }, { genre: 'Jazz' }], 'radio-near': [{}], 'radio-around': [{}], 'radio-world': [{ by: 'l:is' }, { by: 'c:country:JP' }],
   'team-find': [{ find: 'Bills' }, { find: 'Arsenal' }, { find: 'New York Liberty' }], 'team-schedule': [(s) => ({ team: team(s, 'Duke Blue Devils'), text: ICS })], 'player-find': [{ name: 'Caitlin Clark' }], 'event-schedule': [{ url: ICS }],
   'tv-find': [{ new: 'Severance' }], 'tv-antenna': [{}],
-  'tour-page': [(s) => ({ who: who(s, 'Birbiglia'), text: 'https://www.birbigs.com/tour' })], 'special-find': [{ new: 'Baby J' }], 'theaters-near': [{ miles: 30 }], 'play-story': [(s) => ({ night: s.one('Events', { Name: 'Our Town, the probe' })?.ID })],
+  'tour-page': [(s) => ({ who: who(s, 'Birbiglia'), text: 'https://www.heliumcomedy.com/' })], 'special-find': [{ new: 'Baby J' }], 'theaters-near': [{ miles: 30 }], 'play-story': [(s) => { const e = s.one('Events', { Name: 'Our Town, the probe' }); const d = s.one('TheaterDetails', { WorkID: s.get('TheaterProductions', e.TheaterProductionID).WorkID }); if (d) s.save('TheaterDetails', { PlotText: null }, { id: d.ID }); return { night: e.ID }; }],
 };
 export const before = (s) => {
   const follow = (kind, id, name, group) => { const q = LOOKUPS.find((x) => x.id === 'team-find'); const rows = q.show([{ kind, id, name, group }], s).items[0].rows; for (const r of typeof rows === 'function' ? rows(s) : rows) s.save(r.table, r.set); }; follow('nfl', 'BUF', 'Buffalo Bills', 'AFC East'); follow('soccer', 'en.1', 'Arsenal FC');
