@@ -39,6 +39,14 @@ test('nothing is asked or saved after the library is closed', async () => {
   const had = [globalThis.document, globalThis.addEventListener, globalThis.removeEventListener]; const on = new Set(); globalThis.document = { hidden: false, addEventListener: (n, f) => on.add(f), removeEventListener: (n, f) => on.delete(f) }; globalThis.addEventListener = (n, f) => on.add(f); globalThis.removeEventListener = (n, f) => on.delete(f);
   try { const s = fresh(false); const n = s.listeners.size; const l = new Live(s, [], { ask: async () => null, wait: async () => {} }); l.start(); assert.ok(on.size > 0 && s.listeners.size === n + 1); l.stop(); assert.equal(on.size, 0); assert.equal(s.listeners.size, n); } finally { [globalThis.document, globalThis.addEventListener, globalThis.removeEventListener] = had; }
 });
+test('something added while Seymour is asking is asked about next, not five minutes later', async () => {
+  const had = [globalThis.document, globalThis.addEventListener, globalThis.removeEventListener]; globalThis.document = { hidden: false, addEventListener: () => {}, removeEventListener: () => {} }; globalThis.addEventListener = () => {}; globalThis.removeEventListener = () => {}; const until = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise((r) => { setTimeout(r, 10); }); assert.ok(f()); };
+  let l; try {
+    const s = fresh(false); let free; const slow = new Promise((r) => { free = r; }); const asked = []; const job = (id, needs, get) => ({ id, service: 'nws', every: 60, needs, get, keep: () => {} });
+    l = new Live(s, [job('cars', (q) => q.all('Vehicles').map((r) => ({ key: r.Key })), async () => { asked.push('car'); }), job('slow', () => [{ key: 'one' }], async () => { asked.push('slow'); await slow; })], { ask: null, wait: async () => {} });
+    l.start(); await until(() => asked.includes('slow')); s.save('Vehicles', { VehicleType: 'Car', ModelYear: 2019, MakeModelText: 'Subaru Outback' }); free(); await until(() => asked.includes('car')); assert.deepEqual(asked, ['slow', 'car']);
+  } finally { l?.stop(); [globalThis.document, globalThis.addEventListener, globalThis.removeEventListener] = had; }
+});
 test('stuck() knows an answer from a request', () => { assert.ok(stuck({ headline: 'No trips yet' })); assert.ok(!stuck({ headline: '16 things for 4 days' })); });
 test('packing: one tool, for the place and the month, and it says it is a guess', async () => {
   const s = fresh(true); const c = s.save('Trips', { Name: 'Orlando', StartDate: '2027-04-10', EndDate: '2027-04-14' }); const has = (r, x) => r.table.rows.some((y) => y[0] === x); let r = at(s, 'I01', 'pack', { trip: c.ID }); assert.ok(!has(r, 'Warm coat') && !has(r, 'Hat and gloves')); assert.ok(has(r, 'Sunscreen')); assert.match(r.sub, /guess/); assert.ok(r.lines.some((l) => /guess, from what Orlando/.test(l.note ?? '')));

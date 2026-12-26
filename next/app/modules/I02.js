@@ -87,7 +87,7 @@ const mod = {
     'I02-06': { s: 'works', go: 'tool:spot', try: 'Pick Pho Fighters. It shows what each person orders again, how to ask for it, the usual cost, noise and parking.' },
     'I02-07': { s: 'works', go: 'tool:together', try: 'Keep Morgan. Things you did together lately say so and drop to the end. Change the mood to Romantic.' },
     'I02-08': { s: 'works', go: 'tool:weekend', try: 'Pick Stay in. It lists only indoor ideas, says when the next bad day is, and shows the backup saved on a trip.' },
-    'I02-09': { s: 'partly', go: 'tool:parks', try: 'Tick Dogs allowed and the list gets shorter. Open the Garfield alerts link for the official page.', gap: 'Facts are the ones you saved. Checking the fees and alerts of a national park waits for a free Park Service key that Seymour does not have yet, so the official page is linked.' },
+    'I02-09': { s: 'works', go: 'tool:parks', try: 'Tick Dogs allowed and the list gets shorter. Open the Garfield alerts link for the official page.' },
     'I02-10': { s: 'works', go: 'tool:pay', try: 'Metropolis Hall of Science is free with the museum card. Pick Event Horizon: same program, but it is too close to home to count.' },
     'I02-11': { s: 'works', go: 'tool:paidoff', try: 'The museum card cost $95 and two visits would have cost $82, so one more visit pays it off.' },
     'I02-12': { s: 'works', go: 'tool:ticket', try: 'Leave Going to empty. The next event with tickets shows seats, gate, parking and any transfer deadline.' },

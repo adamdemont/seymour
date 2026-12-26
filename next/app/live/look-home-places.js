@@ -1,6 +1,7 @@
 // Homes, moves, pets and giving: what the Census, HUD and NOAA know about two places, the town's water, a mover's record, and where you are standing.
 import { clock, today } from '../core/dates.js';
 import { https, num, round, str } from './keep.js';
+import { ACS_YEAR } from './look-local-town.js';
 import { NoAnswer, serviceOf } from './net.js';
 
 const enc = encodeURIComponent; const list = (x) => (Array.isArray(x) ? x : x ? [x] : []); const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`; const zipOf = (key) => /^postal:US-(\d{5})$/.exec(key ?? '')?.[1] ?? null; const home = (s) => s.where('SavedPlaces', { IsDefault: 1 })[0] ?? s.where('SavedPlaces', { PlaceType: 'Home' })[0] ?? null;
@@ -10,10 +11,13 @@ export function townOf(s, key) { const n = s.one('PlaceNames', { PlaceKey: key }
 const pair = (v, s) => { const a = s.get('SavedPlaces', v.a) ?? home(s); const b = s.get('SavedPlaces', v.b); return a && b && a.ID !== b.ID ? [a, b] : null; };
 const both = (v, s) => { const p = pair(v, s); if (!p) return { say: 'Pick two different places first.' }; const z = p.map((x) => ({ row: x, zip: zipOf(x.PlaceKey) })); const no = z.find((x) => !x.zip); return no ? { say: `${no.row.Name} needs a ZIP code, not only a town. Add it again by its ZIP code.` } : { key: z.map((x) => x.zip).join('|'), places: z }; };
 const fact = (s, w, service, place, k, set) => w.put('Facts', `live:${k}:${place.PlaceKey}`, { FactKey: k, PlaceKey: place.PlaceKey, OutsideServiceID: serviceOf(s, service)?.ID ?? null, ...set, FetchedAt: clock.now() });
-const ACS = [['rent', 'acs-median-rent', 'Middle rent', 'dollars'], ['value', 'acs-home-value', 'Middle home value', 'dollars'], ['income', 'acs-income', 'Household income', 'dollars'], ['built', 'acs-year-built', 'Middle year homes were built', 'year'], ['renterShare', 'acs-renters', 'Homes that are rented', 'percent']];
+const ACS = [['rent', 'acs-median-rent', 'Middle rent', 'dollars'], ['value', 'acs-home-value', 'Middle home value', 'dollars'], ['income', 'acs-income', 'Household income', 'dollars'], ['commute', 'acs-commute', 'Trip to work', 'minutes'], ['built', 'acs-year-built', 'Middle year homes were built', 'year'], ['renterShare', 'acs-renters', 'Homes that are rented', 'percent']];
 const census = {
-  id: 'place-census', service: 'census-area', label: 'Get rent, home prices and income', sends: 'the two ZIP codes.', tools: ['G04/cities'], ask: both,
-  async get(net, { places }) { const out = []; for (const p of places) out.push((await net.relay('census-area', `Census numbers for ZIP ${p.zip}`, `/api/svc/area?zip=${p.zip}`)).area); return out; },
+  id: 'place-census', service: 'census-area', label: 'Get rent, prices, income and trip to work', sends: 'the two ZIP codes.', tools: ['G04/cities'], ask: both,
+  async get(net, { places }) { const out = []; for (const p of places) out.push((await net.relay('census-area', `Census numbers for ZIP ${p.zip}`, `/api/svc/area?zip=${p.zip}`)).area);
+    // The trip to work: all the minutes everyone spends, divided by the people who travel. A place without it still shows the rest.
+    for (const [i, p] of places.entries()) if (out[i]) try { const [h, x] = await net.keyed('census-area', `Trip to work in ZIP ${p.zip}`, 'census', `/data/${ACS_YEAR}/acs/acs5?get=B08013_001E,B08303_001E&for=zip%20code%20tabulation%20area:${p.zip}`); const at = (c) => num(x[h.indexOf(c)]); if (at('B08013_001E') > 0 && at('B08303_001E') > 0) out[i].commute = round(at('B08013_001E') / at('B08303_001E'), 1); } catch (e) { if (!(e instanceof NoAnswer)) throw e; }
+    return out; },
   keep(s, { places }, a, w) { places.forEach((p, i) => { for (const [k, key, Label, Unit] of ACS) { const n = num(a[i]?.[k]); if (n !== null) fact(s, w, 'census-area', p.row, key, { Label, ValueNumber: n, Unit, AsOfDate: String(a[i].years ?? '').slice(-4) || null, SourceName: `Census, American Community Survey ${str(a[i].years, 20) ?? ''}`.trim(), SourceURL: 'https://data.census.gov' }); } }); },
   show: (a, s, { places }) => ({ headline: a.some(Boolean) ? 'The numbers are in the table.' : 'The Census has no numbers for those ZIP codes.', lines: places.filter((p, i) => !a[i]).map((p) => ({ label: p.row.Name, value: 'No numbers', note: 'Some ZIP codes are only post office boxes. Try the next one over.' })), credit: 'This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.' }),
 };

@@ -18,6 +18,7 @@
 // and keeps nothing: your secret never leaves the device, and the signature is good for a
 // few minutes only. Such a search doesn't count against the shared allowance.
 
+import { isReligious } from '../../core/no-religion.js';
 import { USER_AGENT } from './fetcher.js';
 
 export const PODCAST_INDEX = { api: 'https://api.podcastindex.org/api/1.0/search/byterm', max: 25, maxEpisodes: 40, cacheSeconds: 3600, perDeviceMinute: 30, timeoutMs: 10_000 };
@@ -45,9 +46,15 @@ export function trimmed(data) {
   };
 }
 
-/** Episodes that name a person, cut to what the app keeps. */
-export function trimmedEpisodes(data) {
-  const items = Array.isArray(data?.items) ? data.items : [];
+const plain = (/** @type {unknown} */ v) => ` ${String(v ?? '').replace(/<[^>]*>/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+
+/**
+ * Episodes that name a person, cut to what the app keeps. The directory drops some words from a
+ * question ("Roman Mars" answers with every Roman), so only those with the whole name are passed on.
+ */
+export function trimmedEpisodes(data, q = '') {
+  const name = plain(q);
+  const items = (Array.isArray(data?.items) ? data.items : []).filter((e) => name.trim() === '' || [e.title, e.description, e.feedTitle, e.feedAuthor, ...(Array.isArray(e.persons) ? e.persons.map((/** @type {any} */ p) => p?.name) : [])].some((v) => plain(v).includes(name)));
   return {
     episodes: items.slice(0, PODCAST_INDEX.maxEpisodes).map((e) => ({
       id: num(e.id), title: str(e.title), link: str(e.link, 2000), guid: str(e.guid), at: num(e.datePublished), seconds: num(e.duration), about: str(e.description, 600),
@@ -56,11 +63,17 @@ export function trimmedEpisodes(data) {
   };
 }
 
+/** Popular shows under a topic, less the ones core/no-religion.js keeps out. Searching for one by name still finds it. */
+export function trimmedTopic(data) {
+  const feeds = Array.isArray(data?.feeds) ? data.feeds : [];
+  return trimmed({ feeds: feeds.filter((f) => !Object.values(f?.categories ?? {}).some((c) => isReligious(String(c)))) });
+}
+
 /** What may be asked besides words: where, under which name, and how the answer is cut. */
 const BY = {
   term: { path: '/search/byterm', q: 'q', cut: trimmed },
-  person: { path: '/search/byperson', q: 'q', cut: trimmedEpisodes, max: 40 },
-  topic: { path: '/podcasts/trending', q: 'cat', more: '&lang=en', cut: trimmed },
+  person: { path: '/search/byperson', q: 'q', cut: trimmedEpisodes, max: 100, joined: true, v: 2 },
+  topic: { path: '/podcasts/trending', q: 'cat', more: '&lang=en', cut: trimmedTopic, max: 50, v: 2 },
 };
 
 /** Whether Seymour's key is set on this relay (/api/config says so to the app). */
@@ -93,31 +106,41 @@ export async function podcastIndexSearch(request, env, ctx, url, own = null) {
   if (!by) return answer({ error: 'invalid_request', error_description: 'by is term, person or topic.' }, 400);
   // The same words, whatever their case, share one cached answer.
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/api/svc/podcastIndex/search?v=1&${way === 'term' ? '' : `by=${way}&`}q=${encodeURIComponent(q.toLowerCase())}`);
+  const key = new Request(`${url.origin}/api/svc/podcastIndex/search?v=${by.v ?? 1}&${way === 'term' ? '' : `by=${way}&`}q=${encodeURIComponent(q.toLowerCase())}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   const now = String(Math.floor(Date.now() / 1000));
   const signed = own
     ? { 'x-auth-key': own.key, 'x-auth-date': own.date, authorization: own.hash }
     : { 'x-auth-key': env.PODCASTINDEX_KEY, 'x-auth-date': now, authorization: await sha1(env.PODCASTINDEX_KEY + env.PODCASTINDEX_SECRET + now) };
-  let r;
-  try {
-    r = await fetch(`${PODCAST_INDEX.api.replace('/search/byterm', by.path)}?${by.q}=${encodeURIComponent(q)}&max=${by.max ?? PODCAST_INDEX.max}${by.more ?? ''}`, {
-      headers: { 'user-agent': USER_AGENT, accept: 'application/json', ...signed },
-      signal: AbortSignal.timeout(PODCAST_INDEX.timeoutMs),
-    });
-  } catch {
-    return answer({ error: 'unavailable', error_description: "Podcast Index didn't answer." }, 502);
+  const ask = async (/** @type {string} */ words) => {
+    let r;
+    try {
+      r = await fetch(`${PODCAST_INDEX.api.replace('/search/byterm', by.path)}?${by.q}=${encodeURIComponent(words)}&max=${by.max ?? PODCAST_INDEX.max}${by.more ?? ''}`, {
+        headers: { 'user-agent': USER_AGENT, accept: 'application/json', ...signed },
+        signal: AbortSignal.timeout(PODCAST_INDEX.timeoutMs),
+      });
+    } catch {
+      return { no: answer({ error: 'unavailable', error_description: "Podcast Index didn't answer." }, 502) };
+    }
+    if (!r.ok) {
+      r.body?.cancel();
+      // Your own key refused is yours to fix; Seymour's refused reads as not set up.
+      if (own && (r.status === 401 || r.status === 403)) return { no: answer({ error: 'key_rejected', error_description: 'Podcast Index refused your key.' }, 403) };
+      return { no: answer({ error: 'unavailable', error_description: `Podcast Index answered ${r.status}.` }, r.status === 401 ? 503 : 502) };
+    }
+    try { return { body: by.cut(await r.json(), q) }; } catch { return { no: answer({ error: 'unavailable', error_description: 'Podcast Index sent an unreadable answer.' }, 502) }; }
+  };
+  const first = await ask(q);
+  if (first.no) return first.no;
+  let body = first.body;
+  let sure = true;
+  // Nobody by the whole name: the directory may have dropped half of it. Shows tag people as one word too ("romanmars").
+  if (by.joined && !body.episodes.length && q.includes(' ')) {
+    const second = await ask(q.replace(/[^\p{L}\p{N}]+/gu, ''));
+    if (second.no) sure = false; else body = second.body;
   }
-  if (!r.ok) {
-    r.body?.cancel();
-    // Your own key refused is yours to fix; Seymour's refused reads as not set up.
-    if (own && (r.status === 401 || r.status === 403)) return answer({ error: 'key_rejected', error_description: 'Podcast Index refused your key.' }, 403);
-    return answer({ error: 'unavailable', error_description: `Podcast Index answered ${r.status}.` }, r.status === 401 ? 503 : 502);
-  }
-  let data;
-  try { data = await r.json(); } catch { return answer({ error: 'unavailable', error_description: 'Podcast Index sent an unreadable answer.' }, 502); }
-  const body = by.cut(data);
-  if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${PODCAST_INDEX.cacheSeconds}`)));
+  // "None" is kept only when both questions were answered.
+  if (cache && sure) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${PODCAST_INDEX.cacheSeconds}`)));
   return answer(body);
 }

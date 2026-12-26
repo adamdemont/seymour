@@ -118,7 +118,7 @@ const mod = {
     'I03-17': { s: 'works', go: 'tool:roads', try: 'Set the day to a Saturday, then a weekday that week. Weekday-only road work stops counting on Saturday. Press the button to check the road work your state publishes.' },
     'I03-18': { s: 'works', go: 'tool:block', try: 'Copy the contact sheet: only people who agreed have a phone on it. Then give Steve the job of setting up tables.' },
     'I03-19': { s: 'works', go: 'tool:start', try: 'Pick Block party and a day three weeks out. It tells you which steps are already late and names a better day.' },
-    'I03-20': { s: 'partly', go: 'tool:numbers', try: 'Chart Middle rent, then pick the Colorado place beside it to see the gap.', gap: 'Fresh numbers wait for a free Census Bureau key that Seymour does not have yet. Until then its own page is linked.' },
+    'I03-20': { s: 'works', go: 'tool:numbers', try: 'Chart Middle rent, then pick the Colorado place beside it to see the gap.' },
     'I03-21': { s: 'premium', go: 'tool:block', try: 'Choose "Ask for helpers" and copy the message. That is the free way to share the board today.', gap: 'Later and Premium: a private board the whole block can open, encrypted for its members.' },
     'I03-22': { s: 'works', go: 'tool:new-here', try: 'Pick Mom\'s home. It shows fewer steps settled than Maple Street, and one button makes tasks for the rest.' },
     'I03-23': { s: 'works', go: 'tool:shops', try: 'Fix the hours for Pho Fighters: Every day, 11 to 8, and save. The list now says it closes at 8.' },

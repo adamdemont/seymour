@@ -227,7 +227,7 @@ export default wellSaid(basics(byTab(steady({
     'C09-08': { s: 'works', go: 'tool:night-out', try: 'Pick The Rocky Horror Show, on tour. It says $348 with the sitter by 4:45 PM. Change Dinner is to After. It warns that Tina leaves at 11:30, before you’re home, and that you wanted to be home by 11:15.' },
     'C09-09': { s: 'works', go: 'tool:rewrite', try: 'Pick Bacon bookmark. Two versions show what each one got. Type a new punchline and save it as version 3.' },
     'C09-10': { s: 'works', go: 'tool:stage-time', try: 'See the minutes by month and that The Bronze asked you back. One night you were bumped, so it adds no minutes. The $40 for the booked spot isn’t counted until it’s paid.' },
-    'C09-11': { s: 'partly', go: 'tool:comic', try: 'Pick Ginny Grimdark and look for Podcast in the table. A button adds one she’s on to Up next.', gap: 'Guests named in the podcasts you follow are found. Searching every podcast waits for Seymour’s Podcast Index key.' },
+    'C09-11': { s: 'works', go: 'tool:comic', try: 'Pick Ginny Grimdark and look for Podcast in the table. A button adds one she’s on to Up next.' },
     'C09-12': { s: 'works', go: 'tool:set-builder', try: 'Pick Library five and press Start the clock. Each joke shows its start time and what it last got. Tick Put it in the best order, then save it.' },
     'C09-13': { s: 'works', go: 'tool:bring', try: 'Pick Ginny Grimdark and Rebecca Castle. It says it’s not a good match, because Ginny talks about dolls that talk, and suggests Pip Nightingale.' },
   },
