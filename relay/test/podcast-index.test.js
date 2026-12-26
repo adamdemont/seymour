@@ -6,7 +6,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import worker from '../src/index.js';
-import { PODCAST_INDEX, trimmed } from '../src/podcast-index.js';
+import { PODCAST_INDEX, trimmed, trimmedEpisodes, trimmedTopic } from '../src/podcast-index.js';
 
 const O = 'https://seymourfeeds.com';
 const KEYS = { PODCASTINDEX_KEY: 'pi-key', PODCASTINDEX_SECRET: 'pi-secret' };
@@ -107,9 +107,26 @@ test('a failing Podcast Index is reported as unavailable, never passed through',
 });
 
 test('a person and a topic ask their own address, cut the same way; anything else is refused', async () => {
-  globalThis.fetch = async (url) => { seen.push({ url: String(url) }); return new Response(JSON.stringify({ items: [{ id: 5, title: 'Guest spot', feedUrl: 'https://show.example/feed.xml', feedTitle: 'The Show', datePublished: 1700000000, duration: 1800, enclosureUrl: 'https://show.example/5.mp3', secret: 'x' }], feeds: [{ id: 1, title: 'A', url: 'https://a.example/feed' }] }), { headers: { 'content-type': 'application/json' } }); };
+  globalThis.fetch = async (url) => { seen.push({ url: String(url) }); return new Response(JSON.stringify({ items: [{ id: 5, title: 'Guest spot', description: '<p>With <b>Ada</b> Lovelace.</p>', feedUrl: 'https://show.example/feed.xml', feedTitle: 'The Show', datePublished: 1700000000, duration: 1800, enclosureUrl: 'https://show.example/5.mp3', secret: 'x' }], feeds: [{ id: 1, title: 'A', url: 'https://a.example/feed' }] }), { headers: { 'content-type': 'application/json' } }); };
   const get = (q) => worker.fetch(new Request(`${O}/api/svc/podcastIndex/search?${q}`, { headers: { 'sec-fetch-site': 'same-origin', 'x-seymour-device': 'dev2' } }), { ...base, ...KEYS }, { waitUntil() {} });
-  const p = await (await get('q=Ada%20Lovelace&by=person')).json(); assert.equal(p.episodes[0].show, 'The Show'); assert.equal(p.episodes[0].secret, undefined); assert.match(seen.at(-1).url, /\/search\/byperson\?q=Ada%20Lovelace&max=40$/);
-  const t = await (await get('q=Comedy&by=topic')).json(); assert.equal(t.feeds.length, 1); assert.match(seen.at(-1).url, /\/podcasts\/trending\?cat=Comedy&max=25&lang=en$/);
+  const p = await (await get('q=Ada%20Lovelace&by=person')).json(); assert.equal(p.episodes[0].show, 'The Show'); assert.equal(p.episodes[0].secret, undefined); assert.match(seen.at(-1).url, /\/search\/byperson\?q=Ada%20Lovelace&max=100$/);
+  const t = await (await get('q=Comedy&by=topic')).json(); assert.equal(t.feeds.length, 1); assert.match(seen.at(-1).url, /\/podcasts\/trending\?cat=Comedy&max=50&lang=en$/);
   assert.equal((await get('q=x&by=else')).status, 400);
+});
+
+test('only episodes with the whole name are passed on; the joined spelling is tried when there are none', async () => {
+  // The directory drops "Mars" and answers with every Roman (seen December 26).
+  const romans = [{ id: 1, title: 'Roman Kirzhner on buildings', feedTitle: 'Spotlight', feedUrl: 'https://a.example/f' }, { id: 2, title: 'Romana Marsden', feedTitle: 'B', feedUrl: 'https://b.example/f' }];
+  const tagged = [{ id: 3, title: 'City flags', feedTitle: 'C', feedUrl: 'https://c.example/f', persons: [{ name: 'Roman Mars' }] }, { id: 4, title: 'Other', feedTitle: 'D', feedUrl: 'https://d.example/f' }];
+  const get = (q) => worker.fetch(new Request(`${O}/api/svc/podcastIndex/search?${q}`, { headers: { 'sec-fetch-site': 'same-origin', 'x-seymour-device': 'dev3' } }), { ...base, ...KEYS }, { waitUntil() {} });
+  const from = seen.length;
+  globalThis.fetch = async (url) => { seen.push({ url: String(url) }); return new Response(JSON.stringify({ items: /romanmars/i.test(String(url)) ? tagged : romans }), { headers: { 'content-type': 'application/json' } }); };
+  assert.deepEqual((await (await get('q=Roman%20Mars&by=person')).json()).episodes.map((e) => e.id), [3]);
+  assert.equal(seen.length - from, 2);
+  assert.deepEqual(trimmedEpisodes({ items: [{ id: 5, title: 'Beyoncé Knowles!', feedTitle: 'E', feedUrl: 'https://e.example/f' }] }, 'beyonce knowles').episodes.map((e) => e.id), [5]);
+});
+
+test('browsing a topic leaves out religious shows', () => {
+  const l = trimmedTopic({ feeds: [{ id: 1, title: 'A', url: 'https://a.example/f', categories: { 1: 'History' } }, { id: 2, title: 'B', url: 'https://b.example/f', categories: { 1: 'History', 2: 'Christianity' } }] });
+  assert.deepEqual(l.feeds.map((f) => f.id), [1]);
 });

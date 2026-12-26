@@ -30,7 +30,8 @@ export class Live {
   /** The Update button: these jobs now, whatever their age. */
   async now(jobs, only = null) { const out = []; for (const j of jobs) for (const x of j.needs(this.s).filter((y) => !only || y.row?.ID === only || y.key === only).slice(0, 8)) out.push(await this.run(j, x)); return out; }
   start() {
-    const tick = () => { if (!document.hidden && !this.stopped) this.round().catch((e) => console.error(e)); }; let soon = setTimeout(tick, 1200); const each = setInterval(tick, 5 * MIN); const heard = () => { if (this.going || this.stopped) return; clearTimeout(soon); soon = setTimeout(tick, 1500); }; this.s.listeners.add(heard); document.addEventListener('visibilitychange', tick); addEventListener('online', tick);
+    // Something saved while a round is on its way may belong to a job the round has already passed, so another round follows. Seymour's own saves say null and don't count.
+    let missed = false; const tick = () => { if (!document.hidden && !this.stopped) this.round().catch((e) => console.error(e)).finally(() => { if (missed && !this.going) { missed = false; heard(); } }); }; let soon = setTimeout(tick, 1200); const each = setInterval(tick, 5 * MIN); const heard = (...a) => { if (this.stopped) return; if (this.going) { if (a[0] !== null) missed = true; return; } clearTimeout(soon); soon = setTimeout(tick, 1500); }; this.s.listeners.add(heard); document.addEventListener('visibilitychange', tick); addEventListener('online', tick);
     /** Nothing is asked or saved once the library is closed, even when an answer was on its way. */
     this.stop = () => { this.stopped = true; clearTimeout(soon); clearInterval(each); this.s.listeners.delete(heard); this.listeners.clear(); document.removeEventListener('visibilitychange', tick); removeEventListener('online', tick); };
   }
