@@ -19,6 +19,43 @@ test('the policy names the servers the page asks straight from the device for No
 // The check that the policy names every outside service on the Connections screen comes
 // back with that screen (Settings, Connections), which lists them again.
 
+/** What the policy calls each outside address the relay asks (relay/src). A new address needs its name here and a row in the policy. */
+const RELAY_ASKS = /** @type {Record<string, string>} */ ({
+  'sponsor.ajay.app': 'SponsorBlock', 'graph.microsoft.com': 'OneDrive', 'login.microsoftonline.com': 'Microsoft', 'oauth2.googleapis.com': 'Google Drive',
+  'api.ashbyhq.com': 'Ashby', 'api.lever.co': 'Lever', 'api.smartrecruiters.com': 'SmartRecruiters', 'jobs.smartrecruiters.com': 'SmartRecruiters', 'apply.workable.com': 'Workable', 'boards-api.greenhouse.io': 'Greenhouse',
+  'api.congress.gov': 'Congress.gov', 'api.open.fec.gov': 'Federal Election Commission', 'api.data.gov': 'College Scorecard', 'api.nal.usda.gov': 'FoodData Central', 'api.govinfo.gov': 'GovInfo', 'api.fda.gov': 'openFDA',
+  'www.googleapis.com': 'Google Civic Information', 'factchecktools.googleapis.com': 'Google Fact Check', 'www.airnowapi.org': 'AirNow', 'data.usajobs.gov': 'USAJOBS', 'ridb.recreation.gov': 'Recreation.gov', 'api.openalex.org': 'OpenAlex',
+  'api.careeronestop.org': 'CareerOneStop', 'api.steampowered.com': 'Steam', 'developer.nps.gov': 'National Park Service', 'api.census.gov': 'U.S. Census Bureau', 'developer.nlr.gov': 'National Laboratory of the Rockies',
+  'data.epa.gov': 'Environmental Protection Agency', 'firms.modaps.eosdis.nasa.gov': 'NASA FIRMS', 'hazards.fema.gov': "FEMA's flood map", 'mobile.fmcsa.dot.gov': 'FMCSA', 'www.cisa.gov': 'CISA', 'www.huduser.gov': 'HUD',
+  'api2.marginalia-search.com': 'Marginalia Search', 'data.adamdemont.com': 'data.adamdemont.com', 'nominatim.openstreetmap.org': 'OpenStreetMap', 'www.wikidata.org': 'Wikidata', 'api.podcastindex.org': 'Podcast Index',
+  'api.nhtsa.gov': 'NHTSA', 'www.nhtsa.gov': 'NHTSA', 'www.saferproducts.gov': 'CPSC', 'himalayas.app': 'Himalayas', 'jobicy.com': 'Jobicy', 'remoteok.com': 'Remote OK', 'remotive.com': 'Remotive', 'www.arbeitnow.com': 'Arbeitnow',
+  'api.tvmaze.com': 'TVmaze', 'cadataapi.state.gov': 'Department of State', 'travel.state.gov': 'Department of State', 'nasstatus.faa.gov': 'FAA', 'api.met.no': 'MET Norway', 'api.weather.gov': 'National Weather Service',
+  'www.youtube.com': 'YouTube',
+});
+/** Asked by nothing yet: the relay could, but neither app has a feature that does. */
+const NOT_ASKED = new Set(['api.regulations.gov', 'v3.openstates.org']);
+
+test('the policy names every outside service the relay asks (Adam, December 31)', () => {
+  const policy = page('privacy');
+  const dir = new URL('../relay/src/', import.meta.url);
+  const src = readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL(f, dir), 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')).join('\n');
+  const hosts = new Set([...src.matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]+)/g)].map((m) => m[1]).filter((h) => h !== 'seymourfeeds.com'));
+  assert.ok(hosts.size > 40);
+  for (const h of hosts) {
+    if (NOT_ASKED.has(h)) continue;
+    assert.ok(RELAY_ASKS[h], `the relay asks ${h}: add its name here, and a row in the policy`);
+    assert.ok(policy.includes(RELAY_ASKS[h]), `the policy names ${RELAY_ASKS[h]}`);
+  }
+});
+
+test('the policy has a row for every outside service of the new app, and none it dropped', () => {
+  const dir = new URL('../next/sample/', import.meta.url);
+  const keys = new Set(readdirSync(dir).flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/"ServiceKey":\s*"([^"]+)"/g)].map((m) => m[1])));
+  const rows = [...page('privacy').matchAll(/data-services="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
+  assert.ok(keys.size > 100);
+  assert.deepEqual([...rows].sort(), [...keys].sort());
+});
+
 test('the pages carry a date, link each other and the contact address, and run no script', () => {
   for (const name of ['privacy', 'terms', 'about', 'beta']) {
     const html = page(name);
@@ -29,6 +66,13 @@ test('the pages carry a date, link each other and the contact address, and run n
     assert.match(html, /(dev|privacy)@seymourfeeds\.com|href="\/feedback"/);
     assert.doesNotMatch(html, /<script/i, `${name} runs no script`);
   }
+});
+
+test("public pages call Seymour's maker Adam, with no full name or county (Adam, December 31)", () => {
+  const dir = new URL('./public/', import.meta.url);
+  const files = /** @type {string[]} */ (readdirSync(dir, { recursive: true })).filter((f) => f.endsWith('.html'));
+  assert.ok(files.includes('privacy.html') && files.length > 20);
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /Adam (Patrick )?deMont|Lee County/i, `${f} names him Adam only`);
 });
 
 const helpDir = new URL('./public/help/', import.meta.url);
