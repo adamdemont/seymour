@@ -68,6 +68,13 @@ test('the pages carry a date, link each other and the contact address, and run n
   }
 });
 
+test("public pages call Seymour's maker Adam, with no full name or county (Adam, December 31)", () => {
+  const dir = new URL('./public/', import.meta.url);
+  const files = /** @type {string[]} */ (readdirSync(dir, { recursive: true })).filter((f) => f.endsWith('.html'));
+  assert.ok(files.includes('privacy.html') && files.length > 20);
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /Adam (Patrick )?deMont|Lee County/i, `${f} names him Adam only`);
+});
+
 const helpDir = new URL('./public/help/', import.meta.url);
 const helpPages = readdirSync(helpDir).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''));
 const help = (/** @type {string} */ name) => readFileSync(new URL(`${name}.html`, helpDir), 'utf8');
