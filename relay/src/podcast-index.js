@@ -66,14 +66,14 @@ export function trimmedEpisodes(data, q = '') {
 /** Popular shows under a topic, less the ones core/no-religion.js keeps out. Searching for one by name still finds it. */
 export function trimmedTopic(data) {
   const feeds = Array.isArray(data?.feeds) ? data.feeds : [];
-  return trimmed({ feeds: feeds.filter((f) => !Object.values(f?.categories ?? {}).some((c) => isReligious(String(c)))) });
+  return trimmed({ feeds: feeds.filter((f) => ![f?.title, ...Object.values(f?.categories ?? {})].some((c) => isReligious(String(c ?? '')))) });
 }
 
 /** What may be asked besides words: where, under which name, and how the answer is cut. */
 const BY = {
   term: { path: '/search/byterm', q: 'q', cut: trimmed },
   person: { path: '/search/byperson', q: 'q', cut: trimmedEpisodes, max: 100, joined: true, v: 2 },
-  topic: { path: '/podcasts/trending', q: 'cat', more: '&lang=en', cut: trimmedTopic, max: 50, v: 2 },
+  topic: { path: '/podcasts/trending', q: 'cat', more: '&lang=en', cut: trimmedTopic, max: 50, v: 3 },
 };
 
 /** Whether Seymour's key is set on this relay (/api/config says so to the app). */
