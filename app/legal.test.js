@@ -72,7 +72,8 @@ test("public pages call Seymour's maker Adam, with no full name or county (Adam,
   const dir = new URL('./public/', import.meta.url);
   const files = /** @type {string[]} */ (readdirSync(dir, { recursive: true })).filter((f) => f.endsWith('.html'));
   assert.ok(files.includes('privacy.html') && files.length > 20);
-  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /Adam (Patrick )?deMont|Lee County/i, `${f} names him Adam only`);
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /\bAdam (?:de ?)?[A-Z]|[A-Z][a-z]+ County, Florida/, `${f} names him Adam only`);
+  for (const f of ['../README.md', '../CONTRIBUTING.md']) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /\bAdam (?:de ?)?[A-Z]/, `${f} names him Adam only`);
 });
 
 const helpDir = new URL('./public/help/', import.meta.url);
