@@ -230,7 +230,7 @@ contact@marginalia-search.com:
 > license. Use will be light at first, and I'll keep within any limits you set.
 >
 > Thank you,
-> Adam de Mont
+> Adam
 
 When the key arrives, add it to Cloudflare as **`MARGINALIA_API_KEY`**. Done October 30:
 Marginalia sent the key by email, and `/api/health` shows `marginalia: true`.
