@@ -21,7 +21,7 @@
 </header>
 <main id="policy">
 <h1>Privacy policy</h1>
-<p class="updated">Last updated December 17, 2026</p>
+<p class="updated">Last updated December 31, 2026</p>
 
 <p class="short"><strong>The short version:</strong> Seymour keeps your library on your devices, and in your own cloud storage if you choose to sync. Seymour, the project, never receives it. There are no accounts, no ads and no tracking. Anonymous usage counts are off unless you turn them on.</p>
 
@@ -75,7 +75,9 @@
 <p>The relay passes on no cookies, no referrer and not your network address, so sites see Cloudflare. It keeps no logs and stores nothing about you. To keep the free service fair, it counts each device's and each network address's requests for one minute. It may keep public answers, such as a feed or a podcast search, in Cloudflare's cache for a short time, shared by everyone who asks the same thing. A private address, such as a private calendar or a paid podcast feed, is never cached.</p>
 <p>Cloudflare runs the relay and this website, and handles your network address as requests pass, under <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's privacy policy</a>.</p>
 
-<h2>Outside services, and what each sees</h2>
+<h2 id="services">Outside services, and what each sees</h2>
+<p>There are two versions of Seymour today: the app at seymourfeeds.com, and a new version being tested. Each has its own list, because they ask in different ways: <a href="#services-app">the app at seymourfeeds.com</a> and <a href="#services-new">the new version</a>.</p>
+<h3 id="services-app">The app at seymourfeeds.com</h3>
 <div class="table">
 <table>
   <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
@@ -126,17 +128,174 @@
     <tr><td>NHTSA and CPSC (US government recall lists)</td><td data-label="When">Only if you turn on Recalls: when Recalls opens (at most once a day on each device) or you choose Check now</td><td data-label="What it sees">Cloudflare's address, not yours, and a vehicle's make, model and year, or a brand name. Never a serial number, a VIN or anything about you. What CPSC answers about your things' brands is kept on that device only</td></tr>
     <tr><td>Open Food Facts (a free, open food database)</td><td data-label="When">Only when you press Find it on Open Food Facts in Groceries</td><td data-label="What it sees">The words or barcode you typed, and your network address. Not your list, your pantry or anything about you</td></tr>
     <tr><td>Coinbase (its public exchange rates)</td><td data-label="When">Only if you turn on Investments and hold crypto: when you press Update crypto prices</td><td data-label="What it sees">Your network address and that a device asked for today's rates. Not which coins you hold, how many, or anything about you</td></tr>
+    <tr><td>U.S. Geological Survey (earthquakes)</td><td data-label="When">When Alerts shows earthquakes near your places</td><td data-label="What it sees">Your network address, asked straight from your device. Nothing about your places: the whole world's list comes, and your device picks out the near ones</td></tr>
+    <tr><td>NASA FIRMS (fires seen by satellite)</td><td data-label="When">When Alerts shows fires near your first place</td><td data-label="What it sees">Where the place is, rounded to about a kilometer, from Cloudflare</td></tr>
+    <tr><td>OpenFEMA (past disasters)</td><td data-label="When">When you look up the disasters declared where one of your places is, in Preparedness</td><td data-label="What it sees">Your network address, and the place's county and state, asked straight from your device</td></tr>
+    <tr><td>FEMA's flood map</td><td data-label="When">When you look up one of your places in Homes</td><td data-label="What it sees">Where the place is, rounded to about 100 yards, from Cloudflare</td></tr>
+    <tr><td>U.S. Department of Housing and Urban Development, HUD (fair market rents)</td><td data-label="When">When you look up a home in Homes or House hunting</td><td data-label="What it sees">The home's ZIP code, from Cloudflare</td></tr>
+    <tr><td>U.S. Census Bureau (rents, home values and incomes by ZIP code)</td><td data-label="When">When you look up a home in House hunting</td><td data-label="What it sees">The home's ZIP code, from Cloudflare</td></tr>
+    <tr><td>U.S. Environmental Protection Agency, EPA (drinking water records)</td><td data-label="When">When you look up the water systems for a place in Utilities</td><td data-label="What it sees">The town and state, from Cloudflare</td></tr>
+    <tr><td>National Laboratory of the Rockies, formerly NREL (solar estimates)</td><td data-label="When">When you estimate solar panels for a place in Utilities</td><td data-label="What it sees">Where the place is, rounded to about a kilometer, and the size of the panels, from Cloudflare</td></tr>
+    <tr><td>National Park Service</td><td data-label="When">When you look up a park's alerts in Outdoors</td><td data-label="What it sees">The words you typed, or the park's code, from Cloudflare</td></tr>
+    <tr><td>Bike-share systems' public feeds (such as Citi Bike and Divvy)</td><td data-label="When">When you look for bikes near a place in Getting around</td><td data-label="What it sees">Nothing about you or the place: Seymour's server reads the whole system's list and finds the near ones</td></tr>
+    <tr><td>CISA (its public list of flaws under attack)</td><td data-label="When">When you search it in Security and privacy</td><td data-label="What it sees">Nothing about you: Seymour's server reads the whole list and searches it itself</td></tr>
+    <tr><td>Federal Motor Carrier Safety Administration, FMCSA (moving companies)</td><td data-label="When">When you check a mover in Moving. Not working yet: it waits for a key, and is sent nothing until then</td><td data-label="What it sees">The mover's USDOT or MC number, from Cloudflare</td></tr>
+    <tr><td>Open Food Facts, Open Beauty Facts and Open Products Facts (free, open product databases)</td><td data-label="When">When you look up a barcode in Belongings</td><td data-label="What it sees">Your network address and the barcode's digits, asked straight from your device. The photo of a barcode never leaves it</td></tr>
     <tr><td>Your cloud provider</td><td data-label="When">When you sync</td><td data-label="What it sees">That you use Seymour, and the names, sizes and times of its files; their contents too, unless you set a passphrase. A calendar feed you turn on, or a reading list you share, is never encrypted, and anyone with its link can read it</td></tr>
     <tr><td>Whoever opens a shared reading list's link</td><td data-label="When">When they open the page</td><td data-label="What it sees">That list: each favorite's title, link and where it's from, and your "Why I saved it" notes if you included them. Not your library</td></tr>
     <tr><td>Calendar apps you add a feed to (Google Calendar, Apple Calendar, Outlook and others)</td><td data-label="When">When you add a calendar feed's link, and as often as the app checks it after that</td><td data-label="What it sees">What's in that feed, fetched from your cloud provider's link by the calendar app's own servers or your device: not your library</td></tr>
   </tbody>
 </table>
 </div>
-<p>When a new feature uses another service, it's added to this table before the feature reaches you.</p>
+<h3 id="services-new">The new version being tested</h3>
+<p>The new version keeps its library in your browser, encrypted with your password, and doesn't sync to a cloud yet. Except where a row says otherwise, it asks nobody directly: Seymour's relay asks, so <strong>the service sees Cloudflare, never your network address</strong>. "By itself" means while Seymour is open. Its Privacy page has a switch for each service and a list of the latest questions, kept on your device.</p>
+<p>Some rows are here before they work. Steam, USAJOBS, CareerOneStop, openFDA, OpenAlex and the FMCSA wait for a key, and are sent nothing until they have one. Some agencies keep their public data on Esri's ArcGIS Online, which then gets the question in their place.</p>
+<h4>Weather, sky and hazards</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="nws"><td>National Weather Service</td><td data-label="When">By itself, for your saved places' forecasts and warnings; and when you ask for radar or the weather for a trip, a beach or a past run</td><td data-label="What it sees">A map point rounded to about a mile, and the hour for a past one</td></tr>
+    <tr data-services="met-norway"><td>MET Norway</td><td data-label="When">By itself, for the later days of a forecast, and for places outside the United States</td><td data-label="What it sees">A map point rounded to about a mile</td></tr>
+    <tr data-services="airnow"><td>AirNow (air quality)</td><td data-label="When">By itself, for your saved places; and when you ask for a forecast</td><td data-label="What it sees">A map point rounded to about a mile, or a ZIP code</td></tr>
+    <tr data-services="epa-uv epa-water"><td>U.S. Environmental Protection Agency, EPA (UV index, drinking water records)</td><td data-label="When">The UV index by itself, for your saved places; water records when you press the button</td><td data-label="What it sees">A ZIP code; for water, a town and state</td></tr>
+    <tr data-services="noaa-daily noaa-normals noaa-tides noaa-rivers noaa-buoys noaa-red-tide nhc swpc"><td>National Oceanic and Atmospheric Administration, NOAA (past weather and climate, tides, rivers, buoys, red tide, hurricanes, space weather)</td><td data-label="When">By itself, for your saved places and the stations you follow; the rest when you press a button</td><td data-label="What it sees">For past weather, a box about 40 miles wide around a place. For tides and rivers, a station's number. Nothing about you for the rest: whole lists come, and your device picks from them</td></tr>
+    <tr data-services="usgs-quakes usgs-volcanoes usgs-water usgs-landslides usgs-maps usgs-names usgs-trails usgs-public-lands"><td>U.S. Geological Survey, USGS (earthquakes, volcanoes, water gauges, landslides, maps, place names, trails, public land)</td><td data-label="When">Earthquakes, volcanoes and the gauges you follow by themselves; the rest when you press a button</td><td data-label="What it sees">Nothing about you for the lists; a gauge's number; or a map point rounded to about a mile (about 7 miles for small earthquakes)</td></tr>
+    <tr data-services="fema fema-risk"><td>FEMA (disasters, flood maps, risk ratings)</td><td data-label="When">When you press the button</td><td data-label="What it sees">A county; for the flood zone, a map point rounded to about 100 yards</td></tr>
+    <tr data-services="nifc celestrak"><td>National Interagency Fire Center (wildfires) and CelesTrak (the space station)</td><td data-label="When">By themselves</td><td data-label="What it sees">Nothing about you: whole lists come, and your device works out what is near</td></tr>
+    <tr data-services="drought-monitor"><td>U.S. Drought Monitor</td><td data-label="When">When you press the button</td><td data-label="What it sees">A county</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Places, travel and local</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="places"><td>Seymour's places data at data.adamdemont.com (run by Seymour's operator)</td><td data-label="When">By itself, for the places you save; and when you look for a town or ask where you are</td><td data-label="What it sees">The town, ZIP code or words you typed, or your location rounded to about a mile on your device first</td></tr>
+    <tr data-services="osm-near osm-search"><td>OpenStreetMap (its Nominatim search, and the Overpass servers overpass-api.de and overpass.private.coffee)</td><td data-label="When">When you press a button to search the map or find places nearby</td><td data-label="What it sees">The words you typed and the town, or the kind of place and a map point rounded to about a mile</td></tr>
+    <tr data-services="nps recreation-gov"><td>National Park Service and Recreation.gov</td><td data-label="When">When you press the button</td><td data-label="What it sees">A park's name; for campgrounds, a map point rounded to about 7 miles</td></tr>
+    <tr data-services="state-travel cdc-travel"><td>U.S. Department of State and CDC (travel advice)</td><td data-label="When">By themselves</td><td data-label="What it sees">Nothing about you: every country's comes, and your device picks out yours</td></tr>
+    <tr data-services="bike-share transit-live work-zones"><td>Bike-share systems, transit agencies and state road work feeds (the last found through datahub.transportation.gov)</td><td data-label="When">When you press the button</td><td data-label="What it sees">Nothing about you or where you are: whole lists come. For road work, which state's list</td></tr>
+    <tr data-services="afdc"><td>Energy Department (charging stations)</td><td data-label="When">When you look for charging near home</td><td data-label="What it sees">A map point rounded to about a mile</td></tr>
+    <tr data-services="loc"><td>Library of Congress</td><td data-label="When">When you search old newspapers and photographs</td><td data-label="What it sees">The words, dates and state you search for</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Government, voting and the law</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="google-civic"><td>Google Civic Information (Voting Information Project)</td><td data-label="When">Election dates by themselves; voting places and the ballot only when you press the button</td><td data-label="What it sees">Nothing about you for the dates. The street address you typed, when you press the button; Seymour never keeps the question</td></tr>
+    <tr data-services="google-fact-check"><td>Google Fact Check</td><td data-label="When">When you look for published fact checks</td><td data-label="What it sees">The claim you typed</td></tr>
+    <tr data-services="congress-api fec"><td>Congress.gov and the Federal Election Commission, FEC</td><td data-label="When">When you ask for a member's newest bills or campaign money</td><td data-label="What it sees">The member's public number</td></tr>
+    <tr data-services="govinfo federal-register"><td>GovInfo (the Government Publishing Office) and the Federal Register</td><td data-label="When">By themselves, for bills and topics you follow; and when you look one up</td><td data-label="What it sees">A bill's number, or the words of the topic</td></tr>
+    <tr data-services="congress-members congress-votes openstates-people supreme-court treasury gao"><td>The House and Senate (votes), the public lists of members of Congress (the unitedstates project, on GitHub) and of state lawmakers (Open States), the Supreme Court, the Treasury and the Government Accountability Office</td><td data-label="When">By themselves, or when you look up a member or an agency</td><td data-label="What it sees">Nothing about you, except which state's list of lawmakers</td></tr>
+    <tr data-services="census-geocoder census-area"><td>U.S. Census Bureau (address finder, and numbers by area)</td><td data-label="When">When you press the button</td><td data-label="What it sees">For your exact districts, the street address you typed. For an area's numbers, a ZIP code and its county and state</td></tr>
+    <tr data-services="usaspending"><td>USAspending.gov</td><td data-label="When">When you press the button</td><td data-label="What it sees">A federal agency's name, or a state</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Health and food</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="rxnorm dailymed clinicaltrials nlm-conditions pubchem"><td>National Library of Medicine (RxNorm, DailyMed, ClinicalTrials.gov, its list of conditions, and PubChem)</td><td data-label="When">When you press a button to look up a medicine, a study, a condition or an ingredient</td><td data-label="What it sees">The name you typed, and a state for studies. Never whose it is</td></tr>
+    <tr data-services="npi-registry care-compare"><td>The federal directory of clinicians (NPI Registry) and Medicare Care Compare</td><td data-label="When">When you press the button</td><td data-label="What it sees">A ZIP code and a specialty, or a clinician's name; for hospitals, a county and state</td></tr>
+    <tr data-services="hrsa"><td>Health Resources and Services Administration, HRSA (health centers)</td><td data-label="When">When you press the button</td><td data-label="What it sees">A map point rounded to about a mile</td></tr>
+    <tr data-services="cdc-counts"><td>CDC (weekly disease counts)</td><td data-label="When">When you press the button</td><td data-label="What it sees">A state</td></tr>
+    <tr data-services="open-food-facts open-beauty-facts"><td>Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts</td><td data-label="When">When you look up a barcode</td><td data-label="What it sees">The barcode's digits</td></tr>
+    <tr data-services="usda-fdc usda-snap-stores usda-plants usda-soils"><td>U.S. Department of Agriculture, USDA (FoodData Central, stores that take SNAP, PLANTS, soil survey)</td><td data-label="When">When you press the button</td><td data-label="What it sees">The name of a food or a plant, or a map point rounded to about a mile (about 300 feet for soil)</td></tr>
+    <tr data-services="wger"><td>wger (exercises)</td><td data-label="When">When you ask for more exercises</td><td data-label="What it sees">The kind of exercise</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Home, cars, money and recalls</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="nhtsa nhtsa-vin"><td>NHTSA (vehicle recalls, crash ratings, VIN lookup)</td><td data-label="When">Recalls by themselves, for the cars you list; the rest when you press the button</td><td data-label="What it sees">A year, make and model. A VIN only when you type one and press the button</td></tr>
+    <tr data-services="cpsc fda-recalls openfda"><td>CPSC, FDA and openFDA (recalls)</td><td data-label="When">By themselves, once a day to once a month; and when you look one up</td><td data-label="What it sees">Nothing about you for the lists; the brand of a thing or a food you keep; or the word, or the maker and model, you look up</td></tr>
+    <tr data-services="fueleconomy"><td>FuelEconomy.gov</td><td data-label="When">When you ask for a car's miles per gallon</td><td data-label="What it sees">A year, make and model</td></tr>
+    <tr data-services="hud-rent"><td>U.S. Department of Housing and Urban Development, HUD (fair market rents)</td><td data-label="When">When you press the button</td><td data-label="What it sees">A ZIP code</td></tr>
+    <tr data-services="fmcsa"><td>Federal Motor Carrier Safety Administration, FMCSA (moving companies)</td><td data-label="When">When you look up a mover</td><td data-label="What it sees">The mover's USDOT or MC number</td></tr>
+    <tr data-services="fdic bls-prices bls-oews ftc-refunds ftc-alerts"><td>FDIC, Bureau of Labor Statistics (prices and pay) and the Federal Trade Commission, FTC (refunds and scam alerts)</td><td data-label="When">Rates, prices and scam alerts by themselves; the rest when you press the button</td><td data-label="What it sees">Nothing about you, except the name of a bank, or a job and a state, you look up</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Work, school and research</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="ats-boards"><td>Greenhouse, Lever, Ashby, SmartRecruiters and Workable (companies' job boards)</td><td data-label="When">By themselves, for the companies you follow</td><td data-label="What it sees">The company's name in its hiring system</td></tr>
+    <tr data-services="remote-boards"><td>Remotive, Jobicy and Himalayas (remote jobs)</td><td data-label="When">By themselves, for the searches you save; and when you look</td><td data-label="What it sees">Himalayas sees the job words; the others only Cloudflare asking for their whole list</td></tr>
+    <tr data-services="usajobs careeronestop"><td>USAJOBS and CareerOneStop</td><td data-label="When">When you look for federal jobs, or for what a job pays</td><td data-label="What it sees">The job, and the town or state</td></tr>
+    <tr data-services="onet warn-notices"><td>O*NET, and state lists of layoff notices</td><td data-label="When">When you press the button</td><td data-label="What it sees">Nothing about you, except which state</td></tr>
+    <tr data-services="scorecard nces"><td>College Scorecard and the National Center for Education Statistics (schools)</td><td data-label="When">When you press the button</td><td data-label="What it sees">A school's name; for schools near home, a map point rounded to about a mile</td></tr>
+    <tr data-services="crossref europe-pmc openalex"><td>Crossref, Europe PMC and OpenAlex (research papers)</td><td data-label="When">When you search or fill in a citation</td><td data-label="What it sees">The words or the paper's number (DOI) you typed</td></tr>
+    <tr data-services="wikipedia wiktionary wikidata"><td>Wikipedia, Wiktionary and Wikidata</td><td data-label="When">By themselves, for facts about the films, games, books, music, people and places in your library; and when you look something up</td><td data-label="What it sees">The title, name, word or town. For old places near a stop, a map point rounded to about 100 yards</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Books, shows, games and sports</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="steam"><td>Steam</td><td data-label="When">Only when you ask for your own Steam library</td><td data-label="What it sees">Your public Steam profile name or number, and the numbers of up to five games. Never your password</td></tr>
+    <tr data-services="cheapshark gamerpower"><td>CheapShark and GamerPower (game prices and giveaways)</td><td data-label="When">By themselves, for the games you want</td><td data-label="What it sees">The game's name or Steam number; nothing about you for giveaways</td></tr>
+    <tr data-services="openlibrary archive-org librivox"><td>Open Library, the Internet Archive and LibriVox</td><td data-label="When">New books and facts by themselves, for the books and authors you keep; the rest when you press a button</td><td data-label="What it sees">A title, an author, an ISBN, or the words you look for</td></tr>
+    <tr data-services="podcast-index apple-podcasts"><td>Podcast Index and Apple Podcasts</td><td data-label="When">By itself, for guests you follow; and when you search or paste a link</td><td data-label="What it sees">A name, a topic or a show's number</td></tr>
+    <tr data-services="radio-browser fcc-stations"><td>Radio Browser and the Federal Communications Commission, FCC (radio and television stations)</td><td data-label="When">When you look for stations</td><td data-label="What it sees">What you search for, or a map point (rounded to about ten miles for Radio Browser, about a mile for the FCC)</td></tr>
+    <tr data-services="tvmaze"><td>TVmaze</td><td data-label="When">By itself, for the shows you keep; and when you search</td><td data-label="What it sees">A show's name or number</td></tr>
+    <tr data-services="youtube"><td>YouTube</td><td data-label="When">When you bring in a playlist</td><td data-label="What it sees">The playlist's number</td></tr>
+    <tr data-services="nflverse openfootball"><td>nflverse and openfootball (scores, on GitHub)</td><td data-label="When">By themselves, for the leagues you follow</td><td data-label="What it sees">Which league</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Nature</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="gbif"><td>GBIF (sightings of living things)</td><td data-label="When">When you press the button</td><td data-label="What it sees">A species' name and a state, or a map point rounded to about 7 miles</td></tr>
+    <tr data-services="fws-species"><td>U.S. Fish and Wildlife Service</td><td data-label="When">When you press the button</td><td data-label="What it sees">A state</td></tr>
+    <tr data-services="macrostrat water-quality"><td>Macrostrat (rocks) and the Water Quality Portal</td><td data-label="When">When you press the button</td><td data-label="What it sees">A map point rounded to about a mile</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Devices and safety</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="hibp-breaches hibp-passwords"><td>Have I Been Pwned</td><td data-label="When">Breaches by themselves; a password only when you press the button</td><td data-label="What it sees">Nothing about you for breaches: the whole list comes, and your device matches it. For a password, the first 5 characters of its scrambled fingerprint, never the password</td></tr>
+    <tr data-services="cisa-kev twofactor-directory"><td>CISA (flaws under attack) and the 2FA Directory</td><td data-label="When">By themselves</td><td data-label="What it sees">Nothing about you: whole lists come, and your device matches them</td></tr>
+    <tr data-services="endoflife project-releases"><td>endoflife.date, and the release feeds of projects you follow (on GitHub, GitLab or Codeberg)</td><td data-label="When">By themselves</td><td data-label="What it sees">The names of the systems and apps you list, or the project's address</td></tr>
+    <tr data-services="rdap dns-lookup"><td>RDAP (rdap.org and the domain registries) and Google Public DNS</td><td data-label="When">When you look up a website's name</td><td data-label="What it sees">The website's name</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>Pages and feeds you choose</h4>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr data-services="feeds team-calendar official-sites page-watch web-link"><td>The feeds, calendars, podcasts and pages you follow, watch or paste, and the sites of teams, performers, clubs and theaters you follow</td><td data-label="When">By themselves, every few hours to every few days; and when you press the button</td><td data-label="What it sees">The page's or feed's address</td></tr>
+    <tr><td>Podcast hosts and radio stations</td><td data-label="When">When you press play</td><td data-label="What it sees">Your network address, straight from your device, as for any podcast or radio app</td></tr>
+    <tr data-services="openstreetmap-search wikipedia-search"><td>OpenStreetMap, Wikipedia and other sites you open</td><td data-label="When">When you press a link that leaves Seymour</td><td data-label="What it sees">You, as a normal visitor, and any words the link searches for</td></tr>
+  </tbody>
+</table>
+</div>
+<p>When a new feature uses another service, it's added to these lists before the feature reaches you.</p>
 
 <h2 id="places">My places and your location</h2>
 <p>The places you add in Weather (a name you choose, the town, and where it is to about a kilometer) are part of your library: on your devices and, if you sync, in your own cloud storage. Seymour never receives them. Your device's location is asked for only when you choose Use my location, through your browser's own permission prompt; it's rounded to about a kilometer on your device before it's used or kept, and Seymour never follows your location afterward. Remove a place, or turn Weather off, in Weather's Manage places and Settings, Sections.</p>
-<!-- Lawyer review (December 2026): My places and Use my location, added December 11. Open Library (Books), Websites, MusicBrainz (Music), RxNav (Medical), phzmapi.org (Garden; moved to Seymour&#39;s places data December 20), rdap.org (Websites, Domains) and NHTSA vPIC (Car care) rows in the services table, added December 16; Clinical Tables (Medical doctors and places of care), endoflife.date, Pwned Passwords and Have I Been Pwned (Devices) added later December 16; Coinbase public rates (Investments) added December 16 evening; Open Food Facts (Groceries) added December 16 night; iNaturalist (Nature) added December 17. -->
+<!-- Lawyer review (December 2026): My places and Use my location, added December 11. Open Library (Books), Websites, MusicBrainz (Music), RxNav (Medical), phzmapi.org (Garden; moved to Seymour&#39;s places data December 20), rdap.org (Websites, Domains) and NHTSA vPIC (Car care) rows in the services table, added December 16; Clinical Tables (Medical doctors and places of care), endoflife.date, Pwned Passwords and Have I Been Pwned (Devices) added later December 16; Coinbase public rates (Investments) added December 16 evening; Open Food Facts (Groceries) added December 16 night; iNaturalist (Nature) added December 17. December 31: open government data and Open Facts rows for the app, and the whole list for the new version. -->
 
 <h2 id="youtube">YouTube</h2>
 <p>Seymour uses YouTube API Services. With Seymour's key, the relay looks up channels, their uploads and video lengths, and fetches videos' details again. Your YouTube data is also covered by the <a href="http://www.google.com/policies/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>

@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The privacy policy names every service (December 31, 2026)
+
+- **Every outside service, by name**: the privacy policy now lists each one, when it's asked and
+  what it sees, for the app at seymourfeeds.com and for the new version being tested. New on the
+  list are AirNow, Google Civic Information, Google Fact Check, Recreation.gov, Congress.gov,
+  Steam and the government data behind tools such as fair rents, flood zones and drinking water.
+- **It says so before it happens**: services that wait for a key, such as Steam, are listed
+  already and are sent nothing until they have one.
+
 ## Cars and power companies, filled in (December 20, 2026)
 
 - **Car makes and models as you type**: adding a vehicle in Car care now suggests from about
