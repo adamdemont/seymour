@@ -1,4 +1,0 @@
-import { createRequire } from 'node:module'; import { serve } from './serve.mjs'; import { fake } from './fake-sites.mjs';
-const pw = createRequire(import.meta.url)('playwright-core'); const { url, close } = await serve(undefined, 0, fake); const b = await pw[process.env.B].launch(); console.log(process.env.B, b.version()); const ctx = await b.newContext({ serviceWorkers: 'block' }); const p = await ctx.newPage(); let n = 0; const t0 = Date.now();
-p.on('console', async (m) => { if (m.type() === 'error') console.log(Date.now() - t0, m.text().slice(0, 140)); });
-await p.route(new RegExp(`assets/${process.argv[2]}-`), (r) => { n++; console.log(Date.now() - t0, 'asked', n); return n <= Number(process.argv[3]) ? r.abort() : r.continue(); }); await p.goto(`${url}/next/`); await p.waitForTimeout(4000); console.log(process.argv[2], 'asked in all', n); await b.close(); close(); process.exit(0);
