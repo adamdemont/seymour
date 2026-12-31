@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with: { persist-credentials: false }
@@ -22,6 +22,4 @@ jobs:
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
       - run: npm run build
-      - run: for a in "growth 1" "growth 2" "L01 1" "by-hand 2"; do echo "== $a"; node next/browser/diag2.mjs $a; done
-        if: matrix.n == 1
-      - run: SECS=300 node next/browser/diag.mjs chromium
+      - run: E=$(( $(date +%s) + 420 )); while [ $(date +%s) -lt $E ]; do for s in "" phone; do SECS=1 timeout 120 node next/browser/diag.mjs chromium $s | cut -c1-20000 || true; done; done
