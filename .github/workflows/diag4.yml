@@ -1,0 +1,27 @@
+# TEMPORARY: starts over again and again, on a normal and on a slow disk. Removed before merging.
+name: Diag4
+on:
+  push:
+    branches: [claude/project-thread-nq90fv]
+permissions:
+  contents: read
+jobs:
+  over:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        iops: [0, 1, 2, 3, 4, 5, 300, 100, 40]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run build
+      - run: |
+          if [ ${{ matrix.iops }} -lt 10 ]; then node diag/erase.mjs . 240; exit 0; fi
+          part=$(findmnt -no MAJ:MIN -T /tmp); d=$(cat "$(readlink -f /sys/dev/block/$part)/../dev"); disk=$(readlink -f /dev/block/$d); echo "part $part disk $d $disk"
+          sudo systemd-run --quiet --scope -p "IOWriteIOPSMax=$disk ${{ matrix.iops }}" -p "IOReadIOPSMax=$disk ${{ matrix.iops }}" --uid="$(id -u)" --setenv=HOME="$HOME" --setenv=PATH="$PATH" bash -c 'cat /proc/self/cgroup; cat /sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/io.max; node diag/erase.mjs . 120; for i in 1 2; do DIAG=1 node next/browser/library.mjs chromium; done' || true
