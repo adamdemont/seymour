@@ -1,11 +1,12 @@
 # The new app (next/): its tests, and its encrypted library in Chromium, Firefox and WebKit, at computer and phone sizes.
-# Runs on a push that changes it, and by hand. Reads the code only, calls no outside service, and costs nothing (public repository).
+# Runs on a push that changes it, on a pull request (from ci.yml), and by hand. Reads the code only, calls no outside service, and costs nothing (public repository).
 name: New app
 on:
   push:
     branches: ['claude/**']
     paths: ['next/**', 'security/csp.js', '.github/workflows/next.yml']
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:

@@ -5,16 +5,19 @@
 # minutes, past the plan's included 3,000; the daily run catches two merges that each
 # passed alone but not together (November 23). A slice's stacked pull requests run
 # nothing on their own; the stack's top branch is run once by hand (Run workflow) before
-# the slice merges. A newer push cancels a run still going on the same branch, and a
-# change to Markdown alone runs nothing. The Phase 1 spikes' browser tests (npm run
+# the slice merges. A newer push cancels a run still going on the same branch. The Phase 1 spikes' browser tests (npm run
 # test:spikes) run once a week, and on a run by hand, rather than on every change
 # (review, November 20): they test code the app no longer uses. Firefox runs the app's
 # browser tests on its own schedule (firefox.yml).
+#
+# "All checks" (December 31) is the one name for main's rule to require: it passes only when every
+# other check here does, however many machines the tests are split across. The first job reads which
+# files changed, so a change runs only the checks it can break (Markdown alone runs none of them), and
+# "All checks" still answers. A filter on the whole workflow would leave a required check waiting for good.
 name: Checks
 on:
   pull_request:
     branches: [main]
-    paths-ignore: ['**/*.md']
   workflow_dispatch:
   schedule:
     - cron: '17 7 * * 0,2-6' # main, daily at 7:17 UTC
@@ -27,7 +30,40 @@ concurrency:
   group: checks-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.pick.outputs.app }}
+      next: ${{ steps.pick.outputs.next }}
+      live: ${{ steps.pick.outputs.live }}
+      starters: ${{ steps.pick.outputs.starters }}
+    steps:
+      # Two commits deep: a pull request's checkout is its merge into main, whose first parent is main.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Pick the checks this change needs
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          pick() { echo "$1=$2" | tee -a "$GITHUB_OUTPUT"; }
+          if [ "$EVENT" != pull_request ]; then # the daily run: the app's tests; a run by hand: everything
+            other=$([ "$EVENT" = workflow_dispatch ] && echo true || echo false)
+            pick app true; pick next "$other"; pick live "$other"; pick starters "$other"; exit 0
+          fi
+          git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/files"
+          cat "$RUNNER_TEMP/files"
+          touches() { if grep -qE "$2" "$RUNNER_TEMP/files"; then pick "$1" true; else pick "$1" false; fi; }
+          if grep -qvE '\.md$' "$RUNNER_TEMP/files"; then pick app true; else pick app false; fi
+          touches next '^(next/|security/csp\.js$|\.github/workflows/(ci|next)\.yml$)'
+          touches live '^(next/app/live/|next/tools/(probe|asks/)|next/browser/|relay/src/|\.github/workflows/(ci|live-data)\.yml$)'
+          touches starters '^(app/starters\.js|scripts/check-starters\.mjs|\.github/workflows/(ci|starters)\.yml)$'
   checks:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     # Pinned: ubuntu-latest moved to 26.04 on November 16, which Playwright's Chromium doesn't support yet.
     runs-on: ubuntu-24.04
     # 45: the tests took 19 of the 20 minutes by November 24, and about 31 once the redesign's
@@ -77,3 +113,35 @@ jobs:
         run: npm run test:spikes
       - run: npm run types
         if: matrix.part == 'units'
+  # The other checks, each from its own workflow file, when the change touches what they read.
+  new-app:
+    needs: changes
+    if: needs.changes.outputs.next == 'true'
+    uses: ./.github/workflows/next.yml
+  live-data:
+    needs: changes
+    if: needs.changes.outputs.live == 'true'
+    uses: ./.github/workflows/live-data.yml
+  starters:
+    needs: changes
+    if: needs.changes.outputs.starters == 'true'
+    uses: ./.github/workflows/starters.yml
+  # The name main's rule requires: don't rename it without changing the rule (Settings > Rules > Protect main).
+  # always(): GitHub counts a skipped check as passed, so this must run, and fail, when another check fails.
+  all-checks:
+    name: All checks
+    needs: [changes, checks, new-app, live-data, starters]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every check passed, or wasn't needed for this change
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e '
+            .changes.outputs as $asked
+            | {checks: "app", "new-app": "next", "live-data": "live", starters: "starters"} as $which
+            | .changes.result == "success" and (del(.changes) | to_entries | all(
+                .value.result == "success" or (.value.result == "skipped" and $asked[$which[.key]] == "false")))'

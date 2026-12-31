@@ -452,7 +452,9 @@ main runs them once a day rather than again after every merge. To keep inside th
 included minutes, a slice's stacked pull requests don't each run them: the whole suite runs on the
 developer's side before every push, and once on GitHub on the stack's top branch (run by
 hand) before the slice merges; a newer push cancels a run still going, and a change that
-touches only Markdown runs nothing. Each release adds Lighthouse and a manual accessibility pass, and Phase 6 the
+touches only Markdown runs no tests. A pull request also runs the new app's, live data's and starter
+sets' checks when it touches what they read, and **All checks** passes only when every one of them did:
+that is the name `main`'s rule requires. Each release adds Lighthouse and a manual accessibility pass, and Phase 6 the
 full device matrix. The code rules are `scripts/rules.test.js`; the budget is checked by
 `scripts/build.mjs`; the browser tests run the build in Chromium under the real headers
 (`app/frame.test.js`).
