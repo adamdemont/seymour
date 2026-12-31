@@ -87,7 +87,7 @@ await step('a file dropped while opening: it opens again by itself, but never ov
       await q.goto(HOME, { waitUntil: 'commit' }); // it may open again before the first page has finished loading
       if (!typing) { for (let i = 0; opened < 2 && i < 100; i++) await q.waitForTimeout(100); assert.equal(opened, 2, 'it opens again by itself'); await q.waitForSelector('#pw2'); await q.click('button:has-text("made-up family")'); await home(q); assert.ok(await q.evaluate(() => !!window.seymour.mods.L01), 'the file is there'); assert.equal(await note.count(), 0); continue; }
       await q.fill('#pw', PASS); await q.waitForTimeout(4000); assert.equal(await q.inputValue('#pw'), PASS, 'what is typed stays'); assert.equal(opened, 1); await q.fill('#pw2', PASS); await q.click('button.primary'); await q.check('#kept'); await q.click('#openit'); await note.waitFor({ timeout: 60000 });
-      await q.waitForSelector('.sheet'); await q.keyboard.press('Escape'); await q.waitForSelector('.sheet', { state: 'detached' }); await note.locator('button').click(); await open(q, PASS); await home(q); assert.equal(opened, 2); assert.equal(await note.count(), 0);
+      await q.waitForSelector('.sheet'); await q.keyboard.press('Escape'); await q.waitForSelector('.sheet', { state: 'detached' }); await note.locator('button').click(); await q.waitForSelector('#pw', { timeout: 30000 }); await q.fill('#pw', PASS); await q.click('button.primary'); await home(q); assert.equal(opened, 2); assert.equal(await note.count(), 0);
     } finally { ctx = was; await other.close(); errors = errors.filter((e) => !/Failed to load resource|NetworkError|Load failed|access control|due to|L01-/i.test(e)); }
   }
 });
