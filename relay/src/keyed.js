@@ -22,7 +22,8 @@ export const KEYED = {
   // Polling places and ballots may be kept a day at most (Google's terms); an address is never cached.
   civic: { base: 'https://www.googleapis.com', paths: /^\/civicinfo\/v2\/(elections|voterinfo|divisionsByAddress)(\?|$)/, vars: ['GOOGLE_CIVIC_API_KEY'], key: 'query:key', keep: 6 * HOUR, personal: /[?&]address=/ },
   factcheck: { base: 'https://factchecktools.googleapis.com', paths: /^\/v1alpha1\/claims:search(\?|$)/, vars: ['GOOGLE_CIVIC_API_KEY'], key: 'query:key', keep: 6 * HOUR },
-  airnow: { base: 'https://www.airnowapi.org', paths: /^\/aq\/(forecast|observation)\/(zipCode|latLong)(\/|\?|$)/, vars: ['AIRNOW_API_KEY'], key: 'query:API_KEY', keep: HOUR },
+  // AirNow retired its older zipCode and latLong addresses on September 30, 2026 (they answer 410); these two replaced them.
+  airnow: { base: 'https://www.airnowapi.org', paths: /^\/aq\/(forecast\/current|observation\/current\/ziplatlong)\/?(\?|$)/, vars: ['AIRNOW_API_KEY'], key: 'query:API_KEY', keep: HOUR },
   usajobs: { base: 'https://data.usajobs.gov', paths: /^\/api\/(search|codelist\/[a-z]+)(\/|\?|$)/i, vars: ['USAJOBS_API_KEY', 'USAJOBS_EMAIL'], key: 'usajobs', keep: 6 * HOUR },
   ridb: { base: 'https://ridb.recreation.gov', paths: /^\/api\/v1\/(facilities|recareas|campsites|activities|organizations|events)(\/|\?|$)/, vars: ['RIDB_API_KEY'], key: 'header:apikey', keep: DAY },
   openalex: { base: 'https://api.openalex.org', paths: /^\/(works|authors|sources|topics|institutions)(\/|\?|$)/, vars: ['OPENALEX_API_KEY'], key: 'query:api_key', keep: 7 * DAY },
