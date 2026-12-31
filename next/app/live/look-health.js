@@ -141,12 +141,12 @@ const POLLUTANT = { 'PM2.5': 'Fine particles', PM10: 'Coarse particles', O3: 'Oz
 export const air = {
   id: 'air-today', service: 'airnow', label: 'Get the air quality forecast', sends: 'only your ZIP code.', tools: ['F03/best-window'],
   ask: (v, s) => { const zip = zipOf(s); return zip ? { key: `${zip}:${today()}`, zip } : { say: NO_ZIP }; },
-  get: (net, { zip }) => net.keyed('airnow', `The air quality forecast for ZIP ${zip}`, 'airnow', `/aq/forecast/zipCode/?format=application/json&zipCode=${zip}&date=${today()}&distance=50`),
+  get: (net, { zip }) => net.keyed('airnow', `The air quality forecast for ZIP ${zip}`, 'airnow', `/aq/forecast/current/?format=application/json&zipCode=${zip}`),
   keep(s, x, a, w) { const h = s.where('SavedPlaces', { IsDefault: 1 })[0]; for (const [day, r] of worst(a)) for (const f of s.where('WeatherForecasts', (y) => y.PeriodType === 'Day' && y.SavedPlaceID === h?.ID && asDay(y.ForecastFor) === day && y.Provider !== 'My guess')) w.put('WeatherForecasts', f.Key, { AirQualityIndex: r.aqi, MainPollutant: POLLUTANT[r.what] ?? 'Other' }); },
   show: (a) => ({ lines: [...worst(a)].map(([day, r]) => ({ label: day, value: `${r.aqi}, ${r.name ?? 'no word for it'}`, note: `${POLLUTANT[r.what] ?? r.what}, near ${r.area}` })), headline: worst(a).size ? 'The air for the next days' : 'No air forecast for that ZIP today', credit: 'AirNow: state, local and tribal air agencies with the EPA. Forecasts are preliminary.' }),
 };
 /** The worst reading for each day: that is the one that counts. */
-export function worst(a) { const by = new Map(); for (const r of Array.isArray(a) ? a : []) { const day = usDay(r.DateForecast); const aqi = num(r.AQI); if (!day || aqi === null || aqi < 0) continue; if (!by.has(day) || by.get(day).aqi < aqi) by.set(day, { aqi, what: String(r.ParameterName ?? '').toUpperCase(), name: str(r.Category?.Name, 40), area: str(r.ReportingArea, 60) }); } return by; }
+export function worst(a) { const by = new Map(); for (const r of Array.isArray(a) ? a : []) { const day = usDay(r.dateValid); const aqi = num(r.aqi); if (!day || aqi === null || aqi < 0) continue; if (!by.has(day) || by.get(day).aqi < aqi) by.set(day, { aqi, what: String(r.parameterName ?? '').toUpperCase(), name: str(r.categoryName, 40), area: str(r.reportingArea, 60) }); } return by; }
 
 // ---- Soap, lotion and makeup by barcode: Open Beauty Facts
 const KINDS = [['toothpaste', 'Toothpaste'], ['mouthwash', 'Mouthwash'], ['shampoo', 'Shampoo'], ['conditioner', 'Conditioner'], ['deodorant', 'Deodorant'], ['sunscreen', 'Sunscreen'], ['sun-', 'Sunscreen'], ['shower-gel', 'Body wash'], ['soap', 'Soap'], ['lotion', 'Lotion'], ['makeup', 'Makeup'], ['nail', 'Nail care'], ['perfume', 'Scent'], ['shav', 'Shaving'], ['hair', 'Hair care'], ['face', 'Skin care'], ['cream', 'Skin care']];

@@ -108,7 +108,7 @@ const mod = {
     'I05-03': { s: 'partly', go: 'tab:warnings', try: 'Read what a watch means, then press the save button to turn the list into tasks. Undo takes them back.', gap: 'Seymour checks for warnings only while it is open. It cannot warn you while it is closed, so keep phone alerts on.' },
     'I05-04': { s: 'works', go: 'tool:plan-kit', try: 'See that water is 9 gallons against what your household needs. Choose "We practiced it" and save, and the next practice moves out six months.' },
     'I05-05': { s: 'works', go: 'tool:wear', try: 'Pick Elliott, then "Too cold". Save it, and the next cold day stops suggesting just a hoodie.' },
-    'I05-06': { s: 'partly', go: 'tool:air', try: 'Type 120 for the air number. It names who is over their own limit and what they should do.', gap: 'No free source counts pollen for the whole country, so it uses what you write down. Air numbers wait for a free AirNow key.' },
+    'I05-06': { s: 'partly', go: 'tool:air', try: 'Type 120 for the air number. It names who is over their own limit and what they should do.', gap: 'No free source counts pollen for the whole country, so it uses what you write down.' },
     'I05-07': { s: 'works', go: 'tool:sun-moon', try: 'Change the place to the Colorado one. The times change to that place\'s own clock, with no network.' },
     'I05-08': { s: 'works', go: 'tool:limits', try: 'Look for Mom and K-9 in the table. Then pick Elliott, type 10 and 95, and save a limit for him.' },
     'I05-09': { s: 'works', go: 'tool:trip-weather', try: 'Open the winter trip. Every day is marked as a forecast or as the usual weather for that month.' },
