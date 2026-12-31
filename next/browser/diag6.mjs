@@ -1,0 +1,12 @@
+import { createRequire } from 'node:module'; import http from 'node:http'; import { serve } from './serve.mjs'; import { fake } from './fake-sites.mjs';
+let pw; try { pw = createRequire('/')('playwright'); } catch { pw = createRequire(import.meta.url)('playwright-core'); }
+const which = process.env.B; const { url, close } = await serve(undefined, 0, fake); const up = new URL(url);
+for (const how of ['route', 'socket']) for (const wait of [0, 3000]) {
+  const b = await pw[which].launch(); const p = await (await b.newContext({ serviceWorkers: 'block' })).newPage(); const t0 = Date.now(); const say = (...x) => console.log('  ', Date.now() - t0, ...x); let opened = 0; let drop = true;
+  const front = http.createServer((q, s) => { const hit = /assets\/L01-/.test(q.url); if (hit) say('server got L01, doc', opened, how === 'socket' && drop ? 'DROPPED' : 'sent'); if (hit && how === 'socket' && drop) { q.socket.destroy(); return; } const r = http.request({ host: up.hostname, port: up.port, path: q.url, method: q.method, headers: { ...q.headers, host: up.host } }, (a) => { s.writeHead(a.statusCode, a.headers); a.pipe(s); }); r.on('error', () => s.destroy()); q.pipe(r); }); await new Promise((r) => { front.listen(0, '127.0.0.1', r); }); const home = `http://127.0.0.1:${front.address().port}/next/`;
+  console.log(which, b.version(), how, 'wait', wait); p.on('request', (r) => { if (r.isNavigationRequest()) { opened++; say('doc', opened); if (opened === 2) drop = false; } if (/L01-/.test(r.url())) say('page asks L01'); }); p.on('requestfailed', (r) => { if (/L01-/.test(r.url())) say('L01 failed', r.failure()?.errorText); }); p.on('console', (m) => { if (/L01|again/.test(m.text())) say('console', m.type(), m.text().slice(0, 120)); });
+  if (how === 'route') await p.route(/assets\/L01-/, (r) => { say('route', drop ? 'abort' : 'continue'); return drop ? r.abort() : r.continue(); });
+  try { await p.goto(home); for (let i = 0; opened < 2 && i < 100; i++) await p.waitForTimeout(100); await p.waitForSelector('#pw2'); await p.waitForTimeout(wait); say('press'); await p.click('button:has-text("made-up family")'); await p.waitForFunction(() => window.seymour?.mods && Object.keys(window.seymour.mods).length > 50, null, { timeout: 30000 }); say('L01 in the made-up family:', await p.evaluate(() => !!window.seymour.mods.L01), 'notice:', await p.locator('[role=alert]', { hasText: 'did not load' }).count()); } catch (e) { say('stopped', e.message.slice(0, 200)); }
+  await b.close(); front.close(); front.closeAllConnections();
+}
+close(); process.exit(0);
