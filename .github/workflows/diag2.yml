@@ -1,0 +1,24 @@
+# TEMPORARY: loads the locked page again and again to find a load that never comes. Removed before merging.
+name: Diag2
+on:
+  push:
+    branches: [claude/project-thread-nq90fv]
+permissions:
+  contents: read
+jobs:
+  reload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run build
+      - run: node diag/reload.mjs . 240
