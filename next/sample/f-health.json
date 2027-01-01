@@ -1561,7 +1561,7 @@
     {"Key":"f-fnx-water-phosphorus","FoodID":"f-fd-water","NutrientID":"f-nu-phosphorus","AmountPerServing":0,"IsEstimate":true}
   ],
   "Diets": [
-    {"Key":"f-di-dash","Name":"DASH eating plan","DietType":"Medical","Description":"Vegetables, fruit, whole grains and less salt, made for blood pressure.","IsBuiltIn":true,"SourceURL":"https://www.nhlbi.nih.gov/education/dash/following-dash","CheckedDate":"2027-01-01"},
+    {"Key":"f-di-dash","Name":"DASH eating plan","DietType":"Medical","Description":"Vegetables, fruit, whole grains and less salt, made for blood pressure.","IsBuiltIn":true,"SourceURL":"https://www.nhlbi.nih.gov/education/dash/following-dash","CheckedDate":"2026-10-27"},
     {"Key":"f-di-veg","Name":"Vegetarian","DietType":"Lifestyle","Description":"No meat or fish.","IsBuiltIn":true},
     {"Key":"f-di-peanut-free","Name":"Peanut-free","DietType":"Medical","Description":"No peanuts, no traces.","IsBuiltIn":true},
     {"Key":"f-di-soft","Name":"Soft foods","DietType":"Texture","Description":"Easy to chew after dental work.","IsBuiltIn":true},
