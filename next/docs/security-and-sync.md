@@ -238,6 +238,7 @@ Where they differ from the plan below, and why:
   takes the file out of the folder. The name is the row's random key, so the folder shows how many files there are and how big, nothing else.
 - **The Trash empties after the days you chose, or when you say so** (`core/emptying.js`). A record takes its parts, marks, tags and history along; one that
   something you still have needs stays, and says what needs it. With sharing on, it waits until this device has heard from the others, so nothing they put back is lost.
+  Someone whose details you erased (K07) also leaves the history then: their old name, and the old words of the notes it was taken out of.
 - **What was written is noted in the same step as the write** (`sync-touched`), so closing the browser in the middle forgets nothing.
 - **Times a service was last asked stay** with the device that asked. They would otherwise go back and forth forever.
 - **The lock file in the folder is as strong as your password.** Whoever can open the folder can try passwords against it, as with a saved copy.
@@ -346,8 +347,8 @@ Check the checksum before keeping a file. A file goes only when no row that sync
 - **Legal matters sync by default.** Losing a court date hurts more, and a lawyer's deadline belongs on every device. Exception: protective
   orders, crime victim, custody with a safety concern and immigration start with `StaysOnDevice`, hidden and quiet, with one line
   saying that this device is then the only copy.
-- **Both devices must agree.** A device sends a private list only if its own setting is on, and keeps one it receives only if its own is on. Turning
-  one on asks for the password. Turning it off sends `erase` for those rows to the others and keeps them here.
+- **Both devices must agree.** A device sends a private list only if its own setting is on, and keeps one it receives only if its own is on. The
+  switches are under Backup and devices once sharing is on. Turning one off takes those rows from the others and keeps them here.
 - **The only copy is a risk.** The cloud's automatic backup leaves these rows out, so "never leaves this device" stays true. A backup made by hand
   includes them. Show "Not in your cloud backup: 3 private lists" beside the backup button, and remind monthly.
 

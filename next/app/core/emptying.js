@@ -33,16 +33,22 @@ export function leaving(s, { days = 0, only = null } = {}) {
   for (;;) { go = new Map(); for (const { l } of sets) for (const [id, y] of l) go.set(id, y); const ok = sets.filter(({ x, l }) => { for (const y of l.values()) for (const { from, col, r } of pointing(y.table, y.row)) if (!go.has(idOf(from, r)) && needs(s, from, col, r)) { held.set(x, { table: from, row: r }); return false; } return true; }); if (ok.length === sets.length) break; sets = ok; }
   return { go, stay: asked.filter((x) => !go.has(idOf(x.table, x.row))).map((x) => ({ ...x, by: held.get(x) ?? null })) };
 }
+/** Someone whose details you erased has no name here any more, but the history still knows it, and so does that of the notes it was taken out of. After the days, that history goes, too. */
+function forgotten(s, days) {
+  const until = clock.now() - days * 864e5; const who = new Set(); for (const p of s.data.get('People').rows.values()) if (p.FirstName === 'Someone' && !p.LastName && p.UpdatedAt <= until) who.add(p.Key); const before = new Map(); if (!who.size) return { before, l: [] };
+  const all = [...s.data.get('RecordChanges').rows.values()]; const steps = new Map(); for (const c of all) if (c.EntityType === 'People' && who.has(c.EntityKey)) { before.set(`People|${c.EntityKey}`, Infinity); if (c.FieldName === 'FirstName' && c.NewValue === 'Someone') steps.set(c.ChangeBatchID, c.CreatedAt); }
+  for (const c of all) if (c.EntityType !== 'People' && steps.has(c.ChangeBatchID)) before.set(`${c.EntityType}|${c.EntityKey}`, steps.get(c.ChangeBatchID)); return { before, l: all.filter((c) => before.has(`${c.EntityType}|${c.EntityKey}`) && (steps.has(c.ChangeBatchID) || c.CreatedAt <= before.get(`${c.EntityType}|${c.EntityKey}`))) };
+}
 /** Lets them go for good. Returns { gone, stayed }: how many of the things in the Trash went, and how many had to stay. */
 export function empty(s, o) {
-  const { go, stay } = leaving(s, o); const gone = [...go.values()].filter((x) => x.row.TrashedAt).length; if (!go.size) return { gone: 0, stayed: stay.length }; const was = [s.recording, s.quiet]; s.recording = false; s.quiet = true;
+  const { go, stay } = leaving(s, o); const gone = [...go.values()].filter((x) => x.row.TrashedAt).length; const old = o?.only ? { before: new Map(), l: [] } : forgotten(s, o?.days ?? 0); for (const row of old.l) go.set(idOf('RecordChanges', row), { table: 'RecordChanges', row }); if (!go.size) return { gone: 0, stayed: stay.length }; const was = [s.recording, s.quiet]; s.recording = false; s.quiet = true;
   const ids = new Map(); for (const { table, row } of go.values()) (ids.get(table) ?? ids.set(table, new Set()).get(table)).add(row.ID);
   try {
     const clear = (table, r, cols) => { const d = s.data.get(table); const next = { ...r, UpdatedAt: clock.now() }; for (const c of cols) next[c] = null; s.touched?.(table, r.Key); s.rev++; d.rows.set(r.ID, next); s.index(s.t(table), next); };
     for (const [to, l] of ids) for (const { table, col } of s.incoming.get(to) ?? []) for (const r of [...s.data.get(table).rows.values()]) if (l.has(r[col]) && !go.has(idOf(table, r))) clear(table, r, [col]);
     for (const { table, type, key } of s.poly) for (const r of [...s.data.get(table).rows.values()]) if (r[key] && go.has(`${r[type]}|${r[key]}`) && !go.has(idOf(table, r))) clear(table, r, s.t(table).byName.get(type).required ? [key] : [type, key]);
     // A step that could bring one of them back can't be undone any more, and a step that was only about them says nothing now.
-    for (const [b, changes] of s.undoable ?? []) if (changes.some((c) => go.has(`${c.table}|${c.row.Key}`))) s.undoable.delete(b);
+    for (const [b, changes] of s.undoable ?? []) if (changes.some((c) => go.has(`${c.table}|${c.row.Key}`) || old.before.has(`${c.table}|${c.row.Key}`))) s.undoable.delete(b);
     const steps = new Set([...go.values()].filter((x) => x.table === 'RecordChanges').map((x) => x.row.ChangeBatchID)); for (const { table, row } of go.values()) s.drop(table, row.ID);
     for (const r of s.data.get('RecordChanges').rows.values()) steps.delete(r.ChangeBatchID); const used = (id) => (s.incoming.get('ChangeBatches') ?? []).some(({ table, col }) => { for (const r of s.data.get(table).rows.values()) if (r[col] === id) return true; return false; });
     for (const b of steps) if (b && s.get('ChangeBatches', b) && !used(b)) s.drop('ChangeBatches', b); else if (b && s.get('ChangeBatches', b)) s.save('ChangeBatches', { Label: 'Something deleted for good' }, { id: b });
