@@ -64,7 +64,7 @@ Column and table names stay as commons spells them. A synced table also needs it
   December 15): Seymour's link, detail, cache and sync tables have no `ID` of their own, and synced tables keep
   each column group's change stamp in the sync log instead of an `UpdatedAt`. Adding the columns would break the
   rule that a table's columns never change once on devices. CI runs `check --ci` (it fails on any break not in
-  the list) when the `COMMONS_TOKEN` secret is set, and `scripts/commons-migrations.test.js` checks the shared
+  the list) when the `COMMONS_READ_TOKEN` secret is set, and `scripts/commons-migrations.test.js` checks the shared
   rules (PascalCase names, under 100 columns, no secrets) on every run.
 - `rebuild` and `switch` aren't needed: each device creates its tables from `db/v2/schema.sql`, so a table
   is changed there and the library format goes up.

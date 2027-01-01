@@ -8,7 +8,7 @@ a database, so refreshing them costs nothing and writes nothing to Cloudflare.
 ## Every month, by itself
 
 The **Data refresh** workflow (`.github/workflows/data.yml`) runs on the 5th of each month. Commons
-refreshes its standard lists from the official sources on the 1st. The workflow then:
+refreshes its standard lists from the official sources on the 4th. The workflow then:
 
 1. reads commons and runs `scripts/refresh-data.mjs`, which runs each importer and takes
    religion out (`core/no-religion.js`);
@@ -22,6 +22,10 @@ It costs $0: the repository is public, so its runs are free, and a run takes abo
 "Only select repositories: commons" and give it the permission "Contents: Read-only").
 Add it to the seymour repository as the Actions secret `COMMONS_READ_TOKEN`. Until you add it,
 each run leaves a note and stops.
+
+The repository also has to let GitHub Actions open pull requests (Settings > Actions > General >
+Workflow permissions > "Allow GitHub Actions to create and approve pull requests"). Without it the run
+fails and says so; the new files wait on the branch `data/refresh-YYYY-MM`.
 
 To refresh by hand: `node scripts/refresh-data.mjs ../commons`, with a commons checkout beside
 this one.
