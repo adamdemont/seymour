@@ -7,6 +7,8 @@ import { plainRow } from '../core/backup.js';
 import { Together } from '../core/together.js';
 import { Stays } from '../../library/stays.js';
 import { Sync } from '../../library/sync.js';
+import { shareFiles } from '../../library/share-files.js';
+import { came, idOf, isSealed } from './files.js';
 import { allowFolder, folderSupported, forgetFolder, LocalFolder, NeedsPermission, rememberedFolder, rememberFolder } from '../../../sync/folder.js';
 import { niceTime } from '../core/dates.js';
 
@@ -53,6 +55,13 @@ export const close = end;
 
 /** One round now. Two at once are one. */
 export function now() { clearTimeout(timer); return (running ??= round().finally(() => { running = null; if (sync) later(document.hidden ? EVERY * 5 : EVERY); })); }
+/** The big files, after the changes. Says what is worth knowing, or nothing. */
+async function files(s, store) {
+  const on = () => s === sync && app.store === store && vault.isOpen(); const wanted = store.where('Attachments', isSealed, { trashed: true }).map((a) => a.Key); const have = new Set((await vault.fileIds()).filter((x) => x.startsWith('file-')).map((x) => x.slice(5)));
+  const r = await shareFiles({ sync: s, wanted, have, on, read: (k) => vault.getFile(idOf({ Key: k })), keep: (k, b) => vault.putFile(idOf({ Key: k }), b) }); if (r.got) { came.n++; redraw(); }
+  const n = (x) => (x === 1 ? 'One recording or paper' : `${x} recordings or papers`); const bad = r.problems.filter((p) => p.why === 'damaged').length;
+  return r.problems.some((p) => p.why === 'room') ? 'The records are in step. This device has no room for all the recordings and papers.' : bad ? `${n(bad)} could not be read from the folder. Seymour tries again by itself.` : r.waiting ? `${n(r.waiting)} ${r.waiting === 1 ? 'is' : 'are'} still on the way from your other device.` : null;
+}
 async function round() {
   const s = sync; const b = both; const store = app.store; if (!s || !store || !vault.isOpen()) return; show({ busy: true });
   try {
@@ -62,7 +71,8 @@ async function round() {
     const r = await s.round(); const wrote = await vault.touched(); if (app.store !== store || s !== sync) return; seen = vault.justNow();
     // From here to putIn() nothing waits, so nothing can be typed in between.
     list = b.out(new Set([...wrote, ...seen])); const got = b.in(); const twice = b.remember(r.lost); if (twice.length) toast(`${twice.length === 1 ? `"${twice[0].title}" was` : `${twice.length} records were`} changed on two devices. The newer change counts, and the other is on its page, under History.`); await vault.putIn(Object.keys(got)); await s.add(list); await vault.told(); if (list.length) await s.send();
-    const newer = r.problems.some((p) => p.why === 'newer'); show({ busy: false, at: Date.now(), ask: false, held: r.problems, say: newer ? 'One of your devices has a newer Seymour. Update this one to see its changes.' : r.problems.find((p) => p.why === 'clock')?.say ?? (r.problems.length ? 'A file from one of your devices could not be read yet. Seymour tries again by itself.' : null) });
+    const f = await files(s, store);
+    const newer = r.problems.some((p) => p.why === 'newer'); show({ busy: false, at: Date.now(), ask: false, held: r.problems, say: newer ? 'One of your devices has a newer Seymour. Update this one to see its changes.' : r.problems.find((p) => p.why === 'clock')?.say ?? (r.problems.length ? 'A file from one of your devices could not be read yet. Seymour tries again by itself.' : f) });
   } catch (e) {
     if (e instanceof NeedsPermission || e.name === 'NeedsPermission') { show({ busy: false, ask: true, say: null }); return; } console.warn('Keeping in step:', e); show({ busy: false, say: e.status === 404 ? 'The shared library is no longer in that folder. Nothing here was touched.' : e.status === 507 ? 'The folder is out of room.' : navigator.onLine === false ? 'No connection. Changes wait here and go later.' : `It did not work this time, and tries again by itself: ${e.message}` });
   }
@@ -72,9 +82,9 @@ async function round() {
 export function DevicesBlock() {
   const [busy, setBusy] = useState(false); const run = async (f) => { setBusy(true); try { await f(); } catch (e) { toast(e.message); } setBusy(false); }; const d = devices;
   const start = () => run(async () => { const p = await pick(); if (!p) return; await turnOn(p); toast('Sharing is on. On your other computer, choose Open from my other device.'); });
-  if (isSample()) return null; if (!d.on) return html`<section class="block"><h2>Keep your devices in step</h2><p>Use the same library on two computers. They swap changes through a folder you pick, such as one your Dropbox, OneDrive or iCloud app keeps in step. It is encrypted before it leaves this device.</p>${canFolder() ? html`<button disabled=${busy} onClick=${start}><${Icon} name="folder-output" size=${17} />${busy ? 'Working...' : 'Pick a folder and turn it on'}</button>` : html`<p class="bnote">This needs Chrome or Edge on a computer for now. Phones and other browsers come next. Until then, save a copy here and open it there.</p>`}<p class="bnote">Some things never leave a device: protection orders, crime victim, custody safety and immigration records, and your cycle, pregnancy, recovery and ballot notes. Photos, recordings and papers don't travel yet.</p></section>`;
+  if (isSample()) return null; if (!d.on) return html`<section class="block"><h2>Keep your devices in step</h2><p>Use the same library on two computers. They swap changes through a folder you pick, such as one your Dropbox, OneDrive or iCloud app keeps in step. It is encrypted before it leaves this device.</p>${canFolder() ? html`<button disabled=${busy} onClick=${start}><${Icon} name="folder-output" size=${17} />${busy ? 'Working...' : 'Pick a folder and turn it on'}</button>` : html`<p class="bnote">This needs Chrome or Edge on a computer for now. Phones and other browsers come next. Until then, save a copy here and open it there.</p>`}<p class="bnote">Photos, recordings and papers go along. Some things never leave a device: protection orders, crime victim, custody safety and immigration records, and your cycle, pregnancy, recovery and ballot notes, with their files.</p></section>`;
   const line = d.ask ? 'The browser wants to ask you again before Seymour may use the folder.' : d.say ?? (d.busy && !d.at ? 'Working...' : d.at ? `In step at ${niceTime(d.at)}.` : 'Getting ready...');
-  return html`<section class="block"><h2>Your devices keep in step</h2><p role="status">${line}</p><p class="bnote">Through the folder ${d.where}. This is not a backup: what you delete on one device goes on all of them, so save a copy now and then. Photos, recordings and papers don't travel yet. Some things never leave a device: protection orders, crime victim, custody safety and immigration records, and your cycle, pregnancy, recovery and ballot notes.</p><div class="sugb">${d.ask ? html`<button class="primary" onClick=${() => run(allow)}>Let Seymour use the folder</button>` : html`<button disabled=${d.busy || busy} onClick=${() => run(now)}>${d.busy ? 'Working...' : 'Check now'}</button>`}<button onClick=${() => ask('Stop on this device?', 'Everything here stays here, and your other devices keep theirs. They stop seeing each other\'s changes.', 'Stop', () => run(turnOff))}>Stop on this device</button></div></section>`;
+  return html`<section class="block"><h2>Your devices keep in step</h2><p role="status">${line}</p><p class="bnote">Through the folder ${d.where}. This is not a backup: what you delete on one device goes on all of them, so save a copy now and then. Photos, recordings and papers go along. Some things never leave a device: protection orders, crime victim, custody safety and immigration records, and your cycle, pregnancy, recovery and ballot notes, with their files.</p><div class="sugb">${d.ask ? html`<button class="primary" onClick=${() => run(allow)}>Let Seymour use the folder</button>` : html`<button disabled=${d.busy || busy} onClick=${() => run(now)}>${d.busy ? 'Working...' : 'Check now'}</button>`}<button onClick=${() => ask('Stop on this device?', 'Everything here stays here, and your other devices keep theirs. They stop seeing each other\'s changes.', 'Stop', () => run(turnOff))}>Stop on this device</button></div></section>`;
 }
 /** On the front door of a new device. */
 export function JoinForm({ done, back }) {
