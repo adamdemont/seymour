@@ -3,6 +3,7 @@
 //
 //   logs/<device>-<number>.sey        this device's changes, numbered from 1, never edited
 //   snapshots/<device>-<number>.sey   everything a device knew once it had written that many, and how far it had read the others
+//   files/<key>.sey                   big files, such as recordings (share-files.js)
 //
 // Every file is sealed with the library's key and bound to its library and its name, so one can't stand in for another. A folder
 // can be slow, late, or fail after it worked. Every step can stop anywhere and be done again (docs/security-and-sync.md, "Sync").
@@ -15,8 +16,8 @@ export const MOST = 2000;
 export const TOGETHER = 40;
 const NAME = /^(logs|snapshots)\/([a-z2-7]{12})-(\d{8})\.sey$/; const START = [83, 69, 89, 78, 49]; // SEYN1
 const pad = (n) => String(n).padStart(8, '0'); export const logName = (d, n) => `logs/${d}-${pad(n)}.sey`; export const snapName = (d, n) => `snapshots/${d}-${pad(n)}.sey`;
-const pack = (box) => { const u = new Uint8Array(17 + box.data.length); u.set(START); u.set(box.iv, 5); u.set(box.data, 17); return u; };
-const unpack = (u) => { if (u.length < 34 || START.some((b, i) => u[i] !== b)) throw new Error('That is not one of Seymour\'s files.'); return { iv: u.slice(5, 17), data: u.slice(17) }; };
+export const pack = (box) => { const u = new Uint8Array(17 + box.data.length); u.set(START); u.set(box.iv, 5); u.set(box.data, 17); return u; };
+export const unpack = (u) => { if (u.length < 34 || START.some((b, i) => u[i] !== b)) throw new Error('That is not one of Seymour\'s files.'); return { iv: u.slice(5, 17), data: u.slice(17) }; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b); const absent = (e) => e.status === 404 || e.name === 'NotFound';
 
 export class Sync {
