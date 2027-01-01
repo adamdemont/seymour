@@ -7,9 +7,11 @@
 <meta name="description" content="Seymour keeps what you follow and what you have to remember in one private place on your own device. Free, with no account, no ads and no tracking.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/legal.css">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/welcome/welcome.css">
 </head>
-<body class="wide">
+<body>
 <a class="skip" href="#welcome">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
@@ -21,50 +23,111 @@
   </nav>
 </header>
 <main id="welcome">
-<p class="updated">Last updated January 1, 2027</p>
-<h1>Know more. See more.</h1>
-<p class="short">Seymour keeps what you follow and what you have to remember in one private place: the sites you read, your bills, birthdays, appointments, recalls and weather. It stays on your own device. It's free.</p>
-<p class="go"><a class="button" href="/next/?family">Look around a made-up family</a> <a class="button plain" href="/next/">Start my own</a></p>
-<p class="note">Looking around needs no password, and nothing you change there is kept.</p>
+<section class="hero">
+  <div class="say">
+    <h1>Know more. <br>See more.</h1>
+    <p>Seymour brings the sites you follow and the things you have to remember into one private place. It stays on your own device, and it's free.</p>
+    <p class="go"><a class="button" href="/next/?family">Look around a made-up family</a> <a class="button plain" href="/next/">Start my own</a></p>
+    <p class="note">Looking around needs no password, and nothing you change there is kept.</p>
+  </div>
+  <div class="field">
+    <ul class="far" aria-label="A made-up family's week">
+      <li class="gas"><b>Light and gas</b> <span>$188.40, due Tuesday</span></li>
+      <li class="school"><b>No school</b> <span>Saturday, winter break</span></li>
+      <li class="dentist"><b>Dentist at 5:50</b> <span>Leave at 5:20 PM</span></li>
+      <li class="recall"><b>Canned stew recall</b> <span>Do not eat it if you are allergic to soy</span></li>
+      <li class="birthday"><b>Rebecca turns 10</b> <span>Next Friday</span></li>
+      <li class="storm"><b>Winter storm watch</b> <span>5 to 8 inches of snow possible</span></li>
+      <li class="posts"><b>32 new posts</b> <span>From the sites you follow</span></li>
+      <li class="books"><b>Library books</b> <span>Due back today</span></li>
+      <li class="phonebill"><b>Phone bill</b> <span>$92, pays itself Sunday</span></li>
+    </ul>
+    <ul class="near" aria-hidden="true">
+      <li class="gas"><b>Light and gas</b> <span>$188.40, due Tuesday</span></li>
+      <li class="school"><b>No school</b> <span>Saturday, winter break</span></li>
+      <li class="dentist"><b>Dentist at 5:50</b> <span>Leave at 5:20 PM</span></li>
+      <li class="recall"><b>Canned stew recall</b> <span>Do not eat it if you are allergic to soy</span></li>
+      <li class="birthday"><b>Rebecca turns 10</b> <span>Next Friday</span></li>
+      <li class="storm"><b>Winter storm watch</b> <span>5 to 8 inches of snow possible</span></li>
+      <li class="posts"><b>32 new posts</b> <span>From the sites you follow</span></li>
+      <li class="books"><b>Library books</b> <span>Due back today</span></li>
+      <li class="phonebill"><b>Phone bill</b> <span>$92, pays itself Sunday</span></li>
+    </ul>
+    <div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M92 74c26 12 34 52 8 86s-30 70-12 120"/></svg></div>
+  </div>
+</section>
 
-<figure><img src="/welcome/home-computer.webp" width="1400" height="887" alt="Seymour's Home for a made-up family: a food recall, a storm watch, a car recall and two things due today, each with one button."><figcaption>Home shows what needs you first. This family is made up.</figcaption></figure>
+<section class="does" id="does">
+  <h2>Home shows what needs you first</h2>
+  <p class="lead">A food recall, a storm, a book due back. Each one has a button, and when you've dealt with it, it's gone.</p>
+  <figure class="computer"><picture><source srcset="/welcome/home-computer-dark.webp" media="(prefers-color-scheme: dark)"><img src="/welcome/home-computer.webp" width="1593" height="999" alt="Seymour's Home for a made-up family: a food recall, a storm watch, a car recall and two things due today, each with one button."></picture></figure>
+  <div class="day">
+    <div>
+      <h2>Your whole day, on one page</h2>
+      <p class="lead">A few plain sentences made from your own records: the weather, your plans, the bills due this week, whose birthday is near and what's new from the sites you follow. Read it, print it, and get on with your day.</p>
+      <p>Making it sends nothing to anyone.</p>
+      <p><a class="more" href="/next/?family#x-day">See the made-up family's day</a></p>
+    </div>
+    <figure class="phone"><picture><source srcset="/welcome/day-phone-dark.webp" media="(prefers-color-scheme: dark)"><img src="/welcome/day-phone.webp" width="702" height="1440" loading="lazy" alt="Your day on a phone: today's weather, the holiday and what it closes, two appointments, then the recalls to look at first."></picture></figure>
+  </div>
+</section>
 
-<h2 id="does">What it does</h2>
-<div class="pair">
-<div>
-<h3>Your day on one page</h3>
-<p>A few plain sentences made from your own records: the weather, your plans, what's due, whose birthday is near and what's new from the sites you follow. Read it, print it, and get on with your day. Making it sends nothing to anyone.</p>
-<p><a href="/next/?family#x-day">See the made-up family's day</a></p>
-<h3>Everything you follow, in order</h3>
-<p>Sites, podcasts, videos, forums and newsletters in one list, newest first, with an end. Nobody else decides what you see. Coming from another feed reader? Bring its file, and your folders come too.</p>
-<h3>Only the parts you want</h3>
-<p>Money, health, home, car, school, travel and more are there when you want them. Hide the rest.</p>
-</div>
-<figure><img src="/welcome/day-phone.webp" width="640" height="1247" loading="lazy" alt="Your day on a phone: today's weather, the holiday and what it closes, two appointments, then the recalls to look at first."><figcaption>Your day, on a phone.</figcaption></figure>
-</div>
+<section class="follow">
+  <div>
+    <h2>Everything you follow, with an end</h2>
+    <p class="lead">Sites, podcasts, videos, forums and newsletters in one list, newest first. Nobody else decides what you see.</p>
+    <p>Coming from another feed reader? Bring its file, and your folders come too.</p>
+  </div>
+  <ol>
+    <li><b>Shop owners ask for a shorter bridge closing</b> <span>Willoughby Gazette</span></li>
+    <li><b>Notice of public hearing: Depot Street bridge</b> <span>City of Willoughby</span></li>
+    <li><b>Clouds until midnight, then a clear window. Bring gloves</b> <span>Vera Kovacs</span></li>
+    <li class="end">That is everything for today.</li>
+  </ol>
+</section>
 
-<h2 id="trust">Where your records go</h2>
-<ul>
-<li><strong>They stay on your device.</strong> There's no account, and Seymour's maker never receives your library.</li>
-<li><strong>They're encrypted.</strong> Your password locks the library on your device, and only your password or your recovery code opens it. If you lose both, nobody can open it, and that includes us.</li>
-<li><strong>Looking something up asks for only what it needs.</strong> A forecast needs a place, and a feed needs its address. Those questions go through Seymour's own server, so the other site doesn't see your device. You can switch each one off.</li>
-<li><strong>No ads, no tracking and nothing to sell.</strong> Seymour is made by Adam, an individual and not a company.</li>
-<li><strong>You can leave.</strong> Take everything out whenever you like, in files other apps can read.</li>
-</ul>
-<p>The <a href="/privacy">privacy policy</a> names every outside service and what it's asked. For the details of the encryption, and how to check it yourself, see <a href="/welcome/locked">How your library is locked</a>.</p>
+<section class="parts">
+  <h2>Use only the parts you want</h2>
+  <ul>
+    <li>Budgeting</li> <li>Medical</li> <li>Vehicles</li> <li>Podcasts</li> <li>Taxes</li> <li>Pets</li> <li>Weather</li> <li>Schools</li> <li>Travel</li> <li>Insurance</li> <li>Journal</li> <li>Movies</li> <li>Belongings</li> <li>Plants</li> <li>Contacts</li> <li>Sports</li>
+  </ul>
+  <p class="lead">There are more, and each one can be hidden. Nothing nags you to fill it in.</p>
+</section>
 
-<h2 id="know">Good to know first</h2>
-<ul>
-<li>Seymour runs in your browser, on a phone or a computer. There's no app store.</li>
-<li>Your library lives on one device. To use it on a second one, you move an encrypted copy by hand. The two don't keep in step by themselves yet.</li>
-<li>Make a backup now and then. Clearing your browser's data for this site removes your library.</li>
-<li>Recalls, health and legal pages show where each fact came from and when it was checked. They don't replace a professional.</li>
-</ul>
-<p class="go"><a class="button" href="/next/?family">Look around a made-up family</a> <a class="button plain" href="/next/">Start my own</a></p>
+<section class="trust" id="trust">
+  <h2>Your records stay with you</h2>
+  <p class="lead">There's no account, and Seymour's maker never receives your library. When you look something up, only the question leaves.</p>
+  <ol class="path">
+    <li class="device"><b>Your device</b> <span>Keeps your whole library, encrypted. Your password locks it.</span></li>
+    <li><b>Seymour's server</b> <span>Passes on the question: the forecast for this place, or the newest from this feed.</span></li>
+    <li><b>The weather service</b> <span>Answers Seymour. It doesn't see your device.</span></li>
+  </ol>
+  <div class="facts">
+    <p><b>Only you can open it.</b> Your password or your recovery code opens your library. If you lose both, nobody can open it, and that includes us.</p>
+    <p><b>Nothing to sell.</b> No ads and no tracking. Seymour is made by Adam, an individual and not a company.</p>
+    <p><b>You can leave.</b> Take everything out whenever you like, in files other apps can read.</p>
+  </div>
+  <p>The <a href="/privacy">privacy policy</a> names every outside service and what it's asked, and you can switch each one off. To check the encryption yourself, see <a href="/welcome/locked">How your library is locked</a>.</p>
+</section>
+
+<section class="know" id="know">
+  <h2>Good to know first</h2>
+  <dl>
+    <div><dt>It runs in your browser</dt><dd>On a phone or a computer. There's no app store.</dd></div>
+    <div><dt>One device at a time</dt><dd>Your library lives on one device. To use it on a second one, you move an encrypted copy by hand. The two don't keep in step by themselves yet.</dd></div>
+    <div><dt>Make a backup now and then</dt><dd>Clearing your browser's data for this site removes your library.</dd></div>
+    <div><dt>It doesn't replace a professional</dt><dd>Recalls, health and legal pages show where each fact came from and when it was checked.</dd></div>
+  </dl>
+</section>
+
+<section class="start">
+  <h2>See it with a family's week already in it</h2>
+  <p class="go"><a class="button" href="/next/?family">Look around a made-up family</a> <a class="button plain" href="/next/">Start my own</a></p>
+  <p class="updated">Last updated January 1, 2027</p>
+</section>
 </main>
 <footer>
-  <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
-  <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
+  <p><a href="/">Open Seymour</a> <a href="/help/">All help pages</a> <a href="/help/whats-new">What's new</a> <a href="/feedback">Send feedback</a> <a href="/about">About Seymour</a> <a href="/privacy">Privacy policy</a> <a href="/terms">Terms of use</a></p>
 </footer>
 </body>
 </html>
