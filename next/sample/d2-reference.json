@@ -5859,7 +5859,8 @@
    "FirstStepsText": "Stay out from under it. If a wire is down, stay far back and call 911.\nTake photos before anyone moves the tree.\nCover the hole to stop more rain, and keep those receipts.",
    "NeedsPoliceReport": false,
    "SortOrder": 2,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Insurance Information Institute: the homeowners lines compared",
+   "SourceURL": "https://www.iii.org/blog/are-fallen-trees-covered-by-insurance"
   },
   {
    "Key": "d2-lg-a-tree-fell-on-the-car",
@@ -5868,7 +5869,9 @@
    "FirstStepsText": "Photograph the car and the tree together.\nDo not drive it if the roof or glass moved.",
    "NeedsPoliceReport": false,
    "SortOrder": 3,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Insurance Information Institute, comprehensive coverage",
+   "SourceURL": "https://www.iii.org/article/what-is-covered-by-collision-and-comprehensive-auto-insurance",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "d2-lg-a-bike-was-stolen",
@@ -5932,19 +5935,23 @@
    "Key": "d2-lg-i-hit-an-animal",
    "Name": "I hit an animal",
    "IncidentType": "Hit an animal",
-   "FirstStepsText": "Pull over with the flashers on. Do not touch the animal.\nCall the police if it is in the road.",
+   "FirstStepsText": "Flashers on, belt on, and move to the shoulder if you can.\nStay away from the animal. A hurt one can be dangerous.\nCall the police, and say if it is blocking the road.\nPhotograph the damage, and check the car before you drive it.",
    "NeedsPoliceReport": true,
    "SortOrder": 9,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Michigan State Police, vehicle-deer crashes",
+   "SourceURL": "https://www.michigan.gov/msp/divisions/ohsp/safety-programs/vehicle-deer-crashes",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "d2-lg-the-windshield-cracked",
    "Name": "The windshield cracked",
    "IncidentType": "Cracked windshield or glass",
-   "FirstStepsText": "Ask if a repair has no deductible before you agree to a new windshield.",
+   "FirstStepsText": "Ask if a repair costs you nothing before you agree to a new windshield. Some insurers and states drop the deductible.",
    "NeedsPoliceReport": false,
    "SortOrder": 10,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Progressive, windshield damage",
+   "SourceURL": "https://www.progressive.com/answers/windshield-damage/",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "d2-lg-my-ring-is-gone",
@@ -5973,37 +5980,45 @@
    "Key": "d2-lg-my-pet-is-hurt-or-sick",
    "Name": "My pet is hurt or sick",
    "IncidentType": "Pet accident or illness",
-   "FirstStepsText": "Call the vet first.\nAsk for the full treatment notes, not only the bill.",
+   "FirstStepsText": "Call the vet first.\nYou often pay the vet, then the insurer pays you back. Keep the bill and the treatment notes.\nAsk if this counts as something your pet had before the policy. That is often left out.",
    "NeedsPoliceReport": false,
    "SortOrder": 13,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "National Association of Insurance Commissioners, pet insurance",
+   "SourceURL": "https://content.naic.org/article/consumer-insight-pet-insurance-it-could-save-your-pets-life-could-save-you-money",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "d2-lg-i-can-t-work-for-a-while",
    "Name": "I can't work for a while",
    "IncidentType": "Illness",
-   "FirstStepsText": "Ask the job for the claim form this week.\nAsk the doctor to write down the first day you could not work.",
+   "FirstStepsText": "Tell your employer, and ask for the disability claim forms.\nOne form is for your doctor to fill in. Send it to them soon.",
    "NeedsPoliceReport": false,
    "SortOrder": 14,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Wofford College, how to file a short-term disability claim",
+   "SourceURL": "https://wofford.edu/wofford.edu/documents/administration/human-resources/benefits/04-disability-insurance-02-std-how-to.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "d2-lg-i-need-a-rental-car",
    "Name": "I need a rental car",
    "IncidentType": "Car accident",
-   "FirstStepsText": "It usually applies only while a covered repair is being done.\nA rental on a trip is a different question. Ask the agent if your own cover follows you.",
+   "FirstStepsText": "If you bought the line, it pays for a rental while yours is stolen or being fixed after an accident.\nA rental on a trip is a different question. Most policies cover you driving one. Ask first if it is for work.",
    "NeedsPoliceReport": false,
    "SortOrder": 15,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Texas Department of Insurance, auto insurance guide",
+   "SourceURL": "https://tdi.texas.gov/pubs/consumer/cb020.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "d2-lg-a-power-surge-broke-things",
    "Name": "A power surge broke things",
    "IncidentType": "Lightning or power surge",
-   "FirstStepsText": "Unplug what still works.\nKeep the broken things until the adjuster says you can toss them.",
+   "FirstStepsText": "Photograph or film what broke before you throw anything out.\nAsk what caused it. Lightning is usually covered, but a surge from the power company often is not.",
    "NeedsPoliceReport": false,
    "SortOrder": 16,
-   "SourceName": "Seymour's wording, not yet compared with a source"
+   "SourceName": "Progressive, power surges",
+   "SourceURL": "https://www.progressive.com/answers/power-surges",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "d2-lg-something-i-own-broke",
@@ -6293,16 +6308,18 @@
    "LossGuideID": "d2-lg-a-power-surge-broke-things",
    "PolicyType": "Homeowners",
    "CoverageType": "Personal property",
-   "UsualAnswer": "Usually covered",
-   "DeductibleApplies": "Yes"
+   "UsualAnswer": "Depends",
+   "DeductibleApplies": "Yes",
+   "WhyText": "Lightning is usually covered. A surge from the power company often is not."
   },
   {
    "Key": "d2-lg-a-power-surge-broke-things-renters-personal-property",
    "LossGuideID": "d2-lg-a-power-surge-broke-things",
    "PolicyType": "Renters",
    "CoverageType": "Personal property",
-   "UsualAnswer": "Usually covered",
-   "DeductibleApplies": "Yes"
+   "UsualAnswer": "Depends",
+   "DeductibleApplies": "Yes",
+   "WhyText": "Lightning is usually covered. A surge from the power company often is not."
   }
  ],
  "DenialCodes": [
