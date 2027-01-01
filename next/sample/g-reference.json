@@ -14,7 +14,8 @@
    "DoneBy": "Me",
    "SourceName": "U.S. Fire Administration",
    "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/",
-   "SortOrder": 1
+   "SortOrder": 1,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-alarm-dates",
@@ -24,12 +25,13 @@
    "DueMonth": 1,
    "IntervalDays": 365,
    "EstimateMinutes": 15,
-   "WhyText": "Smoke alarms wear out at 10 years. Many CO alarms last 5 to 10. The date is on the back.",
+   "WhyText": "Replace a smoke alarm 10 years after the date on its back. CO alarms can wear out sooner. Theirs is on the label.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "SourceName": "U.S. Fire Administration",
    "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/",
-   "SortOrder": 2
+   "SortOrder": 2,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-extinguisher",
@@ -39,11 +41,13 @@
    "DueMonth": 1,
    "IntervalDays": 180,
    "EstimateMinutes": 5,
-   "WhyText": "The needle belongs in the green.",
+   "WhyText": "The needle belongs in the green. If it is low, or the can is damaged or rusty, replace it or have it serviced.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 3
+   "SourceName": "American Red Cross: fire safety equipment",
+   "SortOrder": 3,
+   "SourceURL": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/fire/fire-safety-equipment",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-radon",
@@ -53,11 +57,13 @@
    "DueMonth": 1,
    "IntervalDays": 730,
    "EstimateMinutes": 15,
-   "WhyText": "You cannot smell it, and it is worst in closed-up winter houses. EPA says fix at 4.0 pCi/L.",
+   "WhyText": "You cannot see or smell it. Keep windows closed for the test. EPA says to fix the house at 4 pCi/L or more, and to test every two years after a fix.",
    "WhoDoesIt": "Owner",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 4
+   "SourceName": "EPA: A Citizen's Guide to Radon",
+   "SortOrder": 4,
+   "SourceURL": "https://www.epa.gov/sites/default/files/2016-12/documents/2016_a_citizens_guide_to_radon.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-gfci",
@@ -65,13 +71,15 @@
    "Name": "Press test on outlets near water",
    "Category": "Electrical",
    "DueMonth": 2,
-   "IntervalDays": 90,
+   "IntervalDays": 30,
    "EstimateMinutes": 10,
-   "WhyText": "Bathroom, kitchen, garage and outside. They should click off, then reset.",
+   "WhyText": "Bathroom, kitchen, laundry, garage and outside. Press test and the power should stop. Press reset to bring it back. If either fails, replace the outlet.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 5
+   "SourceName": "Consumer Product Safety Commission: GFCI fact sheet",
+   "SortOrder": 5,
+   "SourceURL": "https://www.cpsc.gov/s3fs-public/099_0.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-washer-hoses",
@@ -79,14 +87,16 @@
    "Name": "Look at the washer hoses",
    "Category": "Plumbing",
    "DueMonth": 2,
-   "IntervalDays": 365,
+   "IntervalDays": 180,
    "EstimateMinutes": 10,
-   "WhyText": "A burst hose is one of the most common floods at home. Replace any that bulge or crack.",
+   "WhyText": "Look for cracks, kinks and blisters near the ends. Makers say to replace the hoses every 5 years.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SourceName": "Connecticut Insurance Department: water damage",
    "SortOrder": 6,
-   "ApplianceType": "Washer"
+   "ApplianceType": "Washer",
+   "SourceURL": "https://portal.ct.gov/cid/-/media/cid/waterdamagepamphletctdoipdf.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-dryer-vent",
@@ -94,14 +104,16 @@
    "Name": "Clean the whole dryer vent",
    "Category": "Safety",
    "DueMonth": 3,
-   "IntervalDays": 365,
+   "IntervalDays": 180,
    "EstimateMinutes": 45,
-   "WhyText": "Lint in the pipe is a fire risk, not only the lint in the screen.",
+   "WhyText": "Lint in the pipe is a fire risk, not only the lint in the screen. Clean the screen after every load.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SourceName": "Massachusetts Department of Fire Services: dryer fire safety",
    "SortOrder": 7,
-   "ApplianceType": "Dryer"
+   "ApplianceType": "Dryer",
+   "SourceURL": "https://www.mass.gov/doc/dryer-fire-safety/download",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-roof-look",
@@ -111,11 +123,13 @@
    "DueMonth": 4,
    "IntervalDays": 365,
    "EstimateMinutes": 15,
-   "WhyText": "Use binoculars. Look for missing or curled shingles after winter.",
+   "WhyText": "Use binoculars. Look for broken, curled or missing shingles.",
    "WhoDoesIt": "Owner",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 8
+   "SourceName": "FEMA: winterizing your home",
+   "SortOrder": 8,
+   "SourceURL": "https://www.fema.gov/sites/default/files/documents/fema_dr-4749-il-winterizing-your-home.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-ac-coil",
@@ -129,8 +143,7 @@
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "HomeHas": "Central cooling",
-   "SourceName": "ENERGY STAR maintenance checklist",
-   "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
+   "SourceName": "Seymour's wording, not yet compared with a source",
    "SortOrder": 9
   },
   {
@@ -146,7 +159,8 @@
    "HomeHas": "Central cooling",
    "SourceName": "ENERGY STAR maintenance checklist",
    "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
-   "SortOrder": 10
+   "SortOrder": 10,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-gutter-spring",
@@ -156,11 +170,13 @@
    "DueMonth": 5,
    "IntervalDays": 365,
    "EstimateMinutes": 90,
-   "WhyText": "Water should land at least four feet from the wall. This keeps basements dry.",
+   "WhyText": "Make sure the water runs away from the house. This keeps basements dry.",
    "WhoDoesIt": "Owner",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 11
+   "SourceName": "FEMA: winterizing your home",
+   "SortOrder": 11,
+   "SourceURL": "https://www.fema.gov/sites/default/files/documents/fema_dr-4749-il-winterizing-your-home.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-deck",
@@ -170,12 +186,14 @@
    "DueMonth": 5,
    "IntervalDays": 365,
    "EstimateMinutes": 20,
-   "WhyText": "Push hard on the rail. Look for soft wood where the deck meets the house.",
+   "WhyText": "Push and tug the rail. Look for rot where the deck meets the house.",
    "WhoDoesIt": "Owner",
    "DoneBy": "Me",
    "HomeHas": "Yard",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 12
+   "SourceName": "AAA: inspect, maintain and repair a deck",
+   "SortOrder": 12,
+   "SourceURL": "https://mwg.aaa.com/via/house-home/inspect-maintain-repair-deck",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-caulk",
@@ -197,14 +215,15 @@
    "Name": "Have the septic tank checked",
    "Category": "Plumbing",
    "DueMonth": 6,
-   "IntervalDays": 365,
-   "WhyText": "EPA suggests a look every 1 to 3 years and pumping about every 3 to 5.",
+   "IntervalDays": 1095,
+   "WhyText": "EPA says at least every three years, or about once a year if it has a pump or floats. Most tanks need pumping every three to five years.",
    "WhoDoesIt": "Owner",
    "DoneBy": "A pro",
    "HomeHas": "Septic tank",
    "SourceName": "EPA: How to care for your septic system",
    "SourceURL": "https://www.epa.gov/septic/how-care-your-septic-system",
-   "SortOrder": 14
+   "SortOrder": 14,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-well",
@@ -214,12 +233,14 @@
    "DueMonth": 6,
    "IntervalDays": 365,
    "EstimateMinutes": 20,
-   "WhyText": "CDC suggests a yearly test for bacteria and nitrate.",
+   "WhyText": "CDC says once a year for bacteria, nitrate, dissolved solids and pH. Sooner after a flood or if the taste, color or smell changes.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "HomeHas": "Private well",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 15
+   "SourceName": "CDC: Guidelines for testing well water",
+   "SortOrder": 15,
+   "SourceURL": "https://www.cdc.gov/drinking-water/safety/guidelines-for-testing-well-water.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-pool-close",
@@ -245,12 +266,14 @@
    "DueMonth": 9,
    "IntervalDays": 365,
    "EstimateMinutes": 45,
-   "WhyText": "Sediment makes it rumble and wear out. Turn off its gas or power first.",
+   "WhyText": "Sediment wears it out, and builds up faster with hard water. Some advice is every 6 months, so check the manual. Turn off its gas or power first.",
    "WhoDoesIt": "Owner",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SourceName": "Connecticut Insurance Department: water damage",
    "SortOrder": 17,
-   "ApplianceType": "Water heater"
+   "ApplianceType": "Water heater",
+   "SourceURL": "https://portal.ct.gov/cid/-/media/cid/waterdamagepamphletctdoipdf.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-furnace-check",
@@ -266,7 +289,8 @@
    "SourceName": "ENERGY STAR maintenance checklist",
    "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
    "SortOrder": 18,
-   "ArticleID": "g1-art-fix-furnace-will-not-start"
+   "ArticleID": "g1-art-fix-furnace-will-not-start",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-chimney",
@@ -275,12 +299,14 @@
    "Category": "Safety",
    "DueMonth": 9,
    "IntervalDays": 365,
-   "WhyText": "Once a year if you burn wood.",
+   "WhyText": "A professional should clean and inspect it once a year.",
    "WhoDoesIt": "Either",
    "DoneBy": "A pro",
    "HomeHas": "Wood heat",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 19
+   "SourceName": "U.S. Fire Administration: heating fire safety",
+   "SortOrder": 19,
+   "SourceURL": "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/heating/",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-drafts",
@@ -294,8 +320,10 @@
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "IsFreezingWintersOnly": true,
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 20
+   "SourceName": "FEMA: winterizing your home",
+   "SortOrder": 20,
+   "SourceURL": "https://www.fema.gov/sites/default/files/documents/fema_dr-4749-il-winterizing-your-home.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-hose-off",
@@ -305,12 +333,14 @@
    "DueMonth": 10,
    "IntervalDays": 365,
    "EstimateMinutes": 15,
-   "WhyText": "A hose left on can split the pipe inside your wall.",
+   "WhyText": "Take the hose off and drain it. A hose left on can split the pipe inside your wall.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "IsFreezingWintersOnly": true,
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 21
+   "SourceName": "FEMA: winterizing your home",
+   "SortOrder": 21,
+   "SourceURL": "https://www.fema.gov/sites/default/files/documents/fema_dr-4749-il-winterizing-your-home.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-pipes",
@@ -320,13 +350,15 @@
    "DueMonth": 11,
    "IntervalDays": 365,
    "EstimateMinutes": 60,
-   "WhyText": "Garages and crawl spaces freeze first.",
+   "WhyText": "A frozen pipe can burst. Start with the ones in cold places, such as a garage or crawl space.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "IsFreezingWintersOnly": true,
-   "SourceName": "Seymour's wording, not yet compared with a source",
+   "SourceName": "FEMA: winterizing your home",
    "SortOrder": 22,
-   "ArticleID": "g1-art-fix-frozen-pipe"
+   "ArticleID": "g1-art-fix-frozen-pipe",
+   "SourceURL": "https://www.fema.gov/sites/default/files/documents/fema_dr-4749-il-winterizing-your-home.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-gutter-fall",
@@ -336,11 +368,13 @@
    "DueMonth": 11,
    "IntervalDays": 365,
    "EstimateMinutes": 90,
-   "WhyText": "Full gutters freeze and push water under the shingles.",
+   "WhyText": "Clogged gutters lead to ice dams and leaks.",
    "WhoDoesIt": "Owner",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 23
+   "SourceName": "FEMA: winterizing your home",
+   "SortOrder": 23,
+   "SourceURL": "https://www.fema.gov/sites/default/files/documents/fema_dr-4749-il-winterizing-your-home.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-snow",
@@ -365,12 +399,14 @@
    "DueMonth": 3,
    "IntervalDays": 90,
    "EstimateMinutes": 10,
-   "WhyText": "It only fails when the basement is already wet.",
+   "WhyText": "Pour in about 5 gallons. The pump should start and empty it. It only gets missed when the basement is already wet.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "HomeHas": "Basement",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 25
+   "SourceName": "Connecticut Insurance Department: water damage",
+   "SortOrder": 25,
+   "SourceURL": "https://portal.ct.gov/cid/-/media/cid/waterdamagepamphletctdoipdf.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-fridge-coil",
@@ -389,18 +425,19 @@
   {
    "Key": "g1-ui-ac-filter",
    "IdeaKey": "ac-filter",
-   "Name": "Change the furnace and air filter",
+   "Name": "Check the furnace and air filter",
    "Category": "Heating and cooling",
    "DueMonth": 1,
-   "IntervalDays": 90,
+   "IntervalDays": 30,
    "EstimateMinutes": 5,
-   "WhyText": "Every 1 to 3 months for a thin filter. Sooner with pets.",
+   "WhyText": "Look once a month, and clean or change it when it is dirty. Sooner with pets.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
    "HomeHas": "Air ducts",
    "SourceName": "ENERGY STAR maintenance checklist",
    "SourceURL": "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist",
-   "SortOrder": 27
+   "SortOrder": 27,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-termites",
@@ -410,11 +447,13 @@
    "DueMonth": 5,
    "IntervalDays": 365,
    "EstimateMinutes": 20,
-   "WhyText": "Pencil-wide mud lines on the foundation.",
+   "WhyText": "Mud tubes on the foundation are a sign of termites. Call a professional if you find them.",
    "WhoDoesIt": "Owner",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 28
+   "SourceName": "Oregon State University Extension: yearly home inspection",
+   "SortOrder": 28,
+   "SourceURL": "https://extension.oregonstate.edu/news/annual-home-inspection-moisture-insects-helps-prevent-costly-damage",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-photos",
@@ -462,11 +501,13 @@
    "Category": "Care",
    "IntervalDays": 365,
    "Instructions": "Dust with a soft, slightly damp cloth, then a dry one.\nOnce a year, rub on paste wax, wait, and buff.\nWhite water ring? Try a cool, dry iron over a towel for a few seconds at a time.\nKeep it out of strong sun and away from heat vents.",
-   "NeverText": "Rags wet with linseed, tung or Danish oil can catch fire on their own. Dry them flat outside, one layer thick, before you throw them out.",
+   "NeverText": "Rags wet with linseed oil, stain or varnish can catch fire on their own. Never pile them. Spread them out one at a time outside, away from anything that burns.",
    "Material": "Wood",
    "MaterialText": "Wood furniture",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 32
+   "SourceName": "The Hartford, on oily rags. The rest is Seymour's wording",
+   "SortOrder": 32,
+   "SourceURL": "https://www.thehartford.com/insights-center/home/spontaneous-combustion-prevention",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g3-ui-leather",
@@ -550,12 +591,14 @@
    "IdeaKey": "care-nonstick",
    "Name": "Care for nonstick",
    "Category": "Care",
-   "Instructions": "Low to medium heat only.\nWood, nylon or silicone tools.\nWash by hand with a soft sponge.\nReplace it when it flakes or food sticks.",
+   "Instructions": "Low to medium heat only, with a fan or an open window.\nWood, plastic or silicone tools.\nWash by hand with a soft sponge.\nReplace it when it is scratched or flaking.",
    "NeverText": "Never heat it empty. Past about 500 °F the coating breaks down, and the fumes can kill pet birds.",
    "Material": "Nonstick",
    "MaterialText": "Nonstick",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 39
+   "SourceName": "Poison Control: Teflon flu",
+   "SortOrder": 39,
+   "SourceURL": "https://www.poison.org/articles/teflon-flu",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-lead-paint",
@@ -566,12 +609,14 @@
    "EstimateMinutes": 20,
    "BuiltBeforeYear": 1978,
    "WhyText": "Paint from before 1978 may have lead. The dust is what hurts small children.",
-   "Instructions": "Look where windows and doors rub.\nWipe up chips and dust with a wet towel and throw the towel away.\nTest before any sanding.",
+   "Instructions": "Look where windows and doors rub.\nClean up chips right away, and wipe the dust with a wet cloth.\nHire a Lead-Safe certified firm for any work that disturbs the paint.",
    "NeverText": "Never dry sand or scrape it.",
    "WhoDoesIt": "Either",
    "DoneBy": "Me",
-   "SourceName": "Seymour's wording, not yet compared with a source",
-   "SortOrder": 41
+   "SourceName": "EPA: Protect Your Family from Lead in Your Home",
+   "SortOrder": 41,
+   "SourceURL": "https://www.epa.gov/system/files/documents/2026-02/protectyourfamily_pamphlet_2026_3.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-ui-saw-blade",
