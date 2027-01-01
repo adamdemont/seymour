@@ -1,7 +1,7 @@
 // Facts typed into Add: each line of facts-phrases.txt offers the right kind of record first, with its fields filled, and saves without an error.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs'; process.env.TZ ??= 'America/New_York';
 import { clock } from '../app/core/dates.js'; clock.now = () => new Date(2026, 11, 25, 10, 0).getTime();
-const { Store, loadSample } = await import('../app/core/store.js'); const { starter } = await import('../app/core/starter.js'); const { guesses, saveGuess, kin } = await import('../app/core/add.js'); const { answers } = await import('../app/core/answers.js'); const { findLetters } = await import('../app/core/letters.js'); const { pastDue } = await import('../app/core/reminders.js');
+const { Store, loadSample } = await import('../app/core/store.js'); const { PROVEN, starter } = await import('../app/core/starter.js'); const { guesses, saveGuess, kin } = await import('../app/core/add.js'); const { answers } = await import('../app/core/answers.js'); const { findLetters } = await import('../app/core/letters.js'); const { pastDue } = await import('../app/core/reminders.js');
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir))); const files = readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`));
 const s = new Store(json('data/tables.json')); loadSample(s, files, () => {}); const empty = new Store(json('data/tables.json')); { const rows = {}; for (const [n, r] of starter(json('data/tables.json'), files.flatMap((f) => Object.entries(f).filter(([, l]) => Array.isArray(l)).flatMap(([n2, l]) => l.map((x) => [n2, x]))))) (rows[n] ??= []).push(r); loadSample(empty, [rows], () => {}); }
 const lines = readFileSync(new URL('facts-phrases.txt', import.meta.url), 'utf8').split('\n').filter((l) => l.includes(' | ')).map((l) => l.split(' | ').map((x) => x.trim()));
@@ -27,4 +27,9 @@ test('a new library has the emergency, crisis and poison lines, nothing anyone t
   for (const k of ['g1-hl-gas', 'i-hl-police', 'i-hl-school']) assert.ok(!lines.has(k), `${k} belongs to the sample family`);
   const need = new Map(T.map((t) => [t.name, t.columns.filter((c) => c.required && /CheckedDate$/.test(c.name)).map((c) => c.name)]));
   for (const [n, r] of start) { assert.ok(!r.IsTypedByMe, `${n} ${r.Key} was typed by the sample family`); for (const [k, v] of Object.entries(r)) assert.ok(!/CheckedDate$/.test(k) || !/^today/.test(v), `${n} ${r.Key}: ${k}`); for (const k of need.get(n) ?? []) assert.ok(r[k], `${n} ${r.Key} needs a real ${k}`); }
+});
+test('a right, form, benefit, brew or dive limit in a new library says where it came from and when it was checked', () => {
+  const start = starter(json('data/tables.json'), files.flatMap((x) => Object.entries(x).filter(([n]) => n[0] !== '_').flatMap(([n, l]) => l.map((r) => [n, r])))); let seen = 0;
+  for (const [n, r] of start) if (PROVEN.has(n)) { seen += 1; assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${n} ${r.Key}: no check date`); assert.match(r.SourceURL ?? r.URL ?? '', /^https:/, `${n} ${r.Key}: no source`); }
+  for (const n of PROVEN) assert.ok(start.some(([x]) => x === n), `${n} is empty`); assert.ok(seen > 80, `${seen}`);
 });

@@ -10,7 +10,7 @@ on every deploy, beside today's app, until Adam says to put it live.
 | Test | `node --test "next/tests/*.mjs" "next/library/*.test.mjs"`, `node next/tools/ui-check.mjs`, `node next/tools/sample.mjs` |
 | Test in a browser | `node next/browser/library.mjs chromium` (or `firefox`, `webkit`; add `phone`), `node --test next/browser/new-library.test.mjs`, `node next/browser/keys.mjs` (everything by keyboard) |
 | Open and press everything | `node next/browser/crawl.mjs 1/10` to `10/10` (add `phone`; `new` for a new library; `only=G06` for some) |
-| Change a table | Edit `schema/`, then `node next/tools/check.mjs && node next/tools/site.mjs --tables` (needs commons beside this repository) |
+| Change a table | Edit `schema/`, then `node next/tools/check.mjs --write && node next/tools/site.mjs --tables` (needs commons beside this repository) |
 | Use a new icon | `LUCIDE=<lucide's icon-nodes.json> node next/tools/site.mjs` |
 
 **How it keeps things.** `app/core/store.js` holds the open library in memory, and every screen reads it there. `app/ui/vault.js` watches it and
