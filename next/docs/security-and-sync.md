@@ -206,6 +206,32 @@ If yes, make a new library key:
 
 ## 3. Sync
 
+### What is built (January 1, 2027)
+
+The parts below the screens exist in `next/library/` and are tested, but **nothing in the app uses them yet**: no device syncs.
+
+| File | Does |
+|---|---|
+| `merge.js` | Puts changes from several devices together. Any order, any number of times, the same library. `RUNS=3000 node --test next/library/merge.test.mjs` tries 3,000 made-up ones |
+| `stays.js` | Decides what never leaves this device. Every way out asks it |
+| `sync.js` | Swaps sealed files through a folder that may be slow, late or fail after it worked. Takes any place `sync/folder.js` or `sync/cloud/` gives |
+
+Where they differ from the plan below, and why:
+
+- **Changes are stamped with when they were made, not when they were sent.** A phone that was offline all day can't win over what you typed since.
+- **A snapshot is merged, not loaded.** Merging whole libraries gives the same answer as merging their changes, so no device ever starts over and
+  old deletions never have to be forgotten.
+- **Two rows that may exist only once show as one, and both stay underneath.** Nothing is moved or deleted to join them, so every device agrees
+  without asking. Rows keep random Keys.
+- **`Status` and its dates are separate groups.** Together, paying a bill on the phone would undo a date fixed on the laptop.
+- **Change files use the library key itself,** each bound to its library and its name, instead of a second key made from it. The open key can't be
+  read out of the browser, so no key can be made from it.
+- **`ChangeBatches` stay** with the history they describe: their labels hold titles.
+- **Settled, with no setting to change it:** protection orders, crime victim, custody safety and immigration records stay, with everything that points to them
+  and the papers, events and payments they point to.
+
+Not built yet: joining a second device, the counts that should add up, files and photos, keeping a lost value for 30 days, and the screens.
+
 ### What the tables hold
 
 | Table | Holds | Goes to other devices |
