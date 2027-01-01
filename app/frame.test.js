@@ -772,6 +772,21 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   return { page, context, outside, errors };
 }
 
+/**
+ * The module's screen has arrived. Playwright's Firefox now and then leaves one of a page's files hanging
+ * under the tests' routing (as in open above), so there, and only there, the page is loaded once more.
+ * @param {any} page
+ */
+async function screenUp(page) {
+  const title = page.locator('.fr-screen h1');
+  if (ENGINE !== 'firefox') return title.waitFor();
+  await title.waitFor({ timeout: 15_000 }).catch(async () => {
+    console.log(`Firefox left ${page.url()} without its screen: loading it again.`);
+    await page.reload();
+    await title.waitFor();
+  });
+}
+
 const NOW = Date.now();
 const DAY = 86_400_000;
 /** A small library: categories, a tag, three sources in two sections, items in each. */
@@ -14055,7 +14070,7 @@ for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${
   const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
   if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
   await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(sid)?.section ?? sid}"]`);
-  await page.locator('.fr-screen h1').waitFor();
+  await screenUp(page);
   await page.waitForTimeout(300);
   const names = await page.locator('.fr-spectools__btn').allInnerTexts();
   for (const name of names) {
