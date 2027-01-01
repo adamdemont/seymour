@@ -1,9 +1,9 @@
 // Two computers, one shared folder, in a real browser: node next/browser/devices.mjs
-// Builds nothing: run `npm run build` first. Each computer is its own browser profile. Its folder is one the browser keeps for the page, and
+// Builds nothing: run `npm run build` first. SITE=https://... tries a real address instead. Each computer is its own browser profile. Its folder is one the browser keeps for the page, and
 // carry() copies new files between the two, as a Dropbox or OneDrive app would. Only Chrome and Edge let a page use a folder.
 import { createRequire } from 'node:module'; import { mkdtempSync, rmSync } from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict'; import { serve } from './serve.mjs'; import { fake } from './fake-sites.mjs';
 const need = createRequire(import.meta.url); let pw; try { pw = createRequire('/')('playwright'); } catch { pw = need('playwright-core'); }
-const { url, close } = await serve(undefined, 0, fake); const HOME = `${url}/next/`; const PASS = 'a dimension of sound'; const errors = []; let failed = 0;
+const { url, close } = process.env.SITE ? { url: process.env.SITE, close() {} } : await serve(undefined, 0, fake); const HOME = `${url}/next/`; const PASS = 'a dimension of sound'; const errors = []; let failed = 0;
 const computer = async (name) => {
   const dir = mkdtempSync(path.join(os.tmpdir(), `seymour-${name}-`)); const ctx = await pw.chromium.launchPersistentContext(dir, { viewport: { width: 1280, height: 850 } });
   await ctx.addInitScript(() => { window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Shared', { create: true }); });
@@ -19,7 +19,7 @@ const inStep = async (a, b) => { for (const c of [a, b, a, b]) { await check(c.p
 const sees = async (c, words) => { await to(c.p, '#l-Notes'); await c.p.locator('#main', { hasText: words }).waitFor(); };
 const step = async (name, f) => { if (failed) return; const t = Date.now(); errors.length = 0; try { await f(); assert.deepEqual(errors, []); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { failed++; console.log(`FAIL ${name}\n${e.stack}\n${errors.join('\n')}`); for (const c of [a, b]) await c.p.screenshot({ path: path.join(os.tmpdir(), `seymour-devices-${c.name}.png`) }).catch(() => {}); } };
 const pic = process.env.PICS; const snap = (c, n) => (pic ? c.p.screenshot({ path: path.join(pic, `${n}.png`), fullPage: true }) : null);
-const a = await computer('first'); const b = await computer('second');
+console.log(`Trying ${url}`); const a = await computer('first'); const b = await computer('second');
 await step('The first computer starts a library and turns sharing on', async () => {
   const { p } = a; await p.goto(HOME); await p.waitForSelector('#pw'); for (const i of await p.locator('input[type=password]').all()) await i.fill(PASS); await p.click('button.primary');
   await p.locator('input[type=checkbox]').first().check().catch(() => {}); await p.locator('button.primary').last().click(); await p.waitForSelector('#main h1', { timeout: 60000 });
