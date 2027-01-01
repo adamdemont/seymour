@@ -15401,34 +15401,42 @@
    "PlansNeeded": "A sketch with the size and the distance to each fence",
    "CallBeforeDigging": true,
    "WhoUsuallyPulls": "You",
-   "MatchWords": "shed, storage building"
+   "MatchWords": "shed, storage building",
+   "SafetyText": "Many places ask for one above 200 square feet. Smaller ones still have to sit where zoning allows.",
+   "SourceURL": "https://www.iccsafe.org/wp-content/uploads/bcac/ADM68-16.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-fence",
    "ProjectName": "Fence",
    "RuleTopic": "Fences and sheds",
    "PermitType": "Fence",
-   "UsuallyNeeded": "Often",
+   "UsuallyNeeded": "Above a size",
    "InspectionsText": "Final",
    "CoverUpWarning": "Leave the post holes open if your city wants a footing look.",
    "PlansNeeded": "A sketch with height and property lines",
-   "SafetyText": "Find the property pins first.",
+   "SafetyText": "Many places ask for one above six or seven feet. Find the property pins first.",
    "CallBeforeDigging": true,
    "WhoUsuallyPulls": "You",
-   "MatchWords": "fence, gate"
+   "MatchWords": "fence, gate",
+   "SourceURL": "https://www.iccsafe.org/wp-content/uploads/bcac/ADM68-16.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-deck",
    "ProjectName": "Deck",
    "RuleTopic": "Building",
    "PermitType": "Building",
-   "UsuallyNeeded": "Nearly always",
+   "UsuallyNeeded": "Often",
    "InspectionsText": "Footing\nFraming\nFinal",
    "CoverUpWarning": "No decking boards until the framing passes.",
    "PlansNeeded": "A plan with posts, beams and railing height",
    "CallBeforeDigging": true,
    "WhoUsuallyPulls": "You",
-   "MatchWords": "deck, porch, patio cover"
+   "MatchWords": "deck, porch, patio cover",
+   "SafetyText": "A low, small deck that stands apart from the house may not need one.",
+   "SourceURL": "https://www.iccsafe.org/wp-content/uploads/bcac/ADM68-16.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-roof",
@@ -15440,7 +15448,10 @@
    "CoverUpWarning": "Photos of the boards before new shingles go on.",
    "PlansNeeded": "The contractor's bid",
    "WhoUsuallyPulls": "The contractor",
-   "MatchWords": "roof, shingles"
+   "MatchWords": "roof, shingles",
+   "SafetyText": "Cities differ on this one. Some want a permit for new shingles and some do not.",
+   "SourceURL": "https://www.columbus.gov/files/sharedassets/city/v/1/building-and-zoning/document-library/typical-residential-projects.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-bathroom",
@@ -15452,7 +15463,10 @@
    "CoverUpWarning": "No drywall until the rough inspections pass.",
    "PlansNeeded": "A floor sketch with fixtures",
    "WhoUsuallyPulls": "Either",
-   "MatchWords": "bathroom, shower, tub, remodel"
+   "MatchWords": "bathroom, shower, tub, remodel",
+   "SafetyText": "Moving or adding fixtures usually needs one. New paint, tile or cabinets usually do not.",
+   "SourceURL": "https://www.portland.gov/ppd/residential-permitting/do-you-need-permit/residential-permits",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-electrical-panel",
@@ -15461,22 +15475,26 @@
    "PermitType": "Electrical",
    "UsuallyNeeded": "Nearly always",
    "InspectionsText": "Final",
-   "CoverUpWarning": "Leave the panel cover off for the inspector.",
    "PlansNeeded": "Panel size and location",
-   "WhoUsuallyPulls": "You",
-   "MatchWords": "panel, breaker, electrical, charger"
+   "WhoUsuallyPulls": "The contractor",
+   "MatchWords": "panel, breaker, electrical, charger",
+   "SafetyText": "The wires feeding a panel stay live with the main switch off. Leave the cover to the electrician and the inspector.",
+   "SourceURL": "https://www.columbus.gov/files/sharedassets/city/v/1/building-and-zoning/document-library/typical-residential-projects.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-water-heater",
    "ProjectName": "Water heater",
    "RuleTopic": "Building",
-   "PermitType": "Mechanical",
+   "PermitType": "Plumbing",
    "UsuallyNeeded": "Nearly always",
    "InspectionsText": "Final",
    "CoverUpWarning": "Leave the vent and gas pipe in view.",
    "PlansNeeded": "Model and fuel type",
-   "WhoUsuallyPulls": "You",
-   "MatchWords": "water heater, furnace, boiler"
+   "WhoUsuallyPulls": "Either",
+   "MatchWords": "water heater, furnace, boiler",
+   "SourceURL": "https://www.portland.gov/ppd/residential-permitting/do-you-need-permit/residential-permits",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-remove-a-tree",
@@ -15487,15 +15505,19 @@
    "PlansNeeded": "A photo and the trunk size",
    "SafetyText": "A tree between the walk and the street is usually the city's.",
    "WhoUsuallyPulls": "You",
-   "MatchWords": "tree, stump"
+   "MatchWords": "tree, stump",
+   "SourceURL": "https://www.portland.gov/ppd/residential-permitting/do-you-need-permit/residential-permits",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-paint-inside",
    "ProjectName": "Paint inside",
    "RuleTopic": "Paint and exterior",
    "UsuallyNeeded": "No",
-   "SafetyText": "Homes built before 1978 may have lead paint. Test before you sand.",
-   "MatchWords": "paint, drywall"
+   "SafetyText": "Homes built before 1978 may have lead paint. Have it tested before you sand.",
+   "MatchWords": "paint, drywall",
+   "SourceURL": "https://www.iccsafe.org/wp-content/uploads/bcac/ADM68-16.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e7-pg-shed-city",

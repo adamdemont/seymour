@@ -33,3 +33,7 @@ test('a right, form, benefit, brew or dive limit in a new library says where it 
   for (const [n, r] of start) if (PROVEN.has(n)) { seen += 1; assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${n} ${r.Key}: no check date`); assert.match(r.SourceURL ?? r.URL ?? '', /^https:/, `${n} ${r.Key}: no source`); }
   for (const n of PROVEN) assert.ok(start.some(([x]) => x === n), `${n} is empty`); assert.ok(seen > 80, `${seen}`);
 });
+test('no food, plant or tap water is called safe', async () => {
+  const { neverSafe } = await import('../app/core/registry.js'); assert.equal(neverSafe('SafetyLevel', 'Safe'), 'Not listed as harmful'); assert.equal(neverSafe('TapWater', 'Safe to drink'), 'Most people drink it'); assert.equal(neverSafe('LocationType', 'Safe'), 'Safe');
+  const src = ['modules/pets.js', 'modules/travel-more.js'].map((f) => readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8')).join('\n'); assert.doesNotMatch(src, /Safe: 'safe'|value: (?:l|mild\.SafetyLevel),|g\.TapWater\)(?!\))/);
+});

@@ -50,5 +50,9 @@
     "maplibre-gl": "^6.19.0",
     "tesseract.js": "7.0.0",
     "zxing-wasm": "3.1.9"
+  },
+  "overrides": {
+    "ws": "8.23.4",
+    "node-html-parser": "9.1.0"
   }
 }
