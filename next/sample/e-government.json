@@ -12202,7 +12202,8 @@
    "WhoAnswers": "Trained volunteers from a nonpartisan group",
    "WhatFor": "Turned away, long lines or a question at the polls",
    "IsFree": true,
-   "SourceURL": "https://866ourvote.org"
+   "SourceURL": "https://866ourvote.org",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-hl-voter-es",
@@ -12210,11 +12211,12 @@
    "Label": "Ve y Vota",
    "Phone": "888-839-8682",
    "Topic": "Law",
-   "LanguagesText": "Spanish",
+   "LanguagesText": "Spanish and English",
    "WhoAnswers": "Trained volunteers from a nonpartisan group",
-   "WhatFor": "Voting help in Spanish and English",
+   "WhatFor": "Voting help",
    "IsFree": true,
-   "SourceURL": "https://866ourvote.org"
+   "SourceURL": "https://866ourvote.org",
+   "CheckedDate": "2027-01-01"
   }
  ],
  "CommonClaims": [

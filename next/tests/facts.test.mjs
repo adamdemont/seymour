@@ -60,3 +60,15 @@ test('every skin care ingredient and diet says where it came from and when it wa
   const l = [...s.all('Ingredients').filter((r) => r.Key.startsWith('f-in-') && r.Key !== 'f-in-aqua'), ...s.all('Diets').filter((r) => r.IsBuiltIn)]; assert.ok(l.length >= 29, `${l.length}`);
   for (const r of l) { assert.match(r.SourceURL ?? '', /^https:/, `${r.Key}: no source`); assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${r.Key}: no check date`); }
 });
+test('every water limit, child milestone and ready-made help line says where it came from and when it was checked', () => {
+  const l = [...s.all('WaterLimits'), ...s.all('MilestoneGuides'), ...s.all('HelpLines').filter((r) => r.IsBuiltIn)]; assert.ok(l.length >= 90, `${l.length}`);
+  for (const r of l) { assert.match(r.SourceURL ?? '', /^https:/, `${r.Key}: no source`); assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${r.Key}: no check date`); }
+});
+test('boiled water is never called safe, and the lead line changes on its day', async () => {
+  const { neverSafe } = await import('../app/core/registry.js'); assert.equal(neverSafe('BoilingDoes', 'Makes it safe'), 'Kills the germs');
+  const { water } = await import('../app/modules/house-money.js'); const { waterTest } = await import('../app/modules/nature-water.js');
+  const text = JSON.stringify(water({ worry: 'Bacteria' }, { store: s })); assert.match(text, /6,500 feet/); assert.doesNotMatch(text, /makes it safe/i);
+  const w = s.where('TestedWaters', (x) => x.IsDrinkingWater)[0]; const on = (day) => waterTest({ water: w.ID, measure: 'Lead', value: 12, how: 'Certified lab' }, { store: s, today: day });
+  assert.match(on('2027-10-31').headline, /under the legal line/); assert.match(on('2027-11-01').warn, /over 10/);
+  assert.equal(s.where('WaterLimits', { Measure: 'PFAS' })[0].Unit, 'ppt');
+});
