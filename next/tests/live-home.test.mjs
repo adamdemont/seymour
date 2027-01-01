@@ -96,3 +96,10 @@ test('photo and file parts are wired to real tools', async () => {
   const { FILE_TOOLS } = await import('../app/modules/home-with.js'); const { readFileSync } = await import('node:fs');
   for (const f of FILE_TOOLS) { const [m, k] = f.split('/'); const src = readFileSync(new URL(`../app/modules/${m}.js`, import.meta.url), 'utf8'); assert.ok(src.includes(`withFiles('${m}'`) && src.includes(`key: '${k}'`), f); }
 });
+test('gas mileage finds a Mazda Mazda3, which the government lists as "3 4-Door"', async () => {
+  const { modelNamed } = await import('../app/live/look-home-cars.js'); const models = ['2', '3 4-Door', '3 5-Door', '6', 'CX-3 2WD', 'MX-5'].map((value) => ({ text: value, value })); const at = (make, model, l = models) => modelNamed(l, { make, model })?.value;
+  assert.equal(at('Mazda', 'Mazda3'), '3 4-Door'); assert.equal(at('Mazda', 'Mazda6'), '6'); assert.equal(at('Mazda', 'CX-3'), 'CX-3 2WD'); assert.equal(at('Mazda', 'Mazda5'), undefined);
+  assert.equal(at('Mazda', 'Mazda3', [{ text: '323', value: '323' }]), undefined); assert.equal(at('Subaru', 'Outback', [{ value: 'Outback Wagon AWD' }, { value: 'Outback AWD' }]), 'Outback AWD');
+  const s = lib(); const car = { id: '37889', comb08: '31', city08: '28', highway08: '36', fuelCost08: '1700', fuelType: 'Regular', range: '0' };
+  const r = await press(s, 'car-mileage', { year: 2017, model: 'Mazda Mazda3' }, { 'menu/model': { menuItem: models }, 'menu/options': { menuItem: { text: 'Auto (S6), 4 cyl, 2.0 L', value: '37889' } }, 'vehicle/37889': car }); assert.match(r.headline, /31 miles a gallon/);
+});
