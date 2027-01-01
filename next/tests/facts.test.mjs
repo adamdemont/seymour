@@ -31,6 +31,8 @@ test('a new library has the emergency, crisis and poison lines, nothing anyone t
 test('a right, form, benefit, brew or dive limit in a new library says where it came from and when it was checked', () => {
   const start = starter(json('data/tables.json'), files.flatMap((x) => Object.entries(x).filter(([n]) => n[0] !== '_').flatMap(([n, l]) => l.map((r) => [n, r])))); let seen = 0;
   for (const [n, r] of start) if (PROVEN.has(n)) { seen += 1; assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${n} ${r.Key}: no check date`); assert.match(r.SourceURL ?? r.URL ?? '', /^https:/, `${n} ${r.Key}: no source`); }
+  // What to do after a death: only the two lines that are kindness, not fact, go without a source.
+  for (const [n, r] of start) if (n === 'AfterMeIdeas' && !['h3-ai-close-family', 'h3-ai-pets'].includes(r.Key)) assert.ok(r.SourceURL && r.CheckedDate, `${r.Key}: no source or check date`);
   for (const n of PROVEN) assert.ok(start.some(([x]) => x === n), `${n} is empty`); assert.ok(seen > 80, `${seen}`);
 });
 test('no food, plant or tap water is called safe', async () => {
