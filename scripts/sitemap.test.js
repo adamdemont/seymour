@@ -21,3 +21,10 @@ test('every picture on the Welcome page exists, has a size and says what it show
   assert.ok(images.length);
   for (const [, src, rest] of images) { assert.ok(readFileSync(new URL(`../app/public${src}`, import.meta.url)).length < 80_000, src); assert.match(rest, /width="\d+" height="\d+"/); assert.match(rest, /alt="[^"]{20,}"/); }
 });
+
+test('the page on how the library is locked is a preview too, and its numbers are the ones in the code', async () => {
+  const html = read('welcome/locked.html'); const { KDF, newCode } = await import('../next/library/crypt.js'); const { PAGES } = await import('../next/library/library.js');
+  assert.match(html, /<meta name="robots" content="noindex">/); assert.match(read('welcome.html'), /href="\/welcome\/locked"/); assert.doesNotMatch(html, /<script|\sstyle=/);
+  assert.ok(html.includes(`${KDF.memory / 1024} MiB of memory, ${KDF.passes} passes, ${KDF.lanes} lane`)); assert.ok(html.includes(`${PAGES} sealed pages`)); assert.ok(html.includes(`${newCode().replace(/-/g, '').length} characters`));
+  const { NEXT } = await import('../security/csp.js'); assert.deepEqual(NEXT['connect-src'], ["'self'"]); assert.deepEqual(NEXT['img-src'], ["'self'", 'data:', 'blob:']);
+});
