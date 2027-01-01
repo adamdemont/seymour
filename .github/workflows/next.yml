@@ -47,6 +47,8 @@ jobs:
         if: always()
       - run: node next/browser/files.mjs
         if: matrix.browser == 'chromium'
+      - run: node next/browser/devices.mjs
+        if: matrix.browser == 'chromium'
       - run: node next/browser/keys.mjs
         if: matrix.browser == 'chromium'
       - run: node --test next/browser/new-library.test.mjs

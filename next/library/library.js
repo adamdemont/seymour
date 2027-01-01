@@ -6,7 +6,7 @@
 //
 // Now and then the log is folded into the pages in one commit. Each box is bound to its library, its place and its version, so a
 // page put back from an older copy, moved or cut out is noticed instead of believed. Nothing is ever written over what can't be read.
-import { changeLock, newLock, openBytes, openLock, random, seal, sealBytes, unseal } from './crypt.js';
+import { changeLock, lockIn, lockOut, newLock, openBytes, openLock, random, seal, sealBytes, unseal } from './crypt.js';
 
 export const PAGES = 512; const FOLD_AT = 150; const FOLD_BYTES = 3e6;
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -25,6 +25,19 @@ export class Library {
     const id = hex(random(16)); const { key, lock } = await newLock(password, code, id);
     await this.turn(async () => { if (await this.exists()) throw new Error('There is already a library on this device.'); this.id = id; await this.disk.commit([['clear', 'pages'], ['clear', 'log'], ['clear', 'files'], ['put', 'meta', 'lock', lock], ['put', 'meta', 'contents', await seal(key, `${id}|contents`, { from: 1, pages: {} })]]); });
     this.key = key; this.seen = 0; this.entries = 0; this.bytes = 0; this.damaged = [];
+  }
+  /** The lock as a file for your other devices: the wrapped keys, and a proof that whoever wrote it had the library open. */
+  async lockFile() { const lock = lockOut(await this.disk.get('meta', 'lock')); return { format: 3, app: 'seymour-next', lock, proof: lockOut(await seal(this.key, this.about('lock-proof'), lock)) }; }
+  /** Starts this device with a library another one already has. False when the password or recovery code is wrong. Never on top of a library that is here. */
+  async join(file, secret) {
+    const lock = lockFrom(file); const key = await openLock(lock, secret); if (!key) return false; const id = lock.library;
+    await this.turn(async () => { if (await this.exists()) throw new Error('There is already a library on this device.'); this.id = id; await this.disk.commit([['clear', 'pages'], ['clear', 'log'], ['clear', 'files'], ['put', 'meta', 'lock', lock], ['put', 'meta', 'contents', await seal(key, `${id}|contents`, { from: 1, pages: {} })]]); });
+    this.key = key; this.seen = 0; this.entries = 0; this.bytes = 0; this.damaged = []; return true;
+  }
+  /** Takes over a password changed on another device. Only a newer lock for this same library, written by someone who had it open. */
+  async follows(file) {
+    const lock = lockFrom(file); if (lock.library !== this.id) throw new Error('That folder holds another library.');
+    return this.turn(async () => { const mine = await this.disk.get('meta', 'lock'); if (!((lock.changedAt ?? 0) > (mine.changedAt ?? 0))) return false; const said = await unseal(this.key, this.about('lock-proof'), lockIn(file.proof)).catch(() => null); if (JSON.stringify(said) !== JSON.stringify(file.lock)) throw new Error('The lock in that folder was not made by one of your devices, so it was left alone.'); await this.disk.commit([['put', 'meta', 'lock', lock], ['del', 'meta', 'stay']]); return true; });
   }
   /** True when the password or the recovery code is right. */
   async unlock(secret) { const lock = await this.disk.get('meta', 'lock'); const key = lock && (await openLock(lock, secret)); if (!key) return false; this.id = lock.library; this.key = key; return true; }
@@ -49,10 +62,10 @@ export class Library {
       this.seen = want - 1; return rows;
     });
   }
-  /** Adds one change to the log. rows: { "Table|Key": row or null }, or a function that gives them once other windows' changes are in. */
-  async write(rows, by = null) {
+  /** Adds one change to the log. rows: { "Table|Key": row or null }, or a function that gives them once other windows' changes are in. also: { name: value } kept in the same step, as keep() does, or a function that gives it. */
+  async write(rows, by = null, also = null) {
     if (!this.key) throw new Error('The library is locked.');
-    const n = await this.turn(async () => { await this.follow(); const got = typeof rows === 'function' ? rows() : rows; if (!Object.keys(got).length) return 0; const at = this.seen + 1; const box = await seal(this.key, this.about(`log|${at}`), { at: Date.now(), by, rows: got }); await this.disk.commit([['add', 'log', at, box]]); this.seen = at; this.entries++; this.bytes += box.data.length; return at; });
+    const n = await this.turn(async () => { await this.follow(); const got = typeof rows === 'function' ? rows() : rows; if (!Object.keys(got).length) return 0; const at = this.seen + 1; const box = await seal(this.key, this.about(`log|${at}`), { at: Date.now(), by, rows: got }); const own = typeof also === 'function' ? await also(got) : also; const more = await Promise.all(Object.entries(own ?? {}).map(async ([name, v]) => ['put', 'meta', `own|${name}`, await seal(this.key, this.about(`own|${name}`), v)])); await this.disk.commit([['add', 'log', at, box], ...more]); this.seen = at; this.entries++; this.bytes += box.data.length; return at; });
     if (n) this.channel?.postMessage(n); if (this.entries >= FOLD_AT || this.bytes > FOLD_BYTES) await this.fold().catch((e) => { if (e.name !== 'Full') throw e; }); return n;
   }
   /** Reads what other windows wrote since. Inside a turn. */
@@ -81,6 +94,10 @@ export class Library {
   /** Small things about this device alone, sealed too. */
   async keep(name, value) { await this.disk.commit([value === null ? ['del', 'meta', `own|${name}`] : ['put', 'meta', `own|${name}`, await seal(this.key, this.about(`own|${name}`), value)]]); }
   async kept(name) { const b = await this.disk.get('meta', `own|${name}`); return b ? unseal(this.key, this.about(`own|${name}`), b) : null; }
+  /** Moves a kept list onto the end of another in one step, and returns all of it. Nothing is ever in neither. */
+  async shift(from, to) { return this.turn(async () => { const l = [...new Set([...((await this.kept(to)) ?? []), ...((await this.kept(from)) ?? [])])]; await this.disk.commit([['put', 'meta', `own|${to}`, await seal(this.key, this.about(`own|${to}`), l)], ['del', 'meta', `own|${from}`]]); return l; }); }
   /** Everything on this device, gone. */
   async erase() { this.key = null; await this.turn(() => this.disk.commit([['clear', 'meta'], ['clear', 'pages'], ['clear', 'log'], ['clear', 'files']])); this.channel?.postMessage('erased'); }
 }
+/** A lock read from a folder, which may hold anything. Nothing is tried with a password until it has the right shape. */
+function lockFrom(file) { if (file?.format > 3) throw new Error('A newer Seymour made that library. Update this one first.'); let lock = null; try { lock = lockIn(file.lock); } catch { /* said below */ } const ok = (w) => w?.salt instanceof Uint8Array && w.iv instanceof Uint8Array && w.data instanceof Uint8Array && w.kdf; if (file?.app !== 'seymour-next' || !/^[0-9a-f]{32}$/.test(lock?.library ?? '') || !ok(lock.pass) || !ok(lock.code)) throw new Error('That folder holds nothing this Seymour can open.'); return lock; }

@@ -10,6 +10,7 @@ import { today } from '../core/dates.js';
 import { watchDates } from '../core/reminders.js';
 import { watchBills, billsAhead } from '../core/bills.js';
 import { foldHistory } from '../core/history.js';
+import * as sharing from './devices.js';
 import * as vault from './vault.js';
 import { tidyFiles } from './files.js';
 import { startPopups } from './popups.js';
@@ -108,5 +109,5 @@ export async function prepare([tables, rows], pace) {
 export async function open({ root, arrived, ready, again, fresh, step }) {
   step('Opening your library', 88); await new Promise((r) => { setTimeout(r, 20); }); let got = await ready; if (got.day !== today()) got = await again(); const { store } = got; app.store = store; store.recording = false; store.quiet = true; seedChecklists(store); watchDates(store); watchBills(store); app.engine = new RuleEngine(store, [...rules]); if (!SAMPLE) for (const d of store.data.values()) d.next = Math.max(d.next, OWN_FROM); vault.watch(); const had = await vault.restore(); if (had.damaged.length) app.ui.damaged = had.damaged;
   store.recording = true; app.ui.privacy = setting('privacy') === '1' || !!store.where('AppDevices', (d) => d.IsThisDevice && d.OpensBlurred).length; step('Checking today', 95); app.engine.daily(); billsAhead(store); store.quiet = false; store.listeners.add(redraw); onClose(() => store.listeners.delete(redraw)); app.ui.openedAt = Date.now(); listen(window, 'pagehide', () => vault.flush()); listen(document, 'visibilitychange', () => { if (document.hidden) vault.flush(); });
-  applyTheme(); document.getElementById('loading').remove(); render(html`<${Frame} />`, root); if (fresh) openSheet(() => html`<${Welcome} />`); app.live = new Live(store, JOBS); if (SAMPLE) window.seymour = app; else { app.live.start(); onClose(() => app.live.stop()); } quietLock(); startPopups(); keepFocus(root); arrived.then(() => { if (app.store !== store) return; redraw(); S.warmSearch(); }); if (!SAMPLE && !had.damaged.length) setTimeout(() => { if (app.store === store) { foldHistory(store); tidyFiles().catch(() => {}); } }, 30000);
+  applyTheme(); document.getElementById('loading').remove(); render(html`<${Frame} />`, root); if (fresh) openSheet(() => html`<${Welcome} />`); app.live = new Live(store, JOBS); app.comesWith = async () => { const { store: x } = await again(); x.recording = false; seedChecklists(x); return x; }; if (!SAMPLE && !had.damaged.length) { sharing.begin().catch((e) => console.warn('Keeping in step:', e)); onClose(() => sharing.close()); } if (SAMPLE) window.seymour = app; else { app.live.start(); onClose(() => app.live.stop()); } quietLock(); startPopups(); keepFocus(root); arrived.then(() => { if (app.store !== store) return; redraw(); S.warmSearch(); }); if (!SAMPLE && !had.damaged.length) setTimeout(() => { if (app.store === store) { foldHistory(store); tidyFiles().catch(() => {}); } }, 30000);
 }
