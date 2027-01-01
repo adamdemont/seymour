@@ -40,9 +40,9 @@ export function docx(parts, title = 'Page', when = new Date()) {
 // Letter widths of Helvetica, in thousandths, from the space (32) to the tilde (126). Every PDF reader has this font.
 const PLAIN = '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number);
 const BOLD = '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'.split(' ').map(Number);
-const WIN = new Map([...'€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ'].map((c, i) => [c, 128 + i])); const code = (c) => { const n = c.codePointAt(0); return n < 127 || (n > 159 && n < 256) ? n : WIN.get(c) ?? null; };
+const WIN = new Map([...'€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ'].map((c, i) => [c, 128 + i])); export const code = (c) => { const n = c.codePointAt(0); return n < 127 || (n > 159 && n < 256) ? n : WIN.get(c) ?? null; };
 const wide = (c, bold) => { const t = bold ? BOLD : PLAIN; const n = c.normalize('NFD').charCodeAt(0); return t[n - 32] ?? ({ '•': 350, '’': bold ? 278 : 222, '‘': bold ? 278 : 222, '“': bold ? 500 : 333, '”': bold ? 500 : 333 }[c] ?? 600); };
-const widthOf = (s, size, bold) => ([...s].reduce((a, c) => a + wide(c, bold), 0) * size) / 1000;
+export const widthOf = (s, size, bold) => ([...s].reduce((a, c) => a + wide(c, bold), 0) * size) / 1000;
 /** False when a letter is outside the ones this PDF can print, such as Polish or Chinese. Word files take every letter. */
 export const canPdf = (parts) => parts.every((p) => [...clean(p.s).replace(/\s/g, ' ')].every((c) => code(c) !== null));
 /** A PDF with real, selectable words, on US letter paper. */
