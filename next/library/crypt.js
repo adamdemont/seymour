@@ -55,6 +55,9 @@ export async function changeLock(lock, secret, { password = null, code = null })
 
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
 const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+/** A lock or a sealed box as plain JSON, and back: bytes become { b64 }. */
+export const lockOut = (x) => (x instanceof Uint8Array ? { b64: b64(x) } : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, lockOut(v)])) : x);
+export const lockIn = (x) => (x && typeof x === 'object' ? (typeof x.b64 === 'string' ? un64(x.b64) : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, lockIn(v)]))) : x);
 /** One file with everything, opened only by the password picked for it. */
 export async function sealFile(password, head, body) {
   const salt = random(16); const h = { format: 'seymour-export', version: 2, ...head, kdf: { ...KDF }, salt: b64(salt), method: 'AES-256-GCM, gzip' };

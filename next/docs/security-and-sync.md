@@ -208,13 +208,18 @@ If yes, make a new library key:
 
 ### What is built (January 1, 2027)
 
-The parts below the screens exist in `next/library/` and are tested, but **nothing in the app uses them yet**: no device syncs.
+Two or more computers can share one library through a folder (Chrome or Edge), **off until someone turns it on** under Backup and devices.
+Dropbox, Google Drive and OneDrive without a folder, so phones too, come next. Files and photos don't travel yet.
 
 | File | Does |
 |---|---|
 | `merge.js` | Puts changes from several devices together. Any order, any number of times, the same library. `RUNS=3000 node --test next/library/merge.test.mjs` tries 3,000 made-up ones |
 | `stays.js` | Decides what never leaves this device. Every way out asks it |
 | `sync.js` | Swaps sealed files through a folder that may be slow, late or fail after it worked. Takes any place `sync/folder.js` or `sync/cloud/` gives |
+| `library.js` | `lockFile()` and `join()` let another device open the same library with the same password. `follows()` takes over a password changed elsewhere, only when whoever wrote it had the library open |
+| `app/core/together.js` | Between the open library and `sync.js`: what to tell, what to put in. What is typed while a round runs is never written over |
+| `app/ui/devices.js` | Turns it on and off, and runs a round after a save, every two minutes, and when the window or connection comes back. One window does it for all |
+| `browser/devices.mjs` | Two real browsers and one folder: joining, both ways, a restart, a changed password, stopping |
 
 Where they differ from the plan below, and why:
 
@@ -226,6 +231,9 @@ Where they differ from the plan below, and why:
 - **`Status` and its dates are separate groups.** Together, paying a bill on the phone would undo a date fixed on the laptop.
 - **Change files use the library key itself,** each bound to its library and its name, instead of a second key made from it. The open key can't be
   read out of the browser, so no key can be made from it.
+- **What was written is noted in the same step as the write** (`sync-touched`), so closing the browser in the middle forgets nothing.
+- **Times a service was last asked stay** with the device that asked. They would otherwise go back and forth forever.
+- **The lock file in the folder is as strong as your password.** Whoever can open the folder can try passwords against it, as with a saved copy.
 - **`ChangeBatches` stay** with the history they describe: their labels hold titles.
 - **Settled, with no setting to change it:** protection orders, crime victim, custody safety and immigration records stay, with everything that points to them
   and the papers, events and payments they point to.

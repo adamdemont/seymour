@@ -28,7 +28,7 @@ export async function shut() { try { await flush(); } finally { closeDown(); cle
 export async function lock() { if (SAMPLE) { setSample(false); location.hash = ''; location.reload(); return; } await flush(); if (app.ui.unsaved) { redraw(); return; } closeDown(); await lib.forget(); location.reload(); }
 export async function erase() { closeDown(); dirty.clear(); app.store = null; await (await library()).erase(); await leftovers(); }
 /** What lies outside the library: episodes saved as they are, the folder picked for papers, and when this device was last used. */
-async function leftovers() { try { await (await navigator.storage.getDirectory()).removeEntry('seymour-sound', { recursive: true }); } catch { /* none here */ } try { indexedDB.deleteDatabase('seymour-folder'); localStorage.removeItem('seymour-seen'); } catch { /* none here */ } }
+async function leftovers() { try { await (await navigator.storage.getDirectory()).removeEntry('seymour-sound', { recursive: true }); } catch { /* none here */ } try { indexedDB.deleteDatabase('seymour-folder'); localStorage.removeItem('seymour-seen'); } catch { /* none here */ } try { await (await import('../../../sync/folder.js')).forgetFolder('next'); } catch { /* none here */ } }
 /** What people pick first, and what is tried first. Each counts for little, however long it is. */
 const FIRST = /password|passwort|seymour|iloveyou|letmein|welcome|qwerty?(?:uiop)?|asdf(?:ghjkl)?|zxcv(?:bnm)?|1q2w3e4r(?:5t)?|admin|login|master|monkey|dragon|shadow|football|baseball|basketball|soccer|hockey|sunshine|princess|superman|batman|starwars|pokemon|michael|jessica|jordan|charlie|summer|winter|spring|autumn|january|february|march|april|june|july|august|september|october|november|december|monday|friday|sunday|(?:19|20)\d\d/g;
 const runs = (t) => { let out = ''; for (let i = 0, j; i < t.length; i = j) { j = i + 1; const d = t.charCodeAt(j) - t.charCodeAt(i); if (Math.abs(d) <= 1) while (j < t.length && t.charCodeAt(j) - t.charCodeAt(j - 1) === d) j++; if (j - i < 3) j = i + 1; out += t[i]; } return out; };
@@ -43,7 +43,7 @@ const rowFor = (id) => { const [t, k] = cut(id); const r = plainRow(app.store, t
 const mark = (on) => { document.documentElement.dataset.saved = on ? 'yes' : 'no'; };
 let dirty = new Set(); let flying = new Set(); let known = new Set(); let timer = null; let going = null;
 export function watch() {
-  if (SAMPLE) return; app.store.touched = (t, k) => { dirty.add(`${t}|${k}`); mark(false); clearTimeout(timer); timer = setTimeout(flush, WAIT); };
+  if (SAMPLE) return; app.store.touched = (t, k) => { dirty.add(`${t}|${k}`); if (shared) recent.add(`${t}|${k}`); mark(false); clearTimeout(timer); timer = setTimeout(flush, WAIT); };
   addEventListener('beforeunload', (e) => { if (app.ui.unsaved) e.preventDefault(); });
 }
 /** Saves what is waiting. One at a time; what changes meanwhile goes in the next one. When it fails, the changes stay in line and app.ui.unsaved says why. */
@@ -52,7 +52,7 @@ async function save() {
   while (lib?.key && app.store && dirty.size) {
     flying = dirty; dirty = new Set();
     try {
-      await lib.write(() => { const o = {}; for (const id of flying) { const r = rowFor(id); if (r || known.has(id)) o[id] = r; } return o; });
+      await lib.write(() => { const o = {}; for (const id of flying) { const r = rowFor(id); if (r || known.has(id)) o[id] = r; } return o; }, null, shared ? async (got) => ({ 'sync-touched': [...new Set([...((await lib.kept('sync-touched')) ?? []), ...Object.keys(got)])] }) : null);
       for (const id of flying) if (app.store?.byKey(...cut(id))) known.add(id); else known.delete(id); flying = new Set(); app.ui.savedAt = Date.now(); if (!dirty.size) mark(true); if (app.ui.unsaved) { app.ui.unsaved = null; redraw(); }
     } catch (e) {
       dirty = new Set([...flying, ...dirty]); flying = new Set();
@@ -62,10 +62,21 @@ async function save() {
   }
 }
 /** Rows another window saved. What is being changed here right now wins, because it is saved after. */
-function other(rows) { if (!app.store) return; const mine = Object.fromEntries(Object.entries(rows).filter(([id]) => !flying.has(id) && !dirty.has(id))); applyRows(app.store, mine); for (const [id, r] of Object.entries(rows)) if (r) known.add(id); else known.delete(id); app.store.changed(null); }
+function other(rows) { if (!app.store) return; const mine = Object.fromEntries(Object.entries(rows).filter(([id]) => !flying.has(id) && !dirty.has(id))); applyRows(app.store, mine); for (const [id, r] of Object.entries(rows)) { if (r) known.add(id); else known.delete(id); if (shared) recent.add(id); } app.store.changed(null); }
 /** This window slept while another moved on: read everything again. */
 async function again() { const rows = await lib.load(); const o = Object.fromEntries(rows); for (const id of known) if (!rows.has(id)) o[id] = null; other(o); }
 async function stale(why) { if (why === 'folded') return; if (why === 'locked') await flush().catch(() => {}); if (!app.ui.unsaved) { console.info(`Opening again: another window said ${why}.`); location.reload(); } }
+
+export const isOpen = () => !!lib?.key;
+/* Keeping your devices in step (ui/devices.js). What was written here is noted in the same step as the write, so stopping anywhere forgets nothing. */
+let shared = false; let recent = new Set(); export const share = (on) => { shared = on; };
+/** Everything written here since the last time, in any window: a Set of "Table|Key". It is asked for again until told() says it was sent on. */
+export async function touched() { await flush(); const l = new Set(await lib.shift('sync-touched', 'sync-moving')); return l; }
+export const justNow = () => { const r = recent; recent = new Set(); return r; }; export const told = () => lib.keep('sync-moving', null);
+/** Saves rows that came from another device, which are nothing to tell it. */
+export async function putIn(ids) { if (!ids.length) return; await lib.write(() => Object.fromEntries(ids.map((id) => [id, rowFor(id)]).filter(([id, r]) => r || known.has(id)))); for (const id of ids) if (app.store?.byKey(...cut(id))) known.add(id); else known.delete(id); app.store?.changed(null); }
+/** Opens a library one of your other devices keeps in a folder or a cloud. False when the password is wrong. */
+export async function join(file, secret) { const ok = await (await library()).join(file, secret); if (ok) navigator.storage?.persist?.().catch(() => { /* the browser decides */ }); return ok; }
 
 /** Puts your rows on top of the ready-made ones. Returns { count, damaged }. */
 export async function restore() {

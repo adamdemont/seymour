@@ -9,7 +9,7 @@ const WITH = { HealthProfiles: { CycleStage: 'sync-cycle', TypicalCycleDays: 'sy
 /** Worked out or fetched by each device for itself, or about this device. They say nothing private, so a row that points to one still goes, without the link. */
 const OWN_COPY = new Set(['ReferencePacks', 'RadioAlarms', 'WeatherObservations', 'WeatherForecasts', 'ForecastChecks', 'ClimateNormals', 'StormUpdates', 'StormUpdatePlaces', 'HazardEvents', 'WaterReadings', 'FeedHealth', 'PostLinks', 'PostMatches', 'ThreadReplies', 'OfflineCopies', 'CalendarEventRepeats', 'Facts', 'Notifications', 'Logs', 'LibraryLock', 'SyncFolders', 'DigitalUseDays', 'RecentSearches', 'OutsideRequests', 'AIRequests', 'RecordChanges', 'ChangeBatches']);
 /** About one device only, in lists that do go. */
-const ABOUT_ME = { AppDevices: ['IsThisDevice', 'WaitingChanges', 'StorageUsedBytes', 'IsStoragePersistent', 'CanRunAI', 'CanRunAIReason', 'LastSyncedAt'], ModuleSettings: ['OpenCount', 'FirstOpenedAt', 'LastOpenedAt'], RecordMarks: ['OpenCount', 'LastOpenedAt'] };
+const ABOUT_ME = { AppDevices: ['IsThisDevice', 'WaitingChanges', 'StorageUsedBytes', 'IsStoragePersistent', 'CanRunAI', 'CanRunAIReason', 'LastSyncedAt'], ModuleSettings: ['OpenCount', 'FirstOpenedAt', 'LastOpenedAt'], RecordMarks: ['OpenCount', 'LastOpenedAt'], OutsideServices: ['LastUsedAt'] };
 /** Settled: protection orders, crime victim, custody safety and immigration records stay, with no setting to change it. */
 const ALWAYS = new Set(['ProtectiveOrders', 'ProtectiveOrderReports', 'ImmigrationCases', 'ImmigrationStatusUpdates']);
 const MATTERS = new Set(['Protective order', 'Crime victim', 'Immigration']);
