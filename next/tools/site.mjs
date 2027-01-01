@@ -2,15 +2,16 @@
 //   data/tables.json   the planned tables, only what the app reads. Made from schema/ when the private commons repository is here (tools/plan.mjs
 //                      writes out/tables.json); kept in Git, so a build anywhere else uses it as it is.
 //   data/icons.json    the Lucide icons the code names. Made when Lucide's icon list is here (LUCIDE=<its icon-nodes.json>); kept in Git too.
+//   data/help.json     (out only) the help under each field, which the app fetches once it is open (app/core/fieldhelp.js).
 //   out/public/data    what the site serves: those two, the groups, the ready-made lists, and the sample family.
 import { readFileSync, writeFileSync, readdirSync, cpSync, mkdirSync, existsSync } from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { starter } from '../app/core/starter.js';
+import { starter } from '../app/core/starter.js'; import { splitHelp } from '../app/core/fieldhelp.js';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'); const at = (p) => path.join(root, p); const json = (p) => JSON.parse(readFileSync(at(p), 'utf8')); const out = at('out/public/data'); mkdirSync(out, { recursive: true }); mkdirSync(at('data'), { recursive: true });
 const lines = (l) => `[\n${l.map((x) => JSON.stringify(x)).join(',\n')}\n]\n`; const put = (n, s) => { writeFileSync(path.join(out, n), s); return Buffer.byteLength(s); }; const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
 const slim = (t) => { const m = Object.fromEntries(Object.entries(t.meta).filter(([k, v]) => !['at', 'file', 'line'].includes(k) && !(Array.isArray(v) && !v.length && !['dates', 'money', 'blur', 'also'].includes(k)))); for (const k of ['dates', 'money', 'done']) if (m[k]) m[k] = m[k].map(({ at: _, ...x }) => x); return { name: t.name, description: t.description, columns: t.columns.map((c) => Object.fromEntries(Object.entries(c).filter(([k, v]) => !['addedBy', 'at', 'deferred'].includes(k) && v !== null && v !== false))), unique: t.unique, uniqueWhenPresent: t.uniqueWhenPresent, oneOf: t.oneOf, atMostOne: t.atMostOne, checks: t.checks, meta: m }; };
 if (process.argv.includes('--tables') && existsSync(at('out/tables.json'))) writeFileSync(at('data/tables.json'), lines(json('out/tables.json').map(slim)));
-const text = readFileSync(at('data/tables.json'), 'utf8'); const tables = JSON.parse(text); put('tables.json', text);
+const tables = json('data/tables.json'); const { slim: bare, help } = splitHelp(tables); const text = lines(bare); put('tables.json', text); put('help.json', JSON.stringify(help));
 
 const rows = []; for (const f of readdirSync(at('sample')).sort()) if (f.endsWith('.json')) for (const [n, l] of Object.entries(json(`sample/${f}`))) if (n[0] !== '_') for (const r of l) rows.push([n, r]);
 const first = starter(tables, rows); const a = put('starter.json', lines(first)); const b = put('sample.json', lines(rows));

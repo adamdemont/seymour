@@ -1,5 +1,6 @@
 // Fills a letter, card or packet from your records. Every blank says where it was filled from, and every rule about which
 // rows belong comes from the Templates tables, never from code.
+import { MINE } from './fieldhelp.js';
 import { stem } from './find.js';
 import { nice, today, addTo, asDay, daysBetween } from './dates.js';
 import { isPlaceKey, placeName } from './places.js';
@@ -51,7 +52,7 @@ export function readField(store, table, row, path, type = null) {
     if (p === 'phone') return said(t.name === 'People' ? phoneNow(store, v.ID) : v.Phone);
     if (p === 'Custom') return said(customValue(store, t.name, v, parts[i + 1]));
     const c = t.byName.get(p); if (!c) return null; const raw = v[p];
-    if (c.references) { const you = (raw === null || raw === undefined) && /^(For)?PersonID$/.test(p) && !forPet(v) && !v.PersonText && !v.NameText && !/^(Someone|The giver|Pick yourself)/.test(c.note ?? ''); v = you ? store.me() : store.get(c.references, raw); t = store.t(c.references); if (i === parts.length - 1) return v ? said(store.title(t.name, v), v.ID) : null; continue; }
+    if (c.references) { const you = (raw === null || raw === undefined) && /^(For)?PersonID$/.test(p) && !forPet(v) && !v.PersonText && !v.NameText && !MINE.test(c.note ?? ''); v = you ? store.me() : store.get(c.references, raw); t = store.t(c.references); if (i === parts.length - 1) return v ? said(store.title(t.name, v), v.ID) : null; continue; }
     if (raw === null || raw === undefined || raw === '') return null;
     if (c.type === 'DATE' || c.type === 'DATETIME') return said(nice(raw), asDay(raw), { date: true });
     if (type === 'Money' || moneyColumn(t, c)) return said(usd(raw), Math.abs(raw), { money: true });
