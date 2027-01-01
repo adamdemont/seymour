@@ -4,6 +4,7 @@ import './safe-links.js';
 import { html, render, app, redraw } from './base.js';
 import * as vault from './vault.js';
 import { isSample } from '../core/starter.js';
+import { joinHelp } from '../core/fieldhelp.js';
 import { Lock } from './lock.js';
 import { startOffline } from './update.js';
 import { applyTheme } from './theme.js';
@@ -34,7 +35,8 @@ async function start(settled) {
   const codes = [...Object.keys(plan.mods), 'X']; const here = {}; const line = ['X', ...codes.slice(0, -1)]; const asked = new Map(); app.coming = new Set(codes);
   const fetchOne = (c) => { if (!asked.has(c)) asked.set(c, bring(c).catch(() => rest(1500).then(() => bring(c))).then((m) => { here[c] = m.default; app.mods = Object.fromEntries(codes.filter((x) => here[x]).map((x) => [x, here[x]])); }, (e) => missed(c, e, root)).then(() => { app.coming.delete(c); })); return asked.get(c); };
   app.want = (c) => { if (app.coming.has(c)) fetchOne(c).then(redraw); }; const worker = async () => { while (line.length) await fetchOne(line.shift()); };
-  const arrived = Promise.allSettled([coming, rested]).then(() => Promise.all(Array.from({ length: 6 }, worker))).then(async () => { if (lost.size) { await again; app.ui.lost = [...lost].map((c) => plan.mods[c]?.name).filter(Boolean); } else tellLost(0); }); arrived.then(settled, settled);
+  const notes = async () => { const get = () => load('help'); const [[tables], help] = await Promise.all([coming, get().catch(() => rest(1500).then(get))]); joinHelp(tables, help); redraw(); };
+  const arrived = Promise.allSettled([coming, rested]).then(() => Promise.all(Array.from({ length: 6 }, worker))).then(() => notes().catch((e) => { console.warn('The help under each field did not load.', e); })).then(async () => { if (lost.size) { await again; app.ui.lost = [...lost].map((c) => plan.mods[c]?.name).filter(Boolean); } else tellLost(0); }); arrived.then(settled, settled);
   const pace = { hurry: false }; const need = async () => { const m = await rested; if (!m) { await again; throw new Error('a file did not arrive. Check your connection and open it again.'); } return m; };
   const prepare = async () => (await need()).prepare(await coming, pace);
   const ready = prepare(); ready.catch(() => {});
