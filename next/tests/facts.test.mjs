@@ -55,3 +55,8 @@ test('every label name on a state list of food allergens is caught', async () =>
   for (const [name, list] of Object.entries(names)) { const a = s.where('Allergens', { Name: name })[0]; for (const w of list.split(', ')) assert.ok(reads(s, a, `water, ${w}, salt`), `${name}: ${w}`); }
   const wheat = s.where('Allergens', { Name: 'Wheat' })[0]; assert.equal(reads(s, wheat, 'water, oat bran, salt')?.word, undefined); assert.equal(reads(s, s.where('Allergens', { Name: 'Sesame' })[0], "bake 'til golden"), null);
 });
+test('every skin care ingredient and diet says where it came from and when it was checked', () => {
+  // Water is the one ingredient with nothing to prove.
+  const l = [...s.all('Ingredients').filter((r) => r.Key.startsWith('f-in-') && r.Key !== 'f-in-aqua'), ...s.all('Diets').filter((r) => r.IsBuiltIn)]; assert.ok(l.length >= 29, `${l.length}`);
+  for (const r of l) { assert.match(r.SourceURL ?? '', /^https:/, `${r.Key}: no source`); assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${r.Key}: no check date`); }
+});

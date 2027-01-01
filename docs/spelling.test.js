@@ -39,6 +39,7 @@ const READS = new Map([
   ['next/app/modules/giving.js', ['centre']],
   ['next/app/modules/typed-work.js', ['cancelled']],
   ['next/sample/e-government.json', ['defence']],
+  ['next/sample/f-health.json', ['colour']], // in a source's web address
   ['next/sample/h-legal.json', ['traveller']],
   ['next/tests/live-shows.test.mjs', ['cancelled']],
   ['next/tests/search-words.txt', ['cancelled']],
