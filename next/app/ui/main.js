@@ -1,7 +1,7 @@
 // The open app: the library put together, and the frame around every screen. first.js shows the password box and loads this behind it.
 import './cover.js';
 import './safe-links.js';
-import { html, render, Component, useState, useEffect, useRef, app, redraw, useApp, useRoute, Icon, A, Badge, Toast, Sheets, openSheet, holdSheets, hush, every, listen, onClose, toast, link, go, isOn, setting, saveSetting, colorVar, Empty } from './base.js';
+import { html, render, Component, useState, useEffect, useRef, app, redraw, useApp, useRoute, Icon, A, Badge, Toast, Sheets, openSheet, holdSheets, hush, every, listen, onClose, toast, link, go, isOn, setting, saveSetting, colorVar, Empty, PageHead } from './base.js';
 import { Store, sampleSteps } from '../core/store.js';
 import { RuleEngine } from '../core/rules.js';
 import { rules } from '../rules/rules.js';
@@ -39,6 +39,13 @@ export const titled = (route, h) => { if (app.ui.privacy || isHidden(route)) ret
 const SCREENS = { home: H.Home, day: DayScreen, search: S.Search, calendar: H.CalendarScreen, reminders: H.Reminders, money: S.MoneyScreen, year: S.YearScreen, timeline: S.TimelineScreen, people: S.PeopleScreen, places: S.PlacesScreen, life: S.LifeScreen, rules: S2.RulesScreen, letters: LettersScreen, tools: ToolsScreen, files: S2.FilesScreen, tags: S2.TagsScreen, trash: S2.TrashScreen, history: S2.HistoryScreen, modules: S2.ModulesScreen, settings: S2.SettingsScreen, themes: S2.ThemesScreen, privacy: S2.PrivacyScreen, backup: S2.BackupScreen, import: S2.ImportScreen, inbox: S2.InboxScreen, gaps: S2.GapsScreen, emergency: S2.EmergencyScreen, details: S2.DetailsScreen, sharing: SharingScreen, ai: S2.AIScreen, fields: S2.FieldsScreen };
 /** Pages with first steps in an emergency. They open even when their module is locked: nobody should have to type a password first. */
 const URGENT = new Set(['F06/help-now', 'F05/first-aid', 'G05/emergency', 'G05/safe', 'G05/chocolate', 'G01/trouble', 'L04/unsafe']);
+/** An address that leads nowhere: search for it, or start from a page everybody has. */
+function Lost() {
+  const [q, setQ] = useState(''); const look = (e) => { e.preventDefault(); app.ui.q = q.trim(); go('x-search'); };
+  return html`<div class="lost"><${PageHead} icon="map-pin-off" title="Nothing is here" sub="The link may be old or mistyped. Everything you saved is still where you left it." />
+    <form class="ask1" role="search" onSubmit=${look}><label class="fld"><span>Search everything</span><input type="search" placeholder="What were you looking for?" value=${q} onInput=${(e) => setQ(e.currentTarget.value)} /></label><button type="submit" class="primary">Search</button></form>
+    <p>Or go to <${A} to="home">Home<//>, <${A} to="x-calendar">Calendar<//>, <${A} to="x-modules">All modules<//>, <${A} to="x-tools">Tools<//> or the <${A} to="x-trash">Trash<//>.</p></div>`;
+}
 function Screen({ route }) {
   let m;
   if ((m = /^m-([A-Z]\d\d)(?:--(.+))?$/.exec(route))) return html`<${Gate} code=${m[1]} open=${m[2] === 'help'}><${ModulePage} key=${m[1]} code=${m[1]} tab=${m[2]} /><//>`;
@@ -51,7 +58,7 @@ function Screen({ route }) {
   if ((m = /^x-life-([a-z-]+)$/.exec(route))) return html`<${S.LifeScreen} key=${route} q0=${m[1].replace(/-/g, ' ')} />`;
   if ((m = /^x-modules-([a-z]+)$/.exec(route))) return html`<${S2.ModulesScreen} key=${route} at=${m[1]} />`;
   if ((m = /^x-(tags)-(\d+)$/.exec(route))) { const C = SCREENS[m[1]]; return html`<${C} key=${route} id=${Number(m[2])} />`; }
-  const C = SCREENS[route.replace(/^x-/, '')] ?? (route === 'home' ? H.Home : null); return C ? html`<${C} key=${route} />` : html`<${Empty} icon="map-pin-off">There is nothing at this address. <${A} to="home">Go home<//>.<//>`;
+  const C = SCREENS[route.replace(/^x-/, '')] ?? (route === 'home' ? H.Home : null); return C ? html`<${C} key=${route} />` : html`<${Lost} />`;
 }
 class Guard extends Component { constructor() { super(); this.state = { e: null }; } componentDidCatch(e) { console.error(e); if (this.props.route === 'x-search') app.ui.q = ''; app.ui.preTool = null; app.ui.hand = null; this.setState({ e }); } componentDidUpdate(p) { if (p.route !== this.props.route && this.state.e) this.setState({ e: null }); } render() { return this.state.e ? html`<${Empty} icon="triangle-alert">This page couldn't be shown. Nothing you saved was lost. <button type="button" onClick=${() => this.setState({ e: null })}>Try again</button> <a href="#home">Go home</a><//>` : this.props.children; } }
 const MAIN = [['home', 'house', 'Home'], ['x-calendar', 'calendar-days', 'Calendar'], ['x-reminders', 'bell', 'Reminders'], ['x-people', 'users', 'People']]; const MORE = [['x-modules', 'layout-grid', 'All modules'], ['x-tools', 'wrench', 'Tools'], ['x-settings', 'settings', 'Settings']];
