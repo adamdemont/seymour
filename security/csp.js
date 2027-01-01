@@ -69,6 +69,13 @@ export const NEXT = {
   ...BASE, 'connect-src': ["'self'"], 'img-src': ["'self'", 'data:', 'blob:'], 'frame-src': ["'none'"], 'trusted-types': ['seymour-url'],
 };
 
+// The one file of the new app that reaches a cloud (next/app/cloud.worker.js): a worker follows the rule it is served with, so the
+// page stays closed. Only the three providers: Dropbox; Google's files and its sign-out; Microsoft Graph and where it keeps the files.
+export const CLOUD = {
+  ...NEXT, 'connect-src': ["'self'", 'https://api.dropboxapi.com', 'https://content.dropboxapi.com', 'https://www.googleapis.com', 'https://oauth2.googleapis.com',
+    'https://graph.microsoft.com', 'https://*.microsoftpersonalcontent.com', 'https://*.1drv.com', 'https://*.sharepoint.com'],
+};
+
 // Sent with every page and script of the app. The frames the policy allows (YouTube's
 // players) may also autoplay, go full screen, shrink to picture-in-picture and play
 // protected video; nothing else may.
@@ -97,7 +104,7 @@ export const headers = (policy = APP, devices = '()') => {
 // lets go as soon as that is done (next/app/ui/capture.js, next/app/ui/files.js).
 export const nextHeaders = () => headers(NEXT, '(self)');
 /** The headers for an address on this site. @param {string} pathname */
-export const headersFor = (pathname) => (/^\/next(\/|$)/.test(pathname) ? nextHeaders() : headers());
+export const headersFor = (pathname) => (/^\/next\/assets\/cloud\.worker-[\w-]+\.js$/.test(pathname) ? headers(CLOUD, '(self)') : /^\/next(\/|$)/.test(pathname) ? nextHeaders() : headers());
 
 // HTTPS only, for two years once a browser has seen it: added by the relay to pages it
 // serves over https alone, since Chromium also keeps it for a plain-http test or local

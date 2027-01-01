@@ -56,6 +56,7 @@ jobs:
         if: matrix.browser == 'chromium'
       - run: node next/browser/devices.mjs
         if: matrix.browser == 'chromium'
+      - run: node next/browser/clouds.mjs ${{ matrix.browser }}
       - run: node next/browser/keys.mjs
         if: matrix.browser == 'chromium'
       - run: node --test next/browser/new-library.test.mjs
