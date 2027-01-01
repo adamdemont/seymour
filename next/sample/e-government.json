@@ -2330,28 +2330,32 @@
    "ParentIssueID": "e3-iss-housing"
   },
   {
-   "Key": "e3-iss-abortion", "IsBuiltIn": true,
+   "Key": "e3-iss-abortion",
+   "IsBuiltIn": true,
    "Name": "Abortion",
    "OneLine": "Whether, and until when, the law should allow it, and who decides.",
    "Keywords": "abortion, pro life, pro choice, reproductive, roe, dobbs, pregnancy",
    "CheckedDate": "2026-12-24"
   },
   {
-   "Key": "e3-iss-guns", "IsBuiltIn": true,
+   "Key": "e3-iss-guns",
+   "IsBuiltIn": true,
    "Name": "Gun background checks",
    "OneLine": "Whether every gun sale should need a background check, not only sales by a licensed dealer.",
    "Keywords": "gun, firearm, second amendment, background check, shooting, weapon, nra, gun control, gun laws",
    "CheckedDate": "2026-12-24"
   },
   {
-   "Key": "e3-iss-minwage", "IsBuiltIn": true,
+   "Key": "e3-iss-minwage",
+   "IsBuiltIn": true,
    "Name": "Minimum wage",
    "OneLine": "How low an hour's pay may legally be, and whether Congress should raise the national floor.",
    "Keywords": "minimum wage, pay, wages, fight for 15, low pay",
    "CheckedDate": "2026-12-24"
   },
   {
-   "Key": "e3-iss-status", "IsBuiltIn": true,
+   "Key": "e3-iss-status",
+   "IsBuiltIn": true,
    "Name": "A path to legal status",
    "OneLine": "Whether people living here without permission should be able to earn legal status.",
    "Keywords": "immigration, immigrants, amnesty, citizenship, undocumented, illegal, border, deportation, dreamers",
@@ -9519,7 +9523,8 @@
    "CaseProgram": "Medicare Savings Program",
    "AnswerDays": 45,
    "OpensOtherHelp": "Extra Help with medicines.",
-   "CountsSavings": true
+   "CountsSavings": true,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e6-prog-homestead",
@@ -9652,7 +9657,8 @@
    "OpensOtherHelp": "WIC and Lifeline.",
    "UpToPovertyPercent": 138,
    "CountsSavings": false,
-   "WorkRulesText": "In Ohio, from January 1, 2027, adults 19 to 64 in the income group must show 80 hours a month of work, school at least half time, job training or volunteering, or earn at least $580 a month. Renewals for them come every six months. Excused people include those who are pregnant, on Medicare, medically frail, or caring for a child 13 or under or a disabled person. If a notice says you did not show it, you have 30 days to answer."
+   "WorkRulesText": "In Ohio, from January 1, 2027, adults 19 to 64 in the income group must show 80 hours a month of work, school at least half time, job training or volunteering, or earn at least $580 a month. Renewals for them come every six months. Excused people include those who are pregnant, on Medicare, medically frail, or caring for a child 13 or under or a disabled person. If a notice says you did not show it, you have 30 days to answer.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e6-prog-childcare",
@@ -15995,14 +16001,15 @@
    "TravelBy": "Flying",
    "CauseRule": "Any reason",
    "TemplateID": "tp-tpl-travel",
-   "SourceName": "U.S. Department of Transportation",
-   "SourceURL": "https://www.transportation.gov/lost-delayed-or-damaged-baggage",
+   "SourceName": "Montreal Convention, article 31",
+   "SourceURL": "https://www.iata.org/contentassets/fb1137ff561a4819a2d38f3db7308758/mc99-full-text.pdf",
    "RouteKind": "Between countries",
    "RightID": "e5-r-flight",
    "DisruptionType": "Late bag",
    "RemedyType": "Bag expenses",
    "AskWithinDays": 21,
-   "ExceptText": "Ask in writing within 21 days of getting the bag. The treaty sets a cap that changes every few years."
+   "ExceptText": "Ask in writing within 21 days of getting the bag. The treaty sets a cap that changes every few years.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e5-prt-damage-treaty",
@@ -16011,14 +16018,15 @@
    "TravelBy": "Flying",
    "CauseRule": "Any reason",
    "TemplateID": "tp-tpl-travel",
-   "SourceName": "U.S. Department of Transportation",
-   "SourceURL": "https://www.transportation.gov/lost-delayed-or-damaged-baggage",
+   "SourceName": "Montreal Convention, article 31",
+   "SourceURL": "https://www.iata.org/contentassets/fb1137ff561a4819a2d38f3db7308758/mc99-full-text.pdf",
    "RouteKind": "Between countries",
    "RightID": "e5-r-flight",
    "DisruptionType": "Damaged bag",
    "RemedyType": "Bag expenses",
    "AskWithinDays": 7,
-   "ExceptText": "Ask in writing within 7 days of getting the bag."
+   "ExceptText": "Ask in writing within 7 days of getting the bag.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e5-prt-damage-us",
@@ -16043,14 +16051,15 @@
    "TravelBy": "Flying",
    "CauseRule": "Any reason",
    "TemplateID": "tp-tpl-travel",
-   "SourceName": "U.S. Department of Transportation",
-   "SourceURL": "https://www.transportation.gov/airconsumer",
+   "SourceName": "Code of Federal Regulations, title 14, 382.155",
+   "SourceURL": "https://www.ecfr.gov/current/title-14/chapter-II/subchapter-D/part-382/subpart-K/section-382.155",
    "DisruptionType": "Other",
    "RouteKind": "Any",
    "RemedyType": "Other",
    "AskWithinDays": 45,
    "ExceptText": "Write to the airline within 45 days so that it has to answer in writing. You can still file with the Department of Transportation later.",
-   "RightID": "e5-r-access"
+   "RightID": "e5-r-access",
+   "CheckedDate": "2027-01-01"
   }
  ],
  "OpeningHours": [

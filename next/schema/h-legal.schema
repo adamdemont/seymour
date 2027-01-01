@@ -3140,6 +3140,7 @@ table ImmigrationForms | What one immigration form does, when it can be filed, w
 @list WhatItDoes WhoFiles CheckedDate
 @group When: EarliestDays EarliestFromText LatestText
 @group What goes with it: ProofText DependsOnFormID NextFormText TravelText FeeURL
+@group Where this comes from: SourceName SourceURL
 @label FormNumber | Form
 @label Name | What it is called
 @label WhatItDoes | What it is for
@@ -3153,6 +3154,8 @@ table ImmigrationForms | What one immigration form does, when it can be filed, w
 @label TravelText | About travel
 @label FormURL | Official page
 @label FeeURL | Fee page
+@label SourceName | Source
+@label SourceURL | Source page
 @label CheckedDate | Checked on
 FormNumber TEXT! unique | e.g. N-400.
 Name TEXT! | As printed on it.
@@ -3167,6 +3170,8 @@ NextFormText TEXT | e.g. N-400, after five years with a green card.
 TravelText TEXT | e.g. Leaving before the travel paper comes can end the application.
 FormURL TEXT! | The agency's own page. Forms are always free there.
 FeeURL TEXT | Fees change; read it the day you file.
+SourceName TEXT | The law or the agency page these lines were read from.
+SourceURL TEXT
 CheckedDate DATE | Empty means not checked yet.
 table ImmigrationStatusUpdates | Each time an immigration case's official status changed, so you can see how long every step took.
 @home H02
