@@ -15,7 +15,7 @@ const PARTS = { ArticleSteps: ['Articles', 'ArticleID'], LearningPathSteps: ['Le
 /** Rows that name the sample family's own town, bank or habits, so they are nobody else's. */
 const THEIRS = new Set('d1-fi-bedford e6-prog-fence k-sp-fix x-tt-boxes h1-cf-mine x-cd-hall x-cd-lib-eve x-cd-lib-nye x-cd-trash-ny k-ed-mom f-snd-newt-fan i-phr-nuts c1-aw-worm d1-dl-ret25 d1-dl-q4 c2-rule-u10-fair c2-rule-u10-kickoff e7-cov-3 e7-cov-4 e7-cov-8 e7-pg-shed-city j-ph-6'.split(' '));
 /** Rights, forms, benefits, what to bring, who to tell, court steps, food and dive limits somebody could act on. One nobody has checked stays out of a new library. */
-export const PROVEN = new Set('ImmigrationForms PassengerRights BenefitPrograms LegalHelpSites WorkComplaintRoutes TravelRules FermentGuides OutdoorLimits WhoToTellGuides ServiceRequirements LegalPathSteps PermitGuides LabTests MaterialSafety CommonClaims'.split(' ')); const unproven = (n, r) => PROVEN.has(n) && !/^\d{4}-\d\d-\d\d/.test(r.CheckedDate ?? '');
+export const PROVEN = new Set('ImmigrationForms PassengerRights BenefitPrograms LegalHelpSites WorkComplaintRoutes TravelRules FermentGuides OutdoorLimits WhoToTellGuides ServiceRequirements LegalPathSteps PermitGuides LabTests MaterialSafety CommonClaims PlanComparePoints PrivacyPlaces'.split(' ')); const unproven = (n, r) => PROVEN.has(n) && !/^\d{4}-\d\d-\d\d/.test(r.CheckedDate ?? '');
 const PRETEND = /(^|[/.@])example\.(com|org|net|edu|gov)\b|\(made up\)/i;
 /** Only the rows a new library comes with. tables: the parsed table list; sample: [[table, row]]. */
 export function starter(tables, sample) {
