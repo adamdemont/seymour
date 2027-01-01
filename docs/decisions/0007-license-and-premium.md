@@ -1,5 +1,8 @@
 # 7. License and Premium: AGPL, server-run extras only, designed in now
 
+**January 1, 2027: there is no paid tier.** Adam took the wording out of the terms and About, so only the
+license part below still applies. The rest is kept as a record.
+
 Decided October 25, 2026. Premium itself isn't decided: this records what's settled now
 so the architecture allows it, and what a paid tier would have to follow.
 

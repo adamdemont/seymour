@@ -9,7 +9,9 @@ const PUBLIC = new URL('../app/public/', import.meta.url);
 const SITE = 'https://seymourfeeds.com';
 
 export function sitemap() {
-  const files = ['about', 'credits', 'privacy', 'terms', 'blog/index', ...readdirSync(new URL('help/', PUBLIC)).filter((f) => f.endsWith('.html')).sort().map((f) => `help/${f.slice(0, -5)}`)];
+  // The blog joins once it has two posts; until then nothing links to it (Adam, January 1, 2027).
+  const posts = readdirSync(new URL('blog/', PUBLIC)).filter((f) => f.endsWith('.html') && f !== 'index.html').length;
+  const files = ['about', 'credits', 'privacy', 'terms', ...(posts > 1 ? ['blog/index'] : []), ...readdirSync(new URL('help/', PUBLIC)).filter((f) => f.endsWith('.html')).sort().map((f) => `help/${f.slice(0, -5)}`)];
   const rows = files.map((f) => {
     const html = readFileSync(new URL(`${f}.html`, PUBLIC), 'utf8');
     if (/<meta name="robots" content="[^"]*noindex/.test(html)) return '';

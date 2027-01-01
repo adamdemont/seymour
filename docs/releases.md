@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## No paid tier (January 1, 2027)
+
+- **The terms of use and About no longer mention a paid tier.** They used to say what would
+  happen "if an optional paid tier is ever offered". Seymour is free, and that line is gone.
+  Nothing else in the terms changed.
+- **The Blog link is hidden** until the blog has posts to read.
+
 ## Where Seymour's facts come from (January 1, 2027)
 
 - **A Sources and licenses page** at /credits: every public record and open project Seymour asks,
