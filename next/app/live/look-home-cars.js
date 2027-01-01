@@ -43,10 +43,15 @@ const safety = {
 
 const FUEL = [[/plug-in|regular gas(oline)? (and|or) electricity|premium (and|or) electricity/i, 'Plug-in hybrid'], [/^electricity/i, 'Electric'], [/diesel/i, 'Diesel'], [/hydrogen/i, 'Hydrogen'], [/gas|regular|premium|midgrade/i, 'Gasoline']]; const fuelOf = (e) => (e.atvType === 'Hybrid' ? 'Hybrid' : FUEL.find(([re]) => re.test(`${e.atvType === 'Plug-in Hybrid' ? 'plug-in ' : ''}${e.fuelType ?? e.fuelType1 ?? ''}`))?.[1] ?? null);
 const menu = (a) => list(a?.menuItem).map((x) => ({ text: str(x?.text, 120), value: str(String(x?.value ?? ''), 120) })).filter((x) => x.text && x.value);
+/** Their name for a model. Some leave the make off ("3 4-Door" for a Mazda Mazda3), so that is tried last, as a whole word. */
+export function modelNamed(models, c) {
+  const want = flat(c.model); const bare = want.startsWith(flat(c.make)) ? want.slice(flat(c.make).length) : ''; const short = (l) => l.sort((a, b) => a.value.length - b.value.length)[0];
+  return models.find((m) => flat(m.value) === want) ?? short(models.filter((m) => flat(m.value).startsWith(want))) ?? models.filter((m) => want.startsWith(flat(m.value))).sort((a, b) => b.value.length - a.value.length)[0] ?? (bare ? short(models.filter((m) => flat(m.value.split(' ')[0]) === bare)) : undefined);
+}
 const mileage = {
   id: 'car-mileage', service: 'fueleconomy', label: 'Get the miles per gallon', sends: 'only the year, make and model.', tools: ['G06/crash-facts', 'G06/compare'], ask: askFor((r) => !!r?.FederalVehicleID),
   async get(net, { car: c }) {
-    const base = 'https://www.fueleconomy.gov/ws/rest/vehicle'; const models = menu(await orNone(net.json('fueleconomy', `Models of a ${c.year} ${c.make}`, `${base}/menu/model?year=${c.year}&make=${enc(c.make)}`))); const want = flat(c.model); const near = models.find((m) => flat(m.value) === want) ?? models.filter((m) => flat(m.value).startsWith(want)).sort((a, b) => a.value.length - b.value.length)[0] ?? models.filter((m) => want.startsWith(flat(m.value))).sort((a, b) => b.value.length - a.value.length)[0]; if (!near) return { models };
+    const base = 'https://www.fueleconomy.gov/ws/rest/vehicle'; const models = menu(await orNone(net.json('fueleconomy', `Models of a ${c.year} ${c.make}`, `${base}/menu/model?year=${c.year}&make=${enc(c.make)}`))); const near = modelNamed(models, c); if (!near) return { models };
     const options = menu(await orNone(net.json('fueleconomy', `Engines of a ${c.year} ${c.make} ${near.value}`, `${base}/menu/options?year=${c.year}&make=${enc(c.make)}&model=${enc(near.value)}`))); const id = num(options[0]?.value); return { models, near: near.value, options, car: id ? await net.json('fueleconomy', `Mileage of a ${c.year} ${c.make} ${near.value}`, `${base}/${id}`) : null };
   },
   keep(s, { car: c }, a, w) {
