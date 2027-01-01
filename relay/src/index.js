@@ -15,6 +15,7 @@ import { openData, openReady, openRoute } from './open-data.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
 import { headersFor, HTTPS_ONLY } from '../../security/csp.js';
+import { SCREENS } from './screens.js';
 
 // Seymour's relay (Cloudflare Worker).
 //
@@ -492,7 +493,9 @@ async function app(request, env, url) {
   // A screen's address: serve the app's page at that address (it routes itself). Cloudflare
   // serves the page at '/'; it answers '/index.html' with a redirect to '/' and no body.
   const page = await env.ASSETS.fetch(new Request(new URL('/', url), request));
-  return new Response(page.body, { status: 200, headers: page.headers });
+  // An address with no screen still gets the page, which says so, but with the honest status.
+  const known = url.pathname === '/' || SCREENS.has(url.pathname.split('/')[1]);
+  return new Response(page.body, { status: known ? 200 : 404, headers: page.headers });
 }
 
 function withAppHeaders(response, url) {
