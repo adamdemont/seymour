@@ -57,7 +57,7 @@ test('the policy has a row for every outside service of the new app, and none it
 });
 
 test('the pages carry a date, link each other and the contact address, and run no script', () => {
-  for (const name of ['privacy', 'terms', 'about', 'beta', 'welcome']) {
+  for (const name of ['privacy', 'terms', 'about', 'beta', 'welcome', 'credits']) {
     const html = page(name);
     assert.match(html, /<p class="updated">Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d<\/p>/, `${name} has its Last updated date`);
     assert.match(html, /href="\/privacy"/);
@@ -127,7 +127,7 @@ test('the About page is a page of its own, linked from Help, Settings, Welcome a
 });
 
 test('every link to another site on the policies and help pages opens in a new tab (Adam, December 3)', () => {
-  const pages = [...['privacy', 'terms', 'about', 'beta', 'welcome'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
+  const pages = [...['privacy', 'terms', 'about', 'beta', 'welcome', 'credits'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
   for (const [name, html] of pages) {
     for (const m of html.matchAll(/<a\s[^>]*href="https?:\/\/[^"]*"[^>]*>/g)) {
       assert.match(m[0], /target="_blank"/, `${name}: ${m[0]} opens in a new tab`);
@@ -169,7 +169,7 @@ test('no link on a page or in the app leads nowhere: help pages and their headin
 });
 
 test('every help and policy page ends with the same footer: the app, help, what\'s new, the feedback form and the policies (December 10)', () => {
-  const pages = [...['privacy', 'terms', 'about', 'beta', 'welcome'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
+  const pages = [...['privacy', 'terms', 'about', 'beta', 'welcome', 'credits'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
   for (const [name, html] of pages) {
     const foot = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? '';
     for (const to of ['/', '/help/', '/blog/', '/help/whats-new', '/feedback', '/about', '/privacy', '/terms']) assert.ok(foot.includes(`href="${to}"`), `${name}'s footer links ${to}`);
