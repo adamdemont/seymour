@@ -242,7 +242,7 @@ export function Line({ items, money: m = false }) {
 let qrMaker = null;
 /** A code a phone camera can read: a contact card, a guest Wi-Fi login. Made on the device. */
 export function QR({ text: q }) {
-  const [ok, set] = useState(!!qrMaker); useEffect(() => { if (!qrMaker) import('../vendor/qrcode.js').then((m) => { m.qrcode.stringToBytes = (x) => [...new TextEncoder().encode(x)]; qrMaker = m.qrcode; set(true); }); }, []); if (!ok) return null;
+  const [ok, set] = useState(!!qrMaker); useEffect(() => { if (qrMaker) set(true); else import('../vendor/qrcode.js').then((m) => { m.qrcode.stringToBytes = (x) => [...new TextEncoder().encode(x)]; qrMaker = m.qrcode; set(true); }); }, []); if (!ok) return null;
   const c = qrMaker(0, 'M'); c.addData(q); c.make(); const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
   return html`<svg class="qr" role="img" aria-label="A code to scan with a phone camera" viewBox=${`0 0 ${n + 8} ${n + 8}`} shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff" /><path d=${d} fill="#000" /></svg>`;
 }

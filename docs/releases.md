@@ -12,6 +12,8 @@ done, then here.
 - **One green everywhere**: buttons, links, the feed icon and the public pages share it. An accent
   you chose yourself stays as it was.
 - **A new slogan**: "Know more. See more."
+- **Fixed**: a page you opened a few seconds after Seymour started could stay blank until you went
+  somewhere else and came back.
 
 ## The privacy policy names every service (December 31, 2026)
 

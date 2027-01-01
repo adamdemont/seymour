@@ -6271,7 +6271,8 @@
    "CountsFrom": "The day you were hurt",
    "LawCited": "Colo. Rev. Stat. 13-80-102",
    "SourceURL": "https://law.justia.com/codes/colorado/title-13/limitation-of-actions/article-80/section-13-80-102",
-   "ExceptionsText": "Three years for most car crashes."
+   "ExceptionsText": "Three years for most car crashes.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-lim-ny-sue-over-an-injury",
@@ -6283,7 +6284,8 @@
    "CountsFrom": "The day you were hurt",
    "LawCited": "N.Y. CPLR 214",
    "SourceURL": "https://www.nysenate.gov/legislation/laws/CVP/214",
-   "ExceptionsText": "Claims against a government are much shorter."
+   "ExceptionsText": "Claims against a government are much shorter.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-lim-pa-sue-over-an-injury",
@@ -6319,8 +6321,9 @@
    "LimitUnit": "Days",
    "CountsFrom": "The day you were handed the papers",
    "LawCited": "Ohio Civ. R. 12(A)",
-   "SourceURL": "https://www.supremecourt.ohio.gov",
-   "ExceptionsText": "Small claims and evictions work differently. Go to the hearing."
+   "SourceURL": "https://www.courtrules.net/ohio/ohio-civil-procedure/rule-12",
+   "ExceptionsText": "Small claims and evictions work differently. Go to the hearing.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-lim-co-answer",
@@ -6331,8 +6334,9 @@
    "LimitUnit": "Days",
    "CountsFrom": "The day you were handed the papers",
    "LawCited": "C.R.C.P. 12(a)",
-   "SourceURL": "https://www.courts.state.co.us",
-   "ExceptionsText": "County court papers give their own date."
+   "SourceURL": "https://www.courtrules.net/colorado/colorado-civil-procedure/rule-12",
+   "ExceptionsText": "County court papers give their own date.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-lim-pa-answer",
@@ -6343,7 +6347,8 @@
    "LimitUnit": "Days",
    "CountsFrom": "The day you were handed the papers",
    "LawCited": "Pa.R.C.P. 1026",
-   "SourceURL": "https://www.pacourts.us"
+   "SourceURL": "https://www.law.cornell.edu/regulations/pennsylvania/231-Pa-Code-r-1026",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-lim-ny-answer",
@@ -6405,8 +6410,9 @@
    "LimitUnit": "Years",
    "CountsFrom": "The day the contract was broken",
    "LawCited": "Colo. Rev. Stat. 13-80-101",
-   "SourceURL": "https://leg.colorado.gov",
-   "ExceptionsText": "Six years for a set amount of money owed."
+   "SourceURL": "https://colorado.public.law/statutes/crs_13-80-101",
+   "ExceptionsText": "Six years for a set amount of money owed.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-lim-ny-contract",
@@ -6805,7 +6811,9 @@
    "CountsFrom": "The day the company gets it",
    "WhoseClock": "Them",
    "LawCited": "PIPEDA",
-   "SourceURL": "https://www.priv.gc.ca"
+   "SourceURL": "https://www.priv.gc.ca/en/privacy-topics/accessing-personal-information/obligations-for-organizations/02_05_d_54_ati_02/",
+   "CheckedDate": "2026-12-31",
+   "ExceptionsText": "They may take up to 30 more days in some cases, but must tell you within the first 30."
   }
  ],
  "LegalTextCoverage": [
@@ -8677,12 +8685,13 @@
    "Topic": "Housing",
    "PlaceKey": "country:US",
    "Summary": "State law sets the limits and deadlines.",
-   "SourceURL": "https://www.usa.gov",
+   "SourceURL": "https://www.law.cornell.edu/wex/security_deposit",
    "Situation": "Deposit not returned",
    "DoText": "Find your state's time limit.\nTake dated photos on the last day.\nSend your new address in writing.",
    "SayText": "When will my deposit be sent, and to what address?",
    "AskForText": "A written list of anything kept.",
-   "AvoidText": "Do not leave without photos."
+   "AvoidText": "Do not leave without photos.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-provisional",
@@ -8778,7 +8787,8 @@
    "DoText": "Say you do not agree to a search of your phone.\nAsk to see the warrant, and read what it covers.\nBefore you give the code, unlock it or use your face or finger, ask for a lawyer. Courts disagree on when a judge can make you.\nIf they take the phone, don't fight. Ask for a receipt.",
    "SayText": "I do not consent to a search of my phone. I want a lawyer.",
    "AskForText": "The warrant, a lawyer, and a receipt if they keep the phone.",
-   "AvoidText": "Do not erase anything, lie, or pull the phone away. Erasing can be a crime. An emergency can change the rule, and officers at the border or an airport from abroad have wider power."
+   "AvoidText": "Do not erase anything, lie, or pull the phone away. Erasing can be a crime. An emergency can change the rule, and officers at the border or an airport from abroad have wider power.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-door",
@@ -8806,9 +8816,10 @@
    "SayText": "I want to stay silent. I want to speak with a lawyer.",
    "AskForText": "A lawyer and an interpreter. The government does not pay for one in immigration court.",
    "AvoidText": "Do not lie, run, or show false papers.",
-   "SourceURL": "https://www.justice.gov/eoir/recognition-accreditation-roster-reports",
+   "SourceURL": "https://www.nilc.org/resources/know-your-rights-what-to-do-if-arrested-detained-immigration/",
    "IsQuickCard": true,
-   "HelpText": "Only a lawyer or a person accredited by the Justice Department may give immigration advice. A notario or notary may not."
+   "HelpText": "Only a lawyer or a person accredited by the Justice Department may give immigration advice. A notario or notary may not.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-protest",
@@ -8837,8 +8848,9 @@
    "SayText": "I am going to the hearing. Please put anything you want from me in writing.",
    "AskForText": "Rent help, and time to pay or move.",
    "AvoidText": "Do not ignore court papers. Missing the hearing usually means losing.",
-   "SourceURL": "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help",
-   "HelpText": "Call 211 for rent help near you."
+   "SourceURL": "https://nycourts.gov/courthelp/Homes/beingEvicted.shtml",
+   "HelpText": "Call 211 for rent help near you.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-evict-oh",
@@ -8867,8 +8879,9 @@
    "SayText": "Please fix these by this date, and tell me when you will come.",
    "AskForText": "A date in writing.",
    "AvoidText": "Do not stop paying rent until you know your state's rule.",
-   "SourceURL": "https://www.hud.gov/topics/rental_assistance",
-   "TemplateID": "x-tpl-repair"
+   "SourceURL": "https://www.law.cornell.edu/wex/implied_warranty_of_habitability",
+   "TemplateID": "x-tpl-repair",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-repair-oh",
@@ -8908,14 +8921,15 @@
    "Name": "A store refuses a refund",
    "Topic": "Consumer",
    "PlaceKey": "country:US",
-   "Summary": "Federal law does not make a store take back something you just changed your mind about. The store must follow its own posted policy, and faulty goods are different.",
+   "Summary": "No law makes a store take back something you just changed your mind about. It must follow its own posted policy, and faulty goods are different. A few states have their own rules.",
    "Situation": "Refund refused",
    "DoText": "Read the policy on the receipt.\nIf it is broken, ask about the warranty.\nIf you paid by card, ask the card company about a dispute.",
    "SayText": "It does not work as sold. I would like a repair, a new one or my money back.",
    "AskForText": "The policy in writing and a manager.",
    "AvoidText": "Do not throw away the box or receipt.",
-   "SourceURL": "https://consumer.ftc.gov",
-   "IsQuickCard": true
+   "SourceURL": "https://www.michigan.gov/consumerprotection/protect-yourself/consumer-alerts/shopping/avoiding-unhappy-returns",
+   "IsQuickCard": true,
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-cooling",
@@ -8962,8 +8976,9 @@
    "SayText": "I would like a private screening with someone of my gender.",
    "AskForText": "A supervisor, if something is wrong.",
    "AvoidText": "Do not joke about threats.",
-   "SourceURL": "https://www.tsa.gov/travel/passenger-support",
-   "IsQuickCard": true
+   "SourceURL": "https://www.tsa.gov/travel/tsa-cares/disabilities-and-medical-conditions",
+   "IsQuickCard": true,
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-flight",
@@ -9190,14 +9205,15 @@
    "Name": "See or delete what a company knows about you",
    "Topic": "Privacy",
    "PlaceKey": "country:US",
-   "Summary": "There is no single national law. About 20 states give their residents the right to ask.",
+   "Summary": "There is no single national law. 24 states have passed laws that give their residents the right to ask.",
    "Situation": "Data request",
    "DoText": "Find the privacy page on the company's site.\nAsk to see, correct or delete your data.\nAsk even if your state has no law. Many companies agree.",
    "SayText": "Please tell me what you hold about me, and delete what you do not need.",
    "AskForText": "A yes or no in writing.",
    "AvoidText": "Do not send a full ID or account number to prove who you are.",
-   "SourceURL": "https://consumer.ftc.gov/identity-theft-and-online-security/online-privacy-and-security",
-   "DeadlineText": "45 days in most states that have a law"
+   "SourceURL": "https://www.multistate.us/insider/2026/10/28/twenty-four-states-now-have-comprehensive-consumer-privacy-laws",
+   "DeadlineText": "45 days in most states that have a law",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-old-case",
@@ -9210,7 +9226,8 @@
    "SayText": "I would like to file to seal this case. What form and fee do you use?",
    "AskForText": "A fee waiver if you cannot pay.",
    "AvoidText": "Do not pay a company that promises a clean record.",
-   "SourceURL": "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help"
+   "SourceURL": "https://www.ncsl.org/civil-and-criminal-justice/state-policies-to-clear-criminal-records",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-old-case-oh",
@@ -9295,7 +9312,8 @@
    "DeadlineText": "The date on the card or sticker",
    "DueFrom": "The date on the paper",
    "DueRecordType": "PersonDocuments",
-   "HelpText": "A license that ran out more than six months ago means a new permit and all the tests."
+   "HelpText": "A license that ran out more than six months ago means a new permit and all the tests.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-duty-move",
@@ -9344,11 +9362,12 @@
    "SayText": "",
    "AskForText": "",
    "AvoidText": "",
-   "SourceURL": "https://education.ohio.gov/Topics/Student-Supports/Attendance-Support/Ohio-Attendance-Laws-FAQs",
+   "SourceURL": "https://education.ohio.gov/Topics/Student-Supports/Attendance-and-Family-Engagement/Ohio-Attendance-Laws-FAQs",
    "RightKind": "Responsibility",
    "DeadlineText": "Every school day",
    "DueFrom": "No set day",
-   "HelpText": "Ohio counts a child as often absent without excuse at 30 hours in a row, 42 in a school month or 72 in a school year."
+   "HelpText": "Ohio counts a child as often absent without excuse at 30 hours in a row, 42 in a school month or 72 in a school year.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-duty-report",
@@ -9361,11 +9380,12 @@
    "SayText": "I am reporting a change.",
    "AskForText": "A receipt.",
    "AvoidText": "Do not wait for the renewal. You may have to pay money back.",
-   "SourceURL": "https://www.usa.gov/benefits",
+   "SourceURL": "https://www.ssa.gov/OP_Home/handbook/handbook.21/handbook-2126.html",
    "RightKind": "Responsibility",
-   "DeadlineText": "Often 10 days. Your letter gives the number",
+   "DeadlineText": "It differs by program. For SSI, 10 days after the end of the month it changed. Your letter gives yours",
    "DueFrom": "After something happens",
-   "DueRecordType": "BenefitChangeReports"
+   "DueRecordType": "BenefitChangeReports",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e5-r-provisional-oh",
@@ -11914,7 +11934,7 @@
    "PollingPlaceURL": "https://www.govotecolorado.gov",
    "MailTrackingURL": "https://www.govotecolorado.gov",
    "RegisterURL": "https://vote.gov",
-   "RegisterText": "Register any time, even on election day, in person.",
+   "RegisterText": "Online or by mail until 8 days before, and a ballot comes to you. After that, in person through election day.",
    "PrimaryText": "Voters in no party may use either party's ballot, but not both. Party members get their own.",
    "VotingMethodText": "The most votes wins in most races. A few cities use ranked choice.",
    "MailVotingText": "Every voter is mailed a ballot.",
@@ -11923,7 +11943,7 @@
    "TimeOffText": "You may take up to two hours off with pay if your shift leaves too little time.",
    "PollWorkerURL": "https://www.eac.gov/help-america-vote",
    "AccessText": "Every polling place in a federal election must have a machine you can use on your own. You may bring a helper, but not your boss or your union.",
-   "SourceURL": "https://www.sos.state.co.us/voter/",
+   "SourceURL": "https://www.sos.state.co.us/pubs/elections/FAQs/VoterRegistrationFAQ.html",
    "SameDayRegistration": "Yes",
    "PrimaryType": "Partly open",
    "IDRuleType": "ID required",
@@ -11932,7 +11952,8 @@
    "IsTimeOffPaid": true,
    "PhoneInBoothRule": "Unknown",
    "LanguageHelpText": "Some counties must offer ballots and helpers in other languages. Ask your county office.",
-   "StudentText": "A student may register at home or at school, in one place only."
+   "StudentText": "A student may register at home or at school, in one place only.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e2-svr-ny",
@@ -11948,7 +11969,7 @@
    "MailVotingText": "Any voter may ask to vote early by mail.",
    "IDRuleText": "Most voters do not show ID. Some first-time voters do.",
    "WithoutIDText": "Most voters do not need one.",
-   "TimeOffText": "You may take up to two hours off with pay if your shift leaves too little time.",
+   "TimeOffText": "Up to two hours with pay if you lack four free hours in a row while the polls are open. Tell your boss 2 to 10 working days before.",
    "PollWorkerURL": "https://www.eac.gov/help-america-vote",
    "AccessText": "Every polling place in a federal election must have a machine you can use on your own. You may bring a helper, but not your boss or your union.",
    "SourceURL": "https://elections.ny.gov/frequently-asked-questions",
@@ -11962,7 +11983,8 @@
    "PhoneInBoothRule": "Unknown",
    "LanguageHelpText": "Some counties must offer ballots and helpers in other languages. Ask your county office.",
    "StudentText": "A student may register at home or at school, in one place only.",
-   "PreregisterAge": 16
+   "PreregisterAge": 16,
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e2-svr-pa",
@@ -11972,8 +11994,8 @@
    "PollingPlaceURL": "https://www.pavoterservices.pa.gov",
    "MailTrackingURL": "https://www.pavoterservices.pa.gov",
    "RegisterURL": "https://vote.gov",
-   "RegisterText": "Register 15 days before.",
-   "PrimaryText": "Only members of a party vote in its primary.",
+   "RegisterText": "Register at least 15 days before.",
+   "PrimaryText": "Only Democrats and Republicans vote for their party's candidates in a primary. Any voter may vote on ballot questions and special elections held that day.",
    "VotingMethodText": "The most votes wins.",
    "MailVotingText": "Any voter may ask for a mail ballot.",
    "IDRuleText": "Only your first time at a polling place. Many kinds work.",
@@ -11981,7 +12003,7 @@
    "TimeOffText": "There is no state law on time off. Ask early.",
    "PollWorkerURL": "https://www.eac.gov/help-america-vote",
    "AccessText": "Every polling place in a federal election must have a machine you can use on your own. You may bring a helper, but not your boss or your union.",
-   "SourceURL": "https://www.pa.gov/agencies/vote",
+   "SourceURL": "https://www.pa.gov/agencies/vote/voter-registration",
    "RegisterDaysBefore": 15,
    "SameDayRegistration": "No",
    "PrimaryType": "Closed",
@@ -11989,7 +12011,8 @@
    "WhoVotesByMail": "Anyone may ask",
    "PhoneInBoothRule": "Unknown",
    "LanguageHelpText": "Some counties must offer ballots and helpers in other languages. Ask your county office.",
-   "StudentText": "A student may register at home or at school, in one place only."
+   "StudentText": "A student may register at home or at school, in one place only.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e2-svr-mi",
@@ -15072,8 +15095,9 @@
    "StepName": "A member introduces it",
    "WhatYouCanDo": "Ask your own member to sign on as a sponsor.",
    "MatchesStatus": "Introduced",
-   "SourceURL": "https://www.congress.gov/legislative-process",
-   "WhatHappens": "The bill gets a number, such as H.R. 12, and goes to a committee."
+   "SourceURL": "https://www.everycrsreport.com/files/2025-03-10_R42843_87e7b3eaabab690590900e17f535d3340863e8c8.html",
+   "WhatHappens": "The bill gets a number, such as H.R. 12, and goes to a committee.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-us-2",
@@ -15081,10 +15105,11 @@
    "PlaceKey": "country:US",
    "StepNumber": 2,
    "StepName": "A committee studies it",
-   "WhatYouCanDo": "Most bills stop here. Comments to committee members matter most now.",
+   "WhatYouCanDo": "Committees get far more bills than they can take up. Comments to their members matter most now.",
    "MatchesStatus": "In committee",
-   "SourceURL": "https://www.congress.gov/legislative-process",
-   "WhatHappens": "Members hear witnesses, change the text and vote on whether to send it on."
+   "SourceURL": "https://www.everycrsreport.com/files/2025-03-10_R42843_87e7b3eaabab690590900e17f535d3340863e8c8.html",
+   "WhatHappens": "Members hear witnesses, change the text and vote on whether to send it on.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-us-3",
@@ -15093,8 +15118,9 @@
    "StepNumber": 3,
    "StepName": "The first chamber votes",
    "WhatYouCanDo": "Call your House member or senators in the days before.",
-   "SourceURL": "https://www.congress.gov/legislative-process",
-   "WhatHappens": "The House needs more than half. In the Senate, ending debate often takes 60 of 100."
+   "SourceURL": "https://www.everycrsreport.com/files/2025-03-10_R42843_87e7b3eaabab690590900e17f535d3340863e8c8.html",
+   "WhatHappens": "The House needs more than half. In the Senate, ending debate often takes 60 of 100.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-us-4",
@@ -15104,8 +15130,9 @@
    "StepName": "The other chamber starts over",
    "WhatYouCanDo": "Same steps again. Call the other office.",
    "MatchesStatus": "Passed chamber",
-   "SourceURL": "https://www.congress.gov/legislative-process",
-   "WhatHappens": "The second chamber may pass it, change it or never take it up."
+   "SourceURL": "https://www.everycrsreport.com/files/2025-03-10_R42843_87e7b3eaabab690590900e17f535d3340863e8c8.html",
+   "WhatHappens": "The second chamber may pass it, change it or never take it up.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-us-5",
@@ -15115,8 +15142,9 @@
    "StepName": "Both agree on one text",
    "WhatYouCanDo": "Ask which version your members back.",
    "MatchesStatus": "Passed both chambers",
-   "SourceURL": "https://www.congress.gov/legislative-process",
-   "WhatHappens": "A small group from both chambers may write one version for a last vote."
+   "SourceURL": "https://www.everycrsreport.com/files/2025-03-10_R42843_87e7b3eaabab690590900e17f535d3340863e8c8.html",
+   "WhatHappens": "A small group from both chambers may write one version for a last vote.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-us-6",
@@ -15126,8 +15154,9 @@
    "StepName": "The president signs or vetoes it",
    "WhatYouCanDo": "The White House takes comments. Congress can override with two thirds.",
    "MatchesStatus": "Sent to executive",
-   "SourceURL": "https://www.congress.gov/legislative-process",
-   "WhatHappens": "The president has 10 days, not counting Sundays, to sign or veto."
+   "SourceURL": "https://www.everycrsreport.com/files/2025-03-10_R42843_87e7b3eaabab690590900e17f535d3340863e8c8.html",
+   "WhatHappens": "The president has 10 days, not counting Sundays, to sign or veto. With no action it becomes law, unless Congress has gone home.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-oh-1",
@@ -15137,8 +15166,9 @@
    "StepName": "A member introduces it",
    "WhatYouCanDo": "Ask your own member to sign on.",
    "MatchesStatus": "Introduced",
-   "SourceURL": "https://www.legislature.ohio.gov",
-   "WhatHappens": "The bill gets a number, such as House Bill 1959, and goes to a committee."
+   "SourceURL": "https://www.legislature.ohio.gov/publications/the-legislative-process",
+   "WhatHappens": "The bill gets a number, such as House Bill 1959, and goes to a committee.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-oh-2",
@@ -15148,8 +15178,9 @@
    "StepName": "A committee holds hearings",
    "WhatYouCanDo": "Anyone may testify, in person or in writing. This is your best chance.",
    "MatchesStatus": "In committee",
-   "SourceURL": "https://www.legislature.ohio.gov",
-   "WhatHappens": "Supporters, opponents and other interested people each get a turn to speak."
+   "SourceURL": "https://www.legislature.ohio.gov/publications/the-legislative-process",
+   "WhatHappens": "Supporters, opponents and other interested people each get a turn to speak.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-oh-3",
@@ -15158,8 +15189,9 @@
    "StepNumber": 3,
    "StepName": "The first chamber votes",
    "WhatYouCanDo": "Call your own member before the vote.",
-   "SourceURL": "https://www.legislature.ohio.gov",
-   "WhatHappens": "More than half of the chamber must vote yes."
+   "SourceURL": "https://www.legislature.ohio.gov/publications/the-legislative-process",
+   "WhatHappens": "More than half of the chamber must vote yes.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-oh-4",
@@ -15169,8 +15201,9 @@
    "StepName": "The other chamber starts over",
    "WhatYouCanDo": "New committee, new hearing. You may testify again.",
    "MatchesStatus": "Passed chamber",
-   "SourceURL": "https://www.legislature.ohio.gov",
-   "WhatHappens": "It goes to a committee there and to a new vote."
+   "SourceURL": "https://www.legislature.ohio.gov/publications/the-legislative-process",
+   "WhatHappens": "It goes to a committee there and to a new vote.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-oh-5",
@@ -15180,8 +15213,9 @@
    "StepName": "Both chambers agree on one text",
    "WhatYouCanDo": "Ask which changes your members will accept.",
    "MatchesStatus": "Passed both chambers",
-   "SourceURL": "https://www.legislature.ohio.gov",
-   "WhatHappens": "If the texts differ, one chamber accepts the changes or a joint committee works it out."
+   "SourceURL": "https://www.legislature.ohio.gov/publications/the-legislative-process",
+   "WhatHappens": "If the texts differ, one chamber accepts the changes or a joint committee works it out.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-oh-6",
@@ -15191,11 +15225,12 @@
    "StepName": "The governor acts",
    "WhatYouCanDo": "Write to the governor.",
    "MatchesStatus": "Sent to executive",
-   "SourceURL": "https://www.legislature.ohio.gov",
+   "SourceURL": "https://www.legislature.ohio.gov/publications/the-legislative-process",
    "LimitNumber": 10,
    "LimitUnit": "Days not counting Sundays",
    "LimitText": "The governor has 10 days, not counting Sundays, to sign or veto.",
-   "WhatHappens": "A veto can be overridden by three fifths of each chamber."
+   "WhatHappens": "With no action, it becomes law. A veto can be overridden by three fifths of each chamber.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-oh-7",
@@ -15205,11 +15240,12 @@
    "StepName": "It takes effect",
    "WhatYouCanDo": "Voters can gather names in that time to put it on the ballot.",
    "MatchesStatus": "Enacted",
-   "SourceURL": "https://www.legislature.ohio.gov",
+   "SourceURL": "https://www.legislature.ohio.gov/publications/the-legislative-process",
    "LimitNumber": 90,
    "LimitUnit": "Days",
    "LimitText": "Most laws start 90 days after they are filed.",
-   "WhatHappens": "The Secretary of State files it and the waiting time starts."
+   "WhatHappens": "The Secretary of State files it and the waiting time starts.",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "e7-step-city-1",
@@ -15217,8 +15253,10 @@
    "PlaceKey": "country:US",
    "StepNumber": 1,
    "StepName": "A council member introduces it",
-   "WhatYouCanDo": "Talk to your ward member first.",
-   "MatchesStatus": "Introduced"
+   "WhatYouCanDo": "Talk to your council member first. The mayor can send one in too.",
+   "MatchesStatus": "Introduced",
+   "CheckedDate": "2026-12-31",
+   "SourceURL": "https://www.clevelandcitycouncil.gov/legislation-laws/legislative-process"
   },
   {
    "Key": "e7-step-city-2",
@@ -15227,15 +15265,19 @@
    "StepNumber": 2,
    "StepName": "First reading",
    "WhatYouCanDo": "It is read, and may go to a committee.",
-   "MatchesStatus": "In committee"
+   "MatchesStatus": "In committee",
+   "CheckedDate": "2026-12-31",
+   "SourceURL": "https://www.clevelandcitycouncil.gov/legislation-laws/legislative-process"
   },
   {
    "Key": "e7-step-city-3",
    "LawLevel": "City or county ordinance",
    "PlaceKey": "country:US",
    "StepNumber": 3,
-   "StepName": "Second reading and public hearing",
-   "WhatYouCanDo": "You may speak, often for three minutes."
+   "StepName": "Committee and public hearing",
+   "WhatYouCanDo": "You may speak in many cities. Ask the clerk how to sign up and how long you get.",
+   "CheckedDate": "2026-12-31",
+   "SourceURL": "https://www.clevelandcitycouncil.gov/legislation-laws/legislative-process"
   },
   {
    "Key": "e7-step-city-4",
@@ -15243,7 +15285,10 @@
    "PlaceKey": "country:US",
    "StepNumber": 4,
    "StepName": "Last reading and vote",
-   "WhatYouCanDo": "Email every member before the meeting."
+   "WhatYouCanDo": "Email every member before the meeting.",
+   "CheckedDate": "2026-12-31",
+   "WhatHappens": "Many cities read it on three separate days, or vote to skip a reading.",
+   "SourceURL": "https://www.clevelandcitycouncil.gov/legislation-laws/legislative-process"
   },
   {
    "Key": "e7-step-city-5",
@@ -15251,8 +15296,10 @@
    "PlaceKey": "country:US",
    "StepNumber": 5,
    "StepName": "The mayor signs or vetoes it",
-   "WhatYouCanDo": "The council can override.",
-   "MatchesStatus": "Sent to executive"
+   "WhatYouCanDo": "The council can override, often with two thirds.",
+   "MatchesStatus": "Sent to executive",
+   "CheckedDate": "2026-12-31",
+   "SourceURL": "https://www.clevelandcitycouncil.gov/legislation-laws/legislative-process"
   },
   {
    "Key": "e7-step-city-6",
@@ -15260,8 +15307,10 @@
    "PlaceKey": "country:US",
    "StepNumber": 6,
    "StepName": "It takes effect",
-   "WhatYouCanDo": "The date is in the ordinance.",
-   "MatchesStatus": "Enacted"
+   "WhatYouCanDo": "The date is in the ordinance. Where it says nothing, city rules set the wait, such as 30 days.",
+   "MatchesStatus": "Enacted",
+   "CheckedDate": "2026-12-31",
+   "SourceURL": "https://www.clevelandcitycouncil.gov/legislation-laws/legislative-process"
   }
  ],
  "PermitGuides": [

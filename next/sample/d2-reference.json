@@ -7838,12 +7838,14 @@
    "NumberKind": "Free expert",
    "Label": "IRS: free tax help near you",
    "Topic": "Taxes",
-   "WebsiteURL": "https://irs.treasury.gov/freetaxprep/",
+   "WebsiteURL": "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers",
    "WhatFor": "Finds a site where trained people do your return for free",
    "IsFree": true,
    "IsBuiltIn": true,
    "PlaceKey": "country:US",
-   "SourceURL": "https://irs.treasury.gov/freetaxprep/"
+   "SourceURL": "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers",
+   "CheckedDate": "2026-12-31",
+   "Phone": "1-800-906-9887"
   },
   {
    "Key": "d2-hl-freefile",
@@ -7851,11 +7853,12 @@
    "Label": "IRS: file your return for free",
    "Topic": "Taxes",
    "WebsiteURL": "https://www.irs.gov/freefile",
-   "WhatFor": "Free filing online",
+   "WhatFor": "Free filing online. It opens each January; most guided help has an income limit.",
    "IsFree": true,
    "IsBuiltIn": true,
    "PlaceKey": "country:US",
-   "SourceURL": "https://www.irs.gov/freefile"
+   "SourceURL": "https://www.irs.gov/freefile",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "d2-hl-lsc",
@@ -7867,7 +7870,8 @@
    "IsFree": true,
    "IsBuiltIn": true,
    "PlaceKey": "country:US",
-   "SourceURL": "https://www.lsc.gov"
+   "SourceURL": "https://www.lsc.gov",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "d2-hl-lawhelp",
@@ -7879,7 +7883,8 @@
    "IsFree": true,
    "IsBuiltIn": true,
    "PlaceKey": "country:US",
-   "SourceURL": "https://www.lawhelp.org"
+   "SourceURL": "https://www.lawhelp.org",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "d2-hl-hrsa",
@@ -7898,12 +7903,13 @@
    "NumberKind": "Free expert",
    "Label": "FTC: choosing a credit counselor",
    "Topic": "Money and debt",
-   "WebsiteURL": "https://consumer.ftc.gov",
+   "WebsiteURL": "https://consumer.ftc.gov/articles/how-get-out-debt",
    "WhatFor": "How to pick a fair counselor",
    "IsFree": true,
    "IsBuiltIn": true,
    "PlaceKey": "country:US",
-   "SourceURL": "https://consumer.ftc.gov"
+   "SourceURL": "https://consumer.ftc.gov/articles/how-get-out-debt",
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "d2-hl-ship",
@@ -7915,8 +7921,9 @@
    "IsFree": true,
    "IsBuiltIn": true,
    "PlaceKey": "country:US",
-   "SourceURL": "https://www.shiphelp.org",
-   "Phone": "1-877-839-2675"
+   "SourceURL": "https://www.shiphelp.org/about-us",
+   "Phone": "1-877-839-2675",
+   "CheckedDate": "2026-12-31"
   }
  ]
 }
