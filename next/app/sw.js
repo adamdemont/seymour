@@ -2,7 +2,7 @@
 // the library is encrypted in IndexedDB. A new version waits until you press Reload (ui/update.js). scripts/build.mjs fills in the list.
 const VERSION = '__VERSION__'; const FILES = '__FILES__'; const KEEP = `seymour-next-${VERSION}`; const HOME = new URL('./', self.location).pathname;
 // Files named by their contents are copied from the last version instead of being fetched again.
-const keep = async (c, list) => { await Promise.all(list.map(async (f) => { const had = /\/assets\//.test(f) && (await caches.match(f)); if (had) await c.put(f, had); else { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f}: ${r.status}`); await c.put(f, r); } })); };
+const keep = async (c, list) => { await Promise.all(list.map(async (f) => { const had = /\/assets\//.test(f) && (await caches.match(f)); if (had) await c.put(f, had); else { const r = await fetch(f, { cache: /\/assets\//.test(f) ? 'default' : 'no-cache' }); if (!r.ok) throw new Error(`${f}: ${r.status}`); await c.put(f, r); } })); };
 self.addEventListener('install', (e) => { e.waitUntil((async () => { await keep(await caches.open(KEEP), FILES); })()); });
 // A browser may clear these files and leave this worker in place (Safari does), and then nothing opens offline. So every opening looks, and gets
 // what is gone, the page itself last. Only while the site still serves this version: files of two versions never mix.

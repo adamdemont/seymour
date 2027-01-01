@@ -12,7 +12,7 @@ const drawn = options.vnode; options.vnode = (v) => { if (v.type === 'button' &&
 export { html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 
 /** Everything the screens share. main.js fills it in. */
-export const app = { store: null, engine: null, mods: {}, plan: null, icons: {}, ui: { privacy: false }, ver: 0 };
+export const app = { store: null, engine: null, mods: {}, plan: null, icons: {}, coming: new Set(), want: () => {}, ui: { privacy: false }, ver: 0 };
 const watchers = new Set();
 // What runs by itself (timers, listeners, checks) belongs to the open library, and stops with it.
 const stops = new Set();
