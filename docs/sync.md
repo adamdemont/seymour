@@ -699,7 +699,9 @@ place; its library stays on the device.
   `library.json` at the same moment, both settle on the older one.
 - **Large files** go up through each provider's resumable or chunked upload, a chunk at a
   time from pieces that can arrive one by one, never whole in memory: Drive in 8 MiB
-  chunks, Dropbox's upload session in 8 MiB, OneDrive's in 10 MiB. After a failure the upload asks the
+  chunks, Dropbox's upload session in 8 MiB, OneDrive's in 10 MiB. OneDrive gets
+  files up to 60 MB whole instead, in one request, because Microsoft starts removing the addresses its
+  upload sessions use on April 1, 2027. After a failure the upload asks the
   provider how far it got and carries on from there; a lost answer to a piece that did
   arrive is noticed the same way. **The interface gains an optional fifth request** for
   this, `writePieces(path, pieces, size, { ifAbsent })`, which the folder on this computer

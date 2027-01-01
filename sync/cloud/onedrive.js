@@ -5,9 +5,13 @@
 import { FolderError } from '../folder.js';
 import { requester, problem, conflict, gather, sendInChunks } from './http.js';
 
-/** Upload sizes (the tests use small ones). Upload-session chunks must be multiples of 320 KiB. */
+/**
+ * Upload sizes (the tests use small ones). Upload-session chunks must be multiples of 320 KiB. One request takes up to 250 MB
+ * (learn.microsoft.com/graph/api/driveitem-put-content, checked January 1, 2027). Sessions are kept for the few files over 60 MB:
+ * from April 1, 2027 Microsoft starts removing the addresses that carry their own permission, which a session's chunks go to.
+ */
 export const SIZES = {
-  SIMPLE_MAX: 4 * 1024 * 1024,
+  SIMPLE_MAX: 60 * 1024 * 1024,
   CHUNK: 10 * 1024 * 1024,
 };
 
