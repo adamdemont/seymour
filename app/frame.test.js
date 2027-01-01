@@ -737,7 +737,14 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   if (!guide) await context.addInitScript(() => { try { localStorage.setItem('seymour.quiet', '1'); } catch { /* a page without storage */ } });
   const outside = /** @type {string[]} */ ([]);
   const errors = /** @type {string[]} */ ([]);
-  await context.route('**/*', (/** @type {any} */ route) => {
+  // Firefox is started with a proxy that refuses (security/browser.js) in place of this catch-all: having every
+  // request pass through the tests is what now and then left one of a page's files hanging there.
+  const asked = /** @type {string[]} */ ([]); // every outside address, refused or answered by a test
+  const far = (/** @type {any} */ r) => /^https?:/.test(r.url()) && new URL(r.url()).hostname !== '127.0.0.1';
+  if (ENGINE === 'firefox') {
+    context.on('request', (/** @type {any} */ r) => { if (far(r)) asked.push(r.url()); });
+    context.on('requestfailed', (/** @type {any} */ r) => { if (far(r)) outside.push(r.url()); });
+  } else await context.route('**/*', (/** @type {any} */ route) => {
     const u = new URL(route.request().url());
     if (u.hostname === '127.0.0.1') return route.continue();
     outside.push(u.href);
@@ -751,7 +758,7 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
     page.goto = async (/** @type {any[]} */ ...a) => { leaving = true; try { return await goto(...a); } finally { leaving = false; } };
   }
   page.on('console', (/** @type {any} */ m) => {
-    if (m.type() === 'error') { const text = ENGINE === 'firefox' ? firefoxSaid(m.text(), outside, leaving) : m.text(); if (text) errors.push(text); } if (m.type() === 'error' || m.type() === 'warning') said.push(m.text());
+    if (m.type() === 'error') { const text = ENGINE === 'firefox' ? firefoxSaid(m.text(), asked, leaving) : m.text(); if (text) errors.push(text); } if (m.type() === 'error' || m.type() === 'warning') said.push(m.text());
   });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
@@ -770,21 +777,6 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   // reach a module through the panel, so they open every group, as someone who opened them would.
   if (!folded) await page.evaluate((groups) => /** @type {any} */ (window).seymour.setPref('panel.folds', Object.fromEntries(groups.map((g) => [`group:${g}`, false]))), [...MOD_GROUPS]);
   return { page, context, outside, errors };
-}
-
-/**
- * The module's screen has arrived. Playwright's Firefox now and then leaves one of a page's files hanging
- * under the tests' routing (as in open above), so there, and only there, the page is loaded once more.
- * @param {any} page
- */
-async function screenUp(page) {
-  const title = page.locator('.fr-screen h1');
-  if (ENGINE !== 'firefox') return title.waitFor();
-  await title.waitFor({ timeout: 15_000 }).catch(async () => {
-    console.log(`Firefox left ${page.url()} without its screen: loading it again.`);
-    await page.reload();
-    await title.waitFor();
-  });
 }
 
 const NOW = Date.now();
@@ -14070,7 +14062,7 @@ for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${
   const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
   if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
   await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(sid)?.section ?? sid}"]`);
-  await screenUp(page);
+  await page.locator('.fr-screen h1').waitFor();
   await page.waitForTimeout(300);
   const names = await page.locator('.fr-spectools__btn').allInnerTexts();
   for (const name of names) {

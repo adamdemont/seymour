@@ -92,8 +92,10 @@ export const engineReady = () => (ENGINE === 'chromium' ? Boolean(chromiumPath()
 export async function launch({ engine = 'chromium' } = {}) {
   const pw = await import('playwright-core');
   if (engine === 'chromium') return pw.chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox'] });
-  // Firefox lets a page read the clipboard back only with its own testing setting.
-  return pw[engine].launch(engine === 'firefox' ? { firefoxUserPrefs: { 'dom.events.testing.asyncClipboard': true } } : {});
+  if (engine !== 'firefox') return pw[engine].launch();
+  // Firefox lets a page read the clipboard back only with its own testing setting. Nothing listens at the proxy's
+  // address, so every request that leaves this machine is refused without the tests stepping into each one.
+  return pw.firefox.launch({ proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' }, firefoxUserPrefs: { 'dom.events.testing.asyncClipboard': true } });
 }
 
 // Opens a page and waits for spike 5 to finish. Every request that leaves the local
