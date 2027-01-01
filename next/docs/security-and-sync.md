@@ -236,6 +236,8 @@ Where they differ from the plan below, and why:
 - **Photos and small PDFs sit in their row, so they go with the changes.** Bigger files and recordings go through `files/<key>.sey` (`library/share-files.js`): sealed,
   bound to the library and the name, sent once and fetched once. The row decides: one that stays here keeps its file here, and one deleted for good or made private
   takes the file out of the folder. The name is the row's random key, so the folder shows how many files there are and how big, nothing else.
+- **The Trash empties after the days you chose, or when you say so** (`core/emptying.js`). A record takes its parts, marks, tags and history along; one that
+  something you still have needs stays, and says what needs it. With sharing on, it waits until this device has heard from the others, so nothing they put back is lost.
 - **What was written is noted in the same step as the write** (`sync-touched`), so closing the browser in the middle forgets nothing.
 - **Times a service was last asked stay** with the device that asked. They would otherwise go back and forth forever.
 - **The lock file in the folder is as strong as your password.** Whoever can open the folder can try passwords against it, as with a saved copy.
