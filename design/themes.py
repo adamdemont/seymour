@@ -35,7 +35,7 @@ DARK = ['midnight', 'night', 'forest', 'graphite', 'dusk']
 HC = ['contrast']
 HC_DARK = ['contrast-dark']  # 7:1 text like High contrast, on black
 
-ACCENT = '#267937'  # Seymour green: Daylight's and Midnight's accent, and the "Green" choice
+ACCENT = '#1f7a54'  # Seymour green: Daylight's and Midnight's accent, and the "Green" choice
 
 # ---------------------------------------------------------------- fonts
 # Every face Seymour serves itself (no visit contacts a font service). All SIL OFL 1.1,

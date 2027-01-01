@@ -2689,8 +2689,8 @@ input.fr-input:not([type="checkbox"], [type="radio"], [type="range"], [type="col
 .fr-tswitch__accent { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule-strong); background: var(--surface); display: grid; place-items: center; padding: 0; cursor: pointer; }
 .fr-tswitch__accent i { width: 26px; height: 26px; border-radius: 50%; }
 .fr-tswitch__accent[aria-checked="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
-.fr-tswitch__accent--theme i { background: conic-gradient(#267937 0 25%, #a3242c 0 50%, #1d5fd1 0 75%, #d7a542 0); }
-.fr-tswitch__accent--green i { background: #267937; } .fr-tswitch__accent--blue i { background: #2560c9; } .fr-tswitch__accent--purple i { background: #7044c4; }
+.fr-tswitch__accent--theme i { background: conic-gradient(#1f7a54 0 25%, #a3242c 0 50%, #1d5fd1 0 75%, #d7a542 0); }
+.fr-tswitch__accent--green i { background: #1f7a54; } .fr-tswitch__accent--blue i { background: #2560c9; } .fr-tswitch__accent--purple i { background: #7044c4; }
 .fr-tswitch__accent--rose i { background: #b8325f; } .fr-tswitch__accent--orange i { background: #b4530f; } .fr-tswitch__accent--teal i { background: #0f7470; }
 .fr-tswitch__more { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; }
 @media (max-width: 599px) {

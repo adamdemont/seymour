@@ -24,7 +24,13 @@ concurrency:
 jobs:
   firefox:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The suite outgrew one machine's 30 minutes in December, so the run was cut off. It now runs in the
+    # same parts as the checks (scripts/test-ci.mjs), free while the repository is public.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -37,8 +43,15 @@ jobs:
       - name: Firefox for the browser tests
         run: npx playwright-core install --with-deps firefox
       - run: npm run build
+      # By hand with a pattern: only those tests, on the first machine.
       - name: The app's browser tests in Firefox
-        run: node --test ${PATTERN:+--test-name-pattern="$PATTERN"} app/frame.test.js
+        if: inputs.pattern == ''
+        run: node scripts/test-ci.mjs ${{ matrix.part }}
+        env:
+          SEYMOUR_ENGINE: firefox
+      - name: The tests picked by name
+        if: inputs.pattern != '' && matrix.part == '1'
+        run: node --test --test-name-pattern="$PATTERN" app/frame.test.js
         env:
           SEYMOUR_ENGINE: firefox
           PATTERN: ${{ inputs.pattern }}

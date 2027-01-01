@@ -24,13 +24,13 @@ test('any colors you pick come out legible: 400 random themes, at the usual floo
 });
 
 test('a theme sets every token a built-in one does, and keeps colors that already read', () => {
-  const made = makeTheme({ canvas: '#e9ecef', surface: '#fbfcfd', ink: '#1a2029', accent: '#267937' });
+  const made = makeTheme({ canvas: '#e9ecef', surface: '#fbfcfd', ink: '#1a2029', accent: '#1f7a54' });
   assert.deepEqual(TOKENS.filter((k) => !(k in made.vars)), []);
   assert.equal(made.dark, false);
   assert.equal(made.vars.ink, '#1a2029');
-  assert.equal(made.vars.accent, '#267937');
+  assert.equal(made.vars.accent, '#1f7a54');
   assert.equal(made.vars['on-accent'], '#ffffff');
-  assert.equal(makeTheme({ canvas: '#0c1424', surface: '#111c31', ink: '#d9e2f2', accent: '#2c7e3b' }).dark, true);
+  assert.equal(makeTheme({ canvas: '#0c1424', surface: '#111c31', ink: '#d9e2f2', accent: '#2a815b' }).dark, true);
   assert.deepEqual(made.moved, []);
   assert.equal(made.checks, 272); // December 20: the side panel's ground and the 19 group colors are checked too
 });

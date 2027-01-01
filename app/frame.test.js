@@ -24,6 +24,7 @@ import { readZip } from '../core/zip.js';
 import { GROUPS } from './settings-list.js';
 import { GROUPS as MOD_GROUPS } from './modules/registry.js';
 import { holidaysBetween } from '../core/holidays.js';
+import { workingYear } from '../core/tax-dates.js';
 // Imported here, never with a top-level await further down: node:test runs the file's after() (closing the
 // browser) as soon as the file's first part has loaded, so tests made after an await were left with a
 // browser nothing closed, and their checks never ended (December 19).
@@ -717,6 +718,18 @@ function steady(page) {
 const CLASSIC_HOME = /** @type {[string, boolean, number][]} */ ([['attention', true, 3], ['dates', true, 3], ['continue', true, 3], ['picks', true, 2], ['upnext', true, 1], ['tasks', true, 1], ['coming', true, 1], ['counts', true, 3], ['newest', true, 2], ['saved', true, 1], ['people', true, 1], ['onthisday', true, 1], ['section-videos', true, 3], ['section-podcasts', true, 2], ['minutes', true, 1], ['bytag', true, 2], ['notes', true, 1], ['section-articles', false, 2], ['section-events', false, 1], ['section-forums', false, 2], ['section-social', false, 1], ['bycat', false, 1], ['stats', false, 2], ['quickadd', false, 1], ['car', false, 1], ['journal', false, 1], ['countdown', false, 1], ['bills', false, 1], ['briefing', false, 2], ['trip', false, 1], ['forecast', false, 1], ['jobs', false, 1], ['money', false, 1]])
   .map(([type, on, size]) => ({ id: type, type, on, size }));
 
+/** Lets a page read the clipboard back. Firefox has no such permission to grant: launch() turns on its testing setting instead. */
+const clipboard = async (/** @type {any} */ context) => { if (ENGINE !== 'firefox') await context.grantPermissions(['clipboard-read', 'clipboard-write']); };
+
+/** What Firefox reports that isn't an error in the app. A request the tests' routing refused is logged as a blocked
+ * cross-origin one (Chromium: "Failed to load resource"); and a page being left logs what it was still loading, which
+ * Chromium drops. 2152398850 is Firefox's "aborted". Anything else is kept as it is. */
+function firefoxSaid(/** @type {string} */ text, /** @type {string[]} */ refused, /** @type {boolean} */ leaving) {
+  const blocked = /Cross-Origin Request Blocked: .*? remote resource at (https?:\S+?)\. \(Reason: CORS request did not succeed\)/.exec(text);
+  if (blocked && refused.includes(blocked[1])) return `Failed to load resource: ${blocked[1]}`;
+  return leaving && (/^Loading words Error$/.test(text) || /download failed .*status=2152398850/.test(text)) ? null : text;
+}
+
 async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false, classic = false, folded = false, timezoneId = /** @type {string | undefined} */ (undefined) } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch, ...(timezoneId ? { timezoneId } : {}) });
@@ -732,7 +745,14 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   });
   const page = await context.newPage();
   const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
-  page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
+  let leaving = false;
+  if (ENGINE === 'firefox') {
+    const goto = page.goto.bind(page);
+    page.goto = async (/** @type {any[]} */ ...a) => { leaving = true; try { return await goto(...a); } finally { leaving = false; } };
+  }
+  page.on('console', (/** @type {any} */ m) => {
+    if (m.type() === 'error') { const text = ENGINE === 'firefox' ? firefoxSaid(m.text(), outside, leaving) : m.text(); if (text) errors.push(text); } if (m.type() === 'error' || m.type() === 'warning') said.push(m.text());
+  });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
   await page.goto(served.origin + path, { waitUntil: ENGINE === 'chromium' ? 'networkidle' : 'load' });
@@ -750,6 +770,21 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   // reach a module through the panel, so they open every group, as someone who opened them would.
   if (!folded) await page.evaluate((groups) => /** @type {any} */ (window).seymour.setPref('panel.folds', Object.fromEntries(groups.map((g) => [`group:${g}`, false]))), [...MOD_GROUPS]);
   return { page, context, outside, errors };
+}
+
+/**
+ * The module's screen has arrived. Playwright's Firefox now and then leaves one of a page's files hanging
+ * under the tests' routing (as in open above), so there, and only there, the page is loaded once more.
+ * @param {any} page
+ */
+async function screenUp(page) {
+  const title = page.locator('.fr-screen h1');
+  if (ENGINE !== 'firefox') return title.waitFor();
+  await title.waitFor({ timeout: 15_000 }).catch(async () => {
+    console.log(`Firefox left ${page.url()} without its screen: loading it again.`);
+    await page.reload();
+    await title.waitFor();
+  });
 }
 
 const NOW = Date.now();
@@ -902,7 +937,7 @@ test('Sports: a team followed by its schedule\'s calendar, its next and last gam
 test('Setup: a new library opens Setup; a starting point picks its modules and the rest go off, Everything leaving the sensitive ones off; private ones suggest App lock; Ready opens Today; Skip setup keeps every module', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/', { guide: true, bypassCSP: true }); // bypassed only so axe can run
   await page.waitForURL(/\/setup$/);
-  await page.getByRole('heading', { name: 'Feed me. See more.' }).waitFor();
+  await page.getByRole('heading', { name: 'Know more. See more.' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Setup, hello'), []);
   await page.getByRole('button', { name: 'Set up Seymour' }).click();
   await page.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
@@ -2059,7 +2094,10 @@ test('Tips after Setup: once a screen, with a way to turn them off, and help sea
   await page.waitForURL(/\/home$/);
   const tip = page.locator('.fr-tip');
   await tip.waitFor({ timeout: 30_000 });
-  assert.match(await tip.innerText(), /Tap \? at the top of any screen/);
+  // Playwright's Firefox can't pretend to be a touch screen, so there the tip names the key.
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  assert.ok(coarse || ENGINE === 'firefox', 'a touch screen');
+  assert.match(await tip.innerText(), coarse ? /Tap \? at the top of any screen/ : /Press \?, or the \? in the side panel/);
   await tip.locator('button', { hasText: 'Got it' }).click();
   assert.equal(await tip.count(), 0);
   assert.equal(await page.locator('.fr-guide').count(), 0, 'Setup took the place of Getting started');
@@ -3415,7 +3453,7 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   for (const [theme, accentName] of [['dark', 'orange'], ['light', 'orange'], ['sepia', 'purple'], ['light', 'teal'], ['dark', 'rose'], ['paper', 'blue']]) {
     await page.evaluate(async ([th, a]) => { const s = /** @type {any} */ (window).seymour; await s.setPref('appearance.theme', th); await s.setPref('appearance.accent', a); }, [theme, accentName]);
     await page.waitForFunction((a) => document.documentElement.dataset.accent === a, accentName);
-    assert.notEqual(await accent(), '#267937', `${theme} ${accentName} isn't the default green`);
+    assert.notEqual(await accent(), '#1f7a54', `${theme} ${accentName} isn't the default green`);
     for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/appearance']) {
       await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
       await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
@@ -4064,7 +4102,7 @@ test('Jobs (December 16): an application by hand, moved along with Undo; a compa
   assert.deepEqual(orgs.map((/** @type {any} */ o) => o.name).sort(), ['Acme Rockets', 'Brightline', 'Harbor Health', 'Northwind'], 'Harbor Health once');
   await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
   await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('jobs.applications').then((r) => r.length === 2));
-  assert.equal(await support.count(), 0);
+  await support.waitFor({ state: 'detached' });
   // Export: a spreadsheet of what's shown.
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export', exact: true }).click()]);
   assert.match(file.suggestedFilename(), /^seymour-jobs-applications-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -4300,7 +4338,7 @@ test('Résumé (December 16): jobs as "Job title, Organization (Location)", a bu
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('heading', { name: 'Alex Rivera' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Résumé to print'), []);
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await clipboard(page.context());
   await page.getByRole('button', { name: 'Copy as text' }).click();
   await page.waitForSelector('.fr-toast:has-text("Copied your résumé")');
   const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -4412,7 +4450,7 @@ test('Schools (December 16): a school with its degree, a major from the U.S. lis
   await page.locator('.fr-records__card', { hasText: 'Pasco-Hernando State College' }).filter({ hasText: 'Associate degree' }).filter({ hasText: 'GPA 3.4 of 4' }).waitFor();
   // On a résumé with everything: "Bachelor's in Computer Science".
   await page.goto(new URL('/resume/resumes', page.url()).href);
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await clipboard(page.context());
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a résumé' }).click();
   form = page.getByRole('dialog', { name: 'Add a résumé' });
   await form.getByLabel(/^Name/).fill('Everything');
@@ -5840,6 +5878,9 @@ test('Budget and Taxes (December 16): a plan line, a bank file imported twice, p
   await page.locator('.fr-empty').getByRole('button', { name: 'Add a deductible expense' }).click();
   form = page.getByRole('dialog', { name: 'Add a deductible expense' });
   await form.getByLabel('Paid to').fill('Red Cross');
+  // Until April the tax year being gathered for is last year's.
+  const inYear = `${workingYear(await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }))}-01-15`;
+  await form.getByLabel(/^Date/).fill(inYear);
   await form.getByLabel('Amount', { exact: true }).fill('50');
   await form.getByLabel(/^Account/).fill('Everyday Checking');
   await form.getByRole('button', { name: 'Add a deductible expense' }).click();
@@ -9162,6 +9203,7 @@ test('Tasks settings: the count beside it, the week\'s first day, a default remi
   await set('tasks.weekStart', new Date().getDay());
   await set('tasks.weeklyReview', true);
   await page.evaluate(() => { history.pushState(null, '', '/settings'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForFunction(() => !document.querySelector('.fr-task-new')); // Tasks is gone, so it opens anew
   await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('#fr-review');
   assert.deepEqual(errors, []);
@@ -9678,7 +9720,7 @@ test('Search: as you type, grouped by section with words marked, your things as 
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
   const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 's1', title: 'Owls at dusk', publishedAt: NOW - 2 * DAY, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
-  const old = await store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'old', title: 'Nebula notes from last year', publishedAt: NOW - 400 * DAY }, NOW);
+  const old = await store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'old', title: 'Nebula notes from last year', publishedAt: Date.UTC(new Date(NOW).getFullYear() - 1, 6, 1) }, NOW);
   const task = store.addTask({ title: 'Buy a nebula filter', now: NOW });
   await lib('change', [...seed.changes, ...show.changes, ep.change, old.change, ...task.changes, ...store.favorite(seed.keys.a1, NOW)]);
   await lib('change', [{ o: 'set', t: 'Posts', k: ep.key, v: { 'PostBodies.Transcript': '0|Ana|Welcome back\n12.4|Ana|tonight the ring nebula is high in the south' } }]);
@@ -9703,7 +9745,9 @@ test('Search: as you type, grouped by section with words marked, your things as 
   await page.fill('.fr-bigsearch input', 'nebula is:saved');
   await page.waitForFunction(() => document.querySelectorAll('.fr-sres .fr-sres__row').length === 1 && document.querySelector('.fr-sres__title')?.textContent === 'Seeing the Ring Nebula');
   await page.fill('.fr-bigsearch input', 'nebula last year');
-  await page.waitForFunction(() => [...document.querySelectorAll('.fr-sres .fr-sres__title')].map((x) => x.textContent).join() === 'Nebula notes from last year');
+  // In the first days of January, what came an hour or two days ago is from last year too.
+  const lastYear = [['Seeing the Ring Nebula', NOW - 3600_000], ['Owls at dusk', NOW - 2 * DAY]].filter(([, at]) => new Date(at).getFullYear() < new Date(NOW).getFullYear()).map(([t]) => t);
+  await page.waitForFunction((want) => [...document.querySelectorAll('.fr-sres .fr-sres__row .fr-sres__title')].map((x) => x.textContent).sort().join() === want, [...lastYear, 'Nebula notes from last year'].sort().join());
   // in:notes: your notes alone, not the articles or the task; is:bookmark on its own, every bookmark, a bare one by its time.
   const marks = [store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The nebula is a shell of gas', now: NOW }), store.addMoment({ kind: 'Bookmark', itemKey: ep.key, atSeconds: 12, now: NOW })];
   await lib('change', marks.flatMap((m) => m.changes));
@@ -9996,8 +10040,13 @@ test('A note sits above the player bar while something plays, on a phone and a c
     const g = await page.evaluate(() => ({ toast: document.querySelector('.fr-toast')?.getBoundingClientRect().bottom ?? 0, bar: document.querySelector('.fr-pbar')?.getBoundingClientRect().top ?? 0 }));
     assert.ok(g.toast <= g.bar, `${width}: the note ends (${g.toast}) above the bar (${g.bar})`);
     // The bar's own buttons still answer while the note shows.
-    await page.locator('.fr-pbar button[aria-label="Pause"]').click();
-    await page.waitForSelector('.fr-pbar button[aria-label="Play"]');
+    if (ENGINE === 'firefox') {
+      // Audio doesn't play in headless Firefox: only that nothing covers the button.
+      await page.locator('.fr-pbar').getByRole('button', { name: /^(?:Play|Pause)$/ }).first().click({ trial: true });
+    } else {
+      await page.locator('.fr-pbar button[aria-label="Pause"]').click();
+      await page.waitForSelector('.fr-pbar button[aria-label="Play"]');
+    }
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -10217,7 +10266,8 @@ test('Home: its widgets from every section, each opening its table; Needs attent
   await page.evaluate(() => { history.pushState(null, '', '/car'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('.fr-car__big', { hasText: 'Play Comets' }).click();
   await page.waitForSelector('.fr-car__title:has-text("Comets")');
-  await page.waitForSelector('.fr-car__btn--main[aria-label="Pause"]');
+  // Audio doesn't play in headless Firefox, so there the button may still say Play.
+  await page.waitForSelector(ENGINE === 'firefox' ? '.fr-car__btn--main:is([aria-label="Pause"], [aria-label="Play"])' : '.fr-car__btn--main[aria-label="Pause"]');
   // Something wrong: Needs attention comes first.
   await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
@@ -14020,7 +14070,7 @@ for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${
   const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
   if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
   await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(sid)?.section ?? sid}"]`);
-  await page.locator('.fr-screen h1').waitFor();
+  await screenUp(page);
   await page.waitForTimeout(300);
   const names = await page.locator('.fr-spectools__btn').allInnerTexts();
   for (const name of names) {
@@ -14767,9 +14817,16 @@ test('In-depth tools (December 19): Files keeps photographed pages as one PDF an
   const bytes = await page.evaluate(async (sum) => { const r = await (await caches.open('seymour-files')).match(`/files/${sum}`); return r ? [...new Uint8Array(await r.arrayBuffer())].length : 0; }, lease.Checksum);
   assert.equal(bytes, lease.SizeBytes);
   const card = page.locator('li', { hasText: 'Sample lease.pdf' }).filter({ has: page.getByRole('button', { name: 'Open', exact: true }) }).last();
+  // Playwright's Firefox downloads a PDF rather than showing it, and closes the tab it opened.
+  const saved = new Promise((resolve) => { context.once('page', (/** @type {any} */ p) => p.once('download', (/** @type {any} */ d) => resolve(d.url()))); });
   const [tab] = await Promise.all([context.waitForEvent('page'), card.getByRole('button', { name: 'Open', exact: true }).click()]);
-  await tab.waitForURL(/^blob:/);
-  await tab.close();
+  if (ENGINE === 'firefox') {
+    assert.match(String(await Promise.race([saved, tab.waitForURL(/^blob:/).then(() => tab.url(), () => saved)])), /^blob:/);
+    if (!tab.isClosed()) await tab.close().catch(() => {});
+  } else {
+    await tab.waitForURL(/^blob:/);
+    await tab.close();
+  }
   // Export everything: one zip, a folder for each kind, and index.csv.
   await page.locator('.fr-spectools__btn', { hasText: 'Export everything' }).click();
   const ex = page.getByRole('dialog', { name: 'Export everything' });

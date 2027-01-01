@@ -1,6 +1,8 @@
 // Every dollar is counted once, on the sample family.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import { runTool, toolFields } from '../app/core/query.js'; import { Store, loadSample } from '../app/core/store.js'; import { costLines, costKeys, oddDates, sharedPayments, total, yearlyCost } from '../app/core/money.js'; import { addTo, today } from '../app/core/dates.js';
+import { runTool, toolFields } from '../app/core/query.js'; import { Store, loadSample } from '../app/core/store.js'; import { costLines, costKeys, oddDates, sharedPayments, total, yearlyCost } from '../app/core/money.js'; import { addTo, clock, today } from '../app/core/dates.js';
+// The sample's pay stubs are dated back from today, so one fixed day keeps the sums below the same all year.
+clock.now = () => new Date(2026, 11, 25, 10).getTime();
 const at = (p) => new URL(`../${p}`, import.meta.url); const s = new Store(JSON.parse(readFileSync(at('data/tables.json'))));
 loadSample(s, readdirSync(at('sample/')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(at(`sample/${f}`)))));
 const car = s.byKey('Vehicles', 'car-ecto'); const cost = () => yearlyCost(s, 'Vehicles', car).total;
@@ -125,7 +127,12 @@ test('the official figures come from their table, not from code', async () => {
   has(await tool('D09', 'deductions', {}, q), '$33,000 standard');
 });
 test('the refund counts pay stubs with no year-to-date total', async () => { has(await tool('D09', 'estimate'), 'Federal refund of about $5,558'); });
-test('both halves of a year with two mileage rates are shown with their days', async () => { const r = await tool('D09', 'figures', { year: '2026', group: 'Mileage' }); has(r, 'Business, Jan 1 to Jun 30'); has(r, 'Business, Jul 1 to Dec 31'); });
+test('both halves of a year with two mileage rates are shown with their days', async () => {
+  // A day in another year is written with its year, so this looks from both sides of New Year.
+  const real = clock.now; try {
+    for (const [at, y] of [[new Date(2026, 11, 25, 10), ''], [new Date(2027, 0, 1, 10), ', 2026']]) { clock.now = () => at.getTime(); const r = await tool('D09', 'figures', { year: '2026', group: 'Mileage' }); has(r, `Business, Jan 1${y} to Jun 30${y}`); has(r, `Business, Jul 1${y} to Dec 31${y}`); }
+  } finally { clock.now = real; }
+});
 test('a required withdrawal is the balance over the divisor, less what came out', async () => { assert.equal(Math.round((31880 / 25.5 - 800) * 100) / 100, 450.2); has(await tool('D07', 'must-take', { year: '2026' }), '$450.20'); });
 test('net worth is what is owned less what is owed', async () => { const r = await tool('D07', 'net-worth'); has(r, '$232,654.48'); assert.equal(Math.round((395428.82 - 162774.34) * 100), 23265448); has(r, '$395,428.82'); has(r, '$162,774.34'); });
 test('a coverage gap names the dollars the house is short', async () => { has(await tool('D06', 'gaps'), '$36,000'); });

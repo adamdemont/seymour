@@ -3,76 +3,76 @@
   "accents": {
     "green": {
       "midnight": {
-        "accent": "#2c7e3b",
+        "accent": "#237d56",
         "on-accent": "#ffffff",
-        "accent-text": "#56a661",
-        "accent-soft": "#173232"
+        "accent-text": "#52a77e",
+        "accent-soft": "#153339"
       },
       "daylight": {
-        "accent": "#267937",
+        "accent": "#1f7a54",
         "on-accent": "#ffffff",
-        "accent-text": "#267937",
-        "accent-soft": "#e5efe7"
+        "accent-text": "#1e7953",
+        "accent-soft": "#e4efea"
       },
       "paper": {
-        "accent": "#267937",
+        "accent": "#1f7a54",
         "on-accent": "#ffffff",
-        "accent-text": "#267937",
-        "accent-soft": "#e5ede2"
+        "accent-text": "#1b7852",
+        "accent-soft": "#e4ede5"
       },
       "sepia": {
-        "accent": "#267937",
+        "accent": "#1f7a54",
         "on-accent": "#ffffff",
-        "accent-text": "#136b2a",
-        "accent-soft": "#dde0c7"
+        "accent-text": "#016a45",
+        "accent-soft": "#dce0cb"
       },
       "meadow": {
-        "accent": "#267937",
+        "accent": "#1f7a54",
         "on-accent": "#ffffff",
-        "accent-text": "#207433",
-        "accent-soft": "#e1ede2"
+        "accent-text": "#15734e",
+        "accent-soft": "#e1ede5"
       },
       "night": {
-        "accent": "#30823f",
+        "accent": "#28815a",
         "on-accent": "#ffffff",
-        "accent-text": "#59a964",
-        "accent-soft": "#1e352a"
+        "accent-text": "#54a980",
+        "accent-soft": "#1d3531"
       },
       "forest": {
-        "accent": "#2f813e",
+        "accent": "#278059",
         "on-accent": "#ffffff",
-        "accent-text": "#59a964",
-        "accent-soft": "#193622"
+        "accent-text": "#53a87f",
+        "accent-soft": "#173629"
       },
       "contrast": {
-        "accent": "#025a1e",
+        "accent": "#01593a",
         "on-accent": "#ffffff",
-        "accent-text": "#025a1e",
-        "accent-soft": "#ebf2ed"
+        "accent-text": "#01593a",
+        "accent-soft": "#ebf2ef"
       },
       "sky": {
-        "accent": "#267937",
+        "accent": "#1f7a54",
         "on-accent": "#ffffff",
-        "accent-text": "#247735",
-        "accent-soft": "#e5efe7"
+        "accent-text": "#1a7651",
+        "accent-soft": "#e4efea"
       },
       "graphite": {
-        "accent": "#287b39",
+        "accent": "#1f7a54",
         "on-accent": "#ffffff",
-        "accent-text": "#53a35e",
-        "accent-soft": "#1b2f22"
+        "accent-text": "#4ea37a",
+        "accent-soft": "#1a3029"
       },
       "dusk": {
-        "accent": "#2d7f3c",
+        "accent": "#257e58",
         "on-accent": "#ffffff",
-        "accent-text": "#56a661",
-        "accent-soft": "#23302f"
+        "accent-text": "#50a57c",
+        "accent-soft": "#213036"
       },
       "contrast-dark": {
-        "accent": "#6cbd77",
+        "accent": "#67bc92",
         "on-accent": "#000000",
-        "accent-text": "#6cbd77",
-        "accent-soft": "#111e13"
+        "accent-text": "#67bc92",
+        "accent-soft": "#101e17"
       }
     },
     "blue": {

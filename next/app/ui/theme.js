@@ -2,14 +2,14 @@
 import { app, setting } from './base.js';
 
 export const THEMES = {
-  daylight: { name: 'Daylight', about: 'Clean white, cranberry accent', set: 'light', bg: '#fbfaf8', surface: '#ffffff', sunk: '#f1efeb', ink: '#1c1a19', muted: '#4f4945', rule: '#ddd8d1', accent: '#a3202b', onAccent: '#ffffff' },
-  paper: { name: 'Paper', about: 'Warm cream, easy on the eyes', set: 'light', bg: '#f6eedc', surface: '#fdf8ec', sunk: '#ece1c8', ink: '#2a2118', muted: '#54483a', rule: '#d8caab', accent: '#8a1c24', onAccent: '#ffffff' },
+  daylight: { name: 'Daylight', about: 'Clean white, Seymour green', set: 'light', bg: '#fbfaf8', surface: '#ffffff', sunk: '#f1efeb', ink: '#1c1a19', muted: '#4f4945', rule: '#ddd8d1', accent: '#1f7a54', onAccent: '#ffffff' },
+  paper: { name: 'Paper', about: 'Warm cream, easy on the eyes', set: 'light', bg: '#f6eedc', surface: '#fdf8ec', sunk: '#ece1c8', ink: '#2a2118', muted: '#54483a', rule: '#d8caab', accent: '#1b6a49', onAccent: '#ffffff' },
   sky: { name: 'Clear sky', about: 'Cool and quiet blue', set: 'light', bg: '#f2f6fa', surface: '#ffffff', sunk: '#e4ecf4', ink: '#14202b', muted: '#3f4e5c', rule: '#cddae6', accent: '#0b5c94', onAccent: '#ffffff' },
-  greenhouse: { name: 'Greenhouse', about: 'Leafy light, deep green accent', set: 'light', bg: '#f3f7ef', surface: '#fdfffb', sunk: '#e4ecdc', ink: '#18230f', muted: '#424f3b', rule: '#cfdbc4', accent: '#2f6b1c', onAccent: '#ffffff' },
-  night: { name: 'Night', about: 'Soft charcoal', set: 'dark', bg: '#17191d', surface: '#20242a', sunk: '#121417', ink: '#eceae6', muted: '#b8bec6', rule: '#363c45', accent: '#f0717a', onAccent: '#1b0b0d' },
-  pitcher: { name: 'Pitcher plant', about: 'Dark plum and red, like the logo', set: 'dark', bg: '#1d1216', surface: '#291a20', sunk: '#160d10', ink: '#f6ebe6', muted: '#c4aab0', rule: '#46303a', accent: '#f47c78', onAccent: '#21080c' },
+  greenhouse: { name: 'Greenhouse', about: 'Leafy light, Seymour green', set: 'light', bg: '#f3f7ef', surface: '#fdfffb', sunk: '#e4ecdc', ink: '#18230f', muted: '#424f3b', rule: '#cfdbc4', accent: '#1b6a49', onAccent: '#ffffff' },
+  night: { name: 'Night', about: 'Soft charcoal, Seymour green', set: 'dark', bg: '#17191d', surface: '#20242a', sunk: '#121417', ink: '#eceae6', muted: '#b8bec6', rule: '#363c45', accent: '#4db687', onAccent: '#08170f' },
+  pitcher: { name: 'Evening', about: 'Deep green, like the logo', set: 'dark', bg: '#0b2a20', surface: '#0f3d2e', sunk: '#082018', ink: '#eef6ef', muted: '#b3cbbd', rule: '#2a5c49', accent: '#4db687', onAccent: '#08170f' },
   dimension: { name: 'Fifth dimension', about: 'Black and white, as if for television', set: 'dark', bg: '#101010', surface: '#1b1b1b', sunk: '#090909', ink: '#f4f4f4', muted: '#b4b4b4', rule: '#3a3a3a', accent: '#ffffff', onAccent: '#101010' },
-  contrast: { name: 'High contrast, light', about: 'Black on white, strong lines', set: 'hcLight', bg: '#ffffff', surface: '#ffffff', sunk: '#f2f2f2', ink: '#000000', muted: '#333333', rule: '#595959', accent: '#8a0016', onAccent: '#ffffff' },
+  contrast: { name: 'High contrast, light', about: 'Black on white, strong lines', set: 'hcLight', bg: '#ffffff', surface: '#ffffff', sunk: '#f2f2f2', ink: '#000000', muted: '#333333', rule: '#595959', accent: '#0f3d2e', onAccent: '#ffffff' },
   contrastDark: { name: 'High contrast, dark', about: 'White on black, strong lines', set: 'hcDark', bg: '#000000', surface: '#0a0a0a', sunk: '#000000', ink: '#ffffff', muted: '#dcdcdc', rule: '#a6a6a6', accent: '#ffd166', onAccent: '#000000' },
 };
 app.restyle = () => applyTheme();

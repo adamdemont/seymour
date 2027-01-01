@@ -133,9 +133,13 @@ const clock12 = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`; const NO_ZIP =
 export const uvToday = {
   id: 'uv-today', service: 'epa-uv', label: 'Get today\'s UV by the hour', sends: 'only your ZIP code.', tools: ['F04/sunscreen', 'F03/best-window'],
   ask: (v, s) => { const zip = zipOf(s); return zip ? { key: `${zip}:${today()}`, zip } : { say: NO_ZIP }; },
-  async get(net, { zip }) { const l = uvHours(await net.json('epa-uv', `The UV index for ZIP ${zip}`, `${UV}/${zip}/JSON`)); if (!l.length) throw new NoAnswer('none', 'The EPA has no UV forecast for that ZIP.'); return l; },
+  async get(net, { zip }) { 
+    // Some nights the EPA has the day's highest but no hours yet, for every ZIP. The highest alone is still worth having.
+    let l = []; try { l = uvHours(await net.json('epa-uv', `The UV index for ZIP ${zip}`, `${UV}/${zip}/JSON`)); } catch (e) { if (!(e instanceof NoAnswer && e.kind === 'none')) throw e; }
+    if (l.length) return l; const d = await net.json('epa-uv', `The day's highest UV for ZIP ${zip}`, `${UV.replace('HOURLY', 'DAILY')}/${zip}/JSON`); const uv = Array.isArray(d) ? num(d[0]?.UV_INDEX) : null; if (uv === null) throw new NoAnswer('none', 'The EPA has no UV forecast for that ZIP.'); return [{ hour: null, uv }];
+  },
   keep(s, x, l, w) { const r = dayRow(s); if (r) w.put('WeatherForecasts', r.Key, { UVIndex: Math.max(...l.map((y) => y.uv)) }); },
-  show: (l) => { const top = Math.max(...l.map((x) => x.uv)); const high = l.filter((x) => x.uv >= 3); return { headline: `Today's highest UV: ${top}`, items: top > 0 ? [{ title: `UV ${top} at ${clock12(l.find((x) => x.uv === top).hour)}`, sub: high.length ? `3 or more from ${clock12(high[0].hour)} to ${clock12(high.at(-1).hour + 1)}: protect skin and eyes then` : 'Below 3 all day', label: 'Use it', set: { uv: top } }] : undefined, lines: l.filter((x) => x.uv > 0).map((x) => ({ label: clock12(x.hour), value: String(x.uv) })), credit: 'Forecast by the EPA and the National Weather Service.' }; },
+  show: (l) => { const top = Math.max(...l.map((x) => x.uv)); const high = l.filter((x) => x.uv >= 3); if (l[0].hour === null) return { headline: `Today's highest UV: ${top}`, items: top > 0 ? [{ title: `UV ${top} at its highest`, sub: top >= 3 ? 'Protect skin and eyes, most of all around midday' : 'Below 3 all day', label: 'Use it', set: { uv: top } }] : undefined, credit: 'The EPA has no hour by hour forecast right now. This is its highest for the day, with the National Weather Service.' }; return { headline: `Today's highest UV: ${top}`, items: top > 0 ? [{ title: `UV ${top} at ${clock12(l.find((x) => x.uv === top).hour)}`, sub: high.length ? `3 or more from ${clock12(high[0].hour)} to ${clock12(high.at(-1).hour + 1)}: protect skin and eyes then` : 'Below 3 all day', label: 'Use it', set: { uv: top } }] : undefined, lines: l.filter((x) => x.uv > 0).map((x) => ({ label: clock12(x.hour), value: String(x.uv) })), credit: 'Forecast by the EPA and the National Weather Service.' }; },
 };
 const POLLUTANT = { 'PM2.5': 'Fine particles', PM10: 'Coarse particles', O3: 'Ozone', OZONE: 'Ozone' };
 export const air = {

@@ -48,7 +48,7 @@ test('each of the six section types has a color', () => {
 });
 
 test('Daylight and Midnight keep Seymour green; the other themes each have their own accent', () => {
-  assert.equal(value('accent', 'daylight'), '#267937');
+  assert.equal(value('accent', 'daylight'), '#1f7a54');
   const own = ['daylight', 'paper', 'sepia', 'meadow', 'sky', 'night', 'forest', 'graphite', 'dusk'].map((t) => value('accent', t));
   assert.equal(new Set(own).size, own.length, 'two themes share an accent');
 });

@@ -7,10 +7,10 @@
   </picture>
 </p>
 
-The logo is a Nepenthes rajah pitcher plant drawn in clean ink with a matte finish: a
-red pitcher with a ribbed orange rim, a round lid, two leaves and a coiled tendril. The
-name is set in Fraunces ExtraBold. Chosen October 22, 2026; see
-[decision 2](../docs/decisions/0002-logo.md).
+The logo is "Classic": a monocle hanging over a bow tie, joined by its cord, in white and
+light green on a deep green square. The name is set in Fraunces ExtraBold. The slogan is
+**Know more. See more.** Approved December 26, 2026, in place of the pitcher plant; see
+[decision 12](../docs/decisions/0012-monocle-logo.md).
 
 ## Which file to use
 
@@ -18,32 +18,26 @@ All logo files are SVG, so they stay sharp at any size.
 
 | Where | File |
 | --- | --- |
-| Logo, 96 px and larger | [`logo/mark.svg`](logo/mark.svg) |
-| Logo, 40 to 96 px | [`logo/mark-small.svg`](logo/mark-small.svg) |
-| Logo, 16 to 32 px | [`logo/mark-tiny.svg`](logo/mark-tiny.svg) |
+| Logo, any size | [`logo/mark.svg`](logo/mark.svg) |
+| Logo on a deep green background, without its square | [`logo/mark-dark.svg`](logo/mark-dark.svg) |
 | Logo with the name, side by side | [`logo/lockup-horizontal.svg`](logo/lockup-horizontal.svg) |
 | Logo with the name, stacked | [`logo/lockup-stacked.svg`](logo/lockup-stacked.svg) |
 | The name alone | [`logo/wordmark.svg`](logo/wordmark.svg) |
 | One color, on white | [`logo/mono-black.svg`](logo/mono-black.svg) |
 | One color, on black | [`logo/mono-white.svg`](logo/mono-white.svg) |
 
-On dark backgrounds use the `-dark` version of the same file. It adds a thin cream
-outline so the black linework doesn't disappear, and the name turns cream.
-
-The small and tiny versions aren't just scaled down. They drop fine details (lid dots,
-veins, most ribs) and thicken the lines so the logo stays clear when it's small.
+On dark backgrounds use the `-dark` version of the same file: the name turns white.
 
 ## Feed icon
 
 A plain feed (one with no platform mark of its own) shows the standard feed icon, its
-orange swapped for the logo's colors: a cranberry square (`#B8282F`, the pitcher's red)
-with a cream dot and waves (`#EFE5CF`, the paper). The shape is the standard one,
-unchanged. File: [`icons/feed.svg`](icons/feed.svg); the app draws the same icon in
-`app/Brand.jsx`. Chosen December 2, 2026.
+orange swapped for Seymour green (`#1F7A54`) with a white dot and waves. The shape is the
+standard one, unchanged. File: [`icons/feed.svg`](icons/feed.svg); the app draws the same
+icon in `app/Brand.jsx`.
 
 ## App icons
 
-Every icon has the logo on cream paper (`#efe5cf`), sized to sit inside each platform's
+Every icon has the logo on deep green (`#0f3d2e`), sized to sit inside each platform's
 safe area. The PNGs have no transparency, as app stores require.
 
 | Where | File |
@@ -54,17 +48,8 @@ safe area. The PNGs have no transparency, as app stores require.
 | iPhone home screen | [`icons/apple-touch-icon.png`](icons/apple-touch-icon.png) (180 px; iOS rounds the corners) |
 | Browser tab | [`icons/favicon.svg`](icons/favicon.svg), with [`icons/favicon.ico`](icons/favicon.ico) (16, 32 and 48 px) for older browsers |
 
-The test site serves `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` from its
-root. The real app's manifest (Phase 3) should list:
-
-```json
-"icons": [
-  { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-  { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-  { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-  { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-]
-```
+`build.py` copies these to both apps and the test site. The manifests that list them are
+`app/public/manifest.webmanifest` and the one `next/tools/site.mjs` writes.
 
 ## Shared links
 
@@ -79,13 +64,14 @@ apps allow for a preview.
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| Ink | `#171212` | Linework, the name on light backgrounds |
-| Paper | `#efe5cf` | Icon background, the name and outline on dark backgrounds |
-| Night | `#1c1a17` | Dark backgrounds |
-| Pitcher red | `#b8282f` | The pitcher |
-| Rim orange | `#e57a35` | The rim |
-| Lid red | `#6e1220` | The back of the lid |
-| Leaf green | `#5f9a35` | Leaves and tendril |
+| Deep green | `#0f3d2e` | The logo's square, the name on light backgrounds |
+| Seymour green | `#1f7a54` | Both apps' main green: buttons, links, the feed icon |
+| Light green | `#4db687` | The cord and bow tie, and Seymour green on dark screens |
+| Pale green | `#dcebdc` | Quiet backgrounds |
+| White | `#ffffff` | The monocle, the name on dark backgrounds |
+
+White on Seymour green is 5.3:1, and light green on the dark screens is over 4.5:1, so both
+carry small text.
 
 ## The name
 
@@ -97,33 +83,19 @@ files have the letters drawn as shapes, so they look right without the font inst
 ## Using the logo
 
 - Leave clear space around the logo of at least a quarter of its height on every side.
-- Don't stretch, rotate, recolor, crop, or add shine, shadows or other effects. The
-  finish is matte on purpose.
+- Don't stretch, rotate, recolor, crop, or add shine, shadows or other effects.
 - Use the files as they are. To change the drawing, change `source/build.py` and rebuild.
-
-### Keep it a real plant
-
-The logo is a real carnivorous plant, not a character. Any future version, by anyone,
-must keep it that way:
-
-- no face, eyes, lips, teeth or tongue, and nothing dripping from the rim
-- no flowerpot
-- keep the pitcher red and the rim orange, not a green body with a red mouth
-- only draw parts the real plant has: pitcher, ribbed rim, lid, leaves, tendril
-
-### Before launch
-
-An intellectual-property lawyer should review the logo, the name and the slogan together
-before Seymour launches publicly. Until then the slogan ("Feed Me, See More") stays out
-of the logo files. See [decision 2](../docs/decisions/0002-logo.md).
+- Only the monocle, its cord and the bow tie. No face, hat or mustache, which would bring it
+  close to other companies' gentleman logos.
 
 ## Rebuilding the files
 
-`source/build.py` draws the logo in code and writes every file in `logo/` and `icons/`,
-then copies the favicons to the test site.
+`source/build.py` draws the logo in code, writes every file in `logo/` and `icons/`, and
+copies the icons to both apps. The PNGs are drawn by the Chromium the tests use.
 
 ```sh
+npm ci
 pip install -r brand/source/requirements.txt
-python3 -m playwright install chromium
 python3 brand/source/build.py
+node scripts/share-image.mjs
 ```

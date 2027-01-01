@@ -20,7 +20,7 @@ MARGIN = 0.05
 # The choices, in the order Settings lists them: a hue each, vivid enough to be a color and
 # dark enough under white in the light themes.
 ACCENTS = {
-    'green': '#267937',
+    'green': '#1f7a54',
     'blue': '#2560c9',
     'purple': '#7044c4',
     'rose': '#b8325f',

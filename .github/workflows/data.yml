@@ -1,6 +1,6 @@
 # Data refresh (Adam, December 19): every month, the standard lists Seymour bundles (states'
 # jobs and industries, subjects, job titles, countries, languages, currencies, units, airports,
-# topics) are refreshed from commons, which refreshes them from the official sources on the 1st
+# topics) are refreshed from commons, which refreshes them from the official sources on the 4th
 # (scripts/refresh-data.mjs). When anything changed, this opens a pull request with the new
 # files for review; nothing is merged or deployed by it, and it writes to no paid service.
 # Cost: $0 (a public repository's standard runner, about two minutes a month).
@@ -10,7 +10,7 @@ name: Data refresh
 on:
   workflow_dispatch:
   schedule:
-    - cron: '41 10 5 * *' # the 5th of each month, 10:41 UTC (after commons' refresh on the 1st)
+    - cron: '41 10 5 * *' # the 5th of each month, 10:41 UTC (after commons' refresh on the 4th)
 permissions:
   contents: write
   pull-requests: write
@@ -57,5 +57,14 @@ jobs:
           git add core
           git commit -m "Data refresh $(date -u +%Y-%m): standard lists from commons"
           git push --force origin "$branch"
-          gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="Data refresh $(date -u +%Y-%m)" -f head="$branch" -f base="${GITHUB_REF_NAME}" \
-            -f body="The monthly refresh of Seymour's standard lists from commons (scripts/refresh-data.mjs). Review the changed files, let the checks run, and merge." || echo "A pull request for $branch is already open."
+          # One is already open for this month: the push above updated it.
+          if [ "$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${branch}" --jq length)" != "0" ]; then
+            echo "The pull request for $branch is already open and now has the newest files."
+            exit 0
+          fi
+          # A refusal fails the run, so a month's update can't go missing behind a green check.
+          if ! gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="Data refresh $(date -u +%Y-%m)" -f head="$branch" -f base="${GITHUB_REF_NAME}" \
+            -f body="The monthly refresh of Seymour's standard lists from commons (scripts/refresh-data.mjs). Review the changed files, let the checks run, and merge." --jq .html_url; then
+            echo "::error::The lists changed, but GitHub refused to open the pull request. The files are on the branch $branch. Tick 'Allow GitHub Actions to create and approve pull requests' in the repository's Settings > Actions > General, then run this workflow again."
+            exit 1
+          fi

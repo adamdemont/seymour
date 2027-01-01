@@ -1,6 +1,6 @@
 // Money, government and law tools: no rule shown for the wrong state, no danger answered with an errand, nothing pre-answered.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import { Store, loadSample } from '../app/core/store.js'; import { toolFields, runTool } from '../app/core/query.js'; import { findTools } from '../app/core/find.js';
+import { Store, loadSample } from '../app/core/store.js'; import { toolFields, runTool } from '../app/core/query.js'; import { findTools } from '../app/core/find.js'; import { clock } from '../app/core/dates.js';
 const dir = new URL('../', import.meta.url); const json = (p) => JSON.parse(readFileSync(new URL(p, dir)));
 const s = new Store(json('data/tables.json')); loadSample(s, readdirSync(new URL('sample/', dir)).filter((f) => f.endsWith('.json')).map((f) => json(`sample/${f}`)), () => {});
 const run = async (c, k, v = {}) => { const m = (await import(`../app/modules/${c}.js`)).default; const t = m.tools.find((x) => x.key === k); const f = Object.fromEntries(toolFields(s, t).map((x) => [x.key, x.default ?? x.sample ?? null])); return runTool(s, t, { ...f, ...v }); };
@@ -91,11 +91,15 @@ test('something else takes your words and still helps', async () => {
 });
 test('the other half of a couple follows the person picked', async () => { const me = s.byKey('People', 'p-rowan').ID; assert.match(all(await run('D07', 'social-security', { who: me })), /For the one left/); });
 test('round 9: the tax credit limit matches the household typed, by children and filing', async () => {
+  // The limits below are 2026's, so the day is one in 2026.
+  const real = clock.now; clock.now = () => new Date(2026, 11, 25, 10).getTime(); try {
   const row = async (o) => (await run('E06', 'screener', o)).table.rows; const eitc = async (o) => (await row(o)).find((r) => r[0] === 'Earned Income Tax Credit');
   const alone = await row({ n: 1, inc: 1900 }); assert.ok(!alone.some((r) => /school meals|child care|WIC|Head Start/i.test(r[0]))); const e = await eitc({ n: 1, inc: 1900 }); assert.equal(e[1], 'Not likely'); assert.match(e[2], /\$19,540, the 2026 limit with no children/);
   const top = { 0: [19540, 26820], 1: [51593, 58863], 2: [58629, 65899], 3: [62974, 70244] };
   for (const [k, l] of Object.entries(top)) for (const [i, file] of ['Not with a spouse', 'With my spouse'].entries()) { const o = { n: Number(k) + 1 + i, kids: Number(k), file }; const say = l[i].toLocaleString('en-US'); const under = await eitc({ ...o, inc: Math.floor(l[i] / 12) }); assert.match(under[2], new RegExp(`under \\$${say}`)); assert.equal(under[1], 'Likely'); const over = await eitc({ ...o, inc: Math.ceil(l[i] / 12) + 1 }); assert.equal(over[1], 'Not likely'); assert.match(over[2], new RegExp(say)); }
   assert.match((await eitc({ n: 3, inc: 4400 }))[2], /Depends on the children/);
+  } finally { clock.now = real; }
+  assert.match((await run('E06', 'screener', { n: 1, inc: 1900 })).table.rows.find((r) => r[0] === 'Earned Income Tax Credit')[2], /, the \d{4} limit with no children/);
 });
 test('round 9: no statement date, no fraud deadline', async () => {
   for (const what of ['Someone used my card number', 'A check was forged or changed']) { const r = await run('D01', 'first-aid', { what }); assert.match(all(r), /Needs the statement date/); assert.equal(r.save.rows[0].set.ReportByDate, null); assert.ok((await run('D01', 'first-aid', { what, statement: '2026-11-15' })).save.rows[0].set.ReportByDate); }
