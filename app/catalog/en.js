@@ -277,7 +277,7 @@ export default {
   'frame.setup.continue': 'Continue',
   'frame.setup.continueWith': { one: 'Continue with 1 module', other: 'Continue with {n} modules' },
   'frame.setup.openToday': 'Open Today',
-  'frame.setup.hello': 'Feed me. See more.',
+  'frame.setup.hello': 'Know more. See more.',
   'frame.setup.helloLead': 'Seymour follows the things you care about, notices when they change, helps you act, and remembers for you. Sites, shows, jobs, prices, recalls, places, dates: one calm app, no algorithm, no ads, no account.',
   'frame.setup.four.follow': 'Follow',
   'frame.setup.four.follow.text': 'Anything with a link or a name',

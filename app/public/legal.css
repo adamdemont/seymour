@@ -8,10 +8,10 @@
 
 :root {
   color-scheme: light dark;
-  --canvas: #e9ecef; --surface: #fbfcfd; --ink: #1a2029; --ink-2: #343b46; --muted: #59616e; --rule: #dce0e5; --link: #247735;
+  --canvas: #e9ecef; --surface: #fbfcfd; --ink: #1a2029; --ink-2: #343b46; --muted: #59616e; --rule: #dce0e5; --link: #1f7a54;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --canvas: #0c1424; --surface: #111c31; --ink: #d9e2f2; --ink-2: #b7c3d9; --muted: #8d9bb5; --rule: #22304b; --link: #45a857; }
+  :root { --canvas: #0c1424; --surface: #111c31; --ink: #d9e2f2; --ink-2: #b7c3d9; --muted: #8d9bb5; --rule: #22304b; --link: #4db687; }
 }
 
 * { box-sizing: border-box; }

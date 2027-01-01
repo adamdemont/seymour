@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A new logo, one green, and "Know more. See more." (January 1, 2027)
+
+- **A new logo**: a monocle over a bow tie, on your home screen, your browser tab, the side panel
+  and the picture a shared link shows. If Seymour is already on your home screen, the old picture
+  can stay for a few days, until your phone checks for a new one.
+- **One green everywhere**: buttons, links, the feed icon and the public pages share it. An accent
+  you chose yourself stays as it was.
+- **A new slogan**: "Know more. See more."
+
 ## The privacy policy names every service (December 31, 2026)
 
 - **Every outside service, by name**: the privacy policy now lists each one, when it's asked and

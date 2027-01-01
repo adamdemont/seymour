@@ -18,8 +18,8 @@ import { makeTheme, cleanHex, themeCode, readThemeCode, PICKED, MORE } from './t
 const MAX_SAVED = 12;
 
 const STARTS = ['light', 'paper', 'sepia', 'meadow', 'sky', 'dark', 'night', 'forest', 'graphite', 'dusk', 'contrast', 'contrastDark'];
-// Quick accents: the six Settings offers and the pitcher's cranberry.
-const ACCENTS = /** @type {const} */ ([['green', '#267937'], ['blue', '#2560c9'], ['purple', '#7044c4'], ['rose', '#b8325f'], ['orange', '#b4530f'], ['teal', '#0f7470'], ['cranberry', '#b8282f']]);
+// Quick accents: the six Settings offers and cranberry.
+const ACCENTS = /** @type {const} */ ([['green', '#1f7a54'], ['blue', '#2560c9'], ['purple', '#7044c4'], ['rose', '#b8325f'], ['orange', '#b4530f'], ['teal', '#0f7470'], ['cranberry', '#b8282f']]);
 const SCALE = /** @type {Record<string, number>} */ ({ small: 0.9375, normal: 1, large: 1.125, larger: 1.25, largest: 1.5 });
 const w = (/** @type {string} */ k, /** @type {Record<string, any>} */ v = {}) => t(`frame.setting.tmaker.${k}`, v);
 

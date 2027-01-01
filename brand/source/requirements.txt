@@ -1,5 +1,4 @@
-# For brand/source/build.py only. Then run: python3 -m playwright install chromium
+# For brand/source/build.py only. The PNGs are drawn by the Chromium the tests use (npm ci).
 fonttools==4.66.1
 uharfbuzz==0.56.4
 pillow==12.3.0
-playwright

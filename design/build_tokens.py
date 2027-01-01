@@ -222,9 +222,9 @@ color = [
     {'name': 'rule-strong', 'value': per('rulestrong'), 'usage': 'The edge of a control: text fields, selects, checkboxes, switches off, secondary buttons. At least 3:1 on canvas, surface and surface-2.'},
     {'name': 'hover', 'value': per('hover'), 'usage': 'Laid over a row or quiet button under the pointer.'},
     {'name': 'scrim', 'value': per('scrim'), 'usage': 'Behind a dialog or the phone sidebar, over the whole app.'},
-    {'name': 'accent', 'value': per('accent'), 'usage': 'Fills: the primary button, a switch or checkbox that is on, the unread dot, progress, the current nav item’s marker. Default green #267937; people can choose any accent, and Seymour recomputes accent-text, accent-soft and on-accent to keep these floors. At least 3:1 on canvas, surface and surface-2. High contrast uses a darker green to reach 7:1 under white.'},
+    {'name': 'accent', 'value': per('accent'), 'usage': 'Fills: the primary button, a switch or checkbox that is on, the unread dot, progress, the current nav item’s marker. Default green #1f7a54; people can choose any accent, and Seymour recomputes accent-text, accent-soft and on-accent to keep these floors. At least 3:1 on canvas, surface and surface-2. High contrast uses a darker green to reach 7:1 under white.'},
     {'name': 'on-accent', 'value': per('onaccent'), 'usage': 'Text and icons on an accent fill (the primary button’s label, a checkmark).'},
-    {'name': 'accent-text', 'value': per('accenttext'), 'usage': 'Accent as text: links, the current nav item’s label, selected counts. On canvas, surface, surface-2 and accent-soft. The dark themes lighten it, since #267937 is only 3.2:1 there.'},
+    {'name': 'accent-text', 'value': per('accenttext'), 'usage': 'Accent as text: links, the current nav item’s label, selected counts. On canvas, surface, surface-2 and accent-soft. The dark themes lighten it, since #1f7a54 is only 3.2:1 there.'},
     {'name': 'accent-soft', 'value': per('accentsoft'), 'usage': 'The selected row, the current sidebar item, a checked menu option. Text on it stays ink, ink-2 or accent-text.'},
     {'name': 'focus', 'value': '{accent-text}', 'usage': 'The keyboard focus ring: a 2px solid outline, 2px out from the control (3px with Stronger focus outline). At least 3:1 on every ground.'},
     {'name': 'danger', 'value': per('danger'), 'usage': 'Errors and things that delete for good: the Errors log level, Delete for good, a failed feed. As text on canvas, surface, surface-2 and danger-soft; as the danger button’s fill under on-danger. Always with an icon and a word.'},
@@ -251,13 +251,10 @@ for key, feed, item, hexv, hc in TYPES:
     })
 
 BRAND = [
-    ('brand-ink', '#171212', 'The logo\u2019s linework and the name on light grounds.'),
-    ('brand-paper', '#efe5cf', 'The app icon\u2019s background; the name and outline on dark grounds.'),
-    ('brand-night', '#1c1a17', 'The dark ground behind the logo in brand pieces.'),
-    ('brand-pitcher', '#b8282f', 'The pitcher.'),
-    ('brand-rim', '#e57a35', 'The ribbed rim.'),
-    ('brand-lid', '#6e1220', 'The back of the lid.'),
-    ('brand-leaf', '#5f9a35', 'The leaves and tendril.'),
+    ('brand-deep', '#0f3d2e', 'The logo\u2019s tile, and the name on light grounds.'),
+    ('brand-green', '#1f7a54', 'Seymour green: the feed icon, and the default accent.'),
+    ('brand-light', '#4db687', 'The logo\u2019s cord and bow tie.'),
+    ('brand-pale', '#dcebdc', 'A quiet ground behind brand pieces.'),
 ]
 for name, hexv, use in BRAND:
     color.append({'name': name, 'value': hexv, 'usage': use + ' The same in every theme. Brand moments only (the setup welcome, About, the cover, store listings), never interface states or text.'})

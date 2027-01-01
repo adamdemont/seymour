@@ -133,7 +133,7 @@ export function makeTheme(picks, { high = false } = {}) {
   };
   // The accent: a fill 3:1 on the grounds whose label (white or black) reads on it. Of the tones of
   // your hue that do both, the nearest to yours.
-  const yourAccent = cleanHex(picks.accent) ?? (dark ? '#2c7e3b' : '#267937');
+  const yourAccent = cleanHex(picks.accent) ?? (dark ? '#2a815b' : '#1f7a54');
   const fits = (/** @type {string} */ h) => grounds.every((g) => contrast(h, g) >= 3) && Math.max(contrast('#ffffff', h), contrast('#000000', h)) >= text;
   let accent = yourAccent;
   if (!fits(accent)) {

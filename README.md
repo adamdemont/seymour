@@ -3,7 +3,7 @@
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/logo/lockup-horizontal-dark.svg">
-    <img src="brand/logo/lockup-horizontal.svg" alt="Seymour logo: a red pitcher plant beside the name Seymour" width="360">
+    <img src="brand/logo/lockup-horizontal.svg" alt="Seymour logo: a monocle over a bow tie beside the name Seymour" width="360">
   </picture>
 </p>
 

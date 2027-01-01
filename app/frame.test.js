@@ -902,7 +902,7 @@ test('Sports: a team followed by its schedule\'s calendar, its next and last gam
 test('Setup: a new library opens Setup; a starting point picks its modules and the rest go off, Everything leaving the sensitive ones off; private ones suggest App lock; Ready opens Today; Skip setup keeps every module', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/', { guide: true, bypassCSP: true }); // bypassed only so axe can run
   await page.waitForURL(/\/setup$/);
-  await page.getByRole('heading', { name: 'Feed me. See more.' }).waitFor();
+  await page.getByRole('heading', { name: 'Know more. See more.' }).waitFor();
   assert.deepEqual(await axeFinds(page, 'Setup, hello'), []);
   await page.getByRole('button', { name: 'Set up Seymour' }).click();
   await page.getByRole('heading', { name: 'What should Seymour help with?' }).waitFor();
@@ -3415,7 +3415,7 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   for (const [theme, accentName] of [['dark', 'orange'], ['light', 'orange'], ['sepia', 'purple'], ['light', 'teal'], ['dark', 'rose'], ['paper', 'blue']]) {
     await page.evaluate(async ([th, a]) => { const s = /** @type {any} */ (window).seymour; await s.setPref('appearance.theme', th); await s.setPref('appearance.accent', a); }, [theme, accentName]);
     await page.waitForFunction((a) => document.documentElement.dataset.accent === a, accentName);
-    assert.notEqual(await accent(), '#267937', `${theme} ${accentName} isn't the default green`);
+    assert.notEqual(await accent(), '#1f7a54', `${theme} ${accentName} isn't the default green`);
     for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/appearance']) {
       await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, path);
       await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
