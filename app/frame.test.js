@@ -14817,16 +14817,13 @@ test('In-depth tools (December 19): Files keeps photographed pages as one PDF an
   const bytes = await page.evaluate(async (sum) => { const r = await (await caches.open('seymour-files')).match(`/files/${sum}`); return r ? [...new Uint8Array(await r.arrayBuffer())].length : 0; }, lease.Checksum);
   assert.equal(bytes, lease.SizeBytes);
   const card = page.locator('li', { hasText: 'Sample lease.pdf' }).filter({ has: page.getByRole('button', { name: 'Open', exact: true }) }).last();
-  // Playwright's Firefox downloads a PDF rather than showing it, and closes the tab it opened.
-  const saved = new Promise((resolve) => { context.once('page', (/** @type {any} */ p) => p.once('download', (/** @type {any} */ d) => resolve(d.url()))); });
+  // Playwright's Firefox shows no PDF: it closes the tab at once, sometimes before its address or its download
+  // can be read. So there the address is read where the app asks for the tab.
+  if (ENGINE === 'firefox') await page.evaluate(() => { const real = window.open; window.open = (/** @type {any[]} */ ...a) => { /** @type {any} */ (window).openedAt = String(a[0]); return real.apply(window, /** @type {any} */ (a)); }; });
   const [tab] = await Promise.all([context.waitForEvent('page'), card.getByRole('button', { name: 'Open', exact: true }).click()]);
-  if (ENGINE === 'firefox') {
-    assert.match(String(await Promise.race([saved, tab.waitForURL(/^blob:/).then(() => tab.url(), () => saved)])), /^blob:/);
-    if (!tab.isClosed()) await tab.close().catch(() => {});
-  } else {
-    await tab.waitForURL(/^blob:/);
-    await tab.close();
-  }
+  if (ENGINE === 'firefox') assert.match(String(await page.evaluate(() => /** @type {any} */ (window).openedAt)), /^blob:/);
+  else await tab.waitForURL(/^blob:/);
+  if (!tab.isClosed()) await tab.close().catch(() => {});
   // Export everything: one zip, a folder for each kind, and index.csv.
   await page.locator('.fr-spectools__btn', { hasText: 'Export everything' }).click();
   const ex = page.getByRole('dialog', { name: 'Export everything' });
