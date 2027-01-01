@@ -20,6 +20,7 @@ test('every picture on the Welcome page exists, has a size and says what it show
   const images = [...read('welcome.html').matchAll(/<img src="(\/welcome\/[^"]+)"([^>]*)>/g)];
   assert.ok(images.length);
   for (const [, src, rest] of images) { assert.ok(readFileSync(new URL(`../app/public${src}`, import.meta.url)).length < 80_000, src); assert.match(rest, /width="\d+" height="\d+"/); assert.match(rest, /alt="[^"]{20,}"/); }
+  for (const [, src] of read('welcome.html').matchAll(/srcset="([^"]+)"/g)) assert.ok(readFileSync(new URL(`../app/public${src}`, import.meta.url)).length < 80_000, src);
 });
 
 test('the page on how the library is locked is a preview too, and its numbers are the ones in the code', async () => {

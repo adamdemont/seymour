@@ -90,22 +90,6 @@ ol.shared li em { display: block; margin-top: 2px; }
 .steps figcaption::before { content: counter(step) '. '; font-weight: 700; }
 .note { color: var(--muted); font-size: 0.9375rem; }
 
-/* The Welcome page (/welcome): wider, with pictures and two buttons. */
-.wide header, .wide main, .wide footer { max-width: 60rem; }
-.wide main > p, .wide main > ul { max-width: 42rem; }
-.wide h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: 0 0 12px; }
-.wide figure { margin: 24px 0; }
-.wide figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; }
-figcaption { color: var(--muted); font-size: 0.9375rem; margin-top: 8px; }
-.pair { display: grid; gap: 0 40px; grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; }
-.pair h3:first-child { margin-top: 0; }
-.pair figure { margin-top: 0; }
-@media (max-width: 40rem) { .pair { display: block; } .pair figure { max-width: 17rem; margin: 24px auto; } }
-.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 8px; }
-.button { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border: 1px solid var(--button); border-radius: 10px; background: var(--button); color: #fff; font-weight: 600; text-decoration: none; }
-.button.plain { background: transparent; border-color: var(--link); color: var(--link); }
-:root { --button: #1f7a54; }
-
 /* The help index: pages folded by part of life. */
 ol.five { padding-left: 1.5em; }
 ol.five li { margin: 0 0 0.9em; }

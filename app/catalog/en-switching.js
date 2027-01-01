@@ -21,7 +21,7 @@ export default {
   'frame.sw.feedly.step2': 'Download the OPML file, then choose it here.',
   'frame.sw.feedly.brings': 'Your sources, with Feedly’s folders as categories.',
   'frame.sw.feedly.not': 'Boards, Read Later, Feedly AI Feeds and Reddit feeds: Feedly’s export leaves them out.',
-  'frame.sw.inoreader.step1': 'In Inoreader, open Preferences, then Import, Export, Backup.',
+  'frame.sw.inoreader.step1': 'In Inoreader, open Preferences, then Account, then Export and backup.',
   'frame.sw.inoreader.step2': 'Export your subscriptions as OPML, and choose that file here.',
   'frame.sw.inoreader.step3': 'For what you starred, export your starred articles (JSON) from the same page, and choose that file here too.',
   'frame.sw.inoreader.brings': 'Your sources in their folders; starred articles with their text, when you starred them and your tags; the feeds they came from, offered to follow.',
