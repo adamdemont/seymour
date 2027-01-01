@@ -1,7 +1,7 @@
-// Opens Seymour: the plan, the look and the password box come first and are small. The app itself, the lists and every module load behind it.
+// Opens Seymour: the plan, the look and the password box come first and are small. The app itself, the lists and every module load behind it. The app opens before the last modules are here.
 import './cover.js';
 import './safe-links.js';
-import { html, render, app } from './base.js';
+import { html, render, app, redraw } from './base.js';
 import * as vault from './vault.js';
 import { isSample } from '../core/starter.js';
 import { Lock } from './lock.js';
@@ -23,19 +23,24 @@ function missed(c, e, root) {
   lost.add(c); again ??= (async () => { const before = lostBefore(); tellLost(before + 1); if (before) { console.error(c, e); return; } console.warn(`A file did not load (${c}).`);
     if ((await refetch()) && idle(root)) { console.info('Opening again: a file did not load.'); location.reload(); await new Promise(() => {}); } })();
 }
-async function start() {
+async function start(settled) {
   const root = document.getElementById('app'); const [plan, icons] = await Promise.all([load('plan'), load('icons')]); app.plan = plan; app.icons = Object.fromEntries(icons.map((x) => [x.n, x.d])); applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // The ready-made lists load while you type the password, so opening is quick.
   const size = plan.sizes; let a = 0; let b = 0; const bytes = () => step(`Loading ${Math.min(size.tables + size[LIST], a + b) >= size.tables + size[LIST] ? 'done' : `${((a + b) / 1e6).toFixed(1)} of ${((size.tables + size[LIST]) / 1e6).toFixed(1)} MB`}`, Math.min(80, ((a + b) / (size.tables + size[LIST])) * 80));
-  const coming = Promise.all([load('tables', (n) => { a = n; bytes(); }), load(LIST, (n) => { b = n; bytes(); }), ...[...Object.keys(plan.mods), 'X'].map((c) => bring(c).catch(() => rest(1500).then(() => bring(c))).then((m) => m.default).catch((e) => { missed(c, e, root); return null; }))]); coming.catch(() => {});
+  const coming = Promise.all([load('tables', (n) => { a = n; bytes(); }), load(LIST, (n) => { b = n; bytes(); })]); coming.catch(() => {});
   // The rest of the app comes behind the password box, so a slow phone can start typing early.
   const whole = () => import('./main.js'); const rested = whole().catch(() => rest(1500).then(whole)).catch((e) => { missed('main', e, root); return null; });
+  // The modules come last, a few at a time, and the app opens without waiting for them all. One that somebody opens goes to the front of the line.
+  const codes = [...Object.keys(plan.mods), 'X']; const here = {}; const line = ['X', ...codes.slice(0, -1)]; const asked = new Map(); app.coming = new Set(codes);
+  const fetchOne = (c) => { if (!asked.has(c)) asked.set(c, bring(c).catch(() => rest(1500).then(() => bring(c))).then((m) => { here[c] = m.default; app.mods = Object.fromEntries(codes.filter((x) => here[x]).map((x) => [x, here[x]])); }, (e) => missed(c, e, root)).then(() => { app.coming.delete(c); })); return asked.get(c); };
+  app.want = (c) => { if (app.coming.has(c)) fetchOne(c).then(redraw); }; const worker = async () => { while (line.length) await fetchOne(line.shift()); };
+  const arrived = Promise.allSettled([coming, rested]).then(() => Promise.all(Array.from({ length: 6 }, worker))).then(async () => { if (lost.size) { await again; app.ui.lost = [...lost].map((c) => plan.mods[c]?.name).filter(Boolean); } else tellLost(0); }); arrived.then(settled, settled);
   const pace = { hurry: false }; const need = async () => { const m = await rested; if (!m) { await again; throw new Error('a file did not arrive. Check your connection and open it again.'); } return m; };
   const prepare = async () => (await need()).prepare(await coming, pace);
   const ready = prepare(); ready.catch(() => {});
   let fresh = false; app.ui.stay = true; if (!SAMPLE && !(await vault.stayed())) { app.ui.stay = false; document.getElementById('loading').hidden = true; await new Promise((ok) => { render(html`<${Lock} done=${(f) => { fresh = !!f; ok(); }} />`, root); }); entered = true; render(null, root); document.getElementById('loading').hidden = false; }
-  pace.hurry = true; const main = await need(); const [, , ...mods] = await coming; if (lost.size) { await again; app.ui.lost = [...lost].map((c) => plan.mods[c]?.name).filter(Boolean); } else tellLost(0);
-  await main.open({ root, mods, ready, again: prepare, fresh, step });
+  pace.hurry = true; const main = await need(); await coming; await Promise.race([arrived, rest(1200)]); // on a quick connection everything is there, and nothing moves afterwards
+  await main.open({ root, arrived, ready, again: prepare, fresh, step });
 }
-startOffline();
-start().catch((e) => { console.error(e); const el = document.getElementById('loading'); if (el) { el.hidden = false; el.querySelector('p').textContent = `Seymour couldn't start: ${e.message}`; } });
+let allHere; startOffline(new Promise((r) => { allHere = r; }));
+start(allHere).catch((e) => { console.error(e); const el = document.getElementById('loading'); if (el) { el.hidden = false; el.querySelector('p').textContent = `Seymour couldn't start: ${e.message}`; } });
