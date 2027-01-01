@@ -44,6 +44,9 @@ export const moneyColumn = (t, c, row = null) => {
   return DOLLARS.has(c.name) || (!NOTMONEY.test(c.name) && (t.meta.money.some((m) => m.col === c.name) || MONEYISH.test(c.name)));
 };
 /** Words kept apart in a private passage never show: {{private:1}} reads as [private]. */
+/** Nothing here is ever called safe. A list that has no warning says just that. */
+const MILD = { SafetyLevel: { Safe: 'Not listed as harmful' }, TapWater: { 'Safe to drink': 'Most people drink it' } };
+export const neverSafe = (col, v) => MILD[col]?.[v] ?? v;
 export const plainText = (x) => (typeof x === 'string' && /^(?:RRULE:)?FREQ=/.test(x) ? repeatWords(x) : typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x) ? `${Number(x.slice(0, 2)) % 12 || 12}${x.slice(2)} ${x < '12' ? 'AM' : 'PM'}` : typeof x === 'string' && x.includes('{{private:') ? x.replace(/\{\{private:[^}]*\}\}/g, '[private]') : typeof x === 'string' && /[^{]\{\{\p{Ll}[^{}:]*\}\}/u.test(x) ? x.replace(/\{\{\p{Ll}[^{}:]*\}\}/gu, '____') : x);
 /** A day as stored text (1985, 1985-09, 1985-09-09) from a DATE or DATETIME value, in the person's own time zone. */
 export function day(v, type, whole = false) {

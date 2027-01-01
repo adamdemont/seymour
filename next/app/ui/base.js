@@ -2,7 +2,7 @@
 import { options, html, render, Component, createContext, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
 import { nice, niceTime, asDay, today, daysBetween, isDayOnly, utcDay } from '../core/dates.js';
 import { isPlaceKey, placeName } from '../core/places.js';
-import { fieldLabel, moneyColumn, abroad, plainText } from '../core/registry.js';
+import { fieldLabel, moneyColumn, abroad, neverSafe, plainText } from '../core/registry.js';
 import { tableName, oneOf, aOne } from '../core/names.js';
 import { scoreCover } from '../core/spoilers.js';
 import { tabsKey } from '../core/tabs.js';
@@ -118,7 +118,7 @@ export function text(t, col, row) {
   if (/EntityKey$/.test(col)) { const ty = row[col.replace(/Key$/, 'Type')]; return ty ? app.store.titleByKey(ty, v) ?? '' : v; }
   if (col === 'ModuleCode') return app.plan.mods[v]?.name ?? v;
   if (/Key$/.test(col) && !isPlaceKey(v)) return keyName(t, col, row) ?? v;
-  return isPlaceKey(v) ? placeName(v) : plainText(String(v));
+  return isPlaceKey(v) ? placeName(v) : plainText(String(neverSafe(col, v)));
 }
 /** A stored short name in words: where a case stands ("demand-sent") reads as that step's own name. */
 export function keyName(t, col, row) {

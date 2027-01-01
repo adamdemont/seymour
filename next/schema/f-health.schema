@@ -1475,6 +1475,7 @@ table LabTests | Common lab tests in plain words, so results from different labs
 @label AlsoCalledText | Also called
 @label LOINC | National test code (LOINC)
 @label SourceURL | Where this came from
+@label CheckedDate | Checked on
 @label GroupName | Group
 @label OtherUnit | Other unit
 @label OtherUnitFactor | Other unit times
@@ -1491,6 +1492,7 @@ GroupName TEXT | e.g. Cholesterol, Blood count, Thyroid.
 LOINC TEXT | The national code for this lab test. Filled in for you.
 AlsoCalledText TEXT
 SourceURL TEXT
+CheckedDate DATE | Empty means not checked yet.
 
 use HealthMeasurements | A number at a moment: vitals, body measurements and lab values, each with its unit and the lab's own range.
 @basic MeasurementType Value Unit MeasuredAt PersonID Situation Notes
