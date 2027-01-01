@@ -15083,3 +15083,24 @@ test('In-depth tools (December 19): a locked sensitive module asks for the passc
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+for (let n = 0; n < 24; n++) test(`TMPDIAG ${n}`, { skip, timeout: 90_000 }, async () => {
+  const sid = ['recovery', 'reproductive', 'immigration', 'dating'][n % 4];
+  const live = new Map(); const log = /** @type {string[]} */ ([]); const t0 = Date.now();
+  const hook = (/** @type {any} */ c) => {
+    c.on('request', (/** @type {any} */ r) => live.set(r, Date.now() - t0));
+    c.on('requestfinished', (/** @type {any} */ r) => live.delete(r));
+    c.on('requestfailed', (/** @type {any} */ r) => { log.push(`failed ${Date.now() - t0} ${r.url().split('/').pop()} ${r.failure()?.errorText}`); live.delete(r); });
+    c.on('console', (/** @type {any} */ m) => log.push(`${Date.now() - t0} ${m.type()} ${m.text().slice(0, 300)}`));
+  };
+  const real = browser.newContext.bind(browser); browser.newContext = async (/** @type {any} */ o) => { const c = await real(o); hook(c); return c; };
+  const { page } = await open(`/${sid}`, { bypassCSP: true }); browser.newContext = real;
+  const at = Date.now() - t0;
+  await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
+  const ok = await page.locator('.fr-modtabs a').first().waitFor({ timeout: 12_000 }).then(() => true, () => false);
+  if (!ok) {
+    const d = await page.evaluate(async () => ({ path: location.pathname, screen: [...document.querySelectorAll('.fr-screen')].map((x) => x.outerHTML.slice(0, 700)), main: document.querySelector('main')?.outerHTML.slice(0, 1500), rows: await /** @type {any} */ (window).seymour.library.query('settings.all'), panel: [...document.querySelectorAll('.fr-panel a[data-section]')].map((a) => /** @type {any} */ (a).dataset.section).filter((x) => ['recovery', 'reproductive', 'immigration', 'dating'].includes(x)) }));
+    console.log('TMPDIAG', JSON.stringify({ n, sid, at, d, live: [...live].map(([r, t]) => `${t} ${r.url().split('/').pop()}`), log }));
+  }
+  assert.ok(ok);
+});
