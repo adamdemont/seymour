@@ -112,7 +112,7 @@ use TripDestinations | Each stop on a trip, in order, with the dates you're ther
 @label StateKey | State
 @label CountryKey | Country
 ~SortOrder INTEGER! =0
-~PlaceKey TEXT | A places key from data.adamdemont.com, e.g. locality:gn4174757 or country:IT.
+~PlaceKey TEXT | A places key from Seymour's places service, e.g. locality:gn4174757 or country:IT.
 +Name TEXT! | e.g. Rome.
 +StopKind TEXT! =Stay [Stay, Day stop, Passing through] | Passing through (a layover) doesn't count as a place you've been.
 +StateKey TEXT | A places key, e.g. state:US-CO. Colors your map of states.
@@ -322,7 +322,7 @@ use Airports | Airports, added the first time you use one.
 @label ArriveEarlyMinutes | Get there early by (minutes)
 @label PlaceKey | City or area
 -LocalityKey
-+PlaceKey TEXT | A places key from data.adamdemont.com.
++PlaceKey TEXT | A places key from Seymour's places service.
 +SecurityNotes TEXT | Which checkpoint is quicker, where the quiet room is.
 ~Code TEXT! unique | Three letters, e.g. JFK.
 ~ICAOCode TEXT unique? | Used on weather and flight-tracking pages, e.g. KJFK.
@@ -3352,7 +3352,7 @@ use WeatherForecasts | The latest forecast for each of your places, by hour and 
 @label VisibilityMiles | Visibility (miles)
 @label UVIndex | UV index
 -IconURL
-~PlaceKey TEXT | A places key from data.adamdemont.com.
+~PlaceKey TEXT | A places key from Seymour's places service.
 ~Provider TEXT! =National Weather Service [National Weather Service, MET Norway, National Hurricane Center, My guess] | My guess = your own, to see how you score against the others.
 +SavedPlaceID -> SavedPlaces!
 +PeriodType TEXT! =Hour [Quarter hour, Hour, Half day, Day] | Quarter hours show when rain starts and stops in the next two hours, where a source has them.

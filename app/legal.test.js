@@ -27,7 +27,7 @@ const RELAY_ASKS = /** @type {Record<string, string>} */ ({
   'www.googleapis.com': 'Google Civic Information', 'factchecktools.googleapis.com': 'Google Fact Check', 'www.airnowapi.org': 'AirNow', 'data.usajobs.gov': 'USAJOBS', 'ridb.recreation.gov': 'Recreation.gov', 'api.openalex.org': 'OpenAlex',
   'api.careeronestop.org': 'CareerOneStop', 'api.steampowered.com': 'Steam', 'developer.nps.gov': 'National Park Service', 'api.census.gov': 'U.S. Census Bureau', 'developer.nlr.gov': 'National Laboratory of the Rockies',
   'data.epa.gov': 'Environmental Protection Agency', 'firms.modaps.eosdis.nasa.gov': 'NASA FIRMS', 'hazards.fema.gov': "FEMA's flood map", 'mobile.fmcsa.dot.gov': 'FMCSA', 'www.cisa.gov': 'CISA', 'www.huduser.gov': 'HUD',
-  'api2.marginalia-search.com': 'Marginalia Search', 'data.adamdemont.com': 'data.adamdemont.com', 'nominatim.openstreetmap.org': 'OpenStreetMap', 'www.wikidata.org': 'Wikidata', 'api.podcastindex.org': 'Podcast Index',
+  'api2.marginalia-search.com': 'Marginalia Search', 'data.adamdemont.com': "Seymour's own places service", 'nominatim.openstreetmap.org': 'OpenStreetMap', 'www.wikidata.org': 'Wikidata', 'api.podcastindex.org': 'Podcast Index',
   'api.nhtsa.gov': 'NHTSA', 'www.nhtsa.gov': 'NHTSA', 'www.saferproducts.gov': 'CPSC', 'himalayas.app': 'Himalayas', 'jobicy.com': 'Jobicy', 'remoteok.com': 'Remote OK', 'remotive.com': 'Remotive', 'www.arbeitnow.com': 'Arbeitnow',
   'api.tvmaze.com': 'TVmaze', 'cadataapi.state.gov': 'Department of State', 'travel.state.gov': 'Department of State', 'nasstatus.faa.gov': 'FAA', 'api.met.no': 'MET Norway', 'api.weather.gov': 'National Weather Service',
   'www.youtube.com': 'YouTube',

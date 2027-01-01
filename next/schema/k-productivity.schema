@@ -3023,7 +3023,7 @@ SettleByDate DATE
 SettledDate DATE | When everyone was even. Emptied when a new round starts.
 @date SettleByDate | Due | 3 | Settle up
 @also D02 I01 G01
-PlaceKey TEXT | Its city or ZIP: a places key from data.adamdemont.com.
+PlaceKey TEXT | Its city or ZIP: a places key from Seymour's places service.
 PlaceName TEXT | Where it meets, as written.
 Phone TEXT
 WebsiteURL TEXT
