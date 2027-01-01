@@ -32,8 +32,13 @@ export function lazyScreen(load, words = []) {
   function Lazy(props) {
     const [, set] = useState(0);
     const [failed, setFailed] = useState(false);
+    const shown = Boolean(got);
     useEffect(() => {
-      if (!got) get().then(() => set((n) => n + 1)).catch((/** @type {any} */ e) => { console.warn('Loading a screen:', e?.message ?? String(e)); setFailed(true); });
+      // Its code can arrive between this first, empty drawing and now (the background fetch had asked for it):
+      // then it's only drawn again. Left out, the screen stayed blank until you went elsewhere.
+      if (shown) return;
+      if (got) set((n) => n + 1);
+      else get().then(() => set((n) => n + 1)).catch((/** @type {any} */ e) => { console.warn('Loading a screen:', e?.message ?? String(e)); setFailed(true); });
     }, []);
     if (!got && failed) {
       return h('div', { class: 'fr-screen' },

@@ -33,7 +33,7 @@ import { LettersScreen } from './letters.js';
 import { SharingScreen } from './sharing.js';
 
 const step = (t, n) => { const el = document.getElementById('loading'); if (el) { el.querySelector('p').textContent = t; el.querySelector('i').style.width = `${n}%`; } };
-async function load(name, onBytes) { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`Couldn't load ${name}.`); const rd = r.body?.getReader(); if (!rd) return r.json(); const parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onBytes?.(n); } return JSON.parse(await new Blob(parts).text()); }
+async function load(name, onBytes) { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`Couldn't load ${name}.`); const rd = r.body?.getReader(); if (!rd) return r.json(); const read = new TextDecoder(); let text = ''; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; text += read.decode(value, { stream: true }); n += value.length; onBytes?.(n); } return JSON.parse(text + read.decode()); }
 
 /** What the tab says. The browser keeps every title in its history, unlocked, and may send it to the person's other devices, so a record shows as its kind, never its name, and a private page as Seymour alone. */
 export const titled = (route, h) => { if (app.ui.privacy || isHidden(route)) return null; const m = /^r-(\w+)-/.exec(route); return m ? (app.store.tables.has(m[1]) ? tableName(m[1]) : null) : h; };

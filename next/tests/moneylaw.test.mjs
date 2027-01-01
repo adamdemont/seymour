@@ -13,7 +13,7 @@ test('a state with no renter card says so', async () => {
   assert.doesNotMatch(all(await run('E05', 'tenant', { st: OH, what: 'Repairs' })), /Not checked yet"/);
   assert.match((await run('E05', 'situation', { st: NY, sit: 'Landlord entry' })).headline, /not on file/);
 });
-test('an unchecked voter ID rule never says you are set', async () => { assert.doesNotMatch((await run('E02', 'voter-id', { state: NY })).headline, /is set/); assert.match((await run('E02', 'voter-id', { state: OH })).headline, /is set/); });
+test('an unchecked voter ID rule never says you are set', async () => { const ny = s.where('StateVotingRules', { StateKey: NY })[0]; const was = ny.CheckedDate; assert.match((await run('E02', 'voter-id', { state: NY })).headline, /is set/); ny.CheckedDate = null; try { assert.match((await run('E02', 'voter-id', { state: NY })).headline, /not checked yet/); } finally { ny.CheckedDate = was; } assert.match((await run('E02', 'voter-id', { state: OH })).headline, /is set/); });
 test('a rumor with no answer on file is not called true or false', async () => { for (const q of ['ICE will be at the polls', 'you need a passport to vote', 'my polling place closed', 'zzz']) assert.match(all(await run('E02', 'rumor', { q })), /Not true and not false/, q); });
 test('nothing is answered before you answer', async () => {
   assert.match((await run('D06', 'crash')).headline, /Is anyone hurt/); assert.match((await run('D06', 'crash', { hurt: 'Not sure' })).headline, /911 now/);

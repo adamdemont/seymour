@@ -737,7 +737,14 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   if (!guide) await context.addInitScript(() => { try { localStorage.setItem('seymour.quiet', '1'); } catch { /* a page without storage */ } });
   const outside = /** @type {string[]} */ ([]);
   const errors = /** @type {string[]} */ ([]);
-  await context.route('**/*', (/** @type {any} */ route) => {
+  // Firefox is started with a proxy that refuses (security/browser.js) in place of this catch-all: having every
+  // request pass through the tests is what now and then left one of a page's files hanging there.
+  const asked = /** @type {string[]} */ ([]); // every outside address, refused or answered by a test
+  const far = (/** @type {any} */ r) => /^https?:/.test(r.url()) && new URL(r.url()).hostname !== '127.0.0.1';
+  if (ENGINE === 'firefox') {
+    context.on('request', (/** @type {any} */ r) => { if (far(r)) asked.push(r.url()); });
+    context.on('requestfailed', (/** @type {any} */ r) => { if (far(r)) outside.push(r.url()); });
+  } else await context.route('**/*', (/** @type {any} */ route) => {
     const u = new URL(route.request().url());
     if (u.hostname === '127.0.0.1') return route.continue();
     outside.push(u.href);
@@ -751,7 +758,7 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
     page.goto = async (/** @type {any[]} */ ...a) => { leaving = true; try { return await goto(...a); } finally { leaving = false; } };
   }
   page.on('console', (/** @type {any} */ m) => {
-    if (m.type() === 'error') { const text = ENGINE === 'firefox' ? firefoxSaid(m.text(), outside, leaving) : m.text(); if (text) errors.push(text); } if (m.type() === 'error' || m.type() === 'warning') said.push(m.text());
+    if (m.type() === 'error') { const text = ENGINE === 'firefox' ? firefoxSaid(m.text(), asked, leaving) : m.text(); if (text) errors.push(text); } if (m.type() === 'error' || m.type() === 'warning') said.push(m.text());
   });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
@@ -770,21 +777,6 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   // reach a module through the panel, so they open every group, as someone who opened them would.
   if (!folded) await page.evaluate((groups) => /** @type {any} */ (window).seymour.setPref('panel.folds', Object.fromEntries(groups.map((g) => [`group:${g}`, false]))), [...MOD_GROUPS]);
   return { page, context, outside, errors };
-}
-
-/**
- * The module's screen has arrived. Playwright's Firefox now and then leaves one of a page's files hanging
- * under the tests' routing (as in open above), so there, and only there, the page is loaded once more.
- * @param {any} page
- */
-async function screenUp(page) {
-  const title = page.locator('.fr-screen h1');
-  if (ENGINE !== 'firefox') return title.waitFor();
-  await title.waitFor({ timeout: 15_000 }).catch(async () => {
-    console.log(`Firefox left ${page.url()} without its screen: loading it again.`);
-    await page.reload();
-    await title.waitFor();
-  });
 }
 
 const NOW = Date.now();
@@ -8703,7 +8695,9 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await page.keyboard.press('Enter');
   // Both in the list before one is ticked (a busy machine redraws it as the second arrives).
   await page.waitForSelector('.fr-task-subs li:has-text("Pick a grit")');
-  await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').check({ timeout: 30_000 });
+  await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').click();
+  // Ticked once the library has it: a redraw in between shows it as it still was.
+  await page.waitForSelector('.fr-task-subs li.is-done:has-text("Measure the bench") input:checked');
   await page.selectOption('select[aria-labelledby="fr-task-blocked"]', { label: 'Plan the trip' });
   await page.waitForSelector('.fr-reader__byline .fr-badge:has-text("Blocked")');
   await page.fill('.fr-task-notes', 'The 1000 and 6000 grit');
@@ -12311,7 +12305,8 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
     assert.equal(await what.inputValue(), 'links');
     await what.selectOption('page');
     await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 20 })).some((/** @type {any} */ x) => x.title === 'Town notices, as it is now'), town.key, { timeout: 20_000 });
-    assert.equal(await what.inputValue(), 'page');
+    // The library has it a moment before the screen does.
+    await page.waitForFunction((el) => /** @type {HTMLSelectElement} */ (el).value === 'page', await what.elementHandle(), { timeout: 5000 });
   } finally {
     site.linksV = 0;
   }
@@ -14070,7 +14065,7 @@ for (const sid of Object.keys(OWN_FILES)) test(`In-depth tools (December 19): ${
   const { page, errors } = await open(`/${sid}`, { bypassCSP: true }); // bypassed only so axe can run
   if (M?.sensitive) await page.evaluate((id) => /** @type {any} */ (window).seymour.setPref('sections.on', [id]), sid);
   await page.waitForSelector(`.fr-panel a[data-section="${topOfSection(sid)?.section ?? sid}"]`);
-  await screenUp(page);
+  await page.locator('.fr-screen h1').waitFor();
   await page.waitForTimeout(300);
   const names = await page.locator('.fr-spectools__btn').allInnerTexts();
   for (const name of names) {
@@ -14817,16 +14812,13 @@ test('In-depth tools (December 19): Files keeps photographed pages as one PDF an
   const bytes = await page.evaluate(async (sum) => { const r = await (await caches.open('seymour-files')).match(`/files/${sum}`); return r ? [...new Uint8Array(await r.arrayBuffer())].length : 0; }, lease.Checksum);
   assert.equal(bytes, lease.SizeBytes);
   const card = page.locator('li', { hasText: 'Sample lease.pdf' }).filter({ has: page.getByRole('button', { name: 'Open', exact: true }) }).last();
-  // Playwright's Firefox downloads a PDF rather than showing it, and closes the tab it opened.
-  const saved = new Promise((resolve) => { context.once('page', (/** @type {any} */ p) => p.once('download', (/** @type {any} */ d) => resolve(d.url()))); });
+  // Playwright's Firefox shows no PDF: it closes the tab at once, sometimes before its address or its download
+  // can be read. So there the address is read where the app asks for the tab.
+  if (ENGINE === 'firefox') await page.evaluate(() => { const real = window.open; window.open = (/** @type {any[]} */ ...a) => { /** @type {any} */ (window).openedAt = String(a[0]); return real.apply(window, /** @type {any} */ (a)); }; });
   const [tab] = await Promise.all([context.waitForEvent('page'), card.getByRole('button', { name: 'Open', exact: true }).click()]);
-  if (ENGINE === 'firefox') {
-    assert.match(String(await Promise.race([saved, tab.waitForURL(/^blob:/).then(() => tab.url(), () => saved)])), /^blob:/);
-    if (!tab.isClosed()) await tab.close().catch(() => {});
-  } else {
-    await tab.waitForURL(/^blob:/);
-    await tab.close();
-  }
+  if (ENGINE === 'firefox') assert.match(String(await page.evaluate(() => /** @type {any} */ (window).openedAt)), /^blob:/);
+  else await tab.waitForURL(/^blob:/);
+  if (!tab.isClosed()) await tab.close().catch(() => {});
   // Export everything: one zip, a folder for each kind, and index.csv.
   await page.locator('.fr-spectools__btn', { hasText: 'Export everything' }).click();
   const ex = page.getByRole('dialog', { name: 'Export everything' });
