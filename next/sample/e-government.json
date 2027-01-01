@@ -7401,7 +7401,7 @@
    "ServiceKind": "Apply",
    "FormName": "DTE 105A",
    "Fee": 0,
-   "WhatToBring": "Photo ID, last tax return, proof of age, and the death certificate if you are widowed.",
+   "WhatToBring": "Proof of your age, and last year's tax return.",
    "Keywords": "property tax, homestead, senior, widow, property tax too high, lower my tax",
    "CanDoOnline": false
   },
@@ -13296,7 +13296,8 @@
    "DocumentType": "Passport",
    "MustBeOriginal": true,
    "Notes": "They keep it and send it back apart from the new one.",
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/content/travel/en/passports/have-passport/renew.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-passport-2",
@@ -13304,7 +13305,8 @@
    "SortOrder": 2,
    "Label": "Form DS-82, signed",
    "RequirementType": "Form",
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/content/travel/en/passports/have-passport/renew.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-passport-3",
@@ -13313,36 +13315,42 @@
    "Label": "One 2 by 2 inch color photo",
    "RequirementType": "Photo",
    "MaxAgeDays": 183,
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/content/travel/en/passports/how-apply/online-renewal-photo.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-passport-4",
    "GovernmentServiceID": "e4-svc-passport",
    "SortOrder": 4,
-   "Label": "A check for the fee",
+   "Label": "A check or money order for the fee",
    "RequirementType": "Payment",
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/content/travel/en/passports/have-passport/renew.html",
+   "Notes": "No cash.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-passport-5",
    "GovernmentServiceID": "e4-svc-passport",
    "SortOrder": 5,
-   "Label": "Marriage certificate or court order",
+   "Label": "Marriage certificate, divorce decree or court order",
    "DocumentType": "Marriage certificate",
    "MustBeOriginal": true,
    "IsRequired": false,
    "AppliesWhenText": "Your name changed since the last one",
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/content/travel/en/passports/have-passport/renew.html",
+   "Notes": "A certified copy. They send it back.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-newpass-1",
    "GovernmentServiceID": "e4-svc-newpass",
    "SortOrder": 1,
-   "Label": "Proof you are a citizen",
+   "Label": "Proof you are a citizen, and a copy of it",
    "DocumentType": "Birth certificate",
    "MustBeOriginal": true,
    "OneOfGroup": "Proof of citizenship",
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/en/passports/apply/help/citizenship-evidence.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-newpass-2",
@@ -13352,7 +13360,8 @@
    "DocumentType": "Naturalization certificate",
    "MustBeOriginal": true,
    "OneOfGroup": "Proof of citizenship",
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/en/passports/apply/help/citizenship-evidence.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-newpass-3",
@@ -13360,17 +13369,19 @@
    "SortOrder": 3,
    "Label": "Photo ID and a copy of both sides",
    "DocumentType": "Driver's license",
-   "SourceURL": "https://travel.state.gov",
-   "Copies": 1
+   "SourceURL": "https://travel.state.gov/en/passports/apply/adults.html",
+   "Copies": 1,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-newpass-4",
    "GovernmentServiceID": "e4-svc-newpass",
    "SortOrder": 4,
-   "Label": "Both parents, or a signed form from the one who can't come",
+   "Label": "Both parents, or a notarized form DS-3053 from the one who can't come",
    "RequirementType": "Person",
    "AppliesWhenText": "The child is under 16",
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/en/passports/apply/child/under-16.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-newpass-5",
@@ -13379,7 +13390,28 @@
    "Label": "One 2 by 2 inch color photo",
    "RequirementType": "Photo",
    "MaxAgeDays": 183,
-   "SourceURL": "https://travel.state.gov"
+   "SourceURL": "https://travel.state.gov/content/travel/en/passports/how-apply/online-renewal-photo.html",
+   "CheckedDate": "2027-01-01"
+  },
+  {
+   "Key": "e4-req-newpass-6",
+   "GovernmentServiceID": "e4-svc-newpass",
+   "SortOrder": 6,
+   "Label": "Form DS-11, not signed yet",
+   "RequirementType": "Form",
+   "Notes": "You sign it in front of them.",
+   "SourceURL": "https://travel.state.gov/en/passports/apply/adults.html",
+   "CheckedDate": "2027-01-01"
+  },
+  {
+   "Key": "e4-req-newpass-7",
+   "GovernmentServiceID": "e4-svc-newpass",
+   "SortOrder": 7,
+   "Label": "Two payments",
+   "RequirementType": "Payment",
+   "Notes": "A check or money order for the State Department, and a second one for the office. Ask the office how it takes its part.",
+   "SourceURL": "https://travel.state.gov/en/passports/apply/adults.html",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-license-1",
@@ -13388,7 +13420,8 @@
    "Label": "Your current license",
    "DocumentType": "Driver's license",
    "MustBeOriginal": true,
-   "SourceURL": "https://www.bmv.ohio.gov"
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/publicsafety.ohio.gov/bmv2424.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-license-2",
@@ -13410,7 +13443,8 @@
    "IsRequired": false,
    "OneOfGroup": "Proof of address",
    "AppliesWhenText": "You moved",
-   "SourceURL": "https://www.bmv.ohio.gov"
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/publicsafety.ohio.gov/bmv2424.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-title-1",
@@ -13419,7 +13453,8 @@
    "Label": "The old title, signed by the seller in front of a notary",
    "DocumentType": "Vehicle title",
    "MustBeOriginal": true,
-   "SourceURL": "https://www.bmv.ohio.gov"
+   "SourceURL": "https://www.bmv.ohio.gov/titles-new.aspx",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-title-2",
@@ -13427,7 +13462,8 @@
    "SortOrder": 2,
    "Label": "Photo ID",
    "DocumentType": "Driver's license",
-   "SourceURL": "https://www.bmv.ohio.gov"
+   "SourceURL": "https://www.bmv.ohio.gov/titles-new.aspx",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-title-3",
@@ -13435,15 +13471,18 @@
    "SortOrder": 3,
    "Label": "Money for the title and the sales tax",
    "RequirementType": "Payment",
-   "SourceURL": "https://www.bmv.ohio.gov"
+   "SourceURL": "https://www.bmv.ohio.gov/titles-new.aspx",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-homestead-1",
    "GovernmentServiceID": "e4-svc-homestead",
    "SortOrder": 1,
-   "Label": "Photo ID",
+   "Label": "Proof of your age, such as a license",
    "DocumentType": "Driver's license",
-   "OneOfGroup": "Photo ID"
+   "OneOfGroup": "Photo ID",
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/real_property/dte_105a.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-homestead-2",
@@ -13451,7 +13490,9 @@
    "SortOrder": 2,
    "Label": "State ID card",
    "DocumentType": "State ID",
-   "OneOfGroup": "Photo ID"
+   "OneOfGroup": "Photo ID",
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/real_property/dte_105a.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-homestead-3",
@@ -13461,7 +13502,9 @@
    "DocumentType": "Tax form",
    "MatchWords": "1040, tax return",
    "MaxAgeDays": 700,
-   "IsRequired": false
+   "IsRequired": false,
+   "SourceURL": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/real_property/dte_105a.pdf",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-homestead-4",
@@ -13476,21 +13519,24 @@
    "Key": "e4-req-snap-1",
    "BenefitProgramID": "e6-prog-snap",
    "SortOrder": 1,
-   "Label": "Photo ID",
+   "Label": "Something that shows who you are",
    "DocumentType": "Driver's license",
    "OneOfGroup": "Photo ID",
-   "SourceURL": "https://www.fna.usda.gov/snap/recipient/eligibility"
+   "SourceURL": "https://codes.ohio.gov/ohio-administrative-code/rule-5101:4-2-09",
+   "Notes": "No one paper is required. A license is the easy one.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-snap-2",
    "BenefitProgramID": "e6-prog-snap",
    "SortOrder": 2,
-   "Label": "Pay stubs, last 30 days",
+   "Label": "Recent pay stubs",
    "DocumentType": "Statement",
    "MatchWords": "pay stub, paystub, pay slip",
    "MaxAgeDays": 30,
    "AppliesWhenText": "Someone at home works",
-   "SourceURL": "https://www.fna.usda.gov/snap/recipient/eligibility"
+   "SourceURL": "https://codes.ohio.gov/ohio-administrative-code/rule-5101:4-2-09",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-snap-3",
@@ -13500,7 +13546,8 @@
    "DocumentType": "Contract",
    "MatchWords": "lease, mortgage, deed",
    "MaxAgeDays": 370,
-   "SourceURL": "https://www.fna.usda.gov/snap/recipient/eligibility"
+   "SourceURL": "https://codes.ohio.gov/ohio-administrative-code/rule-5101:4-2-09",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-snap-4",
@@ -13510,7 +13557,8 @@
    "DocumentType": "Bill",
    "MatchWords": "power, gas, electric, water, heat, utility",
    "MaxAgeDays": 60,
-   "SourceURL": "https://www.fna.usda.gov/snap/recipient/eligibility"
+   "SourceURL": "https://codes.ohio.gov/ohio-administrative-code/rule-5101:4-2-09",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-snap-5",
@@ -13521,8 +13569,9 @@
    "MatchWords": "child care, sitter, receipt, labs",
    "MaxAgeDays": 60,
    "IsRequired": false,
-   "AppliesWhenText": "You pay for them. They can raise the amount",
-   "SourceURL": "https://www.fna.usda.gov/snap/recipient/eligibility"
+   "AppliesWhenText": "You pay for care so you can work or study, or someone 60 or older or disabled has medical costs. They can raise the amount",
+   "SourceURL": "https://codes.ohio.gov/ohio-administrative-code/rule-5101:4-2-09",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-msp-1",
@@ -13530,7 +13579,9 @@
    "SortOrder": 1,
    "Label": "Medicare card",
    "DocumentType": "Medicare card",
-   "SourceURL": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs"
+   "SourceURL": "https://ssp.benefits.ohio.gov/apspssp/ssp.portal/footer/needToApplyInfo",
+   "Notes": "From Ohio's list. Your state may ask for other papers.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-msp-2",
@@ -13540,17 +13591,21 @@
    "DocumentType": "Letter",
    "MatchWords": "award, benefit, social security",
    "MaxAgeDays": 370,
-   "SourceURL": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs"
+   "SourceURL": "https://ssp.benefits.ohio.gov/apspssp/ssp.portal/footer/needToApplyInfo",
+   "Notes": "From Ohio's list. Your state may ask for other papers.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-msp-3",
    "BenefitProgramID": "e6-prog-msp",
    "SortOrder": 3,
-   "Label": "Bank statements, last three months",
+   "Label": "Recent bank statements",
    "DocumentType": "Statement",
    "MatchWords": "bank, checking, savings",
    "MaxAgeDays": 95,
-   "SourceURL": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs"
+   "SourceURL": "https://ssp.benefits.ohio.gov/apspssp/ssp.portal/footer/needToApplyInfo",
+   "Notes": "From Ohio's list. Your state may ask for other papers.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-msp-4",
@@ -13560,15 +13615,18 @@
    "DocumentType": "Bill",
    "MatchWords": "power, gas, electric, water, heat, utility",
    "MaxAgeDays": 60,
-   "SourceURL": "https://www.medicare.gov/basics/costs/help/medicare-savings-programs"
+   "SourceURL": "https://ssp.benefits.ohio.gov/apspssp/ssp.portal/footer/needToApplyInfo",
+   "Notes": "From Ohio's list. Your state may ask for other papers.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-wic-1",
    "BenefitProgramID": "e6-prog-wic",
    "SortOrder": 1,
-   "Label": "The child, for a short checkup",
+   "Label": "Each person signing up, babies and children too",
    "RequirementType": "Person",
-   "SourceURL": "https://www.fna.usda.gov/wic"
+   "SourceURL": "https://www.fna.usda.gov/wic/apply",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-wic-2",
@@ -13578,7 +13636,8 @@
    "DocumentType": "Bill",
    "MatchWords": "lease, power, gas, water",
    "MaxAgeDays": 60,
-   "SourceURL": "https://www.fna.usda.gov/wic"
+   "SourceURL": "https://www.fna.usda.gov/wic/apply",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e4-req-wic-3",
@@ -13588,7 +13647,18 @@
    "DocumentType": "Statement",
    "MatchWords": "pay stub, snap, medicaid",
    "MaxAgeDays": 60,
-   "SourceURL": "https://www.fna.usda.gov/wic"
+   "SourceURL": "https://www.fna.usda.gov/wic/apply",
+   "CheckedDate": "2027-01-01"
+  },
+  {
+   "Key": "e4-req-wic-4",
+   "BenefitProgramID": "e6-prog-wic",
+   "SortOrder": 4,
+   "Label": "ID for each person signing up",
+   "DocumentType": "Birth certificate",
+   "Notes": "A license, passport, birth certificate, health card or crib card will do.",
+   "SourceURL": "https://www.fna.usda.gov/wic/apply",
+   "CheckedDate": "2027-01-01"
   }
  ],
  "OfficialDomains": [
