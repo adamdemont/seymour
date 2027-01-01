@@ -12222,81 +12222,89 @@
    "Key": "e2-claim-twice",
    "ClaimText": "Someone voted by mail and again in person",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "Each ballot is tied to one voter record. If a second one shows up, the office holds it and checks before it counts either.",
+   "WhatOfficialsSay": "Offices track which ballots went out and came back. If someone votes by mail and then tries in person, only one ballot is counted.",
    "MatchWords": "twice, two, both, person, double",
    "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 1
+   "SourceURL": "https://www.eac.gov/how-do-election-officials-prevent-someone-from-voting-twice",
+   "SortOrder": 1,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-dead",
    "ClaimText": "Votes are cast for people who died",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "Offices match their lists with death records and remove names. A ballot sent for someone who died is a crime and is rare. If mail comes for someone who died, tell the office.",
+   "WhatOfficialsSay": "States keep their lists current, but an office doesn't always learn of a death. Many states compare records with other states. If election mail comes for someone who died, tell your local elections office.",
    "MatchWords": "dead, people, voting, deceased",
    "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 2
+   "SourceURL": "https://www.eac.gov/voters/voter-faqs",
+   "SortOrder": 2,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-machines",
    "ClaimText": "Voting machines are online and can switch votes",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "Machines are tested in public before each election, and most votes leave a paper record. Many offices count some by hand after.",
+   "WhatOfficialsSay": "Most states test machines before each election and check the count against paper ballots after it. Ask your elections office how its own machines are kept off the internet.",
    "MatchWords": "machines, connected, internet, hacked, switch, votes, hack, rigged, flip, flipped, dominion, computer",
    "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 3
+   "SourceURL": "https://www.eac.gov/voters/voter-faqs",
+   "SortOrder": 3,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-overnight",
    "ClaimText": "The count changed overnight, so something is wrong",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "Election night numbers are never final. Mail, provisional and close-call ballots are counted over days, and the office signs off later.",
+   "WhatOfficialsSay": "Election night numbers are never final. They become final after the office finishes the count, checks it and signs off.",
    "MatchWords": "results, change, after, election, night, late, still, counting, ballots, overnight, count",
    "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 4
+   "SourceURL": "https://www.eac.gov/voters/voter-faqs",
+   "SortOrder": 4,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-marker",
    "ClaimText": "A marker spoils your ballot",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "Use the pen they give you. If you make a mistake, ask for a new ballot before you turn it in.",
+   "WhatOfficialsSay": "Use the pen they give you. If you make a mistake, you can ask for another ballot.",
    "MatchWords": "sharpie, pen, marker, ballot, thrown, out, invalid",
    "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 5
+   "SourceURL": "https://www.eac.gov/voters/voter-faqs",
+   "SortOrder": 5,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-text",
    "ClaimText": "You can vote by text or online",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "No state lets the public vote by text or on social media. A message that says so is false. Report it to your elections office.",
+   "WhatOfficialsSay": "No place in the country lets you vote by text, and you can't vote online on Election Day. Some service members overseas may send a ballot by email or fax. Report a message that says otherwise at ic3.gov.",
    "MatchWords": "text, phone, online, website, app, link, email",
-   "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 6
+   "SourceName": "FBI",
+   "SourceURL": "https://www.fbi.gov/how-we-can-help-you/scams-and-safety/common-frauds-and-scams/election-crimes-and-security",
+   "SortOrder": 6,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-citizen",
    "ClaimText": "People who are not citizens vote in federal elections",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "Only citizens may. You swear to it when you register, and breaking the rule is a crime. Offices check and publish what they find.",
+   "WhatOfficialsSay": "A false claim of citizenship when registering, and voting when you may not, are both federal crimes. Ask your state's elections office how it checks and what it has found.",
    "MatchWords": "noncitizen, citizen, vote, noncitizens, illegal, illegals, immigrant, immigrants, undocumented",
-   "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 7
+   "SourceName": "FBI",
+   "SourceURL": "https://www.fbi.gov/how-we-can-help-you/scams-and-safety/common-frauds-and-scams/election-crimes-and-security",
+   "SortOrder": 7,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-provisional",
    "ClaimText": "Provisional ballots are never counted",
    "ClaimTopic": "Voting",
-   "WhatOfficialsSay": "They are counted once the office confirms you could vote. You get a slip that tells you how to check.",
+   "WhatOfficialsSay": "They are counted once the office confirms you could vote and had not already voted.",
    "MatchWords": "provisional, ballot, not, counted, fake",
    "SourceName": "U.S. Election Assistance Commission",
-   "SourceURL": "https://www.eac.gov/voters",
-   "SortOrder": 8
+   "SourceURL": "https://www.eac.gov/voters/voter-faqs",
+   "SortOrder": 8,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e2-claim-margin",
@@ -12312,21 +12320,23 @@
    "Key": "e6-claim-apply-fee",
    "ClaimText": "You have to pay someone to apply for benefits",
    "ClaimTopic": "Benefits",
-   "WhatOfficialsSay": "Applying is free for every public program. Anyone who asks for a fee, a gift card or your full card number is not the office.",
+   "WhatOfficialsSay": "No government agency asks you to pay to get a grant. Anyone who wants a fee up front, a gift card or a wire is running a scam. Apply on the program's own site.",
    "MatchWords": "pay, fee, apply, charge, helper",
-   "SourceName": "USA.gov",
-   "SourceURL": "https://www.usa.gov/benefits",
-   "SortOrder": 20
+   "SourceName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/articles/government-grant-scams",
+   "SortOrder": 20,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "e5-claim-jury-call",
    "ClaimText": "You missed jury duty and must pay now or be arrested",
    "ClaimTopic": "Jury duty",
-   "WhatOfficialsSay": "Courts write by mail. They do not call to ask for money or a Social Security number. Hang up and call the clerk at the number on the court's own site.",
+   "WhatOfficialsSay": "Courts never ask you to pay over the phone, or ask for your Social Security number on a call. Hang up and call the court at a number you know is right.",
    "MatchWords": "missed, warrant, arrest, fine, jury",
-   "SourceName": "U.S. Courts",
-   "SourceURL": "https://www.uscourts.gov",
-   "SortOrder": 30
+   "SourceName": "Federal Trade Commission",
+   "SourceURL": "https://consumer.ftc.gov/consumer-alerts/2025/03/call-or-email-saying-you-missed-jury-duty-and-need-pay-its-scam",
+   "SortOrder": 30,
+   "CheckedDate": "2027-01-01"
   }
  ],
  "PlainWords": [
