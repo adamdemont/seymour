@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How your library is locked · Seymour</title>
+<meta name="description" content="How Seymour encrypts your records on your own device, what that protects you from, what it can't, and how to check for yourself.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<a class="skip" href="#locked">Skip to the page</a>
+<header>
+  <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
+  <nav aria-label="Seymour's help and policies">
+    <a href="/help/">Help</a>
+    <a href="/privacy">Privacy policy</a>
+    <a href="/terms">Terms of use</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+<main id="locked">
+<h1>How your library is locked</h1>
+<p class="updated">Last updated January 1, 2027</p>
+
+<p class="short">Your records are encrypted on your own device before they are saved. Your password opens them, and so does the recovery code you write down when you start. Nobody else has either one, so nobody else can open your library or reset it for you.</p>
+<p>This page is about the new version of Seymour, the one shown on <a href="/welcome">Welcome</a>.</p>
+
+<h2 id="against">What it protects you from</h2>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Someone who</th><th scope="col">Can they read your records?</th></tr></thead>
+<tbody>
+<tr><td>Runs Seymour, or breaks into its server</td><td data-label="Can they read them">Your library is never sent there, so there is nothing of yours to read. Someone who took over the site could change the app itself. See <a href="#limits">What it can't do</a></td></tr>
+<tr><td>Finds your device, with Seymour locked</td><td data-label="Can they read them">No, unless they guess your password</td></tr>
+<tr><td>Copies your browser's files, or a saved copy</td><td data-label="Can they read them">No, unless they guess its password. If you chose to stay open for 8 hours, they might be able to until Seymour locks</td></tr>
+<tr><td>Picks up your device while Seymour is open</td><td data-label="Can they read them">Yes. It locks by itself after 15 quiet minutes, unless you chose to stay open for 8 hours or changed the time in Settings</td></tr>
+<tr><td>Controls your device, with spyware or a harmful browser extension</td><td data-label="Can they read them">Yes. No web app can stop that</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="check">Check it yourself</h2>
+<ol>
+<li>On a computer, open Seymour in your browser, then open the browser's developer tools (F12 in most of them).</li>
+<li>Choose <strong>Network</strong>, and use Seymour for a few minutes. Every request goes to seymourfeeds.com, except the sound of an episode or a station you press Play on, which comes from whoever publishes it.</li>
+<li>Choose <strong>Application</strong> (<strong>Storage</strong> in Firefox), then <strong>IndexedDB</strong>. That is your library as your device keeps it. You'll find scrambled bytes, and no names or words of yours.</li>
+</ol>
+
+<h2 id="limits">What it can't do</h2>
+<ul>
+<li><strong>Bring back a lost library.</strong> If you lose both the password and the recovery code, it's gone.</li>
+<li><strong>Hide that it's there.</strong> Someone with your device can see that you use Seymour, about how much you keep, and when it last changed.</li>
+<li><strong>Notice a whole old copy.</strong> If someone put back all of an older copy of your library on your device, Seymour couldn't tell. It does notice when a part was changed, moved, removed or swapped for an older one.</li>
+<li><strong>Protect you from a changed app.</strong> Like any web page, Seymour is code that comes from its site. You are trusting the site to send the real one.</li>
+<li><strong>Promise a clean memory.</strong> A browser doesn't let a page be sure that an open key is wiped the moment you lock.</li>
+</ul>
+<p>No outside expert has reviewed it yet.</p>
+
+<h2 id="details">For people who check the details</h2>
+<ul>
+<li><strong>Library key:</strong> 32 random bytes, made on the device. It encrypts everything with AES-256-GCM, with a new random 96-bit nonce each time.</li>
+<li><strong>Password and recovery code:</strong> each one wraps its own copy of the library key, using Argon2id with 64 MiB of memory, 3 passes, 1 lane and a 16-byte random salt. Settings weaker than 19 MiB and 2 passes are refused, so a lock that was tampered with can't be made easy to guess.</li>
+<li><strong>Recovery code:</strong> 24 characters from a set of 31, about 119 bits.</li>
+<li><strong>What is bound in:</strong> each sealed part carries its library, its place and its version as additional data, so one part can't stand in for another.</li>
+<li><strong>Storage:</strong> a log of sealed changes and 512 sealed pages in IndexedDB. Rows are spread over the pages by a hash. Photos and papers are sealed one by one.</li>
+<li><strong>Staying open for 8 hours:</strong> the browser keeps a key that can be used and can't be read out. Seymour removes it when you lock, or the next time it looks after the time is up. Until then, someone who copies all of the browser's files might be able to use it.</li>
+<li><strong>Saved copies:</strong> sealed with a password you pick for that copy, with the same Argon2id settings.</li>
+<li><strong>Headers:</strong> the content security policy lets pages connect only to seymourfeeds.com, and run only Seymour's own scripts. Sound and video may play from any secure address.</li>
+<li><strong>Code used:</strong> the browser's own Web Crypto for AES-GCM, and <a href="https://www.npmjs.com/package/hash-wasm" target="_blank" rel="noopener">hash-wasm</a> for Argon2id.</li>
+</ul>
+<p>Seymour is free software under the AGPL. For its source code, or to report a security problem, write to <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a>.</p>
+</main>
+<footer>
+  <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
+  <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
+</footer>
+</body>
+</html>
