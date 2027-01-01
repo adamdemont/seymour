@@ -15,7 +15,7 @@ export async function objects(bytes) {
   const roots = [...s.matchAll(/\/Root\s+(\d+)\s+\d+\s+R/g)].map((x) => Number(x[1])); return { out, root: roots.at(-1) ?? [...out].find(([, o]) => /\/Type\s*\/Catalog/.test(o.head))?.[0] };
 }
 /** Text around the strings in an object, so words in quotes are never mistaken for a link to another object. */
-const outside = (t, f) => { let out = ''; let i = 0; let from = 0; while (i < t.length) { if (t[i] !== '(') { i++; continue; } out += f(t.slice(from, i)); let deep = 0; const a = i; for (; i < t.length; i++) { if (t[i] === '\\') i++; else if (t[i] === '(') deep++; else if (t[i] === ')' && --deep === 0) { i++; break; } } out += t.slice(a, i); from = i; } return out + f(t.slice(from)); };
+export const outside = (t, f) => { let out = ''; let i = 0; let from = 0; while (i < t.length) { if (t[i] !== '(') { i++; continue; } out += f(t.slice(from, i)); let deep = 0; const a = i; for (; i < t.length; i++) { if (t[i] === '\\') i++; else if (t[i] === '(') deep++; else if (t[i] === ')' && --deep === 0) { i++; break; } } out += t.slice(a, i); from = i; } return out + f(t.slice(from)); };
 /** join([bytes, ...]) gives one file with every page in order. */
 export async function join(files) {
   const objs = []; const tops = []; let count = 0; let next = 3;
