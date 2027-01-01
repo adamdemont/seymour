@@ -72,3 +72,10 @@ test('boiled water is never called safe, and the lead line changes on its day', 
   assert.match(on('2027-10-31').headline, /under the legal line/); assert.match(on('2027-11-01').warn, /over 10/);
   assert.equal(s.where('WaterLimits', { Measure: 'PFAS' })[0].Unit, 'ppt');
 });
+test('home upkeep that guards against fire, gas, lead and floods has a source and a check date', () => {
+  for (const k of ['test-alarms', 'alarm-dates', 'extinguisher', 'radon', 'gfci', 'washer-hoses', 'dryer-vent', 'furnace-check', 'septic', 'well', 'flush-heater', 'chimney', 'sump', 'lead-paint', 'care-nonstick', 'care-wood-furniture']) {
+    const r = s.where('UpkeepIdeas', { IdeaKey: k })[0]; assert.match(r.SourceURL ?? '', /^https:/, `${k}: no source`); assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${k}: no check date`);
+  }
+  // A link without a check date would look like proof.
+  for (const r of s.all('UpkeepIdeas')) assert.equal(!!r.SourceURL, !!r.CheckedDate, r.Key);
+});
