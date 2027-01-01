@@ -12,7 +12,7 @@ In Seymour, choose **Add** and paste the address of the site, not a single artic
 
 ## When Seymour can't find one
 
-- Try the site's home page instead of a section page, or the other way round.
+- Try the site's home page instead of a section page, or the other way around.
 - For a YouTube channel, paste the channel's page or its @handle.
 - For a podcast, search for it by name in Add: Seymour searches the Podcast Index.
 - Some sites put their feed at an address ending in /feed, /rss or /atom.xml. Try adding one of those to the site's address.
@@ -21,4 +21,4 @@ In Seymour, choose **Add** and paste the address of the site, not a single artic
 
 Instagram, Facebook, X and Reddit don't let outside readers in, so Seymour can't follow them. For a site with no feed at all, Seymour can watch the page and tell you when it changes.
 
-Questions? Use [Send feedback](/feedback) in Seymour and I'll answer.
+Found a site that should work and doesn't? Tell me through [Send feedback](/feedback).
