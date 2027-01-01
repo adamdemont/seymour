@@ -1,9 +1,9 @@
 // Two computers, one shared folder, in a real browser: node next/browser/devices.mjs
-// Builds nothing: run `npm run build` first. Each computer is its own browser profile. Its folder is one the browser keeps for the page, and
+// Builds nothing: run `npm run build` first. SITE=https://... tries a real address instead. Each computer is its own browser profile. Its folder is one the browser keeps for the page, and
 // carry() copies new files between the two, as a Dropbox or OneDrive app would. Only Chrome and Edge let a page use a folder.
 import { createRequire } from 'node:module'; import { mkdtempSync, rmSync } from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict'; import { serve } from './serve.mjs'; import { fake } from './fake-sites.mjs';
 const need = createRequire(import.meta.url); let pw; try { pw = createRequire('/')('playwright'); } catch { pw = need('playwright-core'); }
-const { url, close } = await serve(undefined, 0, fake); const HOME = `${url}/next/`; const PASS = 'a dimension of sound'; const errors = []; let failed = 0;
+const { url, close } = process.env.SITE ? { url: process.env.SITE, close() {} } : await serve(undefined, 0, fake); const HOME = `${url}/next/`; const PASS = 'a dimension of sound'; const errors = []; let failed = 0;
 const computer = async (name) => {
   const dir = mkdtempSync(path.join(os.tmpdir(), `seymour-${name}-`)); const ctx = await pw.chromium.launchPersistentContext(dir, { viewport: { width: 1280, height: 850 } });
   await ctx.addInitScript(() => { window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Shared', { create: true }); });
@@ -19,7 +19,7 @@ const inStep = async (a, b) => { for (const c of [a, b, a, b]) { await check(c.p
 const sees = async (c, words) => { await to(c.p, '#l-Notes'); await c.p.locator('#main', { hasText: words }).waitFor(); };
 const step = async (name, f) => { if (failed) return; const t = Date.now(); errors.length = 0; try { await f(); assert.deepEqual(errors, []); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { failed++; console.log(`FAIL ${name}\n${e.stack}\n${errors.join('\n')}`); for (const c of [a, b]) await c.p.screenshot({ path: path.join(os.tmpdir(), `seymour-devices-${c.name}.png`) }).catch(() => {}); } };
 const pic = process.env.PICS; const snap = (c, n) => (pic ? c.p.screenshot({ path: path.join(pic, `${n}.png`), fullPage: true }) : null);
-const a = await computer('first'); const b = await computer('second');
+console.log(`Trying ${url}`); const a = await computer('first'); const b = await computer('second');
 await step('The first computer starts a library and turns sharing on', async () => {
   const { p } = a; await p.goto(HOME); await p.waitForSelector('#pw'); for (const i of await p.locator('input[type=password]').all()) await i.fill(PASS); await p.click('button.primary');
   await p.locator('input[type=checkbox]').first().check().catch(() => {}); await p.locator('button.primary').last().click(); await p.waitForSelector('#main h1', { timeout: 60000 });
@@ -42,6 +42,10 @@ await step('A photo and a recording go along, sealed, and open on the other comp
   const l = Object.entries(await files(a)).filter(([n]) => n.includes('/files/')); assert.equal(l.length, 1, 'one big file'); assert.ok(!Buffer.from(l[0][1]).toString('latin1').includes('To Serve Man')); assert.equal(l[0][1].length, sound.length + 33);
   await to(b.p, '#x-files'); await b.p.locator('#main a', { hasText: 'Porch' }).first().click(); await b.p.waitForFunction(() => [...document.querySelectorAll('#main img')].some((i) => i.naturalWidth > 0)); await to(b.p, '#x-files'); await b.p.locator('#main a', { hasText: 'Talk with Rod' }).first().click(); await b.p.waitForSelector('#main audio'); await snap(b, 'sound');
   await b.p.waitForFunction(() => document.querySelector('#main audio').duration === 1); // the whole second of it, and it opens
+});
+await step('Deleted for good on one computer, it leaves the folder and the other computer', async () => {
+  const p = b.p; await p.locator('#main [aria-label^="More"], #main button[aria-haspopup]').last().click(); await p.locator('text=Move to the Trash').click(); await saved(p); await to(p, '#x-trash'); const row = p.locator('#main li', { hasText: 'Talk with Rod' }); await row.waitFor(); await snap(b, 'trash'); await row.locator('button', { hasText: 'Delete for good' }).click(); await snap(b, 'trash-ask'); await p.locator('.sheet button.danger').click(); await row.waitFor({ state: 'detached' }); await p.locator('text=The Trash is empty').waitFor(); await saved(p);
+  await check(p); assert.equal(Object.keys(await files(b)).filter((n) => n.includes('/files/')).length, 0, 'the sealed file left the folder'); await place(a, await files(b)); await check(a.p); await to(a.p, '#x-files'); await a.p.locator('#main a', { hasText: 'Porch' }).first().waitFor(); assert.equal(await a.p.locator('#main a', { hasText: 'Talk with Rod' }).count(), 0);
 });
 await step('What was written just before a restart still goes', async () => { await add(a.p, 'Eggs, then it closed'); await a.p.reload(); await a.p.waitForSelector('#pw'); await a.p.fill('#pw', PASS); await a.p.click('button.primary'); await a.p.waitForSelector('#main h1', { timeout: 60000 }); await inStep(a, b); await sees(b, 'Eggs, then it closed'); });
 await step('A password changed on one computer is the password on both', async () => {
