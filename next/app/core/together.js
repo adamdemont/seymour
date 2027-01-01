@@ -5,6 +5,9 @@ import { applyRows, plainRow } from './backup.js';
 const cut = (id) => { const i = id.indexOf('|'); return [id.slice(0, i), id.slice(i + 1)]; };
 const plain = (v) => (v === undefined || v === '' ? null : typeof v === 'boolean' ? Number(v) : v);
 
+/** Nobody looks these up in a record's history. */
+const UNSEEN = new Set(['Settings', 'ModuleSettings', 'RecordMarks', 'Rules', 'RuleActions', 'RuleRuns', 'OutsideServices', 'AppDevices', 'RecordChanges', 'ChangeBatches']);
+
 export class Together {
   /**
    * @param {{ store: any, sync: any, stays: any, shipped?: Map<string, any> }} o
@@ -44,6 +47,26 @@ export class Together {
     // What stays here may point to a row that is now another one.
     if (into.size) for (const id of this.staying ?? []) { const r = here.get(id); if (!r) continue; let y = null; for (const c of store.t(cut(id)[0]).columns) { const v = r[c.name]; const to = c.references && typeof v === 'string' ? into.get(`${c.references}|${v.slice(1)}`) : null; if (to) (y ??= { ...r })[c.name] = `@${cut(to)[1]}`; } if (y) for (const p of store.poly) if (p.table === cut(id)[0] && y[p.type]) { const to = into.get(`${y[p.type]}|${y[p.key]}`); if (to) y[p.key] = cut(to)[1]; } if (y) o[id] = y; }
     this.had = new Set(view.keys()); this.base = null; if (!Object.keys(o).length) return o; this.steady(o); applyRows(store, o); return o;
+  }
+  /**
+   * Two devices changed the same field, and neither had seen the other: the newer one counts. The other goes in the record's history here,
+   * with its Put back button, instead of vanishing. lost: what sync.round() gave. Call it after in(). Returns the records: [{ table, key, title }].
+   */
+  remember(lost) {
+    const s = this.store; const by = new Map(); const was = s.recording;
+    for (const { id, values } of lost) {
+      const [t, k] = cut(id); if (UNSEEN.has(t) || !s.tables.has(t)) continue; const row = s.byKey(t, k); if (!row) continue;
+      for (const [c, v] of Object.entries(values)) {
+        const col = s.t(t).byName.get(c); if (!col || c === 'CreatedAt' || c === 'TrashedAt' || this.sync.merge.leave(t, c)) continue; const old = plain(col.references && typeof v === 'string' ? s.byKey(col.references, v.slice(1))?.ID : v); const now = plain(row[c]);
+        if (old === now || (old === null && v !== null)) continue; if (!by.has(id)) by.set(id, { table: t, key: k, title: s.title(t, row), fields: new Map() }); by.get(id).fields.set(c, [old, now]);
+      }
+    }
+    const l = [...by.values()]; if (!l.length) return []; const text = (v) => (v === null ? null : String(v));
+    try {
+      s.recording = false; const b = s.save('ChangeBatches', { Label: `Changed on two devices: ${l[0].title}${l.length > 1 ? ` and ${l.length - 1} more` : ''}`, BatchKind: 'Sync', RowCount: l.reduce((n, r) => n + r.fields.size, 0), WhyNoUndo: 'Open the record and use Put back in its history.' });
+      for (const r of l) for (const [c, [old, now]] of r.fields) s.save('RecordChanges', { ChangeBatchID: b.ID, EntityType: r.table, EntityKey: r.key, ChangeType: 'Changed', FieldName: c, OldValue: text(old), NewValue: text(now), ChangedBy: 'Sync', ConflictResult: 'Lost' });
+    } finally { s.recording = was; }
+    return l.map(({ table, key, title }) => ({ table, key, title }));
   }
   /** What a field this device keeps to itself starts as. */
   start(t, c) { const x = this.store.t(t).byName.get(c); return x?.type === 'BOOLEAN' && x.required ? 0 : null; }

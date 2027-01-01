@@ -41,3 +41,10 @@ test('the same setting, and the same daily rules, on two devices make one of eac
   const due = a.s.all('ExpectedPayments').map((e) => `${e.Name} ${e.DueDate}`); assert.equal(new Set(due).size, due.length, due.join()); const tasks = a.s.all('Tasks').filter((t) => !a.shipped.has(`Tasks|${t.Key}`)).map((t) => `${t.Name} ${t.DueDate}`); assert.equal(new Set(tasks).size, tasks.length, tasks.join());
 });
 test('a row that is missing without being deleted comes back instead of going everywhere', async () => { const mem = new MemoryFolder(); const a = device(mem); const b = device(mem); task(a, 'Buy milk'); await swap(a, b); const t = a.s.all('Tasks').at(-1); const d = a.s.data.get('Tasks'); d.rows.delete(t.ID); d.keys.delete(t.Key); await swap(a, b); assert.ok(a.s.byKey('Tasks', t.Key)); assert.ok(b.s.byKey('Tasks', t.Key)); });
+test('the same thing changed on both before they met: the newer one counts, and the other waits in the history, ready to put back', async () => {
+  const mem = new MemoryFolder(); const a = device(mem); const b = device(mem); const t = task(a, 'Call the plumber'); await swap(a, b); const on = (d) => d.s.byKey('Tasks', t.Key); const notes = (d) => d.s.where('RecordChanges', { EntityKey: t.Key, ConflictResult: 'Lost' });
+  now += 1000; a.s.save('Tasks', { Name: 'Call the electrician' }, { id: on(a).ID }); now += 1000; b.s.save('Tasks', { Name: 'Call the roofer' }, { id: on(b).ID });
+  const said = []; for (let i = 0; i < 3; i++) for (const d of [a, b]) { const r = await d.round(); said.push(...d.both.remember(r.lost)); } alike(a, b); for (const d of [a, b]) assert.equal(on(d).Name, 'Call the roofer');
+  assert.deepEqual(said, [{ table: 'Tasks', key: t.Key, title: 'Call the roofer' }]); const [c, ...more] = [...notes(a), ...notes(b)]; assert.equal(more.length, 0); assert.deepEqual([c.FieldName, c.OldValue, c.NewValue], ['Name', 'Call the electrician', 'Call the roofer']);
+  a.s.save('Tasks', { Name: c.OldValue }, { id: on(a).ID }); await swap(a, b); assert.equal(on(b).Name, 'Call the electrician');
+});
