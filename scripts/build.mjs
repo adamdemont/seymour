@@ -64,6 +64,10 @@ await build({ configFile: join(root, 'next/vite.config.js'), logLevel: 'error' }
   writeFileSync(join(at, 'sw.js'), readFileSync(join(root, 'next/app/sw.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(mark)).replace("'__FILES__'", JSON.stringify(list)));
   const size = list.reduce((n, f) => n + gzipSync(readFileSync(join(dist, f === '/next/' ? 'next/index.html' : f))).length, 0);
   console.log(`New app: ${list.length} files, ${(size / 1048576).toFixed(1)} MB compressed, version ${mark}`);
+  // What a slow phone waits for before it can type a password. Keep the big pieces behind it (next/app/ui/first.js).
+  const entry = [...readFileSync(join(at, 'index.html'), 'utf8').matchAll(/(?:src|href)="\/next\/(assets\/[^"]+\.js)"/g)].reduce((n, m) => n + gzipSync(readFileSync(join(at, m[1]))).length, 0);
+  console.log(`New app, before the password box: ${(entry / 1024).toFixed(1)} KB of scripts, of 120 KB allowed`);
+  if (!entry || entry > 120 * 1024) { console.error('The new app loads too much before the password box.'); process.exit(1); }
 }
 
 // The first download: the page, its stylesheet and the scripts it loads at once (not the

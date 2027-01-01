@@ -479,6 +479,9 @@ const SPIKES = /^\/(0\d-[a-z-]+|spikes)(\/|$)/;
 // address answers with a permanent redirect to where its page is now.
 export const MOVED = /** @type {Record<string, string>} */ ({
   '/help/problems': '/help/questions#problems',
+  // Addresses people try, which used to show the app's "Not found" (January 1, 2027).
+  '/contact': '/about#contact', '/accessibility': '/help/accessibility', '/whats-new': '/help/whats-new', '/changelog': '/help/whats-new',
+  '/credits': '/about#credits', '/licenses': '/about#credits', '/license': '/about#license', '/faq': '/help/questions',
 });
 
 async function app(request, env, url) {

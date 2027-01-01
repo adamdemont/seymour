@@ -22,6 +22,8 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 a { color: var(--link); text-underline-offset: 0.15em; }
+/* On the gray around the page, the same green a shade deeper, so links keep a contrast of 4.5 to 1. */
+@media (prefers-color-scheme: light) { header nav a, footer a { color: #1a6f4c; } }
 a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
 
 .skip { position: absolute; left: -999px; top: 0; padding: 8px 12px; background: var(--surface); }
@@ -87,3 +89,31 @@ ol.shared li em { display: block; margin-top: 2px; }
 .steps img { display: block; width: 100%; max-width: 15rem; height: auto; margin: 0 auto 8px; }
 .steps figcaption::before { content: counter(step) '. '; font-weight: 700; }
 .note { color: var(--muted); font-size: 0.9375rem; }
+
+/* The Welcome page (/welcome): wider, with pictures and two buttons. */
+.wide header, .wide main, .wide footer { max-width: 60rem; }
+.wide main > p, .wide main > ul { max-width: 42rem; }
+.wide h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: 0 0 12px; }
+.wide figure { margin: 24px 0; }
+.wide figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; }
+figcaption { color: var(--muted); font-size: 0.9375rem; margin-top: 8px; }
+.pair { display: grid; gap: 0 40px; grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; }
+.pair h3:first-child { margin-top: 0; }
+.pair figure { margin-top: 0; }
+@media (max-width: 40rem) { .pair { display: block; } .pair figure { max-width: 17rem; margin: 24px auto; } }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 8px; }
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border: 1px solid var(--button); border-radius: 10px; background: var(--button); color: #fff; font-weight: 600; text-decoration: none; }
+.button.plain { background: transparent; border-color: var(--link); color: var(--link); }
+:root { --button: #1f7a54; }
+
+/* The help index: pages folded by part of life. */
+ol.five { padding-left: 1.5em; }
+ol.five li { margin: 0 0 0.9em; }
+ol.five a { font-weight: 600; }
+details { border-top: 1px solid var(--rule); }
+details:last-of-type { border-bottom: 1px solid var(--rule); margin-bottom: 1em; }
+summary { min-height: 48px; padding: 12px 4px; cursor: pointer; font-weight: 600; }
+summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+summary small { color: var(--muted); font-weight: 400; font-size: 0.9375rem; }
+details ul { padding-left: 1.25em; }
+details li { margin: 0 0 0.7em; }

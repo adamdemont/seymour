@@ -3,6 +3,9 @@
 const FLAG = 'seymour-sample';
 export const isSample = () => { try { return sessionStorage.getItem(FLAG) === '1'; } catch { return false; } };
 export const setSample = (on) => { try { if (on) sessionStorage.setItem(FLAG, '1'); else sessionStorage.removeItem(FLAG); } catch { /* private window */ } };
+/** /next/?family opens the made-up family at once, so a page can link to it. The word leaves the address, and only this tab changes. */
+export const fromLink = (at = globalThis.location, past = globalThis.history) => { if (!at || !new URLSearchParams(at.search).has('family')) return false; setSample(true); past.replaceState(null, '', at.pathname + at.hash); return true; };
+fromLink();
 export const KEEP = new Set('OutsideServices DateRules Rules RuleActions TemplateFields TemplateFieldSources TemplateParts GapQuestions ImportFormats CaptureHints TaskTemplates TaskTemplateItems JournalPrompts EventDefaults Categories Species SpeciesHazards SpeciesLookAlikes SpeciesPlaces SpeciesRelations PlantSpecies PlantCompanions'.split(' '));
 /** A date that moves with today is the sample family's, not a real check, so nothing ready-made carries one. */
 const honest = (r) => (Object.entries(r).some(([k, v]) => /CheckedDate$/.test(k) && /^today/.test(v)) ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, /CheckedDate$/.test(k) && /^today/.test(v) ? null : v])) : r);

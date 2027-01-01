@@ -1,4 +1,4 @@
-// Starts Seymour: loads the plan and the sample family, asks for the password, then draws the frame around every screen.
+// The open app: the library put together, and the frame around every screen. first.js shows the password box and loads this behind it.
 import './cover.js';
 import './safe-links.js';
 import { html, render, Component, useState, useEffect, useRef, app, redraw, useApp, useRoute, Icon, A, Badge, Toast, Sheets, openSheet, holdSheets, hush, every, listen, onClose, toast, link, go, isOn, setting, saveSetting, colorVar, Empty } from './base.js';
@@ -15,8 +15,7 @@ import { tidyFiles } from './files.js';
 import { startPopups } from './popups.js';
 import { keepFocus } from './focus.js';
 import { isSample, setSample } from '../core/starter.js';
-import { Lock } from './lock.js';
-import { startOffline, takeUpdate } from './update.js';
+import { takeUpdate } from './update.js';
 import { Welcome } from './welcome.js';
 import { restWait } from './screens2.js';
 import { Live } from '../live/engine.js';
@@ -24,20 +23,20 @@ import { JOBS } from '../live/jobs.js';
 import { tableName } from '../core/names.js';
 import { Gate, canLeave, isHidden, LeaveButton } from './gate.js';
 import { applyTheme } from './theme.js';
+import { refetch } from './refetch.js';
 import { ModulePage, ToolPage, ToolsScreen, TablePage } from './module.js';
 import { RecordPage } from './record.js';
 import * as S from './screens.js';
 import * as S2 from './screens2.js';
 import * as H from './home.js';
+import { DayScreen } from './day.js';
 import { LettersScreen } from './letters.js';
 import { SharingScreen } from './sharing.js';
 
-const step = (t, n) => { const el = document.getElementById('loading'); if (el) { el.querySelector('p').textContent = t; el.querySelector('i').style.width = `${n}%`; } };
-async function load(name, onBytes) { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(`Couldn't load ${name}.`); const rd = r.body?.getReader(); if (!rd) return r.json(); const read = new TextDecoder(); let text = ''; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; text += read.decode(value, { stream: true }); n += value.length; onBytes?.(n); } return JSON.parse(text + read.decode()); }
 
 /** What the tab says. The browser keeps every title in its history, unlocked, and may send it to the person's other devices, so a record shows as its kind, never its name, and a private page as Seymour alone. */
 export const titled = (route, h) => { if (app.ui.privacy || isHidden(route)) return null; const m = /^r-(\w+)-/.exec(route); return m ? (app.store.tables.has(m[1]) ? tableName(m[1]) : null) : h; };
-const SCREENS = { home: H.Home, search: S.Search, calendar: H.CalendarScreen, reminders: H.Reminders, money: S.MoneyScreen, year: S.YearScreen, timeline: S.TimelineScreen, people: S.PeopleScreen, places: S.PlacesScreen, life: S.LifeScreen, rules: S2.RulesScreen, letters: LettersScreen, tools: ToolsScreen, files: S2.FilesScreen, tags: S2.TagsScreen, trash: S2.TrashScreen, history: S2.HistoryScreen, modules: S2.ModulesScreen, settings: S2.SettingsScreen, themes: S2.ThemesScreen, privacy: S2.PrivacyScreen, backup: S2.BackupScreen, import: S2.ImportScreen, inbox: S2.InboxScreen, gaps: S2.GapsScreen, emergency: S2.EmergencyScreen, details: S2.DetailsScreen, sharing: SharingScreen, ai: S2.AIScreen, fields: S2.FieldsScreen };
+const SCREENS = { home: H.Home, day: DayScreen, search: S.Search, calendar: H.CalendarScreen, reminders: H.Reminders, money: S.MoneyScreen, year: S.YearScreen, timeline: S.TimelineScreen, people: S.PeopleScreen, places: S.PlacesScreen, life: S.LifeScreen, rules: S2.RulesScreen, letters: LettersScreen, tools: ToolsScreen, files: S2.FilesScreen, tags: S2.TagsScreen, trash: S2.TrashScreen, history: S2.HistoryScreen, modules: S2.ModulesScreen, settings: S2.SettingsScreen, themes: S2.ThemesScreen, privacy: S2.PrivacyScreen, backup: S2.BackupScreen, import: S2.ImportScreen, inbox: S2.InboxScreen, gaps: S2.GapsScreen, emergency: S2.EmergencyScreen, details: S2.DetailsScreen, sharing: SharingScreen, ai: S2.AIScreen, fields: S2.FieldsScreen };
 /** Pages with first steps in an emergency. They open even when their module is locked: nobody should have to type a password first. */
 const URGENT = new Set(['F06/help-now', 'F05/first-aid', 'G05/emergency', 'G05/safe', 'G05/chocolate', 'G01/trouble', 'L04/unsafe']);
 function Screen({ route }) {
@@ -91,39 +90,16 @@ function quietLock() {
   const SEEN = 'seymour-seen'; let at = Date.now(); let told = 0; const touch = () => { at = Date.now(); if (at - told > 5000) { told = at; try { localStorage.setItem(SEEN, String(at)); } catch { /* one window then */ } } }; const lately = () => { try { return Math.max(at, Number(localStorage.getItem(SEEN)) || 0); } catch { return at; } }; for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) listen(window, e, touch, { passive: true, capture: true });
   const look = async () => { if (!app.store) return; if (app.ui.stay && (await vault.stayUntil()) < Date.now()) { app.ui.stay = false; redraw(); } if (!app.store) return; const m = Number(setting('lock-after', restWait())); if (m > 0 && Date.now() - lately() > m * 6e4) await vault.lock(); }; every(20000, look); listen(document, 'visibilitychange', () => { if (!document.hidden) look(); });
 }
-const SAMPLE = isSample(); const LIST = SAMPLE ? 'sample' : 'starter'; const leaveSample = () => { setSample(false); location.hash = ''; location.reload(); };
+const SAMPLE = isSample(); const leaveSample = () => { setSample(false); location.hash = ''; location.reload(); };
 /** Your own records are numbered from here up, so a longer ready-made list in a later version never moves them. */
 const OWN_FROM = 100001;
-/** One module's code. A dropped file gets a second try, which helps in Firefox and the newest Chrome. */
-const bring = (c) => import(`../modules/${c}.js`); const rest = (ms) => new Promise((r) => { setTimeout(r, ms); });
-/** Files that never came. Safari and most Chromes won't ask twice for one file while a page is open, so only opening the page again gets it. That
- * happens by itself, once, and never over a password being typed; otherwise a line at the top offers it. Safari remembers the miss even then, until
- * the file is asked for outside a script, so `refetch` asks for them all first (the ones already here come from the browser's own cache). */
-const LOST = 'seymour-lost'; const lost = new Set(); let entered = false; let again = null; const lostBefore = () => { try { return Number(sessionStorage.getItem(LOST)) || 0; } catch { return 1; } }; const tellLost = (n) => { try { if (n) sessionStorage.setItem(LOST, String(n)); else sessionStorage.removeItem(LOST); } catch { /* then it isn't tried by itself */ } };
-const refetch = async () => {
-  try {
-    const signal = AbortSignal.timeout(20000); const list = [...new Set((await (await fetch('sw.js', { cache: 'no-cache', signal })).text()).match(/\/next\/assets\/[^"]+\.js/g) ?? [])];
-    return list.length > 0 && (await Promise.all(list.map(async (f) => { const r = await fetch(f, { signal }); await r.arrayBuffer(); return r.ok; }))).every(Boolean);
-  } catch { return false; }
-};
-const idle = (root) => { const l = [...root.querySelectorAll('input[type=password]')]; return !entered && (!root.firstChild || (l.length > 0 && l.every((x) => !x.value))); };
-function missed(c, e, root) {
-  lost.add(c); again ??= (async () => { const before = lostBefore(); tellLost(before + 1); if (before) { console.error(c, e); return; } console.warn(`A file did not load (${c}).`);
-    if ((await refetch()) && idle(root)) { console.info('Opening again: a file did not load.'); location.reload(); await new Promise(() => {}); } })();
+/** The ready-made lists as an open store. It gives way to typing until pace.hurry says the password is in. */
+export async function prepare([tables, rows], pace) {
+  const breathe = () => new Promise((r) => { setTimeout(r, 0); }); const day = today(); const store = new Store(tables); store.hideLocked = true; const files = {}; for (const [n, r] of rows) (files[n] ??= []).push(r); let t = performance.now(); for (const _ of sampleSteps(store, [files], (m) => { if (SAMPLE) console.warn(m); })) if (!pace.hurry && performance.now() - t > 8) { await breathe(); t = performance.now(); } return { store, day };
 }
-async function start() {
-  const root = document.getElementById('app'); const [plan, icons] = await Promise.all([load('plan'), load('icons')]); app.plan = plan; app.icons = Object.fromEntries(icons.map((x) => [x.n, x.d])); applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  // The ready-made lists load while you type the password, so opening is quick.
-  const size = plan.sizes; let a = 0; let b = 0; const bytes = () => step(`Loading ${Math.min(size.tables + size[LIST], a + b) >= size.tables + size[LIST] ? 'done' : `${((a + b) / 1e6).toFixed(1)} of ${((size.tables + size[LIST]) / 1e6).toFixed(1)} MB`}`, Math.min(80, ((a + b) / (size.tables + size[LIST])) * 80));
-  const coming = Promise.all([load('tables', (n) => { a = n; bytes(); }), load(LIST, (n) => { b = n; bytes(); }), ...[...Object.keys(plan.mods), 'X'].map((c) => bring(c).catch(() => rest(1500).then(() => bring(c))).then((m) => m.default).catch((e) => { missed(c, e, root); return null; }))]); coming.catch(() => {});
-  let hurry = false; const breathe = () => new Promise((r) => { setTimeout(r, 0); });
-  const prepare = async () => { const [tables, rows] = await coming; const day = today(); const store = new Store(tables); store.hideLocked = true; const files = {}; for (const [n, r] of rows) (files[n] ??= []).push(r); let t = performance.now(); for (const _ of sampleSteps(store, [files], (m) => { if (SAMPLE) console.warn(m); })) if (!hurry && performance.now() - t > 8) { await breathe(); t = performance.now(); } return { store, day }; };
-  const ready = prepare(); ready.catch(() => {});
-  let fresh = false; app.ui.stay = true; if (!SAMPLE && !(await vault.stayed())) { app.ui.stay = false; document.getElementById('loading').hidden = true; await new Promise((ok) => { render(html`<${Lock} done=${(f) => { fresh = !!f; ok(); }} />`, root); }); entered = true; render(null, root); document.getElementById('loading').hidden = false; }
-  hurry = true; const [, , ...mods] = await coming; if (lost.size) { await again; app.ui.lost = [...lost].map((c) => plan.mods[c]?.name).filter(Boolean); } else tellLost(0);
-  step('Opening your library', 88); await new Promise((r) => { setTimeout(r, 20); }); for (const m of mods) if (m) app.mods[m.code] = m; let got = await ready; if (got.day !== today()) got = await prepare(); const { store } = got; app.store = store; store.recording = false; store.quiet = true; seedChecklists(store); watchDates(store); watchBills(store); app.engine = new RuleEngine(store, [...rules]); if (!SAMPLE) for (const d of store.data.values()) d.next = Math.max(d.next, OWN_FROM); vault.watch(); const had = await vault.restore(); if (had.damaged.length) app.ui.damaged = had.damaged;
+/** Puts your records into the prepared store and draws the app. `again` prepares it anew when midnight has passed. */
+export async function open({ root, mods, ready, again, fresh, step }) {
+  step('Opening your library', 88); await new Promise((r) => { setTimeout(r, 20); }); for (const m of mods) if (m) app.mods[m.code] = m; let got = await ready; if (got.day !== today()) got = await again(); const { store } = got; app.store = store; store.recording = false; store.quiet = true; seedChecklists(store); watchDates(store); watchBills(store); app.engine = new RuleEngine(store, [...rules]); if (!SAMPLE) for (const d of store.data.values()) d.next = Math.max(d.next, OWN_FROM); vault.watch(); const had = await vault.restore(); if (had.damaged.length) app.ui.damaged = had.damaged;
   store.recording = true; app.ui.privacy = setting('privacy') === '1' || !!store.where('AppDevices', (d) => d.IsThisDevice && d.OpensBlurred).length; step('Checking today', 95); app.engine.daily(); billsAhead(store); store.quiet = false; store.listeners.add(redraw); onClose(() => store.listeners.delete(redraw)); app.ui.openedAt = Date.now(); listen(window, 'pagehide', () => vault.flush()); listen(document, 'visibilitychange', () => { if (document.hidden) vault.flush(); });
   applyTheme(); document.getElementById('loading').remove(); render(html`<${Frame} />`, root); if (fresh) openSheet(() => html`<${Welcome} />`); app.live = new Live(store, JOBS); if (SAMPLE) window.seymour = app; else { app.live.start(); onClose(() => app.live.stop()); } quietLock(); startPopups(); keepFocus(root); S.warmSearch(); if (!SAMPLE && !had.damaged.length) setTimeout(() => { if (app.store === store) { foldHistory(store); tidyFiles().catch(() => {}); } }, 30000);
 }
-startOffline();
-start().catch((e) => { console.error(e); const el = document.getElementById('loading'); if (el) { el.hidden = false; el.querySelector('p').textContent = `Seymour couldn't start: ${e.message}`; } });
