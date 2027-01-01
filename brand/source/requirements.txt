@@ -1,4 +1,4 @@
 # For brand/source/build.py only. The PNGs are drawn by the Chromium the tests use (npm ci).
 fonttools==4.66.1
 uharfbuzz==0.56.4
-pillow==12.3.0
+pillow==13.0.0
