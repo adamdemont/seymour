@@ -1,6 +1,6 @@
 // Moving from the live app to this one: its own files, written by its own code, come in whole.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { Store } from '../app/core/store.js'; import { readText, guessTable, lineUp, bringIn } from '../app/core/importer.js'; import { asDay } from '../app/core/dates.js'; import { tasksCsv } from '../../core/task-io.js';
+import { Store } from '../app/core/store.js'; import { readText, guessTable, lineUp, bringIn, rowFrom } from '../app/core/importer.js'; import { asDay } from '../app/core/dates.js'; import { tasksCsv } from '../../core/task-io.js';
 const tables = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url)));
 
 test('tasks keep their names, days, projects and whether they are finished', () => {
@@ -11,4 +11,9 @@ test('tasks keep their names, days, projects and whether they are finished', () 
   assert.equal(a.Name, 'Renew the library card'); assert.equal(asDay(a.DueDate), '2027-01-20'); assert.equal(a.Priority, 'High'); assert.equal(a.Description, 'Bring ID'); assert.equal(a.Status, 'Not started');
   assert.equal(b.Status, 'Completed', 'a finished task never comes back as one to do'); assert.equal(asDay(b.CompletedAt), asDay(done)); assert.equal(s.all('Projects').length, 1); assert.equal(a.ProjectID, b.ProjectID);
   s.undo(); assert.equal(s.all('Tasks').length + s.all('Projects').length, 0, 'one undo takes it all out');
+});
+
+test('other apps\' words for how far along a task is', () => {
+  const s = new Store(structuredClone(tables)); const word = (v) => rowFrom(s, 'Tasks', { 0: 'Status' }, [v]).Status;
+  assert.deepEqual(['Done', 'Dropped', 'Cancel' + 'led', 'Doing', 'Waiting', 'completed'].map(word), ['Completed', 'Canceled', 'Canceled', 'In progress', 'On hold', 'Completed']); assert.equal(word('Open'), undefined);
 });
