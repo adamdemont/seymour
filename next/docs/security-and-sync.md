@@ -231,6 +231,8 @@ Where they differ from the plan below, and why:
 - **`Status` and its dates are separate groups.** Together, paying a bill on the phone would undo a date fixed on the laptop.
 - **Change files use the library key itself,** each bound to its library and its name, instead of a second key made from it. The open key can't be
   read out of the browser, so no key can be made from it.
+- **When two devices change the same field before they meet, the newer one counts.** The other goes in that record's history, on the device where it was written over,
+  with Put back (`Together.remember`), and a message names the record.
 - **What was written is noted in the same step as the write** (`sync-touched`), so closing the browser in the middle forgets nothing.
 - **Times a service was last asked stay** with the device that asked. They would otherwise go back and forth forever.
 - **The lock file in the folder is as strong as your password.** Whoever can open the folder can try passwords against it, as with a saved copy.
