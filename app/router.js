@@ -18,7 +18,7 @@ export let openedBare = false;
 /** @typedef {{ screen: string, params: Record<string, string>, path: string, query: URLSearchParams }} Route */
 
 /** The screen patterns, first match wins. ":name" takes one path segment; ":section" a content section. */
-const PATTERNS = [
+export const PATTERNS = [
   ['/home', 'home'],
   ['/feeds', 'feeds'],
   ['/feeds/sources', 'sources'],

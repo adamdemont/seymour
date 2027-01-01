@@ -41,7 +41,7 @@ const assets = { fetch: async (/** @type {Request} */ q) => {
 // The app is served on the workers.dev address; seymourfeeds.com shows the holding page until
 // device checkpoint 1 (relay/test/hold.test.js).
 const APP = 'https://seymour.adam-demont.workers.dev';
-r = await worker.fetch(new Request(APP + '/items/unread'), { ...env, ASSETS: assets }); assert.equal(r.status, 200); assert.equal(await r.text(), '<!doctype html>app');
+r = await worker.fetch(new Request(APP + '/feeds/sources'), { ...env, ASSETS: assets }); assert.equal(r.status, 200); assert.equal(await r.text(), '<!doctype html>app');
 assert.equal(r.headers.get('content-type'), 'text/html'); assert.equal(r.headers.get('location'), null);
 assert.match(r.headers.get('content-security-policy') || '', /trusted-types seymour-item/);
 assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
