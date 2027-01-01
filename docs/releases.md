@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Help starts with five things to do (January 1, 2027)
+
+- **A shorter Help page**: it opens with the five things to do first. Every other page is
+  still there, sorted into parts of life that open when you choose them.
+- **Addresses people guess now work**: /contact, /accessibility, /whats-new, /credits and /faq
+  lead to the right page. They used to say "Not found".
+
 ## A new logo, one green, and "Know more. See more." (January 1, 2027)
 
 - **A new logo**: a monocle over a bow tie, on your home screen, your browser tab, the side panel

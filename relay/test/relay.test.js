@@ -2,6 +2,7 @@
 
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import worker from '../src/index.js';
 import { BATCH, readUpTo } from '../src/feeds.js';
 import { LIMITS } from '../src/fetcher.js';
@@ -411,6 +412,16 @@ test('an address that moved answers with a permanent redirect to where its page 
     const res = await get(path);
     assert.equal(res.status, 301, path);
     assert.equal(res.headers.get('location'), `${O}/help/questions#problems`);
+  }
+});
+
+test('the plain addresses people try lead to a real page and a real heading (January 1)', async () => {
+  const page = (/** @type {string} */ p) => readFileSync(new URL(`../../app/public${p}.html`, import.meta.url), 'utf8');
+  const sw = readFileSync(new URL('../../app/sw.js', import.meta.url), 'utf8');
+  for (const path of ['/contact', '/accessibility', '/whats-new', '/changelog', '/credits', '/licenses', '/license', '/faq']) {
+    const res = await get(path); assert.equal(res.status, 301, path);
+    const to = new URL(res.headers.get('location') ?? ''); const html = page(to.pathname); if (to.hash) assert.ok(html.includes(`id="${to.hash.slice(1)}"`), `${path} leads to ${to.hash}`);
+    const own = sw.match(/if \((\/\^\\\/\(privacy.*?\$\/)\.test/)?.[1]; assert.ok(own && new RegExp(own.slice(1, -1)).test(path), `an installed Seymour asks for ${path} too`);
   }
 });
 

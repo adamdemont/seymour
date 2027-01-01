@@ -29,6 +29,7 @@ import { RecordPage } from './record.js';
 import * as S from './screens.js';
 import * as S2 from './screens2.js';
 import * as H from './home.js';
+import { DayScreen } from './day.js';
 import { LettersScreen } from './letters.js';
 import { SharingScreen } from './sharing.js';
 
@@ -37,7 +38,7 @@ async function load(name, onBytes) { const r = await fetch(`data/${name}.json`);
 
 /** What the tab says. The browser keeps every title in its history, unlocked, and may send it to the person's other devices, so a record shows as its kind, never its name, and a private page as Seymour alone. */
 export const titled = (route, h) => { if (app.ui.privacy || isHidden(route)) return null; const m = /^r-(\w+)-/.exec(route); return m ? (app.store.tables.has(m[1]) ? tableName(m[1]) : null) : h; };
-const SCREENS = { home: H.Home, search: S.Search, calendar: H.CalendarScreen, reminders: H.Reminders, money: S.MoneyScreen, year: S.YearScreen, timeline: S.TimelineScreen, people: S.PeopleScreen, places: S.PlacesScreen, life: S.LifeScreen, rules: S2.RulesScreen, letters: LettersScreen, tools: ToolsScreen, files: S2.FilesScreen, tags: S2.TagsScreen, trash: S2.TrashScreen, history: S2.HistoryScreen, modules: S2.ModulesScreen, settings: S2.SettingsScreen, themes: S2.ThemesScreen, privacy: S2.PrivacyScreen, backup: S2.BackupScreen, import: S2.ImportScreen, inbox: S2.InboxScreen, gaps: S2.GapsScreen, emergency: S2.EmergencyScreen, details: S2.DetailsScreen, sharing: SharingScreen, ai: S2.AIScreen, fields: S2.FieldsScreen };
+const SCREENS = { home: H.Home, day: DayScreen, search: S.Search, calendar: H.CalendarScreen, reminders: H.Reminders, money: S.MoneyScreen, year: S.YearScreen, timeline: S.TimelineScreen, people: S.PeopleScreen, places: S.PlacesScreen, life: S.LifeScreen, rules: S2.RulesScreen, letters: LettersScreen, tools: ToolsScreen, files: S2.FilesScreen, tags: S2.TagsScreen, trash: S2.TrashScreen, history: S2.HistoryScreen, modules: S2.ModulesScreen, settings: S2.SettingsScreen, themes: S2.ThemesScreen, privacy: S2.PrivacyScreen, backup: S2.BackupScreen, import: S2.ImportScreen, inbox: S2.InboxScreen, gaps: S2.GapsScreen, emergency: S2.EmergencyScreen, details: S2.DetailsScreen, sharing: SharingScreen, ai: S2.AIScreen, fields: S2.FieldsScreen };
 /** Pages with first steps in an emergency. They open even when their module is locked: nobody should have to type a password first. */
 const URGENT = new Set(['F06/help-now', 'F05/first-aid', 'G05/emergency', 'G05/safe', 'G05/chocolate', 'G01/trouble', 'L04/unsafe']);
 function Screen({ route }) {

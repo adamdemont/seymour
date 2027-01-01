@@ -20,7 +20,7 @@ import { isSample } from '../core/starter.js';
 
 const s = () => app.store;
 const low = (x) => (/^[A-Z][a-z]{2,8} \d/.test(x) || /day\b/.test(x) && !/^(To|Yester)/.test(x) ? x : x[0].toLowerCase() + x.slice(1));
-const locked = (code) => { const m = s().one('ModuleSettings', { ModuleCode: code }); return !!m?.LockLevel && m.LockLevel !== 'None' && !(app.ui.opened?.[code] > Date.now()); };
+export const locked = (code) => { const m = s().one('ModuleSettings', { ModuleCode: code }); return !!m?.LockLevel && m.LockLevel !== 'None' && !(app.ui.opened?.[code] > Date.now()); };
 const covered = (l) => { const t = s().t(l.table); return app.ui.privacy && (t.meta.title ?? []).some((c) => isBlurred(t, c, l.row)); };
 
 /** One line that needs you: what, when, and the button that settles it. */
@@ -91,7 +91,7 @@ function Relate({ p }) {
 function FirstThings({ foot = false } = {}) {
   const began = ['Tasks', 'CalendarEvents', 'Vehicles', 'RecurringTransactions', 'PersonDocuments', 'PersonMedications', 'Invoices', 'Notes'].some((t) => s().tables.has(t) && s().all(t).length > 0) || s().all('People').length > 1;
   const go1 = (t, p = {}) => () => openForm(t, null, p); const line = ([i, n, w, f]) => html`<li class="row" key=${n}><${Icon} name=${i} size=${20} />${typeof f === 'string' ? html`<a class="rmain" href=${`#${f}`}><span class="rt">${n}</span><span class="rs">${w}</span></a>` : html`<button class="rmain lplain" onClick=${f}><span class="rt">${n}</span><span class="rs">${w}</span></button>`}<${Icon} name="chevron-right" size=${18} /></li>`;
-  const three = [['bell', 'One thing to remember', 'It shows up here on its day.', go1('Tasks')], ['receipt-text', 'A bill', 'Rent, power, phone.', go1('RecurringTransactions')], ['car', 'My car', 'Service, recalls and what it costs.', go1('Vehicles')]];
+  const three = [['bell', 'One thing to remember', 'It shows up here on its day.', go1('Tasks')], ['receipt-text', 'A bill', 'Rent, power, phone.', go1('RecurringTransactions')], ['car', 'My car', 'Service, recalls and what it costs.', go1('Vehicles')], ['rss', 'Sites I read', 'Follow one, or bring your list from another reader.', 'm-K01']];
   const rest = [['calendar-days', 'An appointment', 'With a time and a place.', go1('CalendarEvents', { CalendarID: s().all('Calendars')[0]?.ID, StartAt: fromDay(addTo(today(), 1, 'days'), 9) })], ['users', 'Someone in my home', 'Birthdays, allergies and sizes.', addFamily], ['briefcase', 'My job', 'Pay, shifts and time off.', go1('PersonOrganizations', { PersonID: s().me()?.ID, RoleKind: 'Job' })], ['route', 'Something big is happening', 'A move, a baby, a loss: every step with its date.', 'x-life'], ['file-input', 'A list from another app', 'A spreadsheet, contacts or a calendar.', 'x-import']];
   const own = ['Tasks', 'CalendarEvents', 'Vehicles', 'RecurringTransactions', 'Notes', 'PatientDoctors', 'People'].reduce((a, t) => a + (s().tables.has(t) ? s().all(t).length : 0), 0);
   if ((own > 3) !== foot) return null;
@@ -153,7 +153,7 @@ export function Home() {
   };
   const kind = isSlow && s().where('DashboardCards', (c) => c.CardType === 'Quote' && s().get('Dashboards', c.DashboardID)?.DashboardType === 'Slow day')[0]?.BodyText;
   const shown = cards.filter((c) => !c.off && C[c.type]); const main = shown.filter((c) => FIRST.has(c.type)); const rest = isSlow ? [] : [...shown.filter((c) => !FIRST.has(c.type)), ...(few ? [] : [{ k: 'small', type: 'Small', name: 'Small things' }])].map((c) => ({ c, x: C[c.type](c) })).filter(({ c, x }) => x && (c.type !== 'Small' || strip.length > 0)); const names = rest.map(({ c }) => c.name);
-  return html`<div class="home"><header class="hhead"><p>${nice(now, { weekday: true })}</p><h1>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${me?.FirstName && me.FirstName !== 'You' ? `, ${me.FirstName}` : ''}</h1></header>
+  return html`<div class="home"><header class="hhead"><p>${nice(now, { weekday: true })}</p><h1>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${me?.FirstName && me.FirstName !== 'You' ? `, ${me.FirstName}` : ''}</h1>${!few && !isSlow && html`<${A} to="x-day" cls="dayl"><${Icon} name="sun" size=${18} />Your day on one page<//>`}</header>
     ${isSlow && html`<p class="bnote">Slow day is on. Only today's musts are here. ${kind || ''}</p>`}<div class="hgrid">${main.map((c) => { const x = C[c.type](c); return x && html`<section class=${`hcard ${c.type === 'Needs you' ? 'wide' : ''}`} key=${c.k}>${x}</section>`; })}</div>
     ${rest.length > 0 && html`<${Fold} k="home/more" name="More on Home" hint=${`${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`} body=${() => html`<div class="hgrid">${rest.map(({ c, x }) => html`<section class="hcard" key=${c.k}>${x}</section>`)}</div>`} />`}${few && !isSlow && html`<${FirstThings} foot=${true} />`}<${Safe}><${LaterLine} /><//>${!few && html`<p class="hfoot"><button type="button" class="linkb" onClick=${() => openSheet(() => html`<${ArrangeSheet} />`)}>Arrange Home</button></p>`}</div>`;
 }
