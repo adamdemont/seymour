@@ -146,18 +146,18 @@
     {"Key":"f2-cps-weight","MedicalConditionID":"f-mc-agatha-bp","Zone":"Yellow","WhenText":"Weight up 3 pounds overnight, or 5 in a week, or shoes suddenly tight.","DoText":"Call the office that day. Weigh in the morning, before breakfast.","MeasurementType":"Weight","ChangeAmount":3,"ChangeDays":1,"Unit":"lb","CallDoctorID":"f-dr-pretorius","CallPhone":"440-555-0136","PlanDate":"today-4m","WrittenByDoctorID":"f-dr-pretorius","SortOrder":3}
   ],
   "Allergens": [
-    {"Key":"f-al-peanut","Name":"Peanuts","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"arachis oil\ngroundnuts\nmonkey nuts\nbeer nuts"},
-    {"Key":"f-al-tree-nut","Name":"Tree nuts","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"almond\ncashew\nwalnut\npecan\npraline\nmarzipan"},
-    {"Key":"f-al-egg","Name":"Eggs","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"albumin\novalbumin\nmeringue"},
-    {"Key":"f-al-milk","Name":"Milk","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"casein\nwhey\nlactose\nghee"},
-    {"Key":"f-al-soy","Name":"Soybeans","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"soya\nedamame\ntofu\nmiso"},
-    {"Key":"f-al-wheat","Name":"Wheat","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"semolina\ndurum\nspelt"},
+    {"Key":"f-al-peanut","Name":"Peanuts","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"arachis oil\ngroundnuts\nmonkey nuts\nbeer nuts","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
+    {"Key":"f-al-tree-nut","Name":"Tree nuts","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"almond\ncashew\nwalnut\npecan\npraline\nmarzipan","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
+    {"Key":"f-al-egg","Name":"Eggs","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"albumin\novalbumin\nmeringue","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
+    {"Key":"f-al-milk","Name":"Milk","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"casein\nwhey\nlactose\nghee","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
+    {"Key":"f-al-soy","Name":"Soybeans","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"soya\nedamame\ntofu\nmiso","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
+    {"Key":"f-al-wheat","Name":"Wheat","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"semolina\ndurum\nspelt","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
     {"Key":"f-al-sulfa","Name":"Sulfonamide antibiotics","AllergenType":"Medicine","IsMajorFood":false,"LabelNamesText":"sulfamethoxazole"},
     {"Key":"f-al-fragrance","Name":"Fragrance","AllergenType":"Fragrance or preservative","IsMajorFood":false,"LabelNamesText":"parfum\nlinalool\nlimonene"},
     {"Key":"f-al-cat","Name":"Cat dander","AllergenType":"Animal","IsMajorFood":false},
-    {"Key":"f-al-fish","Name":"Fish","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"anchovy\ncod\nsalmon\ntuna\nfish sauce"},
-    {"Key":"f-al-shellfish","Name":"Crustacean shellfish","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"shrimp\ncrab\nlobster\nprawn"},
-    {"Key":"f-al-sesame","Name":"Sesame","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"tahini\nsesame oil\nhalvah\nbenne"}
+    {"Key":"f-al-fish","Name":"Fish","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"anchovy\ncod\nsalmon\ntuna\nfish sauce","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
+    {"Key":"f-al-shellfish","Name":"Crustacean shellfish","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"shrimp\ncrab\nlobster\nprawn","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"},
+    {"Key":"f-al-sesame","Name":"Sesame","AllergenType":"Food","IsMajorFood":true,"LabelNamesText":"tahini\nsesame oil\nhalvah\nbenne","SourceURL":"https://www.mda.state.mn.us/food-feed/food-ingredients-may-cause-allergies","CheckedDate":"2027-01-01"}
   ],
   "Allergies": [
     {"Key":"f-ag-newt-peanut","Name":"Peanuts","AllergenType":"Food","PersonID":"p-newt","AllergenID":"f-al-peanut","FoodID":"f-fd-peanut-butter","Severity":"Life-threatening","UsualReaction":"Hives, swollen lips, vomiting, wheezing","ContactLevel":"Traces matter","MayContainRule":"Avoid","CrossReactText":"Tree nuts are fine for her: she eats almonds. Lupin flour can be a problem, so we were told to skip it.","FirstNoticedDate":"2018-10","ConfirmedBy":"Skin or blood test","ConfirmedByDoctorID":"f-dr-crane","ConfirmedDate":"2020-05-12","RetestDate":"today+25","RescueMedicationID":"f-pm-newt-epi","RescueKeptAt":"Orange pouch: one at school in the nurse office, one in her backpack","EmergencyPlanText":"1. Epinephrine in the outer thigh.\n2. Call 911 and say anaphylaxis.\n3. Lay her down, legs up.\n4. Second pen after 5 minutes if no better."},
@@ -1080,21 +1080,21 @@
     {"Key":"f-od-exp-2","OrthodonticPlanID":"f-op-elliott-exp","LogDate":"2023-06-07","TurnsDone":1}
   ],
   "Nutrients": [
-    {"Key":"f-nu-protein","Name":"Protein","NutrientType":"Macronutrient","Unit":"g","DailyValue":50,"PlainText":"Builds and repairs.","USDANumber":"1003"},
-    {"Key":"f-nu-fiber","Name":"Fiber","NutrientType":"Macronutrient","Unit":"g","DailyValue":28,"PlainText":"Feeds the gut.","USDANumber":"1079"},
-    {"Key":"f-nu-sodium","Name":"Sodium","NutrientType":"Mineral","Unit":"mg","DailyValue":2300,"PlainText":"Salt. Most of it hides in packaged food.","USDANumber":"1093"},
-    {"Key":"f-nu-calcium","Name":"Calcium","NutrientType":"Mineral","Unit":"mg","DailyValue":1300,"PlainText":"Bones and teeth.","USDANumber":"1087"},
-    {"Key":"f-nu-iron","Name":"Iron","NutrientType":"Mineral","Unit":"mg","DailyValue":18,"PlainText":"Carries oxygen in the blood.","USDANumber":"1089"},
-    {"Key":"f-nu-magnesium","Name":"Magnesium","NutrientType":"Mineral","Unit":"mg","DailyValue":420,"PlainText":"Muscles and nerves.","USDANumber":"1090"},
-    {"Key":"f-nu-potassium","Name":"Potassium","NutrientType":"Mineral","Unit":"mg","DailyValue":4700,"PlainText":"Nerves and the heart.","USDANumber":"1092"},
+    {"Key":"f-nu-protein","Name":"Protein","NutrientType":"Macronutrient","Unit":"g","DailyValue":50,"PlainText":"Builds and repairs.","USDANumber":"1003","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-fiber","Name":"Fiber","NutrientType":"Macronutrient","Unit":"g","DailyValue":28,"PlainText":"Feeds the gut.","USDANumber":"1079","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-sodium","Name":"Sodium","NutrientType":"Mineral","Unit":"mg","DailyValue":2300,"PlainText":"Salt. Most of it hides in packaged food.","USDANumber":"1093","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-calcium","Name":"Calcium","NutrientType":"Mineral","Unit":"mg","DailyValue":1300,"PlainText":"Bones and teeth.","USDANumber":"1087","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-iron","Name":"Iron","NutrientType":"Mineral","Unit":"mg","DailyValue":18,"PlainText":"Carries oxygen in the blood.","USDANumber":"1089","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-magnesium","Name":"Magnesium","NutrientType":"Mineral","Unit":"mg","DailyValue":420,"PlainText":"Muscles and nerves.","USDANumber":"1090","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-potassium","Name":"Potassium","NutrientType":"Mineral","Unit":"mg","DailyValue":4700,"PlainText":"Nerves and the heart.","USDANumber":"1092","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
     {"Key":"f-nu-caffeine","Name":"Caffeine","NutrientType":"Other","Unit":"mg","PlainText":"Wakes you up, then keeps you up.","USDANumber":"1057"},
     {"Key":"f-nu-calories","Name":"Calories","NutrientType":"Macronutrient","Unit":"kcal","DailyValue":2000,"PlainText":"Energy in food.","USDANumber":"1008"},
-    {"Key":"f-nu-carbs","Name":"Carbohydrate","NutrientType":"Macronutrient","Unit":"g","DailyValue":275,"PlainText":"Starch and sugar. The number people with diabetes count.","SortOrder":2,"USDANumber":"1005"},
-    {"Key":"f-nu-phosphorus","Name":"Phosphorus","NutrientType":"Mineral","Unit":"mg","DailyValue":1250,"PlainText":"Bones. Often limited with kidney disease.","SortOrder":8,"USDANumber":"1091"},
-    {"Key":"f-nu-sugar","Name":"Added sugar","NutrientType":"Macronutrient","Unit":"g","DailyValue":50,"PlainText":"Sugar put in, not the sugar already in fruit or milk.","SortOrder":4,"USDANumber":"1235"},
+    {"Key":"f-nu-carbs","Name":"Carbohydrate","NutrientType":"Macronutrient","Unit":"g","DailyValue":275,"PlainText":"Starch and sugar. The number people with diabetes count.","SortOrder":2,"USDANumber":"1005","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-phosphorus","Name":"Phosphorus","NutrientType":"Mineral","Unit":"mg","DailyValue":1250,"PlainText":"Bones. Often limited with kidney disease.","SortOrder":8,"USDANumber":"1091","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-sugar","Name":"Added sugar","NutrientType":"Macronutrient","Unit":"g","DailyValue":50,"PlainText":"Sugar put in, not the sugar already in fruit or milk.","SortOrder":4,"USDANumber":"1235","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
     {"Key":"f-nu-total-sugar","Name":"Sugar","NutrientType":"Macronutrient","Unit":"g","PlainText":"All the sugar in it, natural and added.","SortOrder":5,"USDANumber":"2000"},
-    {"Key":"f-nu-fat","Name":"Fat","NutrientType":"Macronutrient","Unit":"g","DailyValue":78,"PlainText":"Energy, and it helps you feel full.","SortOrder":3,"USDANumber":"1004"},
-    {"Key":"f-nu-satfat","Name":"Saturated fat","NutrientType":"Macronutrient","Unit":"g","DailyValue":20,"PlainText":"The fat in butter, cheese and fatty meat.","SortOrder":3,"USDANumber":"1258"}
+    {"Key":"f-nu-fat","Name":"Fat","NutrientType":"Macronutrient","Unit":"g","DailyValue":78,"PlainText":"Energy, and it helps you feel full.","SortOrder":3,"USDANumber":"1004","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"},
+    {"Key":"f-nu-satfat","Name":"Saturated fat","NutrientType":"Macronutrient","Unit":"g","DailyValue":20,"PlainText":"The fat in butter, cheese and fatty meat.","SortOrder":3,"USDANumber":"1258","SourceURL":"https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels","CheckedDate":"2027-01-01"}
   ],
   "Foods": [
     {"Key":"f-fd-peanut-butter","Name":"Peanut butter","FoodGroup":"Protein","ServingSize":2,"ServingUnit":"tbsp","GramsPerServing":32,"IngredientsText":"Peanuts, salt","GramsPerCup":258,"StoreSection":"Spreads"},
@@ -1561,12 +1561,12 @@
     {"Key":"f-fnx-water-phosphorus","FoodID":"f-fd-water","NutrientID":"f-nu-phosphorus","AmountPerServing":0,"IsEstimate":true}
   ],
   "Diets": [
-    {"Key":"f-di-dash","Name":"DASH eating plan","DietType":"Medical","Description":"Vegetables, fruit, whole grains and less salt, made for blood pressure.","IsBuiltIn":true,"SourceURL":"https://www.nhlbi.nih.gov/education/dash-eating-plan"},
+    {"Key":"f-di-dash","Name":"DASH eating plan","DietType":"Medical","Description":"Vegetables, fruit, whole grains and less salt, made for blood pressure.","IsBuiltIn":true,"SourceURL":"https://www.nhlbi.nih.gov/education/dash/following-dash","CheckedDate":"2027-01-01"},
     {"Key":"f-di-veg","Name":"Vegetarian","DietType":"Lifestyle","Description":"No meat or fish.","IsBuiltIn":true},
     {"Key":"f-di-peanut-free","Name":"Peanut-free","DietType":"Medical","Description":"No peanuts, no traces.","IsBuiltIn":true},
     {"Key":"f-di-soft","Name":"Soft foods","DietType":"Texture","Description":"Easy to chew after dental work.","IsBuiltIn":true},
     {"Key":"f-di-lowfodmap","Name":"Remove and retest","DietType":"Elimination","Description":"A few foods out, then back one at a time.","IsBuiltIn":true},
-    {"Key":"f-di-lowfiber","Name":"Low fiber, before a test","DietType":"Medical","Description":"White bread, eggs, chicken, clear soup. The office's own list comes first.","IsBuiltIn":true}
+    {"Key":"f-di-lowfiber","Name":"Low fiber","DietType":"Medical","Description":"White bread, eggs, tender meat and soft cooked vegetables. Your doctor's own list comes first.","IsBuiltIn":true,"SourceURL":"https://medlineplus.gov/ency/patientinstructions/000200.htm","CheckedDate":"2027-01-01"}
   ],
   "DietRules": [
     {"Key":"f-dr2-1","DietID":"f-di-dash","Rule":"Limit","WhatText":"sodium","NutrientID":"f-nu-sodium","LimitAmount":2300,"LimitPer":"Day"},
@@ -1575,7 +1575,7 @@
     {"Key":"f-dr2-4","DietID":"f-di-veg","Rule":"Avoid","WhatText":"meat, poultry and fish","LabelWordsText":"chicken\nturkey\nbeef\npork\nham\nbacon\nfish\ngelatin\nanchovy\nlard"},
     {"Key":"f-dr2-5","DietID":"f-di-soft","Rule":"Avoid","WhatText":"nuts, popcorn and hard candy"},
     {"Key":"f-dr2-6","DietID":"f-di-dash","Rule":"Limit","WhatText":"sweets","FoodGroup":"Sweets","LimitAmount":5,"LimitUnit":"servings","LimitPer":"Week"},
-    {"Key":"f-dr2-7","DietID":"f-di-lowfiber","Rule":"Avoid","WhatText":"seeds, nuts, corn and raw vegetables","LabelWordsText":"seed\nnut\ncorn\nbran\nwhole grain"}
+    {"Key":"f-dr2-7","DietID":"f-di-lowfiber","Rule":"Avoid","WhatText":"seeds, nuts, popcorn, whole grains and most raw vegetables","LabelWordsText":"seed\nnut\npopcorn\nbran\nwhole grain"}
   ],
   "PersonDiets": [
     {"Key":"f-pd2-agatha","PersonID":"p-agatha","DietID":"f-di-dash","Reason":"Blood pressure","StartDate":"today-4m","Strictness":"Mostly","SetBy":"Doctor","DoctorID":"f-dr-pretorius","MedicalConditionID":"f-mc-agatha-bp","InstructionsText":"Under 1,500 mg of sodium if she can, 2,300 at most."},
@@ -3429,10 +3429,10 @@
     {"Key":"f-in-sles","Name":"Sodium Laureth Sulfate","PlainText":"Makes foam. Gentler than sodium lauryl sulfate for most people.","LabelNamesText":"SLES","FamilyText":"Sulfate cleansers"},
     {"Key":"f-in-petrolatum","Name":"Petrolatum","PlainText":"Seals water in. Plain and rarely a problem.","LabelNamesText":"petroleum jelly"},
     {"Key":"f-in-ceramide","Name":"Ceramide NP","PlainText":"A fat like the ones in skin. Helps dry skin hold water.","LabelNamesText":"ceramide 3"},
-    {"Key":"f-in-salicylic","Name":"Salicylic Acid","PlainText":"Clears clogged pores. Can dry skin.","LabelNamesText":"BHA"},
-    {"Key":"f-in-bpo","Name":"Benzoyl Peroxide","PlainText":"Kills acne bacteria. Bleaches towels and shirts.","LabelNamesText":"BPO"},
+    {"Key":"f-in-salicylic","Name":"Salicylic Acid","PlainText":"Unplugs clogged pores. Can dry or sting skin at first.","LabelNamesText":"BHA","SourceName":"MedlinePlus, salicylic acid","SourceURL":"https://medlineplus.gov/druginfo/meds/a607072.html","CheckedDate":"2027-01-01"},
+    {"Key":"f-in-bpo","Name":"Benzoyl Peroxide","PlainText":"Treats mild to moderate acne. Can bleach hair, towels and shirts.","LabelNamesText":"BPO","SourceName":"MedlinePlus, benzoyl peroxide","SourceURL":"https://medlineplus.gov/druginfo/meds/a601026.html","CheckedDate":"2027-01-01"},
     {"Key":"f-in-adapalene","Name":"Adapalene","PlainText":"Acne gel. Skin can burn faster in the sun while using it, so wear sunscreen.","FamilyText":"Retinoid","BurnsFasterInSun":true,"InPregnancy":"Ask first","DontMixText":"Sulfur, resorcinol, salicylic acid or alpha hydroxy products, unless your doctor says so","SourceName":"Adapalene label, FDA","SourceURL":"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/021753s011lbl.pdf","CheckedDate":"2026-12-24"},
-    {"Key":"f-in-retinol","Name":"Retinol","PlainText":"Smooths skin. Not for use in pregnancy, and skin can burn faster in the sun.","LabelNamesText":"retinal\nretinyl palmitate\nvitamin A","FamilyText":"Retinoid","BurnsFasterInSun":true,"InPregnancy":"Avoid"},
+    {"Key":"f-in-retinol","Name":"Retinol","PlainText":"Evens out skin tone and texture. Don't use it in pregnancy. Skin can burn faster in the sun.","LabelNamesText":"retinal\nretinyl palmitate\nvitamin A","FamilyText":"Retinoid","BurnsFasterInSun":true,"InPregnancy":"Avoid","SourceName":"American Academy of Dermatology, retinoid or retinol","SourceURL":"https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/retinoid-retinol","CheckedDate":"2027-01-01"},
     {"Key":"f-in-ppd","Name":"p-Phenylenediamine","PlainText":"The color in most permanent dark hair dyes. A common cause of strong dye reactions.","LabelNamesText":"PPD\nparaphenylenediamine\n1,4-diaminobenzene"},
     {"Key":"f-in-peroxide","Name":"Hydrogen Peroxide","PlainText":"The developer that opens hair for color."},
     {"Key":"f-in-limonene","Name":"Limonene","PlainText":"A citrus scent.","LabelNamesText":"d-limonene","IsFragrance":true,"AllergenID":"f-al-fragrance","FamilyText":"Fragrance"},

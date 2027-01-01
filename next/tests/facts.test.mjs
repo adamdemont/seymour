@@ -39,3 +39,19 @@ test('no food, plant or tap water is called safe', async () => {
   const { neverSafe } = await import('../app/core/registry.js'); assert.equal(neverSafe('SafetyLevel', 'Safe'), 'Not listed as harmful'); assert.equal(neverSafe('TapWater', 'Safe to drink'), 'Most people drink it'); assert.equal(neverSafe('LocationType', 'Safe'), 'Safe');
   const src = ['modules/pets.js', 'modules/travel-more.js'].map((f) => readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8')).join('\n'); assert.doesNotMatch(src, /Safe: 'safe'|value: (?:l|mild\.SafetyLevel),|g\.TapWater\)(?!\))/);
 });
+test('every label name on a state list of food allergens is caught', async () => {
+  // Minnesota Department of Agriculture, "Food ingredients that may cause allergies", read 2027-01-01. "Til" alone is left out: recipes say "'til golden".
+  const { reads } = await import('../app/modules/food.js'); const names = {
+    Peanuts: 'artificial nuts, beer nuts, goobers, mandelonas, mixed nuts, ground nuts, nut pieces, monkey nuts, nut meat, peanut butter, peanut flour, peanut oil, peanut protein',
+    'Tree nuts': 'almonds, Brazil nuts, caponata, cashews, gianduja, hazelnuts, filberts, macadamia nuts, bush nuts, marzipan, nougat, nut butters, nut meal, nut oil, nut paste, pecans, pesto, pine nuts, pinon nut, pistachios, walnuts, heartnut',
+    Eggs: 'albumin, albumen, ovalbumin, eggnog, eggs, globulin, ovoglobulin, livetin, vitellin, ovovitellin, lysozyme, mayonnaise, meringue, ovomucoid, ovomucin, ovotransferrin, surimi',
+    Milk: 'milk, butter, butter fat, butter oil, buttermilk, butter acid, casein, caseinates, casein hydrolysate, rennet casein, cottage cheese, cheese curds, ricotta, half & half, sour cream, whipping cream, custard, ghee, lactalbumin, lactose, lactulose, lactoglobulin, lactoferrin, pudding, tagatose, whey, yogurt',
+    Soybeans: 'edamame, miso, natto, shoyu sauce, soya, soy albumin, soybean curd, soy protein concentrate, tamari, tempeh, textured vegetable protein, tofu',
+    Wheat: 'bran, bread crumbs, bulgur, cereal extract, couscous, cracker meal, farina, flour, graham flour, vital gluten, kamut, seitan, semolina, spelt, wheat germ, wheat starch',
+    Fish: 'caesar salad dressing, caviar, fish flavor, seafood flavor, fish flour, fish fume, fish oil, seafood stock, fishmeal, nuoc mam, roe, shark, surimi, worcestershire sauce',
+    'Crustacean shellfish': 'barnacle, crab, crawfish, crayfish, crawdad, lobster, langouste, langoustine, scampi, bay bugs, tomalley, prawns, shrimp',
+    Sesame: 'benne seed, benniseed, gingelly oil, gomasio, halvah, sesame flour, sesamol, sesamum indicum, sesemolina, sim sim, tahini, tahina, tehina',
+  };
+  for (const [name, list] of Object.entries(names)) { const a = s.where('Allergens', { Name: name })[0]; for (const w of list.split(', ')) assert.ok(reads(s, a, `water, ${w}, salt`), `${name}: ${w}`); }
+  const wheat = s.where('Allergens', { Name: 'Wheat' })[0]; assert.equal(reads(s, wheat, 'water, oat bran, salt')?.word, undefined); assert.equal(reads(s, s.where('Allergens', { Name: 'Sesame' })[0], "bake 'til golden"), null);
+});

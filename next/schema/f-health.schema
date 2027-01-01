@@ -532,6 +532,7 @@ table Allergens | Things people react to, with every name they hide under on a l
 @label LabelNamesText | Other names on labels
 @label HiddenInText | Often hidden in
 @label SourceURL | Where this came from
+@label CheckedDate | Checked on
 @label IsMajorFood | One of the nine major food allergens
 @home F05
 @also F02 F04
@@ -543,6 +544,7 @@ IsMajorFood BOOLEAN! =false | One of the nine named by US labeling law.
 LabelNamesText TEXT | Other names on labels, one per line, for matching.
 HiddenInText TEXT | Foods or products it turns up in by surprise, e.g. soy sauce has wheat.
 SourceURL TEXT
+CheckedDate DATE | Empty means not checked yet.
 
 table Allergies | One allergy, intolerance or bad drug reaction for a person or pet. Recipes, pantry scans, medicines, menus, care products and sitter pages all check against it.
 @basic Name PersonID Severity UsualReaction AllergenType AllergyKind RescueMedicationID
@@ -2938,6 +2940,7 @@ use Diets | A way of eating, with rules that recipes and scans are checked again
 @basic Name DietType Description
 @list DietType IsBuiltIn
 @label SourceURL | Where this came from
+@label CheckedDate | Checked on
 @label IsBuiltIn | Came with Seymour
 @home F02
 @title Name
@@ -2946,6 +2949,7 @@ use Diets | A way of eating, with rules that recipes and scans are checked again
 +SourceURL TEXT
 +IsBuiltIn BOOLEAN! =false
 ~Description TEXT | What it's for and what it asks of you.
++CheckedDate DATE | Empty means not checked yet.
 table DietRules | One rule of a diet: avoid, limit or choose a food, food group, nutrient or label word.
 @basic DietID Rule WhatText LimitAmount LimitUnit LimitPer
 @list LimitAmount FoodGroup
@@ -3190,6 +3194,8 @@ use Nutrients
 @label DailyValue | Daily Value on labels
 @label PlainText | What it does
 @label USDANumber | Number in the federal database
+@label SourceURL | Where this came from
+@label CheckedDate | Checked on
 @label NutrientType | Kind
 @label SortOrder | Order on the list
 @home F02
@@ -3199,6 +3205,8 @@ use Nutrients
 +SortOrder INTEGER
 ~DailyValue DECIMAL(10,3) | The 100% on US food labels. Your own goal can differ.
 +USDANumber TEXT | FoodData Central's number for it, e.g. 1003 for protein. Lines up imported foods.
++SourceURL TEXT
++CheckedDate DATE | Empty means not checked yet.
 use FoodNutrients
 @basic FoodID NutrientID AmountPerServing
 @list AmountPerServing IsEstimate
