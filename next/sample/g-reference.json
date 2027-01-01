@@ -2236,16 +2236,17 @@
    "LimitValue": 15,
    "Unit": "ppb",
    "GoalValue": 0,
-   "LimitText": "No amount is known to be safe. A newer rule lowers this to 10.",
+   "LimitText": "No amount is known to be safe. The line drops to 10 on November 1, 2027.",
    "FilterText": "NSF/ANSI 53 for lead, or reverse osmosis (NSF/ANSI 58)",
    "BoilingDoes": "Does nothing",
    "IsWorseForBabies": true,
-   "HealthText": "Slows learning and growth in children. Hard on adult kidneys and blood pressure.",
+   "HealthText": "Slows learning and growth in children. Kidney trouble and high blood pressure in adults.",
    "WhatToDoText": "Use cold water for cooking and formula. Run it if it sat all night. Ask what your service line is made of.",
-   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceName": "EPA drinking water limits; CDC on boiling and filters",
    "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
    "SortOrder": 1,
-   "UntilDate": "2027-10-31"
+   "UntilDate": "2027-10-31",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-copper",
@@ -2257,9 +2258,11 @@
    "GoalValue": 1.3,
    "BoilingDoes": "Does nothing",
    "HealthText": "Upset stomach at first, liver or kidney trouble over years.",
-   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceName": "EPA drinking water limits; CDC on boiling and filters",
    "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
-   "SortOrder": 2
+   "SortOrder": 2,
+   "FilterText": "Reverse osmosis (NSF/ANSI 58), with copper named on the box",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-nitrate",
@@ -2273,11 +2276,12 @@
    "FilterText": "Reverse osmosis (NSF/ANSI 58)",
    "BoilingDoes": "Makes it worse",
    "IsWorseForBabies": true,
-   "HealthText": "Can keep a baby under 6 months from getting enough oxygen.",
-   "WhatToDoText": "Use bottled water for formula until a new test is clean.",
-   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "HealthText": "A baby under 6 months can get very sick, and can die without care. Signs are trouble breathing and bluish skin.",
+   "WhatToDoText": "Use bottled water for formula until a new test is clean. Call a doctor right away if a baby looks blue or short of breath.",
+   "SourceName": "EPA drinking water limits; CDC on boiling and filters",
    "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
-   "SortOrder": 3
+   "SortOrder": 3,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-nitrite",
@@ -2290,9 +2294,13 @@
    "LimitText": "Measured as nitrogen.",
    "BoilingDoes": "Makes it worse",
    "IsWorseForBabies": true,
-   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "SourceName": "EPA drinking water limits; CDC on boiling and filters",
    "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
-   "SortOrder": 4
+   "SortOrder": 4,
+   "FilterText": "Reverse osmosis (NSF/ANSI 58), with nitrite named on the box",
+   "HealthText": "A baby under 6 months can get very sick, and can die without care. Signs are trouble breathing and bluish skin.",
+   "WhatToDoText": "Use bottled water for formula until a new test is clean. Call a doctor right away if a baby looks blue or short of breath.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-arsenic",
@@ -2303,10 +2311,12 @@
    "Unit": "ppb",
    "GoalValue": 0,
    "BoilingDoes": "Does nothing",
-   "HealthText": "Raises the risk of cancer over many years.",
-   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "HealthText": "Over many years: skin damage, trouble with circulation and a higher risk of cancer.",
+   "SourceName": "EPA drinking water limits; CDC on boiling and filters",
    "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
-   "SortOrder": 5
+   "SortOrder": 5,
+   "FilterText": "Reverse osmosis (NSF/ANSI 58), with arsenic named on the box",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-ecoli",
@@ -2317,24 +2327,28 @@
    "GoalValue": 0,
    "BoilingDoes": "Makes it safe",
    "IsWorseForBabies": true,
-   "HealthText": "A sign of sewage or animal waste.",
-   "WhatToDoText": "Stop drinking it. Boil it one full minute, or use bottled water, and call the health department.",
-   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "HealthText": "A sign of human or animal waste.",
+   "WhatToDoText": "Stop drinking it. Use bottled water, or boil it one full minute (three minutes above 6,500 feet), and call the health department.",
+   "SourceName": "EPA drinking water limits; CDC on boiling and filters",
    "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
-   "SortOrder": 6
+   "SortOrder": 6,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-pfas",
    "Name": "PFAS",
    "Measure": "PFAS",
    "LimitKind": "Legal limit",
-   "LimitText": "The limits are set one chemical at a time, in parts per trillion, and start years after they are announced. Look up the current list.",
+   "LimitText": "This is the limit for PFOA and for PFOS, each on its own. EPA has proposed dropping its limits for other PFAS. Water systems have years to meet them.",
    "GoalValue": 0,
    "FilterText": "NSF/ANSI 53 or 58, with PFAS named on the box",
    "BoilingDoes": "Does nothing",
-   "SourceName": "EPA: Reducing PFAS with a home filter",
-   "SourceURL": "https://www.epa.gov/system/files/documents/2024-04/water-filter-fact-sheet.pdf",
-   "SortOrder": 7
+   "SourceName": "EPA: PFAS limits and proposals, 2026",
+   "SourceURL": "https://www.epa.gov/system/files/documents/2026-07/overview_pfas-proposals-under-sdwa_public-hearing_proposed-pfas-rescission-rule_508.pdf",
+   "SortOrder": 7,
+   "LimitValue": 4,
+   "Unit": "ppt",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-hard",
@@ -2342,11 +2356,12 @@
    "Measure": "Hardness",
    "LimitKind": "No limit set",
    "LimitText": "Not a health limit. It is scale and soap.",
-   "FilterText": "A softener. It changes scale, not safety.",
-   "BoilingDoes": "Does nothing",
-   "SourceName": "EPA: Choose the water filter that is right for you",
-   "SourceURL": "https://www.epa.gov/system/files/documents/2025-08/choose-the-water-filter-thats-right-for-you.pdf",
-   "SortOrder": 8
+   "FilterText": "A softener (NSF/ANSI 44). It changes scale, not safety.",
+   "BoilingDoes": "Not known",
+   "SourceName": "EPA: Home water treatment guide",
+   "SourceURL": "https://www.epa.gov/system/files/documents/2024-11/ws-products-home-water-treatment-guide_508.pdf",
+   "SortOrder": 8,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-chlorine",
@@ -2358,10 +2373,11 @@
    "GoalValue": 4,
    "FilterText": "NSF/ANSI 42 for taste and smell",
    "BoilingDoes": "Not known",
-   "HealthText": "Kills germs. Too much bothers eyes and stomach.",
-   "SourceName": "EPA: National Primary Drinking Water Regulations",
+   "HealthText": "Kills germs. Too much bothers eyes, nose and stomach.",
+   "SourceName": "EPA drinking water limits; CDC on boiling and filters",
    "SourceURL": "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations",
-   "SortOrder": 9
+   "SortOrder": 9,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g1-wl-lead-2027",
@@ -2375,12 +2391,13 @@
    "FilterText": "NSF/ANSI 53 for lead, or reverse osmosis (NSF/ANSI 58)",
    "BoilingDoes": "Does nothing",
    "IsWorseForBabies": true,
-   "HealthText": "Slows learning and growth in children. Hard on adult kidneys and blood pressure.",
+   "HealthText": "Slows learning and growth in children. Kidney trouble and high blood pressure in adults.",
    "WhatToDoText": "Use cold water for cooking and formula. Run it if it sat all night. Ask what your service line is made of.",
    "SourceName": "EPA: Lead and Copper Rule Improvements",
    "SourceURL": "https://www.federalregister.gov/documents/2024/10/30/2024-23549/national-primary-drinking-water-regulations-for-lead-and-copper-improvements-lcri",
    "SortOrder": 10,
-   "FromDate": "2027-11-01"
+   "FromDate": "2027-11-01",
+   "CheckedDate": "2027-01-01"
   }
  ],
  "MilestoneGuides": [
@@ -2392,7 +2409,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 1
+   "SortOrder": 1,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-2-smiles-when-you-talk-or-smile",
@@ -2402,7 +2420,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 2
+   "SortOrder": 2,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-2-reacts-to-loud-sounds",
@@ -2412,7 +2431,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 3
+   "SortOrder": 3,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-2-watches-you-as-you-move",
@@ -2422,7 +2442,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 4
+   "SortOrder": 4,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-2-holds-head-up-on-tummy",
@@ -2432,7 +2453,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 5
+   "SortOrder": 5,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-2-opens-hands-briefly",
@@ -2442,7 +2464,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 6
+   "SortOrder": 6,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-4-smiles-on-their-own-to-get-your-attentio",
@@ -2452,7 +2475,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 7
+   "SortOrder": 7,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-4-makes-cooing-sounds",
@@ -2462,7 +2486,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 8
+   "SortOrder": 8,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-4-turns-head-toward-your-voice",
@@ -2472,7 +2497,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 9
+   "SortOrder": 9,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-4-looks-at-their-hands-with-interest",
@@ -2482,7 +2508,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 10
+   "SortOrder": 10,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-4-holds-head-steady-when-you-hold-them",
@@ -2492,7 +2519,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 11
+   "SortOrder": 11,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-4-brings-hands-to-mouth",
@@ -2502,7 +2530,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 12
+   "SortOrder": 12,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-6-knows-familiar-people",
@@ -2512,7 +2541,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 13
+   "SortOrder": 13,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-6-laughs",
@@ -2522,7 +2552,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 14
+   "SortOrder": 14,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-6-blows-raspberries",
@@ -2532,7 +2563,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 15
+   "SortOrder": 15,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-6-reaches-to-grab-a-toy",
@@ -2542,7 +2574,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 16
+   "SortOrder": 16,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-6-rolls-from-tummy-to-back",
@@ -2552,7 +2585,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 17
+   "SortOrder": 17,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-6-leans-on-hands-for-support-when-sitting",
@@ -2562,7 +2596,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 18
+   "SortOrder": 18,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-9-looks-when-you-call-their-name",
@@ -2572,7 +2607,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 19
+   "SortOrder": 19,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-9-smiles-or-laughs-at-peek-a-boo",
@@ -2582,7 +2618,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 20
+   "SortOrder": 20,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-9-makes-sounds-like-mamama-and-bababa",
@@ -2592,7 +2629,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 21
+   "SortOrder": 21,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-9-looks-for-things-dropped-out-of-sight",
@@ -2602,7 +2640,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 22
+   "SortOrder": 22,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-9-sits-without-support",
@@ -2612,7 +2651,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 23
+   "SortOrder": 23,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-9-moves-things-from-one-hand-to-the-other",
@@ -2622,7 +2662,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 24
+   "SortOrder": 24,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-12-plays-games-like-pat-a-cake",
@@ -2632,7 +2673,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 25
+   "SortOrder": 25,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-12-waves-bye-bye",
@@ -2643,7 +2685,8 @@
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
    "SortOrder": 26,
-   "HowToHelpText": "Wave every time someone leaves, then wait a moment for a wave back."
+   "HowToHelpText": "Wave every time someone leaves, then wait a moment for a wave back.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-12-calls-a-parent-mama-dada-or-a-special-na",
@@ -2653,7 +2696,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 27
+   "SortOrder": 27,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-12-puts-something-in-a-container",
@@ -2663,7 +2707,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 28
+   "SortOrder": 28,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-12-pulls-up-to-stand",
@@ -2673,7 +2718,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 29
+   "SortOrder": 29,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-12-walks-holding-on-to-furniture",
@@ -2683,7 +2729,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 30
+   "SortOrder": 30,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-15-claps-when-excited",
@@ -2693,7 +2740,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 31
+   "SortOrder": 31,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-15-tries-one-or-two-words-besides-mama-or-d",
@@ -2703,7 +2751,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 32
+   "SortOrder": 32,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-15-points-to-ask-for-something",
@@ -2713,7 +2762,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 33
+   "SortOrder": 33,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-15-stacks-two-small-things",
@@ -2723,7 +2773,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 34
+   "SortOrder": 34,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-15-takes-a-few-steps-alone",
@@ -2733,7 +2784,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 35
+   "SortOrder": 35,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-15-feeds-themself-with-fingers",
@@ -2743,7 +2795,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 36
+   "SortOrder": 36,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-18-points-to-show-you-something-interesting",
@@ -2753,7 +2806,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 37
+   "SortOrder": 37,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-18-tries-three-or-more-words-besides-mama-o",
@@ -2763,7 +2817,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 38
+   "SortOrder": 38,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-18-copies-you-doing-chores",
@@ -2773,7 +2828,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 39
+   "SortOrder": 39,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-18-walks-without-holding-on",
@@ -2783,7 +2839,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 40
+   "SortOrder": 40,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-18-scribbles",
@@ -2793,7 +2850,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 41
+   "SortOrder": 41,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-18-climbs-on-and-off-a-couch",
@@ -2803,7 +2861,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 42
+   "SortOrder": 42,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-24-notices-when-others-are-hurt-or-upset",
@@ -2813,7 +2872,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 43
+   "SortOrder": 43,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-24-says-two-words-together-like-more-milk",
@@ -2823,7 +2883,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 44
+   "SortOrder": 44,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-24-points-to-two-body-parts-when-asked",
@@ -2833,7 +2894,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 45
+   "SortOrder": 45,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-24-plays-with-more-than-one-toy-at-once",
@@ -2843,7 +2905,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 46
+   "SortOrder": 46,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-24-kicks-a-ball",
@@ -2854,7 +2917,8 @@
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
    "SortOrder": 47,
-   "HowToHelpText": "Roll a big soft ball back and forth, then show a small kick."
+   "HowToHelpText": "Roll a big soft ball back and forth, then show a small kick.",
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-24-runs",
@@ -2864,7 +2928,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 48
+   "SortOrder": 48,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-30-plays-next-to-other-children-sometimes-w",
@@ -2874,7 +2939,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 49
+   "SortOrder": 49,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-30-says-about-50-words",
@@ -2884,7 +2950,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 50
+   "SortOrder": 50,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-30-follows-two-step-directions",
@@ -2894,7 +2961,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 51
+   "SortOrder": 51,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-30-knows-at-least-one-color",
@@ -2904,7 +2972,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 52
+   "SortOrder": 52,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-30-jumps-with-both-feet",
@@ -2914,7 +2983,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 53
+   "SortOrder": 53,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-30-turns-book-pages-one-at-a-time",
@@ -2924,7 +2994,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 54
+   "SortOrder": 54,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-36-calms-down-within-10-minutes-after-you-l",
@@ -2934,7 +3005,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 55
+   "SortOrder": 55,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-36-talks-well-enough-for-others-to-understa",
@@ -2944,7 +3016,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 56
+   "SortOrder": 56,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-36-asks-who-what-where-or-why",
@@ -2954,7 +3027,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 57
+   "SortOrder": 57,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-36-draws-a-circle-when-you-show-how",
@@ -2964,7 +3038,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 58
+   "SortOrder": 58,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-36-strings-large-beads",
@@ -2974,7 +3049,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 59
+   "SortOrder": 59,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-36-uses-a-fork",
@@ -2984,7 +3060,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 60
+   "SortOrder": 60,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-48-comforts-others-who-are-hurt-or-sad",
@@ -2994,7 +3071,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 61
+   "SortOrder": 61,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-48-says-sentences-with-four-or-more-words",
@@ -3004,7 +3082,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 62
+   "SortOrder": 62,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-48-names-a-few-colors",
@@ -3014,7 +3093,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 63
+   "SortOrder": 63,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-48-draws-a-person-with-three-or-more-parts",
@@ -3024,7 +3104,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 64
+   "SortOrder": 64,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-48-catches-a-large-ball-most-of-the-time",
@@ -3034,7 +3115,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 65
+   "SortOrder": 65,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-48-unbuttons-some-buttons",
@@ -3044,7 +3126,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 66
+   "SortOrder": 66,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-60-follows-rules-or-takes-turns-in-games",
@@ -3054,7 +3137,8 @@
    "Area": "Social",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 67
+   "SortOrder": 67,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-60-tells-a-story-with-at-least-two-events",
@@ -3064,7 +3148,8 @@
    "Area": "Language",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 68
+   "SortOrder": 68,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-60-counts-to-10",
@@ -3074,7 +3159,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 69
+   "SortOrder": 69,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-60-writes-some-letters-in-their-name",
@@ -3084,7 +3170,8 @@
    "Area": "Thinking",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 70
+   "SortOrder": 70,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-60-buttons-some-buttons",
@@ -3094,7 +3181,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 71
+   "SortOrder": 71,
+   "CheckedDate": "2027-01-01"
   },
   {
    "Key": "g2-mg-60-hops-on-one-foot",
@@ -3104,7 +3192,8 @@
    "Area": "Movement",
    "SourceName": "CDC: Learn the Signs. Act Early.",
    "SourceURL": "https://www.cdc.gov/act-early/resources/milestones-checklist-by-age.html",
-   "SortOrder": 72
+   "SortOrder": 72,
+   "CheckedDate": "2027-01-01"
   }
  ],
  "DNARanges": [
