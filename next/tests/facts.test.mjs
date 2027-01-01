@@ -79,3 +79,7 @@ test('home upkeep that guards against fire, gas, lead and floods has a source an
   // A link without a check date would look like proof.
   for (const r of s.all('UpkeepIdeas')) assert.equal(!!r.SourceURL, !!r.CheckedDate, r.Key);
 });
+test('allergy names on the travel cards say who confirmed them, and the card admits the two nobody has', () => {
+  const l = s.all('AllergenNames'); assert.equal(l.length, 54); assert.deepEqual(l.filter((r) => !r.CheckedDate).map((r) => r.Key).sort(), ['f-aln-ja-fish', 'f-aln-pt-sesame']);
+  for (const r of l) assert.equal(!!r.CheckedDate, !!r.CheckedSource, r.Key);
+});
