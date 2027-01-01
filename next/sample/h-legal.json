@@ -52,7 +52,7 @@
     {"Key":"h-est-climb","Name":"The Wall at Vertigo Climbing","EstablishmentType":"Gym","Phone":"440-555-0144"}
   ],
   "Rights": [
-    {"Key":"h-right-threeday","TemplateID":"h-tpl-cancel","Name":"Three business days to cancel a sale made at your home (Ohio)","Topic":"Consumer","PlaceKey":"state:US-OH","Summary":"You may cancel most sales made at your home until midnight of the third business day after you sign, in writing.","SourceURL":"https://codes.ohio.gov/ohio-revised-code/section-1345.22","CheckedDate":"today-40","DeadlineText":"Midnight of the third business day after signing"}
+    {"Key":"h-right-threeday","TemplateID":"h-tpl-cancel","Name":"Three business days to cancel a sale made at your home (Ohio)","Topic":"Consumer","PlaceKey":"state:US-OH","Summary":"You may cancel most sales made at your home until midnight of the third business day after you sign, in writing.","SourceURL":"https://codes.ohio.gov/ohio-revised-code/section-1345.22","CheckedDate":"2026-12-31","DeadlineText":"Midnight of the third business day after signing"}
   ],
   "LegalTimeLimits": [
     {"Key":"h-limit-creditors","Name":"Creditors' claims against an estate in Ohio","LimitTopic":"Claims against an estate","PlaceKey":"state:US-OH","LimitNumber":6,"LimitUnit":"Months","CountsFrom":"The day the person died","LawCited":"Ohio Rev. Code 2117.06","SourceURL":"https://codes.ohio.gov/ohio-revised-code/section-2117.06","CheckedDate":"2024-07-02","FillsField":"Estates.CreditorClaimsEndDate","CountsFromField":"People.DeathDate"},

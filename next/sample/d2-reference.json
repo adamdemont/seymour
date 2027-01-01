@@ -7896,8 +7896,7 @@
    "IsFree": true,
    "IsBuiltIn": true,
    "PlaceKey": "country:US",
-   "SourceURL": "https://findahealthcenter.hrsa.gov"
-  },
+   "SourceURL": "https://www.hrsa.gov/oral-health/how-to-find-dental-care", "CheckedDate": "2026-12-31"},
   {
    "Key": "d2-hl-counsel",
    "NumberKind": "Free expert",

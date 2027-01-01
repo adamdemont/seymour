@@ -11336,6 +11336,7 @@
  "HelpLines": [
   {
    "Key": "g5-hl-aspca",
+   "IsBuiltIn": true,
    "NumberKind": "Poison help",
    "Label": "ASPCA Animal Poison Control Center",
    "Phone": "888-426-4435",
@@ -11348,10 +11349,11 @@
    "IsAlwaysOpen": true,
    "IsFree": false,
    "WhatToHaveReady": "What it was, how much, when, and your pet's weight",
-   "CheckedDate": "today-1m"
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "g5-hl-pph",
+   "IsBuiltIn": true,
    "NumberKind": "Poison help",
    "Label": "Pet Poison Helpline",
    "Phone": "855-764-7661",
@@ -11364,21 +11366,22 @@
    "IsAlwaysOpen": true,
    "IsFree": false,
    "WhatToHaveReady": "What it was, how much, when, and your pet's weight",
-   "CheckedDate": "today-1m"
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "g5-hl-loss",
+   "IsBuiltIn": true,
    "NumberKind": "Grief support",
    "Label": "Cornell Pet Loss Support Hotline",
    "Phone": "607-218-7457",
    "WhatFor": "Someone kind to talk with after a pet dies, or before.",
    "HoursText": "Set hours each week. Check the page first.",
-   "WebsiteURL": "https://www.vet.cornell.edu",
-   "SourceURL": "https://www.vet.cornell.edu",
+   "WebsiteURL": "https://www.vet.cornell.edu/about-us/outreach/pet-loss-support-hotline/",
+   "SourceURL": "https://www.vet.cornell.edu/about-us/outreach/pet-loss-support-hotline/",
    "Topic": "Animals",
    "WhoAnswers": "Trained veterinary students",
    "IsFree": true,
-   "CheckedDate": "today-1m"
+   "CheckedDate": "2026-12-31"
   },
   {
    "Key": "g1-hl-gas",

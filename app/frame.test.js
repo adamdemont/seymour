@@ -8695,7 +8695,9 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await page.keyboard.press('Enter');
   // Both in the list before one is ticked (a busy machine redraws it as the second arrives).
   await page.waitForSelector('.fr-task-subs li:has-text("Pick a grit")');
-  await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').check({ timeout: 30_000 });
+  await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').click();
+  // Ticked once the library has it: a redraw in between shows it as it still was.
+  await page.waitForSelector('.fr-task-subs li.is-done:has-text("Measure the bench") input:checked');
   await page.selectOption('select[aria-labelledby="fr-task-blocked"]', { label: 'Plan the trip' });
   await page.waitForSelector('.fr-reader__byline .fr-badge:has-text("Blocked")');
   await page.fill('.fr-task-notes', 'The 1000 and 6000 grit');
@@ -12303,7 +12305,8 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
     assert.equal(await what.inputValue(), 'links');
     await what.selectOption('page');
     await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 20 })).some((/** @type {any} */ x) => x.title === 'Town notices, as it is now'), town.key, { timeout: 20_000 });
-    assert.equal(await what.inputValue(), 'page');
+    // The library has it a moment before the screen does.
+    await page.waitForFunction((el) => /** @type {HTMLSelectElement} */ (el).value === 'page', await what.elementHandle(), { timeout: 5000 });
   } finally {
     site.linksV = 0;
   }
