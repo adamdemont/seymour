@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Where Seymour's facts come from (January 1, 2027)
+
+- **A Sources and licenses page** at /credits: every public record and open project Seymour asks,
+  what each is for, and its license. It also names the software, icons and fonts inside.
+
 ## Help starts with five things to do (January 1, 2027)
 
 - **A shorter Help page**: it opens with the five things to do first. Every other page is
