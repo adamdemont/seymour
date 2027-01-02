@@ -1,12 +1,9 @@
-/* The Welcome page (/welcome). One idea carries it: a family's week is a blur until the monocle
-   from the logo passes over it. Everything under that stays quiet. No scripts: the lens moves by
-   itself once, and then goes to whatever you point at or tap. */
+/* The Welcome page (/welcome). One idea carries it: a small piece of Home you can clear yourself, until
+   nothing needs you. Everything else stays quiet. No scripts. */
 
 @font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 200 800; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Fraunces'; font-weight: 100 900; font-display: swap; src: url('/fonts/fraunces-latin-wght-normal.woff2') format('woff2'); }
 
-@property --x { syntax: '<number>'; inherits: true; initial-value: 53; }
-@property --y { syntax: '<number>'; inherits: true; initial-value: 48; }
 
 :root {
   color-scheme: light dark;
@@ -44,9 +41,9 @@ nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 nav a, footer a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; text-decoration-color: transparent; }
 nav a:hover, footer a:hover { text-decoration-color: currentColor; }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 2rem clamp(0.5rem, 2vw, 2rem); min-height: min(calc(100svh - 80px), 56rem); padding-block: 1rem clamp(3rem, 6vw, 5rem); overflow: clip; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 2.5rem clamp(2rem, 6vw, 6rem); min-height: min(calc(100svh - 80px), 48rem); padding-block: 1rem clamp(3rem, 6vw, 5rem); overflow: clip; }
 .say { position: relative; z-index: 1; max-width: 38rem; }
-h1 { font: 600 clamp(3.4rem, 6.9vw, 7.25rem)/0.96 var(--display); letter-spacing: -0.035em; }
+h1 { font: 600 clamp(2.5rem, 4.2vw, 4.25rem)/1.04 var(--display); letter-spacing: -0.025em; }
 .say > p:not([class]) { max-width: 34ch; margin-top: 1.75rem; font-size: clamp(1.1875rem, 1.6vw, 1.4375rem); line-height: 1.45; color: var(--soft); }
 .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0.6rem 1.5rem; border: 2px solid #fff; border-radius: 27px; background: #fff; color: var(--deep); font-weight: 650; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
@@ -55,29 +52,31 @@ h1 { font: 600 clamp(3.4rem, 6.9vw, 7.25rem)/0.96 var(--display); letter-spacing
 .button.plain:hover { background: #fff; border-color: #fff; color: var(--deep); }
 .note { margin-top: 1rem; font-size: 1rem; color: var(--soft); }
 
-/* The lens. --x and --y are its middle, in hundredths of the field. */
-.field { --r: 22; position: relative; width: calc(100% + var(--side) * 0.6); aspect-ratio: 1 / 1; container-type: inline-size; cursor: default; transition: --x 0.7s cubic-bezier(0.3, 0.9, 0.3, 1), --y 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); animation: look 7s 0.6s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
-@keyframes look { 0%, 14% { --x: 19; --y: 37; } 34%, 46% { --x: 86; --y: 64; } 66%, 78% { --x: 32; --y: 91; } 100% { --x: 53; --y: 48; } }
-.field ul { position: absolute; inset: 0; }
-.field li { position: absolute; width: 31cqw; transform: translate(-50%, -50%); text-align: center; line-height: 1.2; }
-.field b { display: block; font: 600 4.9cqw/1.1 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
-.field span { display: block; margin-top: 1cqw; font-size: max(2.9cqw, 0.8125rem); text-wrap: balance; }
-.far { color: #a9dcc3; }
-.far li { filter: blur(0.8cqw); }
-.near { background: var(--glass); color: #0f3d2e; box-shadow: 0 0 0 30cqw var(--glass); clip-path: circle(calc(var(--r) * 1cqw) at calc(var(--x) * 1cqw) calc(var(--y) * 1cqw)); pointer-events: none; }
-.ring { position: absolute; left: 0; top: 0; width: calc(var(--r) * 2cqw + 4cqw); aspect-ratio: 1; border: 2.5cqw solid #fff; border-radius: 50%; transform: translate(calc(var(--x) * 1cqw - 50%), calc(var(--y) * 1cqw - 50%)); pointer-events: none; }
-.ring svg { position: absolute; inset: -2.5cqw; width: calc(100% + 5cqw); overflow: visible; }
-.ring path { fill: none; stroke: var(--leaf); stroke-width: 2.4; stroke-linecap: round; }
-.gas { left: 27%; top: 10%; } .school { left: 77%; top: 9%; } .dentist { left: 19%; top: 37%; } .recall { left: 53%; top: 48%; } .books { left: 87%; top: 34%; } .birthday { left: 19%; top: 65%; } .storm { left: 86%; top: 64%; } .posts { left: 32%; top: 91%; } .phonebill { left: 75%; top: 91%; }
-.field .recall { width: 34cqw; } .field .recall b { font-size: 5.8cqw; }
-.field:has(.gas:hover) { --x: 27; --y: 10; }
-.field:has(.school:hover) { --x: 77; --y: 9; }
-.field:has(.dentist:hover) { --x: 19; --y: 37; }
-.field:has(.books:hover) { --x: 87; --y: 34; }
-.field:has(.birthday:hover) { --x: 19; --y: 65; }
-.field:has(.storm:hover) { --x: 86; --y: 64; }
-.field:has(.posts:hover) { --x: 32; --y: 91; }
-.field:has(.phonebill:hover) { --x: 75; --y: 91; }
+/* A small piece of Home that works: press a button and the line goes, until the day is clear. Checkboxes and a reset do it, with no script. */
+.today { --page: #fff; --ink: #10251c; --soft: #42564c; --line: #d5e4dc; display: flex; flex-direction: column; width: 100%; max-width: 37rem; min-height: 30.5rem; justify-self: end; padding: clamp(1.25rem, 2.2vw, 2rem); border-radius: 28px; background: var(--page); color: var(--ink); }
+.today h2 { font-size: clamp(1.5rem, 2vw, 1.875rem); letter-spacing: -0.01em; }
+.today ul { margin-top: 0.75rem; }
+.today li { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.35s 0.12s, opacity 0.2s, visibility 0.45s; }
+.today li > div { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 1rem; min-height: 0; overflow: hidden; border-top: 1px solid var(--line); }
+.today li:first-child > div { border-top-color: transparent; }
+.today li:has(:checked) { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+.today svg { width: 48px; height: 48px; padding: 12px; border-radius: 14px; background: #e3f0e9; fill: none; stroke: #1a6f4c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.today .alert svg { background: #fbe4e4; stroke: #9c1c1c; }
+.today li p { padding-block: 1.25rem; line-height: 1.35; }
+.today b { display: block; font-size: 1.1875rem; font-weight: 700; }
+.today li p span { color: var(--soft); font-size: 1.0625rem; }
+.today label { position: relative; margin: 4px; }
+.today input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.today label span, .today button { display: inline-flex; align-items: center; justify-content: center; min-width: 5.25rem; min-height: 46px; padding: 0 1.1rem; border: 1.5px solid #7fa392; border-radius: 12px; background: #fff; color: #10251c; font: inherit; font-size: 1.0625rem; font-weight: 650; }
+.today label:hover span, .today button:hover { border-color: var(--green); background: #e3f0e9; }
+.today :focus-visible + span, .today button:focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
+.try { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 1rem; color: var(--soft); }
+.today:not(:has(input:not(:checked))) .try { display: none; }
+.clear { display: none; flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.5rem; }
+.clear p { max-width: 12ch; font: 600 clamp(2.25rem, 3.6vw, 3.25rem)/1.08 var(--display); letter-spacing: -0.02em; color: #1a6f4c; }
+.today:not(:has(input:not(:checked))) .clear { display: flex; animation: settle 0.4s 0.35s backwards; }
+.today:not(:has(input:not(:checked))) ul { margin: 0; }
+@keyframes settle { from { opacity: 0; } }
 
 /* What it does: the computer picture, and the phone pulled up over its corner. */
 .does .lead { margin-top: 1.25rem; }
@@ -129,10 +128,8 @@ footer p { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding-top: 1rem; bor
 @media (max-width: 56rem) {
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 1.5rem 3rem; }
   .say { max-width: none; }
-  h1 { font-size: clamp(2.75rem, 15.5vw, 7rem); }
-  .field { --r: 23; justify-self: center; width: 100%; max-width: 38rem; }
-  .field b { font-size: 5.2cqw; } .field span { font-size: max(3.4cqw, 0.8125rem); }
-  .near .recall span { font-size: max(3.4cqw, 0.875rem); }
+  h1 { font-size: clamp(2.5rem, 11vw, 4.25rem); }
+  .today { justify-self: stretch; max-width: none; }
   .follow, .facts, .know dl { grid-template-columns: minmax(0, 1fr); }
   .path { grid-template-columns: minmax(0, 1fr); gap: 3.5rem; }
   .path li + li::before { right: auto; left: 2rem; top: -3rem; width: 0; height: 2.5rem; border-top: 0; border-left: 3px dashed var(--leaf); }
@@ -143,6 +140,10 @@ footer p { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding-top: 1rem; bor
   .phone { width: min(100%, 21rem); margin: 1rem auto 0; }
   nav { gap: 0 1.1rem; }
   .button { width: 100%; }
+  .today { min-height: 29rem; padding: 1.25rem 1rem; border-radius: 22px; }
+  .today li > div { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0.75rem; }
+  .today svg { width: 40px; height: 40px; padding: 9px; border-radius: 12px; }
+  .today li p { padding-block: 1rem; }
 }
-@media (prefers-reduced-motion: reduce) { .field { animation: none; transition: none; } .button { transition: none; } }
-@media print { .field, .go { display: none; } .hero { display: block; } }
+@media (prefers-reduced-motion: reduce) { .clear { animation: none !important; } .today li, .button { transition: none; } }
+@media print { .today, .go { display: none; } .hero { display: block; } }
