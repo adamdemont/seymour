@@ -89,3 +89,15 @@ test('every ready-made outdoor habit says where it came from and when, and the s
   const { habits } = await import('../app/modules/nature-land.js'); const r = habits({ kind: 'Canyon' }, { store: s, today: '2027-01-02' });
   assert.match(r.steps[0], /6 feet back/); assert.match(r.lines[0].value, /^Checked Jan 1/); assert.match(r.lines[0].note, /Grand Canyon/); assert.ok(r.links.some((x) => x.url.includes('nps.gov/grca')));
 });
+test("every children's experiment says where it came from, and pond water never goes back outside", async () => {
+  const l = s.all('NatureActivities'); assert.ok(l.length >= 7);
+  for (const r of l) { assert.match(r.SourceURL ?? '', /^https:/, `${r.Key}: no source`); assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${r.Key}: no check date`); }
+  for (const r of l.filter((x) => /pond water/i.test(x.SupplyText))) assert.match(r.ThrowAwayText, /bleach.*never back outside/, r.Key);
+  assert.ok(l.filter((r) => /balloon/i.test(r.SupplyText)).every((r) => r.AgeFrom >= 8));
+  const { kids } = await import('../app/modules/nature-tiny.js'); const r = kids({ age: 9, pick: l.find((x) => x.Key === 'j-na-balloon').ID }, { store: s, today: '2027-01-02' });
+  assert.ok(r.lines.some((x) => x?.label === 'Where this comes from' && /^Checked Jan 2/.test(x.value))); assert.ok(r.links.length);
+});
+test('an animal or plant confirmed for a state has a link and a date together, and coyotes are not called native to Ohio', () => {
+  for (const r of s.all('SpeciesPlaces')) if (!/draft/.test(r.SourceName ?? '') && r.CheckedDate) assert.match(r.SourceURL ?? '', /^https:/, r.Key);
+  const at = (k) => s.all('SpeciesPlaces').find((r) => r.Key === k); assert.equal(at('j-spl-coyote-oh').OriginStatus, 'Introduced'); assert.match(at('j-spl-hemlock-oh').RemovalText, /Never burn/);
+});
