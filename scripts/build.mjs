@@ -57,6 +57,12 @@ console.log(`Service worker: ${files.length} files, version ${version}`);
 // The new app (next/), at /next/ while it is being built: its data files, its code, and its own service worker.
 await import('../next/tools/site.mjs');
 await build({ configFile: join(root, 'next/vite.config.js'), logLevel: 'error' });
+// On a branch's preview, /next/?family&review walks through everything in it (next/review/). Never on the live site.
+if (process.env.REVIEW === '1' || (process.env.WORKERS_CI_BRANCH && process.env.WORKERS_CI_BRANCH !== 'main')) {
+  const { addReview } = await import('../next/review/build.mjs');
+  const r = await addReview(dist);
+  console.log(`Review: ${r.items} things in ${r.parts} parts`);
+}
 {
   const at = join(dist, 'next');
   const list = ['/next/', ...['manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png', ...['tables', 'help', 'starter', 'icons', 'plan'].map((n) => `data/${n}.json`), ...readdirSync(join(at, 'assets')).filter((n) => !/^(zxing_reader|tesseract)/.test(n)).map((n) => `assets/${n}`)].map((n) => `/next/${n}`)];

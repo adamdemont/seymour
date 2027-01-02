@@ -118,3 +118,9 @@ Everything here runs on the device, and nothing opens the camera or microphone w
 `@device` tables never sync. Four Settings keys let a person choose otherwise: `sync-cycle`, `sync-pregnancy`, `sync-recovery`,
 `sync-ballot-notes`. While a key is off, everything about those rows stays too: reminders, files, notes, tasks, history and rule
 runs. See `docs/security-and-sync.md`.
+
+## Review everything, on a preview
+
+On a branch's preview, `/next/?family&review` opens the app beside a panel that walks through every page, module, tab, feature, tool, table,
+ready-made list and source, with Keep, Change and Remove. Answers stay in that browser until they're copied or saved as a file. The files are in
+`review/`; `scripts/build.mjs` adds them only to previews, or with `REVIEW=1`, so the live site never has them.
