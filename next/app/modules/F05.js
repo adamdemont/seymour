@@ -97,7 +97,7 @@ export default startWith({
     ] },
     { id: 'private', name: 'Private', blocks: [
       { tool: 'cycle' },
-      { name: 'Days logged', table: 'CycleLog', view: 'calendar', date: 'LogDate', show: ['Flow', 'IsPeriodStart', 'Mood'], addName: 'day', note: 'These pages stay on this device until you turn on their sync.' },
+      { name: 'Days logged', table: 'CycleLog', view: 'calendar', date: 'LogDate', show: ['Flow', 'IsPeriodStart', 'Mood'], addName: 'day', note: 'These pages stay on this device unless you let them go along, under Backup and devices.' },
       { name: 'Birth control', table: 'BirthControl', view: 'list', show: ['Method', 'StartDate', 'ReplaceByDate', 'EndDate', 'StopReason'], addName: 'method' },
       { tool: 'pregnancy' },
       { name: 'Pregnancies', table: 'Pregnancies', view: 'cards', show: ['PersonID', 'Status', 'DueDate', 'EndDate', 'BirthPlan'], addName: 'pregnancy' },
