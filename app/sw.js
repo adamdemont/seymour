@@ -13,6 +13,11 @@ const FILES = /** @type {string[]} */ (/** @type {unknown} */ ('__FILES__'));
 const APP = `seymour-app-${VERSION}`;
 /** Favorites' pictures (app/offline.js): kept until the favorite no longer needs them. */
 const PICTURES = 'seymour-pictures';
+/** Whether the bare address is the Welcome page now (relay/src/front.js), as the relay last said. Until it says so, '/' opens this app at once. */
+const FRONT = 'seymour-front';
+async function askFront() {
+  try { const r = await fetch('/', { method: 'HEAD', cache: 'no-store' }); if (!r.ok) return; const c = await caches.open(FRONT); if (r.headers.get('x-seymour-front') === 'welcome') await c.put('/__front', new Response('welcome')); else await c.delete('/__front'); } catch { /* offline: what it said before still counts */ }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(APP).then((cache) => cache.addAll(FILES)));
@@ -62,10 +67,13 @@ self.addEventListener('fetch', (event) => {
   if (/^\/(privacy|terms|about|beta|list|welcome|contact|accessibility|whats-new|changelog|credits|licenses?|sources-and-licenses|faq)(\.html)?\/?$/.test(url.pathname) || /^\/(help|blog|welcome)(\/|$)/.test(url.pathname) || url.pathname === '/legal.css' || url.pathname === '/list.js') return;
   // Every screen's address is the one page; its own files by their path.
   const isPage = req.mode === 'navigate' || req.destination === 'document';
-  const path = isPage ? '/' : url.pathname;
+  const path = isPage ? '/home' : url.pathname;
+  const bare = isPage && url.pathname === '/'; if (bare) event.waitUntil(askFront());
   event.respondWith((async () => {
     const cache = await caches.open(APP);
     const hit = await cache.match(path, { ignoreSearch: true });
+    // The Welcome page comes from the network; without one, this app still opens.
+    if (bare && await (await caches.open(FRONT)).match('/__front')) try { return await fetch(req); } catch { /* the app, below */ }
     // A page must never be answered with a redirect, which the browser refuses to open.
     if (hit && !(isPage && hit.redirected)) return hit;
     try {

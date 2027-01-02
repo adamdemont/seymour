@@ -194,9 +194,13 @@ holds up the library.
 ### The service worker
 
 - **Offline:** it keeps the app's own files, so Seymour opens with no connection (0.3.1).
-  It keeps the page as `/`, where Cloudflare serves it: Cloudflare answers `/index.html`
-  with a redirect, and a browser won't open a page a service worker answers with one
-  (v0.17.2). The relay answers a screen's address with the page from `/` too.
+  It keeps the page as `/home`, which the relay answers with the page from `/`, always whole:
+  Cloudflare answers `/index.html` with a redirect, and a browser won't open a page a service
+  worker answers with one (v0.17.2).
+- **The front page:** `/` is this app. With `FRONT = "welcome"` under `vars` in `wrangler.jsonc`
+  it is the Welcome page instead, and this app stays at `/home` and all its other addresses with
+  the same library; removing the setting is the way back (`relay/src/front.js`). The installed app
+  starts at `/home?bare`, and with no connection `/` still opens this app. It is off.
   A favorite's kept episode plays from the page itself (a blob: address from the cache
   `seymour-offline`). A favorite's pictures (an article's, once its text is kept, and a
   post's) are kept by the page in the cache `seymour-pictures`, under their own

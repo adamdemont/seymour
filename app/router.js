@@ -280,6 +280,8 @@ if (typeof addEventListener !== 'undefined') {
   // The bare page opens Home, with an address of its own, until the Opening screen setting
   // is read (app/main.jsx).
   if (location.pathname.replace(/\/+$/, '') === BASE) { openedBare = true; history.replaceState(null, '', href('/home') + location.search); }
+  // The installed app starts here, since the bare address can be the Welcome page (relay/src/front.js).
+  if (location.pathname === href('/home') && location.search === '?bare') { openedBare = true; history.replaceState(null, '', href('/home')); }
   addEventListener('popstate', () => { route.value = read(); });
   // Links inside the frame navigate without a reload; outside links and modified clicks
   // behave as the browser does.

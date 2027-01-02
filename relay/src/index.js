@@ -16,6 +16,7 @@ import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
 import { headersFor, HTTPS_ONLY } from '../../security/csp.js';
 import { SCREENS } from './screens.js';
+import { frontIsWelcome, welcomeFront } from './front.js';
 
 // Seymour's relay (Cloudflare Worker).
 //
@@ -488,11 +489,15 @@ export const MOVED = /** @type {Record<string, string>} */ ({
 async function app(request, env, url) {
   const moved = MOVED[url.pathname.replace(/\.html$|\/$/, '')];
   if (moved) return Response.redirect(new URL(moved, url).href, 301);
+  if (url.pathname === '/' && frontIsWelcome(env)) { const front = await welcomeFront(env, request, url); if (front) return front; }
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 404 || /\.[a-z0-9]+$/i.test(url.pathname)) return asset;
   // A screen's address: serve the app's page at that address (it routes itself). Cloudflare
   // serves the page at '/'; it answers '/index.html' with a redirect to '/' and no body.
-  const page = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+  // Always the whole page: asked only whether it changed, the store answers 304 with no body, which went out as an
+  // empty page (found January 1), and a browser that kept the empty one has to get the real one back.
+  const ask = new Headers(request.headers); for (const h of ['If-None-Match', 'If-Modified-Since', 'Range', 'If-Range']) ask.delete(h);
+  const page = await env.ASSETS.fetch(new Request(new URL('/', url), { method: request.method === 'HEAD' ? 'HEAD' : 'GET', headers: ask }));
   // An address with no screen still gets the page, which says so, but with the honest status.
   const known = url.pathname === '/' || SCREENS.has(url.pathname.split('/')[1]);
   return new Response(page.body, { status: known ? 200 : 404, headers: page.headers });
