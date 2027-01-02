@@ -3,7 +3,7 @@
   "short_name": "Seymour",
   "description": "A feed reader that understands what it's reading. Your library stays on your devices and in your own cloud storage.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/home?bare",
   "scope": "/",
   "display": "standalone",
   "display_override": [

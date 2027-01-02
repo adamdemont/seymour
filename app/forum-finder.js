@@ -5,6 +5,7 @@
 // communities, and the sites the name search finds, each looked on for its forum. Reddit,
 // and a site with no feed, say why not.
 
+import { inTime } from './in-time.js';
 import { completeAddress, feedLinks } from '@core/addresses.js';
 import { forumOf, forumName, forumFeedGuesses, discourseBoards, isReddit, looksLikeThread, communitiesNamed } from '@core/forum-platform.js';
 import { threadAt, PLATFORM_NAME } from '@core/forum-threads.js';
@@ -99,10 +100,10 @@ export async function forumsByName(words) {
   if (q.length < 2) return [];
   const tag = q.replace(/\s+/g, '-');
   const [sites, tags, hn, lemmy] = await Promise.all([
-    stackSites ? Promise.resolve(stackSites) : json('https://api.stackexchange.com/2.3/sites?pagesize=500&filter=default').then((r) => { stackSites = r?.items ?? null; return stackSites; }),
-    json(`https://api.stackexchange.com/2.3/tags?order=desc&sort=popular&site=stackoverflow&pagesize=10&inname=${encodeURIComponent(tag)}`),
-    json(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1&query=${encodeURIComponent(words.trim())}`),
-    json(`https://lemmy.world/api/v3/search?type_=Communities&sort=TopAll&limit=20&q=${encodeURIComponent(words.trim())}`),
+    stackSites ? Promise.resolve(stackSites) : inTime(json('https://api.stackexchange.com/2.3/sites?pagesize=500&filter=default')).then((r) => { stackSites = r?.items ?? null; return stackSites; }),
+    inTime(json(`https://api.stackexchange.com/2.3/tags?order=desc&sort=popular&site=stackoverflow&pagesize=10&inname=${encodeURIComponent(tag)}`)),
+    inTime(json(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1&query=${encodeURIComponent(words.trim())}`)),
+    inTime(json(`https://lemmy.world/api/v3/search?type_=Communities&sort=TopAll&limit=20&q=${encodeURIComponent(words.trim())}`)),
   ]);
   // Companies' own communities first: what a name like "Microsoft" most likely means.
   // A community with no feed of its own known is looked on when chosen (look).
