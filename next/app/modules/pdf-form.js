@@ -1,6 +1,6 @@
 // Reads the boxes of a fillable PDF and writes answers into them, on this device. Not a module. The pages themselves are copied as they are.
 import { code, widthOf } from '../core/docfile.js';
-import { CantJoin, objects, outside, raw } from './pdf-join.js';
+import { CantJoin, inflate, objects, outside, raw } from './pdf-join.js';
 
 /* ---------- PDF values: a name is { n }, a string { s }, a link { r }, a dictionary a Map, a list an array ---------- */
 const WS = /[\s\0]/; const STOP = /[\s\0()<>[\]{}/%]/;
@@ -30,6 +30,22 @@ const plain = (n) => n.replace(/#([0-9a-f]{2})/gi, (_, h) => String.fromCharCode
 const READ = 1; const MANY = 1 << 12; const SECRET = 1 << 13; const PUSH = 1 << 16; const PICKS = 1 << 21; const COMB = 1 << 24;
 const DOWN = ['FT', 'Ff', 'DA', 'V', 'MaxLen', 'Opt', 'Q'];
 const wordy = (t) => { const s = t.replace(/\[\d+\]/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_.]+/g, ' ').replace(/\s+/g, ' ').trim(); return /[a-z]{3}/i.test(s) && !/^(?:f|c|p|text|check ?box|field|box|radio ?button|button|group|combo ?box|dropdown|list ?box|undefined|form|untitled|topmost ?subform|page|signature)? ?\d*(?: \d+)*$/i.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
+/** The names a form keeps only in its second copy (XFA), as the tax forms do: { 'Page1[0].f1_01[0]': 'Last name' }. */
+export function spoken(xml) {
+  const names = new Map(); const stack = [{ path: '', n: {} }]; const open = []; let words = null; const tidy = (t) => t.replace(/&#(x?)([0-9a-f]+);/gi, (_, x, d) => String.fromCodePoint(Math.min(parseInt(d, x ? 16 : 10) || 32, 0x10FFFF))).replace(/&(lt|gt|quot|apos|amp);/g, (_, e) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' })[e]).replace(/\s+/g, ' ').trim();
+  for (const m of xml.matchAll(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<(\/?)([\w:.-]+)((?:[^<>"']|"[^"]*"|'[^']*')*)>|([^<]+)/g)) {
+    if (m[4] !== undefined) { if (words) words.t += m[4]; continue; } if (!m[2]) continue; const tag = m[2]; const shut = m[1] === '/'; const alone = m[3].endsWith('/');
+    if (['subform', 'exclGroup', 'field', 'draw'].includes(tag)) {
+      if (shut) { const at = open.pop(); if (!at) continue; if (at.named) stack.pop(); if (at.path && !names.has(at.path)) { const said = tidy(at.speak || at.toolTip || at.caption || ''); if (said) names.set(at.path, said); } continue; }
+      const up = stack.at(-1); const name = /(?:^|\s)name\s*=\s*["']([^"']+)["']/.exec(m[3])?.[1]; let path = ''; if (name) { const i = up.n[name] ?? 0; up.n[name] = i + 1; path = `${up.path && `${up.path}.`}${name}[${i}]`; }
+      if (!alone) { open.push({ path: tag === 'draw' ? '' : path, named: !!name }); if (name) stack.push({ path, n: {} }); } continue;
+    }
+    if (['speak', 'toolTip', 'caption'].includes(tag) && open.length) { if (shut) { if (words?.tag === tag) { open.at(-1)[tag] ??= words.t; words = null; } } else if (!alone && !words) words = { tag, t: '' }; }
+  }
+  return names;
+}
+/** A spoken name without its page, and only its last part when it is long: the part that says which box it is comes last. */
+const brief = (t) => { const s = t.replace(/^Page \d+\.\s*/i, '').replace(/^[\s,.;:]+/, '').replace(/[\s.]+$/, ''); if (s.length <= 200) return s; const l = s.split(/(?<=\.)\s+/); let o = l.pop(); while (l.length && o.length + l.at(-1).length < 200) o = `${l.pop()} ${o}`; return o.slice(0, 300); };
 /** open(bytes) gives { fields, signed, sums, ... } for fill(). Throws CantJoin, in plain words, for a file it can't use. */
 export async function openForm(bytes) {
   const { out, root } = await objects(bytes); const seen = new Map(); const obj = (id) => { if (!seen.has(id)) seen.set(id, out.has(id) ? parse(out.get(id).head) : null); return seen.get(id); }; const get = (v) => { let n = 0; while (v && typeof v === 'object' && 'r' in v && n++ < 20) v = obj(v.r); return v; }; const at = (m, k) => (m instanceof Map ? get(m.get(k)) : undefined);
@@ -47,6 +63,7 @@ export async function openForm(bytes) {
     else { const ons = [...new Set(widgets.map((w) => w.on ?? 'Yes'))]; const v = has.V?.n; if (ons.length === 1) fields.push({ ...one, kind: 'check', value: v === ons[0] ? ons[0] : '', on: ons[0] }); else fields.push({ ...one, kind: 'radio', options: ons.map((o, i) => { const w = widgets.find((x) => (x.on ?? 'Yes') === o); const given = says(get(Array.isArray(has.Opt) ? has.Opt[/^\d+$/.test(o) ? Number(o) : i] : null)); return { value: o, label: w.tip || given || (wordy(plain(o)) || (/^\d+$/.test(o) ? `Choice ${i + 1}` : plain(o))) }; }), value: ons.includes(v) ? v : '' }); }
   };
   for (const ref of at(form, 'Fields') ?? []) walk(ref, { DA: at(form, 'DA'), Q: at(form, 'Q') }, '', '');
+  if (fields.some((f) => !f.label)) { try { const x = at(form, 'XFA'); const i = Array.isArray(x) ? x.findIndex((v) => says(get(v)) === 'template') + 1 : 0; const ref = Array.isArray(x) ? i && x[i] : form.get('XFA'); const o = ref?.r && out.get(ref.r); if (o?.body) { const b = raw(o.body); const names = spoken(new TextDecoder().decode(/FlateDecode/.test(o.head) ? await inflate(b) : b)); for (const f of fields) if (!f.label && names.has(f.name)) { f.label = brief(names.get(f.name)); f.spoken = !!f.label; } } } catch (e) { console.warn('The names in this form could not be read.', e.message); } }
   fields.sort((a, b) => a.page - b.page || (Math.abs(a.y - b.y) > 6 ? b.y - a.y : a.x - b.x)); const n = {}; for (const f of fields) { n[f.page] = (n[f.page] ?? 0) + 1; if (!f.label) { f.label = `Box ${n[f.page]} on page ${f.page}`; f.unnamed = true; } }
   return { out, root, obj, get, fields, signed, signs, pages: pages.length, sums: (at(form, 'CO') ?? []).length > 0, changing: !fields.length && !!form?.has?.('XFA') };
 }
@@ -76,6 +93,8 @@ export function fillForm(form, answers) {
     const t = f.kind === 'text' ? v.replace(/\s*\n\s*/g, ' ') : v; if (f.max && t.length > f.max) throw new CantJoin(`has room for ${f.max} letters in "${f.label}".`); d.set('V', str(t)); d.delete('RV'); d.delete('I'); const shown = f.kind === 'choice' ? (f.options.find((o) => o.value === t)?.label ?? t) : t;
     for (const w of f.widgets) { const e = edit(w.id); const body = looks(f, w, shown, get(e.get('MK'))); if (body === null) { e.delete('AP'); leave = true; continue; } const id = next++; added.push([id, `<</Type/XObject/Subtype/Form/BBox[0 0 ${num(w.w)} ${num(w.h)}]/Resources<</Font<</Helv ${font()} 0 R>>>>/Length ${body.length}>>`, body]); e.set('AP', new Map([['N', { r: id }]])); }
   }
+  // Names read from the second copy go in the boxes themselves, or the finished file loses them. "Page 1." in front keeps a later guess off them (pdf-fill.js).
+  for (const f of fields) if (f.spoken) edit(f.id).set('TU', str(`Page ${f.page}. ${f.label}`));
   // The older second copy of the form (XFA) would still show the empty boxes, and a seal on the blank file no longer fits.
   const cat = edit(root); cat.delete('Perms'); const ref = cat.get('AcroForm'); const af = ref?.r ? edit(ref.r) : new Map(ref); af.delete('XFA'); if (leave) af.set('NeedAppearances', true); else af.delete('NeedAppearances'); if (!ref?.r) cat.set('AcroForm', af);
   const parts = []; let here = 0; const put = (s) => { const b = raw(s); parts.push(b); here += b.length; }; const where = new Map(); put('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n'); const one = (id, head, body) => { where.set(id, here); put(`${id} 0 obj\n${head.trim()}\n`); if (body !== null) { put('stream\n'); put(body); put('\nendstream\n'); } put('endobj\n'); };
