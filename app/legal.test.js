@@ -172,8 +172,7 @@ test('every help and policy page ends with the same footer: the app, help, what\
   const pages = [...['privacy', 'terms', 'about', 'beta', 'welcome', 'credits'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
   for (const [name, html] of pages) {
     const foot = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? '';
-    assert.ok(!/href="\/blog/.test(html), `${name} has no link to the blog until it has two posts (Adam, January 1, 2027)`);
-    for (const to of [name === 'welcome' ? '/home' : '/', '/help/', '/help/whats-new', '/feedback', '/about', '/privacy', '/terms']) assert.ok(foot.includes(`href="${to}"`), `${name}'s footer links ${to}`);
+    for (const to of [name === 'welcome' ? '/home' : '/', '/help/', '/blog/', '/help/whats-new', '/feedback', '/about', '/privacy', '/terms']) assert.ok(foot.includes(`href="${to}"`), `${name}'s footer links ${to}`);
     assert.doesNotMatch(foot, /mailto:|tel:/, `${name}'s footer offers the form, not an email address or a phone number`);
   }
 });

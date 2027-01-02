@@ -1,8 +1,8 @@
 ---
 title: How to change feed readers without losing anything
 description: Your list of feeds belongs to you, and it fits in one small file. Here's how to take it out of Feedly or Inoreader, and what the file leaves behind.
-date: 2027-01-12
-draft: true
+date: 2027-01-02
+draft: false
 ---
 Following 200 sites takes years. Moving them takes a few minutes, because almost every feed reader can save the whole list as one small file, called an OPML file. It holds the address of each feed and the folder you keep it in.
 
