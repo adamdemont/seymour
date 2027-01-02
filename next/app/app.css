@@ -241,3 +241,5 @@ td.pre{white-space:pre-line}
 @media print{html:has(.daysheet) :is(.side,.top,.phone,.emptyb,.skip,.toast,.dayacts){display:none!important}html:has(.daysheet) .frame{display:block}html:has(.daysheet) main{padding:0}.daysheet{font-size:10.5pt;line-height:1.4;max-width:none;color:#000}.daysheet>header{margin-bottom:.5rem}.daysheet>header h1{font-size:22pt}.daysheet section{padding:.35rem 0 .45rem}.daysheet h2{font-size:12.5pt;margin:0}.daysheet p{margin:.1rem 0}.dayend{font-size:11pt;padding-top:.4rem;margin:0 0 .4rem}.daysheet section{break-inside:avoid}.daysheet a{text-decoration:none}}
 .fld.short.trashd{max-width:15rem;display:flex;align-items:center;gap:.8rem;flex-wrap:nowrap;margin-top:1.2rem}.trashd>span{white-space:nowrap}.trashd>input{width:6rem}
 .plists { margin-top: 1rem }
+.lockl { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.4rem; margin: .4rem 0 0; font-size: .95rem }
+.lockl a { padding: .35rem 0 }
