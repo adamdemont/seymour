@@ -7,25 +7,52 @@
 <meta name="description" content="Connecting your cloud, the passphrase, a second device, Devices, Disconnect, and backups.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Sync and devices</h1>
-<p class="updated">Last updated December 3, 2026</p>
-
 <p class="short">Seymour has no accounts: everything lives on the device you use. Sync, if you want it, goes through your own cloud storage (Google Drive, Dropbox, OneDrive, or a folder your own app keeps in sync), and everything syncs. Seymour, the project, never sees your library.</p>
-
+<p class="updated">Last updated December 3, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#set-up-sync">Set up sync</a></li>
+<li><a href="#choose-whether-to-set-a-passphrase">Choose whether to set a passphrase</a></li>
+<li><a href="#add-my-phone-or-another-computer">Add my phone, or another computer</a></li>
+<li><a href="#remove-a-lost-device">Remove a lost device</a></li>
+<li><a href="#keep-one-device-to-itself">Keep one device to itself</a></li>
+<li><a href="#two-devices">See what two devices changed at once</a></li>
+<li><a href="#stop-hearing-about-changes-on-two-device">Stop hearing about changes on two devices</a></li>
+<li><a href="#stop-syncing">Stop syncing</a></li>
+<li><a href="#make-a-backup-or-restore-one">Make a backup, or restore one</a></li>
+<li><a href="#automatic-backups">Back up automatically</a></li>
+<li><a href="#fix-sync">Fix sync</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="set-up-sync">Set up sync</h3>
 <p>In Settings, Sync and devices, choose Connect a cloud, pick where your library goes, and sign in there. Name the library and this device, and set a passphrase if you want one, then Start syncing. A folder on your computer works from Chrome or Edge on a computer.</p>
@@ -49,7 +76,13 @@
 <p>Once a cloud is connected, Seymour backs up your whole library into a backups folder beside it, weekly, keeping the last 4, and encrypted with your passphrase if you set one. Whichever device syncs first once one is due makes it. Settings, Import and export lists them, each with Restore, and has Back up now, how often (daily, weekly or monthly), how many to keep, and a switch to turn them off. Removing Seymour's folder from your cloud removes them too.</p>
 <h3 id="fix-sync">Fix sync</h3>
 <p>When sync can't go on, the status line says so, and Needs attention says what to do: reconnect, type the passphrase, or make room in your cloud. Your changes are kept on the device meanwhile.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

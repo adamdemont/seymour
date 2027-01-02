@@ -7,37 +7,59 @@
 <meta name="description" content="How to use Seymour, the free feed reader: following, reading, listening, tasks, the journal, sync, and your data.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/" aria-current="page">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top big">
+<div class="words">
 <h1>Help</h1>
-<p class="updated">Last updated January 1, 2027</p>
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+<ul class="tries" aria-label="Questions to try">
+<li><a href="/help/?q=follow+a+site">Follow a site</a></li>
+<li><a href="/help/?q=move+to+a+new+phone">Move to a new phone</a></li>
+<li><a href="/help/?q=add+a+bill">Add a bill</a></li>
+<li><a href="/help/?q=make+a+backup">Make a backup</a></li>
+<li><a href="/help/?q=make+the+text+bigger">Make the text bigger</a></li>
+</ul>
+</div>
+</div>
 
-<p class="short">New here? Seymour is a free app in your browser for what you follow (sites, podcasts, videos, events) and what you have to remember (tasks, bills, dates, records). There's no account. Your library stays on your devices.</p>
+<section id="answers" hidden aria-live="polite"></section>
 
+<div id="browse">
+<section class="band">
 <h2 id="start-here">Five things to do first</h2>
+<p class="short">New here? Seymour is a free app in your browser for what you follow (sites, podcasts, videos, events) and what you have to remember (tasks, bills, dates, records). There's no account. Your library stays on your devices.</p>
 <ol class="five">
-<li id="first"><a href="/help/bring-and-take">Follow one site you like</a>, or bring the file from the reader you use now. <a href="/">Open Seymour</a>, choose Follow anything, and paste the site's address.</li>
-<li id="install"><a href="/help/install">Put Seymour on your phone or computer</a>. It gets its own icon and opens without a connection.</li>
-<li><a href="/help/getting-around">Find your way around</a>. Today shows what's due and what's new, and Add takes anything you type.</li>
-<li><a href="/help/getting-around#sections-you-use">Switch off what you don't need</a>. Fewer parts make a shorter menu, and nothing is deleted.</li>
-<li><a href="/help/sync">Sync or make a backup</a>, so you don't lose your library if your phone breaks.</li>
+<li id="first"><img src="/help-files/first-follow.webp" width="390" height="390" alt="The Follow anything screen, with a site's address typed in the box"><div><h3 id="first-follow"><a href="/help/bring-and-take">Follow one site you like</a></h3><p><a href="/">Open Seymour</a>, choose Follow anything, and paste the site's address. <a href="/blog/find-a-sites-feed">Find any site's feed</a>, or bring the file from <a href="/blog/leave-your-feed-reader">the reader you use now</a>.</p></div></li>
+<li id="install"><img src="/help-files/first-install.webp" width="390" height="390" alt="The phone asking whether to install Seymour" loading="lazy"><div><h3 id="first-install"><a href="/help/install">Put it on your phone or computer</a></h3><p>It gets its own icon and opens without a connection.</p></div></li>
+<li><img src="/help-files/first-today.webp" width="390" height="390" alt="The Today screen, with Coming up, Trip and Forecast" loading="lazy"><div><h3 id="first-today"><a href="/help/getting-around">Find your way around</a></h3><p>Today shows what's due and what's new, and Add takes anything you type.</p></div></li>
+<li><img src="/help-files/first-modules.webp" width="390" height="390" alt="The Modules screen, with a switch for each part" loading="lazy"><div><h3 id="first-modules"><a href="/help/getting-around#sections-you-use">Switch off what you don't need</a></h3><p>Fewer parts make a shorter menu, and nothing is deleted.</p></div></li>
+<li><img src="/help-files/first-sync.webp" width="390" height="390" alt="Sync and devices, with the Connect a cloud button" loading="lazy"><div><h3 id="first-sync"><a href="/help/sync">Sync or make a backup</a></h3><p>Then you don't lose your library if your phone breaks.</p></div></li>
 </ol>
-<p>In the app, press <strong>?</strong> on any screen to search all of this help without leaving the screen.</p>
+<p>In the app, press <strong>?</strong> on any screen to search this help without leaving the screen.</p>
+</section>
 
+<section class="band all">
 <h2 id="every-page">Find a help page</h2>
-<p>Choose a part to open it.</p>
 
+<div class="group">
 <h3 id="get-started">Using Seymour</h3>
 <details>
 <summary>The basics <small>installing, following, syncing</small></summary>
@@ -60,7 +82,8 @@
 <li><a href="/help/whats-new">What's new</a>: What changed in Seymour, newest first.</li>
 </ul>
 </details>
-
+</div>
+<div class="group">
 <h3 id="sections">Reading, watching and listening</h3>
 <details>
 <summary>What you follow <small>posts, articles, forums, podcasts, videos</small></summary>
@@ -75,7 +98,8 @@
 <li><a href="/help/saved">Saved and Notes</a>: Favorites, Done, tags and categories, Dusty, and Notes.</li>
 </ul>
 </details>
-
+</div>
+<div class="group">
 <h3 id="organize">Your life, part by part</h3>
 <details>
 <summary>Planning and people <small>calendar, tasks, notes, contacts, gifts</small></summary>
@@ -207,11 +231,17 @@
 <li><a href="/help/websites">Websites</a>: Whether the sites you run answer, checked from your device, and when their domains renew.</li>
 </ul>
 </details>
+</div>
+</section>
 
+<section class="band">
 <h2 id="more">Still stuck?</h2>
 <p><a href="/help/questions">Questions and problems</a> has the common ones. Or <a href="/feedback">send feedback</a> and say what you were trying to do.</p>
 
 <p>How-tos and news are on the <a href="/blog/">blog</a>. Who runs Seymour and why is on <a href="/about">About Seymour</a>. Where facts come from is on <a href="/credits">Sources and licenses</a>. The rules are in the <a href="/privacy">privacy policy</a> and the <a href="/terms">terms of use</a>.</p>
+<p class="updated">Last updated January 2, 2027</p>
+</section>
+</div>
 </main>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>

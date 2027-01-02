@@ -7,24 +7,45 @@
 <meta name="description" content="Linking one person across sections, and following someone.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>People</h1>
-<p class="updated">Last updated November 20, 2026</p>
-
 <p class="short">The same person can write a blog, host a podcast and post on Mastodon. People links them, only when you say yes, so everything by them is in one place.</p>
+<p class="updated">Last updated November 20, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#remember-their-birthday-and-keep-in-touc">Remember their birthday, and keep in touch</a></li>
+<li><a href="#add-a-person-yourself">Add a person yourself</a></li>
+<li><a href="#link-a-byline-to-an-account">Link a byline to an account</a></li>
+<li><a href="#follow-someone">Follow someone</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="remember-their-birthday-and-keep-in-touc">Remember their birthday, and keep in touch</h3>
 <p>On a person's page, Add a date for a birthday, an anniversary or another date; any year is fine, and it comes around every year in Calendar, Coming up and Countdown. Reach out sets a task to get in touch every two weeks, month, three or six months, or year, coming back that long after each time you do. Choose Not set to stop it. Below, it says how often you've written about them in your journal, with a link to the latest.</p>
@@ -34,7 +55,13 @@
 <p>When Seymour sees the same name in more than one place, it asks whether they're the same person. Say yes, and their page in People gathers their articles, episodes, videos and posts, and their Context shows on everything by them.</p>
 <h3 id="follow-someone">Follow someone</h3>
 <p>Follow a person from their page. For an actor or a director, what they have coming shows in Coming soon.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

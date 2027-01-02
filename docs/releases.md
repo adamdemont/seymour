@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Help that answers (January 2, 2027)
+
+- **Type what you're trying to do** on the Help page, in your own words, and the answer is there.
+  On a computer, the same box is on every help page. It searches on your device, so what you type isn't sent.
+- **The five things to do first** now have pictures.
+- Every help page says what's on it, and what Seymour is if you've never seen it.
+
 ## The blog has its first two posts (January 2, 2027)
 
 - **How to find any site's feed**, and what to try when Seymour can't find one.

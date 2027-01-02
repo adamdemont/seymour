@@ -1,6 +1,7 @@
 // Seymour starts here (docs/r2-plan.md): the catalog, the styles, the theme the device asks
 // for, the frame's settings, then the frame, on schema version 2.
 
+import './new-app-return.js';
 import './install-offer.js';
 import { render } from 'preact';
 import { setCatalog } from '@core/catalog.js';

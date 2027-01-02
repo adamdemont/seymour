@@ -1,0 +1,80 @@
+/* The help pages (/help/): the Welcome page's greens, over legal.css's type and links. scripts/help-pages.mjs puts the frame around each page. */
+:root { --deep: #0f3d2e; --tint: #e3f0e9; --button: #1a6f4c; --side: max(1rem, calc((100vw - 70rem) / 2)); }
+@media (prefers-color-scheme: dark) { :root { --tint: #14302a; --button: #1f7a54; } }
+.guide, html:has(.guide) { background: var(--surface); }
+.guide header, .guide footer { max-width: none; padding-left: var(--side); padding-right: var(--side); }
+.guide main { max-width: none; padding: 0; border: 0; border-radius: 0; background: none; }
+
+/* The green top: the title, and a search box on every page. */
+.top { background: var(--deep); color: #fff; padding: clamp(1.75rem, 4vw, 3.5rem) var(--side); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; }
+.top h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin: 0 0 0.75rem; text-wrap: balance; }
+.top .short { color: #d5e8de; font-size: 1.125rem; margin: 0 0 0.75rem; }
+.top .updated, .top .crumb { color: #b9d3c6; margin: 0; }
+.top .crumb { margin-bottom: 0.5rem; }
+.top a { color: #fff; }
+.top :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.find label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+.ask { display: flex; gap: 0.5rem; }
+.ask input { flex: 1; min-width: 0; font: inherit; color: #10251c; background: #fff; border: 2px solid #fff; border-radius: 999px; padding: 0.6rem 1.25rem; min-height: 52px; }
+.ask button { font: 600 1rem/1.2 'Atkinson Hyperlegible Next', system-ui, sans-serif; min-height: 52px; padding: 0.7rem 1.25rem; border-radius: 999px; border: 2px solid #fff; background: none; color: #fff; cursor: pointer; white-space: nowrap; }
+.ask button:hover { background: #fff; color: var(--deep); }
+.big { grid-template-columns: minmax(0, 46rem); }
+.big .find label { font-size: 1.25rem; font-weight: 400; margin-bottom: 0.75rem; }
+.big .ask input { min-height: 60px; font-size: 1.125rem; }
+.tries { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 0; margin: 0.75rem 0 0; }
+.tries li { margin: 0; }
+.tries a { display: inline-block; padding: 0.6rem 0; }
+/* On a phone the words come first. The search is one press away, on Help. */
+@media (max-width: 52rem) { .top { grid-template-columns: minmax(0, 1fr); } .top:not(.big) > .find { display: none; } }
+@media (max-width: 24rem) { .ask { flex-direction: column; } }
+
+/* A help page: what's on it at the side, above the words on a phone. */
+.read { padding: 2.5rem var(--side) 2rem; display: grid; grid-template-columns: minmax(0, 46rem); gap: 0 4rem; }
+.read .words { min-width: 0; font-size: 1.0625rem; line-height: 1.65; }
+.read .words > :first-child { margin-top: 0; }
+.read h2 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); margin: 2em 0 0.5em; scroll-margin-top: 1rem; }
+.read h3 { font-size: 1.1875rem; scroll-margin-top: 1rem; }
+.read :target { background: linear-gradient(var(--tint), var(--tint)); box-shadow: 0 0 0 0.4rem var(--tint); border-radius: 2px; }
+.parts { font-size: 0.9375rem; margin: 0 0 2rem; }
+.parts ul { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+.parts li { margin: 0; }
+.parts a { display: inline-block; padding: 0.35rem 0; text-decoration: none; }
+.parts a:hover { text-decoration: underline; }
+@media (min-width: 68rem) { .read:has(.parts) { grid-template-columns: 15rem minmax(0, 46rem); } .parts { position: sticky; top: 2rem; align-self: start; max-height: calc(100vh - 4rem); overflow: auto; } }
+.newhere { margin: 1rem var(--side) 1.5rem; padding: 1.5rem clamp(1.25rem, 3vw, 2rem); background: var(--tint); border-radius: 20px; max-width: 65rem; }
+.newhere p { margin: 0; max-width: 46rem; }
+.newhere p + p { margin-top: 0.5rem; font-weight: 600; }
+
+/* The help front page. */
+.band { padding: clamp(2rem, 4vw, 3.5rem) var(--side) 0; }
+.band:last-child { padding-bottom: 2rem; }
+.band h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 0.75rem; }
+.band > p { max-width: 46rem; }
+.five { list-style: none; padding: 0 !important; margin: 2rem 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; counter-reset: five; }
+.five li { counter-increment: five; margin: 0 !important; }
+.five img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--rule); }
+.five h3 { margin: 1rem 0 0.4rem; font-size: 1.125rem; }
+.five h3::before { content: counter(five) '. '; }
+.five p { margin: 0; }
+.five p a { font-weight: 400; }
+@media (max-width: 64rem) { .five { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 46rem; } .five li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.25rem; align-items: start; } .five h3 { margin-top: 0; } }
+@media (max-width: 26rem) { .five li { grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; } }
+.group { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 4rem; margin-top: 2rem; }
+.group h3 { grid-row: 1 / 20; margin: 0.8rem 0; font-size: 1.0625rem; }
+.group details { grid-column: 2; }
+.group details:last-of-type { margin-bottom: 0; }
+.group summary:hover { background: var(--tint); }
+@media (max-width: 52rem) { .group { display: block; } }
+
+/* Answers, as you type. */
+#answers { padding: 2.5rem var(--side) 1rem; }
+#answers h2 { margin: 0 0 1rem; font-size: clamp(1.375rem, 2.2vw, 1.75rem); }
+#answers ol { list-style: none; padding: 0; margin: 0 0 1.5rem; max-width: 46rem; }
+#answers li { margin: 0; padding: 1.25rem 0; border-top: 1px solid var(--rule); }
+#answers li:first-child { background: var(--tint); border: 0; border-radius: 20px; padding: 1.5rem clamp(1.25rem, 3vw, 2rem); }
+#answers li:first-child + li { border: 0; }
+#answers h3 { margin: 0 0 0.25rem; font-size: 1.1875rem; }
+#answers small { display: block; color: var(--muted); font-size: 0.9375rem; }
+#answers li:first-child small { color: var(--ink-2); }
+#answers li p { margin: 0.5rem 0 0; }
+#answers li:not(:first-child) p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

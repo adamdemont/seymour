@@ -7,25 +7,48 @@
 <meta name="description" content="The bills and subscriptions you pay: what is due this week, what each costs, and price changes coming.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Bills</h1>
-<p class="updated">Last updated December 15, 2026</p>
-
 <p class="short">Bills keeps the bills and subscriptions you pay, with their due dates and what they cost. There's no bank login: you add each one once and Seymour keeps the dates.</p>
-
+<p class="updated">Last updated December 15, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#add">Add a bill or subscription</a></li>
+<li><a href="#paid">Mark one paid</a></li>
+<li><a href="#subscriptions">See what subscriptions cost</a></li>
+<li><a href="#price">Note a price change</a></li>
+<li><a href="#cancel">Cancel or remove one</a></li>
+<li><a href="#found">Add bills from your bank files</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="add">Add a bill or subscription</h3>
 <p>Choose <strong>Add a bill</strong>. Type who you pay, pick Bill or Subscription, and enter the amount, how often it comes and when it's next due. Tick <strong>autopay</strong> if it's paid automatically, and <strong>the amount changes each time</strong> for bills like electric (enter a typical amount).</p>
@@ -42,7 +65,13 @@
 <p>Once Budget has brought in a bank file, Bills looks through those transactions for payees you pay on a steady beat, weekly to yearly, and lists them under <strong>Repeating payments in your bank files</strong> with how often you've paid, the last time and about when the next one comes. Press <strong>Add as a bill</strong> or <strong>Add as a subscription</strong> (with Undo), then check its next due date. <strong>Not a bill</strong> stops offering that payee. It's worked out on your device from what's already in your library.</p>
 <h2 id="privacy">What's shared</h2>
 <p>Your bills stay on your devices and your own sync. Seymour never connects to your bank and never asks for account or card numbers: if you keep a note, use the last four digits only. To keep them from anyone who picks up your device, turn on Lock Seymour in Settings, Privacy. See <a href="/privacy">the privacy policy</a>.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

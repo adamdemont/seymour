@@ -7,25 +7,49 @@
 <meta name="description" content="Keep in touch with the people who matter: when you last talked, and who to reach out to this week.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Contacts</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Contacts keeps the people you want to stay in touch with: family, friends and the people you work with. It shows when you last talked and lists who to reach out to this week.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#add">Add a contact</a></li>
+<li><a href="#import">Bring in contacts from your phone or email</a></li>
+<li><a href="#tabs">Find someone</a></li>
+<li><a href="#log">Log a time you were in touch</a></li>
+<li><a href="#reach-out">See who to reach out to</a></li>
+<li><a href="#history">See or remove past times</a></li>
+<li><a href="#remove">Remove a contact</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="add">Add a contact</h3>
 <p>Choose <strong>Add a contact</strong>, type their name, pick how you know them (Family, Friend, Coworker, Client or Other) and how often you'd like to be in touch. If they're already in People, Seymour uses that person, with their birthdays and notes.</p>
@@ -45,7 +69,13 @@
 
 <h2 id="privacy">What's shared</h2>
 <p>Your contacts stay on your devices and your own sync. Nothing is shared, published or sent to them. Seymour never reads your phone's address book; a contacts file you import is read on your device, and only names, birthdays and anniversaries are kept. To keep them from anyone who picks up your device, turn on Lock Seymour in Settings, Privacy. To keep them unreadable in your cloud too, set a sync passphrase (see <a href="/help/sync">Sync</a>). See <a href="/privacy">the privacy policy</a>.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

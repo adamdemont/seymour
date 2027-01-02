@@ -80,7 +80,7 @@ const helpDir = new URL('./public/help/', import.meta.url);
 const helpPages = readdirSync(helpDir).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''));
 const help = (/** @type {string} */ name) => readFileSync(new URL(`${name}.html`, helpDir), 'utf8');
 
-test('every help page carries a date, its title, the way home and no script', () => {
+test('every help page carries a date, its title, the way home, and no script but the search box', () => {
   for (const name of helpPages) {
     const html = help(name);
     assert.match(html, /<p class="updated">Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d<\/p>/, `${name} has its Last updated date`);
@@ -88,7 +88,7 @@ test('every help page carries a date, its title, the way home and no script', ()
     assert.match(html, /<h1>[^<]+<\/h1>/, `${name} has a heading`);
     assert.match(html, /href="\/help\/"/, `${name} links the index`);
     assert.match(html, /href="\/privacy"/);
-    assert.doesNotMatch(html, /<script|\sstyle=|\son[a-z]+=/i, `${name} runs no script and has no inline styles`);
+    assert.doesNotMatch(html.replace('<script type="module" src="/help-files/help.js"></script>', ''), /<script|\sstyle=|\son[a-z]+=/i, `${name} runs no script but the search box's, and has no inline styles`);
   }
 });
 

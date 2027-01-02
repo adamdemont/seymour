@@ -7,25 +7,55 @@
 <meta name="description" content="Quick add, repeats, reminders, projects with a board and a calendar, goals, and Add Task from anything.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Projects and Tasks</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Tasks is a task manager for what you mean to do, including about what you follow. Projects group tasks, with a board and a calendar.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#write-a-task-in-one-line">Write a task in one line</a></li>
+<li><a href="#catch-up-without-the-guilt">Catch up without the guilt</a></li>
+<li><a href="#see-tasks-from-your-modules">See tasks from your modules</a></li>
+<li><a href="#make-a-task-repeat">Make a task repeat</a></li>
+<li><a href="#keep-track-of-bills-and-subscriptions">Keep track of bills and subscriptions</a></li>
+<li><a href="#not-get-charged-for-a-free-trial">Not get charged for a free trial</a></li>
+<li><a href="#not-miss-the-day-something-expires">Not miss the day something expires</a></li>
+<li><a href="#keep-a-habit-gently">Keep a habit, gently</a></li>
+<li><a href="#plan-a-project">Plan a project</a></li>
+<li><a href="#plan-a-trip">Plan a trip</a></li>
+<li><a href="#set-a-goal">Set a goal</a></li>
+<li><a href="#turn-anything-into-a-task">Turn anything into a task</a></li>
+<li><a href="#see-dated-tasks-in-my-calendar">See dated tasks in my calendar</a></li>
+<li><a href="#microsoft-to-do">Move from Microsoft To Do</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="write-a-task-in-one-line">Write a task in one line</h3>
 <p>Type in quick add at the top of Tasks. Seymour picks out the parts as you type and shows each as a chip before you press Enter:</p>
@@ -65,7 +95,13 @@
 <p>Use a <a href="/help/bring-and-take#feeds">live calendar feed</a>.</p>
 <h3 id="microsoft-to-do">Move from Microsoft To Do</h3>
 <p>Microsoft is retiring To Do on June 30, 2027, and personal accounts get no replacement. Microsoft says it will publish how to export your tasks before then. When it does, Seymour will read that export too. Until then, any CSV of your tasks with a title column, or a calendar file of to-dos, comes in from Bring your stuff, Tasks. Your tasks stay on your device, and Seymour never signs in to Microsoft.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

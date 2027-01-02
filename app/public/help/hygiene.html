@@ -7,25 +7,44 @@
 <meta name="description" content="Your daily care routines, the products you use and when to replace them, and your grooming visits.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Hygiene</h1>
+<p class="short">Your daily care routines, the products you use and when to replace them, and your grooming visits.</p>
 <p class="updated">Last updated December 16, 2026</p>
-
-<p>Your daily care routines, the products you use and when to replace them, and your grooming visits.</p>
-
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#tabs">What's in it</a></li>
+<li><a href="#table">Change many at once</a></li>
+<li><a href="#private">Private by design</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="tabs">What's in it</h2>
 <ul>
 <li><strong>Routines</strong>: Add a routine, such as morning skin care, with its steps, and press Done today when you do it.</li>
@@ -38,8 +57,13 @@
 <p>Each tab has a Table view: click values to change them, then click outside the table to save, with Undo. See <a href="/help/getting-around#change-many-at-once">Getting around</a>.</p>
 <h2 id="private">Private by design</h2>
 <p>What you keep here stays on your devices and syncs only between them, encrypted. Numbers that could identify an account keep their last four characters only.</p>
-
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

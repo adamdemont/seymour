@@ -7,25 +7,49 @@
 <meta name="description" content="What you grow, when each plant needs care, and when it should be ready.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Garden</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Garden keeps what you grow, indoors or out, when each plant needs care, and when it should be ready.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#add">Add a plant</a></li>
+<li><a href="#care">Keep up with watering and other care</a></li>
+<li><a href="#history">Keep notes on how plants are doing</a></li>
+<li><a href="#ready">See when a plant should be ready</a></li>
+<li><a href="#pets">Plants and pets</a></li>
+<li><a href="#table">Change many at once</a></li>
+<li><a href="#zone">Find your hardiness zone</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="add">Add a plant</h3>
 <p>Choose <strong>Add a plant</strong>, type the kind of plant (such as Tomato) and where it grows (such as Back bed or Kitchen window). Seymour makes the species and the garden if they're new; with one garden, it's filled in for you. Add the variety, a nickname, how many, how you started it and when. A plant's kind and garden stay as you added them; to move a plant, add it again in the new garden and mark the old one Done.</p>
@@ -44,8 +68,13 @@
 <p>Change a garden (on <strong>Gardens</strong>), type your five-digit ZIP code in <strong>Hardiness zone</strong> and press <strong>Find my zone</strong>. The zone comes from the USDA's 2023 Plant Hardiness Zone Map by ZIP code (through Seymour&#39;s places data), with how cold its winter nights get; pick it and the zone fills in. Only the ZIP code is sent. Compare it with a plant's zones on <strong>Species</strong> or the seed packet.</p>
 <h2 id="privacy">What's shared</h2>
 <p>Nothing leaves your devices except through your own sync. See <a href="/privacy">the privacy policy</a>.</p>
-
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

@@ -208,8 +208,8 @@ If yes, make a new library key:
 
 ### What is built (January 1, 2027)
 
-Two or more computers can share one library through a folder (Chrome or Edge), **off until someone turns it on** under Backup and devices.
-Dropbox, Google Drive and OneDrive without a folder, so phones too, come next.
+Your devices can share one library through your own Dropbox, Google Drive or OneDrive, or a folder (Chrome or Edge), **off until someone turns it on**
+under Backup and devices.
 
 | File | Does |
 |---|---|
@@ -219,6 +219,8 @@ Dropbox, Google Drive and OneDrive without a folder, so phones too, come next.
 | `library.js` | `lockFile()` and `join()` let another device open the same library with the same password. `follows()` takes over a password changed elsewhere, only when whoever wrote it had the library open |
 | `app/core/together.js` | Between the open library and `sync.js`: what to tell, what to put in. What is typed while a round runs is never written over |
 | `app/ui/devices.js` | Turns it on and off, and runs a round after a save, every two minutes, and when the window or connection comes back. One window does it for all |
+| `app/cloud.worker.js`, `app/ui/cloud.js` | The one part that reaches a cloud, with `sync/cloud/`. It is served with its own rule that allows those three, so the page itself still reaches nobody but Seymour. It gets sealed files and the sign-in, never the library or its key |
+| `browser/clouds.mjs` | A computer and a phone through each of the three, against `sync/cloud/fakes.js` |
 | `browser/devices.mjs` | Two real browsers and one folder: joining, both ways, a restart, a changed password, stopping |
 
 Where they differ from the plan below, and why:
@@ -239,6 +241,8 @@ Where they differ from the plan below, and why:
 - **The Trash empties after the days you chose, or when you say so** (`core/emptying.js`). A record takes its parts, marks, tags and history along; one that
   something you still have needs stays, and says what needs it. With sharing on, it waits until this device has heard from the others, so nothing they put back is lost.
   Someone whose details you erased (K07) also leaves the history then: their old name, and the old words of the notes it was taken out of.
+- **A cloud's sign-in is kept sealed in the library,** and a renewed one is used only after it is saved. Signing in leaves the page, so the library locks;
+  the sign-in page comes back to `/connect/done`, and `app/new-app-return.js` sends the new app's sign-ins on to it without the one-time code in the address.
 - **What was written is noted in the same step as the write** (`sync-touched`), so closing the browser in the middle forgets nothing.
 - **Times a service was last asked stay** with the device that asked. They would otherwise go back and forth forever.
 - **The lock file in the folder is as strong as your password.** Whoever can open the folder can try passwords against it, as with a saved copy.

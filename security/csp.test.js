@@ -95,6 +95,13 @@ test('the only frames are YouTube\'s two players (3.10.5): no other YouTube or G
   assert.ok(!allows(APP['script-src'], 'https://www.youtube.com/iframe_api'));
 });
 
+test('the new app: one worker may reach the three clouds and nobody else, and the page may not', () => {
+  const h = headersFor('/next/assets/cloud.worker-Ab_c-123.js');
+  const rule = String(h['Content-Security-Policy'].split('; ').find((x) => x.startsWith('connect-src')));
+  assert.deepEqual(rule.split(' ').slice(1), ["'self'", 'https://api.dropboxapi.com', 'https://content.dropboxapi.com', 'https://www.googleapis.com', 'https://oauth2.googleapis.com', 'https://graph.microsoft.com', 'https://*.microsoftpersonalcontent.com', 'https://*.1drv.com', 'https://*.sharepoint.com']);
+  for (const p of ['/next/', '/next/cloud.worker.js', '/next/assets/x/cloud.worker-a.js', '/next/assets/main-a.js']) assert.ok(!headersFor(p)['Content-Security-Policy'].includes('dropbox'), p);
+});
+
 test('the new app (/next/): it can reach nobody but Seymour, and only this site itself may ask for the camera or microphone', () => {
   assert.deepEqual(NEXT, { ...APP, 'connect-src': ["'self'"], 'img-src': ["'self'", 'data:', 'blob:'], 'frame-src': ["'none'"], 'trusted-types': ['seymour-url'] });
   const h = headersFor('/next/');
