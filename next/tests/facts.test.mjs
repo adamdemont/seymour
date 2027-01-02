@@ -83,3 +83,9 @@ test('allergy names on the travel cards say who confirmed them, and the card adm
   const l = s.all('AllergenNames'); assert.equal(l.length, 54); assert.deepEqual(l.filter((r) => !r.CheckedDate).map((r) => r.Key).sort(), ['f-aln-ja-fish', 'f-aln-pt-sesame']);
   for (const r of l) assert.equal(!!r.CheckedDate, !!r.CheckedSource, r.Key);
 });
+test('every ready-made outdoor habit says where it came from and when, and the screen shows it', async () => {
+  const l = s.all('PlaceHabits').filter((r) => !r.LocalRuleID); assert.ok(l.length >= 20, `${l.length}`);
+  for (const r of l) { assert.match(r.SourceURL ?? '', /^https:/, `${r.Key}: no source`); assert.match(r.CheckedDate ?? '', /^20\d\d-\d\d-\d\d$/, `${r.Key}: no check date`); }
+  const { habits } = await import('../app/modules/nature-land.js'); const r = habits({ kind: 'Canyon' }, { store: s, today: '2027-01-02' });
+  assert.match(r.steps[0], /6 feet back/); assert.match(r.lines[0].value, /^Checked Jan 1/); assert.match(r.lines[0].note, /Grand Canyon/); assert.ok(r.links.some((x) => x.url.includes('nps.gov/grca')));
+});
