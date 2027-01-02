@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog · Seymour</title>
-<meta name="description" content="How to get the most from Seymour, where to find feeds for the sites you love, and news.">
+<meta name="description" content="How to follow the sites you love, with a small tool in every post.">
+<meta property="og:title" content="Blog">
+<meta property="og:description" content="How to follow the sites you love, with a small tool in every post.">
+<meta property="og:url" content="https://seymourfeeds.com/blog/">
+<meta property="og:image" content="https://seymourfeeds.com/share.jpg">
+<link rel="canonical" href="https://seymourfeeds.com/blog/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Seymour's blog" href="/blog/feed.xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/blog-files/blog.css">
 </head>
-<body>
+<body class="blog">
 <a class="skip" href="#blog">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
@@ -22,14 +28,21 @@
   </nav>
 </header>
 <main id="blog">
-<h1>Blog</h1>
-<p class="updated">Last updated January 2, 2027</p>
-
-<p class="short">How to get the most from Seymour, where to find feeds for the sites you love, and news, once or twice a month. Follow it in Seymour: add <a href="/blog/feed.xml">seymourfeeds.com/blog/feed.xml</a>, or paste this page's address in Add.</p>
-
+<div class="top">
+<div><h1>Blog</h1>
+<p class="short">How to follow the sites you love, with a small tool in every post.</p>
+<p class="updated">Last updated January 2, 2027. <a href="/blog/feed.xml">Follow this blog</a> in any feed reader.</p></div>
+</div>
 <ul class="posts">
-<li><a href="/blog/find-a-sites-feed">How to find any site's feed</a><br><span class="updated">January 2, 2027</span> Most sites have a feed even when they don't show one. Here's how Seymour finds it, and what to try when it can't.</li>
-<li><a href="/blog/leave-your-feed-reader">How to change feed readers without losing anything</a><br><span class="updated">January 2, 2027</span> Your list of feeds belongs to you, and it fits in one small file. Here's how to take it out of Feedly or Inoreader, and what the file leaves behind.</li>
+<li><div class="art art-feed" role="img" aria-label="A drawing of a bird-watching site. Behind its page, one hidden line gives the address of its feed.">
+  <div class="win"><span class="bar">riverside-birds.example</span><b>The herons are back at the old mill</b><i></i><i></i><i class="short"></i></div>
+  <div class="src"><code>&lt;title&gt;Riverside Birds&lt;/title&gt;</code><code class="hit">&lt;link type="application/rss+xml" href="/feed"&gt;</code><code>&lt;meta name="viewport"&gt;</code></div>
+</div><div><h2><a href="/blog/find-a-sites-feed">How to find any site's feed</a></h2><p>Most sites still have a feed. They just stopped showing it. Paste an address and this page finds it for you.</p><p class="updated">January 2, 2027</p></div></li>
+<li><div class="art art-move" role="img" aria-label="A drawing of three folders of feeds going into one small file, and coming out the same in a new reader.">
+  <ul class="old"><li>News <b>64</b></li><li>Cooking <b>38</b></li><li>Science <b>51</b></li></ul>
+  <div class="paper"><b>my-feeds.opml</b><i></i><i></i><i></i><i class="short"></i></div>
+  <ul class="new"><li>News <b>64</b></li><li>Cooking <b>38</b></li><li>Science <b>51</b></li></ul>
+</div><div><h2><a href="/blog/leave-your-feed-reader">How to change feed readers without losing anything</a></h2><p>Your list of feeds belongs to you, and it fits in one small file. Take it out, check it here, and bring it anywhere.</p><p class="updated">January 2, 2027</p></div></li>
 </ul>
 </main>
 <footer>

@@ -11,45 +11,118 @@
 <link>https://seymourfeeds.com/blog/find-a-sites-feed</link>
 <guid isPermaLink="true">https://seymourfeeds.com/blog/find-a-sites-feed</guid>
 <pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate>
-<description>&lt;p&gt;Most blogs, news sites, podcasts and YouTube channels publish a feed: a list of their newest posts that a reader like Seymour can check for you. Many sites don't show a feed button any more, but the feed is usually still there.&lt;/p&gt;
-&lt;h2&gt;Start with the site's address&lt;/h2&gt;
-&lt;p&gt;In Seymour, choose &lt;strong&gt;Add&lt;/strong&gt; and paste the address of the site, not a single article. Seymour looks for the feed itself and shows what it found before you follow anything.&lt;/p&gt;
-&lt;h2&gt;When Seymour can't find one&lt;/h2&gt;
+<description>&lt;p&gt;&lt;a href=&quot;https://seymourfeeds.com/blog/find-a-sites-feed&quot;&gt;&lt;strong&gt;Find a feed&lt;/strong&gt;&lt;/a&gt;: this tool works on the post's own page.&lt;/p&gt;
+&lt;p&gt;A feed is a plain list of a site's newest posts, kept at its own address. A feed reader checks that list for you, so you see what's new without visiting 40 sites, and without an algorithm choosing for you.&lt;/p&gt;
+&lt;p&gt;Browsers used to show a feed button. They took it away, but the sites kept the feeds.&lt;/p&gt;
+&lt;h2 id=&quot;where-each-kind-of-site-keeps-it&quot;&gt;Where each kind of site keeps it&lt;/h2&gt;
+&lt;p&gt;Replace the part in bold with the site or person you want.&lt;/p&gt;
+&lt;div class=&quot;table&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Site&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Its feed's address&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Good to know&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;WordPress&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;&lt;strong&gt;example.com&lt;/strong&gt;/feed&lt;/code&gt;&lt;/td&gt;&lt;td data-label=&quot;Good to know&quot;&gt;A huge share of the web runs on it, so try this first&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Substack&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;&lt;strong&gt;name&lt;/strong&gt;.substack.com/feed&lt;/code&gt;&lt;/td&gt;&lt;td data-label=&quot;Good to know&quot;&gt;Free posts in full, paid posts as a preview&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Medium&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;medium.com/feed/@&lt;strong&gt;name&lt;/strong&gt;&lt;/code&gt;&lt;/td&gt;&lt;td data-label=&quot;Good to know&quot;&gt;For a publication, leave out the @&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Blogger&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;&lt;strong&gt;name&lt;/strong&gt;.blogspot.com/feeds/posts/default&lt;/code&gt;&lt;/td&gt;&lt;td class=&quot;none&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Tumblr&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;&lt;strong&gt;name&lt;/strong&gt;.tumblr.com/rss&lt;/code&gt;&lt;/td&gt;&lt;td class=&quot;none&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Ghost&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;&lt;strong&gt;example.com&lt;/strong&gt;/rss&lt;/code&gt;&lt;/td&gt;&lt;td class=&quot;none&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;YouTube&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;The channel's page, or its @name&lt;/td&gt;&lt;td data-label=&quot;Good to know&quot;&gt;The real address has a long code in it. The finder gets it for you&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Mastodon&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;&lt;strong&gt;server&lt;/strong&gt;/@&lt;strong&gt;name&lt;/strong&gt;.rss&lt;/code&gt;&lt;/td&gt;&lt;td data-label=&quot;Good to know&quot;&gt;Works for any public account&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Bluesky&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;bsky.app/profile/&lt;strong&gt;name&lt;/strong&gt;/rss&lt;/code&gt;&lt;/td&gt;&lt;td class=&quot;none&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;GitHub&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;&lt;code&gt;github.com/&lt;strong&gt;owner&lt;/strong&gt;/&lt;strong&gt;project&lt;/strong&gt;/releases.atom&lt;/code&gt;&lt;/td&gt;&lt;td data-label=&quot;Good to know&quot;&gt;New versions of a program&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Podcasts&lt;/td&gt;&lt;td data-label=&quot;Its feed's address&quot;&gt;The show's name&lt;/td&gt;&lt;td data-label=&quot;Good to know&quot;&gt;Seymour looks it up in the &lt;a href=&quot;https://podcastindex.org/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Podcast Index&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;h2 id=&quot;look-for-it-yourself&quot;&gt;Look for it yourself&lt;/h2&gt;
+&lt;p&gt;When you can't guess it, the page itself usually tells you. On a computer:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Open the site, then press &lt;strong&gt;Ctrl + U&lt;/strong&gt;. On a Mac, press &lt;strong&gt;Command + Option + U&lt;/strong&gt; in Chrome or Safari, or &lt;strong&gt;Command + U&lt;/strong&gt; in Firefox.&lt;/li&gt;
+&lt;li&gt;Press &lt;strong&gt;Ctrl + F&lt;/strong&gt;, or &lt;strong&gt;Command + F&lt;/strong&gt; on a Mac, and search for &lt;code&gt;rss+xml&lt;/code&gt;. If nothing comes up, search for &lt;code&gt;atom+xml&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Copy the address that comes after &lt;code&gt;href=&lt;/code&gt;.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;figure class=&quot;code&quot; aria-label=&quot;What to look for in a page's source&quot;&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;title&amp;gt;Riverside Birds&amp;lt;/title&amp;gt;
+&lt;mark&gt;&amp;lt;link rel=&quot;alternate&quot; type=&quot;application/rss+xml&quot;
+      href=&quot;https://riverside-birds.example/feed&quot;&amp;gt;&lt;/mark&gt;
+&amp;lt;link rel=&quot;icon&quot; href=&quot;https://seymourfeeds.com/favicon.ico&quot;&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;figcaption&gt;The highlighted line is the one you want. Sites have agreed on writing it this way, called &lt;a href=&quot;https://www.rssboard.org/rss-autodiscovery&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;autodiscovery&lt;/a&gt;, for many years.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;If the address starts with a slash, like &lt;code&gt;/feed&lt;/code&gt;, put the site's name in front of it.&lt;/p&gt;
+&lt;h2 id=&quot;when-a-site-has-no-feed&quot;&gt;When a site has no feed&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;Try the site's home page instead of a section page, or the other way around.&lt;/li&gt;
-&lt;li&gt;For a YouTube channel, paste the channel's page or its @handle.&lt;/li&gt;
-&lt;li&gt;For a podcast, search for it by name in Add: Seymour searches the Podcast Index.&lt;/li&gt;
-&lt;li&gt;Some sites put their feed at an address ending in /feed, /rss or /atom.xml. Try adding one of those to the site's address.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Watch the page instead.&lt;/strong&gt; Seymour can check a page and tell you when its words change. That works well for a town's meeting list or a waiting list. Choose Follow anything, paste the page, and pick &lt;strong&gt;Watch this page instead&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Follow it through Google News.&lt;/strong&gt; Put the site's name after &lt;code&gt;site:&lt;/code&gt; in &lt;code&gt;news.google.com/rss/search?q=site:&lt;strong&gt;example.com&lt;/strong&gt;&lt;/code&gt;. It brings headlines only.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Look for the same person somewhere open.&lt;/strong&gt; Many people who post on X also post on Bluesky or Mastodon.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2&gt;Some sites have no feed&lt;/h2&gt;
-&lt;p&gt;Instagram, Facebook, X and Reddit don't let outside readers in, so Seymour can't follow them. For a site with no feed at all, Seymour can watch the page and tell you when it changes.&lt;/p&gt;
-&lt;p&gt;Found a site that should work and doesn't? Tell me through &lt;a href=&quot;/feedback&quot;&gt;Send feedback&lt;/a&gt;.&lt;/p&gt;</description>
+&lt;p&gt;Some big sites shut everyone out. Instagram, Facebook, X, TikTok and LinkedIn have no feeds. Reddit had them for years and &lt;a href=&quot;https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;turned them off on November 13, 2026&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;follow-it-in-seymour&quot;&gt;Follow it in Seymour&lt;/h2&gt;
+&lt;p&gt;You don't need to find the feed first. Give Seymour the site's ordinary address and it does this whole page for you.&lt;/p&gt;
+&lt;ol class=&quot;walk&quot;&gt;
+&lt;li&gt;&lt;figure&gt;&lt;img src=&quot;https://seymourfeeds.com/blog-files/follow-1.webp&quot; width=&quot;1252&quot; height=&quot;364&quot; alt=&quot;The Follow anything page with riverside-birds.example typed in its box&quot; loading=&quot;lazy&quot;&gt;&lt;figcaption&gt;Open &lt;a href=&quot;https://seymourfeeds.com/follow&quot;&gt;Follow anything&lt;/a&gt; and paste the site's address.&lt;/figcaption&gt;&lt;/figure&gt;&lt;/li&gt;
+&lt;li&gt;&lt;figure&gt;&lt;img src=&quot;https://seymourfeeds.com/blog-files/follow-2.webp&quot; width=&quot;1264&quot; height=&quot;530&quot; alt=&quot;Seymour found the Riverside Birds feed: 3 items, the newest from 3 hours ago, with a Follow button&quot; loading=&quot;lazy&quot;&gt;&lt;figcaption&gt;Seymour shows what it found, and how fresh it is. Press &lt;strong&gt;Follow&lt;/strong&gt;.&lt;/figcaption&gt;&lt;/figure&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;five-good-feeds-to-start-with&quot;&gt;Five good feeds to start with&lt;/h2&gt;
+&lt;ul class=&quot;picks&quot;&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.quantamagazine.org/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Quanta Magazine&lt;/a&gt;&lt;span&gt;Math and science, told with patience&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.nasa.gov/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;NASA&lt;/a&gt;&lt;span&gt;Launches, pictures and discoveries&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.budgetbytes.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Budget Bytes&lt;/a&gt;&lt;span&gt;Dinner, with the cost of every recipe&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.bbc.com/news/world&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;BBC News: World&lt;/a&gt;&lt;span&gt;World headlines through the day&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.npr.org/podcasts/510351/short-wave&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Short Wave&lt;/a&gt;&lt;span&gt;NPR's short science podcast&lt;/span&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Want more? Seymour has &lt;a href=&quot;https://seymourfeeds.com/follow&quot;&gt;starter sets&lt;/a&gt; for news, science, cooking, sports and other interests. And if a site should work and doesn't, &lt;a href=&quot;https://seymourfeeds.com/feedback&quot;&gt;tell me&lt;/a&gt;.&lt;/p&gt;
+&lt;p class=&quot;sources&quot;&gt;Checked January 2, 2027. Address patterns: &lt;a href=&quot;https://zapier.com/blog/how-to-find-rss-feed-url/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Zapier's guide&lt;/a&gt;, &lt;a href=&quot;https://finder.wprssaggregator.com/rss-feeds/platform&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;RSS by platform&lt;/a&gt; and the &lt;a href=&quot;https://www.rssboard.org/news/211/every-mastodon-user-has-rss-feed&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;RSS Advisory Board&lt;/a&gt;.&lt;/p&gt;</description>
 </item>
 <item>
 <title>How to change feed readers without losing anything</title>
 <link>https://seymourfeeds.com/blog/leave-your-feed-reader</link>
 <guid isPermaLink="true">https://seymourfeeds.com/blog/leave-your-feed-reader</guid>
 <pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate>
-<description>&lt;p&gt;Following 200 sites takes years. Moving them takes a few minutes, because almost every feed reader can save the whole list as one small file, called an OPML file. It holds the address of each feed and the folder you keep it in.&lt;/p&gt;
-&lt;h2&gt;Take your list out&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Feedly:&lt;/strong&gt; sign in on a computer or in your phone's browser, and open &lt;a href=&quot;https://feedly.com/i/opml&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;feedly.com/i/opml&lt;/a&gt;. The phone app can't do this.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Inoreader:&lt;/strong&gt; open Preferences, then &lt;strong&gt;Account&lt;/strong&gt;, then &lt;strong&gt;Export and backup&lt;/strong&gt;, and choose &lt;strong&gt;Download OPML file&lt;/strong&gt;. It works on every plan.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Any other reader:&lt;/strong&gt; look in its settings for the word Export or OPML.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;These steps come from &lt;a href=&quot;https://docs.feedly.com/article/52-how-can-i-export-my-sources-and-feeds-through-opml&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Feedly's help&lt;/a&gt; and &lt;a href=&quot;https://www.inoreader.com/help/basic/preferences-customization/can-i-export-my-subscriptions-and-content&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Inoreader's help&lt;/a&gt;, read on January 1, 2027.&lt;/p&gt;
-&lt;h2&gt;Know what the file leaves out&lt;/h2&gt;
-&lt;p&gt;The file is a list of feeds, and nothing else. It doesn't hold what you've read.&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;Feedly leaves out Boards, Read Later, AI Feeds and Reddit feeds.&lt;/li&gt;
-&lt;li&gt;Inoreader leaves out newsletters, web feeds and social feeds. For your tagged and saved articles, ask for the full account archive on the same page. It comes by email, and you have 7 days to download it.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;So before you close the old account, open your saved articles and keep the ones you still want.&lt;/p&gt;
-&lt;h2&gt;Bring it into Seymour&lt;/h2&gt;
-&lt;p&gt;Open &lt;strong&gt;Settings&lt;/strong&gt;, then &lt;strong&gt;Import and export&lt;/strong&gt;, and choose the file under &lt;strong&gt;Bring something in&lt;/strong&gt;. Seymour shows what it found before anything changes. Your folders become categories, and feeds you already follow are skipped. If it isn't what you wanted, &lt;strong&gt;Undo this import&lt;/strong&gt; takes it all back out for 30 days.&lt;/p&gt;
-&lt;h2&gt;Keep the old reader for a week&lt;/h2&gt;
-&lt;p&gt;Use both for a few days. If a site goes quiet in the new one, you can still look at the old one and see why. Then close the old account.&lt;/p&gt;
-&lt;p&gt;And if Seymour isn't for you, the same file works the other way. &lt;strong&gt;Take it all out&lt;/strong&gt;, on the same page, gives you your list again.&lt;/p&gt;</description>
+<description>&lt;p&gt;Following 200 sites takes years. Moving them takes about ten minutes, because almost every feed reader can save the whole list as one small file. The file is called OPML, and almost any reader can open it.&lt;/p&gt;
+&lt;h2 id=&quot;take-your-list-out&quot;&gt;Take your list out&lt;/h2&gt;
+&lt;p&gt;Choose the reader you're leaving.&lt;/p&gt;
+&lt;div class=&quot;readers&quot;&gt;
+&lt;details name=&quot;reader&quot;&gt;&lt;summary&gt;Feedly&lt;/summary&gt;
+&lt;ol&gt;&lt;li&gt;Sign in to Feedly in a browser. The phone app can't do this.&lt;/li&gt;&lt;li&gt;Open &lt;a href=&quot;https://feedly.com/i/opml&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;feedly.com/i/opml&lt;/a&gt; and download the file.&lt;/li&gt;&lt;/ol&gt;
+&lt;p&gt;&lt;strong&gt;It leaves out&lt;/strong&gt; Boards, Read Later, AI Feeds and Reddit feeds. Open Boards and Read Later and keep what you still want before you go. &lt;a href=&quot;https://docs.feedly.com/article/52-how-can-i-export-my-sources-and-feeds-through-opml&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Feedly's own steps&lt;/a&gt;&lt;/p&gt;&lt;/details&gt;
+&lt;details name=&quot;reader&quot;&gt;&lt;summary&gt;Inoreader&lt;/summary&gt;
+&lt;ol&gt;&lt;li&gt;Open &lt;strong&gt;Preferences&lt;/strong&gt;, the gear at the bottom of the tab bar.&lt;/li&gt;&lt;li&gt;Choose &lt;strong&gt;Account&lt;/strong&gt;, then &lt;strong&gt;Export and backup&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;Choose &lt;strong&gt;Download OPML file&lt;/strong&gt;.&lt;/li&gt;&lt;/ol&gt;
+&lt;p&gt;&lt;strong&gt;It leaves out&lt;/strong&gt; newsletters, web feeds and social feeds. For your tagged and saved articles, ask for the full archive on the same page. It comes by email, and you have 7 days to download it. &lt;a href=&quot;https://www.inoreader.com/help/basic/preferences-customization/can-i-export-my-subscriptions-and-content&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Inoreader's own steps&lt;/a&gt;&lt;/p&gt;&lt;/details&gt;
+&lt;details name=&quot;reader&quot;&gt;&lt;summary&gt;Feeder&lt;/summary&gt;
+&lt;ol&gt;&lt;li&gt;On the web, open &lt;strong&gt;Library&lt;/strong&gt;, then the &lt;strong&gt;Import &amp;amp; Export&lt;/strong&gt; tab, and choose &lt;strong&gt;Export to OPML&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;On a phone, open &lt;strong&gt;Discover&lt;/strong&gt; and tap &lt;strong&gt;Export as OPML&lt;/strong&gt; at the bottom.&lt;/li&gt;&lt;/ol&gt;
+&lt;p&gt;&lt;a href=&quot;https://feeder.co/help/get-started/import-and-export-feeds-with-opml/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Feeder's own steps&lt;/a&gt;&lt;/p&gt;&lt;/details&gt;
+&lt;details name=&quot;reader&quot;&gt;&lt;summary&gt;NetNewsWire&lt;/summary&gt;
+&lt;ol&gt;&lt;li&gt;On a Mac, choose &lt;strong&gt;File&lt;/strong&gt;, then &lt;strong&gt;Export Subscriptions&lt;/strong&gt;, then &lt;strong&gt;Export OPML&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;On an iPhone or iPad, tap the Settings button on the Feeds screen, then &lt;strong&gt;Export Subscriptions&lt;/strong&gt;.&lt;/li&gt;&lt;/ol&gt;
+&lt;p&gt;If you have more than one account in it, save each one. Steps for &lt;a href=&quot;https://netnewswire.com/help/mac/6.0/en/export-opml.html&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Mac&lt;/a&gt; and &lt;a href=&quot;https://netnewswire.com/help/ios/6.0/en/export-opml.html&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;iPhone&lt;/a&gt;&lt;/p&gt;&lt;/details&gt;
+&lt;details name=&quot;reader&quot;&gt;&lt;summary&gt;Feedbin&lt;/summary&gt;
+&lt;ol&gt;&lt;li&gt;Open &lt;strong&gt;Settings&lt;/strong&gt;, then &lt;strong&gt;Import/Export&lt;/strong&gt;, at &lt;a href=&quot;https://feedbin.com/settings/import_export&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;feedbin.com/settings/import_export&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;Save your subscriptions from there.&lt;/li&gt;&lt;/ol&gt;&lt;/details&gt;
+&lt;details name=&quot;reader&quot;&gt;&lt;summary&gt;Another reader&lt;/summary&gt;
+&lt;p&gt;Look in its settings for the word &lt;strong&gt;Export&lt;/strong&gt;, &lt;strong&gt;Backup&lt;/strong&gt; or &lt;strong&gt;OPML&lt;/strong&gt;. It's often next to Import. If there's no such thing, ask its support for an OPML file. It's your list.&lt;/p&gt;&lt;/details&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;a href=&quot;https://seymourfeeds.com/blog/leave-your-feed-reader&quot;&gt;&lt;strong&gt;Check your file&lt;/strong&gt;&lt;/a&gt;: this tool works on the post's own page.&lt;/p&gt;
+&lt;h2 id=&quot;what-moves-and-what-stays-behind&quot;&gt;What moves, and what stays behind&lt;/h2&gt;
+&lt;div class=&quot;table&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Yours&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;In the file?&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;What to do&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;The sites you follow&lt;/td&gt;&lt;td data-label=&quot;In the file?&quot;&gt;Yes&lt;/td&gt;&lt;td data-label=&quot;What to do&quot;&gt;Nothing&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Your folders&lt;/td&gt;&lt;td data-label=&quot;In the file?&quot;&gt;Yes&lt;/td&gt;&lt;td data-label=&quot;What to do&quot;&gt;In Seymour they become categories&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Podcasts and YouTube channels&lt;/td&gt;&lt;td data-label=&quot;In the file?&quot;&gt;Yes, if you followed them by feed&lt;/td&gt;&lt;td data-label=&quot;What to do&quot;&gt;Nothing&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;What you've read&lt;/td&gt;&lt;td data-label=&quot;In the file?&quot;&gt;No&lt;/td&gt;&lt;td data-label=&quot;What to do&quot;&gt;Mark it all read on the first day, and start fresh&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Saved and starred articles&lt;/td&gt;&lt;td data-label=&quot;In the file?&quot;&gt;No&lt;/td&gt;&lt;td data-label=&quot;What to do&quot;&gt;Open each one you still want, and save it in the new reader&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Newsletters sent to your reader&lt;/td&gt;&lt;td data-label=&quot;In the file?&quot;&gt;No&lt;/td&gt;&lt;td data-label=&quot;What to do&quot;&gt;Change your address with each newsletter, or &lt;a href=&quot;https://seymourfeeds.com/blog/find-a-sites-feed&quot;&gt;find its feed&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Reddit&lt;/td&gt;&lt;td data-label=&quot;In the file?&quot;&gt;No&lt;/td&gt;&lt;td data-label=&quot;What to do&quot;&gt;Reddit &lt;a href=&quot;https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;turned its feeds off&lt;/a&gt; in November 2026&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;h2 id=&quot;bring-it-into-seymour&quot;&gt;Bring it into Seymour&lt;/h2&gt;
+&lt;p&gt;Seymour is free and has no account, so there's nothing to cancel if it isn't for you.&lt;/p&gt;
+&lt;ol class=&quot;walk&quot;&gt;
+&lt;li&gt;&lt;figure&gt;&lt;img src=&quot;https://seymourfeeds.com/blog-files/import-1.webp&quot; width=&quot;1124&quot; height=&quot;356&quot; alt=&quot;Seymour's Bring things in card, with a place to drop a file&quot; loading=&quot;lazy&quot;&gt;&lt;figcaption&gt;Open &lt;a href=&quot;https://seymourfeeds.com/settings/io&quot;&gt;Your data&lt;/a&gt; in Settings, and choose your file under &lt;strong&gt;Bring things in&lt;/strong&gt;.&lt;/figcaption&gt;&lt;/figure&gt;&lt;/li&gt;
+&lt;li&gt;&lt;figure&gt;&lt;img src=&quot;https://seymourfeeds.com/blog-files/import-2.webp&quot; width=&quot;1248&quot; height=&quot;564&quot; alt=&quot;Seymour lists what it found before the import: 7 articles feeds, 1 podcast, 1 video channel and 4 categories&quot; loading=&quot;lazy&quot;&gt;&lt;figcaption&gt;See where everything lands. Nothing changes until you press &lt;strong&gt;Bring it in&lt;/strong&gt;.&lt;/figcaption&gt;&lt;/figure&gt;&lt;/li&gt;
+&lt;li&gt;&lt;figure&gt;&lt;img src=&quot;https://seymourfeeds.com/blog-files/import-3.webp&quot; width=&quot;1124&quot; height=&quot;304&quot; alt=&quot;The finished import in the list of recent imports, with an Undo button&quot; loading=&quot;lazy&quot;&gt;&lt;figcaption&gt;Changed your mind? &lt;strong&gt;Undo&lt;/strong&gt; takes the whole import back out for 30 days.&lt;/figcaption&gt;&lt;/figure&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;keep-both-for-a-week&quot;&gt;Keep both for a week&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Day 1.&lt;/strong&gt; Bring the file in, and mark everything read in both places.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Days 2 to 6.&lt;/strong&gt; Read in the new one. If a site seems too quiet, look at the old one. If it has posts the new one doesn't, &lt;a href=&quot;https://seymourfeeds.com/blog/find-a-sites-feed&quot;&gt;search for the feed again&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 7.&lt;/strong&gt; Save anything left in the old one, then close the account.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Keep the file. It's a spare copy of years of choosing, and it works in any reader. That goes for leaving Seymour too: &lt;strong&gt;Your sources (OPML)&lt;/strong&gt; on &lt;a href=&quot;https://seymourfeeds.com/settings/io&quot;&gt;the same page&lt;/a&gt; gives you your list again.&lt;/p&gt;
+&lt;p class=&quot;sources&quot;&gt;Checked January 2, 2027, against each reader's own help, linked with its steps.&lt;/p&gt;</description>
 </item>
 </channel>
 </rss>
