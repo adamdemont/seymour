@@ -6,6 +6,50 @@
 <atom:link href="https://seymourfeeds.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
 <description>How to get the most from Seymour, where to find feeds, and news.</description>
 <language>en-us</language>
-
+<item>
+<title>How to find any site's feed</title>
+<link>https://seymourfeeds.com/blog/find-a-sites-feed</link>
+<guid isPermaLink="true">https://seymourfeeds.com/blog/find-a-sites-feed</guid>
+<pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate>
+<description>&lt;p&gt;Most blogs, news sites, podcasts and YouTube channels publish a feed: a list of their newest posts that a reader like Seymour can check for you. Many sites don't show a feed button any more, but the feed is usually still there.&lt;/p&gt;
+&lt;h2&gt;Start with the site's address&lt;/h2&gt;
+&lt;p&gt;In Seymour, choose &lt;strong&gt;Add&lt;/strong&gt; and paste the address of the site, not a single article. Seymour looks for the feed itself and shows what it found before you follow anything.&lt;/p&gt;
+&lt;h2&gt;When Seymour can't find one&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Try the site's home page instead of a section page, or the other way around.&lt;/li&gt;
+&lt;li&gt;For a YouTube channel, paste the channel's page or its @handle.&lt;/li&gt;
+&lt;li&gt;For a podcast, search for it by name in Add: Seymour searches the Podcast Index.&lt;/li&gt;
+&lt;li&gt;Some sites put their feed at an address ending in /feed, /rss or /atom.xml. Try adding one of those to the site's address.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Some sites have no feed&lt;/h2&gt;
+&lt;p&gt;Instagram, Facebook, X and Reddit don't let outside readers in, so Seymour can't follow them. For a site with no feed at all, Seymour can watch the page and tell you when it changes.&lt;/p&gt;
+&lt;p&gt;Found a site that should work and doesn't? Tell me through &lt;a href=&quot;/feedback&quot;&gt;Send feedback&lt;/a&gt;.&lt;/p&gt;</description>
+</item>
+<item>
+<title>How to change feed readers without losing anything</title>
+<link>https://seymourfeeds.com/blog/leave-your-feed-reader</link>
+<guid isPermaLink="true">https://seymourfeeds.com/blog/leave-your-feed-reader</guid>
+<pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate>
+<description>&lt;p&gt;Following 200 sites takes years. Moving them takes a few minutes, because almost every feed reader can save the whole list as one small file, called an OPML file. It holds the address of each feed and the folder you keep it in.&lt;/p&gt;
+&lt;h2&gt;Take your list out&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Feedly:&lt;/strong&gt; sign in on a computer or in your phone's browser, and open &lt;a href=&quot;https://feedly.com/i/opml&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;feedly.com/i/opml&lt;/a&gt;. The phone app can't do this.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Inoreader:&lt;/strong&gt; open Preferences, then &lt;strong&gt;Account&lt;/strong&gt;, then &lt;strong&gt;Export and backup&lt;/strong&gt;, and choose &lt;strong&gt;Download OPML file&lt;/strong&gt;. It works on every plan.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Any other reader:&lt;/strong&gt; look in its settings for the word Export or OPML.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;These steps come from &lt;a href=&quot;https://docs.feedly.com/article/52-how-can-i-export-my-sources-and-feeds-through-opml&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Feedly's help&lt;/a&gt; and &lt;a href=&quot;https://www.inoreader.com/help/basic/preferences-customization/can-i-export-my-subscriptions-and-content&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Inoreader's help&lt;/a&gt;, read on January 1, 2027.&lt;/p&gt;
+&lt;h2&gt;Know what the file leaves out&lt;/h2&gt;
+&lt;p&gt;The file is a list of feeds, and nothing else. It doesn't hold what you've read.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Feedly leaves out Boards, Read Later, AI Feeds and Reddit feeds.&lt;/li&gt;
+&lt;li&gt;Inoreader leaves out newsletters, web feeds and social feeds. For your tagged and saved articles, ask for the full account archive on the same page. It comes by email, and you have 7 days to download it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;So before you close the old account, open your saved articles and keep the ones you still want.&lt;/p&gt;
+&lt;h2&gt;Bring it into Seymour&lt;/h2&gt;
+&lt;p&gt;Open &lt;strong&gt;Settings&lt;/strong&gt;, then &lt;strong&gt;Import and export&lt;/strong&gt;, and choose the file under &lt;strong&gt;Bring something in&lt;/strong&gt;. Seymour shows what it found before anything changes. Your folders become categories, and feeds you already follow are skipped. If it isn't what you wanted, &lt;strong&gt;Undo this import&lt;/strong&gt; takes it all back out for 30 days.&lt;/p&gt;
+&lt;h2&gt;Keep the old reader for a week&lt;/h2&gt;
+&lt;p&gt;Use both for a few days. If a site goes quiet in the new one, you can still look at the old one and see why. Then close the old account.&lt;/p&gt;
+&lt;p&gt;And if Seymour isn't for you, the same file works the other way. &lt;strong&gt;Take it all out&lt;/strong&gt;, on the same page, gives you your list again.&lt;/p&gt;</description>
+</item>
 </channel>
 </rss>

@@ -1,8 +1,8 @@
 ---
 title: How to find any site's feed
 description: Most sites have a feed even when they don't show one. Here's how Seymour finds it, and what to try when it can't.
-date: 2027-01-05
-draft: true
+date: 2027-01-02
+draft: false
 ---
 Most blogs, news sites, podcasts and YouTube channels publish a feed: a list of their newest posts that a reader like Seymour can check for you. Many sites don't show a feed button any more, but the feed is usually still there.
 

@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The blog has its first two posts (January 2, 2027)
+
+- **How to find any site's feed**, and what to try when Seymour can't find one.
+- **How to change feed readers without losing anything**, with the steps for Feedly and
+  Inoreader, and what their files leave out.
+- The Blog link is back at the bottom of every page and in Help. The blog has a feed, so you can
+  follow it in Seymour.
+
 ## No paid tier (January 1, 2027)
 
 - **The terms of use and About no longer mention a paid tier.** They used to say what would
