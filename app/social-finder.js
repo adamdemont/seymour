@@ -5,6 +5,7 @@
 // why. Each answer is asked straight from this device where the network lets a page read
 // it, else through the relay (workers/fetch.js).
 
+import { inTime } from './in-time.js';
 import { BLUESKY, socialSource, mastodonItem, blueskyItem } from '@core/social-networks.js';
 import { feedLinks } from '@core/addresses.js';
 import { postFrom } from '@db/v2/from-feed.js';
@@ -152,8 +153,8 @@ export async function candidateAt(address) {
  */
 export async function accountsNamed(q) {
   const [b, m] = await Promise.all([
-    json(`${BLUESKY}/app.bsky.actor.searchActors?q=${encodeURIComponent(q)}&limit=6`),
-    json(`https://${HOME_SERVER}/api/v2/search?q=${encodeURIComponent(q)}&type=accounts&limit=6`),
+    inTime(json(`${BLUESKY}/app.bsky.actor.searchActors?q=${encodeURIComponent(q)}&limit=6`)),
+    inTime(json(`https://${HOME_SERVER}/api/v2/search?q=${encodeURIComponent(q)}&type=accounts&limit=6`)),
   ]);
   const blue = (b?.actors ?? []).map((/** @type {any} */ p) => ({ network: 'Bluesky', handle: `@${p.handle}`, name: p.displayName || null, avatar: p.avatar ?? null,
     bio: p.description ?? null, address: `https://bsky.app/profile/${p.handle}/rss` }));
