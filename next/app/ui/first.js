@@ -41,7 +41,7 @@ async function start(settled) {
   const prepare = async () => (await need()).prepare(await coming, pace);
   const ready = prepare(); ready.catch(() => {});
   let fresh = false; app.ui.stay = true; if (!SAMPLE && !(await vault.stayed())) { app.ui.stay = false; document.getElementById('loading').hidden = true; await new Promise((ok) => { render(html`<${Lock} done=${(f) => { fresh = !!f; ok(); }} />`, root); }); entered = true; render(null, root); document.getElementById('loading').hidden = false; }
-  pace.hurry = true; const main = await need(); await coming; await Promise.race([arrived, rest(1200)]); // on a quick connection everything is there, and nothing moves afterwards
+  pace.hurry = true; const main = await need(); await coming; if (app.coming.size < 12) await Promise.race([arrived, rest(1200)]); // nearly everything is there on a quick connection, and then nothing moves afterwards; on a slow one, waiting would not help
   await main.open({ root, arrived, ready, again: prepare, fresh, step });
 }
 let allHere; startOffline(new Promise((r) => { allHere = r; }));
