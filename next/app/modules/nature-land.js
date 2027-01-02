@@ -1,6 +1,7 @@
 // Logic for Geography (J01): land, trails, camping, rocks, sky, caves and climbing. Not a module.
 import { addTo, and, asDay, asthma, by, cap, checked, choices, d, daylight, daysAgo, daysBetween, DRAFT, factLine, facts, from, fromDay, guide, guideSteps, home, stateOfPlace, hours, inMonth, linkOf, links, low, md, miles, MONTHS, moon, nice, niceTime, night, num, plural, pointOf, r1, r2, say, src, srcLine, stepLine, sum, T, today, who } from './nature.js';
 import { usd } from '../core/finance.js';
+import { sourceLine, sourceLinks } from './facts.js';
 import { alertsFor, dayAt } from './weather.js';
 
 export const FOOT = ['Hike', 'Walk', 'Backpack', 'Snowshoe', 'Cave', 'Birding', 'Foraging', 'Rock hunting', 'Tide pooling']; export const WET = ['Paddle', 'Boat', 'Sail', 'Swim', 'Surf', 'Snorkel', 'Dive', 'Fish', 'Beach day'];
@@ -78,7 +79,7 @@ export function conditions(v, { store: s }) {
 export const conditionSpots = ({ store: s }) => ['', ...new Set(s.all('PlaceConditions').map((c) => T(s, 'Trails', c.TrailID) || T(s, 'WaterPlaces', c.WaterPlaceID) || T(s, 'Landforms', c.LandformID) || T(s, 'Establishments', c.EstablishmentID) || T(s, 'SavedPlaces', c.SavedPlaceID)).filter(Boolean).sort())];
 export function habits(v, { store: s, today: now }) {
   const l = s.where('PlaceHabits', (h) => h.PlaceKind === v.kind || h.PlaceKind === 'Anywhere outdoors').sort((a, b) => Number(b.PlaceKind === v.kind) - Number(a.PlaceKind === v.kind) || a.SortOrder - b.SortOrder).slice(0, 5); const gc = s.where('Events', (e) => /clean/i.test(e.Name) && e.StartTime > Date.now())[0]; const last = s.all('Cleanups').sort(by((c) => c.CleanupDate, -1))[0];
-  return { headline: l[0] ? l[0].HabitText : 'Pick a kind of place.', steps: l.map((h) => `${h.HabitText} ${h.WhyText ?? ''}`.trim()), lines: [{ label: 'Where this comes from', value: l.every((h) => h.CheckedDate) ? 'Checked' : 'Not checked yet', note: 'Seymour\'s own short list. Signs at the place win.' }, ...l.filter((h) => h.LocalRuleID).map((h) => ({ label: 'A real rule here', value: T(s, 'LocalRules', h.LocalRuleID), note: T(s, 'Establishments', h.EstablishmentID) })), gc ? { label: 'Next cleanup', value: d(gc.StartTime), note: gc.Name } : { label: 'Next cleanup', value: 'None on the calendar', note: last ? `The last one was ${last.PlaceName ?? 'nearby'}, ${daysAgo(last.CleanupDate, now)}.` : '' }], links: links({ label: 'Leave No Trace', url: 'https://lnt.org' }) };
+  return { headline: l[0] ? l[0].HabitText : 'Pick a kind of place.', steps: l.map((h) => `${h.HabitText} ${h.WhyText ?? ''}`.trim()), lines: [sourceLine(l), { label: 'If a sign says something else', value: 'The sign wins' }, ...l.filter((h) => h.LocalRuleID).map((h) => ({ label: 'A real rule here', value: T(s, 'LocalRules', h.LocalRuleID), note: T(s, 'Establishments', h.EstablishmentID) })), gc ? { label: 'Next cleanup', value: d(gc.StartTime), note: gc.Name } : { label: 'Next cleanup', value: 'None on the calendar', note: last ? `The last one was ${last.PlaceName ?? 'nearby'}, ${daysAgo(last.CleanupDate, now)}.` : '' }], links: sourceLinks(l, 5) };
 }
 export const habitKinds = ({ store: s }) => [...new Set(s.all('PlaceHabits').map((h) => h.PlaceKind))].filter((k) => k !== 'Anywhere outdoors').sort();
 
