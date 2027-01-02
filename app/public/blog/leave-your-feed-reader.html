@@ -4,12 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to change feed readers without losing anything · Seymour</title>
-<meta name="description" content="Your list of feeds belongs to you, and it fits in one small file. Here's how to take it out of Feedly or Inoreader, and what the file leaves behind.">
+<meta name="description" content="Your list of feeds belongs to you, and it fits in one small file. Take it out, check it here, and bring it anywhere.">
+<meta property="og:title" content="How to change feed readers without losing anything">
+<meta property="og:description" content="Your list of feeds belongs to you, and it fits in one small file. Take it out, check it here, and bring it anywhere.">
+<meta property="og:url" content="https://seymourfeeds.com/blog/leave-your-feed-reader">
+<meta property="og:image" content="https://seymourfeeds.com/share.jpg">
+<link rel="canonical" href="https://seymourfeeds.com/blog/leave-your-feed-reader">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Seymour's blog" href="/blog/feed.xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/blog-files/blog.css">
+<script type="module" src="/blog-files/check-list.js"></script>
 </head>
-<body>
+<body class="blog">
 <a class="skip" href="#blog">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
@@ -22,32 +29,88 @@
   </nav>
 </header>
 <main id="blog">
-<p class="crumb"><a href="/blog/">Blog</a></p>
+<div class="top">
+<div><p class="crumb"><a href="/blog/">Blog</a></p>
 <h1>How to change feed readers without losing anything</h1>
-<p class="updated">Last updated January 2, 2027</p>
-
-<p class="short">Your list of feeds belongs to you, and it fits in one small file. Here's how to take it out of Feedly or Inoreader, and what the file leaves behind.</p>
-
-<p>Following 200 sites takes years. Moving them takes a few minutes, because almost every feed reader can save the whole list as one small file, called an OPML file. It holds the address of each feed and the folder you keep it in.</p>
-<h2>Take your list out</h2>
-<ul>
-<li><strong>Feedly:</strong> sign in on a computer or in your phone's browser, and open <a href="https://feedly.com/i/opml" target="_blank" rel="noopener">feedly.com/i/opml</a>. The phone app can't do this.</li>
-<li><strong>Inoreader:</strong> open Preferences, then <strong>Account</strong>, then <strong>Export and backup</strong>, and choose <strong>Download OPML file</strong>. It works on every plan.</li>
-<li><strong>Any other reader:</strong> look in its settings for the word Export or OPML.</li>
-</ul>
-<p>These steps come from <a href="https://docs.feedly.com/article/52-how-can-i-export-my-sources-and-feeds-through-opml" target="_blank" rel="noopener">Feedly's help</a> and <a href="https://www.inoreader.com/help/basic/preferences-customization/can-i-export-my-subscriptions-and-content" target="_blank" rel="noopener">Inoreader's help</a>, read on January 1, 2027.</p>
-<h2>Know what the file leaves out</h2>
-<p>The file is a list of feeds, and nothing else. It doesn't hold what you've read.</p>
-<ul>
-<li>Feedly leaves out Boards, Read Later, AI Feeds and Reddit feeds.</li>
-<li>Inoreader leaves out newsletters, web feeds and social feeds. For your tagged and saved articles, ask for the full account archive on the same page. It comes by email, and you have 7 days to download it.</li>
-</ul>
-<p>So before you close the old account, open your saved articles and keep the ones you still want.</p>
-<h2>Bring it into Seymour</h2>
-<p>Open <strong>Settings</strong>, then <strong>Import and export</strong>, and choose the file under <strong>Bring something in</strong>. Seymour shows what it found before anything changes. Your folders become categories, and feeds you already follow are skipped. If it isn't what you wanted, <strong>Undo this import</strong> takes it all back out for 30 days.</p>
-<h2>Keep the old reader for a week</h2>
-<p>Use both for a few days. If a site goes quiet in the new one, you can still look at the old one and see why. Then close the old account.</p>
-<p>And if Seymour isn't for you, the same file works the other way. <strong>Take it all out</strong>, on the same page, gives you your list again.</p>
+<p class="short">Your list of feeds belongs to you, and it fits in one small file. Take it out, check it here, and bring it anywhere.</p>
+<p class="updated">Last updated January 2, 2027</p></div>
+<div class="art art-move" role="img" aria-label="A drawing of three folders of feeds going into one small file, and coming out the same in a new reader.">
+  <ul class="old"><li>News <b>64</b></li><li>Cooking <b>38</b></li><li>Science <b>51</b></li></ul>
+  <div class="paper"><b>my-feeds.opml</b><i></i><i></i><i></i><i class="short"></i></div>
+  <ul class="new"><li>News <b>64</b></li><li>Cooking <b>38</b></li><li>Science <b>51</b></li></ul>
+</div>
+</div>
+<div class="post">
+<nav class="parts" aria-label="On this page"><strong>On this page</strong><ul>
+<li><a href="#take-your-list-out">Take your list out</a></li>
+<li><a href="#checker-title">Check your file</a></li>
+<li><a href="#what-moves-and-what-stays-behind">What moves, and what stays behind</a></li>
+<li><a href="#bring-it-into-seymour">Bring it into Seymour</a></li>
+<li><a href="#keep-both-for-a-week">Keep both for a week</a></li>
+</ul></nav>
+<article>
+<p>Following 200 sites takes years. Moving them takes about ten minutes, because almost every feed reader can save the whole list as one small file. The file is called OPML, and almost any reader can open it.</p>
+<h2 id="take-your-list-out">Take your list out</h2>
+<p>Choose the reader you're leaving.</p>
+<div class="readers">
+<details name="reader"><summary>Feedly</summary>
+<ol><li>Sign in to Feedly in a browser. The phone app can't do this.</li><li>Open <a href="https://feedly.com/i/opml" target="_blank" rel="noopener">feedly.com/i/opml</a> and download the file.</li></ol>
+<p><strong>It leaves out</strong> Boards, Read Later, AI Feeds and Reddit feeds. Open Boards and Read Later and keep what you still want before you go. <a href="https://docs.feedly.com/article/52-how-can-i-export-my-sources-and-feeds-through-opml" target="_blank" rel="noopener">Feedly's own steps</a></p></details>
+<details name="reader"><summary>Inoreader</summary>
+<ol><li>Open <strong>Preferences</strong>, the gear at the bottom of the tab bar.</li><li>Choose <strong>Account</strong>, then <strong>Export and backup</strong>.</li><li>Choose <strong>Download OPML file</strong>.</li></ol>
+<p><strong>It leaves out</strong> newsletters, web feeds and social feeds. For your tagged and saved articles, ask for the full archive on the same page. It comes by email, and you have 7 days to download it. <a href="https://www.inoreader.com/help/basic/preferences-customization/can-i-export-my-subscriptions-and-content" target="_blank" rel="noopener">Inoreader's own steps</a></p></details>
+<details name="reader"><summary>Feeder</summary>
+<ol><li>On the web, open <strong>Library</strong>, then the <strong>Import &amp; Export</strong> tab, and choose <strong>Export to OPML</strong>.</li><li>On a phone, open <strong>Discover</strong> and tap <strong>Export as OPML</strong> at the bottom.</li></ol>
+<p><a href="https://feeder.co/help/get-started/import-and-export-feeds-with-opml/" target="_blank" rel="noopener">Feeder's own steps</a></p></details>
+<details name="reader"><summary>NetNewsWire</summary>
+<ol><li>On a Mac, choose <strong>File</strong>, then <strong>Export Subscriptions</strong>, then <strong>Export OPML</strong>.</li><li>On an iPhone or iPad, tap the Settings button on the Feeds screen, then <strong>Export Subscriptions</strong>.</li></ol>
+<p>If you have more than one account in it, save each one. Steps for <a href="https://netnewswire.com/help/mac/6.0/en/export-opml.html" target="_blank" rel="noopener">Mac</a> and <a href="https://netnewswire.com/help/ios/6.0/en/export-opml.html" target="_blank" rel="noopener">iPhone</a></p></details>
+<details name="reader"><summary>Feedbin</summary>
+<ol><li>Open <strong>Settings</strong>, then <strong>Import/Export</strong>, at <a href="https://feedbin.com/settings/import_export" target="_blank" rel="noopener">feedbin.com/settings/import_export</a>.</li><li>Save your subscriptions from there.</li></ol></details>
+<details name="reader"><summary>Another reader</summary>
+<p>Look in its settings for the word <strong>Export</strong>, <strong>Backup</strong> or <strong>OPML</strong>. It's often next to Import. If there's no such thing, ask its support for an OPML file. It's your list.</p></details>
+</div>
+<section class="tool" aria-labelledby="checker-title">
+<h2 id="checker-title">Check your file</h2>
+<p>See what's really in it before you move: feeds listed twice, feeds that went quiet years ago, and feeds that are gone.</p>
+<div id="checker" hidden>
+<div class="drop" id="drop"><label class="main" for="list-file">Choose your file</label><input id="list-file" type="file" accept=".opml,.xml,text/xml,text/x-opml"><span class="here">or drop it here</span><button type="button" class="quiet" id="sample">Try it with a sample</button></div>
+</div>
+<div id="report" aria-live="polite"></div>
+<p class="small">Your file is read on this device and isn't sent anywhere. Nothing is asked of any site until you press the button for it.</p>
+<noscript><p>The checker needs JavaScript. You can move without it.</p></noscript>
+</section>
+<h2 id="what-moves-and-what-stays-behind">What moves, and what stays behind</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">Yours</th><th scope="col">In the file?</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><td>The sites you follow</td><td data-label="In the file?">Yes</td><td data-label="What to do">Nothing</td></tr>
+<tr><td>Your folders</td><td data-label="In the file?">Yes</td><td data-label="What to do">In Seymour they become categories</td></tr>
+<tr><td>Podcasts and YouTube channels</td><td data-label="In the file?">Yes, if you followed them by feed</td><td data-label="What to do">Nothing</td></tr>
+<tr><td>What you've read</td><td data-label="In the file?">No</td><td data-label="What to do">Mark it all read on the first day, and start fresh</td></tr>
+<tr><td>Saved and starred articles</td><td data-label="In the file?">No</td><td data-label="What to do">Open each one you still want, and save it in the new reader</td></tr>
+<tr><td>Newsletters sent to your reader</td><td data-label="In the file?">No</td><td data-label="What to do">Change your address with each newsletter, or <a href="/blog/find-a-sites-feed">find its feed</a></td></tr>
+<tr><td>Reddit</td><td data-label="In the file?">No</td><td data-label="What to do">Reddit <a href="https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/" target="_blank" rel="noopener">turned its feeds off</a> in November 2026</td></tr>
+</tbody>
+</table></div>
+<h2 id="bring-it-into-seymour">Bring it into Seymour</h2>
+<p>Seymour is free and has no account, so there's nothing to cancel if it isn't for you.</p>
+<ol class="walk">
+<li><figure><img src="/blog-files/import-1.webp" width="1124" height="356" alt="Seymour's Bring things in card, with a place to drop a file" loading="lazy"><figcaption>Open <a href="/settings/io">Your data</a> in Settings, and choose your file under <strong>Bring things in</strong>.</figcaption></figure></li>
+<li><figure><img src="/blog-files/import-2.webp" width="1248" height="564" alt="Seymour lists what it found before the import: 7 articles feeds, 1 podcast, 1 video channel and 4 categories" loading="lazy"><figcaption>See where everything lands. Nothing changes until you press <strong>Bring it in</strong>.</figcaption></figure></li>
+<li><figure><img src="/blog-files/import-3.webp" width="1124" height="304" alt="The finished import in the list of recent imports, with an Undo button" loading="lazy"><figcaption>Changed your mind? <strong>Undo</strong> takes the whole import back out for 30 days.</figcaption></figure></li>
+</ol>
+<h2 id="keep-both-for-a-week">Keep both for a week</h2>
+<ol>
+<li><strong>Day 1.</strong> Bring the file in, and mark everything read in both places.</li>
+<li><strong>Days 2 to 6.</strong> Read in the new one. If a site seems too quiet, look at the old one. If it has posts the new one doesn't, <a href="/blog/find-a-sites-feed">search for the feed again</a>.</li>
+<li><strong>Day 7.</strong> Save anything left in the old one, then close the account.</li>
+</ol>
+<p>Keep the file. It's a spare copy of years of choosing, and it works in any reader. That goes for leaving Seymour too: <strong>Your sources (OPML)</strong> on <a href="/settings/io">the same page</a> gives you your list again.</p>
+<p class="sources">Checked January 2, 2027, against each reader's own help, linked with its steps.</p>
+</article>
+</div>
+<aside class="after" aria-label="Read next"><p>Read next</p><a href="/blog/find-a-sites-feed">How to find any site's feed</a></aside>
 </main>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>

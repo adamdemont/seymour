@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>A sample list of feeds</title></head>
+  <body>
+    <outline text="News" title="News">
+      <outline type="rss" text="BBC News: World" xmlUrl="https://feeds.bbci.co.uk/news/world/rss.xml" htmlUrl="https://www.bbc.co.uk/news/world"/>
+      <outline type="rss" text="NPR News" xmlUrl="https://feeds.npr.org/1001/rss.xml" htmlUrl="https://www.npr.org/"/>
+      <outline type="rss" text="r/news" xmlUrl="https://www.reddit.com/r/news/.rss" htmlUrl="https://www.reddit.com/r/news/"/>
+    </outline>
+    <outline text="Science" title="Science">
+      <outline type="rss" text="NASA" xmlUrl="https://www.nasa.gov/feed/" htmlUrl="https://www.nasa.gov/"/>
+      <outline type="rss" text="Quanta Magazine" xmlUrl="https://www.quantamagazine.org/feed/" htmlUrl="https://www.quantamagazine.org/"/>
+      <outline type="rss" text="NASA (again)" xmlUrl="http://www.nasa.gov/feed" htmlUrl="https://www.nasa.gov/"/>
+    </outline>
+    <outline text="Cooking" title="Cooking">
+      <outline type="rss" text="Budget Bytes" xmlUrl="https://www.budgetbytes.com/feed/" htmlUrl="https://www.budgetbytes.com/"/>
+      <outline type="rss" text="RecipeTin Eats" xmlUrl="https://www.recipetineats.com/feed/" htmlUrl="https://www.recipetineats.com/"/>
+    </outline>
+    <outline text="Listening" title="Listening">
+      <outline type="rss" text="Short Wave" xmlUrl="https://feeds.npr.org/510351/podcast.xml"/>
+      <outline type="rss" text="NASA on YouTube" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCLA_DiR1FfKNvjuUpBHmylQ"/>
+    </outline>
+  </body>
+</opml>
