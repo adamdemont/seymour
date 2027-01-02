@@ -7,25 +7,52 @@
 <meta name="description" content="Where your money goes against a simple monthly plan, from your bank’s own CSV files.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Budget</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Budget shows where your money goes against a simple monthly plan. Transactions come from the CSV files your bank's site lets you download, or you type them; Seymour never signs in to your bank.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#import">Import a bank file</a></li>
+<li><a href="#spending">See this month at a glance</a></li>
+<li><a href="#income">See what came in</a></li>
+<li><a href="#credit">Watch your credit</a></li>
+<li><a href="#plan">Make a monthly plan</a></li>
+<li><a href="#sort">Sort transactions</a></li>
+<li><a href="#accounts">Keep accounts</a></li>
+<li><a href="#taxes">Mark tax deductible expenses</a></li>
+<li><a href="#table">Change many at once</a></li>
+<li><a href="#ofx">Use a Quicken (OFX or QFX) file</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="import">Import a bank file</h3>
 <p>On your bank's site, open an account's activity and look for <strong>Download</strong> or <strong>Export</strong>; choose <strong>CSV</strong>. In Budget, choose <strong>Import a bank file</strong>, pick the file and say which account it's for (a new name adds the account). Seymour guesses which column holds the date, the payee and the amount, and shows the first rows as it reads them. If spending reads as <em>Came in</em>, tick <strong>This file shows spending as positive numbers</strong>, as most card files do. Your choices are kept for that bank's files, so the next one is one click.</p>
@@ -51,8 +78,13 @@
 <p>Many banks and card companies offer a Quicken, OFX, QFX or QuickBooks (QBO) download beside CSV. Pick one in <strong>Import a bank file</strong> and there are no columns to choose: the dates, amounts, payees and the bank's own id for each transaction come from the file, and the account is named from the bank and the last four characters of the account number (never the whole number). Importing the same file again adds only what's new.</p>
 <h2 id="privacy">What's shared</h2>
 <p>Your bank files are read on your device and aren't sent anywhere. What you keep here leaves your devices only through your own sync. To keep it from someone who picks up your device, lock Seymour in Settings, Privacy. See <a href="/privacy">the privacy policy</a>.</p>
-
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

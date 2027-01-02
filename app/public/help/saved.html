@@ -7,25 +7,50 @@
 <meta name="description" content="Favorites, Done, tags and categories, Dusty, Notes and Look again.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Saved and Notes</h1>
-<p class="updated">Last updated November 21, 2026</p>
-
 <p class="short">Saved is the front door to everything you've kept: a tile per section, your recent favorites, your tags and categories, and your notes.</p>
-
+<p class="updated">Last updated November 21, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#save-something-with-a-reason">Save something, with a reason</a></li>
+<li><a href="#clear-whats-done">Clear what's done</a></li>
+<li><a href="#find-what-i-havent-touched">Find what I haven't touched</a></li>
+<li><a href="#share-or-print-a-tags-favorites">Share or print a tag's favorites</a></li>
+<li><a href="#share-page">Share a tag or a category as a page</a></li>
+<li><a href="#find-a-note">Find a note</a></li>
+<li><a href="#remember-something-i-read">Remember something I read</a></li>
+<li><a href="#save-anywhere">Save a page from anywhere</a></li>
+<li><a href="#bring-my-bookmarks">Bring my bookmarks</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="save-something-with-a-reason">Save something, with a reason</h3>
 <p>Favorite it (the star, or the <kbd>s</kbd> key). On its page you can add tags and say why you saved it.</p>
@@ -46,7 +71,13 @@
 <p>On a phone with Seymour installed, share a page to Seymour from the browser's share sheet. On a computer, open Saved, then Bring and take, and drag Save to Seymour to your bookmarks bar. On any page, click that bookmark: Seymour opens on Share and keeps the page as a favorite in the section its link belongs to (or asks where, if you chose that in Settings, Modules, Saved).</p>
 <h3 id="bring-my-bookmarks">Bring my bookmarks</h3>
 <p>Choose a browser's bookmarks file, or an export from Pocket, Instapaper, Raindrop or Omnivore. On a phone, share a link to Seymour from any app.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

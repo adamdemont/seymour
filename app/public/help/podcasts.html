@@ -7,25 +7,48 @@
 <meta name="description" content="Shows and episodes, the player and Up next, chapters, transcripts, bookmarks and the sleep timer.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Podcasts and the player</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Podcasts holds the episodes of shows you follow. Everything that plays (episodes, videos and articles read aloud) shares one player and one Up next, and keeps playing as you move around Seymour.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#follow-a-show">Follow a show</a></li>
+<li><a href="#back-catalog">Clear out a back catalog</a></li>
+<li><a href="#downloads">Play with no connection</a></li>
+<li><a href="#line-up-what-plays-next">Line up what plays next</a></li>
+<li><a href="#change-the-speed-skip-or-set-a-sleep-tim">Change the speed, skip, or set a sleep timer</a></li>
+<li><a href="#find-a-moment-again">Find a moment again</a></li>
+<li><a href="#keep-an-episode-for-offline">Keep an episode for offline</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="follow-a-show">Follow a show</h3>
 <p>In Podcasts, press Add and type the show's name, or paste its feed or an Apple Podcasts link. To add one episode without following the show, paste the episode's link.</p>
@@ -41,7 +64,13 @@
 <p>Bookmark a moment in the full player. Bookmarks are also in <a href="/help/saved">Notes</a>, each a tap back to that time.</p>
 <h3 id="keep-an-episode-for-offline">Keep an episode for offline</h3>
 <p>Favorite it. With Saved: keep favorite episodes on this device switched on, in Settings, Modules, a favorite's episode is kept, so it plays without a connection.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

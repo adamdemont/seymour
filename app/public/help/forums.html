@@ -7,24 +7,45 @@
 <meta name="description" content="Threads as conversations, following threads and boards, and the platforms Seymour reads.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Forums</h1>
-<p class="updated">Last updated November 20, 2026</p>
-
 <p class="short">In Forums, one row is one thread, never a reply. "42 · 7 new" means 42 replies, 7 of them since you last looked. Threads you follow come first.</p>
+<p class="updated">Last updated November 20, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#follow-a-forum-or-some-of-its-boards">Follow a forum, or some of its boards</a></li>
+<li><a href="#follow-one-thread">Follow one thread</a></li>
+<li><a href="#pick-up-where-i-left-off">Pick up where I left off</a></li>
+<li><a href="#follow-a-reddit-community">Follow a Reddit community</a></li>
+</ul>
+</nav>
+<div class="words">
 <p>Seymour reads Discourse forums, Hacker News, Lobsters, Lemmy and Stack Exchange whole, and any forum with a feed. It reads; it never posts.</p>
 
 <h2 id="how-do-i">How do I…</h2>
@@ -36,7 +57,13 @@
 <p>A thread opens at "New replies start here". Replies you've read fold into one bar, and nested replies fold too. On a question with an accepted answer, the answer is at the top.</p>
 <h3 id="follow-a-reddit-community">Follow a Reddit community</h3>
 <p>Reddit doesn't allow outside readers like Seymour, so its communities can't be followed. Add says so if you paste one.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

@@ -7,25 +7,47 @@
 <meta name="description" content="Each tax year’s documents, deductible expenses, returns and federal dates.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Taxes</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Taxes helps you gather each tax year's documents as they arrive, keep deductible expenses together, and see the federal dates. It doesn't give tax advice.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#documents">Keep track of tax documents</a></li>
+<li><a href="#deductions">Keep deductible expenses together</a></li>
+<li><a href="#returns">Track returns</a></li>
+<li><a href="#dates">See the federal dates</a></li>
+<li><a href="#table">Change many at once</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="documents">Keep track of tax documents</h3>
 <p>On <strong>Documents</strong>, add each form you expect, such as a W-2 from your job or a 1099-INT from your bank, and press <strong>Got it</strong> when it arrives. Documents still missing after February 15 are marked <em>Not here yet</em>. Next year, <strong>Copy last year's list</strong> adds the same forms to expect again. A <strong>Link to it</strong> can point to where you keep the file, such as your own cloud folder; Seymour keeps only the link.</p>
@@ -40,8 +62,13 @@
 
 <h2 id="privacy">What's shared</h2>
 <p>Nothing leaves your devices except through your own sync. To keep this from someone who picks up your device, lock Seymour in Settings, Privacy. See <a href="/privacy">the privacy policy</a>.</p>
-
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

@@ -7,25 +7,46 @@
 <meta name="description" content="What stays on your device, what goes to your cloud, what the relay does, and how to clear things.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Privacy and your data</h1>
-<p class="updated">Last updated November 20, 2026</p>
-
 <p class="short">Everything that's yours stays on your devices and, if you sync, in your own cloud storage. Seymour runs only two things: the site that serves the app, and the relay. Neither keeps anything about you. The <a href="/privacy">privacy policy</a> has the details.</p>
-
+<p class="updated">Last updated November 20, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#where-things-are">Where things are</a></li>
+<li><a href="#stop-the-browser-clearing-seymour">Stop the browser clearing Seymour</a></li>
+<li><a href="#clear-what-this-device-keeps">Clear what this device keeps</a></li>
+<li><a href="#remove-my-library-from-my-cloud">Remove my library from my cloud</a></li>
+<li><a href="#turn-off-recent-searches">Turn off recent searches</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="where-things-are">Where things are</h2>
 <ul>
 <li><strong>On this device:</strong> your library (one file in the browser's private storage), episodes and pictures kept for offline, and sign-ins, in an encrypted store.</li>
@@ -42,7 +63,13 @@
 <p>Remove Seymour's folder from my cloud, in Settings, Privacy, disconnects and deletes the library's files there. This device keeps its copy.</p>
 <h3 id="turn-off-recent-searches">Turn off recent searches</h3>
 <p>Settings, Privacy turns them off, and clears the ones kept.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

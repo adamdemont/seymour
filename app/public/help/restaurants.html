@@ -7,25 +7,48 @@
 <meta name="description" content="Places to eat you love or want to try, every visit with what you had and how it was, and your cuisines.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Restaurants</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Restaurants keeps places to eat you love and places you want to try, every visit with what you had and how it was, and the cuisines you go back to, alongside your recipes.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#add">Add a restaurant</a></li>
+<li><a href="#visit">Log a visit</a></li>
+<li><a href="#find">Find a favorite or something new</a></li>
+<li><a href="#cuisines">See your cuisines</a></li>
+<li><a href="#map">Get directions, the menu or hours</a></li>
+<li><a href="#table">Change many at once</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="add">Add a restaurant</h3>
 <p>Choose <strong>Add a restaurant</strong> and type its name. For a chain, add the street so you can tell them apart, like Chipotle (Colonial Blvd): the part before the brackets names the company, so every location of a chain is filed together. Pick a cuisine from the list or type your own, and add the address, phone and website if you like. A place you haven't been yet shows <strong>Want to try</strong>.</p>
@@ -42,8 +65,13 @@
 
 <h2 id="privacy">What's shared</h2>
 <p>Nothing leaves your devices except through your own sync. A map search sends the restaurant's name and address to Google Maps only when you open it. See <a href="/privacy">the privacy policy</a>.</p>
-
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

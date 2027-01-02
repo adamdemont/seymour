@@ -7,24 +7,47 @@
 <meta name="description" content="Using Seymour with a keyboard, a screen reader, zoom and reduced motion.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Accessibility</h1>
-<p class="updated">Last updated November 23, 2026</p>
-
 <p class="short">Seymour is built to WCAG 2.2 AA: every screen is checked with automated tests, at phone width, at 200% zoom and on a computer.</p>
+<p class="updated">Last updated November 23, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#move-around-without-a-mouse">Move around without a mouse</a></li>
+<li><a href="#use-a-screen-reader">Use a screen reader</a></li>
+<li><a href="#make-things-bigger">Make things bigger</a></li>
+<li><a href="#make-things-easier-to-see">Make things easier to see</a></li>
+<li><a href="#turn-off-motion">Turn off motion</a></li>
+<li><a href="#hold-a-row-longer-or-shorter">Hold a row longer, or shorter</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="move-around-without-a-mouse">Move around without a mouse</h3>
 <p>Tab reaches every control, with a visible focus ring. The keys are on <a href="/help/getting-around">Getting around</a>, the ? key lists the current screen's, and Settings, Keyboard lists them all. Dialogs keep focus inside them; Escape closes them and menus. If you use speech input, or press keys by accident, turn off Single-key shortcuts in Settings, Keyboard.</p>
@@ -38,7 +61,13 @@
 <p>Seymour follows your device's reduce motion setting. Settings, Accessibility, Motion: Less turns motion off in Seymour whatever the device says.</p>
 <h3 id="hold-a-row-longer-or-shorter">Hold a row longer, or shorter</h3>
 <p>On a phone, pressing and holding a row opens its menu. Settings, Accessibility, Long press sets how long you hold it.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

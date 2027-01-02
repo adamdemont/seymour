@@ -7,25 +7,47 @@
 <meta name="description" content="New versions of the software you use, and problems on the status pages of services you rely on.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Updates</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Updates watches the status pages of services you rely on and the releases of software you use. Status shows whether each service has a problem right now; Releases shows each project's newest version and what kind it is.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#status">Watch a service's status page</a></li>
+<li><a href="#releases">Watch a project's releases</a></li>
+<li><a href="#read">Read what changed</a></li>
+<li><a href="#stop">Stop watching</a></li>
+<li><a href="#states">What the labels mean</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="status">Watch a service's status page</h3>
 <p>Choose <strong>Watch a service or project</strong>, pick <strong>A service's status page</strong>, and type its address, such as status.example.com (most services link theirs at the bottom of their site). Seymour finds the page's incident history feed. Status pages are checked every 30 minutes while Seymour is open.</p>
@@ -47,7 +69,13 @@
 
 <h2 id="privacy">What's shared</h2>
 <p>Status pages and release feeds are read from your device like every source you follow, through Seymour's relay only when a site won't answer directly, with no cookies and nothing about you. What you watch stays in your own library and sync. See <a href="/privacy">the privacy policy</a>.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

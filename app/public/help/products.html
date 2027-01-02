@@ -7,25 +7,50 @@
 <meta name="description" content="Track the prices of things you might buy, and be told when one drops to your price.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Products</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Products keeps an eye on the prices of things you might buy.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#track-a-price">Track a price</a></li>
+<li><a href="#get-told">Get told when it drops</a></li>
+<li><a href="#read-the-chart">Read the price history</a></li>
+<li><a href="#check-now">Check now, or stop tracking</a></li>
+<li><a href="#bought">Mark it bought</a></li>
+<li><a href="#wishlist">Keep a wishlist</a></li>
+<li><a href="#purchases">See what you bought</a></li>
+<li><a href="#stores">Stores that can't be tracked</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="track-a-price">Track a price</h3>
 <p>Open the product's own page at the store, copy its link, and in Products choose <strong>Add a product</strong> and paste it. Seymour reads the price the store publishes for search engines and shows it with the store's picture and whether it's in stock.</p>
@@ -47,7 +72,13 @@
 
 <h2 id="privacy">What's shared</h2>
 <p>A product page is read like any page Seymour reads: from your device, or through Seymour's server when the store won't let a web page read it, with no cookies and no referrer. The store sees a visit to that page. What you track and your target prices stay on your devices and your own cloud. See <a href="/privacy">the privacy policy</a>.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

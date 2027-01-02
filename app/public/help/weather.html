@@ -7,25 +7,51 @@
 <meta name="description" content="Forecasts for the places you care about, US weather warnings, and how your places are kept.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Weather and My places</h1>
-<p class="updated">Last updated December 16, 2026</p>
-
 <p class="short">Weather shows the forecast for each of your places: now, the next 24 hours and the next nine days, with US weather warnings at the top. It's off until you turn it on.</p>
-
+<p class="updated">Last updated December 16, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#turn-on-weather">Turn on Weather</a></li>
+<li><a href="#add-a-place">Add a place</a></li>
+<li><a href="#rename-or-remove-a-place">Rename, reorder or remove a place</a></li>
+<li><a href="#sun">See sunrise, sunset and the moon</a></li>
+<li><a href="#alerts">See every place's warnings</a></li>
+<li><a href="#plans">See what the forecast means for your plans</a></li>
+<li><a href="#change-the-units">Change the units</a></li>
+<li><a href="#read-a-warning">Read a weather warning</a></li>
+<li><a href="#where-it-comes-from">Where the weather comes from</a></li>
+<li><a href="#privacy">What's kept and what's sent</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="turn-on-weather">Turn on Weather</h3>
 <p>Weather is on in a new library. If you switched it off, turn it back on in Modules.</p>
@@ -49,7 +75,13 @@
 
 <h2 id="privacy">What's kept and what's sent</h2>
 <p>Your places are part of your library: on your devices and, if you sync, in your own cloud storage, like everything else. To find a place or get its weather, Seymour's relay sends the words you typed, or the place rounded to about a kilometer, to Seymour&#39;s places data, OpenStreetMap, MET Norway or the National Weather Service. They never see your device, your address or anything else in your library. The relay keeps answers for a short while so the same place isn't asked twice, and keeps nothing about you. See the <a href="/privacy#places">privacy policy</a>.</p>
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

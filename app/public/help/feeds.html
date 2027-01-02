@@ -7,25 +7,46 @@
 <meta name="description" content="The sites, forums and people you follow, in one list, newest first.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/help-files/help.css">
+<script type="module" src="/help-files/help.js"></script>
 </head>
-<body>
+<body class="guide">
 <a class="skip" href="#help">Skip to the page</a>
 <header>
   <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
   <nav aria-label="Seymour's help and policies">
     <a href="/help/">Help</a>
+    <a href="/blog/">Blog</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
     <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
+<div class="top">
+<div class="words">
 <p class="crumb"><a href="/help/">Help</a></p>
 <h1>Posts</h1>
-<p class="updated">Last updated December 17, 2026</p>
-
 <p class="short">Posts shows what the sites, forums, channels and people you follow posted, in one list, newest first, with no algorithm deciding what you see. What you follow is in <a href="/help/sources">Sources</a>.</p>
-
+<p class="updated">Last updated December 17, 2026</p>
+</div><!-- words -->
+<form class="find" action="/help/" role="search">
+<label for="q">What are you trying to do?</label>
+<div class="ask"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search"><button>Search help</button></div>
+</form>
+</div><!-- top -->
+<div class="read">
+<nav class="parts" aria-label="On this page">
+<strong>On this page</strong>
+<ul>
+<li><a href="#add">Add a feed</a></li>
+<li><a href="#latest">Read what's new</a></li>
+<li><a href="#sources">Manage your sources</a></li>
+<li><a href="#saved">Save and highlight</a></li>
+<li><a href="#privacy">What's shared</a></li>
+</ul>
+</nav>
+<div class="words">
 <h2 id="how-do-i">How do I…</h2>
 <h3 id="add">Add a feed</h3>
 <p>Choose <strong>Add a feed</strong>, or use Follow anything, and paste a site's address or type its name. Seymour finds the site's feed and puts it in Articles, Forums or Social. To bring the feeds you follow in another reader, use <strong>Import feeds (OPML)</strong> on Follow anything.</p>
@@ -38,8 +59,13 @@
 
 <h2 id="privacy">What's shared</h2>
 <p>Each feed is read through Seymour's relay, which asks the site for its feed and nothing about you. See <a href="/privacy">the privacy policy</a>.</p>
-
+</div><!-- words -->
+</div><!-- read -->
 </main>
+<aside class="newhere">
+<p><strong>New to Seymour?</strong> It's a free app in your browser for what you follow and what you have to remember. There's no account, and your library stays on your devices.</p>
+<p><a href="/help/#start-here">The five things to do first</a></p>
+</aside>
 <footer>
   <p><a href="/">Open Seymour</a> · <a href="/help/">All help pages</a> · <a href="/blog/">Blog</a> · <a href="/help/whats-new">What's new</a> · <a href="/feedback">Send feedback</a></p>
   <p><a href="/about">About Seymour</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>

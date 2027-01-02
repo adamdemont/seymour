@@ -6,6 +6,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { frame } from './help-pages.mjs';
 
 const escape = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** A line's own formatting: bold, code, and links as their words (they point inside the repository). @param {string} s */
@@ -34,7 +35,7 @@ export function whatsNewPage(md) {
     return [`<h2>${inline(r.title)}</h2>`, r.when ? `<p class="crumb">${escape(r.when)}</p>` : '', ...blocks].filter(Boolean).join('\n');
   }).join('\n\n');
   const newest = releases[0]?.when.replace(/^.* and /, '') ?? '';
-  return `<!doctype html>
+  return frame('whats-new', `<!doctype html>
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
@@ -70,7 +71,7 @@ ${html}
 </footer>
 </body>
 </html>
-`;
+`);
 }
 
 const root = new URL('..', import.meta.url);
